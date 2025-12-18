@@ -7,6 +7,13 @@
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate Estimate",
+    "duplicateEstimateOptions": {
+       "duplicateAll": "All",
+      "duplicateDrawings": "Drawings",
+      "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
+      "duplicateTakeoffs": "Takeoffs",
+      "duplicateCloseout": "Closeout"
+    },
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
@@ -107,10 +114,13 @@
     "newEstimateNameLabel": "New Estimate Name"
   },
   "status": {
+    "budget": "Budget",
+    "cancelled": "Cancelled",
     "draft": "Draft",
     "lost": "Lost",
-    "pending": "Submitted",
-    "won": "Won"
+    "onhold": "On Hold",
+    "pending": "Submitted",   
+    "won": "Won"    
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",

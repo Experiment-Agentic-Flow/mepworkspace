@@ -18,7 +18,8 @@ import {
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   BsConfirmModalComponent,
   TableComponent,
@@ -61,18 +62,14 @@ describe(EditAssembliesContainerComponent.name, () => {
     validateFormula(formula: any) {
       return of([new CompiledFormulaResult()]);
     },
-    assemblyFormulaRepository: <any>{
-      deleteAssembly(assembly: any) {
-        return;
-      },
-      deleteAssemblyMemberById(id: any){
-        return;
-      }
+  };
+
+  const assemblyFormulaRepositoryStub = <any>{
+    deleteAssembly(assembly: any) {
+      return;
     },
-    deleteAssemblyMemberById: <any>{
-      deleteAssembly(assembly: any) {
-        return;
-      }
+    deleteAssemblyMemberById(id: any){
+      return;
     }
   };
 
@@ -111,6 +108,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         //        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
+        { provide: AssemblyFormulaRepository, useFactory: () =>assemblyFormulaRepositoryStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: Router, useFactory: () => routerStub },
@@ -219,7 +217,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   it('should collapse Wbs lists', () => {
     const spy = spyOn(component.collapseChildWbsLists, 'next');
-    component.collapseWbsLists('');
+    component.collapseWbsLists();
     expect(spy).toHaveBeenCalled();
   });
 
@@ -254,10 +252,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     expect(component.assemblyMember.unit).toBe('sqft');
 
     component.assemblyVariable = new Variable();
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
 
     component.units = [new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1))]
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
     expect(component.assemblyVariable.unit).toEqual('bag');
   });
 
@@ -282,28 +280,28 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyVariable.maximum = 6;
     component.assemblyVariable.initialValue = 2;
     component.assemblyVariables = [component.assemblyVariable];
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
     expect(component.assemblyVariable.name).toBe('variable');
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
     expect(component.assemblyVariable.note).toBe('note');
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
     expect(component.assemblyVariable.minimum).toBe(1);
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
     expect(component.assemblyVariable.maximum).toBe(5);
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
     expect(component.assemblyVariable.initialValue).toBe(1);
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
     expect(component.assemblyVariable.minimum).toBe(undefined);
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
     expect(component.assemblyVariable.maximum).toBe(undefined);
 
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
     expect(component.assemblyVariable.initialValue).toBe(undefined);
 
     component.assemblyVariable.name = "variable";
@@ -317,13 +315,13 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assembly.formulaMetaData = new FormulaMetaData();
     component.assembly.formulaMetaData.hasDefinitionError = true;
     component.assembly.formulaMetaData.variablesUsed = ["old"];
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
     expect(component.assemblyVariable.name).toBe('variable');
 
     component.assemblyMembers = [component.assemblyMember];
     component.assembly.formulaMetaData = new FormulaMetaData();
     component.assembly.formulaMetaData.variablesUsed = ["old"];    
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+    component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
     expect(component.assemblyVariable.name).toBe('variable');
   });
 
