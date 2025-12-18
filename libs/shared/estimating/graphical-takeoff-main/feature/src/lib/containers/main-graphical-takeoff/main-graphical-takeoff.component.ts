@@ -343,6 +343,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
     });
 
+    effect(() => {
+      this.snackbarService.toggleSelectEndpoint(this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing());
+    });
+
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       const leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext();
 
@@ -682,5 +686,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
+  }
+
+  onCancelSelectEndpoint() {
+    this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
   }
 }
