@@ -151,6 +151,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       setRightCanvasPanel: jest.fn(),
       closeRightCanvasPanel: jest.fn(),
       cancelRun: jest.fn(),
+      cancelSelectEndpointMode: jest.fn(),
+      isSelectingEndpointOnDrawing: signal(false),
       canvasTool: signal<CanvasTool>(undefined),
       get splitMode() {
         return signal(undefined);
@@ -425,6 +427,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationFiltersPanelComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(AnnotationPropertiesComponent),
+        MockComponent(AutoBranchingRouteSelectorComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(AutoBranchingRouteSelectorComponent),
@@ -629,6 +632,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Debug });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('Debug');
+    });
+
+    it('should call snackbarService.toggleSelectEndpoint when isSelectingEndpointOnDrawing changes', () => {
+      const isSelectingEndpointSignal = signal(false);
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'isSelectingEndpointOnDrawing')
+        .mockImplementation(isSelectingEndpointSignal);
+
+      createComponent();
+
+      expect(drawingCanvasSnackbarService.toggleSelectEndpoint).toHaveBeenCalledWith(false);
+
+      isSelectingEndpointSignal.set(true);
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleSelectEndpoint).toHaveBeenCalledWith(true);
     });
 
     describe('right canvas panel', () => {
@@ -1626,6 +1645,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().cancelRun();
 
       expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onCancelSelectEndpoint', () => {
+    it('should call cancelSelectEndpointMode on sharedGraphicalTakeoffApi', () => {
+      createComponent().onCancelSelectEndpoint();
+
+      expect(sharedGraphicalTakeoffApi.cancelSelectEndpointMode).toHaveBeenCalled();
     });
   });
 
