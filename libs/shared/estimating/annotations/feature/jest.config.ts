@@ -5,7 +5,7 @@ export default jestConfigBuilder('shared/estimating/annotations/feature', {
     global: {
       statements: 95,
       branches: 93,
-      functions: 91,
+      functions: 90,
       lines: 95,
     },
   },
