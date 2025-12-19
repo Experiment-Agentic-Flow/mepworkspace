@@ -945,6 +945,44 @@
   }
 }
 
+// Toggle Button (fabui-toggle)
+.fabui-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--modus-wc-color-gray-3, #dce0e5);
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.fabui-toggle .toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--modus-wc-color-white, #fff);
+  box-shadow: 0 1px 2px rgba(26, 31, 36, 0.24);
+  transition: transform 0.2s ease;
+}
+
+.fabui-toggle.checked {
+  background: var(--modus-wc-color-primary, #0e6de1);
+}
+
+.fabui-toggle.checked .toggle-thumb {
+  transform: translateX(20px);
+}
+
 // Conditional Fields
 .conditional-field {
   margin-top: 1rem;
