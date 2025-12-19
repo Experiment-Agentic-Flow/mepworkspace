@@ -171,18 +171,6 @@
                 ></modus-wc-select>
               </div>
 
-              <!-- General Contractor -->
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="General Contractor"
-                  placeholder="Enter general contractor name"
-                  [value]="project().generalContractor || ''"
-                  [required]="true"
-                  [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
-                  (inputChange)="onModusInputChange('generalContractor', $event)"
-                ></modus-wc-text-input>
-              </div>
-
               <!-- Description -->
               <div class="form-field">
                 <modus-wc-textarea
@@ -1238,6 +1226,18 @@
           
           <div class="settings-section">
             <div class="section-content">
+              
+              <!-- General Contractor - Full width first -->
+              <div class="form-field">
+                <modus-wc-text-input
+                  label="General Contractor"
+                  placeholder="Enter general contractor name"
+                  [value]="project().generalContractor || ''"
+                  [required]="true"
+                  [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
+                  (inputChange)="onModusInputChange('generalContractor', $event)"
+                ></modus-wc-text-input>
+              </div>
               
               <div class="form-row form-row-two">
                 <div class="form-field">
