@@ -159,6 +159,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract readonly showAddEndpointPopup: Signal<boolean>;
 
+  abstract readonly isCreatingNewEndpointOnDrawing: Signal<boolean>;
+
   /**
    * Sets the active canvas tool.
    *
@@ -308,6 +310,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * Clears any measurement highlight that was drawn on the canvas.
    */
   abstract clearMeasurementHighlight(): void;
+
+  abstract cancelCreateEndpointOnDrawing(): void;
 }
 
 /**

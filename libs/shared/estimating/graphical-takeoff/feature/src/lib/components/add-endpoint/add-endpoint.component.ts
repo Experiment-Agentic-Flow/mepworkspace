@@ -13,7 +13,10 @@ import {
   AutoCountTakeoffAnnotation,
   ManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  AutoBranchingManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
@@ -42,6 +45,7 @@ export class AddEndpointComponent {
 
   constructor(
     private annotationsApi: AnnotationsApi,
+    private autoBranchingManager: AutoBranchingManager,
     private logger: Logger,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
@@ -91,11 +95,22 @@ export class AddEndpointComponent {
     this.endPointForm.reset();
     this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
+
+    const startPointIds = this.sharedGraphicalTakeoffFacade.startPointsForConnection();
+
+    if (startPointIds.length > 0) {
+      this.autoBranchingManager.connectPointsToEndpoint(startPointIds, annotationId);
+
+      // reset start points after creating connections
+      this.sharedGraphicalTakeoffFacade.startPointsForConnection.set([]);
+    }
   }
 
   onCancel() {
     this.endPointForm.reset();
     this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
+    // reset start points after creating connections
+    this.sharedGraphicalTakeoffFacade.startPointsForConnection.set([]);
   }
 }
