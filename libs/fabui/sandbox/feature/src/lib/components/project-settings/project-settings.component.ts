@@ -40,6 +40,15 @@ type SettingsSection =
 
 // NavItem interface is now imported from SettingsLayoutComponent
 
+// SavedContact interface for autocomplete
+interface SavedContact {
+  name: string;
+  email?: string;
+  roles: ('gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer')[]; // Roles this person has been used for
+  lastUsed: number; // Timestamp
+  initials?: string; // For avatar display
+}
+
 interface SelectOption {
   value: string;
   label: string;
@@ -273,6 +282,16 @@ export class ProjectSettingsComponent implements OnInit {
   // Navigation state
   activeSection = signal<SettingsSection>('general');
 
+  // Contact autocomplete signals
+  savedContacts = signal<SavedContact[]>([]);
+  showGCDropdown = signal(false);
+  showPMDropdown = signal(false);
+  showForemanDropdown = signal(false);
+  showArchitectDropdown = signal(false);
+  showCMDropdown = signal(false);
+  showSuperintendentDropdown = signal(false);
+  showEngineerDropdown = signal(false);
+
   // Check if this is being used as a standalone page (not embedded)
   isStandalonePage = computed(() => {
     const slug = this.activatedRoute.snapshot.paramMap.get('slug');
@@ -400,6 +419,9 @@ export class ProjectSettingsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Load saved contacts for autocomplete
+    this.loadSavedContacts();
+    
     // Check if this is being used as a standalone page (has slug in route)
     const slug = this.activatedRoute.snapshot.paramMap.get('slug');
     if (slug && !this.projectInput()) {
@@ -1497,5 +1519,267 @@ export class ProjectSettingsComponent implements OnInit {
       trimbleConnectProjectId: undefined 
     }));
   }
+
+  // Contact Autocomplete Methods
+  
+  loadSavedContacts(): void {
+    const saved = localStorage.getItem('fabui_saved_contacts');
+    if (saved) {
+      try {
+        const contacts = JSON.parse(saved);
+        // Check if old format (string[]) and migrate
+        if (Array.isArray(contacts) && contacts.length > 0 && typeof contacts[0] === 'string') {
+          const migrated: SavedContact[] = contacts.map((name: string) => ({
+            name,
+            roles: [],
+            lastUsed: Date.now(),
+            initials: this.generateInitials(name)
+          }));
+          this.savedContacts.set(migrated);
+          localStorage.setItem('fabui_saved_contacts', JSON.stringify(migrated));
+        } else {
+          this.savedContacts.set(contacts);
+        }
+      } catch (e) {
+        this.savedContacts.set([]);
+      }
+    } else {
+      // Add sample contacts for demo/testing purposes
+      const sampleContacts: SavedContact[] = [
+        { name: 'ABC Construction', roles: ['gc'], lastUsed: Date.now() - 43200000, initials: 'AC' },
+        { name: 'BuildRight Inc', roles: ['gc'], lastUsed: Date.now() - 129600000, initials: 'BI' },
+        { name: 'John Smith', roles: ['pm'], lastUsed: Date.now() - 86400000, initials: 'JS' },
+        { name: 'Sarah Johnson', roles: ['pm', 'foreman'], lastUsed: Date.now() - 172800000, initials: 'SJ' },
+        { name: 'Mike Davis', roles: ['foreman'], lastUsed: Date.now() - 259200000, initials: 'MD' },
+        { name: 'Emily Brown', roles: ['superintendent'], lastUsed: Date.now() - 345600000, initials: 'EB' },
+        { name: 'Robert Wilson', roles: ['pm', 'superintendent'], lastUsed: Date.now() - 432000000, initials: 'RW' },
+        { name: 'Lisa Anderson', roles: ['architect'], lastUsed: Date.now() - 518400000, initials: 'LA' },
+      ];
+      this.savedContacts.set(sampleContacts);
+    }
+  }
+
+  saveContact(contact: string, role: 'gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer'): void {
+    if (!contact || contact.trim().length === 0) {
+      return;
+    }
+    
+    const trimmed = contact.trim();
+    const current = this.savedContacts();
+    const existing = current.find(c => c.name.toLowerCase() === trimmed.toLowerCase());
+    
+    if (existing) {
+      // Update existing contact - add role if not present, update lastUsed
+      if (!existing.roles.includes(role)) {
+        existing.roles.push(role);
+      }
+      existing.lastUsed = Date.now();
+      this.savedContacts.set([...current]);
+    } else {
+      // Add new contact
+      const newContact: SavedContact = {
+        name: trimmed,
+        roles: [role],
+        lastUsed: Date.now(),
+        initials: this.generateInitials(trimmed)
+      };
+      this.savedContacts.set([newContact, ...current]);
+    }
+    
+    // Persist to localStorage
+    localStorage.setItem('fabui_saved_contacts', JSON.stringify(this.savedContacts()));
+  }
+
+  generateInitials(name: string): string {
+    const words = name.trim().split(/\s+/);
+    if (words.length >= 2) {
+      return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  }
+
+  selectContact(role: 'gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer', contactName: string): void {
+    // Update the project field based on role
+    const fieldMap = {
+      'gc': 'generalContractor',
+      'pm': 'projectManager',
+      'foreman': 'foreman',
+      'architect': 'architect',
+      'cm': 'constructionManager',
+      'superintendent': 'superintendent',
+      'engineer': 'fieldEngineer'
+    };
+    
+    const field = fieldMap[role];
+    this._projectState.update((proj) => ({ ...proj, [field]: contactName }));
+    
+    // Close dropdown
+    if (role === 'gc') this.showGCDropdown.set(false);
+    else if (role === 'pm') this.showPMDropdown.set(false);
+    else if (role === 'foreman') this.showForemanDropdown.set(false);
+    else if (role === 'architect') this.showArchitectDropdown.set(false);
+    else if (role === 'cm') this.showCMDropdown.set(false);
+    else if (role === 'superintendent') this.showSuperintendentDropdown.set(false);
+    else if (role === 'engineer') this.showEngineerDropdown.set(false);
+    
+    // Save the contact for future use with role
+    this.saveContact(contactName, role);
+  }
+
+  onContactInputChange(role: 'gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer', event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? '';
+    
+    // Update project state
+    const fieldMap = {
+      'gc': 'generalContractor',
+      'pm': 'projectManager',
+      'foreman': 'foreman',
+      'architect': 'architect',
+      'cm': 'constructionManager',
+      'superintendent': 'superintendent',
+      'engineer': 'fieldEngineer'
+    };
+    
+    const field = fieldMap[role];
+    this._projectState.update((proj) => ({ ...proj, [field]: value }));
+    
+    // Show/hide dropdowns
+    const hasValue = value.trim().length > 0;
+    if (role === 'gc') {
+      this.showGCDropdown.set(hasValue);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showArchitectDropdown.set(false);
+      this.showCMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+      this.showEngineerDropdown.set(false);
+    } else if (role === 'pm') {
+      this.showPMDropdown.set(hasValue);
+      this.showGCDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showArchitectDropdown.set(false);
+      this.showCMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+      this.showEngineerDropdown.set(false);
+    } else if (role === 'foreman') {
+      this.showForemanDropdown.set(hasValue);
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showArchitectDropdown.set(false);
+      this.showCMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+      this.showEngineerDropdown.set(false);
+    } else if (role === 'architect') {
+      this.showArchitectDropdown.set(hasValue);
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showCMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+      this.showEngineerDropdown.set(false);
+    } else if (role === 'cm') {
+      this.showCMDropdown.set(hasValue);
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showArchitectDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+      this.showEngineerDropdown.set(false);
+    } else if (role === 'superintendent') {
+      this.showSuperintendentDropdown.set(hasValue);
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showArchitectDropdown.set(false);
+      this.showCMDropdown.set(false);
+      this.showEngineerDropdown.set(false);
+    } else if (role === 'engineer') {
+      this.showEngineerDropdown.set(hasValue);
+      this.showGCDropdown.set(false);
+      this.showPMDropdown.set(false);
+      this.showForemanDropdown.set(false);
+      this.showArchitectDropdown.set(false);
+      this.showCMDropdown.set(false);
+      this.showSuperintendentDropdown.set(false);
+    }
+  }
+
+  onContactInputBlur(role: 'gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer'): void {
+    // Delay closing to allow click on dropdown item
+    setTimeout(() => {
+      if (role === 'gc') this.showGCDropdown.set(false);
+      else if (role === 'pm') this.showPMDropdown.set(false);
+      else if (role === 'foreman') this.showForemanDropdown.set(false);
+      else if (role === 'architect') this.showArchitectDropdown.set(false);
+      else if (role === 'cm') this.showCMDropdown.set(false);
+      else if (role === 'superintendent') this.showSuperintendentDropdown.set(false);
+      else if (role === 'engineer') this.showEngineerDropdown.set(false);
+    }, 200);
+  }
+
+  toggleContactDropdown(role: 'gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer'): void {
+    // Show dropdown on focus if there's a value
+    const proj = this.project();
+    const fieldMap = {
+      'gc': proj.generalContractor,
+      'pm': proj.projectManager,
+      'foreman': proj.foreman,
+      'architect': proj.architect,
+      'cm': proj.constructionManager,
+      'superintendent': proj.superintendent,
+      'engineer': proj.fieldEngineer
+    };
+    
+    const value = fieldMap[role] || '';
+    if (value && value.trim().length > 0) {
+      if (role === 'gc') this.showGCDropdown.set(true);
+      else if (role === 'pm') this.showPMDropdown.set(true);
+      else if (role === 'foreman') this.showForemanDropdown.set(true);
+      else if (role === 'architect') this.showArchitectDropdown.set(true);
+      else if (role === 'cm') this.showCMDropdown.set(true);
+      else if (role === 'superintendent') this.showSuperintendentDropdown.set(true);
+      else if (role === 'engineer') this.showEngineerDropdown.set(true);
+    }
+  }
+
+  getFilteredContacts(role: 'gc' | 'pm' | 'foreman' | 'architect' | 'cm' | 'superintendent' | 'engineer'): SavedContact[] {
+    const proj = this.project();
+    const fieldMap = {
+      'gc': proj.generalContractor,
+      'pm': proj.projectManager,
+      'foreman': proj.foreman,
+      'architect': proj.architect,
+      'cm': proj.constructionManager,
+      'superintendent': proj.superintendent,
+      'engineer': proj.fieldEngineer
+    };
+    
+    const searchTerm = (fieldMap[role] || '') as string;
+    let filtered = this.savedContacts();
+    
+    // Role-based filtering: prioritize contacts who have been used in this role before
+    filtered = [...filtered].sort((a, b) => {
+      const aHasRole = a.roles.includes(role);
+      const bHasRole = b.roles.includes(role);
+      
+      if (aHasRole && !bHasRole) return -1;
+      if (!aHasRole && bHasRole) return 1;
+      
+      // If both have or don't have the role, sort by most recently used
+      return b.lastUsed - a.lastUsed;
+    });
+    
+    // Apply search filter if there's a search term
+    if (searchTerm && searchTerm.trim().length > 0) {
+      const term = searchTerm.toLowerCase();
+      filtered = filtered.filter(contact => 
+        contact.name.toLowerCase().includes(term) ||
+        (contact.email && contact.email.toLowerCase().includes(term))
+      );
+    }
+    
+    return filtered.slice(0, 8); // Limit to 8 results
+  }
 }
+
 
