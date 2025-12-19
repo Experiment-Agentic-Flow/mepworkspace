@@ -3,13 +3,12 @@
 // ============================================================
 
 .sidebar {
-  width: 20rem; // 320px
+  width: 100%; // Take full width of parent container
   background: var(--modus-white, white);
-  border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
   padding: 0;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 56px); // Viewport height minus navbar
+  height: 100%; // Take full height of parent
   overflow: hidden;
   flex-shrink: 0;
   
@@ -282,15 +281,6 @@
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-  }
-}
-
-// ============================================================
-// Responsive: Hide sidebar on mobile and tablet
-// ============================================================
-@media (max-width: 1280px) {
-  .sidebar {
-    display: none;
   }
 }
 
