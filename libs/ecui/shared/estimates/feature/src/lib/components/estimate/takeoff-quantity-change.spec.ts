@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
-import { DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+import { DataType, ValueAndUnit, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateChangeNotifier, EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
@@ -427,5 +427,231 @@ describe('TakeoffQuantityChange', () => {
     itemsWithOutOfSyncMeasurementsSubject.error(new Error("oops"));
 
     expect(spySnackbar).toHaveBeenCalled();
+  });
+
+  describe('applyTakeoffCalculatorResult', () => {
+    it('should not set formulaId when estimate item is assembly header', () => {
+      const assemblyHeader = new EstimateItem(estimate, 'header1');
+      assemblyHeader.isAssemblyHeader = true;
+      assemblyHeader.assemblyHeaderId = 'header1';
+      assemblyHeader.takeoffUnit = 'ft';
+      subject.takeoffCalculatorEstimateItem = assemblyHeader;
+
+      const headerResult = new FormulaResult(assemblyHeader.id, 'header', 25, 'ft');
+      const values = [new VariableValue('name', 25, 'ft', '', '', '')];
+      const result: TakeoffCalculatorResult = {
+        passNumber: 1,
+        passRemark: '',
+        formulaId: 'someFormulaId',
+        values: values,
+        formulaResults: [headerResult]
+      };
+      
+      // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
+      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+          const passKey = Pass.composePassNumberFieldName(result.passNumber);
+          const pass = new Pass(PassType.Add, result.passNumber);
+          pass.result = new PassValue('name', unit, value);
+          pass.values = passValues;
+          pass.remark = remark;
+          pass.formulaId = formulaId;  // This should be empty for assembly headers
+          item.passesByNumber[passKey] = pass;
+          return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
+        }
+      );
+      
+      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      
+      subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
+      
+      // Verify pass was added to the item
+      const passKey = Pass.composePassNumberFieldName(1);
+      expect(assemblyHeader.passesByNumber[passKey]).toBeDefined();
+      
+      // Verify formulaId was not set (should be empty for assembly headers)
+      expect(assemblyHeader.passesByNumber[passKey].formulaId).toBe('');
+      
+      // Verify takeoffCalculatorService was notified
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: assemblyHeader.id })
+      );
+    });
+
+    it('should not set formulaId when estimate item is assembly member', () => {
+      const assemblyMember = new EstimateItem(estimate, 'member1');
+      assemblyMember.isAssemblyMember = true;
+      assemblyMember.assemblyHeaderId = 'header1';
+      assemblyMember.assemblyMemberId = 'member1';
+      assemblyMember.takeoffUnit = 'm';
+      subject.takeoffCalculatorEstimateItem = assemblyMember;
+
+      const memberResult = new FormulaResult(assemblyMember.id, 'member', 15, 'm');
+      const values = [new VariableValue('name', 15, 'm', '', '', '')];
+      const result: TakeoffCalculatorResult = {
+        passNumber: 2,
+        passRemark: '',
+        formulaId: 'someFormulaId',
+        values: values,
+        formulaResults: [memberResult]
+      };
+      
+      // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
+      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+          const passKey = Pass.composePassNumberFieldName(result.passNumber);
+          const pass = new Pass(PassType.Add, result.passNumber);
+          pass.result = new PassValue('name', unit, value);
+          pass.values = passValues;
+          pass.remark = remark;
+          pass.formulaId = formulaId;  // This should be empty for assembly members
+          item.passesByNumber[passKey] = pass;
+          return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
+        }
+      );
+      
+      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      
+      subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
+      
+      // Verify pass was added to the item
+      const passKey = Pass.composePassNumberFieldName(2);
+      expect(assemblyMember.passesByNumber[passKey]).toBeDefined();
+      
+      // Verify formulaId was not set (should be empty for assembly members)
+      expect(assemblyMember.passesByNumber[passKey].formulaId || '').toBe('');
+      
+      // Verify takeoffCalculatorService was notified
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: assemblyMember.id })
+      );
+    });
+
+    it('should set formulaId when estimate item is neither assembly header nor member', () => {
+      const regularItem = new EstimateItem(estimate, 'regular1');
+      regularItem.isAssemblyHeader = false;
+      regularItem.isAssemblyMember = false;
+      regularItem.takeoffUnit = 'ft';
+      subject.takeoffCalculatorEstimateItem = regularItem;
+
+      const itemResult = new FormulaResult(regularItem.id, 'regular', 20, 'ft');
+      const values = [new VariableValue('name', 20, 'ft', '', '', '')];
+      const result: TakeoffCalculatorResult = {
+        passNumber: 1,
+        passRemark: '',
+        formulaId: 'formulaId123',
+        values: values,
+        formulaResults: [itemResult]
+      };
+      
+      // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
+      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+          const passKey = Pass.composePassNumberFieldName(result.passNumber);
+          const pass = new Pass(PassType.Add, result.passNumber);
+          pass.result = new PassValue('name', unit, value);
+          pass.values = passValues;
+          pass.remark = remark;
+          pass.formulaId = formulaId;  // This should contain the actual formulaId for regular items
+          item.passesByNumber[passKey] = pass;
+          return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
+        }
+      );
+      
+      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      
+      subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
+      
+      // Verify pass was added to the item
+      const passKey = Pass.composePassNumberFieldName(1);
+      expect(regularItem.passesByNumber[passKey]).toBeDefined();
+      
+      // Verify formulaId was set correctly for regular items
+      expect(regularItem.passesByNumber[passKey].formulaId).toBe('formulaId123');
+      
+      // Verify takeoffCalculatorService was notified
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: regularItem.id })
+      );
+    });
+
+    it('should process assembly header with child items and not set formulaId for children', () => {
+      const assemblyHeader = new EstimateItem(estimate, 'header1');
+      assemblyHeader.isAssemblyHeader = true;
+      assemblyHeader.assemblyHeaderId = 'header1';
+      assemblyHeader.takeoffUnit = 'ft';
+      
+      const childMember1 = new EstimateItem(estimate, 'child1');
+      childMember1.isAssemblyMember = true;
+      childMember1.assemblyHeaderId = 'header1';
+      childMember1.takeoffUnit = 'ft';
+      
+      const childMember2 = new EstimateItem(estimate, 'child2');
+      childMember2.isAssemblyMember = true;
+      childMember2.assemblyHeaderId = 'header1';
+      childMember2.takeoffUnit = 'm';
+      
+      assemblyHeader.childItems = [childMember1, childMember2];
+      subject.takeoffCalculatorEstimateItem = assemblyHeader;
+
+      const headerResult = new FormulaResult(assemblyHeader.id, 'header', 100, 'ft');
+      const childResult1 = new FormulaResult(childMember1.id, 'child1', 50, 'ft');
+      const childResult2 = new FormulaResult(childMember2.id, 'child2', 30, 'm');
+      
+      const result: TakeoffCalculatorResult = {
+        passNumber: 1,
+        passRemark: 'test remark',
+        formulaId: 'assemblyFormulaId',
+        values: [],
+        formulaResults: [headerResult, childResult1, childResult2]
+      };
+
+      // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
+      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+          const passKey = Pass.composePassNumberFieldName(result.passNumber);
+          const pass = new Pass(PassType.Add, result.passNumber);
+          pass.result = new PassValue('name', unit, value);
+          pass.values = passValues;
+          pass.remark = remark;
+          pass.formulaId = formulaId;  // This should be empty for both header and members
+          item.passesByNumber[passKey] = pass;
+          return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
+        }
+      );
+
+      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const batchBeginSpy = spyOn(subject.estimateDataAccess, 'batchUpdateBegin');
+      const batchEndSpy = spyOn(subject.estimateDataAccess, 'batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      
+      subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
+      
+      const passKey = Pass.composePassNumberFieldName(1);
+      
+      // Verify header pass was created without formulaId
+      expect(assemblyHeader.passesByNumber[passKey]).toBeDefined();
+      expect(assemblyHeader.passesByNumber[passKey].formulaId || '').toBe('');
+      expect(assemblyHeader.passesByNumber[passKey].remark).toBe('test remark');
+      
+      // Verify child member passes were created without formulaId
+      expect(childMember1.passesByNumber[passKey]).toBeDefined();
+      expect(childMember1.passesByNumber[passKey].formulaId || '').toBe('');
+      
+      expect(childMember2.passesByNumber[passKey]).toBeDefined();
+      expect(childMember2.passesByNumber[passKey].formulaId || '').toBe('');
+      
+      // Verify batch operations were called
+      expect(batchBeginSpy).toHaveBeenCalled();
+      expect(batchEndSpy).toHaveBeenCalled();
+      
+      // Verify takeoffCalculatorService was notified
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: assemblyHeader.id })
+      );
+    });
   });
 });

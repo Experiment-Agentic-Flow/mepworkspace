@@ -1102,7 +1102,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       } else if (estimateItem.isAssemblyHeader) {
         result = this.assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
       } else {
-        // TODOSS - why not createAutoFormulaFromEstItem?
         const formula = this.createAutoFormulaFromUnit(this.passTable.currentPass.result.unit);
         result = of(formula);        
       }      
