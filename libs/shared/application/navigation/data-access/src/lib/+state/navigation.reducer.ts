@@ -21,6 +21,7 @@ export interface NavigationState {
   isTopbarElementsLoaded: boolean;
   isSidebarShownLoaded: boolean;
   isTrimbleAssistantVisible: boolean;
+  applicationName?: string;
 }
 
 export interface NavigationPartialState {
@@ -44,6 +45,7 @@ export const initialState: NavigationState = {
   isTopbarElementsLoaded: false,
   isSidebarShownLoaded: false,
   isTrimbleAssistantVisible: false,
+  applicationName: undefined,
 };
 
 const navigationReducer = createReducer(
@@ -129,7 +131,13 @@ const navigationReducer = createReducer(
       ...state,
       isTrimbleAssistantVisible: action.isTrimbleAssistantVisible,
     }
-  })
+  }),
+  on(NavigationActions.setApplicationName, (state, action) => {
+    return {
+      ...state,
+      applicationName: action.applicationName,
+    };
+  }),
 );
 
 export function reducer(state: NavigationState | undefined, action: Action): NavigationState {

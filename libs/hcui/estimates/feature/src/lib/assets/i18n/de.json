@@ -5,6 +5,13 @@
     "filterEstimates": "Offerten filtern",
     "duplicate": "Duplizieren",
     "duplicateEstimate": "Offerte duplizieren",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "All",
+      "duplicateDrawings": "Drawings",
+      "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
+      "duplicateTakeoffs": "Takeoffs",
+      "duplicateCloseout": "Closeout"
+    },
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "nameUsed": "Dieser Name ist bereits vergeben. Geben Sie einen anderen Offerten-Name ein.",
@@ -99,7 +106,7 @@
     "doNotCopy": "– Do not copy from Estimate –",
     "createFromEstimate": "Create From Estimate",
     "copyEstimateSuccess": "Estimate successfully duplicated",
-     "newEstimateNameLabel":"New Estimate Name"
+    "newEstimateNameLabel": "New Estimate Name"
   },
   "status": {
     "draft": "In Bearbeitung",

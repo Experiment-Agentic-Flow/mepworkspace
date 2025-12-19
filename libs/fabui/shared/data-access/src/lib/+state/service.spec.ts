@@ -62,8 +62,7 @@ describe('DataAccessService', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
       service.getProjects().subscribe((result) => {
-        expect(result).toEqual(MOCK_PROJECTS);
-        expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode enabled - returning mock projects');
+        expect(result.projects.length).toEqual(100);
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
         done();
@@ -77,6 +76,7 @@ describe('DataAccessService', () => {
           { id: '1', name: 'Test Project', status: 'active' },
           { id: '2', name: 'Another Project', status: 'pending' },
         ],
+        pagination: { page: 1, pageSize: 100, totalCount: 2 },
       };
       httpClient.post.mockReturnValue(of(mockApiResponse));
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
@@ -84,15 +84,14 @@ describe('DataAccessService', () => {
       const searchParams = {
         pagination: {
           page: 1,
-          pageSize: 500,
+          pageSize: 100,
           sortBy: 'name',
           sortOrder: 'asc',
         },
       };
       service.getProjects().subscribe((result) => {
-        expect(result).toEqual(mockApiResponse.projects);
+        expect(result.projects).toEqual(mockApiResponse.projects);
         expect(httpClient.post).toHaveBeenCalledWith(`${environment.corsaURI}/project/search`, searchParams);
-        expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real project/search endpoint');
         consoleSpy.mockRestore();
         done();
       });
@@ -168,7 +167,6 @@ describe('DataAccessService', () => {
           expect(result.budget).toBe(mockProjectData.budget);
           expect(result.createdBy).toBe('current-user');
           expect(result.lastModifiedBy).toBe('current-user');
-          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode enabled - project creation simulated');
           consoleSpy.mockRestore();
           done();
         });
@@ -271,7 +269,6 @@ describe('DataAccessService', () => {
               status: mockProjectData.status,
             })
           );
-          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real create endpoint');
           consoleSpy.mockRestore();
           done();
         });
@@ -480,8 +477,6 @@ describe('DataAccessService', () => {
           expect(result).toEqual(mockProject);
           expect(result.id).toBe('PROJ-123');
           expect(result.name).toBe('Project to Delete');
-          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode enabled - project delete simulated');
-          expect(consoleSpy).toHaveBeenCalledWith('project =', mockProject);
           expect(httpClient.delete).not.toHaveBeenCalled();
           consoleSpy.mockRestore();
           done();
@@ -607,8 +602,6 @@ describe('DataAccessService', () => {
           expect(result).toEqual(mockApiResponse);
           expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
           expect(httpClient.delete).toHaveBeenCalledTimes(1);
-          expect(consoleSpy).toHaveBeenCalledWith('\nMockDataMode mode disabled - calling real delete endpoint');
-          expect(consoleSpy).toHaveBeenCalledWith('project =', mockProject);
           consoleSpy.mockRestore();
           done();
         });
