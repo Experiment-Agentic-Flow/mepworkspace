@@ -866,6 +866,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         });
       };
     }
+
+    // Force text selection for editable numeric columns (Net Price, DM, Labor)
+    if (e.parentType === 'dataRow' && 
+        (e.dataField === this.columnDefinitions.netPrice.dataField ||
+         e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
+         e.dataField === this.columnDefinitions.labor.dataField)) {
+      
+      const originalOnInitialized = e.editorOptions.onInitialized;
+      e.editorOptions.onInitialized = (args) => {
+        if (originalOnInitialized) {
+          originalOnInitialized(args);
+        }
+        
+        const component = args.component;
+        if (component) {
+          requestAnimationFrame(() => {
+            const inputElement = component.element()?.querySelector('.dx-texteditor-input');
+            if (inputElement) {
+              inputElement.select();
+            }
+          });
+        }
+      };
+    }
   }
 
   clearRowSelection() {
