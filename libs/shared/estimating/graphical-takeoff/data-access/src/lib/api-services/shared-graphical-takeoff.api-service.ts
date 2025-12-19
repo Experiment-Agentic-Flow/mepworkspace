@@ -103,6 +103,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
 
+  readonly isSelectingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -207,11 +209,20 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ): void {
+  updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void {
     this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, itemId);
   }
 
   setShowAddEndpointPopup(show: boolean): void {
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
+  }
+
+  cancelSelectEndpointMode(): void {
+    this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
   }
 }
