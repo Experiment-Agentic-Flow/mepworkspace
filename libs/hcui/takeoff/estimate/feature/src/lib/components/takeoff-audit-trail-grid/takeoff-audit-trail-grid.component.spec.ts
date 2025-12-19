@@ -1,5 +1,5 @@
 import { Directive, Input, signal, WritableSignal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Router } from '@angular/router';
@@ -1504,6 +1504,154 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
       editingEvent.editorOptions.onInitialized({ element: document.createElement('div'), component: mockComponent });
       expect(attrSpy).toHaveBeenCalledWith('data-product-id', 'wbsFilterOption');
+    });
+
+    describe('text selection for editable numeric columns', () => {
+      let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
+      let component: TakeoffAuditTrailGridComponent;
+      let mepGrid: MEPGridComponent;
+
+      beforeEach(() => {
+        fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      });
+
+      ['netPrice', 'discountMultiplier', 'labor'].forEach((dataField) => {
+        it(`should select text for ${dataField} column on editor initialization`, () => {
+          const inputElement = document.createElement('input');
+          inputElement.classList.add('dx-texteditor-input');
+          const selectSpy = jest.spyOn(inputElement, 'select');
+
+          const mockEditorElement = document.createElement('div');
+          mockEditorElement.appendChild(inputElement);
+
+          const mockComponent = {
+            element: jest.fn().mockReturnValue(mockEditorElement),
+          };
+
+          const editingEvent = <any>{
+            parentType: 'dataRow',
+            dataField: dataField,
+            editorOptions: {},
+          };
+
+          // Spy on requestAnimationFrame and execute callback immediately
+          const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: any) => {
+            callback();
+            return 0;
+          });
+
+          mepGrid.gridOptions.onEditorPreparing(editingEvent);
+          editingEvent.editorOptions.onInitialized({ component: mockComponent });
+
+          expect(selectSpy).toHaveBeenCalled();
+          rafSpy.mockRestore();
+        });
+      });
+
+      [
+        { scenario: 'non-numeric editable columns', parentType: 'dataRow', dataField: 'itemDescription' },
+        { scenario: 'parentType is not dataRow', parentType: 'filterRow', dataField: 'netPrice', cellTemplate: 'someOtherTemplate' },
+      ].forEach(({ scenario, parentType, dataField, cellTemplate }) => {
+        it(`should NOT select text when ${scenario}`, () => {
+          const inputElement = document.createElement('input');
+          inputElement.classList.add('dx-texteditor-input');
+          const selectSpy = jest.spyOn(inputElement, 'select');
+
+          const editingEvent = <any>{
+            parentType: parentType,
+            dataField: dataField,
+            cellTemplate: cellTemplate,
+            editorOptions: {},
+          };
+
+          mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+          // Should not have added onInitialized handler for these cases
+          expect(editingEvent.editorOptions.onInitialized).toBeUndefined();
+          expect(selectSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should call original onInitialized handler if it exists', () => {
+        const inputElement = document.createElement('input');
+        inputElement.classList.add('dx-texteditor-input');
+
+        const mockEditorElement = document.createElement('div');
+        mockEditorElement.appendChild(inputElement);
+
+        const mockComponent = {
+          element: jest.fn().mockReturnValue(mockEditorElement),
+        };
+
+        const originalOnInitializedSpy = jest.fn();
+
+        const editingEvent = <any>{
+          parentType: 'dataRow',
+          dataField: 'netPrice',
+          editorOptions: {
+            onInitialized: originalOnInitializedSpy,
+          },
+        };
+
+        const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: any) => {
+          callback();
+          return 0;
+        });
+
+        mepGrid.gridOptions.onEditorPreparing(editingEvent);
+        editingEvent.editorOptions.onInitialized({ component: mockComponent });
+
+        expect(originalOnInitializedSpy).toHaveBeenCalledWith({ component: mockComponent });
+        rafSpy.mockRestore();
+      });
+
+      [
+        {
+          scenario: 'missing input element',
+          setupMock: () => {
+            const mockEditorElement = document.createElement('div');
+            return {
+              element: jest.fn().mockReturnValue(mockEditorElement),
+            };
+          },
+        },
+        {
+          scenario: 'null component',
+          setupMock: () => null,
+        },
+        {
+          scenario: 'null element from component',
+          setupMock: () => ({
+            element: jest.fn().mockReturnValue(null),
+          }),
+        },
+      ].forEach(({ scenario, setupMock }) => {
+        it(`should handle ${scenario} gracefully`, () => {
+          const editingEvent = <any>{
+            parentType: 'dataRow',
+            dataField: 'netPrice',
+            editorOptions: {},
+          };
+
+          const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: any) => {
+            callback();
+            return 0;
+          });
+
+          mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+          const mockComponent = setupMock();
+
+          expect(() => {
+            editingEvent.editorOptions.onInitialized({ component: mockComponent });
+          }).not.toThrow();
+
+          rafSpy.mockRestore();
+        });
+      });
     });
   });
 
