@@ -889,12 +889,16 @@ export class ProjectSettingsComponent implements OnInit {
   }
 
   onBackToProject(): void {
-    const proj = this.project();
-    if (proj && proj.name) {
-      const slug = proj.name.toLowerCase().replace(/\s+/g, '-');
-      this.router.navigate(['/sandbox/projects', slug]);
+    // Check if we can go back in browser history
+    // If the user came from projects list (via card settings icon), go back there
+    // Otherwise, navigate to project details
+    
+    // Use window.history.length to check if there's history to go back to
+    if (window.history.length > 1) {
+      // Go back to previous page (could be projects list or project details)
+      window.history.back();
     } else {
-      // Fallback to projects list if no project name
+      // Fallback: navigate to projects list if no history
       this.router.navigate(['/sandbox/projects']);
     }
   }
