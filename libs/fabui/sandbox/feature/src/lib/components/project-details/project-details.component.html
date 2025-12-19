@@ -40,6 +40,16 @@
               <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
             </div>
           </div>
+          
+          <!-- Settings Button -->
+          <div class="header-actions">
+            <button 
+              class="settings-button"
+              aria-label="Project Settings"
+              (click)="onNavigateToSettings()">
+              <i class="modus-icons">settings</i>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -79,12 +89,6 @@
                   [class.active]="activeTab() === 'activity'" 
                   (click)="onTabChange('activity')">
                   Activity
-                </button>
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'settings'" 
-                  (click)="onTabChange('settings')">
-                  Settings
                 </button>
               </div>
             </div>
@@ -1248,15 +1252,6 @@
             <h3>Activity Timeline</h3>
             <p>View project activity history and recent changes</p>
           </div>
-        </div>
-      }
-
-      <!-- Settings Tab -->
-      @if (activeTab() === 'settings') {
-        <div class="settings-tab-content">
-          @if (project()) {
-            <fabui-project-settings [projectInput]="project()!"></fabui-project-settings>
-          }
         </div>
       }
     </div>

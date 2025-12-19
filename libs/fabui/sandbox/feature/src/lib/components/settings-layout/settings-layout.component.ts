@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { Component, input, output, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface NavItem {
@@ -29,7 +29,17 @@ export class SettingsLayoutComponent {
   initialExpandedMenus = input<string[]>([]);
   
   // Expanded menus state
-  expandedMenus = signal<Set<string>>(new Set(this.initialExpandedMenus()));
+  expandedMenus = signal<Set<string>>(new Set());
+  
+  constructor() {
+    // Initialize expanded menus from input
+    effect(() => {
+      const initial = this.initialExpandedMenus();
+      if (initial.length > 0) {
+        this.expandedMenus.set(new Set(initial));
+      }
+    });
+  }
   
   // Computed: Check if a menu is expanded
   isMenuExpanded = computed(() => {

@@ -1,6 +1,8 @@
-import { Component, signal, computed, inject, HostListener, ElementRef, AfterViewInit, effect, input } from '@angular/core';
+import { Component, signal, computed, inject, HostListener, ElementRef, AfterViewInit, effect, input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Project as ProjectModel } from '@hcworkspace/fabui/shared/data-access';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DataAccessFacade, Project as ProjectModel } from '@hcworkspace/fabui/shared/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ModusWcButton,
   ModusWcTextInput,
@@ -29,13 +31,11 @@ type TagCategory = StandardTagCategory;
 type SettingsSection =
   | 'general'
   | 'location'
-  | 'advanced'
+  | 'more-details'
+  | 'key-contacts'
   | 'users'
   | 'integrations'
-  | 'email-notifications'
-  | 'inapp-notifications'
-  | 'digest-settings'
-  | 'peruser-preferences'
+  | 'notifications'
   | 'tags';
 
 // NavItem interface is now imported from SettingsLayoutComponent
@@ -165,6 +165,9 @@ interface Project {
   estimatedCompletion: string;
   actualCompletion?: string;
   
+  // Display/UI
+  color?: string;
+  
   // Key Contacts
   foreman?: string;
   projectManager?: string;
@@ -227,13 +230,20 @@ interface Project {
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
 })
-export class ProjectSettingsComponent {
+export class ProjectSettingsComponent implements OnInit {
   // Inject services
   private tagStandardsService = inject(TagStandardsService);
   private elementRef = inject(ElementRef);
+  private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
+  private dataAccessFacade = inject(DataAccessFacade);
   
-  // Input: Project data from parent
+  // Input: Project data from parent (optional - for embedded use)
   projectInput = input<ProjectModel>();
+  
+  // Signal for loading state when used as standalone page
+  loading = signal(false);
+  error = signal<string | null>(null);
   
   // Click outside handler for tag suggestions dropdown
   @HostListener('document:click', ['$event'])
@@ -263,6 +273,36 @@ export class ProjectSettingsComponent {
   // Navigation state
   activeSection = signal<SettingsSection>('general');
 
+  // Check if this is being used as a standalone page (not embedded)
+  isStandalonePage = computed(() => {
+    const slug = this.activatedRoute.snapshot.paramMap.get('slug');
+    return !!slug && !this.projectInput();
+  });
+
+  // Project color options - 20 colors
+  projectColors = [
+    '#0e416c', // Trimble Blue (default)
+    '#3b82f6', // Blue
+    '#2563eb', // Blue 600
+    '#1e40af', // Blue 800
+    '#06b6d4', // Cyan
+    '#0891b2', // Cyan 600
+    '#14b8a6', // Teal
+    '#0d9488', // Teal 600
+    '#10b981', // Green
+    '#059669', // Green 600
+    '#22c55e', // Green 500
+    '#84cc16', // Lime
+    '#f59e0b', // Amber
+    '#f97316', // Orange
+    '#ef4444', // Red
+    '#dc2626', // Red 600
+    '#ec4899', // Pink
+    '#d946ef', // Fuchsia
+    '#8b5cf6', // Purple
+    '#6366f1', // Indigo
+  ];
+
   // Navigation items
   navItems: NavItem[] = [
     {
@@ -270,23 +310,21 @@ export class ProjectSettingsComponent {
       label: 'Project Details',
       icon: 'folder_project',
       children: [
-        { id: 'general', label: 'General', icon: '' },
+        { id: 'general', label: 'Basics', icon: '' },
         { id: 'location', label: 'Location', icon: '' },
+        { id: 'key-contacts', label: 'Key Contacts', icon: '' },
+        { id: 'integrations', label: 'Integrations', icon: '' },
         { id: 'tags', label: 'Tags', icon: '' },
-        { id: 'advanced', label: 'Advanced', icon: '' },
       ]
     },
-    { id: 'users', label: 'Users & Permissions', icon: 'people_couple' },
-    { id: 'integrations', label: 'Integrations', icon: 'map_markers' },
     {
-      id: 'notifications',
-      label: 'Notifications',
-      icon: 'notifications',
+      id: 'advanced',
+      label: 'Advanced',
+      icon: 'settings',
       children: [
-        { id: 'email-notifications', label: 'Email Notifications', icon: '' },
-        { id: 'inapp-notifications', label: 'In-App Notifications', icon: '' },
-        { id: 'digest-settings', label: 'Digest Settings', icon: '' },
-        { id: 'peruser-preferences', label: 'Per-User Preferences', icon: '' },
+        { id: 'more-details', label: 'More Details', icon: '' },
+        { id: 'users', label: 'Users & Permissions', icon: '' },
+        { id: 'notifications', label: 'Notifications', icon: '' },
       ]
     },
   ];
@@ -312,6 +350,7 @@ export class ProjectSettingsComponent {
     description: 'Multi-story office building construction project',
     projectType: 'commercial',
     generalContractor: 'Turner Construction Company',
+    color: '#0e416c', // Trimble Blue
     buildingType: 'Commercial',
     primaryMaterial: 'Steel',
     materialType: 'steel',
@@ -330,6 +369,27 @@ export class ProjectSettingsComponent {
 
   // Initialize project state from input
   constructor() {
+    // Subscribe to projects from the facade (for standalone page use)
+    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe(projects => {
+      // Only load from facade if we don't have a projectInput
+      if (!this.projectInput() && projects && projects.length > 0) {
+        const slug = this.activatedRoute.snapshot.paramMap.get('slug');
+        if (slug) {
+          const matchedProject = projects.find(p => 
+            p.name.toLowerCase().replace(/\s+/g, '-') === slug
+          );
+          if (matchedProject) {
+            this._projectState.set({ ...matchedProject } as unknown as Partial<Project>);
+            this.loading.set(false);
+          } else {
+            this.error.set('Project not found');
+            this.loading.set(false);
+          }
+        }
+      }
+    });
+
+    // Handle input changes (for embedded use)
     effect(() => {
       const inputProject = this.projectInput();
       if (inputProject) {
@@ -337,6 +397,16 @@ export class ProjectSettingsComponent {
         this._projectState.set({ ...inputProject } as unknown as Partial<Project>);
       }
     });
+  }
+
+  ngOnInit(): void {
+    // Check if this is being used as a standalone page (has slug in route)
+    const slug = this.activatedRoute.snapshot.paramMap.get('slug');
+    if (slug && !this.projectInput()) {
+      // Standalone mode - load project from data access
+      this.loading.set(true);
+      this.dataAccessFacade.getProjects(); // Trigger loading of projects
+    }
   }
 
   // Public readonly computed for template
@@ -787,6 +857,17 @@ export class ProjectSettingsComponent {
 
   setActiveSection(section: string): void {
     this.activeSection.set(section as SettingsSection);
+  }
+
+  onBackToProject(): void {
+    const proj = this.project();
+    if (proj && proj.name) {
+      const slug = proj.name.toLowerCase().replace(/\s+/g, '-');
+      this.router.navigate(['/sandbox/projects', slug]);
+    } else {
+      // Fallback to projects list if no project name
+      this.router.navigate(['/sandbox/projects']);
+    }
   }
 
   isActive(section: SettingsSection): boolean {
@@ -1273,6 +1354,11 @@ export class ProjectSettingsComponent {
     }
   }
 
+  onProjectColorSelect(color: string): void {
+    this._projectState.update((proj) => ({ ...proj, color }));
+    console.log('Project color selected:', color);
+  }
+
   // Integration Actions
   onConnectProjectSight(): void {
     console.log('Connect to ProjectSight clicked');
@@ -1293,6 +1379,102 @@ export class ProjectSettingsComponent {
       projectSightProjectName: undefined,
       projectSightProjectId: undefined 
     }));
+  }
+
+  // Integration management signals and methods
+  showTrimbleConnectWarning = signal<boolean>(false);
+  showProjectSightConnectOptions = signal<boolean>(false);
+  showProjectSightDisconnectWarning = signal<boolean>(false);
+  projectSightConnectionMode = signal<'create' | 'link'>('create');
+  projectSightPortfolio = signal<string>('');
+
+  onProjectSightModeChange(mode: 'create' | 'link'): void {
+    this.projectSightConnectionMode.set(mode);
+    console.log('ProjectSight connection mode changed to:', mode);
+  }
+
+  onProjectSightPortfolioChange(event: any): void {
+    const value = event.detail || event;
+    this.projectSightPortfolio.set(value);
+    console.log('ProjectSight portfolio changed to:', value);
+  }
+
+  onChangeTrimbleConnectProject(): void {
+    // Show warning first
+    this.showTrimbleConnectWarning.set(true);
+    console.log('Change Trimble Connect project clicked - showing warning');
+  }
+
+  onCancelTrimbleConnectChange(): void {
+    // Hide warning and cancel the operation
+    this.showTrimbleConnectWarning.set(false);
+    console.log('Trimble Connect project change cancelled');
+  }
+
+  onConfirmTrimbleConnectChange(): void {
+    // Hide warning and proceed with change
+    this.showTrimbleConnectWarning.set(false);
+    console.log('Trimble Connect project change confirmed - opening project selector');
+    // In production, open modal to select different Trimble Connect project
+  }
+
+  toggleProjectSightIntegration(): void {
+    const currentState = this.project().projectSightLinked;
+    const optionsVisible = this.showProjectSightConnectOptions();
+    
+    if (!currentState && !optionsVisible) {
+      // Turning on from disconnected - show connect options
+      this.showProjectSightConnectOptions.set(true);
+      this.projectSightConnectionMode.set('create'); // Reset to create mode
+      console.log('ProjectSight integration toggled on - showing connect options');
+    } else if (currentState) {
+      // Trying to disconnect from connected state - show warning
+      this.showProjectSightDisconnectWarning.set(true);
+      console.log('ProjectSight disconnect requested - showing warning');
+    } else {
+      // Just showing options but not connected yet - can cancel without warning
+      this.showProjectSightConnectOptions.set(false);
+      this.projectSightPortfolio.set(''); // Reset portfolio
+      console.log('ProjectSight connection options cancelled');
+    }
+  }
+
+  onCancelProjectSightDisconnect(): void {
+    // Hide warning and keep connected
+    this.showProjectSightDisconnectWarning.set(false);
+    console.log('ProjectSight disconnect cancelled');
+  }
+
+  onConfirmProjectSightDisconnect(): void {
+    // Hide warning and disconnect
+    this.showProjectSightDisconnectWarning.set(false);
+    this._projectState.update((proj) => ({ 
+      ...proj, 
+      projectSightLinked: false,
+      projectSightProjectName: undefined,
+      projectSightProjectId: undefined,
+      projectSightPortfolio: undefined
+    }));
+    this.showProjectSightConnectOptions.set(false);
+    this.projectSightPortfolio.set(''); // Reset portfolio
+    console.log('ProjectSight disconnected');
+  }
+
+  onCreateNewProjectSightProject(): void {
+    console.log('Create new ProjectSight project clicked');
+    const portfolio = this.projectSightPortfolio();
+    
+    // In production, create new ProjectSight project
+    // For now, simulate connection
+    this._projectState.update((proj) => ({ 
+      ...proj, 
+      projectSightLinked: true,
+      projectSightProjectName: proj.name + ' (New)',
+      projectSightProjectId: 'PS-' + Date.now(),
+      projectSightPortfolio: portfolio || 'default-portfolio'
+    }));
+    this.showProjectSightConnectOptions.set(false);
+    this.projectSightPortfolio.set(''); // Reset
   }
 
   onConnectTrimbleConnect(): void {
