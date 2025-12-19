@@ -30,6 +30,7 @@ export class CardComponent {
   cardClicked = output<ICard>();
   imageLoaded = output<Event>();
   imageError = output<Event>();
+  settingsClicked = output<ICard>();
 
   onCardClick(card: ICard): void {
     this.cardClicked.emit(card);
@@ -39,5 +40,9 @@ export class CardComponent {
   }
   onImageError(event: Event): void {
     this.imageError.emit(event);
+  }
+  onSettingsClick(event: Event, card: ICard): void {
+    event.stopPropagation(); // Prevent card click from firing
+    this.settingsClicked.emit(card);
   }
 }

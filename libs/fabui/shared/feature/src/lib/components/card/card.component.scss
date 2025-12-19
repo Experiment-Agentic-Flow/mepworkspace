@@ -246,6 +246,12 @@
         filter: saturate(1);
       }
     }
+    
+    // Show settings button on card hover
+    .card-settings-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
   }
 }
 
@@ -347,6 +353,47 @@
   background: transparent; // No background
   padding: 0; // No padding
   border: none; // No border
+  position: relative; // For positioning settings button
+}
+
+.card-settings-btn {
+  background: none;
+  border: none;
+  padding: 0.375rem;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 0.25rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--modus-wc-color-gray-7, #6a6e79);
+  flex-shrink: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+  transform: translateY(-2px);
+  pointer-events: none;
+  
+  i {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  
+  &:hover {
+    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+  }
+  
+  &:active {
+    background-color: var(--modus-wc-color-gray-1, #cbcdd6);
+  }
+  
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
 }
 
 .card-title-section {
@@ -364,6 +411,7 @@
   line-clamp: 2; // Standard property for compatibility
   -webkit-box-orient: vertical;
   overflow: hidden;
+  padding-right: 2rem; // Make room for settings button
 }
 
 .card-badges {
