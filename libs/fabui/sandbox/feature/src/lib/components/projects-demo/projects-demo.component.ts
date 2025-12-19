@@ -1286,6 +1286,20 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     const project = this.projects().find((p) => p.id === card.id);
     this.onProjectClick(project);
   }
+  
+  onSettingsClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    if (project) {
+      const slug = projectNameToSlug(project.name);
+      if (this.dataAccessFacade.sandboxMode()) {
+        // Navigate to sandbox project settings
+        this.router.navigate(['/sandbox/projects', slug, 'settings']);
+      } else {
+        // Navigate to production project settings
+        this.router.navigate(['/projects', slug, 'settings']);
+      }
+    }
+  }
 
   // Navigate to project details
   onProjectClick(project: Project): void {
