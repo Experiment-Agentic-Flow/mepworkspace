@@ -780,6 +780,16 @@
                     </div>
                   </div>
                 }
+                
+                <!-- Auto-sync checkbox -->
+                <div class="form-field" style="margin-top: 1rem;">
+                  <modus-wc-checkbox
+                    label="Auto-sync access permissions from Trimble Connect"
+                    size="sm"
+                    [checked]="newProject().autoSyncAccess"
+                    (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $event)">
+                  </modus-wc-checkbox>
+                </div>
               </div>
             </div>
 
@@ -855,16 +865,6 @@
                 }
               </div>
             }
-          </div>
-
-          <!-- Automatically sync user access -->
-          <div class="form-field" style="margin-top: 1.5rem;">
-            <modus-wc-checkbox
-              label="Automatically sync user access"
-              size="sm"
-              [checked]="newProject().autoSyncAccess"
-              (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $event)">
-            </modus-wc-checkbox>
           </div>
         </div>
       </div>
