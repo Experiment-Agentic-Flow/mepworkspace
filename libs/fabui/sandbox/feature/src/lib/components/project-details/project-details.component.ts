@@ -7,7 +7,6 @@ import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui
 import { ModusWcBadge, ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
-import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
 // File and folder interfaces
 interface FileItem {
@@ -129,7 +128,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsSidebarComponent],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],

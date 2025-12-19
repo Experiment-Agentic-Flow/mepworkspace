@@ -31,7 +31,7 @@
 // Content Wrapper (Left Column)
 .content-wrapper {
   flex: 1;
-  max-width: calc(100% - 320px);
+  max-width: 100%; // Take full width now that sidebar is removed
   min-width: 0; // Allow flex item to shrink below content size
   min-height: 0;
   overflow: hidden; // Constrain height for scrolling
@@ -1191,7 +1191,7 @@
   }
 }
 
-// Sidebar styles moved to project-details-sidebar component
+// Sidebar removed from project details page
 
 // ============================================================
 // Mobile Responsive
