@@ -22,6 +22,7 @@ import {
 } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
 import { LabelBadgeComponent } from '../tag-badge';
+import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import {
   ModusWcButton,
   ModusWcCheckbox,
@@ -63,6 +64,7 @@ interface SelectOption {
     DxDataGridModule,
     LabelBadgeComponent,
     ModusWcDateFormatPipe,
+    ProjectDetailsSidebarComponent,
   ],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './projects-demo.component.html',
@@ -91,6 +93,9 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
   hideCompleted = signal(false);
+  
+  // Quick View state
+  quickViewProject = signal<Project | null>(null);
 
   // Pagination state for lazy loading
   currentPage = signal(1);
@@ -1299,6 +1304,22 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
         this.router.navigate(['/projects', slug, 'settings']);
       }
     }
+  }
+  
+  onQuickViewClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    if (project) {
+      // Toggle quick view - if same project, close it; otherwise open new
+      if (this.quickViewProject()?.id === project.id) {
+        this.quickViewProject.set(null);
+      } else {
+        this.quickViewProject.set(project);
+      }
+    }
+  }
+  
+  closeQuickView(): void {
+    this.quickViewProject.set(null);
   }
 
   // Navigate to project details

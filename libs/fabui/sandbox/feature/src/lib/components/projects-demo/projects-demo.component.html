@@ -1,5 +1,5 @@
 <!-- FAB-6: Enhanced Projects UI with granular feature flags -->
-<div class="page-container">
+<div class="page-container" [class.with-sidebar]="quickViewProject()">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header -->
@@ -259,7 +259,7 @@
   @if (!initialLoad()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
       <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
-        tableTitle="Project" (cardClicked)="onCardClick($event)" (settingsClicked)="onSettingsClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
+        tableTitle="Project" (cardClicked)="onCardClick($event)" (settingsClicked)="onSettingsClick($event)" (quickViewClicked)="onQuickViewClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
       
       <!-- Empty State -->
@@ -355,6 +355,35 @@
   </div> -->
   </div>
   <!-- End Scrollable Content -->
+  
+  <!-- Quick View Sidebar -->
+  @if (quickViewProject(); as project) {
+    <div class="quick-view-sidebar">
+      <fabui-project-details-sidebar
+        [project]="project"
+        [totalModels]="12"
+        [totalWorkPackages]="24"
+        [completedWorkPackages]="15"
+        [activeWorkPackages]="9"
+        [progressPercentage]="project.completion || 0"
+        [teamMembers]="project.teamSize || 1"
+        [projectManager]="project.projectManager || 'Unassigned'"
+        [foreman]="project.foreman || 'Unassigned'"
+        [priority]="project.priority || 'medium'"
+        [projectTags]="project.tags || []"
+        [createdDate]="project.createdDate || 'N/A'"
+        [lastModifiedDate]="project.lastModifiedDate || 'N/A'">
+      </fabui-project-details-sidebar>
+      
+      <!-- Close Button -->
+      <button
+        class="close-sidebar-btn"
+        aria-label="Close quick view"
+        (click)="closeQuickView()">
+        <i class="modus-icons">close</i>
+      </button>
+    </div>
+  }
 </div>
 
 <!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->

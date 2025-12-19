@@ -178,6 +178,15 @@
             </span>
           }
           
+          <!-- Quick View Icon Button in Thumbnail -->
+          <button
+            class="card-quick-view-btn"
+            aria-label="Quick View"
+            (click)="onQuickViewClick($event, card)"
+            title="Quick View">
+            <i class="modus-icons">visibility_on</i>
+          </button>
+          
           <!-- Settings Icon Button in Thumbnail -->
           <button
             class="card-settings-btn"

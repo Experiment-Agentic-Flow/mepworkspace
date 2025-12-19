@@ -31,6 +31,7 @@ export class CardComponent {
   imageLoaded = output<Event>();
   imageError = output<Event>();
   settingsClicked = output<ICard>();
+  quickViewClicked = output<ICard>();
 
   onCardClick(card: ICard): void {
     this.cardClicked.emit(card);
@@ -44,5 +45,9 @@ export class CardComponent {
   onSettingsClick(event: Event, card: ICard): void {
     event.stopPropagation(); // Prevent card click from firing
     this.settingsClicked.emit(card);
+  }
+  onQuickViewClick(event: Event, card: ICard): void {
+    event.stopPropagation(); // Prevent card click from firing
+    this.quickViewClicked.emit(card);
   }
 }

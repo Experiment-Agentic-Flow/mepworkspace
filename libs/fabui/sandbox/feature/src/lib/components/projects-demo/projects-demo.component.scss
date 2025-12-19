@@ -23,6 +23,14 @@ $transition-easing: ease;
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
   position: relative;
+  
+  // When sidebar is open, adjust layout
+  &.with-sidebar {
+    .scrollable-content {
+      margin-right: 320px; // Make room for sidebar
+      transition: margin-right 0.3s ease-out;
+    }
+  }
 }
 
 // Highlight effect for newly created project
@@ -2130,5 +2138,59 @@ $transition-easing: ease;
         min-width: 200px;
       }
     }
+  }
+}
+
+// ============================================================
+// Quick View Sidebar
+// ============================================================
+.quick-view-sidebar {
+  position: fixed;
+  top: 56px; // Below navbar
+  right: 0;
+  width: 320px;
+  height: calc(100vh - 56px);
+  background: var(--modus-white, white);
+  border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+  z-index: 20; // Above content, below modals
+  overflow: hidden;
+  animation: slideInRight 0.3s ease-out;
+  
+  .close-sidebar-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--modus-wc-color-gray-7, #6a6e79);
+    z-index: 10; // Above sidebar content
+    
+    i {
+      font-size: 1.25rem;
+    }
+    
+    &:hover {
+      background: var(--modus-wc-color-gray-0, #e0e1e9);
+      color: var(--modus-wc-color-gray-9, #252a2e);
+    }
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
   }
 }
