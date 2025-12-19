@@ -27,13 +27,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutoCountContainerComponent } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
-  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareSetupContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -61,6 +59,7 @@ import {
 import {
   AddEndpointComponent,
   AddImageComponent,
+  AutoBranchingRouteSelectorComponent,
   CalibrateScalePaneComponent,
   CanvasComponent,
   CanvasLayoutComponent,
@@ -123,7 +122,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let authenticateApi: AuthenticateApi;
   let autocountApi: AutocountApi;
-  let autocountFacade: AutocountFacade;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
@@ -224,16 +222,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     autocountApi = MockService(AutocountApi, {
       updateSelectedMatches: jest.fn(),
       drawPrimarySearch: jest.fn(),
+      get activeContext$() {
+        return of({ type: AutocountContextType.None } as AutocountContext);
+      },
+      activeContext: signal({ type: AutocountContextType.None } as AutocountContext),
+      get activeContextRequiresCanvas$() {
+        return of(false);
+      },
     });
-    autocountFacade = MockService(AutocountFacade, {
-      activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
-      drawResults$: EMPTY,
-      activeContextRequiresCanvas$: of(false),
-      selectedSearchId: signal(null),
-      selectedSearch: signal({ searchId: 'searchId', isAutomated: false } as SearchResult),
-    });
-    spyOnAllFunctions(autocountFacade);
-    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
     multiWindowService = MockService(MultiWindowService);
     jest.spyOn(multiWindowService, 'onMessage').mockReturnValue(EMPTY as Observable<Message>);
@@ -315,6 +311,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
+      isSelectingEndpointOnDrawing: signal<boolean>(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -430,6 +427,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationPropertiesComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(AutoRenameDrawingsContainerComponent),
+        MockComponent(AutoBranchingRouteSelectorComponent),
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
@@ -480,7 +478,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: AutocountApi, useValue: autocountApi },
-        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -699,7 +696,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('drawingId-2'));
-      autocountFacade.activeContext$ = of({ type: AutocountContextType.None });
 
       createComponent();
       jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
@@ -899,7 +895,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
-      autocountFacade.activeContext$ = of({ type: AutocountContextType.ReviewingOnDrawing });
+      jest
+        .spyOn(autocountApi, 'activeContext$', 'get')
+        .mockReturnValue(of({ type: AutocountContextType.ReviewingOnDrawing }));
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -915,7 +913,10 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
-      autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
+
+      jest
+        .spyOn(autocountApi, 'activeContext$', 'get')
+        .mockReturnValue(of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 }));
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -1249,7 +1250,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         ] as AnnotationGroup[])
       );
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
-      autocountFacade.activeContextRequiresCanvas$ = of(false);
 
       createComponent();
 
@@ -1272,7 +1272,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         ] as AnnotationGroup[])
       );
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
-      autocountFacade.activeContextRequiresCanvas$ = of(false);
 
       createComponent();
 
@@ -1301,7 +1300,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           ] as AnnotationGroup[])
         );
         drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
-        autocountFacade.activeContextRequiresCanvas$ = of(true);
+        jest.spyOn(autocountApi, 'activeContextRequiresCanvas$', 'get').mockReturnValue(of(true));
 
         createComponent();
 
@@ -1557,7 +1556,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.toggleMultiPageRunInProgress).toHaveBeenCalledWith(false);
     });
 
-    it(`should hide all multiPageRun snackbars when multi page run is not in progress`, () => {
+    it(`should hide all multiPageRun snack-bars when multi page run is not in progress`, () => {
       jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of(null));
 
       createComponent();
@@ -1631,7 +1630,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('ngOnInit()', () => {
-    it('should ensure all snackbars are hidden', () => {
+    it('should ensure all snack-bars are hidden', () => {
       createComponent();
 
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
