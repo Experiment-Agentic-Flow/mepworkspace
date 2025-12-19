@@ -345,6 +345,9 @@
       "@hcworkspace/shared/application/network/feature": ["libs/shared/application/network/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
+      "@hcworkspace/shared/content/distributor/management/api": [
+        "libs/shared/content/distributor/management/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/distributor/management/data-access": [
         "libs/shared/content/distributor/management/data-access/src/index.ts"
       ],
