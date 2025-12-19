@@ -11,7 +11,7 @@ describe('Uploads Selectors', () => {
       uploads: {
         isFileUploading: false,
         isFileUploaded: false,
-        uploadingFileName: null,
+        selectedFileName: null,
         lastLoadedAt: null,
         reloadFileUploadsGrid: false,
         reloadResultUploadsGrid: false,
@@ -42,6 +42,8 @@ describe('Uploads Selectors', () => {
         analyticsDownloadUrl: null,
         analyticsGeneratingInProgress: false,
         selectionCleared: false,
+        isDeletedFromTrainingData: false,
+        isDeletedFromTrainingDataFailed: false,
       },
     };
   });
@@ -78,9 +80,9 @@ describe('Uploads Selectors', () => {
     });
   });
 
-  describe('getUploadedFileName', () => {
-    it('should return the uploading file name state', () => {
-      const result = uploadsQuery.getUploadedFileName(storeState);
+  describe('getSelectedFileName', () => {
+    it('should return the selected file name state', () => {
+      const result = uploadsQuery.getSelectedFileName(storeState);
       expect(result).toEqual(null);
     });
   });
@@ -188,6 +190,20 @@ describe('Uploads Selectors', () => {
   describe('getSelectionCleared', () => {
     it('should return the selectionCleared state', () => {
       const result = uploadsQuery.getSelectionCleared(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsDeletedFromTrainingData', () => {
+    it('should return the isDeletedFromTrainingData state', () => {
+      const result = uploadsQuery.getIsDeletedFromTrainingData(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsDeletedFromTrainingDataFailed', () => {
+    it('should return the isDeletedFromTrainingDataFailed state', () => {
+      const result = uploadsQuery.getIsDeletedFromTrainingDataFailed(storeState);
       expect(result).toEqual(false);
     });
   });

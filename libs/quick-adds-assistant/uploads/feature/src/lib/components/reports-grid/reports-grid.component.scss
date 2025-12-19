@@ -62,3 +62,36 @@
   max-width: 200px;
   word-break: normal;
 }
+
+.action-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+}
+
+.menu-item-wrapper.dx-template-wrapper.dx-item-content.dx-menu-item-content {
+  padding: 8px 0 8px 8px;
+}
+
+.menu-item-text {
+  margin-left: 4px;
+  font-weight: $font-weight-bold;
+  font-size: $font-size-12;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.more-icon-container {
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+}
+
+.action-data-row {
+  justify-content: end;
+  display: flex;
+  margin-right: 8px;
+}
