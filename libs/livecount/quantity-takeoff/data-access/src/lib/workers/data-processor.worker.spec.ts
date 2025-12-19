@@ -228,6 +228,94 @@ describe('Data Processor Worker', () => {
     });
   });
 
+  describe('Security Validations', () => {
+    beforeEach(async () => {
+      // Initialize worker for these tests
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-security' });
+      postMessageSpy.mockClear();
+    });
+
+    it('should reject messages with invalid origin', async () => {
+      const requestId = 'invalid-origin-req';
+      const consoleErrorSpy = jest.spyOn(console, 'error');
+      
+      // Create a message event with a non-empty, non-matching origin
+      const invalidOriginEvent = new MessageEvent('message', {
+        data: { type: DataProcessorMessageType.ProjectFields, payload: {}, requestId },
+        origin: 'https://malicious-site.com'
+      });
+      
+      if (messageHandler) {
+        await messageHandler(invalidOriginEvent);
+      }
+      
+      // Should log error and not process the message
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Message received from untrusted origin:',
+        'https://malicious-site.com'
+      );
+      expect(postMessageSpy).not.toHaveBeenCalled();
+    });
+
+    it('should accept messages with empty origin (normal worker communication)', async () => {
+      const requestId = 'valid-empty-origin-req';
+      const mockItems: ConnectFileItem[] = [
+        { id: '1', 'Product Name': 'A', Product: 'A', itemType: '', origin: '' }
+      ];
+      
+      // Simulate normal worker message with empty origin (default)
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProjectFields,
+        payload: { items: mockItems, projectFields: ['id'] },
+        requestId
+      });
+      
+      // Should process normally
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          requestId
+        })
+      );
+    });
+
+    it('should reject messages with missing required properties', async () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error');
+      
+      // Message with no type
+      const invalidMessageEvent = new MessageEvent('message', {
+        data: { payload: {}, requestId: 'test' }
+      });
+      
+      if (messageHandler) {
+        await messageHandler(invalidMessageEvent);
+      }
+      
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Invalid message received: missing required properties'
+      );
+      expect(postMessageSpy).not.toHaveBeenCalled();
+    });
+
+    it('should reject messages with null or undefined data', async () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error');
+      
+      const invalidMessageEvent = new MessageEvent('message', {
+        data: null as any
+      });
+      
+      if (messageHandler) {
+        await messageHandler(invalidMessageEvent);
+      }
+      
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Invalid message received: missing required properties'
+      );
+      expect(postMessageSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('ProjectFields', () => {
     beforeEach(async () => {
       // Ensure worker is initialized for these tests

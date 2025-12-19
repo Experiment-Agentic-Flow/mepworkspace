@@ -255,16 +255,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   @ViewChild('tablePopup') tablePopup: TablePopupComponent;
   @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
-  private destroying = false;
-  //private entryOnBrowser: string;
-  // isClipboardDeleteDisabled: boolean = false;
-  // isClipboardCutDisabled: boolean = false;
-  // isClipboardCopyDisabled: boolean = false;
-  // isClipboardPasteDisabled: boolean = true;
-
   // For canDeactivate
   promptSaveSubject = new EventEmitter<boolean>();
-  private deactivating = false;
 
   valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   readonly rateTableNameInputId = 'rate-table-name';
@@ -333,11 +325,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   constructor(
     public router: Router,
     private route: ActivatedRoute,
-    //private navigationFacade: NavigationFacade,
-    //public labeqRateTableFacade: LabEqRateTableFacade,
     public labEqDbsFacade: LabEqDbsFacade,
     public viewState: ViewState,
-    //public changeHelper: EstimateChangeHelper,
     public translation: TranslocoService,
     public readonly snackbarService: SnackbarService,
     public readonly titleBarService: TitleBarService,
@@ -826,7 +815,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   ngOnDestroy() {
-    this.destroying = true;
     this.unsubscribe.next();
     this.unsubscribe.complete();
 
@@ -1225,18 +1213,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   onOpenSidePanel() {
     if (this.sidePanel) {
-      // if (this.selectedPanelToolbarName === PtbItemNames.changeHistory && !this.changesLoaded) {
-      //   this.changesLoaded = true;
-      //   this.loadHistoryFromService(this.estimate);
-      // }
-
       this.sidePanel.show();
     }
   }
-
-  //removeEmptyRow() {
-  //   this.removeNewRow = "true";
-  //}
 
   onCloseSidePanel() {
     if (this.sidePanel) {

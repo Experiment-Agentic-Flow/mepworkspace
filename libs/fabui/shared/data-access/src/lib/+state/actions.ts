@@ -7,8 +7,8 @@ export const getSampleStrings = createAction('[DataAccess] Get Sample Strings');
 export const getSampleStringsSuccess = createAction('[DataAccess] Get Sample Strings Success', props<{ strings: string[] }>());
 export const getSampleStringsFailure = createAction('[DataAccess] Get Sample Strings Failure', props<{ error: any }>());
 
-export const getProjects = createAction('[DataAccess] Get Projects');
-export const getProjectsSuccess = createAction('[DataAccess] Get Projects Success', props<{ projects: Project[] }>());
+export const getProjects = createAction('[DataAccess] Get Projects', props<{ page?: number, pageSize?: number }>());
+export const getProjectsSuccess = createAction('[DataAccess] Get Projects Success', props<{ projects: Project[], totalCount: number, totalActiveProjects: number, totalAvgCompletion: number, append?: boolean }>());
 export const getProjectsFailure = createAction('[DataAccess] Get Projects Failure', props<{ error: any }>());
 
 export const getUsers = createAction('[DataAccess] Get Users');

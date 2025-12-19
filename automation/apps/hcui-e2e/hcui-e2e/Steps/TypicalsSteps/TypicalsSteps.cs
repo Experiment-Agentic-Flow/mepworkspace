@@ -717,7 +717,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenAreaWorkbreakdownValuesAndTheTotalLaborHoursInFinalPricingShouldBeUpdated()
     {
       _breakdownFactoringHelper.VerifyUpdatedValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[7]);
-      _navigationMenuPage.ClickCloseoutLink();
+      //_navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _finalPricingPage.IsDownloadEstimateButtonVisible();
       _finalPricingHelper.LaborCalculations(finalPricing[12]);
