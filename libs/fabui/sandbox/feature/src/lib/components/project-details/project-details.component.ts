@@ -6,7 +6,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcBadge, ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
-import { ProjectSettingsComponent } from '../project-settings/project-settings.component';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
@@ -130,7 +129,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, ProjectSettingsComponent, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsSidebarComponent],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsSidebarComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -946,6 +945,14 @@ export class ProjectDetailsComponent implements OnInit {
       console.log('[DEBUG] Navigating to /projects'); // TODO: Remove after testing
       // Navigate back to main Projects page
       this.router.navigate(['/projects']);
+    }
+  }
+
+  onNavigateToSettings(): void {
+    const proj = this.project();
+    if (proj) {
+      const slug = projectNameToSlug(proj.name);
+      this.router.navigate(['/sandbox/projects', slug, 'settings']);
     }
   }
 
