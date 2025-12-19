@@ -840,225 +840,112 @@
 }
 
 // Integration Cards
-.integration-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+// Integration Groups (matching project settings style)
+.integration-group {
   margin-bottom: 1.5rem;
-}
-
-.integration-card {
-  border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  padding: 1.5rem;
+  background-color: white;
   border-radius: 0.5rem;
-  background-color: var(--modus-wc-color-white, #fff);
-  padding: 1.25rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-  z-index: 1;
-
-  &:hover {
-    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-    box-shadow: 0 2px 8px rgba(0, 99, 163, 0.1);
+  border: 1px solid #e0e1e9;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  .integration-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0;
+  }
+  
+  .integration-info {
+    flex: 1;
+  }
+  
+  .integration-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #252a2e;
+    margin: 0 0 0.25rem 0;
+  }
+  
+  .integration-description {
+    font-size: 0.875rem;
+    color: #6a6e79;
+    margin: 0;
   }
 
-  &.active {
-    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    box-shadow: 0 2px 8px rgba(0, 99, 163, 0.15);
+  .integration-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+
+    .toggle-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #252a2e;
+    }
+  }
+  
+  .integration-details {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0e1e9;
     
-    // Disabled state for active cards (connect to existing mode)
-    &.disabled {
-      cursor: not-allowed;
-      opacity: 0.9;
-      
-      &:hover {
-        border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-        box-shadow: 0 2px 8px rgba(0, 99, 163, 0.15);
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+
+      .radio-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #252a2e;
+        cursor: pointer;
+
+        &.disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        input[type="radio"] {
+          width: 16px;
+          height: 16px;
+          cursor: pointer;
+          
+          &:disabled {
+            cursor: not-allowed;
+          }
+        }
+        
+        .radio-label-text {
+          flex: 1;
+        }
+      }
+    }
+
+    .empty-state-box {
+      padding: 2rem;
+      background-color: #f9fafb;
+      border: 1px dashed #dce0e5;
+      border-radius: 0.375rem;
+      text-align: center;
+
+      .empty-state-text {
+        margin: 0;
+        font-size: 0.875rem;
+        color: #6a6e79;
       }
     }
   }
 }
 
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0;
-}
-
-.card-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--modus-wc-color-gray-7, #585c65);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  svg {
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-  }
-}
-
-.card-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--modus-wc-color-gray-9, #353a40);
-  flex: 1;
-}
-
-.card-toggle {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-// Custom toggle switch
-.custom-toggle {
-  position: relative;
-  display: inline-block;
-  width: 60px;
-  height: 28px;
-  cursor: pointer;
-
-  &.disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-
-  .toggle-slider {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #cbd5e1;
-    border-radius: 28px;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    padding: 0 4px;
-
-    &::before {
-      content: '';
-      position: absolute;
-      height: 20px;
-      width: 20px;
-      left: 4px;
-      bottom: 4px;
-      background-color: white;
-      border-radius: 50%;
-      transition: all 0.3s ease;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .toggle-label {
-      position: absolute;
-      right: 8px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: white;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-  }
-
-  input:checked + .toggle-slider {
-    background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-
-    &::before {
-      transform: translateX(32px);
-    }
-
-    .toggle-label {
-      opacity: 1;
-    }
-  }
-
-  input:disabled + .toggle-slider {
-    cursor: not-allowed;
-  }
-
-  &:not(.disabled):hover input:not(:disabled) + .toggle-slider {
-    background-color: #94a3b8;
-  }
-
-  &:not(.disabled):hover input:checked:not(:disabled) + .toggle-slider {
-    background-color: #0052cc;
-  }
-}
-
-.card-content {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  animation: slideDown 0.2s ease;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    max-height: 0;
-  }
-  to {
-    opacity: 1;
-    max-height: 500px;
-  }
-}
-
-// Radio Groups (within cards)
-.radio-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  margin: 0 0 1rem 0;
-}
-
-.radio-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-  color: var(--modus-wc-color-gray-8, #464b52);
-  cursor: pointer;
-  padding: 0.5rem;
-  border-radius: 0.25rem;
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-  }
-
-  input[type="radio"] {
-    margin: 0;
-    cursor: pointer;
-  }
-
-  // Disabled state
-  &.disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    
-    &:hover {
-      background-color: transparent;
-    }
-    
-    input[type="radio"] {
-      cursor: not-allowed;
-    }
-  }
-}
-
+// Conditional Fields
 .conditional-field {
   margin-top: 1rem;
 }
@@ -1069,20 +956,6 @@
   color: var(--modus-wc-color-gray-9, #353a40);
   margin-bottom: 0.5rem;
   display: block;
-}
-
-.empty-state-box {
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.375rem;
-  padding: 1.5rem;
-  background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-  text-align: center;
-}
-
-.empty-state-text {
-  font-size: 0.875rem;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
-  margin: 0;
 }
 
 // Wizard Actions (Navigation Buttons)
