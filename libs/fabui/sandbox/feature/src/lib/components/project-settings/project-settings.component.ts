@@ -281,26 +281,26 @@ export class ProjectSettingsComponent implements OnInit {
 
   // Project color options - 20 colors
   projectColors = [
-    '#0e416c', // Trimble Blue (default)
-    '#3b82f6', // Blue
-    '#2563eb', // Blue 600
-    '#1e40af', // Blue 800
-    '#06b6d4', // Cyan
-    '#0891b2', // Cyan 600
-    '#14b8a6', // Teal
-    '#0d9488', // Teal 600
-    '#10b981', // Green
-    '#059669', // Green 600
-    '#22c55e', // Green 500
-    '#84cc16', // Lime
-    '#f59e0b', // Amber
-    '#f97316', // Orange
-    '#ef4444', // Red
-    '#dc2626', // Red 600
-    '#ec4899', // Pink
-    '#d946ef', // Fuchsia
-    '#8b5cf6', // Purple
-    '#6366f1', // Indigo
+    '#E6194B', // Red
+    '#3CB44B', // Green
+    '#FFE119', // Yellow
+    '#4363D8', // Blue
+    '#F58231', // Orange
+    '#911EB4', // Purple
+    '#42D4F4', // Cyan
+    '#F032E6', // Magenta
+    '#BFEF45', // Lime
+    '#FABED4', // Pink
+    '#469990', // Teal
+    '#DCBEFF', // Lavender
+    '#9A6324', // Brown
+    '#FFFAC8', // Beige
+    '#800000', // Maroon
+    '#AAFFC3', // Mint
+    '#808000', // Olive
+    '#FFD8B1', // Apricot
+    '#000075', // Navy
+    '#A9A9A9', // Grey
   ];
 
   // Navigation items
