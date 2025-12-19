@@ -34,4 +34,3 @@ export interface ProjectFile {
   status: ProjectFileStatus;
   selected?: boolean;
 }
-

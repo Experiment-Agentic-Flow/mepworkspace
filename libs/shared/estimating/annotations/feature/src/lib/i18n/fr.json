@@ -102,7 +102,8 @@
     "pathwayContents": "Contenu du parcours",
     "yes": "Oui",
     "no": "Non",
-    "noMeasurements": "Aucune mesure"
+    "noMeasurements": "Aucune mesure",
+    "selectOnDrawing": "Sélectionnez sur le dessin"
   },
   "canvas": {
     "flyout": {

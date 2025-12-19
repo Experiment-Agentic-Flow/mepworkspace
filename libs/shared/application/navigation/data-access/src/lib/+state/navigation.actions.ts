@@ -47,3 +47,9 @@ export const setTrimbleAssistantVisible = createAction(
   '[Navigation] Set Trimble Assistant',
   props<{ isTrimbleAssistantVisible: boolean }>()
 );
+
+
+export const setApplicationName = createAction(
+  '[Navigation] Set Application Name',
+  props<{ applicationName: string }>()
+);
