@@ -21,7 +21,6 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createScrollOptions,
-  addOrRemoveReadOnlyCSS,
   createMEPCellNotification,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -68,6 +67,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
+import { SummaryDiscountMultiplierCellTemplateComponent } from './templates/summary-discount-multiplier-cell-template.component';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -199,7 +199,7 @@ export class SummaryGridComponent implements OnInit {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;      
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -932,25 +932,6 @@ export class SummaryGridComponent implements OnInit {
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.requestOptions.groupKeys = [...groupKeys];
-
-    const isGroupingApplied = groupKeys.length > 0;
-    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
-    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
-
-    if (editingOptions.allowUpdating !== !isGroupingApplied) {
-      editingOptions.allowUpdating = !isGroupingApplied;
-      this.mepGrid.dxGrid.instance.beginUpdate();
-      columns
-        .filter((column) => column.allowEditing)
-        .forEach((column) => {
-          this.mepGrid.dxGrid.instance.columnOption(
-            column.dataField,
-            'cssClass',
-            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
-          );
-        });
-      this.mepGrid.dxGrid.instance.endUpdate();
-    }
   }
 
   private setupGetPriceButtonOptions() {
