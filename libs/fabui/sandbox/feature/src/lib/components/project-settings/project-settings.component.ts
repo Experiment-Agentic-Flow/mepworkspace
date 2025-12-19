@@ -1280,13 +1280,14 @@ export class ProjectSettingsComponent implements OnInit {
 
   // Input change handlers
   onModusInputChange(field: keyof Project, event: any): void {
-    const value = event.detail;
+    // Handle both text-input and textarea events
+    const value = event.detail?.target?.value ?? event.detail?.value ?? event.detail ?? '';
     this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
 
   onModusTextInputChange(field: keyof Project, event: any): void {
-    const value = event.detail;
+    const value = event.detail ?? '';
     this._projectState.update((proj) => ({ ...proj, [field]: value }));
     this.clearValidationError(field);
   }
