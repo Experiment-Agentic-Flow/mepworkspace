@@ -1,7 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-// Import Modus Web Components CSS (required for styling)
-@import '@trimble-oss/moduswebcomponents/modus-wc-styles.css'; // Import the main Trimble theme file which includes all necessary styles
+// Modus Web Components CSS is loaded via project.json styles array
 
 // Note: DevExtreme themes are loaded dynamically by DevExtremeThemeService
 // The service injects the appropriate theme CSS file based on the current theme

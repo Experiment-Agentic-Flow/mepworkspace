@@ -1,0 +1,99 @@
+.viewer-page-container {
+  background-color: #f9fafb;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: visible; // Changed from hidden to allow gizmo to be visible
+}
+
+tc-fab-viewer-3d {
+  flex: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
+  position: relative;
+  
+  // Remove contain property - it interferes with canvas coordinate calculations
+  // contain: layout style;
+}
+
+// Custom Toolbar - Top Left (multiple buttons)
+.custom-toolbar-left {
+  position: absolute;
+  top: calc(1rem - 6px); // 6px higher to align with main toolbar
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: white;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+// Legacy class for backwards compatibility
+.custom-toolbar-layers {
+  position: absolute;
+  top: calc(1rem - 6px);
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  gap: 0.5rem;
+  background: white;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0.375rem rgba(0, 0, 0, 0.15);
+}
+
+.custom-tool-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.25rem;
+  background-color: #f5f5f5;
+  color: #474655;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #e8e8e8;
+  }
+
+  &:active,
+  &.active {
+    background-color: #d9d9d9;
+  }
+
+  // Icon styling - using Connect icon font
+  i {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+}
+
+// Feature disabled message
+.feature-disabled-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: #f9fafb;
+  
+  p {
+    font-size: 1.125rem;
+    color: var(--modus-gray-7, #6a6e79);
+    text-align: center;
+  }
+}

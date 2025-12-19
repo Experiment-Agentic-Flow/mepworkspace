@@ -9,8 +9,25 @@
     
     <!-- Modus Icons - Outlined style -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons@1/dist/modus-outlined/fonts/modus-icons.css">
+    
+    <!-- Connect icons (for fab-3d-viewer toolbar) - FROM CDN -->
+    <!-- Preload Connect icons font to ensure icons display correctly -->
+    <link
+      rel="preload"
+      href="https://resources.connect.trimble.com/1.22.0/fonts/tcw_svg.woff"
+      as="font"
+      type="font/woff"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://resources.connect.trimble.com/1.22.0/fonts/icon-font.min.css"
+      crossorigin="anonymous"
+    />
+    
+    <!-- FAB 3D Viewer CSS loaded via project.json styles array -->
   </head>
   <body>
-    <app-root></app-root></script>
+    <app-root></app-root>
   </body>
 </html>
