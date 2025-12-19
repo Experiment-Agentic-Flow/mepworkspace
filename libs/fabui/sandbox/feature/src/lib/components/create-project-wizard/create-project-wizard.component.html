@@ -726,7 +726,7 @@
         <p class="section-description">Choose which platforms to integrate with your project (optional)</p>
 
         <div class="form-section">
-          <!-- Trimble Connect Integration -->
+          <!-- Trimble Connect Integration (Always On, Disabled) -->
           <div class="integration-group">
             <div class="integration-header">
               <div class="integration-info">
@@ -734,40 +734,37 @@
                 <p class="integration-description">Cloud-based collaboration and model coordination</p>
               </div>
               <div class="integration-toggle">
-                <span class="toggle-label">{{ trimbleConnectActive() ? 'On' : 'Off' }}</span>
+                <span class="toggle-label">Connected</span>
                 <button
                   type="button"
-                  class="fabui-toggle"
+                  class="fabui-toggle disabled"
                   role="switch"
-                  [class.checked]="trimbleConnectActive()"
-                  [attr.aria-checked]="trimbleConnectActive()"
-                  [disabled]="isTrimbleConnectCheckboxDisabled()"
-                  (click)="toggleTrimbleConnect()">
+                  [class.checked]="true"
+                  [attr.aria-checked]="true"
+                  disabled
+                  title="Trimble Connect integration cannot be disabled">
                   <span class="toggle-thumb"></span>
                 </button>
               </div>
             </div>
             
-            @if (trimbleConnectActive()) {
               <div class="integration-details">
                 <div class="radio-group">
-                  <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('trimbleConnect')">
+                  <label class="radio-label">
                     <input
                       type="radio"
                       name="trimbleConnectMode"
                       value="create"
-                      [disabled]="isIntegrationModeDisabled('trimbleConnect')"
                       [checked]="newProject().trimbleConnectMode === 'create'"
                       (change)="onSelectChange('trimbleConnectMode', $event)"
                     />
                     <span class="radio-label-text">Create new Trimble Connect project</span>
                   </label>
-                  <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('trimbleConnect')">
+                  <label class="radio-label">
                     <input
                       type="radio"
                       name="trimbleConnectMode"
                       value="link"
-                      [disabled]="isIntegrationModeDisabled('trimbleConnect')"
                       [checked]="newProject().trimbleConnectMode === 'link'"
                       (change)="onSelectChange('trimbleConnectMode', $event)"
                     />
@@ -784,8 +781,7 @@
                   </div>
                 }
               </div>
-            }
-          </div>
+            </div>
 
           <!-- ProjectSight Integration -->
           <div class="integration-group">
