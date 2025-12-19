@@ -125,6 +125,7 @@
     "searchForReplacementTitle": "Rechercher un remplacement",
     "assemblyToReplace": "Assemblage à remplacer",
     "selectReplacement": "Remplacement sélectionné",
+    "replaceCheckboxText": "Remplacer tous les {{numberOfAssemblies}} assemblages identiques dans la piste d'audit",
     "grid": {
       "takeoffType": "Type de décollage",
       "count": "Nombre",
