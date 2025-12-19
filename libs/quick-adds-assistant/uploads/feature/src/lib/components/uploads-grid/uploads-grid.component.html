@@ -88,12 +88,15 @@
         alignment="center"
         [width]="100"
       >
-        <div *dxTemplate="let mkc of 'action'">
+        <div *dxTemplate="let mkc of 'action'" class="action-data-row">
           <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
-            <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
+
           </ng-container>
           <ng-container *ngIf="mkc.data.status === uploadStatus.Paused || mkc.data.status === uploadStatus.Processing">
-            <div class="action-pair">
+            <div class="action-container">
               <ng-container [ngSwitch]="mkc.data.status">
                 <ng-container
                   *ngSwitchCase="uploadStatus.Paused"
@@ -114,7 +117,9 @@
           </ng-container>
 
           <ng-container *ngIf="mkc.data.status === uploadStatus.Pending">
-            <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
           </ng-container>
         </div>
 
