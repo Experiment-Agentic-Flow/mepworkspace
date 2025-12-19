@@ -171,6 +171,38 @@
                 ></modus-wc-select>
               </div>
 
+              <!-- General Contractor -->
+              <div class="form-field">
+                <label class="field-label">General Contractor</label>
+                <div class="contact-input-wrapper">
+                  <modus-wc-text-input
+                    placeholder="Enter or select general contractor"
+                    [value]="project().generalContractor || ''"
+                    [required]="true"
+                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
+                    (inputChange)="onContactInputChange('gc', $event)"
+                    (blur)="onContactInputBlur('gc')"
+                    (focus)="toggleContactDropdown('gc')"
+                  ></modus-wc-text-input>
+                  
+                  @if (showGCDropdown() && getFilteredContacts('gc').length > 0) {
+                    <div class="contact-dropdown">
+                      @for (contact of getFilteredContacts('gc'); track contact.name) {
+                        <div class="contact-option" (click)="selectContact('gc', contact.name)">
+                          <div class="contact-avatar">{{ contact.initials }}</div>
+                          <div class="contact-info">
+                            <span class="contact-name">{{ contact.name }}</span>
+                            @if (contact.roles.includes('gc')) {
+                              <span class="contact-role-badge">Previously used as GC</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
               <!-- Description -->
               <div class="form-field">
                 <modus-wc-textarea
@@ -1226,38 +1258,6 @@
           
           <div class="settings-section">
             <div class="section-content">
-              
-              <!-- General Contractor - Full width first -->
-              <div class="form-field">
-                <label class="field-label">General Contractor</label>
-                <div class="contact-input-wrapper">
-                  <modus-wc-text-input
-                    placeholder="Enter or select general contractor"
-                    [value]="project().generalContractor || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
-                    (inputChange)="onContactInputChange('gc', $event)"
-                    (blur)="onContactInputBlur('gc')"
-                    (focus)="toggleContactDropdown('gc')"
-                  ></modus-wc-text-input>
-                  
-                  @if (showGCDropdown() && getFilteredContacts('gc').length > 0) {
-                    <div class="contact-dropdown">
-                      @for (contact of getFilteredContacts('gc'); track contact.name) {
-                        <div class="contact-option" (click)="selectContact('gc', contact.name)">
-                          <div class="contact-avatar">{{ contact.initials }}</div>
-                          <div class="contact-info">
-                            <span class="contact-name">{{ contact.name }}</span>
-                            @if (contact.roles.includes('gc')) {
-                              <span class="contact-role-badge">Previously used as GC</span>
-                            }
-                          </div>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
               
               <div class="form-row form-row-two">
                 <!-- Foreman -->

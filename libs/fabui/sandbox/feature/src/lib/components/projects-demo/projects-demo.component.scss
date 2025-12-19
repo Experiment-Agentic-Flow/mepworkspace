@@ -24,11 +24,13 @@ $transition-easing: ease;
   overflow-y: auto; // Make THIS the scroll container
   position: relative;
   
-  // When sidebar is open, adjust layout
+  // When sidebar is open, adjust layout on medium+ screens
   &.with-sidebar {
-    .scrollable-content {
-      margin-right: 320px; // Make room for sidebar
-      transition: margin-right 0.3s ease-out;
+    @media (min-width: 768px) {
+      .scrollable-content {
+        margin-right: 320px; // Make room for sidebar
+        transition: margin-right 0.3s ease-out;
+      }
     }
   }
 }
@@ -2146,16 +2148,32 @@ $transition-easing: ease;
 // ============================================================
 .quick-view-sidebar {
   position: fixed;
-  top: 56px; // Below navbar
-  right: 0;
-  width: 320px;
-  height: calc(100vh - 56px);
   background: var(--modus-white, white);
-  border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
   box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
   z-index: 20; // Above content, below modals
   overflow: hidden;
-  animation: slideInRight 0.3s ease-out;
+  
+  // Mobile: Bottom sheet
+  @media (max-width: 767px) {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70vh;
+    max-height: 70vh;
+    border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    border-radius: 1rem 1rem 0 0;
+    animation: slideInUp 0.3s ease-out;
+  }
+  
+  // Medium+ screens: Side panel
+  @media (min-width: 768px) {
+    top: 56px; // Below navbar
+    right: 0;
+    width: 320px;
+    height: calc(100vh - 56px);
+    border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    animation: slideInRight 0.3s ease-out;
+  }
   
   .close-sidebar-btn {
     position: absolute;
@@ -2184,6 +2202,32 @@ $transition-easing: ease;
   }
 }
 
+// Mobile backdrop overlay
+@media (max-width: 767px) {
+  .quick-view-sidebar::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+    animation: fadeIn 0.3s ease-out;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 @keyframes slideInRight {
   from {
     transform: translateX(100%);
@@ -2191,6 +2235,15 @@ $transition-easing: ease;
   }
   to {
     transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
     opacity: 1;
   }
 }
