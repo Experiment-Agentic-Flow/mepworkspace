@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TakeoffAssemblyToReplaceGridColumnDefinition } from './takeoff-assembly-to-replace-grid-column-definition';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
   let service: TakeoffAssemblyToReplaceGridColumnDefinition;
@@ -77,7 +78,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
         
-        const result = customizeText.call({} as any, { value: 'C' });
+        const result = customizeText.call({} as any, { value: AssemblyType.Count });
         expect(result).toBe('estimateTakeoffFeature.replaceAssembly.grid.count');
       });
 
@@ -85,7 +86,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
         
-        const result = customizeText.call({} as any, { value: 'L' });
+        const result = customizeText.call({} as any, { value: AssemblyType.Length });
         expect(result).toBe('estimateTakeoffFeature.replaceAssembly.grid.length');
       });
 
@@ -93,7 +94,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
         
-        const result = customizeText.call({} as any, { value: 'LnC' });
+        const result = customizeText.call({} as any, { value: AssemblyType.LengthAndCount });
         expect(result).toBe('estimateTakeoffFeature.replaceAssembly.grid.lengthAndCount');
       });
 

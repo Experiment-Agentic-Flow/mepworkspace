@@ -50,22 +50,26 @@ describe('ModusWcDateFormatPipe', () => {
   describe('pickerToIso', () => {
     it('converts dd-mm-yyyy to ISO string', () => {
       const result = pipe.pickerToIso('15-03-2024', 'dd-mm-yyyy');
-      expect(result).toMatch(/^2024-03-15T/);
+      const expected = new Date(2024, 2, 15, 0, 0, 0, 0).toISOString();
+      expect(result).toBe(expected);
     });
 
     it('converts dd/mm/yyyy to ISO string', () => {
       const result = pipe.pickerToIso('15/03/2024', 'dd/mm/yyyy');
-      expect(result).toMatch(/^2024-03-15T/);
+      const expected = new Date(2024, 2, 15, 0, 0, 0, 0).toISOString();
+      expect(result).toBe(expected);
     });
 
     it('converts yyyy/mm/dd to ISO string', () => {
       const result = pipe.pickerToIso('2024/03/15', 'yyyy/mm/dd');
-      expect(result).toMatch(/^2024-03-15T/);
+      const expected = new Date(2024, 2, 15, 0, 0, 0, 0).toISOString();
+      expect(result).toBe(expected);
     });
 
     it('converts yyyy-mm-dd to ISO string', () => {
       const result = pipe.pickerToIso('2024-03-15', 'yyyy-mm-dd');
-      expect(result).toMatch(/^2024-03-15T/);
+      const expected = new Date(2024, 2, 15, 0, 0, 0, 0).toISOString();
+      expect(result).toBe(expected);
     });
 
     it('returns empty string for invalid date parts', () => {
@@ -95,7 +99,8 @@ describe('ModusWcDateFormatPipe', () => {
 
     it('converts picker string to ISO when option is iso8601', () => {
       const result = pipe.transform('15-03-2024', 'dd-mm-yyyy', 'iso8601');
-      expect(result).toMatch(/^2024-03-15T/);
+      const expected = new Date(2024, 2, 15, 0, 0, 0, 0).toISOString();
+      expect(result).toBe(expected);
       expect(new Date(result).toISOString()).toBe(result);
     });
 

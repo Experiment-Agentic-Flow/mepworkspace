@@ -1,13 +1,13 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CrudService, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { CrudService, JsonPatch, PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 import { catchError, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { Item } from '../models/viewmodel/item';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { DuplicateImage } from '../models/viewmodel/duplicateImage';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemsPatchChunk } from './items-patch-chunk.model';
-import { PageResponse } from '../models/page-response/page-response.model';
+import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 
 @Injectable({
   providedIn: 'root',
@@ -140,50 +140,15 @@ export class CostLibraryItemService extends CrudService {
     );
   }
 
-  // Retrieve metadata about total items and pages
+  /**
+   * Fetches cost library items by libraryId, handling pagination.
+   * Several concurrent requests are made to fetch all the items, up to the predefined concurrency limit.
+   */
   getItemsByLibraryId(libraryId: string): Observable<ItemDto[]> {
-    return this.getItemsWithPaging(libraryId, 1, 10).pipe(
-      mergeMap((firstPage) => {
-        if (!firstPage || firstPage.totalElements === 0) {
-          return of([]);
-        }
-
-        const totalItems = firstPage.totalElements;
-        const pageSize = 500;
-        const totalPages = Math.ceil(totalItems / pageSize);
-        
-        // If all items fit in one page, fetch that single page
-        if (totalPages <= 1) {
-          return this.getItemsWithPaging(libraryId, 1, pageSize).pipe(
-            map(page => page.items || [])
-          );
-        }
-        
-        // Create an array of page numbers (starting at 1)
-        const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
-        
-        // Create observables for each page request
-        const pageRequestObservables = pageNumbers.map(pageNumber => 
-          this.getItemsWithPaging(libraryId, pageNumber, pageSize).pipe(
-            map(page => page.items || []),
-            catchError(error => {
-              console.error(`Failed to fetch page ${pageNumber}:`, error);
-              return of([] as ItemDto[]); // Return empty array on error
-            })
-          )
-        );
-        
-        // Process page requests with the specified concurrency limit
-        return from(pageRequestObservables).pipe(
-          mergeMap(pageObservable => pageObservable, this.concurrencyLimit),
-          toArray(),
-          map(pageResults => {
-            // Flatten the array of page results into a single array of items
-            return pageResults.flat();
-          })
-        );
-      })
-    );
+    return PaginatedRequestHandler.fetchAllPages({
+      fetchPage: (pageNumber, pageSize) => this.getItemsWithPaging(libraryId, pageNumber, pageSize),
+      concurrencyLimit: this.concurrencyLimit
+    });
   }
 
   private getItemsWithPaging(libraryId: string, pageNumber: number, pageSize: number): Observable<PageResponse<ItemDto>> {

@@ -228,7 +228,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:slug',
     loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component').then(
+      import('libs/fabui/project/feature/src/lib/components/project-details/project-details.component').then(
         (m) => m.ProjectDetailsComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
