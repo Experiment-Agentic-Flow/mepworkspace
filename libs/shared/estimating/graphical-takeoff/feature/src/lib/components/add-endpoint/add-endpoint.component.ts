@@ -110,7 +110,7 @@ export class AddEndpointComponent {
     this.endPointForm.reset();
     this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
-    // reset start points after creating connections
+    // reset start points on cancel
     this.sharedGraphicalTakeoffFacade.startPointsForConnection.set([]);
   }
 }
