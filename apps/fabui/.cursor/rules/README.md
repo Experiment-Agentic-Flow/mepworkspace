@@ -16,6 +16,7 @@
 | **Fix console.log issues** | [No Console.log](./no-console-log.mdc) |
 | **Write better commit messages** | [Commit Conventions](./commit-conventions.mdc) |
 | **Use Modus components** | [Modus 2.0 Components](./modus-2.0-components.mdc) |
+| **Implement dark mode** | [Dark Mode Requirements](./dark-mode-requirements.mdc) ⭐ |
 | **Implement a new feature** | [Creating a New Feature](#creating-a-new-feature) |
 
 ---
@@ -75,6 +76,14 @@
    - **Package:** `@trimble-oss/moduswebcomponents-angular@1.0.0-ng19`
    - **This is Modus 2.0 - FAB UI uses Modus 2.0, not Modus 1.0**
 
+7. **[Dark Mode Requirements](./dark-mode-requirements.mdc)** ⭐ **MANDATORY**
+   - All components MUST support dark mode
+   - Use theme-aware CSS variables only
+   - No hardcoded colors allowed
+   - Testing checklist for dark mode
+   - Reference examples and patterns
+   - **Dark mode is not optional—it's required**
+
 ---
 
 ### 🛠️ Tier 2: Development Guides
@@ -89,7 +98,7 @@
    - Dependency injection patterns
    - RxJS best practices
 
-8. **[TypeScript Standards](./typescript-standards.mdc)**
+9. **[TypeScript Standards](./typescript-standards.mdc)**
    - Strict mode (required)
    - No `any` types
    - Type guards and narrowing
@@ -165,27 +174,34 @@
     - Icon usage patterns
     - Size and color customization
 
-17. **[Modus Styling Guidelines](./modus-styling-guidelines.mdc)**
+17. **[Dark Mode Requirements](./dark-mode-requirements.mdc)** ⭐ **MANDATORY**
+    - All components MUST support dark mode
+    - Theme-aware CSS variables only
+    - No hardcoded colors allowed
+    - Testing checklist and examples
+    - **Dark mode is required, not optional**
+
+18. **[Modus Styling Guidelines](./modus-styling-guidelines.mdc)**
     - Color variables and tokens
     - Spacing standards (rem units)
     - Icon implementation rules
 
-18. **[Page Layout Standards](./page-layout-standards.mdc)**
+19. **[Page Layout Standards](./page-layout-standards.mdc)**
     - Page container patterns
     - Page header standards
     - Responsive breakpoints
 
-19. **[Fixed Header Pattern](./fixed-header-pattern.mdc)**
+20. **[Fixed Header Pattern](./fixed-header-pattern.mdc)**
     - Sticky header implementation
     - Z-index hierarchy
     - Scroll behavior
 
-20. **[Modal Form Alignment Pattern](./modal-form-alignment-pattern.mdc)**
+21. **[Modal Form Alignment Pattern](./modal-form-alignment-pattern.mdc)**
     - Modal form layout
     - Field alignment rules
     - Grid patterns
 
-21. **[Card Design Standards](./card-design-standards.mdc)**
+22. **[Card Design Standards](./card-design-standards.mdc)**
     - Card height standards
     - Card grid layouts
     - Full-width patterns

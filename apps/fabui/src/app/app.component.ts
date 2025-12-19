@@ -10,6 +10,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, startWith, take, takeUntil } from 'rxjs/operators';
 import { AppState, Storage } from './+state/app.reducer';
+import { DevExtremeThemeService } from './services/devextreme-theme.service';
 
 validateDevExtremeLicense();
 @Component({
@@ -33,7 +34,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private actions$: Actions,
     private router: Router,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private devExtremeThemeService: DevExtremeThemeService // Initialize DevExtreme theme service
   ) {
     let isSidebarExpanded = false;
 

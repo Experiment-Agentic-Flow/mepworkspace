@@ -50,12 +50,22 @@
             "glob": "**/*.json",
             "input": "libs/shared/application/error/feature/src/lib/assets/i18n",
             "output": "/assets/i18n/sharedError"
+          },
+          {
+            "glob": "dx.material.blue.light.css",
+            "input": "node_modules/devextreme/dist/css",
+            "output": "/assets/devextreme"
+          },
+          {
+            "glob": "dx.material.blue.dark.css",
+            "input": "node_modules/devextreme/dist/css",
+            "output": "/assets/devextreme"
           }
         ],
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
-          "node_modules/devextreme/dist/css/dx.light.css",
+          // Note: dx.light.css and dx.dark.css are loaded dynamically by DevExtremeThemeService
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
           "apps/fabui/src/styles.scss"

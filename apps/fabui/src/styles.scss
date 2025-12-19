@@ -3,6 +3,9 @@
 // Import Modus Web Components CSS (required for styling)
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css'; // Import the main Trimble theme file which includes all necessary styles
 
+// Note: DevExtreme themes are loaded dynamically by DevExtremeThemeService
+// The service injects the appropriate theme CSS file based on the current theme
+
 /* You can add global styles to this file, and also import other style files */
 
 /* ========================================
@@ -86,4 +89,41 @@ body {
   font-feature-settings: 'liga';
   -webkit-font-feature-settings: 'liga';
   -moz-font-feature-settings: 'liga';
+}
+
+/* ========================================
+   🎨 THEME-AWARE CSS VARIABLES
+   ======================================== */
+
+// Custom FAB UI color overrides for light mode
+// These preserve the original custom colors while allowing dark mode to use Modus defaults
+:root[data-theme='modus-modern-light'],
+:root[data-theme='modus-classic-light'] {
+  // Override Modus WC base colors to match FAB UI custom design
+  --modus-wc-color-base-page: #f9fafb; // Custom light gray instead of white
+  --modus-wc-color-base-100: #fff; // Keep cards white
+  --modus-wc-color-base-200: #f1f1f6; // Custom hover state
+  --modus-wc-color-base-300: #e0e1e9; // Custom border color
+  
+  // Theme-aware shadow variables
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.24);
+  --fab-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fab-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --fab-shadow-overlay: rgba(37, 41, 51, 0.7);
+}
+
+// Dark mode uses standard Modus colors (no overrides needed)
+:root[data-theme='modus-modern-dark'],
+:root[data-theme='modus-classic-dark'] {
+  // Theme-aware shadow variables (darker for dark mode)
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --fab-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --fab-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --fab-shadow-overlay: rgba(0, 0, 0, 0.8);
 }
