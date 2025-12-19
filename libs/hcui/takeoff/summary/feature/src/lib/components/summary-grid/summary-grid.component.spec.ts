@@ -23,6 +23,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
@@ -134,6 +135,11 @@ describe('SummaryGridComponent', () => {
 
     const dialogServiceStub = MockService(MepDialogService);
 
+    const distributorManagementApiStub = MockService(DistributorManagementApi, {
+      loadedRelationships$: of({ items: [{ id: '1', distributorName: 'Test Distributor' }], totalCount: 1 }),
+      loadRelationships: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -177,6 +183,7 @@ describe('SummaryGridComponent', () => {
             getFlagStatus: jest.fn().mockReturnValue(() => false),
           },
         },
+        { provide: DistributorManagementApi, useFactory: () => distributorManagementApiStub },
         provideTranslocoLocale(),
       ],
     })
@@ -2037,6 +2044,23 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(true);
     });
 
+    it('should disable get prices button if no approved relationships exist', () => {
+      const distributorManagementApi = TestBed.inject(DistributorManagementApi);
+      (distributorManagementApi as any).loadedRelationships$ = of({ items: [], totalCount: 0 });
+      const newFixture = TestBed.createComponent(SummaryGridComponent);
+      newFixture.detectChanges();
+
+      const newGetPricesToolbarItem = newFixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
+
+      let emit: boolean;
+      newGetPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      newFixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(true);
+    });
+
     it('should not disable get prices button if there is a row selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -2111,6 +2135,24 @@ describe('SummaryGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
+    });
+
+    it('should show no approved distributors tooltip when no relationships exist', () => {
+      const distributorManagementApi = TestBed.inject(DistributorManagementApi);
+      (distributorManagementApi as any).loadedRelationships$ = of({ items: [], totalCount: 0 });
+      const newFixture = TestBed.createComponent(SummaryGridComponent);
+      newFixture.detectChanges();
+
+      const newGetPricesToolbarItem = newFixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+      newGetPricesToolbarItem.tooltipText$.subscribe();
+      newFixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
     });
 
     describe('Item Clicked', () => {
@@ -2395,7 +2437,7 @@ describe('SummaryGridComponent', () => {
       it('should enable get prices button for item library without upc when feature flag is enabled', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
-        
+
         // Recreate fixture to apply the new mock
         fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
@@ -2415,7 +2457,7 @@ describe('SummaryGridComponent', () => {
       it('should disable get prices button for custom catalog when feature flag is enabled', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
-          
+
         // Recreate fixture to apply the new mock
         fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
