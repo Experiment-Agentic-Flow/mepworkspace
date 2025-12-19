@@ -1,7 +1,8 @@
 {
   "columns": {
     "name": "Assembly Description",
-    "path": "Folder Path"
+    "path": "Folder Path",
+    "assemblyType": "Takeoff Type"
   },
   "designation": {
     "columns": {
