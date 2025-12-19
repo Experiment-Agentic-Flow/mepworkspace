@@ -220,32 +220,6 @@
           <h2 class="selection-title">How would you like to create your project?</h2>
           
           <div class="selection-cards">
-            <!-- Create New Project Card -->
-            <div 
-              class="selection-card"
-              [class.selected]="projectCreationMode() === 'new'"
-              (click)="selectCreationMode('new')">
-              <div class="card-icon-large">
-                <i class="modus-icons">add_circle</i>
-              </div>
-              <h3 class="card-title">New project from scratch</h3>
-              <p class="card-description">Set up a new project with all the details you need.</p>
-              <div class="card-features">
-                <div class="feature-item">
-                  <i class="modus-icons feature-icon">check_circle</i>
-                  <span>Optional integrations</span>
-                </div>
-                <div class="feature-item">
-                  <i class="modus-icons feature-icon">check_circle</i>
-                  <span>Define project basics</span>
-                </div>
-                <div class="feature-item">
-                  <i class="modus-icons feature-icon">check_circle</i>
-                  <span>Set location details</span>
-                </div>
-              </div>
-            </div>
-
             <!-- Connect to Existing Project Card -->
             <div 
               class="selection-card"
@@ -268,6 +242,32 @@
                 <div class="feature-item">
                   <i class="modus-icons feature-icon">check_circle</i>
                   <span>Sync existing data</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Create New Project Card -->
+            <div 
+              class="selection-card"
+              [class.selected]="projectCreationMode() === 'new'"
+              (click)="selectCreationMode('new')">
+              <div class="card-icon-large">
+                <i class="modus-icons">add_circle</i>
+              </div>
+              <h3 class="card-title">New project from scratch</h3>
+              <p class="card-description">Set up a new project with all the details you need.</p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Optional integrations</span>
+                </div>
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Define project basics</span>
+                </div>
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Set location details</span>
                 </div>
               </div>
             </div>
