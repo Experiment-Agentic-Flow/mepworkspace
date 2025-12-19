@@ -784,19 +784,12 @@ describe('ProjectsComponent', () => {
   });
 
   describe('Navigation', () => {
-    it('should navigate to sandbox project details when in sandbox mode', () => {
-      (mockDataAccessFacade.sandboxMode as unknown as jest.Mock).mockReturnValue(true);
-      const project = mockProjects[0];
-      component.onProjectClick(project);
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/sandbox/projects', 'project-alpha']);
-    });
-
-    it('should not navigate when not in sandbox mode', () => {
+    it('should navigate to regular project details when not in sandbox mode', () => {
       (mockDataAccessFacade.sandboxMode as unknown as jest.Mock).mockReturnValue(false);
       const project = mockProjects[0];
       component.onProjectClick(project);
-      // Navigation is commented out in the component for non-sandbox mode
-      expect(mockRouter.navigate).not.toHaveBeenCalled();
+      // Navigation should go to regular projects route when not in sandbox mode
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/projects', 'project-alpha']);
     });
   });
 

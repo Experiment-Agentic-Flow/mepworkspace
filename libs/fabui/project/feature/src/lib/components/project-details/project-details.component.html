@@ -1,0 +1,70 @@
+<div class="project-details-container">
+  <!-- Loading Overlay (always in DOM, controlled by visibility) -->
+ @if (loading()) {
+    <div class="loading-container">
+      <modus-wc-loader color="primary" size="large"></modus-wc-loader>
+      <p>Loading projects...</p>
+    </div>
+  }
+
+
+  <!-- Error State -->
+  @if (error() && !loading()) {
+    <div class="page-error">
+      <p>{{ error() }}</p>
+      <modus-wc-button variant="outlined" color="tertiary" (buttonClick)="onBackToProjects()">
+        Back to Projects
+      </modus-wc-button>
+    </div>
+  }
+
+  <!-- Main Content (always in DOM, controlled by visibility) -->
+  @if (project(); as proj) {
+    <div class="content-container" [class.hidden]="loading() && !project()">
+      <!-- Content Wrapper (Left Column) -->
+      <div class="content-wrapper">
+        <!-- Fixed Header Container -->
+        <div class="fixed-header-container">
+          <!-- Page Header with Integrated Breadcrumb -->
+          <div class="page-header">
+            <div class="header-content">
+              <div class="header-title-section">
+                <!-- Back Button -->
+                <button
+                  class="back-button"
+                  aria-label="Back to Projects"
+                  (click)="onBackToProjects()">
+                  <i class="modus-icons">arrow_back</i>
+                </button>
+
+                <!-- Title -->
+                <div>
+                  <h1 class="page-title">{{ proj.name }}</h1>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      <!-- Project Details Main Content -->
+
+      <!-- Right Sidebar -->
+      <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
+    <fabui-project-details-sidebar
+      [project]="proj"
+      [totalModels]="totalModels()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [progressPercentage]="progressPercentage()"
+      [teamMembers]="teamMembers()"
+      [projectManager]="projectManager()"
+      [foreman]="foreman()"
+      [priority]="priority()"
+      [projectTags]="projectTags()"
+      [createdDate]="createdDate()"
+      [lastModifiedDate]="lastModifiedDate()">
+    </fabui-project-details-sidebar>
+  }
+</div>
