@@ -4,7 +4,10 @@ import {
   TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
   TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,
 } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/summary/tokens';
+import {
+  ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE,
+  PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL,
+} from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
@@ -76,6 +79,7 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
     // { provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
+    // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
