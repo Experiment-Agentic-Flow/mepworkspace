@@ -4,7 +4,7 @@ import {
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
 
 export const appRoutes: Route[] = [
@@ -195,6 +195,25 @@ export const appRoutes: Route[] = [
         (m) => m.ProjectsPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'sandbox/projects/create',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/create-project-wizard/create-project-wizard-page.component').then(
+        (m) => m.CreateProjectWizardPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    canDeactivate: [canDeactivate],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

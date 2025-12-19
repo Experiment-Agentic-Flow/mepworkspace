@@ -3,6 +3,7 @@
     id="defineTakeoffItemsButtonTemplate"
     class="btn image-button"
     type="button"
+    [disabled]="disabled"
     (click)="openDefineTakeoffItemsModal()"
   >
     <img src="/assets/images/takeoff-item.svg" alt="Define Takeoff Items" />

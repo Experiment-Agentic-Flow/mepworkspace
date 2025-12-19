@@ -66,6 +66,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
             length: 4821.298446941217,
+            startPointCoords: { x: -1008.1489691164006, y: -192.32465004985585 },
           },
           {
             pathwayId: 'pathwayGroupId-2',
@@ -81,6 +82,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
             length: 5824.816081843826,
+            startPointCoords: { x: -1008.1489691164006, y: -192.32465004985585 },
           },
           {
             pathwayId: undefined,
@@ -93,6 +95,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
             length: 3982.593728022613,
+            startPointCoords: { x: -1008.1489691164006, y: -192.32465004985585 },
           },
         ],
         [
@@ -112,6 +115,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
             length: 5192.9514317681005,
+            startPointCoords: { x: -1288.640549318752, y: -283.4860546743887 },
           },
           {
             pathwayId: 'pathwayGroupId-2',
@@ -127,6 +131,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
             length: 6196.46906667071,
+            startPointCoords: { x: -1288.640549318752, y: -283.4860546743887 },
           },
           {
             pathwayId: undefined,
@@ -139,6 +144,7 @@ describe('AutoBranchingProcessor', () => {
               { x: 1761.585208108646, y: 614.2321643519974 },
             ],
             length: 4354.246712849497,
+            startPointCoords: { x: -1288.640549318752, y: -283.4860546743887 },
           },
         ],
       ]);
