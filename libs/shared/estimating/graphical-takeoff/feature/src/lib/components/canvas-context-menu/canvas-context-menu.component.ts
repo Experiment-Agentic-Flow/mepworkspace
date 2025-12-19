@@ -263,6 +263,9 @@ export class CanvasContextMenuComponent {
         id: 'newEndpoint',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.newEndpoint`),
         iconClass: 'new-endpoint-icon',
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.activateCreateNewEndpointMode(selectedObjectIds);
+        },
       });
 
       connectToEndpointItem.items = endpointsItems;

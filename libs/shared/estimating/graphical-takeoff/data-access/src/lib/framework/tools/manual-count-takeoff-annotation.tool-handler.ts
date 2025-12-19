@@ -3,6 +3,7 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricManualCountTakeoffAnnotation,
@@ -38,6 +39,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly decoration: Decoration = inject(Decoration);
+  private readonly drawingsApi: DrawingsApi = inject(DrawingsApi);
   private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
@@ -149,6 +151,22 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
+
+    if (this.sharedGraphicalTakeoffFacade.isCreatingNewEndpointOnDrawing()) {
+      const lastPoint = this.objectsToSave[this.objectsToSave.length - 1];
+
+      this.endRun({ continueRun: false, notify: true });
+
+      this.sharedGraphicalTakeoffFacade.deactivateCreateNewEndpointMode();
+
+      this.sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing(
+        [lastPoint.groupId],
+        this.drawingsApi.selectedDrawing().id,
+        false
+      );
+
+      this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(true);
+    }
   }
 
   private getAdditionOptions(lastPoint: FabricManualCountTakeoffAnnotation) {
