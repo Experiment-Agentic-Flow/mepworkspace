@@ -563,15 +563,16 @@
 
 // Color Swatches
 .color-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 32px)); // Auto-fill with fixed 32px circles
+  gap: 0.625rem;
+  justify-content: space-between; // Distribute circles evenly across width
   padding: 0.5rem 0;
 
   .color-swatch {
-    width: 40px;
-    height: 40px;
-    border-radius: 0.375rem;
+    width: 32px;  // Reduced from 40px to match wizard
+    height: 32px; // Reduced from 40px to match wizard
+    border-radius: 50%; // Circular, not rounded square
     border: 2px solid transparent;
     cursor: pointer;
     position: relative;
@@ -579,21 +580,31 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+    box-sizing: border-box;
 
     &:hover {
-      transform: scale(1.1);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transform: scale(1.15); // Slightly more scale
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+      outline-offset: 2px;
     }
 
     &.selected {
-      border-color: #252a2e;
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #252a2e;
+      border-color: var(--modus-wc-color-gray-9, #353a40);
+      border-width: 3px;
+      box-shadow: 0 0 0 2px white, 0 0 0 4px var(--modus-wc-color-gray-9, #353a40);
     }
 
     .check-icon {
       color: white;
-      font-size: 1.25rem;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      font-size: 1rem; // Smaller to match reduced circle size
+      text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+      line-height: 1;
     }
   }
 }
