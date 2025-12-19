@@ -385,6 +385,9 @@ export class ProjectSettingsComponent implements OnInit {
     autoSyncAccess: true,
     tags: ['Commercial', 'New Construction', 'Steel', 'High Priority', 'LEED Certified'],
   });
+  
+  // Store original state for revert functionality
+  private _originalProjectState = signal<Partial<Project>>({ ...this._projectState() });
 
   // Initialize project state from input
   constructor() {
@@ -398,7 +401,9 @@ export class ProjectSettingsComponent implements OnInit {
             p.name.toLowerCase().replace(/\s+/g, '-') === slug
           );
           if (matchedProject) {
-            this._projectState.set({ ...matchedProject } as unknown as Partial<Project>);
+            const projectData = { ...matchedProject } as unknown as Partial<Project>;
+            this._projectState.set(projectData);
+            this._originalProjectState.set({ ...projectData }); // Store original state
             this.loading.set(false);
           } else {
             this.error.set('Project not found');
@@ -413,7 +418,9 @@ export class ProjectSettingsComponent implements OnInit {
       const inputProject = this.projectInput();
       if (inputProject) {
         // Use unknown intermediate cast due to Date/string type mismatch
-        this._projectState.set({ ...inputProject } as unknown as Partial<Project>);
+        const projectData = { ...inputProject } as unknown as Partial<Project>;
+        this._projectState.set(projectData);
+        this._originalProjectState.set({ ...projectData }); // Store original state
       }
     });
   }
@@ -1323,12 +1330,28 @@ export class ProjectSettingsComponent implements OnInit {
 
     // In production, dispatch action to save project
     console.log('Saving project:', this.project());
+    
+    // Update original state to current state after successful save
+    this._originalProjectState.set({ ...this._projectState() });
+    
+    // Clear validation errors
+    this.validationErrors.set({});
+    
     alert('Project settings saved successfully!');
   }
 
   onCancel(): void {
-    console.log('Cancel clicked');
-    // In production, navigate back or reset form
+    // Revert to original state
+    this._projectState.set({ ...this._originalProjectState() });
+    
+    // Clear validation errors
+    this.validationErrors.set({});
+    
+    // Reset any UI state (dropdowns, warnings, etc.)
+    this.showTrimbleConnectWarning.set(false);
+    this.showProjectSightDisconnectWarning.set(false);
+    this.showProjectSightConnectOptions.set(false);
+    this.projectSightPortfolio.set('');
   }
 
   validateForm(): boolean {
