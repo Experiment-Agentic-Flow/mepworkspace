@@ -344,7 +344,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     effect(() => {
-      this.snackbarService.toggleSelectEndpoint(this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing());
+      this.snackbarService.toggleSelectEndpoint(this.sharedGraphicalTakeoffApi.isSelectingEndpointOnDrawing());
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
@@ -689,6 +689,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCancelSelectEndpoint() {
-    this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
+    this.sharedGraphicalTakeoffApi.cancelSelectEndpointMode();
   }
 }
