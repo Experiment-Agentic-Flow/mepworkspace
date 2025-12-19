@@ -86,6 +86,27 @@
       .dx-toolbar-items-container {
         padding-bottom: 5px;
       }
+
+      // Checkbox styling
+      .replace-checkbox {
+        // display: flex;
+        // align-items: center;
+        margin-right: 16px;
+        padding-left: 12px;
+
+        #replaceAssemblyCheckbox {
+          margin-right: 12px;
+        }
+
+        .replace-checkbox-text {
+          font-family: $primary-font;
+          margin-left: 23px;
+          font-size: 12px;
+          line-height: 18px;
+          letter-spacing: 0.0025em;
+          color: $col_black;
+        }
+      }
     }
 
     // Close button in header
