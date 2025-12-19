@@ -60,6 +60,31 @@
             "glob": "dx.material.blue.dark.css",
             "input": "node_modules/devextreme/dist/css",
             "output": "/assets/devextreme"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d/dist",
+            "output": "/assets/web3d"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d/images",
+            "output": "/assets/web3d/images"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d-plugin-trimbim/dist",
+            "output": "/assets/web3d/web3d-plugin-trimbim/dist"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d-plugin-threejs/dist",
+            "output": "/assets/web3d/web3d-plugin-threejs/dist"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@technology/web3d-plugin-planar/dist",
+            "output": "/assets/web3d/web3d-plugin-planar/dist"
           }
         ],
         "styles": [
@@ -68,6 +93,7 @@
           // Note: dx.light.css and dx.dark.css are loaded dynamically by DevExtremeThemeService
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
           "apps/fabui/src/styles.scss"
         ],
         "scripts": [

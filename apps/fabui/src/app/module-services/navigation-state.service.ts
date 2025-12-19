@@ -67,33 +67,32 @@ export class NavigationStateService implements StateService {
           dataProductId: 'projects',
         },
       ],
-      menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
-        ? [
+      menuBottom: [
+        {
+          id: 'sandbox',
+          text: 'Sandbox',
+          link: '/sandbox',
+          icon: 'labs.svg',
+          items: [
             {
-              id: 'sandbox',
-              text: 'Sandbox',
-              link: '/sandbox',
-              icon: 'labs.svg',
-              items: [
-                {
-                  id: 'projectsDemo',
-                  text: 'Projects Demo',
-                  link: '/sandbox/projects',
-                  icon: 'icon-project.svg',
-                  items: [],
-                  dataProductId: 'projectsDemo',
-                },
-                this.settings(),
-                // this.mikeTest1(),
-                // this.mikeTest2(),
-                // this.mikeTest3(),
-                // this.mikeTest4(),
-                // this.mikeTest5(),
-              ],
-              dataProductId: 'sandbox',
+              id: 'projectsDemo',
+              text: 'Projects Demo',
+              link: '/sandbox/projects',
+              icon: 'icon-project.svg',
+              items: [],
+              dataProductId: 'projectsDemo',
             },
-          ]
-        : [],
+            this.viewer3d(),
+            this.settings(),
+            // this.mikeTest1(),
+            // this.mikeTest2(),
+            // this.mikeTest3(),
+            // this.mikeTest4(),
+            // this.mikeTest5(),
+          ],
+          dataProductId: 'sandbox',
+        },
+      ],
     };
   }
 
@@ -105,6 +104,17 @@ export class NavigationStateService implements StateService {
       icon: 'settings',
       items: [],
       dataProductId: 'settings',
+    };
+  }
+
+  private viewer3d(): Menu {
+    return {
+      id: 'viewer3d',
+      text: '3D Viewer',
+      link: '/sandbox/viewer-3d',
+      icon: 'cube',
+      items: [],
+      dataProductId: 'viewer3d',
     };
   }
 
