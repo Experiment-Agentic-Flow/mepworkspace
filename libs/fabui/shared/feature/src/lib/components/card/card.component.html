@@ -177,21 +177,20 @@
               {{ card.number }}
             </span>
           }
+          
+          <!-- Settings Icon Button in Thumbnail -->
+          <button
+            class="card-settings-btn"
+            aria-label="Project Settings"
+            (click)="onSettingsClick($event, card)"
+            title="Project Settings">
+            <i class="modus-icons">settings</i>
+          </button>
         </div>
         <div class="card-content">
           <!-- Card Header -->
           <div class="card-header">
             <h3 class="card-name">{{ card.name }}</h3>
-            
-            <!-- Settings Icon Button -->
-            <button
-              class="card-settings-btn"
-              aria-label="Project Settings"
-              (click)="onSettingsClick($event, card)"
-              title="Project Settings">
-              <i class="modus-icons">settings</i>
-            </button>
-            
             @if (viewMode() === 'list') {
               <!-- Badges in header for list view -->
               <div class="list-view-badges">
