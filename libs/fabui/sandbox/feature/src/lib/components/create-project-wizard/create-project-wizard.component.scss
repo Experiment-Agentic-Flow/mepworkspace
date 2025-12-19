@@ -773,6 +773,11 @@
   ::ng-deep .modus-wc-input-disabled {
     background-color: #fafbfc !important; // Match dropzone light gray
     border-color: var(--modus-wc-color-gray-2, #d1d5db) !important;
+    
+    input {
+      color: #000000 !important; // Black text for readability
+      -webkit-text-fill-color: #000000 !important; // Override Safari disabled text color
+    }
   }
 }
 
