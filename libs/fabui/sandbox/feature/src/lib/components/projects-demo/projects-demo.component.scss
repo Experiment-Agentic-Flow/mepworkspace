@@ -31,6 +31,11 @@ $transition-easing: ease;
         margin-right: 320px; // Make room for sidebar
         transition: margin-right 0.3s ease-out;
       }
+      
+      .fixed-header-container {
+        margin-right: 320px; // Make room for sidebar
+        transition: margin-right 0.3s ease-out;
+      }
     }
   }
 }

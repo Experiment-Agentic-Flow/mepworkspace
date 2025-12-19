@@ -12,21 +12,8 @@
   overflow: hidden;
   flex-shrink: 0;
   
-  .sidebar-title {
-    flex-shrink: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: #252a2e;
-    margin: 0;
-    padding: 1.5rem 1.5rem 1rem 1.5rem;
-    background: var(--modus-white, white);
-    border-bottom: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
-    z-index: 10;
-  }
-  
   .sidebar-content {
-    padding: 0 1.5rem 2rem 1.5rem;
-    padding-top: 1.5rem;
+    padding: 3.5rem 1.5rem 1.5rem 1.5rem; // Extra top padding for close button
     overflow-y: auto;
     overflow-x: hidden;
     flex: 1;

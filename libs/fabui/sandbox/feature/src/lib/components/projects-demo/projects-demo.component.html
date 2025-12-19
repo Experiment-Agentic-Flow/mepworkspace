@@ -359,6 +359,14 @@
   <!-- Quick View Sidebar -->
   @if (quickViewProject(); as project) {
     <div class="quick-view-sidebar">
+      <!-- Close Button -->
+      <button
+        class="close-sidebar-btn"
+        aria-label="Close quick view"
+        (click)="closeQuickView()">
+        <i class="modus-icons">close</i>
+      </button>
+      
       <fabui-project-details-sidebar
         [project]="project"
         [totalModels]="12"
@@ -374,14 +382,6 @@
         [createdDate]="project.createdDate || 'N/A'"
         [lastModifiedDate]="project.lastModifiedDate || 'N/A'">
       </fabui-project-details-sidebar>
-      
-      <!-- Close Button -->
-      <button
-        class="close-sidebar-btn"
-        aria-label="Close quick view"
-        (click)="closeQuickView()">
-        <i class="modus-icons">close</i>
-      </button>
     </div>
   }
 </div>
