@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
-import { map, take } from 'rxjs/operators';
 import { EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import {
-  createColumnOptions,
-  MEPColumnOptions,
-  getDateFormatter,
-  createRequiredRule,
   createAsyncRule,
-  createCustomRule,
+  createColumnOptions,
+  createRequiredRule,
+  getDateFormatter,
+  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { Metadata } from '@hcworkspace/takeoff/estimate/model';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +27,7 @@ export class EstimateAssembliesGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      allowReordering: false,      
+      allowReordering: false,
       width: '50%',
 
       validationRules: [
@@ -46,7 +44,7 @@ export class EstimateAssembliesGridColumnDefinition {
       ],
     });
   }
-  
+
   get createdDate(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'createdDate',
@@ -55,12 +53,12 @@ export class EstimateAssembliesGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: false,
-      allowReordering: false,      
+      allowReordering: false,
       width: '25%',
       cssClass: 'read-only-cell',
-      dataType: 'date',     
+      dataType: 'date',
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
-      });
+    });
   }
 
   get lastUpdatedDate(): MEPColumnOptions {
@@ -71,10 +69,10 @@ export class EstimateAssembliesGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: false,
-      allowReordering: false,      
+      allowReordering: false,
       width: '25%',
       cssClass: 'read-only-cell',
-      dataType: 'date',    
+      dataType: 'date',
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
     });
   }
@@ -89,6 +87,4 @@ export class EstimateAssembliesGridColumnDefinition {
       .pipe(map((result) => !result))
       .toPromise();
   }
-
-  
 }
