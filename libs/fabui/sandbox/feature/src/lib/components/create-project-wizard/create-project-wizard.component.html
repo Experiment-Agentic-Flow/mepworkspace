@@ -732,7 +732,7 @@
               <div class="integration-info">
                 <h4 class="integration-title">Trimble Connect</h4>
                 <p class="integration-description">Cloud-based collaboration and model coordination</p>
-              </div>
+                </div>
               <div class="integration-toggle">
                 <span class="toggle-label">Connected</span>
                 <button
@@ -745,41 +745,41 @@
                   title="Trimble Connect integration cannot be disabled">
                   <span class="toggle-thumb"></span>
                 </button>
-              </div>
-            </div>
-            
-              <div class="integration-details">
-                <div class="radio-group">
-                  <label class="radio-label">
-                    <input
-                      type="radio"
-                      name="trimbleConnectMode"
-                      value="create"
-                      [checked]="newProject().trimbleConnectMode === 'create'"
-                      (change)="onSelectChange('trimbleConnectMode', $event)"
-                    />
-                    <span class="radio-label-text">Create new Trimble Connect project</span>
-                  </label>
-                  <label class="radio-label">
-                    <input
-                      type="radio"
-                      name="trimbleConnectMode"
-                      value="link"
-                      [checked]="newProject().trimbleConnectMode === 'link'"
-                      (change)="onSelectChange('trimbleConnectMode', $event)"
-                    />
-                    <span class="radio-label-text">Link to existing Trimble Connect project</span>
-                  </label>
                 </div>
-
-                @if (newProject().trimbleConnectMode === 'link') {
-                  <div class="form-field">
-                    <label class="field-label">Select Project</label>
-                    <div class="empty-state-box">
-                      <p class="empty-state-text">No Trimble Connect projects available</p>
-                    </div>
+              </div>
+              
+              <div class="integration-details">
+                  <div class="radio-group">
+                  <label class="radio-label">
+                      <input
+                        type="radio"
+                        name="trimbleConnectMode"
+                        value="create"
+                        [checked]="newProject().trimbleConnectMode === 'create'"
+                        (change)="onSelectChange('trimbleConnectMode', $event)"
+                      />
+                    <span class="radio-label-text">Create new Trimble Connect project</span>
+                    </label>
+                  <label class="radio-label">
+                      <input
+                        type="radio"
+                        name="trimbleConnectMode"
+                        value="link"
+                        [checked]="newProject().trimbleConnectMode === 'link'"
+                        (change)="onSelectChange('trimbleConnectMode', $event)"
+                      />
+                    <span class="radio-label-text">Link to existing Trimble Connect project</span>
+                    </label>
                   </div>
-                }
+
+                  @if (newProject().trimbleConnectMode === 'link') {
+                  <div class="form-field">
+                      <label class="field-label">Select Project</label>
+                      <div class="empty-state-box">
+                        <p class="empty-state-text">No Trimble Connect projects available</p>
+                      </div>
+                    </div>
+                  }
                 
                 <!-- Auto-sync checkbox -->
                 <div class="form-field" style="margin-top: 1rem;">
@@ -798,7 +798,7 @@
               <div class="integration-info">
                 <h4 class="integration-title">ProjectSight</h4>
                 <p class="integration-description">Project management and collaboration platform</p>
-              </div>
+                </div>
               <div class="integration-toggle">
                 <span class="toggle-label">{{ projectSightActive() ? 'On' : 'Off' }}</span>
                 <button
@@ -807,63 +807,63 @@
                   role="switch"
                   [class.checked]="projectSightActive()"
                   [attr.aria-checked]="projectSightActive()"
-                  [disabled]="isProjectSightCheckboxDisabled()"
+                      [disabled]="isProjectSightCheckboxDisabled()"
                   (click)="toggleProjectSight()">
                   <span class="toggle-thumb"></span>
                 </button>
-              </div>
-            </div>
-            
-            @if (projectSightActive()) {
-              <div class="integration-details">
-                <div class="radio-group">
-                  <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('projectSight')">
-                    <input
-                      type="radio"
-                      name="projectSightMode"
-                      value="create"
-                      [disabled]="isIntegrationModeDisabled('projectSight')"
-                      [checked]="newProject().projectSightMode === 'create'"
-                      (change)="onSelectChange('projectSightMode', $event)"
-                    />
-                    <span class="radio-label-text">Create new ProjectSight project</span>
-                  </label>
-                  <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('projectSight')">
-                    <input
-                      type="radio"
-                      name="projectSightMode"
-                      value="link"
-                      [disabled]="isIntegrationModeDisabled('projectSight')"
-                      [checked]="newProject().projectSightMode === 'link'"
-                      (change)="onSelectChange('projectSightMode', $event)"
-                    />
-                    <span class="radio-label-text">Link to existing ProjectSight project</span>
-                  </label>
                 </div>
-
-                @if (newProject().projectSightMode === 'create') {
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="Portfolio"
-                      placeholder="Select or enter portfolio name"
-                      [value]="newProject().projectSightPortfolio || ''"
-                      [required]="true"
-                      helper-text="Projects will be grouped in this portfolio for administration"
-                      (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
-                    ></modus-wc-text-input>
-                  </div>
-                }
-
-                @if (newProject().projectSightMode === 'link') {
-                  <div class="form-field">
-                    <label class="field-label">Select Project</label>
-                    <div class="empty-state-box">
-                      <p class="empty-state-text">No ProjectSight projects available</p>
-                    </div>
-                  </div>
-                }
               </div>
-            }
+              
+              @if (projectSightActive()) {
+              <div class="integration-details">
+                  <div class="radio-group">
+                    <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('projectSight')">
+                      <input
+                        type="radio"
+                        name="projectSightMode"
+                        value="create"
+                        [disabled]="isIntegrationModeDisabled('projectSight')"
+                        [checked]="newProject().projectSightMode === 'create'"
+                        (change)="onSelectChange('projectSightMode', $event)"
+                      />
+                    <span class="radio-label-text">Create new ProjectSight project</span>
+                    </label>
+                    <label class="radio-label" [class.disabled]="isIntegrationModeDisabled('projectSight')">
+                      <input
+                        type="radio"
+                        name="projectSightMode"
+                        value="link"
+                        [disabled]="isIntegrationModeDisabled('projectSight')"
+                        [checked]="newProject().projectSightMode === 'link'"
+                        (change)="onSelectChange('projectSightMode', $event)"
+                      />
+                    <span class="radio-label-text">Link to existing ProjectSight project</span>
+                    </label>
+                  </div>
+
+                  @if (newProject().projectSightMode === 'create') {
+                  <div class="form-field">
+                      <modus-wc-text-input
+                        label="Portfolio"
+                        placeholder="Select or enter portfolio name"
+                        [value]="newProject().projectSightPortfolio || ''"
+                        [required]="true"
+                        helper-text="Projects will be grouped in this portfolio for administration"
+                        (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
+                      ></modus-wc-text-input>
+                    </div>
+                  }
+
+                  @if (newProject().projectSightMode === 'link') {
+                  <div class="form-field">
+                      <label class="field-label">Select Project</label>
+                      <div class="empty-state-box">
+                      <p class="empty-state-text">No ProjectSight projects available</p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
           </div>
         </div>
       </div>
