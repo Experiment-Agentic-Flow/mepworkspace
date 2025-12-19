@@ -39,16 +39,19 @@
               <h1 class="page-title">{{ proj.name }}</h1>
               <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
             </div>
-          </div>
-          
-          <!-- Settings Button -->
-          <div class="header-actions">
+            
+            <!-- Settings Button (next to title) -->
             <button 
               class="settings-button"
               aria-label="Project Settings"
               (click)="onNavigateToSettings()">
               <i class="modus-icons">settings</i>
             </button>
+          </div>
+          
+          <!-- Empty actions container for layout consistency -->
+          <div class="header-actions">
+          </div>
           </div>
         </div>
       </div>
