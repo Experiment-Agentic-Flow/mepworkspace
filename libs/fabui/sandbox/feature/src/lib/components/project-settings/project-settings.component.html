@@ -1229,70 +1229,219 @@
               
               <!-- General Contractor - Full width first -->
               <div class="form-field">
-                <modus-wc-text-input
-                  label="General Contractor"
-                  placeholder="Enter general contractor name"
-                  [value]="project().generalContractor || ''"
-                  [required]="true"
-                  [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
-                  (inputChange)="onModusInputChange('generalContractor', $event)"
-                ></modus-wc-text-input>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
+                <label class="field-label">General Contractor</label>
+                <div class="contact-input-wrapper">
                   <modus-wc-text-input
-                    label="Foreman"
-                    placeholder="Foreman name"
-                    [value]="(typeof project().foreman === 'string' ? project().foreman : '') || ''"
-                    (valueChange)="onModusTextInputChange('foreman', $event)"
+                    placeholder="Enter or select general contractor"
+                    [value]="project().generalContractor || ''"
+                    [required]="true"
+                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
+                    (inputChange)="onContactInputChange('gc', $event)"
+                    (blur)="onContactInputBlur('gc')"
+                    (focus)="toggleContactDropdown('gc')"
                   ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Project Manager"
-                    placeholder="PM name"
-                    [value]="(typeof project().projectManager === 'string' ? project().projectManager : '') || ''"
-                    (valueChange)="onModusTextInputChange('projectManager', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Architect"
-                    placeholder="Architect name"
-                    [value]="(typeof project().architect === 'string' ? project().architect : '') || ''"
-                    (valueChange)="onModusTextInputChange('architect', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Construction Manager"
-                    placeholder="CM name"
-                    [value]="(typeof project().constructionManager === 'string' ? project().constructionManager : '') || ''"
-                    (valueChange)="onModusTextInputChange('constructionManager', $event)"
-                  ></modus-wc-text-input>
+                  
+                  @if (showGCDropdown() && getFilteredContacts('gc').length > 0) {
+                    <div class="contact-dropdown">
+                      @for (contact of getFilteredContacts('gc'); track contact.name) {
+                        <div class="contact-option" (click)="selectContact('gc', contact.name)">
+                          <div class="contact-avatar">{{ contact.initials }}</div>
+                          <div class="contact-info">
+                            <span class="contact-name">{{ contact.name }}</span>
+                            @if (contact.roles.includes('gc')) {
+                              <span class="contact-role-badge">Previously used as GC</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
               </div>
               
               <div class="form-row form-row-two">
+                <!-- Foreman -->
                 <div class="form-field">
-                  <modus-wc-text-input
-                    label="Superintendent"
-                    placeholder="Superintendent name"
-                    [value]="(typeof project().superintendent === 'string' ? project().superintendent : '') || ''"
-                    (valueChange)="onModusTextInputChange('superintendent', $event)"
-                  ></modus-wc-text-input>
+                  <label class="field-label">Foreman</label>
+                  <div class="contact-input-wrapper">
+                    <modus-wc-text-input
+                      placeholder="Enter or select foreman"
+                      [value]="(typeof project().foreman === 'string' ? project().foreman : '') || ''"
+                      (inputChange)="onContactInputChange('foreman', $event)"
+                      (blur)="onContactInputBlur('foreman')"
+                      (focus)="toggleContactDropdown('foreman')"
+                    ></modus-wc-text-input>
+                    
+                    @if (showForemanDropdown() && getFilteredContacts('foreman').length > 0) {
+                      <div class="contact-dropdown">
+                        @for (contact of getFilteredContacts('foreman'); track contact.name) {
+                          <div class="contact-option" (click)="selectContact('foreman', contact.name)">
+                            <div class="contact-avatar">{{ contact.initials }}</div>
+                            <div class="contact-info">
+                              <span class="contact-name">{{ contact.name }}</span>
+                              @if (contact.roles.includes('foreman')) {
+                                <span class="contact-role-badge">Previously used as Foreman</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
                 </div>
+                
+                <!-- Project Manager -->
                 <div class="form-field">
-                  <modus-wc-text-input
-                    label="Field Engineer"
-                    placeholder="Engineer name"
-                    [value]="(typeof project().fieldEngineer === 'string' ? project().fieldEngineer : '') || ''"
-                    (valueChange)="onModusTextInputChange('fieldEngineer', $event)"
-                  ></modus-wc-text-input>
+                  <label class="field-label">Project Manager</label>
+                  <div class="contact-input-wrapper">
+                    <modus-wc-text-input
+                      placeholder="Enter or select project manager"
+                      [value]="(typeof project().projectManager === 'string' ? project().projectManager : '') || ''"
+                      (inputChange)="onContactInputChange('pm', $event)"
+                      (blur)="onContactInputBlur('pm')"
+                      (focus)="toggleContactDropdown('pm')"
+                    ></modus-wc-text-input>
+                    
+                    @if (showPMDropdown() && getFilteredContacts('pm').length > 0) {
+                      <div class="contact-dropdown">
+                        @for (contact of getFilteredContacts('pm'); track contact.name) {
+                          <div class="contact-option" (click)="selectContact('pm', contact.name)">
+                            <div class="contact-avatar">{{ contact.initials }}</div>
+                            <div class="contact-info">
+                              <span class="contact-name">{{ contact.name }}</span>
+                              @if (contact.roles.includes('pm')) {
+                                <span class="contact-role-badge">Previously used as PM</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row form-row-two">
+                <!-- Architect -->
+                <div class="form-field">
+                  <label class="field-label">Architect</label>
+                  <div class="contact-input-wrapper">
+                    <modus-wc-text-input
+                      placeholder="Enter or select architect"
+                      [value]="(typeof project().architect === 'string' ? project().architect : '') || ''"
+                      (inputChange)="onContactInputChange('architect', $event)"
+                      (blur)="onContactInputBlur('architect')"
+                      (focus)="toggleContactDropdown('architect')"
+                    ></modus-wc-text-input>
+                    
+                    @if (showArchitectDropdown() && getFilteredContacts('architect').length > 0) {
+                      <div class="contact-dropdown">
+                        @for (contact of getFilteredContacts('architect'); track contact.name) {
+                          <div class="contact-option" (click)="selectContact('architect', contact.name)">
+                            <div class="contact-avatar">{{ contact.initials }}</div>
+                            <div class="contact-info">
+                              <span class="contact-name">{{ contact.name }}</span>
+                              @if (contact.roles.includes('architect')) {
+                                <span class="contact-role-badge">Previously used as Architect</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+                
+                <!-- Construction Manager -->
+                <div class="form-field">
+                  <label class="field-label">Construction Manager</label>
+                  <div class="contact-input-wrapper">
+                    <modus-wc-text-input
+                      placeholder="Enter or select construction manager"
+                      [value]="(typeof project().constructionManager === 'string' ? project().constructionManager : '') || ''"
+                      (inputChange)="onContactInputChange('cm', $event)"
+                      (blur)="onContactInputBlur('cm')"
+                      (focus)="toggleContactDropdown('cm')"
+                    ></modus-wc-text-input>
+                    
+                    @if (showCMDropdown() && getFilteredContacts('cm').length > 0) {
+                      <div class="contact-dropdown">
+                        @for (contact of getFilteredContacts('cm'); track contact.name) {
+                          <div class="contact-option" (click)="selectContact('cm', contact.name)">
+                            <div class="contact-avatar">{{ contact.initials }}</div>
+                            <div class="contact-info">
+                              <span class="contact-name">{{ contact.name }}</span>
+                              @if (contact.roles.includes('cm')) {
+                                <span class="contact-role-badge">Previously used as CM</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row form-row-two">
+                <!-- Superintendent -->
+                <div class="form-field">
+                  <label class="field-label">Superintendent</label>
+                  <div class="contact-input-wrapper">
+                    <modus-wc-text-input
+                      placeholder="Enter or select superintendent"
+                      [value]="(typeof project().superintendent === 'string' ? project().superintendent : '') || ''"
+                      (inputChange)="onContactInputChange('superintendent', $event)"
+                      (blur)="onContactInputBlur('superintendent')"
+                      (focus)="toggleContactDropdown('superintendent')"
+                    ></modus-wc-text-input>
+                    
+                    @if (showSuperintendentDropdown() && getFilteredContacts('superintendent').length > 0) {
+                      <div class="contact-dropdown">
+                        @for (contact of getFilteredContacts('superintendent'); track contact.name) {
+                          <div class="contact-option" (click)="selectContact('superintendent', contact.name)">
+                            <div class="contact-avatar">{{ contact.initials }}</div>
+                            <div class="contact-info">
+                              <span class="contact-name">{{ contact.name }}</span>
+                              @if (contact.roles.includes('superintendent')) {
+                                <span class="contact-role-badge">Previously used as Superintendent</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+                
+                <!-- Field Engineer -->
+                <div class="form-field">
+                  <label class="field-label">Field Engineer</label>
+                  <div class="contact-input-wrapper">
+                    <modus-wc-text-input
+                      placeholder="Enter or select field engineer"
+                      [value]="(typeof project().fieldEngineer === 'string' ? project().fieldEngineer : '') || ''"
+                      (inputChange)="onContactInputChange('engineer', $event)"
+                      (blur)="onContactInputBlur('engineer')"
+                      (focus)="toggleContactDropdown('engineer')"
+                    ></modus-wc-text-input>
+                    
+                    @if (showEngineerDropdown() && getFilteredContacts('engineer').length > 0) {
+                      <div class="contact-dropdown">
+                        @for (contact of getFilteredContacts('engineer'); track contact.name) {
+                          <div class="contact-option" (click)="selectContact('engineer', contact.name)">
+                            <div class="contact-avatar">{{ contact.initials }}</div>
+                            <div class="contact-info">
+                              <span class="contact-name">{{ contact.name }}</span>
+                              @if (contact.roles.includes('engineer')) {
+                                <span class="contact-role-badge">Previously used as Engineer</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
                 </div>
               </div>
             </div>
