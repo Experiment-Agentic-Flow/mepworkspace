@@ -12,12 +12,15 @@ import { fabQuery } from './selectors';
 export class DataAccessFacade {
   public readonly sampleStrings$: Observable<string[]>;
   public readonly projects$: Observable<Project[]>;
+  public readonly totalProjectCount$: Observable<number>;
+  public readonly totalActiveProjects$: Observable<number>;
+  public readonly totalAvgCompletion$: Observable<number>;
   public readonly users$: Observable<User[]>;
   public readonly tasks$: Observable<Task[]>;
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
 
-  public readonly createProjectSuccess$: Observable<void>;
+  public readonly createProjectSuccess$: Observable<{ project: Project }>;
   public readonly createProjectFailure$: Observable<void>;
 
   // Sandbox & Mock Data mode flags
@@ -30,6 +33,9 @@ export class DataAccessFacade {
   ) {
     this.sampleStrings$ = this.store.pipe(select(fabQuery.getSampleStrings));
     this.projects$ = this.store.pipe(select(fabQuery.getProjects));
+    this.totalProjectCount$ = this.store.pipe(select(fabQuery.getTotalProjectCount));
+    this.totalActiveProjects$ = this.store.pipe(select(fabQuery.getTotalActiveProjects));
+    this.totalAvgCompletion$ = this.store.pipe(select(fabQuery.getTotalAvgCompletion));
     this.users$ = this.store.pipe(select(fabQuery.getUsers));
     this.tasks$ = this.store.pipe(select(fabQuery.getTasks));
     this.loading$ = this.store.pipe(select(fabQuery.getLoading));
@@ -43,8 +49,8 @@ export class DataAccessFacade {
     this.store.dispatch(DataAccessActions.getSampleStrings());
   }
 
-  public getProjects(): void {
-    this.store.dispatch(DataAccessActions.getProjects());
+  public getProjects(page: number = 1, pageSize: number = 100): void {
+    this.store.dispatch(DataAccessActions.getProjects({ page, pageSize }));
   }
 
   public getUsers(): void {

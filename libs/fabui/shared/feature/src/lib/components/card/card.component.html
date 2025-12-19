@@ -127,13 +127,11 @@
         {{ cell.data.type }}
       </div>
 
-      <!-- Paging -->
-      <dxo-paging [pageSize]="20"></dxo-paging>
-      <dxo-pager
-        [showPageSizeSelector]="true"
-        [allowedPageSizes]="[10, 20, 50, 100]"
-        [showInfo]="true">
-      </dxo-pager>
+      <!-- Virtual Scrolling for Lazy Loading (no pagination) -->
+      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      
+      <!-- Disable Paging (using lazy loading instead) -->
+      <dxo-paging [enabled]="false"></dxo-paging>
 
       <!-- Sorting -->
       <dxo-sorting mode="single"></dxo-sorting>
@@ -146,7 +144,7 @@
   @for (card of cards(); track card.id) {
     <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
       @if (showEnhancedCards()) {
-        <div class="enhanced-card" (click)="onCardClick(card)">
+        <div class="enhanced-card" [attr.data-project-id]="card.id" (click)="onCardClick(card)">
         <!-- Color Accent Bar -->
         @if (card.color) {
           <div class="card-color-bar" [style.background-color]="card.color"></div>

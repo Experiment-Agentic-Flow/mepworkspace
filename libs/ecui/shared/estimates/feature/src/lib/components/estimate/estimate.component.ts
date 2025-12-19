@@ -65,7 +65,6 @@ import {
   FieldUtils,
   UndoRedoStack,
   MultiWindowManager,
-  FormatParse,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -74,7 +73,6 @@ import {
   ChangeType,
   ChangeMethod,
   FieldInfoBase,
-  ValueAndUnit,
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
@@ -89,8 +87,8 @@ import {
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
-import { FormulaEngineManager } from './view/formulaengine-manager';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { ChooseWbsItemComponent } from '@hcworkspace/ecui/shared/components';
 import { SidePanelComponent } from '@hcworkspace/ecui/ui-common';
@@ -154,6 +152,7 @@ import {
   BrowserListItem,
   CostLibraryDto,
   CostLibraryItemService,
+  AssemblyFormulaRepository
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
@@ -660,7 +659,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
-      assemblyFormulaRepository,
       formulaEngineService
     );
 
@@ -3193,7 +3191,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
-        if (costCategory == CostCategory.Labor || costCategory == CostCategory.Equipment) {
+        if (costCategory == CostCategory.Labor) {
           obj.isChoosableColumn = true;
           obj.canOpenChooser = true;
           obj.isReadOnly = false;

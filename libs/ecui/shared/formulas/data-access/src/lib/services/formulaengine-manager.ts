@@ -1,4 +1,5 @@
-import { forkJoin, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { Injectable } from '@angular/core';
 import {
   EvaluatableFormulas,
   EvaluatableFormula,
@@ -10,9 +11,7 @@ import {
   FormulaEngineErrorReturn
 } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { Variable, VariableValue, Formula, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Injectable } from '@angular/core';
+import { FormulaRepository } from './formula-repository';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
@@ -23,7 +22,6 @@ import { FormatParse } from '@hcworkspace/ecui/utils-common';
 export class FormulaEngineManager {
   constructor(
     public formulaRepository: FormulaRepository,
-    public assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService
   ) {}
   static unitTesting = false;

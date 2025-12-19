@@ -6,12 +6,13 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   Legend,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -55,45 +56,18 @@ export class DrawingsService {
     );
   }
 
-  updateDrawingNameAndNumber(drawingId: string, newName: string, newNumberText: string) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/name', value: newName },
-      { op: 'replace', path: '/numberText', value: newNumberText ? newNumberText : null },
-    ]);
-  }
+  patchDrawing(drawingId: string, patch: DrawingPatch) {
+    const body: { op: 'replace'; path: string; value: any }[] = [];
 
-  updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/transformMatrix', value: transformMatrix },
-    ]);
-  }
+    Object.entries(patch).forEach(([key, value]) => {
+      body.push({ op: 'replace', path: `/${key}`, value });
+    });
 
-  updateDrawingVersionText(drawingId: string, newVersionText: string) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/versionText', value: newVersionText },
-    ]);
-  }
-
-  updateDrawingAIScaleDetectionStatus(drawingId: string, isScaleDetectionVerified: boolean) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/isScaleDetectionVerified', value: isScaleDetectionVerified },
-    ]);
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, body);
   }
 
   getDrawingsWithAnnotations(estimateId: string) {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
-  }
-
-  updateDrawingOrder(drawingId: string, newOrder: number) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/order', value: newOrder },
-    ]);
-  }
-
-  updateDrawingStatus(drawingId: string, status: StatusType) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/status', value: status },
-    ]);
   }
 
   updateDrawingFullScale(drawingId: string, newScale: Scale) {
@@ -105,18 +79,6 @@ export class DrawingsService {
 
   updateMultipleDrawingsFullScale(drawingIds: string[], scale: Scale) {
     return this.httpClient.post(`${this.drawingsBaseUri}/drawing/scale`, { scale, drawingIds });
-  }
-
-  updateDrawingRotation(drawingId: string, rotation: any) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/rotation', value: rotation },
-    ]);
-  }
-
-  saveLegend(drawingId: string, legend: Legend) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/legend', value: legend },
-    ]);
   }
 
   drawingNameAndNumberExists(

@@ -59,7 +59,11 @@
   gap: theme-variables.$spacing-02;
 
   &:hover {
-    background-color: colors.$col_blue_pale_2;
+    background-color: colors.$col_neutral_gray_light;
+  }
+
+  &:active {
+    background-color: colors.$col_blue_pale;
   }
 }
 

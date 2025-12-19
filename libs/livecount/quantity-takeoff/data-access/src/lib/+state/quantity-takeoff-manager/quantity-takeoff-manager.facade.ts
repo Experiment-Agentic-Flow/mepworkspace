@@ -51,6 +51,16 @@ export class QuantityTakeoffManagerFacade {
       map(() => ({ isSuccess: false }))
     )
   );
+  updateTakeoffEntryResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.updateTakeoffEntrySuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.updateTakeoffEntryFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
   private destroy$ = new Subject<void>();
   constructor(
     private store: Store<any>,
@@ -131,6 +141,20 @@ export class QuantityTakeoffManagerFacade {
 
   deleteManualTakeoff(id: string, parentToUpdate?: ConnectFileItem) {
     this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id, parentToUpdate }));
+  }
+
+  updateTakeoffEntry(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ) {
+    this.store.dispatch(
+      quantityTakeoffManagerAction.updateTakeoffEntry({ 
+        itemToUpdate,
+        propertyName,
+        parentToUpdate 
+      })
+    );
   }
 
   elementResetCompleted() {
