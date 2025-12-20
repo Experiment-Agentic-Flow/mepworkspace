@@ -2,6 +2,5 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class ProjectsDataAccessConfig {
-  production!: boolean;
-  projectsLogic_URI!: string;
+  apiUrl: string = ''; // Base API URL for projects data access
 }
