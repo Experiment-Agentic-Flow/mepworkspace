@@ -1,48 +1,31 @@
 import { createReducer, on } from '@ngrx/store';
-import { Project } from '../models/project.model';
-import { User } from '../models/user.model';
-import { Task } from '../models/task.model';
-import * as ProjectsActions from './actions';
+import { Project } from './../../../../model/src/lib/models/project.model'; //add path to tsconfig
+import * as ProjectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projectsDataAccess';
 
 export interface ProjectsState {
-  sampleStrings: string[];
   projects: Project[];
   totalProjectCount: number;
   totalActiveProjects: number;
   totalAvgCompletion: number;
-  users: User[];
-  tasks: Task[];
   loading: boolean;
   error: any;
 }
 
 export const initialState: ProjectsState = {
-  sampleStrings: [],
   projects: [],
   totalProjectCount: 0,
   totalActiveProjects: 0,
   totalAvgCompletion: 0,
-  users: [],
-  tasks: [],
   loading: false,
   error: null,
 };
 
 export const projectsReducer = createReducer(
   initialState,
-  on(ProjectsActions.getSampleStringsSuccess, (state, { strings }) => ({
-    ...state,
-    sampleStrings: strings,
-    error: null,
-  })),
-  on(ProjectsActions.getSampleStringsFailure, (state, { error }) => ({
-    ...state,
-    error,
-  })),
 
-  // Projects
+  // Get Projects
   on(ProjectsActions.getProjects, (state) => ({
     ...state,
     loading: true,
@@ -58,42 +41,6 @@ export const projectsReducer = createReducer(
     error: null,
   })),
   on(ProjectsActions.getProjectsFailure, (state, { error }) => ({
-    ...state,
-    loading: false,
-    error,
-  })),
-
-  // Users
-  on(ProjectsActions.getUsers, (state) => ({
-    ...state,
-    loading: true,
-    error: null,
-  })),
-  on(ProjectsActions.getUsersSuccess, (state, { users }) => ({
-    ...state,
-    users,
-    loading: false,
-    error: null,
-  })),
-  on(ProjectsActions.getUsersFailure, (state, { error }) => ({
-    ...state,
-    loading: false,
-    error,
-  })),
-
-  // Tasks
-  on(ProjectsActions.getTasks, (state) => ({
-    ...state,
-    loading: true,
-    error: null,
-  })),
-  on(ProjectsActions.getTasksSuccess, (state, { tasks }) => ({
-    ...state,
-    tasks,
-    loading: false,
-    error: null,
-  })),
-  on(ProjectsActions.getTasksFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
