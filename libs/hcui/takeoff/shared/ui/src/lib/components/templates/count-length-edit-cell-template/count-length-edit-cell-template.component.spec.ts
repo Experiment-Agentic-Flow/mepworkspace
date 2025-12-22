@@ -1,17 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { provideNgReflectAttributes } from '@angular/core';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { featureScopeFactory, featureTranslationImporter } from '../../../transloco.scope';
 
 validateDevExtremeLicense();
 
 describe('CountLengthEditCellTemplateComponent', () => {
   let component: CountLengthEditCellTemplateComponent;
   let fixture: ComponentFixture<CountLengthEditCellTemplateComponent>;
+  const scopeLoaderStub = {
+    scope: 'takeoffSharedUi',
+    loader: {
+      en: () =>
+        Promise.resolve({
+          linkedAnnotation: 'Linked annotation',
+          default: { linkedAnnotation: 'Linked annotation' },
+        }),
+    },
+  };
 
   beforeEach(async () => {
+    TestBed.overrideProvider(TRANSLOCO_SCOPE, {
+      useValue: scopeLoaderStub,
+      multi: true,
+    });
     await TestBed.configureTestingModule({
       imports: [
         CountLengthEditCellTemplateComponent,
@@ -255,12 +270,12 @@ describe('CountLengthEditCellTemplateComponent', () => {
       };
 
       component.onEditorInitialized({ component: componentMock });
-      
+
       requestAnimationFrame(() => {
         expect(componentMock.element).toHaveBeenCalled();
         expect(selectMock).toHaveBeenCalled();
         done();
       });
-    });  
+    });
   });
 });
