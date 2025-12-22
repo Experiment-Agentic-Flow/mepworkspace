@@ -150,7 +150,7 @@
     "measurementSummary": "Aperçu des mesures",
     "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
-    "lassoNotInUseToolTip": "Activer la sélection rectangulaire pour sélectionner une table de planification",
+    "lassoNotInUseToolTip": "Activez la sélection rectangulaire pour sélectionner un tableau de planification",
     "lassoActiveToolTip": "Un seul horaire peut être sélectionné à la fois",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
