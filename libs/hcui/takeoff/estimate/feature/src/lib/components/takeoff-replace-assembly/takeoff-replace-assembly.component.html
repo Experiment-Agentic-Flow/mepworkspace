@@ -39,7 +39,8 @@
 
         <h2>{{ t('selectReplacement') }}</h2>
         <div class="selected-replacement-assembly-section">
-          <mep-takeoff-selected-replacement-assembly-grid [selectedReplacementAssembly]="selectedReplacementAssembly">
+          <mep-takeoff-selected-replacement-assembly-grid 
+          [selectedReplacementAssembly]="selectedReplacementAssembly$ | async">
           </mep-takeoff-selected-replacement-assembly-grid>
         </div>
 
@@ -72,7 +73,7 @@
                   gridStoreKey="estimate-assemblies-grid"
                   [isGridEditingDisabled]="true"
                   [isToolbarVisible]="false"
-                  (takeoffSelectedEstimateAssembly)="onEstimateAssemblySelected($event)"
+                  (selectionChanged)="onEstimateAssemblySelected($event)"
                 ></mep-estimate-assemblies-takeoff-grid>
               }
             }
