@@ -1,69 +1,71 @@
-<div class="common-window-container" fullscreen *transloco="let t">
-  <div class="common-header">
-    <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-      <span class="common-toolbar-text">{{t('supply.window.headerTitle')}}</span>
-      <span class="toolbar-spacer"></span>
-    </mat-toolbar>
+@if (supply$ | async; as supply) {
+  <div class="common-window-container" fullscreen *transloco="let t">
+      <div class="common-header">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+          <span class="common-toolbar-text">{{t('supply.window.headerTitle')}}</span>
+          <span class="toolbar-spacer"></span>
+        </mat-toolbar>
+      </div>
+      <div class="common-contentarea">
+        <mat-sidenav-container class="common-side-nav-container">
+          <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
+            <mat-nav-list>
+              <mat-list-item id="supplyConnectionAndVoltageTab" 
+                routerLink="connectionvoltage"
+                queryParamsHandling="merge"
+                class="common-nav-list-item"
+                [routerLinkActive]="['is-active']"
+                >
+                <span 
+                  [ngClass]="{ 'error':  hasConnectionAndVoltageValidationErrorsSignal() }">
+                  {{t('supply.navigation.connectionAndVoltage')}}
+                </span>
+              </mat-list-item>
+              <mat-list-item id="supplyFaultConditionsTab"
+                routerLink="faultconditions"
+                queryParamsHandling="merge"
+                class="common-nav-list-item"
+                [routerLinkActive]="['is-active']"
+                >
+                <span 
+                  [ngClass]="{ 'error':  hasFaultConditionsValidationErrorsSignal() }">
+                  {{t('supply.navigation.faultConditions')}}
+                </span>
+              </mat-list-item>
+              <mat-list-item id="supplyProtectionTab" 
+                *uiconfig="'supply.navigation.protection'" 
+                routerLink="protection"
+                queryParamsHandling="merge"
+                class="common-nav-list-item"
+                [routerLinkActive]="['is-active']"
+                >
+                {{t('supply.navigation.protection')}}
+              </mat-list-item>
+            </mat-nav-list>
+          </mat-sidenav>
+        
+          <mat-sidenav-content opened="true" class="common-side-nav-content">
+            <router-outlet></router-outlet>
+          </mat-sidenav-content>
+        </mat-sidenav-container>
+      </div>
+      <div class="common-footer">
+        <div class="common-apply-button-container">
+          <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
+            (click)="saveSupply(projectId,supplyId, supply)" 
+            [disabled]="!isApplyEnabledSignal()"
+            (mouseenter)="onMouseOverApply()"
+            (mouseleave)="onMouseOutApply()">
+            @if (isApplying$ | async) {
+              <span>
+                <modus-spinner color="white" size=".5rem"></modus-spinner>
+                &nbsp;{{t('supply.window.applyingState')}}...
+              </span>
+            }@else{
+              <span>{{t('supply.window.applyBtn')}}</span>
+            } 
+          </button>
+        </div>
+      </div>
   </div>
-  <div class="common-contentarea">
-    <mat-sidenav-container class="common-side-nav-container">
-      <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
-        <mat-nav-list>
-          <mat-list-item id="supplyConnectionAndVoltageTab" 
-            routerLink="connectionvoltage"
-            queryParamsHandling="merge"
-            class="common-nav-list-item"
-            [routerLinkActive]="['is-active']"
-            >
-            <span 
-              [ngClass]="{ 'error':  hasConnectionAndVoltageValidationErrorsSignal() }">
-              {{t('supply.navigation.connectionAndVoltage')}}
-            </span>
-          </mat-list-item>
-          <mat-list-item id="supplyFaultConditionsTab"
-            routerLink="faultconditions"
-            queryParamsHandling="merge"
-            class="common-nav-list-item"
-            [routerLinkActive]="['is-active']"
-            >
-            <span 
-              [ngClass]="{ 'error':  hasFaultConditionsValidationErrorsSignal() }">
-              {{t('supply.navigation.faultConditions')}}
-            </span>
-          </mat-list-item>
-          <mat-list-item id="supplyProtectionTab" 
-            *uiconfig="'supply.navigation.protection'" 
-            routerLink="protection"
-            queryParamsHandling="merge"
-            class="common-nav-list-item"
-            [routerLinkActive]="['is-active']"
-            >
-            {{t('supply.navigation.protection')}}
-          </mat-list-item>
-        </mat-nav-list>
-      </mat-sidenav>
-
-      <mat-sidenav-content opened="true" class="common-side-nav-content">
-        <router-outlet></router-outlet>
-      </mat-sidenav-content>
-    </mat-sidenav-container>
-  </div>
-  <div class="common-footer">
-    <div class="common-apply-button-container">
-      <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
-        (click)="saveSupply(projectId,supplyId, supply)" 
-        [disabled]="!isApplyEnabledSignal()"
-        (mouseenter)="onMouseOverApply()"
-        (mouseleave)="onMouseOutApply()">
-        @if (isApplying$ | async) {
-          <span>
-            <modus-spinner color="white" size=".5rem"></modus-spinner>
-            &nbsp;{{t('supply.window.applyingState')}}...
-          </span>
-        }@else{
-          <span>{{t('supply.window.applyBtn')}}</span>
-        } 
-      </button>
-    </div>
-  </div>
-</div>
+}

@@ -2,6 +2,7 @@ Feature: UK SupplierPricing
 
 This feature file is to test the UK Supplier Pricing in the Summary Grid
  
+@p1
 Scenario: Takeoff a Luckins Item, Get the Lowest Supplier Price, and Verify in the Summary
 Given the estimator for <regionIndustry> has logged in
 And the approved distributors for <regionIndustry> are listed under MySuppliers

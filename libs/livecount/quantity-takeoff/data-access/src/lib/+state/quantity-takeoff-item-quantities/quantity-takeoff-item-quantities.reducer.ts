@@ -24,11 +24,6 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.clearState, () => ({
     ...initialQuantitiesState,
   })),
-  on(quantityTakeoffItemQuantitiesAction.setActiveQuantity, (state, action) => ({
-    ...state,
-    activeQuantity: action.quantity,
-    inActiveQuantityName: undefined,
-  })),
   on(quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId, (state, action) => {
     let clonedState = { ...state };
     Object.entries(clonedState).forEach(([key, value]) => {

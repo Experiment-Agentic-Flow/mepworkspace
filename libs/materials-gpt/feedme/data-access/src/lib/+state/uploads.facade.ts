@@ -15,6 +15,7 @@ import {
 export class MaterialsGptUploadsFacade {
   fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
   catalogSuppliers$ = this.store.select(uploadsQuery.getCatalogSuppliers);
+  toggleUploadsGridSearch$ = this.store.select(uploadsQuery.getToggleUploadsGridSearch);
 
   constructor(
     protected store: Store<fromUploads.UploadsPartialState>,
@@ -25,8 +26,14 @@ export class MaterialsGptUploadsFacade {
     this.store.dispatch(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
   }
 
-  loadFileUploads(pageSize: number, pageNumber: number, sortBy: string, sortDirection: string): void {
-    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection }));
+  loadFileUploads(
+    pageSize: number,
+    pageNumber: number,
+    sortBy: string,
+    sortDirection: string,
+    searchText?: string
+  ): void {
+    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection, searchText }));
   }
 
   reloadFileUploadsGrid(): void {
@@ -57,7 +64,7 @@ export class MaterialsGptUploadsFacade {
     this.store.dispatch(UploadsActions.clearCatalogSuppliers());
   }
 
-  getGridDataSource(totalResultCountChange?: (count: number) => void): CustomStore {
+  getGridDataSource(totalResultCountChange?: (count: number) => void, searchText?: string): CustomStore {
     return new CustomStore({
       key: 'id',
       load: (loadOptions) => {
@@ -67,7 +74,7 @@ export class MaterialsGptUploadsFacade {
         let sortBy: UploadsGridSortBy = sortDescriptor ? mapSortBy(sortDescriptor.selector) : null;
         let sortDirection: UploadsGridSortDirection = sortDescriptor ? mapSortDirection(sortDescriptor.desc) : null;
         this.clearFileUploads();
-        this.loadFileUploads(pageSize, page, sortBy, sortDirection);
+        this.loadFileUploads(pageSize, page, sortBy, sortDirection, searchText);
         return firstValueFrom(
           this.fileUploads$.pipe(
             filter((state) => state.pageSize === pageSize && state.pageNumber === page),
@@ -84,5 +91,13 @@ export class MaterialsGptUploadsFacade {
         );
       },
     });
+  }
+
+  toggleUploadsGridSearch(): void {
+    this.store.dispatch(UploadsActions.toggleUploadsGridSearch());
+  }
+
+  resetUploadsGridSearch(): void {
+    this.store.dispatch(UploadsActions.resetUploadsGridSearch());
   }
 }

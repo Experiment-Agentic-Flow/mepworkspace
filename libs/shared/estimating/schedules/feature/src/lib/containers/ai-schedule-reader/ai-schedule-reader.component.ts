@@ -16,6 +16,7 @@ import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedu
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
 import { CommonModule } from '@angular/common';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 
 @Component({
@@ -63,10 +64,9 @@ export class AiScheduleReaderComponent {
   processSchedulesButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
   noResultsFound: boolean = false;
-  scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
   aiSchedules: AISchedule[] = null;
-
+  
   constructor(
     private schedulesFacade: SchedulesFacade,
     private authenticateApi: AuthenticateApi,
@@ -89,7 +89,6 @@ export class AiScheduleReaderComponent {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
 
-      this.scheduleLoaded = false;
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
       this.aiSchedules = null;
@@ -101,13 +100,11 @@ export class AiScheduleReaderComponent {
         
         if (aiSchedulesFiltered.length > 0) {
           this.aiSchedules = aiSchedulesFiltered;
-          this.scheduleLoaded = true;
           this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;
         } else {
           this.noResultsFound = true;
-          this.scheduleLoaded = false;
         }
       }
     });
@@ -125,6 +122,19 @@ export class AiScheduleReaderComponent {
       )
       .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
+      });
+
+    this.sharedGraphicalTakeoffApi.loadedDrawingId$
+      .pipe(
+        takeUntilDestroyed()
+      )
+      .subscribe((loadedDrawingId) => {
+        if (loadedDrawingId) {
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            { name: MiscFabricGroupType.selectionRectangle },
+            false
+          );
+        }
       });
   }
 

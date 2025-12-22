@@ -9,7 +9,7 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 
 @Component({
   selector: 'edit-assembly-member',
@@ -227,8 +227,8 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
         formulaMetaData = null;
 
       const oldMetaData = this.assemblyMember.formulaMetaData;
-      const newMetaData = FormulaMetaData.forDto(formulaMetaData);
-      if (newMetaData != oldMetaData) {
+      const newMetaData = new FormulaMetaData(formulaMetaData);
+      if (!newMetaData.isSame(oldMetaData)) {
         this.assemblyMember.formulaMetaData = newMetaData;
         this.formulaForCalculator = this.getFormulaForCalculator();    
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<AssemblyMember>("formulaMetaData"), value: newMetaData });

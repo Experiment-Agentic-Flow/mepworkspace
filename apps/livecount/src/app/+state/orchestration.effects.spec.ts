@@ -120,7 +120,7 @@ describe('OrchestrationEffects', () => {
 
   describe('companySettingsLoadedOrSaved$', () => {
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsLoaded action', () => {
-      licenseFacade.license$ = of({ accountId: 'test-customer-id' } as TrimbleLicense);
+      licenseFacade.license$ = of({ accountId: 'test-customer-id', productSku: 'test-product-sku' } as TrimbleLicense);
 
       const region = 'UK';
       actions$ = hot('a', {
@@ -133,7 +133,7 @@ describe('OrchestrationEffects', () => {
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
           b: FeatureFlagsActions.loadFeatureFlagsByGroups({
-            groups: [region, 'test-customer-id'],
+            groups: [region, 'test-customer-id', 'test-product-sku'],
             applicationSpecificFeatureFlags: null,
           }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
@@ -142,6 +142,7 @@ describe('OrchestrationEffects', () => {
     });
 
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
+        licenseFacade.license$ = of({  productSku: 'test-product-sku' } as TrimbleLicense);
       const subject = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
@@ -153,7 +154,7 @@ describe('OrchestrationEffects', () => {
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
           b: FeatureFlagsActions.loadFeatureFlagsByGroups({
-            groups: [region, undefined],
+            groups: [region, undefined, 'test-product-sku'],
             applicationSpecificFeatureFlags: null,
           }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),

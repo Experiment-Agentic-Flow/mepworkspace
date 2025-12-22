@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
 import { WbsReferenceData, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { Region } from '@hcworkspace/data-models/estimate-models';
@@ -27,4 +27,5 @@ export abstract class HcuiWbsApi {
     region: Region,
     availableIndustries: Industry[]
   ): Observable<WbsTreeResponse[]>;
+  abstract getFilteredWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]>;
 }

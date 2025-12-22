@@ -28,7 +28,7 @@ describe('Projects Reducer', () => {
         {
           name: 'Project 1',
         },
-      ];
+      ] as ProjectResponse[];
       const action = ProjectsActions.loadProjectsSuccess({
         projects: projectsResponse,
       });
@@ -48,6 +48,23 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.projects).toEqual([]);
+    });
+  });
+
+  describe('loadFullyLoadedProjectsSuccess', () => {
+    it('should set projects with projects result', () => {
+      const fullyLoadedProjects = [
+        {
+          name: 'Project 1',
+        },
+      ] as ProjectResponse[];
+      const action = ProjectsActions.loadFullyLoadedProjectsSuccess({
+        projects: fullyLoadedProjects,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual(fullyLoadedProjects);
     });
   });
 
@@ -414,14 +431,15 @@ describe('Projects Reducer', () => {
     });
 
     it('should remove the projectId from projects list', () => {
-      initialState.projects = [{ name: 'project-name-1', id: 'id1' } as ProjectResponse, { name: 'project-name-2', id: 'id2' } as ProjectResponse] as ProjectResponse[];
+      initialState.projects = [
+        { name: 'project-name-1', id: 'id1' } as ProjectResponse,
+        { name: 'project-name-2', id: 'id2' } as ProjectResponse,
+      ] as ProjectResponse[];
 
       const action = ProjectsActions.handleDeletedProject('id2');
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.projects).toEqual([
-        { name: 'project-name-1', id: 'id1' } as ProjectResponse,
-      ]);
+      expect(newState.projects).toEqual([{ name: 'project-name-1', id: 'id1' } as ProjectResponse]);
     });
 
     it('should set the selectedProject and selectedProjectId with the selected project', () => {

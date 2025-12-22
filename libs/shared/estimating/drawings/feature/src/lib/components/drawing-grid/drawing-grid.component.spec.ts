@@ -26,13 +26,14 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { ItemClickEvent } from 'devextreme/ui/context_menu';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, firstValueFrom, of } from 'rxjs';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { ConnectDrawingsSyncMenuComponent } from '../connect-drawings-sync-menu/connect-drawings-sync-menu.component';
 import { DownloadDrawingsComponent } from '../download-drawings/download-drawings.component';
 import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
 import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
@@ -207,6 +208,7 @@ describe('DrawingGridComponent', () => {
         MockComponent(AddDrawingsWithoutConnectComponent),
         MockComponent(AutomateSearchCategoryComponent),
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
+        MockComponent(ConnectDrawingsSyncMenuComponent),
         MockComponent(DownloadDrawingsComponent),
         MockComponent(DrawingConversionSummaryComponent),
         MockComponent(DrawingsConvertedProgressComponent),
@@ -361,7 +363,6 @@ describe('DrawingGridComponent', () => {
       const projectResponse = { id: 'test' } as ProjectResponse;
       const estimate = { projectId: '123' } as Estimate;
       TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
-      projectsApi.selectedProject$ = of(undefined);
       projectsApi.selectedProject$ = of(projectResponse);
       estimatesApi.selectedEstimate$ = of(estimate);
 
@@ -1722,6 +1723,25 @@ describe('DrawingGridComponent', () => {
         component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
+      });
+    });
+
+    describe('Connect sync button', () => {
+      it('should disable the button when the user cannot add drawings to Trimble Connect', async () => {
+        const enableTrimbleConnectProjects$ = new BehaviorSubject(false);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = enableTrimbleConnectProjects$;
+        projectsApi.selectedProject$ = of({ id: 'test' } as ProjectResponse);
+        estimatesApi.selectedEstimate$ = of({ projectId: '123' } as Estimate);
+
+        createComponent();
+
+        const button = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'connectDrawingsSyncMenuButton');
+
+        // Connect is not enabled => button is disabled
+        expect(await firstValueFrom(button.disableItem$)).toBe(true);
+
+        enableTrimbleConnectProjects$.next(true);
+        expect(await firstValueFrom(button.disableItem$)).toBe(false);
       });
     });
 

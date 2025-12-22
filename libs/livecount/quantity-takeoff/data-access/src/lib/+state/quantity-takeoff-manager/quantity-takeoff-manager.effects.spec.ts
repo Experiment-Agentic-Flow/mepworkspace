@@ -69,6 +69,9 @@ describe('QuantityTakeoffManagerEffects', () => {
       addTakeoffEntries: jest.fn(),
       getModel3DIndicesAssociatedWithTakeoffItem$: jest.fn(),
       performTakeoffDeletion: jest.fn(),
+      updateEstimateItem: jest.fn(),
+      updateEstimateElement: jest.fn(),
+      updateEstimateElementOnItemTypeChange: jest.fn(),
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
 
     featureFlagsApiMock = {
@@ -135,6 +138,43 @@ describe('QuantityTakeoffManagerEffects', () => {
       });
       
       actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
+    });
+
+    it('should remove data from store and make a service call to delete 3D takeoff parent item (without parentToUpdate)', (done) => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const id = 'parent-item-123';
+      const expectedEstimateId = 'test-estimate-id'; // from estimatesApi mock
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      const updateSpy = jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
+      
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
+
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      const estimatesApiSpy = jest.spyOn(estimatesApi, 'selectedEstimateId');
+
+      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+        
+        // Verify estimatesApi.selectedEstimateId() was called
+        expect(estimatesApiSpy).toHaveBeenCalled();
+        
+        // Verify the service was called with correct parameters
+        expect(updateSpy).toHaveBeenCalledWith({
+          id,
+          estimateId: expectedEstimateId, // Should use estimatesApi.selectedEstimateId()
+          parentId: null,
+          isDeleted: true,
+        });
+        
+        // Verify OPFS cleanup was called
+        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, undefined);
+        
+        done();
+      });
+      
+      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate: undefined }));
     });
 
     it('should emit error when API service fails', (done) => {
@@ -854,6 +894,521 @@ describe('QuantityTakeoffManagerEffects', () => {
       done();
     });
   });
+  });
+
+  describe('updateTakeoffEntry$', () => {
+    let quantityTakeoffService: QuantityTakeoffService;
+    let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
+    let effects: QuantityTakeoffManagerEffects;
+    
+    beforeEach(() => {
+      quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+    });
+
+    describe('Manual Takeoff Updates', () => {
+      it('should update manual takeoff item and return updateTakeoffEntrySuccess', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'manual-item-1',
+          estimateId: 'est1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.manual,
+          netSurfaceArea: { 
+            value: 5, 
+            originalValue: null, 
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²'
+          },
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'netSurfaceArea';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true })
+          );
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
+            itemPatches: [{
+              id: 'manual-item-1',
+              field: 'netSurfaceArea',
+              updatedValue: { 
+                value: 5, 
+                originalValue: null, 
+                isManuallyEdited: false,
+                propertyType: 1,
+                unit: 'ft²'
+              }
+            }]
+          });
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
+            'manual-item-1',
+            'netSurfaceArea',
+            { 
+              value: 5, 
+              originalValue: null, 
+              isManuallyEdited: false,
+              propertyType: 1,
+              unit: 'ft²'
+            }
+          );
+          done();
+        });
+      });
+
+      it('should update manual takeoff element with parent update', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'element-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          itemType: QuantityTakeoffItemType.objectType,
+          parentId: 'parent-1',
+          netSurfaceArea: { 
+            value: 3, 
+            originalValue: null, 
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²'
+          }
+        } as ConnectFileItem;
+        const parentToUpdate = {
+          id: 'parent-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          itemType: QuantityTakeoffItemType.objectType,
+          netSurfaceArea: { 
+            value: 10, 
+            originalValue: null, 
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²'
+          }
+        } as ConnectFileItem;
+        const propertyName = 'netSurfaceArea';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true })
+          );
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
+            itemPatches: [
+              {
+                id: 'element-1',
+                field: 'netSurfaceArea',
+                updatedValue: { 
+                  value: 3, 
+                  originalValue: null, 
+                  isManuallyEdited: false,
+                  propertyType: 1,
+                  unit: 'ft²'
+                }
+              },
+              {
+                id: 'parent-1',
+                field: 'netSurfaceArea',
+                updatedValue: { 
+                  value: 10, 
+                  originalValue: null, 
+                  isManuallyEdited: false,
+                  propertyType: 1,
+                  unit: 'ft²'
+                }
+              }
+            ]
+          });
+          expect(quantityTakeoffOPFSService.updateEstimateElement).toHaveBeenCalled();
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalled();
+          done();
+        });
+      });
+    });
+
+    describe('3D Model Takeoff Updates', () => {
+      it('should update 3D model takeoff item and return updateTakeoffEntrySuccess', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: '3d-item-1',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          count: { value: 7 },
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'count';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true })
+          );
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalledWith({
+            id: '3d-item-1',
+            estimateId: 'est1',
+            parentId: null,
+            changeset: {
+              fieldName: 'count',
+              value: '7' // Numbers are stringified for 3D model API
+            }
+          });
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
+            '3d-item-1',
+            'count',
+            { value: 7 }
+          );
+          done();
+        });
+      });
+
+      it('should update 3D model element and parent', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: '3d-element-1',
+          estimateId: 'est1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+          parentId: '3d-parent-1',
+          length: { value: 15.5 }
+        } as ConnectFileItem;
+        const parentToUpdate = {
+          id: '3d-parent-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+          length: { value: 100.5 }
+        } as ConnectFileItem;
+        const propertyName = 'length';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true })
+          );
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalledWith({
+            id: '3d-element-1',
+            estimateId: 'est1',
+            parentId: '3d-parent-1',
+            changeset: {
+              fieldName: 'length',
+              value: '15.5'
+            }
+          });
+          expect(quantityTakeoffOPFSService.updateEstimateElement).toHaveBeenCalled();
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
+            '3d-parent-1',
+            'length',
+            { value: 100.5 }
+          );
+          done();
+        });
+      });
+
+      it('should handle string values correctly in 3D model updates', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: '3d-item-2',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          itemDescription: 'Updated Description',
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'itemDescription';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalledWith({
+            id: '3d-item-2',
+            estimateId: 'est1',
+            parentId: null,
+            changeset: {
+              fieldName: 'itemDescription',
+              value: 'Updated Description' // Strings passed as-is
+            }
+          });
+          done();
+        });
+      });
+    });
+
+    describe('itemType Updates', () => {
+      it('should propagate itemType changes to child elements', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'parent-1',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          itemType: QuantityTakeoffItemType.objectType,
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'itemType';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true })
+          );
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalled();
+          expect(quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(
+            'parent-1',
+            'itemType',
+            QuantityTakeoffItemType.objectType
+          );
+          done();
+        });
+      });
+
+      it('should return failure if itemType propagation fails', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'parent-1',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          itemType: QuantityTakeoffItemType.objectType,
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'itemType';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(false);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntryFailure({ 
+              error: new Error('Failed to update OPFS after takeoff entry update') 
+            })
+          );
+          done();
+        });
+      });
+    });
+
+    describe('Error Handling', () => {
+      it('should return updateTakeoffEntryFailure when API call fails', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'item-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          count: { value: 5 },
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'count';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service call to return false
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(false));
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntryFailure({ 
+              error: new Error('Failed to update takeoff entry') 
+            })
+          );
+          done();
+        });
+      });
+
+      it('should return updateTakeoffEntryFailure when OPFS update fails', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'item-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          count: { value: 5 },
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'count';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock API success but OPFS failure
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(false);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntryFailure({ 
+              error: new Error('Failed to update OPFS after takeoff entry update') 
+            })
+          );
+          done();
+        });
+      });
+
+      it('should return updateTakeoffEntryFailure when service throws error', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'item-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          count: { value: 5 },
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'count';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        const error = new Error('Service error');
+        
+        // Mock service call to throw error
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(throwError(() => error));
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntryFailure({ error })
+          );
+          done();
+        });
+      });
+
+      it('should return updateTakeoffEntryFailure when parent OPFS update fails', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'element-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          parentId: 'parent-1',
+          count: { value: 3 }
+        } as ConnectFileItem;
+        const parentToUpdate = {
+          id: 'parent-1',
+          count: { value: 10 }
+        } as ConnectFileItem;
+        const propertyName = 'count';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate 
+        });
+        
+        // Mock element update success but parent update failure
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(false);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntryFailure({ 
+              error: new Error('Failed to update OPFS after takeoff entry update') 
+            })
+          );
+          done();
+        });
+      });
+    });
   });
 
   describe('deleteManualTakeoff$', () => {

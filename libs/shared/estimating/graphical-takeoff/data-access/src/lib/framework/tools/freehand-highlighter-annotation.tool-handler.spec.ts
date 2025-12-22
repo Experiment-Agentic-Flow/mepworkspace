@@ -212,9 +212,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         })
       );
       expect(saveOptions).toEqual({
-        isNew: true,
-        notify: false,
-        context: null,
         actionType: ActionType.createGroup,
       });
 

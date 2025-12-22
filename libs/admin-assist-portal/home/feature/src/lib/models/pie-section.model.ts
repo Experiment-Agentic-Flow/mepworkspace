@@ -5,4 +5,5 @@ export interface PieSection {
   value: number;
   color: PieColorEnum;
   percentage: number;
+  id: string;
 }

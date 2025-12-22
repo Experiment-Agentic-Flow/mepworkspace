@@ -63,9 +63,9 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly loadedDrawingId$: Observable<string>;
   /**
-   * Emits when annotations are loaded on the canvas.
+   * Emits when annotation groups are loaded on the canvas.
    */
-  abstract readonly annotationsLoaded$: Observable<void>;
+  abstract readonly annotationGroupsLoaded$: Observable<void>;
 
   /**
    * The value indicating if the vertical length is enabled.
@@ -287,7 +287,12 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
-  abstract updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void;
+  abstract updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void;
 
   abstract setShowAddEndpointPopup(show: boolean): void;
 
@@ -362,4 +367,5 @@ export interface WorkspaceToCreate {
 export interface ExportDrawingOptions {
   includeHorizontalLengths?: boolean;
   includeVerticalLengths?: boolean;
+  includeLegend?: boolean;
 }

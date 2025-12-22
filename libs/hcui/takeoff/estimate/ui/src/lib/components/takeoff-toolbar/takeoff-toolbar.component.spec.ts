@@ -87,6 +87,24 @@ describe('TakeoffToolbarComponent', () => {
 
         expect(nextButton).toBeNull();
       });
+
+      it('should show search template by default', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.detectChanges();
+
+        const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'));
+
+        expect(estimateTakeoffSearch).toBeDefined();
+      });
+
+      it('should show custom item template by default', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.detectChanges();
+
+        const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
+
+        expect(estimateTakeoffCustomItem).toBeDefined();
+      });
     });
 
     describe('Override Default Visibility', () => {
@@ -148,6 +166,46 @@ describe('TakeoffToolbarComponent', () => {
         const detachPrimaryDrawingButton = fixture.debugElement.query(By.css('#detachPrimaryDrawingButton'));
 
         expect(detachPrimaryDrawingButton).toBeDefined();
+      });
+
+      it('should not show search template if showSearchTemplate is false', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.showSearchTemplate = false;
+        fixture.detectChanges();
+
+        const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'));
+
+        expect(estimateTakeoffSearch).toBeNull();
+      });
+
+      it('should show search template if showSearchTemplate is true', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.showSearchTemplate = true;
+        fixture.detectChanges();
+
+        const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch')).nativeElement;
+
+        expect(estimateTakeoffSearch).toBeDefined();
+      });
+
+      it('should not show custom item template if showCustomItemTemplate is false', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.showCustomItemTemplate = false;
+        fixture.detectChanges();
+
+        const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'));
+
+        expect(estimateTakeoffCustomItem).toBeNull();
+      });
+
+      it('should show custom item template if showCustomItemTemplate is true', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.showCustomItemTemplate = true;
+        fixture.detectChanges();
+
+        const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem')).nativeElement;
+
+        expect(estimateTakeoffCustomItem).toBeDefined();
       });
     });
   });

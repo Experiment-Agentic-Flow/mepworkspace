@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeedmeComponent } from './feedme.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MaterialsGptUploadsFacade, UploadsService } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 import { ActivatedRoute } from '@angular/router';
@@ -28,10 +28,14 @@ describe('FeedmeComponent', () => {
   let uploadsService: any;
   let sidebarFacade: any;
   let toggleSidebarSubject: import('rxjs').Subject<boolean>;
+  let threads$: Subject<boolean>;
+  let openThread$: Subject<boolean>;
 
   beforeEach(async () => {
     const { Subject, of } = await import('rxjs');
     toggleSidebarSubject = new Subject<boolean>();
+    threads$ = new Subject<boolean>();
+    openThread$ = new Subject<boolean>();
 
     uploadsFacade = {
       reloadFileUploadsGrid: jest.fn(),
@@ -41,6 +45,9 @@ describe('FeedmeComponent', () => {
       clearFileUploads: jest.fn(),
       catalogSuppliers$: of([]),
       getGridDataSource: jest.fn(),
+      resetUploadsGridSearch: jest.fn(),
+      toggleUploadsGridSearch$: of(false),
+      toggleUploadsGridSearch: jest.fn(),
     };
 
     uploadsService = {
@@ -49,6 +56,9 @@ describe('FeedmeComponent', () => {
 
     sidebarFacade = {
       toggleSidebar$: toggleSidebarSubject.asObservable(),
+      loadThreads: jest.fn(),
+      threads$: threads$.asObservable(),
+      openThread$: openThread$.asObservable(),
     };
 
     storeStub = {
@@ -111,5 +121,15 @@ describe('FeedmeComponent', () => {
     component['subscribeToToggleSidebar']();
     toggleSidebarSubject.next(true);
     expect(component.isMiniSidebar).toBe(true);
+  });
+
+  it('should toggle searchEnabled and call uploadsFacade.toggleUploadsGridSearch', () => {
+    component.searchEnabled = false;
+    component.toggleSearch();
+    expect(component.searchEnabled).toBe(true);
+    expect(uploadsFacade.toggleUploadsGridSearch).toHaveBeenCalled();
+    component.toggleSearch();
+    expect(component.searchEnabled).toBe(false);
+    expect(uploadsFacade.toggleUploadsGridSearch).toHaveBeenCalledTimes(2);
   });
 });

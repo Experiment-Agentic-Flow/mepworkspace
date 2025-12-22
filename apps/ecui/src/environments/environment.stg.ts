@@ -39,9 +39,6 @@ export const environment = {
   termsCommonTag: 'MEP-COMMON',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   features: {
-    settings: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Always,
   },
   featureCompanyDetails: true,

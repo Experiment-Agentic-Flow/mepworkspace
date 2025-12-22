@@ -24,7 +24,7 @@ describe('HomeComponent', () => {
     { counterType: CounterTypeEnum.NewlyApprovedRelationshipsCount, counterValue: 5 },
     { counterType: CounterTypeEnum.NewlyApprovedRelationshipsPreviousCount, counterValue: 2 },
     { counterType: CounterTypeEnum.PriceFilesOldCount, counterValue: 7 },
-    { counterType: CounterTypeEnum.RelationshipExpiredCount, counterValue: 3 },
+    { counterType: CounterTypeEnum.RelationshipsExpiredCount, counterValue: 3 },
     { counterType: CounterTypeEnum.RelationshipsAuthorizedForApprovalCount, counterValue: 4 },
     { counterType: CounterTypeEnum.RelationshipsContractorRequestedCount, counterValue: 6 },
     { counterType: CounterTypeEnum.RelationshipsRejectedCount, counterValue: 2 },

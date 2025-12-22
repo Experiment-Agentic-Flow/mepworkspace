@@ -2,7 +2,6 @@ Feature: DrilldownSearch
 
 	Tests for Drilldown search
 
-@contentSearch
 Scenario: Drilldown Search a Count based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
