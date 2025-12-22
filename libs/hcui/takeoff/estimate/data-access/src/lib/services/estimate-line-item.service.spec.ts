@@ -179,7 +179,7 @@ describe('EstimateLineItemService', () => {
       },
     };
     estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
-    const beforeSendOptions = { headers: <any>{}, data: {} as any };
+    const beforeSendOptions = { headers: <any>{}, data: { values: '{"netPrice":1}' } as any };
     createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
     expect(beforeSendOptions.data.estimateId).toEqual('123');
@@ -215,6 +215,60 @@ describe('EstimateLineItemService', () => {
     createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
     expect(beforeSendOptions.data).toBeNull();
+  });
+
+  const testCases = [
+    { propertyName: 'netPrice' },
+    { propertyName: 'labor' },
+    { propertyName: 'discountMultiplier' },
+  ];
+  testCases.forEach((testCase) => {
+    describe(testCase.propertyName, () => {
+      it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+        const options = { data: {} };
+        const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+        const getStore = (options: any) => {
+          const store = new CustomStore(options);
+          store.load = (): any => {
+            return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+          };
+          return store;
+        };
+        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+        const requestOptions: RequestOptions = {
+          filterOptions: <FilterOptions>{
+            catalog: 'Custom',
+            estimateId: '123',
+          },
+        };
+        var datasourceConfig = estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
+
+        const updateItem = {
+          id: '1',
+          itemId: 'item-id',
+          sizeString: 'size',
+          replacedId: 'replace-id',
+          isDesignation: false,
+        };
+        const otherItem = { id: '2', itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+        jest.spyOn(datasourceConfig, 'items').mockReturnValue([updateItem, otherItem]);
+
+        const beforeSendOptions: any = {
+          headers: {},
+          data: {
+            key:'1',
+            values: JSON.stringify({ [testCase.propertyName]: 1 }),
+          },
+        };
+        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+        expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+        expect(beforeSendOptions.data.itemId).toEqual('item-id');
+        expect(beforeSendOptions.data.sizeString).toEqual('size');
+        expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+        expect(beforeSendOptions.data.isDesignation).toEqual(false);
+      });
+    });
   });
 
   it('should not append estimateId on options data when method is not update before making update request', () => {
