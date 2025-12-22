@@ -61,9 +61,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
-  numberOfAssemblies = 2; // TODO: Remove this hardcoded value and use the observable below
-  // numberOfAssemblies$: Observable<number>;
-
+  numberOfAssemblies$: Observable<number>;
   selectedReplacementAssembly: EstimateLineItem = <EstimateLineItem>{ id: null };
   showReplaceAssemblyDialog = false;
   isReplaceAllEnabled = false;
@@ -78,19 +76,16 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     this.contentSearchOptions.search.rememberLastUsedProvider = true;
     this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
 
-    // Get the estimate ID
     this.estimatesApi.selectedEstimateId$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
-    });
 
-    // TODO: Uncomment this when testing is done
-    // Get the count of identical assemblies
-    // this.numberOfAssemblies$ = this.estimateLineItemService
-    //   .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, this.assemblyToReplace?.sizeString)
-    //   .pipe(
-    //     map((numberOfAssemblies) => numberOfAssemblies - 1),
-    //     filter((numberOfAssemblies) => numberOfAssemblies > 0)
-    //   );
+      this.numberOfAssemblies$ = this.estimateLineItemService
+        .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+        .pipe(
+          map((numberOfAssemblies) => numberOfAssemblies - 1),
+          filter((numberOfAssemblies) => numberOfAssemblies > 0)
+        );
+    });
   }
 
   onClose(): void {
