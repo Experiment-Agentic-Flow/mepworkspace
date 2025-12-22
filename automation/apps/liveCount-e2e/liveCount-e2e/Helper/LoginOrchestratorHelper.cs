@@ -69,11 +69,11 @@ namespace liveCount_e2e.Helper
       Spinners spinners)
     {
       // Wait until the URL contains the 'all-jobs' path
-      waitHelper.WaitUntilUrlContains("all-jobs", 90000);
+      waitHelper.WaitUntilUrlContains("all-jobs");
 
       // Ensure that the spinners are not visible before continuing
       spinners.WaitForBigBlueSpinnerToBeInvisible();
-      //spinners.WaitForBackgroundSpinnerToBeInvisible();
+      spinners.WaitForBackgroundSpinnerToBeInvisible();
 
       // Only perform this if the 'LcProjects' tag is present
       if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))

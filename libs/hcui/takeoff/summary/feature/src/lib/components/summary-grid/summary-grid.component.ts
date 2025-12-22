@@ -14,14 +14,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
-  amberCellNotificationOption,
   createExtensionMethods,
   createSelectionOptions,
   greenCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
   createScrollOptions,
-  createMEPCellNotification,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -67,7 +65,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
-import { SummaryDiscountMultiplierCellTemplateComponent } from './templates/summary-discount-multiplier-cell-template.component';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -451,34 +448,8 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
-    // Skip notifications for designation items in specific fields
-    if (
-      cell.data?.isDesignation &&
-      (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField ||
-        cell.column.dataField === this.summaryGridColumnDefinition.netPrice.dataField)
-    ) {
-      return;
-    }
-
-    switch (cell.column.dataField) {
-      case this.summaryGridColumnDefinition.unitPrice.dataField:
-        return this.showPricingUpdateCellNotification(cell);
-
-      case this.summaryGridColumnDefinition.labor.dataField:
-        if (cell.data.laborManuallyChanged) {
-          return this.showLaborCellNotification();
-        }
-        return this.showMissingValueCellNotification(cell);
-
-      case this.summaryGridColumnDefinition.netPrice.dataField: {
-        if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.priceOrigin === PriceOrigin.UserDiscounted) {
-          return this.showNetPriceCellNotification();
-        }
-        if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
-          return this.showSupplierPricedCellNotification();
-        }
-        return this.showMissingValueCellNotification(cell);
-      }
+    if (cell.column.dataField === this.summaryGridColumnDefinition.unitPrice.dataField) {
+      return this.showPricingUpdateCellNotification(cell);
     }
   };
 
@@ -486,39 +457,6 @@ export class SummaryGridComponent implements OnInit {
     const notification = greenCellNotificationOption();
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
-  }
-
-  private showMissingValueCellNotification(cell) {
-    const notification = amberCellNotificationOption();
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
-    return notification;
-  }
-
-  private showSupplierPricedCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/images/truck.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
-      visible: true,
-    });
-  }
-
-  private showNetPriceCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/images/net-price-cell-notification.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
-      visible: true,
-    });
-  }
-
-  private showLaborCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/images/net-price-cell-notification.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
-      visible: true,
-    });
   }
 
   private localizeNumber = (
