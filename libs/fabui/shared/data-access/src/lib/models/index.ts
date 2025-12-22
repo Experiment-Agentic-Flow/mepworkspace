@@ -10,4 +10,5 @@ export * from './worker.model';
 export * from './work-package.model';
 export * from './task.model';
 export * from './mock-database.model';
+export * from './card.model';
 

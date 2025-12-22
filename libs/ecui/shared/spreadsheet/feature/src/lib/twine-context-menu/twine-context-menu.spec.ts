@@ -19,14 +19,12 @@ describe('ContextMenuCommand', () => {
         let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), GridCellType.RowHeader);
         expect(subject.visible).toBeTruthy();
         expect(subject.query()).toBeFalsy();
-        expect(subject.hitTestArg).toEqual(-1);
     
         const executer = new TestCommandExecuter('item', TestCommandNames);
         const router = new CommandRouter();
         router.addCommandExecuter(executer);
 
         subject = new ContextMenuCommand('item.HideColumn', 'caption', router, GridCellType.ColumnHeader);
-        expect(subject.hitTestArg).toEqual(-1);
 
         subject.query();
         subject.execute();
@@ -38,7 +36,6 @@ describe('ContextMenuCommand', () => {
         expect(subject.captionHtml).toBeDefined();
 
         subject.hitTested(<any>{cellType: GridCellType.RowHeader, row: -1});
-        expect(subject.hitTestArg).toEqual(-1);
     });
 });
 

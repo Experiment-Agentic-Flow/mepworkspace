@@ -7,31 +7,22 @@ import {
   PsetDefinition,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
-import { of } from 'rxjs';
 import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { ChangeSetDetails } from '../models/change-set-details';
 import {
-  AggregatedPropertyDetails,
   ConnectFileProcessingRequest,
-  RecomputedPropertyValues,
 } from '../models/data-processor';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
   let mockConnectFileItems: ConnectFileItem[];
-  let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
   let mockPsetDefinitions: PsetDefinition[];
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ConnectFileProcessor],
     });
-    quantityTakeoffServiceMock = {
-      getPsetDefinitions: jest.fn().mockReturnValue(of([])),
-      getActiveProperties: jest.fn().mockReturnValue(of([])),
-    } as unknown as jest.Mocked<QuantityTakeoffService>;
     processor = TestBed.inject(ConnectFileProcessor);
 
     // Setup mock data for testing
@@ -132,9 +123,9 @@ describe('ConnectFileProcessor', () => {
           parentId: 'model-1_Product A',
           itemDescription: 'Custom Manual Description A',
           count: { value: 3 },
-          'Product Name,Product_model-1': { 
+          'Product Name,Product_model-1': {
             value: 'Different Product Name',
-            propertyType: PropertyType.StringValue 
+            propertyType: PropertyType.StringValue,
           } as PropertyDetail,
         },
         {
@@ -145,9 +136,9 @@ describe('ConnectFileProcessor', () => {
           parentId: 'model-1_Product B',
           itemDescription: 'Custom Manual Description B',
           count: { value: 4 },
-          'Product Name,Product_model-1': { 
+          'Product Name,Product_model-1': {
             value: 'Another Different Name',
-            propertyType: PropertyType.StringValue 
+            propertyType: PropertyType.StringValue,
           } as PropertyDetail,
         },
       ];
@@ -191,11 +182,11 @@ describe('ConnectFileProcessor', () => {
       expect(manualUnderB.itemDescription).toBe('Custom Manual Description B');
 
       // 3. Verify manual element properties were NOT converted (remain as-is)
-      expect(manualUnderA['Product Name,Product_model-1']).toEqual({ 
+      expect(manualUnderA['Product Name,Product_model-1']).toEqual({
         value: 'Different Product Name',
-        propertyType: PropertyType.StringValue 
+        propertyType: PropertyType.StringValue,
       });
-      
+
       // 4. Verify 3D elements were converted with additional PropertyDetail fields
       const threeDElement = result.find((item) => item.id === 'model-1_1');
       expect(threeDElement['Product Name,Product_model-1']).toHaveProperty('unit');
@@ -674,20 +665,20 @@ describe('ConnectFileProcessor', () => {
 
       // Test
       const result = processor.recomputeItemPropertiesFromElements(elements);
-      
+
       // Verify numeric properties are correctly summed
       expect(result.propertyValues.count).toBe(15); // 5 + 10
       expect(result.propertyValues.length).toBe(25); // 10 + 15
       expect(result.propertyValues.area).toBe(50); // 20 + 30
       expect(result.propertyValues.volume).toBe(80); // 30 + 50
-      
+
       // Verify consistent string properties use the common value
       expect(result.propertyValues.familyName).toBe('Family A');
-      
+
       // Verify different string properties use 'Varies' with capitalization
       expect(result.propertyValues.level).toBe('Varies');
       expect(result.propertyValues.origin).toBe('Varies');
-      
+
       // Verify properties only present in one item (missing from another) use 'Varies'
       // Changed: Previously expected 'Type 1', now expects 'Varies' because the field is missing from element-2
       expect(result.propertyValues.type).toBe('Varies');
@@ -972,7 +963,7 @@ describe('ConnectFileProcessor', () => {
             Level: {
               value: 'Level 2',
               propertyType: PropertyType.StringValue,
-            } as PropertyDetail,  
+            } as PropertyDetail,
           },
         ];
 
@@ -983,12 +974,12 @@ describe('ConnectFileProcessor', () => {
         expect(result.aggregatedProperties.length.value).toBe(10); // 10 + 0 (null values treated as 0)
         expect(result.aggregatedProperties.area.value).toBe(20); // 20 + 0 (undefined values treated as 0)
         expect(result.aggregatedProperties.volume.value).toBe(80); // 30 + 50
-        
+
         // Verify string properties
         expect(result.aggregatedProperties.familyName.value).toBe('Family A'); // Same value in both items
         expect(result.aggregatedProperties.Level.value).toBe('Varies'); // Different values
         expect(result.aggregatedProperties.familyType.value).toBe('Varies'); // Only in first item - missing from second item
-        
+
         // Verify property types are preserved
         expect(result.aggregatedProperties.count.propertyType).toBe(null);
         expect(result.aggregatedProperties.length.propertyType).toBe(PropertyType.LengthMeasure);
@@ -997,7 +988,7 @@ describe('ConnectFileProcessor', () => {
         expect(result.aggregatedProperties.familyName.propertyType).toBe(PropertyType.StringValue);
         expect(result.aggregatedProperties.Level.propertyType).toBe(PropertyType.StringValue);
         expect(result.aggregatedProperties.familyType.propertyType).toBe(PropertyType.StringValue);
-        
+
         // Verify isManuallyEdited is reset to false
         expect(result.aggregatedProperties.count.isManuallyEdited).toBe(false);
         expect(result.aggregatedProperties.length.isManuallyEdited).toBe(false);
@@ -1006,6 +997,42 @@ describe('ConnectFileProcessor', () => {
         expect(result.aggregatedProperties.familyName.isManuallyEdited).toBe(false);
         expect(result.aggregatedProperties.Level.isManuallyEdited).toBe(false);
         expect(result.aggregatedProperties.familyType.isManuallyEdited).toBe(false);
+
+        // Verify hasAnnotation is reset to false
+        expect(result.aggregatedProperties.count.hasAnnotation).toBe(false);
+        expect(result.aggregatedProperties.length.hasAnnotation).toBe(false);
+        expect(result.aggregatedProperties.area.hasAnnotation).toBe(false);
+        expect(result.aggregatedProperties.volume.hasAnnotation).toBe(false);
+        expect(result.aggregatedProperties.familyName.hasAnnotation).toBe(false);
+        expect(result.aggregatedProperties.Level.hasAnnotation).toBe(false);
+        expect(result.aggregatedProperties.familyType.hasAnnotation).toBe(false);
+
+        // Verify annotationId is reset to null
+        expect(result.aggregatedProperties.count.annotationId).toBeNull();
+        expect(result.aggregatedProperties.length.annotationId).toBeNull();
+        expect(result.aggregatedProperties.area.annotationId).toBeNull();
+        expect(result.aggregatedProperties.volume.annotationId).toBeNull();
+        expect(result.aggregatedProperties.familyName.annotationId).toBeNull();
+        expect(result.aggregatedProperties.Level.annotationId).toBeNull();
+        expect(result.aggregatedProperties.familyType.annotationId).toBeNull();
+
+        // Verify quantityTakeoffId is reset to null
+        expect(result.aggregatedProperties.count.quantityTakeoffId).toBeNull();
+        expect(result.aggregatedProperties.length.quantityTakeoffId).toBeNull();
+        expect(result.aggregatedProperties.area.quantityTakeoffId).toBeNull();
+        expect(result.aggregatedProperties.volume.quantityTakeoffId).toBeNull();
+        expect(result.aggregatedProperties.familyName.quantityTakeoffId).toBeNull();
+        expect(result.aggregatedProperties.Level.quantityTakeoffId).toBeNull();
+        expect(result.aggregatedProperties.familyType.quantityTakeoffId).toBeNull();
+
+        // Verify drawingId is reset to null
+        expect(result.aggregatedProperties.count.drawingId).toBeNull();
+        expect(result.aggregatedProperties.length.drawingId).toBeNull();
+        expect(result.aggregatedProperties.area.drawingId).toBeNull();
+        expect(result.aggregatedProperties.volume.drawingId).toBeNull();
+        expect(result.aggregatedProperties.familyName.drawingId).toBeNull();
+        expect(result.aggregatedProperties.Level.drawingId).toBeNull();
+        expect(result.aggregatedProperties.familyType.drawingId).toBeNull();
       });
 
       it('should handle empty items array', () => {

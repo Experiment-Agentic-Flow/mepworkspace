@@ -17,9 +17,11 @@
   "disabledReplaceTypicalTooltip": "Typicals cannot be replaced",
   "disabledReplaceDesignationTooltip": "Designations cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
+  "unlink": "Unlink",
   "disabledUnlinkButtonTooltip": "To unlink one item from its annotation, select one linked item",
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
+  "link": "Link",
   "disabledLinkButtonTooltip": "To link one item to an annotation, select one unlinked item",
   "typicalsDisabledLinkButtonTooltip": "Typicals cannot be linked to annotations",
   "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "To edit an assembly, typical or designation, select one",
@@ -120,7 +122,19 @@
     "title": "Replace Assembly",
     "closeButtonTooltip": "Close",
     "cancel": "Cancel",
-    "replaceButton": "Replace assembly"
+    "replaceButton": "Replace assembly",
+    "searchForReplacementTitle": "Search for Replacement",
+    "assemblyToReplace": "Assembly To Replace",
+    "selectReplacement": "Select Replacement",
+    "grid": {
+      "takeoffType": "Takeoff Type",
+      "count":"Count",
+      "length":"Length",
+      "lengthAndCount":"Count & Length",
+      "assemblyDescription": "Assembly Description",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour (Hrs)"
+    }
   },
   "footer": {
     "nextSummary": "Next: Summary"

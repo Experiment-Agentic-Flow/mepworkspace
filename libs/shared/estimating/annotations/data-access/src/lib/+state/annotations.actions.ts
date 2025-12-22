@@ -343,11 +343,6 @@ export const updateCurrentAdderOrElevationValue = createAction(
   (currentAdderOrElevationValue?: number) => ({ currentAdderOrElevationValue })
 );
 
-export const deleteTakeoffSuccess = createAction(
-  '[Annotations] Delete Takeoff Success',
-  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
-);
-
 export const unlinkAnnotationSuccess = createAction(
   '[Annotations] Unlink Annotation Success',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -482,7 +477,6 @@ const allAnnotationActions = union({
   updateFilterTakeoffIds,
   updateAnnotationBaseFilters,
   updateCurrentAdderOrElevationValue,
-  deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,

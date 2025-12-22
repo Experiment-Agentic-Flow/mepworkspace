@@ -27,11 +27,10 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
   providers: [AssemblyFacade],
   standalone: false,
 })
-export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
+export class EditAssemblyPanelComponent implements OnDestroy {
   @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;
   isDestroyed$ = new Subject<void>();
   currency: Signal<string>;
-  selectedWbsKeys: string[];
 
   @Input() title: string;
   @Input() assembly: EstimateLineItem;
@@ -58,21 +57,6 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
       );
       this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
     });
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.assemblyLine) this.selectWbsKeys();
-  }
-
-  selectWbsKeys() {
-    if (this.assembly.wbsMetadata) {
-      this.selectedWbsKeys = [
-        this.assembly.wbsMetadata['workBreakdown1']?.nodeId,
-        this.assembly.wbsMetadata['workBreakdown2']?.nodeId,
-        this.assembly.wbsMetadata['workBreakdown3']?.nodeId,
-        this.assembly.wbsMetadata['workBreakdown4']?.nodeId,
-      ].filter((id) => !!id);
-    }
   }
 
   onTakeoffCommitted() {

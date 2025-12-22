@@ -30,6 +30,6 @@ export enum ChangeMethod {
   Redo = "Redo",
   Reprice = "Reprice",
   Duplicate = "Duplicate",
-  CanvasLink = "CanvasLink",
+  AnnotationUpdate = "AnnotationUpdate",
   TakeoffId = "TakeoffId"
 }

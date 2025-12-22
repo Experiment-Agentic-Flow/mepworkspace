@@ -8,4 +8,8 @@ export abstract class StateService {
   abstract clearSelectedAnnotationGroup();
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);
   abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
+
+  abstract getDrawingAreaUnit(): string;
+  abstract getDrawingLengthUnit(): string;
+  abstract getDrawingCountUnit(): string;
 }

@@ -75,7 +75,7 @@ import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
 
-const appRoutes: Routes = [
+export const appRoutes: Routes = [
   {
     path: 'externalRedirect',
     component: RedirectComponent,
@@ -349,6 +349,7 @@ const appRoutes: Routes = [
     },
     resolve: {
       breadcrumbData: ItemLibraryBreadcrumbResolver,
+      TrimbleContentExplorerResolver,
     },
   },
   {
