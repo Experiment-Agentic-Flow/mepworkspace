@@ -54,7 +54,7 @@ export class TakeoffAutoFittingsPreviewComponent {
           };
           const solutionsToDisplay: Partial<EstimateLineItem>[] = cloneDeep(solutions);
           this.gridOptions.dataSource = [...solutionsToDisplay.reverse(), itemDetail];
-        } else if (!(solutions || solutions.length === 0) && !this.sharedGraphicalTakeoffApi.multiPageRunInfo()) {
+        } else if ((solutions || solutions.length === 0) && !this.sharedGraphicalTakeoffApi.multiPageRunInfo()) {
           this.gridOptions.dataSource = [];
         }
       });

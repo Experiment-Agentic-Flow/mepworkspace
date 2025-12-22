@@ -49,8 +49,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     } else if (this.currentAnnotation()) {
       group = this.currentAnnotation();
     } else if (this.isMultiPageRunInProgress()) {
+      const { multiPageId } = this.multiPageRunInfo();
       const pendingGroups = Object.values(this.pendingGroups());
-      group = pendingGroups[pendingGroups.length - 1];
+      group = pendingGroups.find((g) => g.multiPageId === multiPageId);
     }
 
     if (!group?.annotations) {
