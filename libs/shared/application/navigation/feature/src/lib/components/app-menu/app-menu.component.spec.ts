@@ -209,12 +209,12 @@ describe('AppMenuComponent', () => {
     expect(component.isSidebarExpanded).toBeFalsy();
     expect(component.clickedInside).toBeFalsy();
   });
-
-  it('subMenuNavigateTo should call router navigate and set expandedMenu to false when isSidebarExpanded is false', () => {
+  
+  it('subMenuNavigateTo should call router navigate and set expandedMenu to false', () => {
     const url = '/estimates';
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    component.isSidebarExpanded = false;
+    
     component.subMenuNavigateTo(url);
 
     expect(router.navigate).toHaveBeenCalledWith([url]);

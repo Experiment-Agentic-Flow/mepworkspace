@@ -1,4 +1,4 @@
-import { AfterContentChecked, Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterContentChecked, Component, HostListener, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
@@ -41,11 +41,10 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
     }
     this.clickedInside = false;
   }
-  constructor(
-    private router: Router,
-    private navigationFacade: NavigationFacade
-  ) {}
 
+  private router = inject(Router);
+  private navigationFacade = inject(NavigationFacade);
+  
   ngOnInit(): void {
     combineLatest([this.navigationFacade.activeMenu$, this.navigationFacade.isMenuTypeLoaded$])
       .pipe(
