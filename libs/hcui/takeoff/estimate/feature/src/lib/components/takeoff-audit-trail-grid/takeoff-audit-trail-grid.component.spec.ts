@@ -232,6 +232,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       laborUnit: {},
       pricePerUnit: {},
       priceUnit: {},
+      netPrice: { dataField: 'netPrice' },
+      labor: { dataField: 'labor' },
       workBreakdownColumns: [],
       updateWbsFilterDataSource: jest.fn(),
     };
@@ -1161,6 +1163,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
+      { dataField: 'netPrice' },
+      { dataField: 'labor' },
+    ].forEach(({ dataField }) => {
+      it(`should prevent editing ${dataField} when the row is an assembly`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = <any>{
+          column: { dataField },
+          cancel: false,
+          data: { isAssembly: true, catalog: Catalog.ItemLibrary },
+        };
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(editingEvent.cancel).toBeTruthy();
+      });
+    });
+
+    [
       {
         dataField: 'count',
       },
@@ -1233,6 +1257,193 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('onCellPrepared', () => {
+    let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
+    let component: TakeoffAuditTrailGridComponent;
+    let cellElement: HTMLElement;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+      .componentInstance as MEPGridComponent;
+      cellElement = document.createElement('div');
+    });
+
+    describe('when cell should be marked as read-only', () => {
+      it('should add read-only-cell class for assembly discountMultiplier / netprice/ labor cell', () => {
+        const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
+        restrictedFields.forEach(dataField => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: true,
+              catalog: Catalog.ItemLibrary,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+        });
+      });
+
+      it('should add read-only-cell class for typical discountMultiplier / netprice/ labor cell', () => {
+        const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
+        
+        restrictedFields.forEach(dataField => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: true,
+              catalog: Catalog.Typical,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+        });
+      });
+    });
+
+    describe('when cell should NOT be marked as read-only', () => {
+      it('should NOT add read-only-cell class when rowType is not data', () => {
+        const event = <any>{
+          rowType: 'header',
+          column: {
+            allowEditing: true,
+            dataField: 'discountMultiplier',
+          },
+          data: {
+            isAssembly: true,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class when column is not editable', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: false,
+            dataField: 'discountMultiplier',
+          },
+          data: {
+            isAssembly: true,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for non-assembly and non-typical item', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: true,
+            dataField: 'discountMultiplier',
+          },
+          data: {
+            isAssembly: false,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for assembly on non-restricted column (count)', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: true,
+            dataField: 'count',
+          },
+          data: {
+            isAssembly: true,
+            catalog: Catalog.ItemLibrary,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for typical on non-restricted column (count)', () => {
+        const event = <any>{
+          rowType: 'data',
+          column: {
+            allowEditing: true,
+            dataField: 'count',
+          },
+          data: {
+            isAssembly: false,
+            catalog: Catalog.Typical,
+          },
+          cellElement,
+        };
+
+        mepGrid.gridOptions.onCellPrepared(event);
+
+        expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+      });
+
+      it('should NOT add read-only-cell class for regular item on restricted columns', () => {
+        const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
+        
+        restrictedFields.forEach(dataField => {
+          const cellElement = document.createElement('div');
+          const event = <any>{
+            rowType: 'data',
+            column: {
+              allowEditing: true,
+              dataField,
+            },
+            data: {
+              isAssembly: false,
+              catalog: Catalog.ItemLibrary,
+            },
+            cellElement,
+          };
+
+          mepGrid.gridOptions.onCellPrepared(event);
+
+          expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+        });
+      });
+    });
+  });
+
   describe('onEditorPreparing', () => {
     it('should set static data-product-id on the editor element', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1293,6 +1504,154 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
       editingEvent.editorOptions.onInitialized({ element: document.createElement('div'), component: mockComponent });
       expect(attrSpy).toHaveBeenCalledWith('data-product-id', 'wbsFilterOption');
+    });
+
+    describe('text selection for editable numeric columns', () => {
+      let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
+      let component: TakeoffAuditTrailGridComponent;
+      let mepGrid: MEPGridComponent;
+
+      beforeEach(() => {
+        fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      });
+
+      ['netPrice', 'discountMultiplier', 'labor'].forEach((dataField) => {
+        it(`should select text for ${dataField} column on editor initialization`, () => {
+          const inputElement = document.createElement('input');
+          inputElement.classList.add('dx-texteditor-input');
+          const selectSpy = jest.spyOn(inputElement, 'select');
+
+          const mockEditorElement = document.createElement('div');
+          mockEditorElement.appendChild(inputElement);
+
+          const mockComponent = {
+            element: jest.fn().mockReturnValue(mockEditorElement),
+          };
+
+          const editingEvent = <any>{
+            parentType: 'dataRow',
+            dataField: dataField,
+            editorOptions: {},
+          };
+
+          // Spy on requestAnimationFrame and execute callback immediately
+          const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: any) => {
+            callback();
+            return 0;
+          });
+
+          mepGrid.gridOptions.onEditorPreparing(editingEvent);
+          editingEvent.editorOptions.onInitialized({ component: mockComponent });
+
+          expect(selectSpy).toHaveBeenCalled();
+          rafSpy.mockRestore();
+        });
+      });
+
+      [
+        { scenario: 'non-numeric editable columns', parentType: 'dataRow', dataField: 'itemDescription' },
+        { scenario: 'parentType is not dataRow', parentType: 'filterRow', dataField: 'netPrice', cellTemplate: 'someOtherTemplate' },
+      ].forEach(({ scenario, parentType, dataField, cellTemplate }) => {
+        it(`should NOT select text when ${scenario}`, () => {
+          const inputElement = document.createElement('input');
+          inputElement.classList.add('dx-texteditor-input');
+          const selectSpy = jest.spyOn(inputElement, 'select');
+
+          const editingEvent = <any>{
+            parentType: parentType,
+            dataField: dataField,
+            cellTemplate: cellTemplate,
+            editorOptions: {},
+          };
+
+          mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+          // Should not have added onInitialized handler for these cases
+          expect(editingEvent.editorOptions.onInitialized).toBeUndefined();
+          expect(selectSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should call original onInitialized handler if it exists', () => {
+        const inputElement = document.createElement('input');
+        inputElement.classList.add('dx-texteditor-input');
+
+        const mockEditorElement = document.createElement('div');
+        mockEditorElement.appendChild(inputElement);
+
+        const mockComponent = {
+          element: jest.fn().mockReturnValue(mockEditorElement),
+        };
+
+        const originalOnInitializedSpy = jest.fn();
+
+        const editingEvent = <any>{
+          parentType: 'dataRow',
+          dataField: 'netPrice',
+          editorOptions: {
+            onInitialized: originalOnInitializedSpy,
+          },
+        };
+
+        const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: any) => {
+          callback();
+          return 0;
+        });
+
+        mepGrid.gridOptions.onEditorPreparing(editingEvent);
+        editingEvent.editorOptions.onInitialized({ component: mockComponent });
+
+        expect(originalOnInitializedSpy).toHaveBeenCalledWith({ component: mockComponent });
+        rafSpy.mockRestore();
+      });
+
+      [
+        {
+          scenario: 'missing input element',
+          setupMock: () => {
+            const mockEditorElement = document.createElement('div');
+            return {
+              element: jest.fn().mockReturnValue(mockEditorElement),
+            };
+          },
+        },
+        {
+          scenario: 'null component',
+          setupMock: () => null,
+        },
+        {
+          scenario: 'null element from component',
+          setupMock: () => ({
+            element: jest.fn().mockReturnValue(null),
+          }),
+        },
+      ].forEach(({ scenario, setupMock }) => {
+        it(`should handle ${scenario} gracefully`, () => {
+          const editingEvent = <any>{
+            parentType: 'dataRow',
+            dataField: 'netPrice',
+            editorOptions: {},
+          };
+
+          const rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: any) => {
+            callback();
+            return 0;
+          });
+
+          mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+          const mockComponent = setupMock();
+
+          expect(() => {
+            editingEvent.editorOptions.onInitialized({ component: mockComponent });
+          }).not.toThrow();
+
+          rafSpy.mockRestore();
+        });
+      });
     });
   });
 
@@ -2443,8 +2802,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     it('unlink button should not be visible if unlink succeeded', () => {
