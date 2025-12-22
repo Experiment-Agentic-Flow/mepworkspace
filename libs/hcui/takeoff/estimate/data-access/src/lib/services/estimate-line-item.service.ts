@@ -106,9 +106,18 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
 
-        if (method === 'update') {
-          if (options.data) {
-            options.data.estimateId = requestOptions.filterOptions.estimateId;
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = requestOptions.filterOptions.estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+            case 'discountMultiplier':
+              this.updateRequestWithComponentIdentifiers(datasource, options);
+              break;
           }
         }
 
@@ -146,6 +155,31 @@ export class EstimateLineItemService {
     this.auditTrailDataSource = datasource;
 
     return datasource;
+  }
+
+  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
+    // Find the item in the current data source that matches the composite key sent in the update request125
+    let updateItem;
+    const itemsStack = [...dataSource.items()];
+    while (itemsStack.length > 0) {
+      const item = itemsStack.pop();
+
+      const rowKey = item.id;
+      const updateKey = options.data.key;
+      if (updateKey === rowKey) {
+        updateItem = item;
+        break;
+      }
+    }
+
+    if (updateItem) {
+      // No longer need to send the composite key that bloats the request. Endpoint is re-used for other updates (discount) so we cannot remove entirely at this time
+      options.data.key = JSON.stringify([]);
+      options.data.itemId = updateItem.itemId;
+      options.data.sizeString = updateItem.sizeString;
+      options.data.alternateReplacedId = updateItem.replacedId;
+      options.data.isDesignation = updateItem.isDesignation;
+    }
   }
 
   getItemsByAnnotationGroupIds(annotationGroupIds: string[], estimateId: string): Observable<EstimateLineItem[]> {

@@ -1,0 +1,7 @@
+{
+  "notifications": {
+    "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
+    "netPriceUserIconTooltip": "Nettopreis festgelegt durch Benutzer",
+    "laborUserIconTooltip": "Labor set by user"
+  }
+}
