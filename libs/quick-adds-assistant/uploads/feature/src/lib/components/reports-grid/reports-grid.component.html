@@ -65,7 +65,7 @@
         [maxWidth]="400"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
-          <div class="request-date-data-row">
+          <div>
             <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
@@ -105,18 +105,40 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
+        dataField="isTrainingData"
+        caption="Used for Training"
+        dataType="date"
+        cellTemplate="usedForTraining"
+        alignment="left"
+        [minWidth]="250"
+        [maxWidth]="400"
+      >
+        <div *dxTemplate="let mkc of 'usedForTraining'">
+          <div>
+            <span>{{ mkc.data.isTrainingData ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
         dataField="action"
         cellTemplate="action"
         caption=""
         alignment="center"
         [width]="100"
       >
-        <div *dxTemplate="let mkc of 'action'">
+        <div *dxTemplate="let mkc of 'action'" class="action-data-row">
           <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
-            <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="moreTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
           </ng-container>
           <ng-container *ngIf="mkc.data.status === uploadStatus.Pending || mkc.data.status === uploadStatus.Processing">
-            <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
           </ng-container>
         </div>
 
@@ -157,6 +179,38 @@
           >
             <div *dxTemplate="let data = data of 'content'">Cancel</div>
           </dx-tooltip>
+        </ng-template>
+        <ng-template #moreTpl let-mkc="mkc">
+          <span class="more-icon-container" (click)="showMenu(mkc)">
+            <img id="more-icon-{{ mkc.data.id }}" src="/assets/images/icons/more-icon.svg" alt="More Options" />
+          </span>
+
+          <dx-tooltip
+            target="#more-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">More</div>
+          </dx-tooltip>
+          <dx-context-menu
+            cssClass="context-menu"
+            itemTemplate="item"
+            height="50px"
+            target="#more-icon-{{ mkc.data.id }}"
+            [visible]="isMenuVisible && selectedReportId === mkc.data.id"
+            [hideOnOutsideClick]="true"
+            [position]="{ my: 'center', at: 'bottom', offset: '-100 40' }"
+            [dataSource]="dataSourceMenu"
+            (onItemClick)="onMenuItemClick($event)"
+            (onHidden)="onMenuHidden()"
+          >
+            <div *dxTemplate="let data of 'item'; let i = index" class="menu-item-wrapper">
+              <img *ngIf="data.icon" [src]="data.icon" alt="icon" class="remove-img" />
+              <span class="menu-item-text">{{ data.text }}</span>
+            </div>
+          </dx-context-menu>
         </ng-template>
       </dxi-column>
     </dx-data-grid>

@@ -14,6 +14,7 @@ import { DomPortalOutlet } from '@angular/cdk/portal';
       [width]="width"
       [maxWidth]="maxWidth"
       [maxHeight]="maxHeight"
+      [closeOnBackdropClick]="closeOnBackdropClick"
       (closed)="onClosed()">
       <div class="modal-content">Test Content</div>
       <div footer class="modal-footer-content">
@@ -25,14 +26,15 @@ import { DomPortalOutlet } from '@angular/cdk/portal';
 })
 class TestHostComponent {
   @ViewChild(ModalComponent) modalComponent!: ModalComponent;
-  
+
   visible = false;
   title = 'Test Modal';
   subtitle = 'Test Subtitle';
   width = '800px';
   maxWidth = '90vw';
   maxHeight = '90vh';
-  
+  closeOnBackdropClick = true;
+
   onClosed = jest.fn();
 }
 
@@ -42,7 +44,7 @@ describe('ModalComponent', () => {
     const modalContainers = document.querySelectorAll('.fabui-modal-container');
     modalContainers.forEach(container => container.remove());
     document.body.style.overflow = '';
-    
+
     // Reset TestBed
     TestBed.resetTestingModule();
   });
@@ -72,6 +74,7 @@ describe('ModalComponent', () => {
       expect(component.width).toBe('800px');
       expect(component.maxWidth).toBe('90vw');
       expect(component.maxHeight).toBe('90vh');
+      expect(component.closeOnBackdropClick).toBe(true);
     });
 
     it('should initialize as standalone component', () => {
@@ -151,6 +154,18 @@ describe('ModalComponent', () => {
       const modalContainer = document.querySelector('.modal-container') as HTMLElement;
       expect(modalContainer?.style.maxHeight).toBe('80vh');
     });
+
+    it('should accept closeOnBackdropClick input property', () => {
+      hostComponent.closeOnBackdropClick = false;
+      hostFixture.detectChanges();
+
+      expect(hostComponent.modalComponent.closeOnBackdropClick).toBe(false);
+
+      hostComponent.closeOnBackdropClick = true;
+      hostFixture.detectChanges();
+
+      expect(hostComponent.modalComponent.closeOnBackdropClick).toBe(true);
+    });
   });
 
   describe('ngOnChanges - Visibility', () => {
@@ -190,7 +205,7 @@ describe('ModalComponent', () => {
     it('should detach modal from body when visible changes to false', () => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       hostComponent.visible = false;
       hostFixture.detectChanges();
 
@@ -202,7 +217,7 @@ describe('ModalComponent', () => {
     it('should restore body scroll when modal closes', () => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       hostComponent.visible = false;
       hostFixture.detectChanges();
 
@@ -213,10 +228,10 @@ describe('ModalComponent', () => {
       const changes = {
         title: new SimpleChange('Old Title', 'New Title', false)
       };
-      
+
       const initialOverflow = document.body.style.overflow;
       hostComponent.modalComponent.ngOnChanges(changes);
-      
+
       expect(document.body.style.overflow).toBe(initialOverflow);
     });
   });
@@ -242,15 +257,15 @@ describe('ModalComponent', () => {
     it('should create portal outlet only once', () => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       const firstContainer = document.querySelector('.fabui-modal-container');
-      
+
       hostComponent.visible = false;
       hostFixture.detectChanges();
-      
+
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       const secondContainer = document.querySelector('.fabui-modal-container');
       expect(firstContainer).toBe(secondContainer);
     });
@@ -258,16 +273,16 @@ describe('ModalComponent', () => {
     it('should create template portal only once', () => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       const portalOutlet = (hostComponent.modalComponent as any).portalOutlet;
       const firstPortal = (hostComponent.modalComponent as any).templatePortal;
-      
+
       hostComponent.visible = false;
       hostFixture.detectChanges();
-      
+
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       const secondPortal = (hostComponent.modalComponent as any).templatePortal;
       expect(firstPortal).toBe(secondPortal);
     });
@@ -275,15 +290,15 @@ describe('ModalComponent', () => {
     it('should not attach portal if already attached', () => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       const portalOutlet = (hostComponent.modalComponent as any).portalOutlet as DomPortalOutlet;
       const attachSpy = jest.spyOn(portalOutlet, 'attach');
-      
+
       // Trigger ngOnChanges again with visible still true
       hostComponent.modalComponent.ngOnChanges({
         visible: new SimpleChange(true, true, false)
       });
-      
+
       expect(attachSpy).not.toHaveBeenCalled();
     });
   });
@@ -337,9 +352,9 @@ describe('ModalComponent', () => {
     it('should emit closed event', () => {
       const closedSpy = jest.fn();
       component.closed.subscribe(closedSpy);
-      
+
       component.close();
-      
+
       expect(closedSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -359,32 +374,62 @@ describe('ModalComponent', () => {
 
     it('should close modal when clicking backdrop', () => {
       const closeSpy = jest.spyOn(component, 'close');
-      
+
       const targetElement = document.createElement('div');
       const mockEvent = {
         target: targetElement,
         currentTarget: targetElement
       } as unknown as MouseEvent;
-      
+
       component.onBackdropClick(mockEvent);
-      
+
       expect(closeSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should not close modal when clicking inside modal content', () => {
       const closeSpy = jest.spyOn(component, 'close');
-      
+
       const backdrop = document.createElement('div');
       const content = document.createElement('div');
-      
+
       const mockEvent = {
         target: content,
         currentTarget: backdrop
       } as unknown as MouseEvent;
-      
+
       component.onBackdropClick(mockEvent);
-      
+
       expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not close modal when clicking backdrop and closeOnBackdropClick is false', () => {
+      const closeSpy = jest.spyOn(component, 'close');
+      component.closeOnBackdropClick = false;
+
+      const targetElement = document.createElement('div');
+      const mockEvent = {
+        target: targetElement,
+        currentTarget: targetElement
+      } as unknown as MouseEvent;
+
+      component.onBackdropClick(mockEvent);
+
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should close modal when clicking backdrop and closeOnBackdropClick is true', () => {
+      const closeSpy = jest.spyOn(component, 'close');
+      component.closeOnBackdropClick = true;
+
+      const targetElement = document.createElement('div');
+      const mockEvent = {
+        target: targetElement,
+        currentTarget: targetElement
+      } as unknown as MouseEvent;
+
+      component.onBackdropClick(mockEvent);
+
+      expect(closeSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -418,14 +463,14 @@ describe('ModalComponent', () => {
     it('should emit closed event when close button is clicked', () => {
       const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
       closeButton.click();
-      
+
       expect(hostComponent.onClosed).toHaveBeenCalledTimes(1);
     });
 
     it('should render SVG icon in close button', () => {
       const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
       const svg = closeButton.querySelector('svg');
-      
+
       expect(svg).toBeTruthy();
       expect(svg?.getAttribute('width')).toBe('20');
       expect(svg?.getAttribute('height')).toBe('20');
@@ -452,40 +497,40 @@ describe('ModalComponent', () => {
 
     it('should detach modal from body on destroy', () => {
       const detachSpy = jest.spyOn(modalComponent as any, 'detachModalFromBody');
-      
+
       modalComponent.ngOnDestroy();
-      
+
       expect(detachSpy).toHaveBeenCalled();
     });
 
     it('should dispose portal outlet on destroy', () => {
       const portalOutlet = (modalComponent as any).portalOutlet as DomPortalOutlet;
       const disposeSpy = jest.spyOn(portalOutlet, 'dispose');
-      
+
       modalComponent.ngOnDestroy();
-      
+
       expect(disposeSpy).toHaveBeenCalled();
     });
 
     it('should remove modal container from DOM on destroy', () => {
       expect(document.querySelector('.fabui-modal-container')).toBeTruthy();
-      
+
       modalComponent.ngOnDestroy();
-      
+
       expect(document.querySelector('.fabui-modal-container')).toBeNull();
     });
 
     it('should restore body scroll on destroy', () => {
       expect(document.body.style.overflow).toBe('hidden');
-      
+
       modalComponent.ngOnDestroy();
-      
+
       expect(document.body.style.overflow).toBe('');
     });
 
     it('should handle destroy when portal outlet does not exist', () => {
       const newComponent = TestBed.createComponent(ModalComponent).componentInstance;
-      
+
       // Should not throw error
       expect(() => newComponent.ngOnDestroy()).not.toThrow();
     });
@@ -510,12 +555,12 @@ describe('ModalComponent', () => {
 
     it('should not attach modal to body in server environment', () => {
       const attachSpy = jest.spyOn(ssrComponent as any, 'attachModalToBody');
-      
+
       ssrComponent.visible = true;
       ssrComponent.ngOnChanges({
         visible: new SimpleChange(false, true, false)
       });
-      
+
       // In SSR, attachModalToBody should not be called because isPlatformBrowser returns false
       expect(attachSpy).not.toHaveBeenCalled();
       expect(document.querySelector('.fabui-modal-container')).toBeNull();
@@ -523,15 +568,15 @@ describe('ModalComponent', () => {
 
     it('should not modify body overflow in server environment on destroy', () => {
       const initialOverflow = document.body.style.overflow;
-      
+
       ssrComponent.ngOnDestroy();
-      
+
       expect(document.body.style.overflow).toBe(initialOverflow);
     });
 
     it('should handle ngOnChanges without errors in server environment', () => {
       ssrComponent.visible = true;
-      
+
       expect(() => {
         ssrComponent.ngOnChanges({
           visible: new SimpleChange(false, true, false)
@@ -562,11 +607,11 @@ describe('ModalComponent', () => {
       for (let i = 0; i < 5; i++) {
         hostComponent.visible = true;
         hostFixture.detectChanges();
-        
+
         hostComponent.visible = false;
         hostFixture.detectChanges();
       }
-      
+
       // Should not throw errors and should be in closed state
       expect(document.body.style.overflow).toBe('');
     });
@@ -574,7 +619,7 @@ describe('ModalComponent', () => {
     it('should handle missing modal template gracefully', () => {
       const bareComponent = TestBed.createComponent(ModalComponent).componentInstance;
       bareComponent.visible = true;
-      
+
       expect(() => {
         bareComponent.ngOnChanges({
           visible: new SimpleChange(false, true, false)
@@ -584,19 +629,19 @@ describe('ModalComponent', () => {
 
     it('should preserve other body styles when managing overflow', () => {
       document.body.style.backgroundColor = 'red';
-      
+
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       expect(document.body.style.backgroundColor).toBe('red');
       expect(document.body.style.overflow).toBe('hidden');
-      
+
       hostComponent.visible = false;
       hostFixture.detectChanges();
-      
+
       expect(document.body.style.backgroundColor).toBe('red');
       expect(document.body.style.overflow).toBe('');
-      
+
       // Cleanup
       document.body.style.backgroundColor = '';
     });
@@ -605,16 +650,16 @@ describe('ModalComponent', () => {
       const secondHostFixture = TestBed.createComponent(TestHostComponent);
       const secondHostComponent = secondHostFixture.componentInstance;
       secondHostFixture.detectChanges();
-      
+
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      
+
       secondHostComponent.visible = true;
       secondHostFixture.detectChanges();
-      
+
       const modalContainers = document.querySelectorAll('.fabui-modal-container');
       expect(modalContainers.length).toBe(2);
-      
+
       secondHostFixture.destroy();
     });
   });

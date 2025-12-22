@@ -152,8 +152,8 @@ describe('UploadsGridComponent', () => {
     component.cancel(event);
 
     expect(component.showConfirmationPopup).toBe(true);
-    expect(component.cancelFileId).toBe(1);
-    expect(component.cancelFileName).toBe('test');
+    expect(component.selectedUploadId).toBe(1);
+    expect(component.selectedUploadName).toBe('test');
   });
 
   it('should call pauseFileUpload with id and fileName when pause() is called', () => {
@@ -187,8 +187,8 @@ describe('UploadsGridComponent', () => {
   });
 
   it('should call cancelFileUpload with stored id/name and hide popup when cancelFileProcessing() is called', () => {
-    component.cancelFileId = 1;
-    component.cancelFileName = 'test';
+    component.selectedUploadId = 1;
+    component.selectedUploadName = 'test';
     component.showConfirmationPopup = true;
 
     component.cancelFileProcessing();
