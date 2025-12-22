@@ -1,7 +1,8 @@
 {
   "columns": {
     "name": "Nom de l'assemblage",
-    "path": "Chemin d'accès d'un dossier"
+    "path": "Chemin d'accès d'un dossier",
+    "assemblyType": "Type de décollage"
   },
   "designation": {
     "columns": {
