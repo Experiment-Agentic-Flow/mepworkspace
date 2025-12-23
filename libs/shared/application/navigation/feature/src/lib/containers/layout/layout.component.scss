@@ -51,23 +51,13 @@ $breadcrumb-height: 36px;
         padding-left: $spacing-03;
       }
       .menu-item-content {
-        padding-left: 0px;
+        padding-left: 0;
       }
       .center {
         text-align: center;
       }
       .menu-toggle-arrow {
         font-size: $menu-toggle-arrow-size;
-      }
-      .ticons-chevron_down {
-        &:before {
-          content: '\f17a'; /* ticons-chevron_right */
-        }
-      }
-      .ticons-chevron_up {
-        &:before {
-          content: '\f179'; /* ticons-chevron_left */
-        }
       }
       .menu-icon.menu-expanded {
         margin-left: $menu-icon-expanded-margin;
@@ -112,16 +102,6 @@ $breadcrumb-height: 36px;
     min-width: $sidebar-expanded-width;
 
     ::ng-deep {
-      .ticons-chevron_down {
-        &:before {
-          content: '\f17a'; /* ticons-chevron_right */
-        }
-      }
-      .ticons-chevron_up {
-        &:before {
-          content: '\f179'; /* ticons-chevron_left */
-        }
-      }
       .menu-children {
         display: none;
         position: fixed;
@@ -136,7 +116,7 @@ $breadcrumb-height: 36px;
         }
       }
       .menu-children .menu-item-content {
-        padding-left: 0px;
+        padding-left: 0;
       }
       .menu-children.menu-children-expanded {
         display: block;
