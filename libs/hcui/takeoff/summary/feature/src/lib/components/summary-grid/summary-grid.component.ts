@@ -66,6 +66,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -155,6 +156,8 @@ export class SummaryGridComponent implements OnInit {
     ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
 
+  private contentViewType: string;
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -182,6 +185,7 @@ export class SummaryGridComponent implements OnInit {
     );
     this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((viewType) => {
+      this.contentViewType = viewType;
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
 
       this.setupGridOptions();
@@ -197,7 +201,7 @@ export class SummaryGridComponent implements OnInit {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;      
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -647,12 +651,15 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private onGetPricesClicked() {
-    if (!this.selectedRows$.value.some((row) => this.isItemUnsupportedForSupplierPricing(row))) {
+    if (!this.selectedRows$.value.some((row) => this.isUnsupportedItemForSupplierPricing(row))) {
       this.publishItemsForDistributorPricing();
       return;
     }
 
-    const unsupportedItemsWarning = `${featureScopeName}.grid.supplierPrices.unsupportedItemsWarning`;
+    let unsupportedItemsWarning = this.isSupplierPricingEnabled()
+      ? `${featureScopeName}.grid.supplierPrices.unsupportedItemsWithoutPriceCodeWarning`
+      : `${featureScopeName}.grid.supplierPrices.unsupportedItemsWarning`;
+
     const title = `${unsupportedItemsWarning}.title`;
     const message = `${unsupportedItemsWarning}.message`;
     const continueButtonText = `${unsupportedItemsWarning}.continue`;
@@ -672,6 +679,29 @@ export class SummaryGridComponent implements OnInit {
         this.publishItemsForDistributorPricing();
       }
     });
+  }
+
+  private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
+    if (this.isSupplierPricingEnabled()) {
+      if (item.catalog !== Catalog.ItemLibrary) {
+        return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
+      }
+      return !this.checkPriceCode(item);
+    }
+
+    const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
+      (catalog) => catalog !== Catalog.ItemLibrary
+    );
+    return (
+      unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+      (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
+    );
+  }
+
+  private checkPriceCode(item: EstimateLineItem) {
+    return this.contentViewType == ContentViewType.UK
+      ? !!item.componentProperties?.tsi
+      : !!item.componentProperties?.upc;
   }
 
   private publishItemsForDistributorPricing() {
