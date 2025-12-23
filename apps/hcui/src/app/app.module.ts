@@ -64,7 +64,6 @@ import {
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import {
   SharedLayersDataAccessModule,
-  LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -208,7 +207,6 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
-import { LayersStateApiService } from './module-services/layers-state.service';
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LicenseStateService } from './module-services/license-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -375,10 +373,6 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: SharedAutocountFeatureStateServiceInterface,
     useExisting: SharedAutocountFeatureStateService,
-  },
-  {
-    provide: layersStateServiceInterface,
-    useExisting: LayersStateApiService,
   },
   {
     provide: ProjectSharedFeatureStateServiceInterface,
