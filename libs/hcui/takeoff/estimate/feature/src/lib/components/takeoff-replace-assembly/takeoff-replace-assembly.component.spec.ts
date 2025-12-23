@@ -610,7 +610,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       
       const result = component['calculateAssemblyType'](components);
       
-      expect(result).toBe(AssemblyType.Length);
+      expect(result).toBeNull();
     });
   });
 

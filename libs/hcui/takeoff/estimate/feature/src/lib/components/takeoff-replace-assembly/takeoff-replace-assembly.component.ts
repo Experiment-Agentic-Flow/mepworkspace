@@ -180,7 +180,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     if (!components?.length) return null;
 
     const hasCount = components.some((component) => component.measureType === ItemMeasureType.Count);
-    const hasLength = components.some((component) => component.measureType !== ItemMeasureType.Count);
+    const hasLength = components.some((component) => component.measureType === ItemMeasureType.Length);
 
     if (hasCount && hasLength) return AssemblyType.LengthAndCount;
     if (hasCount) return AssemblyType.Count;
