@@ -295,7 +295,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepGridModule,
     MepNoDataPlaceholderComponent,
-    SharedContactsFeatureModule
+    SharedContactsFeatureModule,
+    EstimateCloseoutCostAllocationComponent
   ],
   declarations: [
     LaborComponent,

@@ -1,0 +1,11 @@
+.cost-allocation-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+
+  dx-data-grid {
+    flex: 1;
+    height: 100%;
+  }
+}
