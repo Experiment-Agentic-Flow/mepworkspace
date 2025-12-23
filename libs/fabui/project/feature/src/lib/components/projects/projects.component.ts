@@ -20,6 +20,7 @@ import {
   ProjectStatus,
   projectNameToSlug,
 } from '@hcworkspace/fabui/shared/data-access';
+import { CardComponent, ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcButton,
@@ -31,7 +32,6 @@ import {
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
-import { CardComponent, ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
@@ -270,7 +270,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Stats computed properties
   get activeProjectsCount(): number {
     // Count active projects from the current loaded projects
-    return this.projects().filter(p => p.status === ProjectStatus.Active).length;
+    return this.projects().filter((p) => p.status === ProjectStatus.Active).length;
   }
 
   get averageCompletion(): number {
@@ -709,25 +709,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       default:
         return 'secondary';
     }
-  }
-
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  }
-
-  formatDate(date: Date | undefined): string {
-    return date
-      ? new Intl.DateTimeFormat('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        }).format(new Date(date))
-      : 'N/A';
   }
 
   getStatusLabel(status: string | ProjectStatus): string {
@@ -1187,12 +1168,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               location: this.getProjectAddress(project),
               teamSize: project.teamSize,
               materialType: project.materialType,
-              estimatedCompletion: this.formatDate(
-                project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined
-              ),
-              actualCompletion: this.formatDate(
-                project.actualCompletion instanceof Date ? project.actualCompletion : undefined
-              ),
+              estimatedCompletion: project.estimatedCompletion,
+              actualCompletion: project.actualCompletion,
               completion: project.completion,
               cardPhoto: project.projectPhoto,
               color: project.color,
