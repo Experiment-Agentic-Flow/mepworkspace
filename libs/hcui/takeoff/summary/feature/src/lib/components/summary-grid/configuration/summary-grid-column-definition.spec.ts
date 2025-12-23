@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  LaborCellTemplateComponent,
+  NetPriceCellTemplateComponent,
+} from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
@@ -166,7 +170,7 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: undefined,
           alignment: 'center',
-          isBand: true
+          isBand: true,
         },
       },
       {
@@ -208,8 +212,8 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'discountMultiplier',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'summaryDiscountMultiplierTemplate',
-            component: SummaryDiscountMultiplierCellTemplateComponent,
+            templateName: 'discountMultiplierTemplate',
+            component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
@@ -232,8 +236,8 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'netPrice',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'summaryNotificationTemplate',
-            component: SummaryNotficationCellTemplateComponent,
+            templateName: 'netPriceCellTemplate',
+            component: NetPriceCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
@@ -256,8 +260,8 @@ describe('SummaryGridColumnDefinition', () => {
           dataField: 'labor',
           alignment: 'right',
           customCellTemplate: {
-            templateName: 'summaryNotificationTemplate',
-            component: SummaryNotficationCellTemplateComponent,
+            templateName: 'laborCellTemplate',
+            component: LaborCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
@@ -667,7 +671,7 @@ describe('SummaryGridColumnDefinition', () => {
 
         expect(result).toBeNull();
       });
-    })
+    });
 
     describe('quantityLength column', () => {
       it('should return the value when greater than 0', () => {
@@ -687,7 +691,7 @@ describe('SummaryGridColumnDefinition', () => {
 
         expect(result).toBeNull();
       });
-    })
+    });
   });
 
   it('ngOnDestroy set isAlive false', () => {

@@ -14,7 +14,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
-  amberCellNotificationOption,
   createExtensionMethods,
   createSelectionOptions,
   greenCellNotificationOption,
@@ -22,7 +21,6 @@ import {
   MEPGridOptions,
   createScrollOptions,
   addOrRemoveReadOnlyCSS,
-  createMEPCellNotification,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -68,6 +66,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
@@ -160,6 +159,8 @@ export class SummaryGridComponent implements OnInit {
     ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
 
+  private contentViewType: string;
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -189,6 +190,7 @@ export class SummaryGridComponent implements OnInit {
     );
     this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((viewType) => {
+      this.contentViewType = viewType;
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
 
       this.setupGridOptions();
@@ -456,34 +458,8 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
-    // Skip notifications for designation items in specific fields
-    if (
-      cell.data?.isDesignation &&
-      (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField ||
-        cell.column.dataField === this.summaryGridColumnDefinition.netPrice.dataField)
-    ) {
-      return;
-    }
-
-    switch (cell.column.dataField) {
-      case this.summaryGridColumnDefinition.unitPrice.dataField:
-        return this.showPricingUpdateCellNotification(cell);
-
-      case this.summaryGridColumnDefinition.labor.dataField:
-        if (cell.data.laborManuallyChanged) {
-          return this.showLaborCellNotification();
-        }
-        return this.showMissingValueCellNotification(cell);
-
-      case this.summaryGridColumnDefinition.netPrice.dataField: {
-        if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.priceOrigin === PriceOrigin.UserDiscounted) {
-          return this.showNetPriceCellNotification();
-        }
-        if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
-          return this.showSupplierPricedCellNotification();
-        }
-        return this.showMissingValueCellNotification(cell);
-      }
+    if (cell.column.dataField === this.summaryGridColumnDefinition.unitPrice.dataField) {
+      return this.showPricingUpdateCellNotification(cell);
     }
   };
 
@@ -491,39 +467,6 @@ export class SummaryGridComponent implements OnInit {
     const notification = greenCellNotificationOption();
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
-  }
-
-  private showMissingValueCellNotification(cell) {
-    const notification = amberCellNotificationOption();
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
-    return notification;
-  }
-
-  private showSupplierPricedCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/images/truck.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
-      visible: true,
-    });
-  }
-
-  private showNetPriceCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/images/net-price-cell-notification.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
-      visible: true,
-    });
-  }
-
-  private showLaborCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/images/net-price-cell-notification.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
-      visible: true,
-    });
   }
 
   private localizeNumber = (
@@ -713,12 +656,15 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private onGetPricesClicked() {
-    if (!this.selectedRows$.value.some((row) => this.isItemUnsupportedForSupplierPricing(row))) {
+    if (!this.selectedRows$.value.some((row) => this.isUnsupportedItemForSupplierPricing(row))) {
       this.publishItemsForDistributorPricing();
       return;
     }
 
-    const unsupportedItemsWarning = `${featureScopeName}.grid.supplierPrices.unsupportedItemsWarning`;
+    let unsupportedItemsWarning = this.isSupplierPricingEnabled()
+      ? `${featureScopeName}.grid.supplierPrices.unsupportedItemsWithoutPriceCodeWarning`
+      : `${featureScopeName}.grid.supplierPrices.unsupportedItemsWarning`;
+
     const title = `${unsupportedItemsWarning}.title`;
     const message = `${unsupportedItemsWarning}.message`;
     const continueButtonText = `${unsupportedItemsWarning}.continue`;
@@ -738,6 +684,29 @@ export class SummaryGridComponent implements OnInit {
         this.publishItemsForDistributorPricing();
       }
     });
+  }
+
+  private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
+    if (this.isSupplierPricingEnabled()) {
+      if (item.catalog !== Catalog.ItemLibrary) {
+        return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
+      }
+      return !this.checkPriceCode(item);
+    }
+
+    const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
+      (catalog) => catalog !== Catalog.ItemLibrary
+    );
+    return (
+      unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+      (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
+    );
+  }
+
+  private checkPriceCode(item: EstimateLineItem) {
+    return this.contentViewType == ContentViewType.UK
+      ? !!item.componentProperties?.tsi
+      : !!item.componentProperties?.upc;
   }
 
   private publishItemsForDistributorPricing() {

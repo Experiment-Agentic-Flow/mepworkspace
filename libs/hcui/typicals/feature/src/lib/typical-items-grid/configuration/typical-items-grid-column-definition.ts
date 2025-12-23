@@ -8,12 +8,11 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   CountLengthCellTemplateComponent,
-  CountLengthEditCellTemplateComponent,
+  DiscountMultiplierCellTemplateComponent,
 } from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Injectable()
