@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.FavoritesLists;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
@@ -6,6 +7,8 @@ namespace hcui_e2e.Pages.NavigationMenu
 {
   public class NavigationMenuPage : BasePageModel
   {
+    private FavoritesListsPage _newFavoritesListsPage;
+
     private By _byAsseblyLibraryLink = By.Id("menuAssemblies");
     private By _byCloseoutLink = By.Id("menuCloseout");
     private By _byEstimateLevelWorkBreakdownLink = By.Id("menuEstimateWBS");
@@ -24,14 +27,22 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _byTakeoffGraphicalLink = By.Id("menuGraphicalTakeoff");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
 
-    public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public NavigationMenuPage(WebDriverManager WebDriverManager, FavoritesListsPage newFavoritesListsPage) : base(WebDriverManager)
     {
+      _newFavoritesListsPage = newFavoritesListsPage;
     }
 
     public void ClickAssemblyLibraryLink()
     {
-      ClickMyContentLink();
-      ActionsHelper.Click(_byAsseblyLibraryLink);
+      if (_newFavoritesListsPage.IsMyContentMenuExpanded())
+      {
+        ActionsHelper.Click(_byAsseblyLibraryLink);
+      }
+      else
+      {
+        ClickMyContentLink();
+        ActionsHelper.Click(_byAsseblyLibraryLink);
+      }
     }
 
     public void ClickAssemblyLibraryMenu() => ActionsHelper.Click(_byAsseblyLibraryLink);
