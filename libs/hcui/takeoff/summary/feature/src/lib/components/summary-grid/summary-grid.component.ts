@@ -944,6 +944,7 @@ export class SummaryGridComponent implements OnInit {
       this.selectedRows$.asObservable(),
       this.distributorManagementApi.loadedRelationships$
     ]).pipe(
+      filter(([_, relationships]) => relationships !== null && relationships !== undefined),
       map(([rows, relationships]) => {
         const hasApprovedRelationships = relationships?.items?.length > 0;
         const hasValidRows = this.filterSupplierPricingItems(rows).length > 0;
