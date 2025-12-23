@@ -2,7 +2,14 @@ import { Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  defaultMEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+  createToolbarOptions,
+  createSelectionOptions
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 
@@ -126,10 +133,43 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
       };
 
-      // Add random values for WBS columns
-      this.wbsColumns.forEach(wbsName => {
-        item[wbsName.toLowerCase()] = Math.round((Math.random() * 10000 + 500) * 100) / 100;
+      // Add random values for WBS columns - some allocated, some not
+      this.wbsColumns.forEach((wbsName, index) => {
+        const fieldName = wbsName.toLowerCase();
+        // Randomly allocate to WBS columns (60% chance of having a value)
+        if (Math.random() > 0.4) {
+          // Some items have full allocation, some partial
+          const allocationPercentage = Math.random();
+          let allocatedAmount: number;
+
+          if (allocationPercentage > 0.7) {
+            // Fully allocated to this WBS
+            allocatedAmount = item.cost;
+          } else if (allocationPercentage > 0.3) {
+            // Partially allocated (20-80% of cost)
+            allocatedAmount = Math.round(item.cost * (0.2 + Math.random() * 0.6) * 100) / 100;
+          } else {
+            // Small allocation
+            allocatedAmount = Math.round(item.cost * (0.05 + Math.random() * 0.15) * 100) / 100;
+          }
+
+          item[fieldName] = allocatedAmount;
+        } else {
+          // Not allocated to this WBS
+          item[fieldName] = 0;
+        }
       });
+
+      // Debug: log first item to verify WBS columns are set
+      if (i === 0) {
+        console.log('First item WBS columns:', {
+          area: item['area'],
+          phase: item['phase'],
+          system: item['system'],
+          wbs1: item['wbs1'],
+          wbs2: item['wbs2']
+        });
+      }
 
       mockData.push(item);
     }
@@ -155,35 +195,55 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'widget';
 
     // Editing
-    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.editing = {
+      allowUpdating: false
+    };
 
     // Selection
-    this.gridOptions.selection.mode = 'multiple';
-    this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always'
+    });
 
     // Sorting
-    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.sorting = {
+      mode: 'multiple'
+    };
 
     // Filtering
-    this.gridOptions.filterRow.visible = true;
-    this.gridOptions.headerFilter.visible = true;
+    this.gridOptions.filterRow = {
+      visible: true
+    };
+    this.gridOptions.headerFilter = {
+      visible: true
+    };
 
     // Scrolling
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.scrolling.showScrollbar = 'always';
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling = {
+      mode: 'virtual',
+      showScrollbar: 'always',
+      rowRenderingMode: 'virtual'
+    };
 
     // Paging
-    this.gridOptions.paging.enabled = false;
+    this.gridOptions.paging = {
+      enabled: false
+    };
 
     // Toolbar
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions = createToolbarOptions({
+      visible: true,
+      showColumnPicker: true,
+      items: [],
+      showColumnGrouping: false
+    });
 
     // State storing
-    this.gridOptions.stateStoring.enabled = true;
-    this.gridOptions.stateStoring.type = 'localStorage';
-    this.gridOptions.stateStoring.storageKey = 'costAllocationGridState';
+    this.gridOptions.stateStoring = {
+      enabled: true,
+      type: 'localStorage',
+      storageKey: 'costAllocationGridState'
+    };
 
     // Columns
     this.initializeColumns();
@@ -199,7 +259,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
       },
       {
         dataField: 'description',
-        caption: this.translocoService.translate('hcui.closeout.feature.costAllocationGrid.columns.description'),
+        caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.description'),
         dataType: 'string',
         allowEditing: false,
         allowSorting: true,
@@ -208,7 +268,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
       },
       {
         dataField: 'costCategory',
-        caption: this.translocoService.translate('hcui.closeout.feature.costAllocationGrid.columns.costCategory'),
+        caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
         dataType: 'string',
         allowEditing: false,
         allowSorting: true,
@@ -222,7 +282,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
       },
       {
         dataField: 'cost',
-        caption: `${this.translocoService.translate('hcui.closeout.feature.costAllocationGrid.columns.cost')} ${this.currencySymbol}`,
+        caption: `${this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.cost')} ${this.currencySymbol}`,
         dataType: 'number',
         format: {
           type: 'currency',
@@ -248,12 +308,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowEditing: false,
         allowSorting: true,
         allowReordering: true,
-        allowResizing: true,
-        lookup: {
-          dataSource: this.allocationStatusFilterOptions,
-          valueExpr: 'value',
-          displayExpr: 'text'
-        }
+        allowResizing: true
       });
     });
   }
@@ -267,7 +322,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
   }
 
   private updateColumnCaptions(): void {
-    const scope = 'hcui.closeout.feature';
+    const scope = 'closeoutFeature';
 
     // Update cost category filter options
     this.costCategoryFilterOptions = [
