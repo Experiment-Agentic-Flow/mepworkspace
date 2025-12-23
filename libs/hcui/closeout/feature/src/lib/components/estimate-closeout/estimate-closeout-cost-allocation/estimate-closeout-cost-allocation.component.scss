@@ -1,11 +1,28 @@
+@import 'trimbleThemes/core/colors.scss';
+
 .cost-allocation-container {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
   padding: 16px;
 
-  dx-data-grid {
-    flex: 1;
-    height: 100%;
+  mep-grid {
+    width: 100%;
+  }
+}
+
+:host ::ng-deep {
+  .dx-datagrid-headers {
+    background-color: $col_neutral_gray_light;
+    border-bottom: 1px solid $col_neutral_gray_0;
+  }
+
+  .dx-header-row {
+    background-color: $col_neutral_gray_light;
+  }
+
+  .dx-datagrid .dx-column-indicators {
+    display: none;
+  }
+
+  .dx-datagrid-action {
+    display: none !important;
   }
 }

@@ -133,30 +133,17 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
       };
 
-      // Add random values for WBS columns - some allocated, some not
-      this.wbsColumns.forEach((wbsName, index) => {
+      // Add random allocation status for WBS columns
+      this.wbsColumns.forEach((wbsName) => {
         const fieldName = wbsName.toLowerCase();
-        // Randomly allocate to WBS columns (60% chance of having a value)
-        if (Math.random() > 0.4) {
-          // Some items have full allocation, some partial
-          const allocationPercentage = Math.random();
-          let allocatedAmount: number;
+        const random = Math.random();
 
-          if (allocationPercentage > 0.7) {
-            // Fully allocated to this WBS
-            allocatedAmount = item.cost;
-          } else if (allocationPercentage > 0.3) {
-            // Partially allocated (20-80% of cost)
-            allocatedAmount = Math.round(item.cost * (0.2 + Math.random() * 0.6) * 100) / 100;
-          } else {
-            // Small allocation
-            allocatedAmount = Math.round(item.cost * (0.05 + Math.random() * 0.15) * 100) / 100;
-          }
-
-          item[fieldName] = allocatedAmount;
+        if (random > 0.6) {
+          item[fieldName] = AllocationStatus.Allocated;
+        } else if (random > 0.3) {
+          item[fieldName] = AllocationStatus.PartlyAllocated;
         } else {
-          // Not allocated to this WBS
-          item[fieldName] = 0;
+          item[fieldName] = AllocationStatus.NotAllocated;
         }
       });
 
@@ -180,6 +167,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
   private setupGridOptions(): void {
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.keyExpr = 'id';
+    this.gridOptions.height = 'calc(100vh - 200px)';
 
     // Grid appearance
     this.gridOptions.showBorders = true;
@@ -207,7 +195,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
 
     // Sorting
     this.gridOptions.sorting = {
-      mode: 'multiple'
+      mode: 'none'
     };
 
     // Filtering
@@ -215,7 +203,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
       visible: true
     };
     this.gridOptions.headerFilter = {
-      visible: true
+      visible: false
     };
 
     // Scrolling
@@ -264,7 +252,8 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowEditing: false,
         allowSorting: true,
         allowReordering: true,
-        allowResizing: true
+        allowResizing: true,
+        alignment: 'left'
       },
       {
         dataField: 'costCategory',
@@ -274,6 +263,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowSorting: true,
         allowReordering: true,
         allowResizing: true,
+        alignment: 'left',
         lookup: {
           dataSource: this.costCategoryFilterOptions,
           valueExpr: 'value',
@@ -291,7 +281,8 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowEditing: false,
         allowSorting: true,
         allowReordering: true,
-        allowResizing: true
+        allowResizing: true,
+        alignment: 'right'
       }
     ];
 
@@ -300,15 +291,17 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
       this.gridOptions.columns.push({
         dataField: wbsName.toLowerCase(),
         caption: wbsName,
-        dataType: 'number',
-        format: {
-          type: 'currency',
-          precision: 2
-        },
+        dataType: 'string',
         allowEditing: false,
         allowSorting: true,
         allowReordering: true,
-        allowResizing: true
+        allowResizing: true,
+        alignment: 'center',
+        lookup: {
+          dataSource: this.allocationStatusFilterOptions,
+          valueExpr: 'value',
+          displayExpr: 'text'
+        }
       });
     });
   }
