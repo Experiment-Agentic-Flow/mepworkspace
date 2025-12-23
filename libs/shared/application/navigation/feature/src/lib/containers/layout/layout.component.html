@@ -12,9 +12,6 @@
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
     @if (isSidebarShown) {
       <div [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
-        @if (navSettingsIconsVisible) {
-          <ng-container></ng-container>
-        }
         @if (!navSettingsIconsVisible) {
           <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
         }
