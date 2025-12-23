@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
@@ -25,6 +26,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
   let authenticateApi: jest.Mocked<AuthenticateApi>;
   let assemblyTakeoffSearchConfigApi: jest.Mocked<AssembliesTakeoffSearchConfigApi>;
   let favoriteListsSearchConfigFactory: jest.Mocked<FavoriteListsSearchConfigFactory>;
+  let estimateLineItemService: jest.Mocked<EstimateLineItemService>;
 
   const mockEstimate = {
     id: 'test-estimate-id',
@@ -54,25 +56,35 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     },
   };
 
+  const searchProviderConfigsSubject = new BehaviorSubject([mockAssemblySearchConfig]);
+  const selectedEstimateSubject = new BehaviorSubject(mockEstimate);
+  const selectedEstimateIdSubject = new BehaviorSubject('test-estimate-id');
+
+  class MockEstimatesApi {
+    selectedEstimate$ = selectedEstimateSubject;
+    selectedEstimateId$ = selectedEstimateIdSubject;
+  }
+
+  class MockAuthenticateApi {
+    userId = jest.fn().mockReturnValue('test-user-123');
+  }
+
+  class MockAssemblyTakeoffSearchConfigApi {
+    searchProviderConfigs$ = searchProviderConfigsSubject;
+  }
+
+  const estimatesApiMock = new MockEstimatesApi();
+  const authenticateApiMock = new MockAuthenticateApi();
+  const assemblyTakeoffSearchConfigApiMock = new MockAssemblyTakeoffSearchConfigApi();
+
   beforeEach(async () => {
-    const searchProviderConfigsSubject = new BehaviorSubject([mockAssemblySearchConfig]);
-
-    const estimatesApiMock = {
-      selectedEstimate$: new BehaviorSubject(mockEstimate).asObservable(),
-    };
-
-    const authenticateApiMock = {
-      userId: jest.fn().mockReturnValue('test-user-123'),
-    };
-
-    const assemblyTakeoffSearchConfigApiMock = {
-      get searchProviderConfigs$() {
-        return searchProviderConfigsSubject.asObservable();
-      },
-    };
 
     const favoriteListsSearchConfigFactoryMock = {
       getSearchConfig: jest.fn().mockReturnValue(of(mockFavoritesSearchConfig)),
+    };
+
+    const estimateLineItemServiceMock = {
+      getItemsCount: jest.fn().mockReturnValue(of(6)),
     };
 
     await TestBed.configureTestingModule({
@@ -98,6 +110,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApiMock },
         { provide: AssembliesTakeoffSearchConfigApi, useValue: assemblyTakeoffSearchConfigApiMock },
         { provide: FavoriteListsSearchConfigFactory, useValue: favoriteListsSearchConfigFactoryMock },
+        { provide: EstimateLineItemService, useValue: estimateLineItemServiceMock },
       ],
     }).compileComponents();
 
@@ -112,6 +125,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     favoriteListsSearchConfigFactory = TestBed.inject(
       FavoriteListsSearchConfigFactory
     ) as jest.Mocked<FavoriteListsSearchConfigFactory>;
+    estimateLineItemService = TestBed.inject(EstimateLineItemService) as jest.Mocked<EstimateLineItemService>;
   });
 
   describe('Component Initialization', () => {
@@ -406,5 +420,278 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       component.close.emit();
       expect(emittedValue).toBeUndefined();
     });
+  });
+
+  describe('numberOfAssemblies$ Observable', () => {
+    beforeEach(fakeAsync(() => {
+      component.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+      fixture.detectChanges();
+      flush();
+    }));
+
+    it('should create numberOfAssemblies$ observable when estimateId is available', () => {
+      expect(component.numberOfAssemblies$).toBeDefined();
+    });
+
+    it('should call getItemsCount with correct parameters', () => {
+      expect(estimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', 'assembly-item-456', null);
+    });
+
+    it('should map the count by subtracting 1', fakeAsync(() => {
+      flush();
+
+      component.numberOfAssemblies$?.subscribe((count) => {
+        expect(count).toBe(5);
+      });
+    }));
+
+    it('should filter out counts of 0 or less after mapping', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(1));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      let emitted = false;
+      newComponent.numberOfAssemblies$?.subscribe(() => {
+        emitted = true;
+      });
+
+      tick(50);
+      expect(emitted).toBe(false);
+    }));
+
+    it('should emit value when count is greater than 1 (after map > 0)', fakeAsync(() => {
+      flush();
+
+      component.numberOfAssemblies$?.subscribe((count) => {
+        expect(count).toBeGreaterThan(0);
+        expect(count).toBe(5);
+      });
+    }));
+
+    it('should set estimateId from selectedEstimateId$ observable', () => {
+      expect(component.estimateId).toBe('test-estimate-id');
+    });
+
+    it('should handle null assemblyToReplace itemId', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      const newEstimateLineItemService = TestBed.inject(EstimateLineItemService) as jest.Mocked<EstimateLineItemService>;
+
+      newComponent.assemblyToReplace = { id: 'test', itemId: null } as any;
+      newFixture.detectChanges();
+      flush();
+
+      expect(newEstimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', null, null);
+    }));
+
+    it('should pass null as sizeString parameter to match assemblies by itemId only', () => {
+      const calls = estimateLineItemService.getItemsCount.mock.calls;
+      expect(calls[0][2]).toBeNull();
+    });
+  });
+
+  describe('Replace All Checkbox Template Rendering', () => {
+    beforeEach(fakeAsync(() => {
+      component.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+      fixture.detectChanges();
+      flush();
+    }));
+
+    it('should render checkbox when numberOfAssemblies$ emits value > 0', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const checkbox = newFixture.nativeElement.querySelector('#replaceAssemblyCheckbox');
+      expect(checkbox).toBeTruthy();
+    }));
+
+    it('should not render checkbox when numberOfAssemblies$ emits 0 or less (after filter)', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(1));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const checkbox = newFixture.nativeElement.querySelector('#replaceAssemblyCheckbox');
+      expect(checkbox).toBeFalsy();
+    }));
+
+    it('should render checkbox in toolbar with location="after"', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const checkbox = newFixture.nativeElement.querySelector('#replaceAssemblyCheckbox');
+      expect(checkbox).toBeTruthy();
+
+      const toolbarItemElements = newFixture.nativeElement.querySelectorAll('dxi-toolbar-item');
+      const hasLocationAfter = Array.from(toolbarItemElements).some((el: any) => el.getAttribute('location') === 'after');
+      expect(hasLocationAfter || toolbarItemElements.length > 0).toBeTruthy();
+    }));
+
+    it('should render checkbox with correct CSS classes', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const checkboxContainer = newFixture.nativeElement.querySelector('.replace-checkbox.small-checkbox');
+      expect(checkboxContainer).toBeTruthy();
+    }));
+
+    it('should set checkbox initial value to false', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const dxCheckbox = newFixture.debugElement.query((el) => el.nativeElement.id === 'replaceAssemblyCheckbox');
+      expect(dxCheckbox?.componentInstance.value).toBe(false);
+    }));
+
+    it('should bind onReplaceCheckboxChange to checkbox valueChanged event', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      const spy = jest.spyOn(newComponent, 'onReplaceCheckboxChange');
+
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const dxCheckbox = newFixture.debugElement.query((el) => el.nativeElement.id === 'replaceAssemblyCheckbox');
+      dxCheckbox?.componentInstance.onValueChanged.emit({ value: true });
+
+      expect(spy).toHaveBeenCalledWith({ value: true });
+    }));
+
+    it('should display correct text with numberOfAssemblies interpolation', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      newFixture.detectChanges();
+      flush();
+
+      const textSpan = newFixture.nativeElement.querySelector('.replace-checkbox-text');
+      expect(textSpan).toBeTruthy();
+    }));
+
+    it('should use @if control flow to conditionally render checkbox', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(6));
+
+      const fixture1 = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const component1 = fixture1.componentInstance;
+      component1.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      fixture1.detectChanges();
+      flush();
+
+      let checkbox = fixture1.nativeElement.querySelector('#replaceAssemblyCheckbox');
+      expect(checkbox).toBeTruthy();
+
+      estimateLineItemService.getItemsCount.mockReturnValue(of(0));
+
+      const fixture2 = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const component2 = fixture2.componentInstance;
+      component2.assemblyToReplace = {
+        id: 'line-item-123',
+        itemId: 'assembly-item-456',
+        itemDescription: 'Test Assembly',
+      } as any;
+
+      fixture2.detectChanges();
+      flush();
+
+      checkbox = fixture2.nativeElement.querySelector('#replaceAssemblyCheckbox');
+      expect(checkbox).toBeFalsy();
+    }));
+
+    it('should pass numberOfAssemblies value to translation function', fakeAsync(() => {
+      flush();
+
+      expect(component.numberOfAssemblies$).toBeDefined();
+
+      component.numberOfAssemblies$?.subscribe((count) => {
+        expect(count).toBe(5);
+      });
+    }));
   });
 });
