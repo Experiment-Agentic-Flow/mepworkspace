@@ -32,6 +32,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byModalCancel = By.Id("modalCancel");
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
+    private By _byMyContentMenuUpArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_up");
     private By _byAddTopLevelList = By.Id("addTopLevelList");
     private By _byDeleteListItem = By.Id("deleteContentListItem");
 
@@ -167,6 +168,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
 
     public bool IsMyContentMenuCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
+
+    public bool IsMyContentMenuExpanded() => ActionsHelper.IsElementDisplayed(_byMyContentMenuUpArrow, Times.FIVE_SECONDS);
 
     public string NameDisplayedValue() => ActionsHelper.ReturnText(_byFavoriteList, index: 0);
 
