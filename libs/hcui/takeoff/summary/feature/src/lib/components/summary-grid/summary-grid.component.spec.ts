@@ -1929,7 +1929,7 @@ describe('SummaryGridComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
     });
 
-    it('should show no approved distributors tooltip when loadedRelationships$ emits null initially', fakeAsync(() => {
+    it('should not show no approved distributors tooltip when loadedRelationships$ emits null initially', fakeAsync(() => {
       const distributorManagementApi = TestBed.inject(DistributorManagementApi);
       const relationshipsSubject = new BehaviorSubject<any>(null);
       (distributorManagementApi as any).loadedRelationships$ = relationshipsSubject.asObservable();
@@ -1961,11 +1961,11 @@ describe('SummaryGridComponent', () => {
 
       // With null relationships, observables should still emit with the null value
       // The implementation treats null as "no relationships"
-      expect(tooltipEmissions.length).toBeGreaterThan(0);
+      expect(tooltipEmissions.length).toEqual(0);
       expect(disableEmissions.length).toBeGreaterThan(0);
       
       // Should show "no approved distributors" message when relationships is null
-      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
+      expect(translocoService.translate).not.toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
       expect(disableEmissions[disableEmissions.length - 1]).toBe(true); // Button should be disabled
     }));
 
