@@ -16,7 +16,6 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
 
   @Input() menuOptions: MenuOptions;
 
-  isSidebarExpanded: boolean;
   activeMenu: string[];
   expandedMenu: string;
   shouldChangeExpanded: boolean;
@@ -31,20 +30,18 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
 
   @HostListener('document:click', ['$event'])
   clickout() {
-    if (!this.clickedInside) {
-      if (this.isSidebarExpanded === false && !!this.expandedMenu) {
-        this.expandedMenu = undefined;
-        setTimeout(() => {
-          this.setDefaultActiveElement();
-        }, 300);
-      }
+    if (!this.clickedInside && this.expandedMenu) {
+      this.expandedMenu = undefined;
+      setTimeout(() => {
+        this.setDefaultActiveElement();
+      }, 300);
     }
     this.clickedInside = false;
   }
 
   private router = inject(Router);
   private navigationFacade = inject(NavigationFacade);
-  
+
   ngOnInit(): void {
     combineLatest([this.navigationFacade.activeMenu$, this.navigationFacade.isMenuTypeLoaded$])
       .pipe(
@@ -62,8 +59,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
       this.shouldChangeExpanded = shouldChangeExpanded;
     });
 
-    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
-      this.isSidebarExpanded = isSidebarExpanded;
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.expandedMenu = undefined;
       setTimeout(() => {
         this.setDefaultActiveElement();
