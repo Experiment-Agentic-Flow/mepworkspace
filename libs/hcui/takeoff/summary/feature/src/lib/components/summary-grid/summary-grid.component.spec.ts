@@ -1929,6 +1929,46 @@ describe('SummaryGridComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
     });
 
+    it('should show no approved distributors tooltip when loadedRelationships$ emits null initially', fakeAsync(() => {
+      const distributorManagementApi = TestBed.inject(DistributorManagementApi);
+      const relationshipsSubject = new BehaviorSubject<any>(null);
+      (distributorManagementApi as any).loadedRelationships$ = relationshipsSubject.asObservable();
+
+      const newFixture = TestBed.createComponent(SummaryGridComponent);
+      newFixture.detectChanges();
+
+      const newGetPricesToolbarItem = newFixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      // Track emissions
+      const tooltipEmissions: string[] = [];
+      newGetPricesToolbarItem.tooltipText$.subscribe((value: string) => {
+        tooltipEmissions.push(value);
+      });
+
+      const disableEmissions: boolean[] = [];
+      newGetPricesToolbarItem.disableItem$.subscribe((value: boolean) => {
+        disableEmissions.push(value);
+      });
+
+      // Select a row while relationships are still null
+      newFixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+      tick();
+
+      // With null relationships, observables should still emit with the null value
+      // The implementation treats null as "no relationships"
+      expect(tooltipEmissions.length).toBeGreaterThan(0);
+      expect(disableEmissions.length).toBeGreaterThan(0);
+      
+      // Should show "no approved distributors" message when relationships is null
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
+      expect(disableEmissions[disableEmissions.length - 1]).toBe(true); // Button should be disabled
+    }));
+
     describe('Item Clicked', () => {
       it('should show a page overlayed spinner while clicking get prices button', () => {
         getPricesToolbarItem.itemClicked({});
