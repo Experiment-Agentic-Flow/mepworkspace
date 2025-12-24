@@ -1,4 +1,4 @@
-import { AfterContentChecked, Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterContentChecked, Component, HostListener, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
@@ -9,14 +9,13 @@ import { filter, takeUntil } from 'rxjs/operators';
   selector: 'mep-app-menu',
   templateUrl: './app-menu.component.html',
   styleUrls: ['./app-menu.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   @Input() menuOptions: MenuOptions;
 
-  isSidebarExpanded: boolean;
   activeMenu: string[];
   expandedMenu: string;
   shouldChangeExpanded: boolean;
@@ -31,17 +30,17 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
 
   @HostListener('document:click', ['$event'])
   clickout() {
-    if (!this.clickedInside) {
-      if (this.isSidebarExpanded === false && !!this.expandedMenu) {
-        this.expandedMenu = undefined;
-        setTimeout(() => {
-          this.setDefaultActiveElement();
-        }, 300);
-      }
+    if (!this.clickedInside && this.expandedMenu) {
+      this.expandedMenu = undefined;
+      setTimeout(() => {
+        this.setDefaultActiveElement();
+      }, 300);
     }
     this.clickedInside = false;
   }
-  constructor(private router: Router, private navigationFacade: NavigationFacade) {}
+
+  private router = inject(Router);
+  private navigationFacade = inject(NavigationFacade);
 
   ngOnInit(): void {
     combineLatest([this.navigationFacade.activeMenu$, this.navigationFacade.isMenuTypeLoaded$])
@@ -60,8 +59,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
       this.shouldChangeExpanded = shouldChangeExpanded;
     });
 
-    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
-      this.isSidebarExpanded = isSidebarExpanded;
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.expandedMenu = undefined;
       setTimeout(() => {
         this.setDefaultActiveElement();
@@ -86,9 +84,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
   }
 
   subMenuNavigateTo(url: string) {
-    if (this.isSidebarExpanded === false) {
-      this.expandedMenu = undefined;
-    }
+    this.expandedMenu = undefined;
     this.router.navigate([url]);
   }
 
