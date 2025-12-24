@@ -284,10 +284,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
+      _favoritesListsPage.ClickMenuMyContent();
       _itemLibraryPage.ClickItemLibrary();
       _waitHelper.WaitUntilUrlContains("mycontent");
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
