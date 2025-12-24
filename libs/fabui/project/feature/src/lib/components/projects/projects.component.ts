@@ -20,6 +20,8 @@ import {
   ProjectStatus,
   projectNameToSlug,
 } from '@hcworkspace/fabui/shared/data-access';
+import { CardComponent, ModalComponent } from '@hcworkspace/fabui/shared/feature';
+import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcButton,
@@ -31,7 +33,6 @@ import {
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
-import { CardComponent, ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 
@@ -270,7 +271,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Stats computed properties
   get activeProjectsCount(): number {
     // Count active projects from the current loaded projects
-    return this.projects().filter(p => p.status === ProjectStatus.Active).length;
+    return this.projects().filter((p) => p.status === ProjectStatus.Active).length;
   }
 
   get averageCompletion(): number {
@@ -711,25 +712,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  }
-
-  formatDate(date: Date | undefined): string {
-    return date
-      ? new Intl.DateTimeFormat('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        }).format(new Date(date))
-      : 'N/A';
-  }
-
   getStatusLabel(status: string | ProjectStatus): string {
     if (status === 'all') return 'All Status';
     if (!status) return 'Unknown';
@@ -803,27 +785,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   getProjectThumbnail(project: Project): string {
     // Return a placeholder gradient if no photo is available
     return `linear-gradient(135deg, ${project.color || '#0e416c'} 0%, ${this.darkenColor(project.color || '#0e416c')} 100%)`;
-  }
-
-  getProjectAddress(project: Project): string {
-    // Build address from shipping fields (excluding zip code and country)
-    const parts: string[] = [];
-
-    if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
-    if (project.shippingCity) parts.push(project.shippingCity);
-    if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
-
-    // If we have address fields, return formatted address
-    if (parts.length > 0) {
-      return parts.join(', ');
-    }
-
-    // Fallback to location field if no address fields
-    if (project.location) {
-      const locationOption = this.locationOptions.find((opt) => opt.value === project.location);
-      if (locationOption) return locationOption.label;
-    }
-    return 'No location specified';
   }
 
   getTagColor(tag: string): string {
@@ -1184,15 +1145,11 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               statusText: this.getStatusLabel(project.status),
               priorityColor: this.getPriorityColor(project.priority),
               priorityText: this.getPriorityLabel(project.priority),
-              location: this.getProjectAddress(project),
+              location: getProjectAddress(project),
               teamSize: project.teamSize,
               materialType: project.materialType,
-              estimatedCompletion: this.formatDate(
-                project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined
-              ),
-              actualCompletion: this.formatDate(
-                project.actualCompletion instanceof Date ? project.actualCompletion : undefined
-              ),
+              estimatedCompletion: project.estimatedCompletion,
+              actualCompletion: project.actualCompletion,
               completion: project.completion,
               cardPhoto: project.projectPhoto,
               color: project.color,
