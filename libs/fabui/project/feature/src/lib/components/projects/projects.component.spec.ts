@@ -5,6 +5,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsComponent } from './projects.component';
 import { DataAccessFacade, Project, ProjectStatus, ProjectPriority, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -535,19 +536,19 @@ describe('ProjectsComponent', () => {
     });
 
     it('should build project address from shipping fields', () => {
-      const address = component.getProjectAddress(mockProjects[0]);
+      const address = getProjectAddress(mockProjects[0]);
       expect(address).toBe('123 Main St, New York, NY');
     });
 
     it('should fallback to location field when no address fields', () => {
-      const address = component.getProjectAddress(mockProjects[1]);
+      const address = getProjectAddress(mockProjects[1]);
       // expect(address).toBe('Los Angeles');
       expect(address).toBe('No location specified'); // Note: Los Angeles is not in locationOptions
     });
 
     it('should return default message when no location', () => {
       const projectWithoutLocation = { ...mockProjects[1], location: '' };
-      const address = component.getProjectAddress(projectWithoutLocation);
+      const address = getProjectAddress(projectWithoutLocation);
       expect(address).toBe('No location specified');
     });
   });

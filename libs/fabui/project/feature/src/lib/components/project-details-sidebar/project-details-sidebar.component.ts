@@ -1,7 +1,8 @@
-import { Component, input, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Project } from '@hcworkspace/fabui/shared/data-access';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
+import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
@@ -51,5 +52,8 @@ export class ProjectDetailsSidebarComponent {
       day: 'numeric',
     });
   }
-}
 
+  getProjectAddress(): string {
+    return getProjectAddress(this.project());
+  }
+}
