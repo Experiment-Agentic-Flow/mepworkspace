@@ -271,7 +271,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Stats computed properties
   get activeProjectsCount(): number {
     // Count active projects from the current loaded projects
-    return this.projects().filter(p => p.status === ProjectStatus.Active).length;
+    return this.projects().filter((p) => p.status === ProjectStatus.Active).length;
   }
 
   get averageCompletion(): number {
@@ -712,25 +712,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  }
-
-  formatDate(date: Date | undefined): string {
-    return date
-      ? new Intl.DateTimeFormat('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        }).format(new Date(date))
-      : 'N/A';
-  }
-
   getStatusLabel(status: string | ProjectStatus): string {
     if (status === 'all') return 'All Status';
     if (!status) return 'Unknown';
@@ -1167,12 +1148,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               location: getProjectAddress(project),
               teamSize: project.teamSize,
               materialType: project.materialType,
-              estimatedCompletion: this.formatDate(
-                project.estimatedCompletion instanceof Date ? project.estimatedCompletion : undefined
-              ),
-              actualCompletion: this.formatDate(
-                project.actualCompletion instanceof Date ? project.actualCompletion : undefined
-              ),
+              estimatedCompletion: project.estimatedCompletion,
+              actualCompletion: project.actualCompletion,
               completion: project.completion,
               cardPhoto: project.projectPhoto,
               color: project.color,
