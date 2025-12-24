@@ -1,1 +1,0 @@
-export { ProjectsComponent } from './lib/components/projects.component';

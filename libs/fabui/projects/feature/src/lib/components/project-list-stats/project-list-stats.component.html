@@ -1,0 +1,56 @@
+<!-- FAB_6_STATS_CARDS: Stats Cards Section -->
+@if (initialLoad() && loading()) {
+  <!-- Skeleton Stats Cards -->
+  <div class="stats-grid">
+    @for (skeleton of [1,2,3]; track skeleton) {
+      <div class="stat-card-wrapper">
+        <div class="stat-card skeleton-stat-card">
+          <div class="skeleton-stat-icon"></div>
+          <div class="stat-content">
+            <div class="skeleton-stat-value"></div>
+            <div class="skeleton-stat-label"></div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <!-- Actual Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card-wrapper">
+      <div class="stat-card">
+        <div class="stat-icon active">
+          <i class="modus-icons">check_circle</i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ activeProjectsCount() }}</div>
+          <div class="stat-label">{{ 'projects.activeProjects' | transloco }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card-wrapper">
+      <div class="stat-card">
+        <div class="stat-icon assemblies">
+          <i class="modus-icons">view_list</i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ totalProjects() * 12 }}</div>
+          <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card-wrapper">
+      <div class="stat-card">
+        <div class="stat-icon completion">
+          <i class="modus-icons">check_circle</i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ averageCompletion() }}%</div>
+          <div class="stat-label">{{ 'projects.avgCompletion' | transloco }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
