@@ -15,8 +15,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { HcuiTakeoffEstimateUiModule, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
-import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { BehaviorSubject, EMPTY, map, Observable, switchMap, take } from 'rxjs';
+import { DxCheckBoxModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
+import { BehaviorSubject, EMPTY, filter, map, Observable, switchMap, take } from 'rxjs';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { featureScopeName } from '../../transloco.scope';
 import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-selected-replacement-assembly-grid/takeoff-selected-replacement-assembly-grid.component';
@@ -32,6 +33,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-sele
     TakeoffAssemblyToReplaceGridComponent,
     TakeoffSelectedReplacementAssemblyGridComponent,
     DxTooltipModule,
+    DxCheckBoxModule,
     HcuiTakeoffEstimateUiModule,
     SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffEstimateAssembliesFeatureModule,
@@ -51,6 +53,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private authenticateApi = inject(AuthenticateApi);
   private assemblyTakeoffSearchConfigApi = inject(AssembliesTakeoffSearchConfigApi);
   private favoriteListsSearchConfigFactory = inject(FavoriteListsSearchConfigFactory);
+  private estimateLineItemService = inject(EstimateLineItemService);
   private destroyRef = inject(DestroyRef);
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
 
@@ -58,9 +61,11 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
-
+  numberOfAssemblies$: Observable<number>;
   selectedReplacementAssembly: EstimateLineItem = <EstimateLineItem>{ id: null };
   showReplaceAssemblyDialog = false;
+  isReplaceAllEnabled = false;
+  estimateId = '';
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
@@ -70,6 +75,17 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.contentSearchOptions.search.rememberLastUsedProvider = true;
     this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
+
+    this.estimatesApi.selectedEstimateId$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe((selectedEstimateId) => {
+      this.estimateId = selectedEstimateId;
+
+      this.numberOfAssemblies$ = this.estimateLineItemService
+        .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+        .pipe(
+          map((numberOfAssemblies) => numberOfAssemblies - 1),
+          filter((numberOfAssemblies) => numberOfAssemblies > 0)
+        );
+    });
   }
 
   onClose(): void {
@@ -80,6 +96,14 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   onReplaceAssembly(): void {
     // TODO: Implement replace assembly logic
     this.onClose();
+  }
+
+  onReplaceCheckboxChange(event: any): void {
+    if (event.value) {
+      this.isReplaceAllEnabled = true;
+    } else {
+      this.isReplaceAllEnabled = false;
+    }
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
