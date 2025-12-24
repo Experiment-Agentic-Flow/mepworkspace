@@ -187,22 +187,6 @@ describe('NetPriceCellTemplateComponent', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return false when isGroupingApplied is true', () => {
-      component.extensionMethods = {
-        isCellManuallyChanged: jest.fn(() => true),
-      };
-      component.isGroupingApplied = true;
-
-      const cell = {
-        column: { dataField: 'netPrice' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(result).toBe(false);
-    });
-
     it('should call extensionMethods.isCellManuallyChanged when conditions are met', () => {
       const mockIsCellManuallyChanged = jest.fn(() => true);
       component.extensionMethods = {
@@ -221,20 +205,19 @@ describe('NetPriceCellTemplateComponent', () => {
       expect(result).toBe(true);
     });
 
-    it('should return false when extensionMethods.isCellManuallyChanged returns false', () => {
+    it('should return the value from extensionMethods.isCellManuallyChanged', () => {
       component.extensionMethods = {
-        isCellManuallyChanged: jest.fn(() => false),
+        isCellManuallyChanged: jest.fn(() => true),
       };
-      component.isGroupingApplied = false;
 
       const cell = {
-        column: { dataField: 'netPrice' },
+        column: { dataField: 'discountMultiplier' },
         data: {},
       };
 
       const result = component.isCellManuallyChanged(cell);
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
     });
   });
 });

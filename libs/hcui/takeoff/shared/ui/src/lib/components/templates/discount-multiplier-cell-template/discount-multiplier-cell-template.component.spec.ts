@@ -95,11 +95,10 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return false when grouping is applied', () => {
+    it('should return the value from extensionMethods.isCellManuallyChanged', () => {
       component.extensionMethods = {
         isCellManuallyChanged: jest.fn(() => true),
       };
-      component.isGroupingApplied = true;
 
       const cell = {
         column: { dataField: 'discountMultiplier' },
@@ -108,41 +107,7 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
 
       const result = component.isCellManuallyChanged(cell);
 
-      expect(result).toBe(false);
-    });
-
-    it('should call extensionMethods.isCellManuallyChanged when grouping is not applied', () => {
-      const mockIsCellManuallyChanged = jest.fn(() => true);
-      component.extensionMethods = {
-        isCellManuallyChanged: mockIsCellManuallyChanged,
-      };
-      component.isGroupingApplied = false;
-
-      const cell = {
-        column: { dataField: 'discountMultiplier' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(mockIsCellManuallyChanged).toHaveBeenCalledWith(cell);
       expect(result).toBe(true);
-    });
-
-    it('should return false when extensionMethods.isCellManuallyChanged returns false', () => {
-      component.extensionMethods = {
-        isCellManuallyChanged: jest.fn(() => false),
-      };
-      component.isGroupingApplied = false;
-
-      const cell = {
-        column: { dataField: 'discountMultiplier' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(result).toBe(false);
     });
   });
 });

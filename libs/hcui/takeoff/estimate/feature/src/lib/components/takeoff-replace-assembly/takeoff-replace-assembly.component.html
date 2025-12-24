@@ -83,6 +83,21 @@
       </div>
     </div>
 
+    @if (numberOfAssemblies$ | async; as numberOfAssemblies) {
+      <dxi-toolbar-item toolbar="bottom" location="after">
+        <div class="replace-checkbox small-checkbox">
+          <dx-check-box
+            id="replaceAssemblyCheckbox"
+            [value]="false"
+            (onValueChanged)="onReplaceCheckboxChange($event)"
+          ></dx-check-box>
+          <span class="replace-checkbox-text">{{
+            t('replaceCheckboxText', { numberOfAssemblies: numberOfAssemblies })
+          }}</span>
+        </div>
+      </dxi-toolbar-item>
+    }
+
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelReplaceAssembly" (click)="onClose()">
         {{ t('cancel') }}
