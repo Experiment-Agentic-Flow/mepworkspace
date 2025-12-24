@@ -20,28 +20,22 @@ import {
   ProjectStatus,
   projectNameToSlug,
 } from '@hcworkspace/fabui/shared/data-access';
-import { CardComponent, ModalComponent } from '@hcworkspace/fabui/shared/feature';
-import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
+import { CardComponent } from '@hcworkspace/fabui/shared/feature';
+import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
-import {
-  ModusWcButton,
-  ModusWcCheckbox,
-  ModusWcDate,
-  ModusWcNumberInput,
-  ModusWcSelect,
-  ModusWcTextInput,
-  ModusWcTextarea,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
-import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
+import { ProjectCreateModalComponent } from '../project-create-modal/project-create-modal.component';
+import { ProjectListFilterComponent } from '../project-list-filter/project-list-filter.component';
+import { ProjectListStatsComponent } from '../project-list-stats/project-list-stats.component';
+// import { TrimbleConnectBrowserComponent } from './trimble-connect-browser.component';
 
 // Select options interfaces
 interface SelectOption {
   value: string;
   label: string;
 }
-// import { TrimbleConnectBrowserComponent } from './trimble-connect-browser.component';
 
 @Component({
   selector: 'fabui-projects',
@@ -49,18 +43,13 @@ interface SelectOption {
   imports: [
     CommonModule,
     TranslocoModule,
-    ModalComponent,
     CardComponent,
+    ProjectListStatsComponent,
+    ProjectListFilterComponent,
+    ProjectCreateModalComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
-    ModusWcTextInput,
-    ModusWcTextarea,
-    ModusWcSelect,
-    ModusWcCheckbox,
-    ModusWcDate,
-    ModusWcNumberInput,
     DxDataGridModule,
-    ModusWcDateFormatPipe,
   ],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './projects.component.html',
@@ -69,11 +58,12 @@ interface SelectOption {
 export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private scrollContainer: HTMLElement | null = null;
   private scrollHandler: (() => void) | null = null;
+
   /**
    * UI Flags: Granular control for each UI enhancement
    * Engineering can turn on as features are completed
    */
-  showStatsCards = false; // Show stats cards?
+  showStatsCards = true; // Show stats cards?
   showFiltersToolbar = true; // Show filters toolbar?
   showViewToggle = true; // Show view toggle?
   showAdvancedModal = true; // Show advanced modal?
@@ -126,8 +116,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Create project modal state
   showCreateModal = signal(false);
-  activeTab = signal<'quick' | 'advanced'>('quick');
-  openAccordions = signal<Set<string>>(new Set(['project-identification'])); // First section open by default
 
   //--- handle this in settings/preferences later...
   datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
@@ -414,19 +402,11 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   toggleStatusDropdown(): void {
     this.showStatusDropdown.update((value) => !value);
     this.showPriorityDropdown.set(false);
-    this.showSortDropdown.set(false);
   }
 
   togglePriorityDropdown(): void {
     this.showPriorityDropdown.update((value) => !value);
     this.showStatusDropdown.set(false);
-    this.showSortDropdown.set(false);
-  }
-
-  toggleSortDropdown(): void {
-    this.showSortDropdown.update((value) => !value);
-    this.showStatusDropdown.set(false);
-    this.showPriorityDropdown.set(false);
   }
 
   // Select value methods (single-select, closes dropdown)
@@ -442,12 +422,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.applyFilters();
   }
 
-  selectSort(value: string): void {
-    this.sortBy.set(value);
-    this.showSortDropdown.set(false);
-    this.applyFilters();
-  }
-
   // Get label for dropdowns (no parameters - for dropdown trigger display)
   getDropdownStatusLabel(): string {
     const option = this.statusOptions.find((opt) => opt.value === this.selectedStatus());
@@ -459,16 +433,10 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     return option?.label || 'All Priority';
   }
 
-  getDropdownSortLabel(): string {
-    const option = this.sortOptions.find((opt) => opt.value === this.sortBy());
-    return option?.label || 'Project Number';
-  }
-
   // Close all dropdowns
   closeAllDropdowns(): void {
     this.showStatusDropdown.set(false);
     this.showPriorityDropdown.set(false);
-    this.showSortDropdown.set(false);
   }
 
   // Handle mouse leave on filter toolbar
@@ -493,7 +461,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     const scrollHeight = this.scrollContainer.scrollHeight;
     const scrollPosition = scrollTop + containerHeight;
     const threshold = 0.8; // Trigger at 80% scroll
-    const scrollPercentage = (scrollPosition / scrollHeight) * 100;
+    // const scrollPercentage = (scrollPosition / scrollHeight) * 100;
 
     // Log scroll events for debugging
     // console.log('📜 Scroll Event (.page-container):', {
@@ -536,6 +504,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.applyFilters();
   }
 
+  toggleSortDropdown(): void {
+    this.showSortDropdown.update((value) => !value);
+  }
+
+  selectSort(value: string): void {
+    this.sortBy.set(value);
+    this.showSortDropdown.set(false);
+    this.applyFilters();
+  }
+
   onSearchChange(event: Event): void {
     const customEvent = event as CustomEvent;
     const searchTerm = customEvent.detail?.toLowerCase() || '';
@@ -543,10 +521,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.applyFilters();
   }
 
-  onSearchInputChange(event: any): void {
-    // Get value from the input element
-    const value = (event.target as HTMLInputElement)?.value || '';
-    const searchTerm = value.toLowerCase().trim();
+  onSearchInputChange(searchTerm: string): void {
+    // Received from child component output - already processed as lowercase trimmed string
     this.searchTerm.set(searchTerm);
     this.applyFilters();
   }
@@ -566,8 +542,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showArchived.set(checked);
     this.applyFilters();
   }
-
-  // Toggle methods removed - using native select elements now
 
   private applyFilters(): void {
     let filtered = this.projects();
@@ -832,8 +806,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Modal handlers
   openCreateModal(): void {
     this.showCreateModal.set(true);
-    this.activeTab.set('quick'); // Reset to quick tab
-    this.openAccordions.set(new Set(['project-identification'])); // Reset accordions
   }
 
   closeCreateModal(): void {
@@ -868,27 +840,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       trimbleConnectMode: 'create',
       autoSyncAccess: true,
     });
-  }
-
-  // Tab handlers
-  switchTab(tab: 'quick' | 'advanced'): void {
-    this.activeTab.set(tab);
-  }
-
-  // Accordion handlers
-  toggleAccordion(sectionId: string): void {
-    const current = this.openAccordions();
-    const newSet = new Set(current);
-    if (newSet.has(sectionId)) {
-      newSet.delete(sectionId);
-    } else {
-      newSet.add(sectionId);
-    }
-    this.openAccordions.set(newSet);
-  }
-
-  isAccordionOpen(sectionId: string): boolean {
-    return this.openAccordions().has(sectionId);
   }
 
   // Form field handlers
@@ -1059,35 +1010,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Validate form
     if (!this.validateForm()) {
       const errorCount = Object.keys(this.validationErrors()).length;
-      const errors = this.validationErrors();
-
-      // Check if errors are in Quick Create tab
-      const hasQuickTabErrors = !!(
-        errors.name ||
-        errors.sequence ||
-        errors.startDate ||
-        errors.estimatedCompletion ||
-        errors.projectType ||
-        errors.locationRegion
-      );
-
-      // If on Advanced tab but errors are in Quick Create
-      if (this.activeTab() === 'advanced' && hasQuickTabErrors) {
-        // Show toast notification
-        console.warn(`⚠️ ${errorCount} required field(s) need attention in Quick Create tab`);
-        // TODO: Add toast service when available
-        // this.toastService.warning('Please complete required fields in the Quick Create tab');
-
-        // Switch to Quick Create tab to show errors
-        this.switchTab('quick');
-
-        // Scroll to first error field after tab switch
-        setTimeout(() => {
-          const firstErrorField = document.querySelector('modus-wc-input-feedback');
-          firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 100);
-      }
-
+      console.warn(`⚠️ ${errorCount} required field(s) need attention`);
+      // TODO: Add toast service when available
+      // this.toastService.warning('Please complete all required fields');
       return;
     }
 
@@ -1106,7 +1031,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Card click handler
   onCardClick(card: ICard): void {
     const project = this.projects().find((p) => p.id === card.id);
-    this.onProjectClick(project);
+    this.onProjectClick(project as Project);
   }
 
   // Navigate to project details
