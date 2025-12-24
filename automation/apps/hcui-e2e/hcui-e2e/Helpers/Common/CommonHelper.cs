@@ -248,12 +248,14 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsAfterTakeoffAssemblyLibrary()
     {
       _projectHelper.DeleteAllProjects();
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.DeleteAllFolders();
     }
 
     public void CommonStepsBeforeTakeoffAssemblyLibrary()
     {
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
