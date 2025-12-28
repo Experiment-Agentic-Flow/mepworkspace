@@ -1,4 +1,9 @@
-<div id="viewSelector" class="row" [class.view-selector-disabled]="disabled" *transloco="let t; read: 'mepGridViewsFeature.viewSelector'">
+<div
+  id="viewSelector"
+  class="row"
+  [class.view-selector-disabled]="disabled"
+  *transloco="let t; read: 'mepGridViewsFeature.viewSelector'"
+>
   <label class="col-2 view-label">{{ t('label') }}:</label>
   <div class="col-auto">
     <ng-select
@@ -11,12 +16,20 @@
       (change)="viewSelectionChange($event)"
     >
       <ng-template ng-label-tmp let-item="item">
-       <div class="view-label-container">
-        <span id="{{ item.id }}" class="view-name" [title]="item.name">{{ item.name }}</span>
-        <span *ngIf="isGridEdited$ | async" id="editedTag" class="edited-tag">
-          {{ t('edited') }}
-        </span>
-       </div>
+        <div class="view-label-container">
+          <span id="{{ item.id }}" #viewName class="view-name">{{ item.name }}</span>
+          <span *ngIf="isGridEdited$ | async" id="editedTag" class="edited-tag">
+            {{ t('edited') }}
+          </span>
+          <dx-tooltip
+            [target]="viewName"
+            position="bottom"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+          >
+            {{ item.name }}
+          </dx-tooltip>
+        </div>
       </ng-template>
 
       <ng-template ng-optgroup-tmp let-item="item">
@@ -31,12 +44,19 @@
 
       <ng-template ng-option-tmp let-item="item" let-item$="item$">
         <div *ngIf="item$.parent.value.expanded" class="option-div">
-          <span id="{{ item.id }}" class="view-name" [title]="item.name">{{ item.name }}
-          </span>
+          <span id="{{ item.id }}" class="view-name" #optionViewName>{{ item.name }} </span>
           <span *ngIf="(isGridEdited$ | async) && selectedView.id == item.id" id="editedTag" class="edited-tag">
             {{ t('edited') }}
           </span>
           <i *ngIf="selectedView.id == item.id" class="selected-check ticons ticons-check"></i>
+            <dx-tooltip
+            [target]="optionViewName"
+            position="bottom"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+          >
+            {{ item.name }}
+          </dx-tooltip>
         </div>
       </ng-template>
     </ng-select>
