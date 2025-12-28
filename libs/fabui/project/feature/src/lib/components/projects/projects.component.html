@@ -35,44 +35,62 @@
     </div>
 
     <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
-    @if (showStatsCards && !loading()) {
-      <div class="stats-grid">
-        <div class="stat-card-wrapper">
-          <div class="stat-card">
-            <div class="stat-icon active">
-              <i class="modus-icons">check_circle</i>
+    @if (showStatsCards) {
+      @if (initialLoad() && loading()) {
+        <!-- Skeleton Stats Cards -->
+        <div class="stats-grid">
+          @for (skeleton of [1,2,3]; track skeleton) {
+            <div class="stat-card-wrapper">
+              <div class="stat-card skeleton-stat-card">
+                <div class="skeleton-stat-icon"></div>
+                <div class="stat-content">
+                  <div class="skeleton-stat-value"></div>
+                  <div class="skeleton-stat-label"></div>
+                </div>
+              </div>
             </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ activeProjectsCount }}</div>
-              <div class="stat-label">{{ 'projects.activeProjects' | transloco }}</div>
+          }
+        </div>
+      } @else {
+        <!-- Actual Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card-wrapper">
+            <div class="stat-card">
+              <div class="stat-icon active">
+                <i class="modus-icons">check_circle</i>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ activeProjectsCount }}</div>
+                <div class="stat-label">{{ 'projects.activeProjects' | transloco }}</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="stat-card-wrapper">
-          <div class="stat-card">
-            <div class="stat-icon assemblies">
-              <i class="modus-icons">view_list</i>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ projects().length * 12 }}</div>
-              <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
+          <div class="stat-card-wrapper">
+            <div class="stat-card">
+              <div class="stat-icon assemblies">
+                <i class="modus-icons">view_list</i>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ totalProjects() * 12 }}</div>
+                <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="stat-card-wrapper">
-          <div class="stat-card">
-            <div class="stat-icon completion">
-              <i class="modus-icons">check_circle</i>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ averageCompletion }}%</div>
-              <div class="stat-label">{{ 'projects.avgCompletion' | transloco }}</div>
+          <div class="stat-card-wrapper">
+            <div class="stat-card">
+              <div class="stat-icon completion">
+                <i class="modus-icons">check_circle</i>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ averageCompletion }}%</div>
+                <div class="stat-label">{{ 'projects.avgCompletion' | transloco }}</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      }
     }
 
     <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
@@ -162,7 +180,13 @@
       </div>
 
       <!-- Project Count -->
-      <span class="count-text">{{ filteredCount }} of {{ totalProjects }} projects</span>
+      <span class="count-text">
+        @if (totalProjects() > 0) {
+          Showing {{ filteredCount }} of {{ totalProjects() }} projects
+        } @else {
+          {{ filteredCount }} projects
+        }
+      </span>
     </div>
   </div>
     }
@@ -171,17 +195,68 @@
 
   <!-- Scrollable Content Area -->
   <div class="scrollable-content">
-  <!-- Loading State -->
-  @if (loading()) {
-    <div class="loading-container">
-      <modus-wc-loader color="primary" size="large"></modus-wc-loader>
-      <p>Loading projects...</p>
-    </div>
+
+  <!-- Initial Loading with Skeleton -->
+  @if (initialLoad() && loading()) {
+    <!-- Grid View Skeleton -->
+    @if (viewMode() === 'grid') {
+      <div class="projects-grid">
+        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          <div class="skeleton-card">
+            <div class="skeleton-thumbnail"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-title"></div>
+              <div class="skeleton-text"></div>
+              <div class="skeleton-text short"></div>
+              <div class="skeleton-badges">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- List View Skeleton -->
+    @if (viewMode() === 'list') {
+      <div class="projects-grid list-view">
+        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          <div class="skeleton-list-card">
+            <div class="skeleton-list-thumbnail"></div>
+            <div class="skeleton-list-content">
+              <div class="skeleton-list-title"></div>
+              <div class="skeleton-list-text"></div>
+              <div class="skeleton-list-badges">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Table View Skeleton -->
+    @if (viewMode() === 'table') {
+      <div class="skeleton-table">
+        @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+          <div class="skeleton-table-row">
+            <div class="skeleton-table-cell small"></div>
+            <div class="skeleton-table-cell medium"></div>
+            <div class="skeleton-table-cell large"></div>
+            <div class="skeleton-table-cell medium"></div>
+            <div class="skeleton-table-cell small"></div>
+            <div class="skeleton-table-cell small"></div>
+          </div>
+        }
+      </div>
+    }
   }
 
-
-  <!-- Projects Grid/List/ Table Views -->
-  @if (!loading()) {
+  <!-- Projects Grid/List/Table -->
+  @if (!initialLoad()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
       <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
         tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
@@ -205,6 +280,72 @@
         </div>
       }
     </div>
+
+    <!-- Loading More - Show skeleton cards for next page -->
+    @if (loadingMore() && !initialLoad()) {
+      <!-- Grid View Skeleton -->
+      @if (viewMode() === 'grid') {
+        <div class="projects-grid">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="skeleton-card">
+              <div class="skeleton-thumbnail"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-title"></div>
+                <div class="skeleton-text"></div>
+                <div class="skeleton-text short"></div>
+                <div class="skeleton-badges">
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- List View Skeleton -->
+      @if (viewMode() === 'list') {
+        <div class="projects-grid list-view">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="skeleton-list-card">
+              <div class="skeleton-list-thumbnail"></div>
+              <div class="skeleton-list-content">
+                <div class="skeleton-list-title"></div>
+                <div class="skeleton-list-text"></div>
+                <div class="skeleton-list-badges">
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Table View Skeleton -->
+      @if (viewMode() === 'table') {
+        <div class="skeleton-table">
+          @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+            <div class="skeleton-table-row">
+              <div class="skeleton-table-cell small"></div>
+              <div class="skeleton-table-cell medium"></div>
+              <div class="skeleton-table-cell large"></div>
+              <div class="skeleton-table-cell medium"></div>
+              <div class="skeleton-table-cell small"></div>
+              <div class="skeleton-table-cell small"></div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- All Loaded Message -->
+    @if (!hasMore() && projects().length > 0) {
+      <div class="all-loaded-message">
+        <span>All {{ totalProjects() }} projects loaded</span>
+      </div>
+    }
   }
 
   <!-- Trimble Connect Browser Section -->
@@ -224,7 +365,8 @@
   title="{{ 'projects.createNewProject' | transloco }}"
   subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
   width="900px"
-  (closed)="closeCreateModal()">
+  (closed)="closeCreateModal()"
+  [closeOnBackdropClick]="false">
 
   <!-- Modal Body Content -->
   <div class="modal-body-content">
@@ -336,7 +478,7 @@
                       label="Start Date"
 					  [format]="datePickerFormat()"
 					  [weekStartDay]="datePickerWeekStartDay()"
-					  [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
+                      [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
                       (inputChange)="onModusDateChange('startDate', $event)"
@@ -347,7 +489,7 @@
                       label="End Date"
 					  [format]="datePickerFormat()"
 					  [weekStartDay]="datePickerWeekStartDay()"
-					  [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
+                      [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
                       (inputChange)="onModusDateChange('estimatedCompletion', $event)"

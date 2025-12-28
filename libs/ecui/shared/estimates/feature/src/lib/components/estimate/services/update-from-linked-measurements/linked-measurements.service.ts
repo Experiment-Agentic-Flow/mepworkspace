@@ -2,7 +2,8 @@ import { first, Observable, of, map, withLatestFrom, switchMap, catchError, from
 import { inject, Injectable } from '@angular/core';
 import { EstimateItem } from '../../../../data/EstimateItem';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FormulaEngineManager } from '../../view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { VariableValue, Formula, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
 import { EvaluatedFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -37,6 +38,7 @@ export class LinkedMeasurementsService {
   private readonly unitRepository = inject(UnitRepository);
   private readonly translocoService = inject(TranslocoService);
   private readonly applicationServicesStateService = inject(ApplicationServicesStateService);
+  private readonly assemblyFormulaRepository = inject(AssemblyFormulaRepository);
 
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
@@ -254,7 +256,7 @@ export class LinkedMeasurementsService {
             formulaEngineManager.formulaRepository, getUnitByCode);        
         } else {
           if (!currentItemFormula$) {
-            currentItemFormula$ = LinkedMeasurementsService.getFormulaForAssemblyEstimateItem(formulaEngineManager, itemWithUpdates.estimateItem);
+            currentItemFormula$ = LinkedMeasurementsService.getFormulaForAssemblyEstimateItem(this.assemblyFormulaRepository, itemWithUpdates.estimateItem);
           }
           currentPassFormula$ = currentItemFormula$; 
         }
@@ -359,16 +361,18 @@ export class LinkedMeasurementsService {
     );
   }
 
-  private static getFormulaForAssemblyEstimateItem(formulaEngineManager: FormulaEngineManager, estimateItem: EstimateItem): Observable<Formula | null> {
+  private static getFormulaForAssemblyEstimateItem(
+    assemblyFormulaRepository: AssemblyFormulaRepository, 
+    estimateItem: EstimateItem): Observable<Formula | null> {
     let result: Observable<Formula | null> = of(null);
 
     if (estimateItem.isAssemblyMember) {
-      result = formulaEngineManager.assemblyFormulaRepository.getAssemblyMemberFormulaById(
+      result = assemblyFormulaRepository.getAssemblyMemberFormulaById(
         estimateItem.assemblyHeaderId,
         estimateItem.assemblyMemberId
       );
     } else if (estimateItem.isAssemblyHeader) {
-      result = formulaEngineManager.assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
+      result = assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
     }
 
     return result;

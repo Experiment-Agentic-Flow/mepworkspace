@@ -215,6 +215,7 @@ export class CanvasContextMenuComponent {
 
     const endPoints = this.sharedGraphicalTakeoffFacade.endPoints();
     const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && x.id).filter((id) => Boolean(id));
+
     const notSelectedEndPoints = endPoints.filter((ep) => !selectedObjectIds.includes(ep.annotationId));
 
     const connectToEndpointItem: ContextMenuItem = {
@@ -233,12 +234,18 @@ export class CanvasContextMenuComponent {
         },
       ];
 
+      const { lastContextMenuPointer } = contextInfo.objects.find((obj) => obj.lastContextMenuPointer);
+
       endpointsItems.push(
         ...notSelectedEndPoints.map((endPoint) => ({
           id: `connectToEndpoint-${endPoint.annotationId}`,
           text: endPoint.name,
           callback: () => {
-            this.autoBranchingManager.connectPointsToEndpoint(selectedObjectIds as string[], endPoint.annotationId);
+            this.autoBranchingManager.connectPointsToEndpoint(
+              selectedObjectIds as string[],
+              endPoint.annotationId,
+              lastContextMenuPointer
+            );
           },
         }))
       );
