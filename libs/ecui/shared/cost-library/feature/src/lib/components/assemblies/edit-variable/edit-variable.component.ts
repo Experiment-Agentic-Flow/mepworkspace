@@ -1,8 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, OnDestroy, AfterViewChecked, OnChanges } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
+import { VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { VariableUtilities } from '../../variables/variable-utilities';
 import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -158,10 +158,8 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
   }
 
-  onChange(fieldName: string, newValue: string | number) {
+  private onChange(fieldName: string, newValue: string | number) {
     const oldValue = this.variable[fieldName];
-    this.variable[fieldName] = newValue;
-
     if (oldValue !== newValue)
       this.fieldChanged.emit({ fieldName: fieldName, oldValue: oldValue, newValue: newValue });
   }
@@ -247,9 +245,6 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     const changed = oldValue !== newValue;
     if (changed) {
-        if (this.variable)
-          this.variable.unit = newValue;
-
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
     }
   }

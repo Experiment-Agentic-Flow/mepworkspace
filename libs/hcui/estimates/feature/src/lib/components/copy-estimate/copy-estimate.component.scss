@@ -15,7 +15,8 @@
 }
 
 ::ng-deep .duplicate-estimate-popup {
-  .dx-popup-title, .dx-popup-bottom {
+  .dx-popup-title,
+  .dx-popup-bottom {
     padding: 0 $spacing-03;
   }
 
@@ -32,6 +33,29 @@
     padding-right: $spacing-02;
   }
 
+  .duplicate-options {
+    margin-top: $spacing-02;
+
+    .duplicate-options-title {
+      font-weight: $font-weight-semi-bold;
+      font-size: $font-size-12;
+      padding-bottom: $spacing-02;
+    }
+  }
+
+  .checkbox-group {
+    padding-left: $spacing-03;
+
+    .form-group {
+      height: 25px;
+      padding-top: $spacing-02;
+      padding-bottom: $spacing-02;
+    }
+  }
+  .theme-checkbox-label {
+    margin-left: $spacing-01;
+    cursor: pointer;
+  }
 }
 
 ::ng-deep #duplicateEstimatePopupContent {
@@ -40,7 +64,7 @@
     margin-bottom: 0;
 
     & .theme-input-label {
-      margin-bottom: $spacing-01;
+      font-size: $font-size-12;
     }
   }
 

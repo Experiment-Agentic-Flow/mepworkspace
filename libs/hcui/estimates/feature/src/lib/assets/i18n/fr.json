@@ -7,6 +7,13 @@
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer l'offre",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "Tout",
+      "duplicateDrawings": "Dessins",
+      "duplicateEstimateWorkBreakdowns": "Estimation des subdivisions",
+      "duplicateTakeoffs": "Saisie",
+      "duplicateCloseout": "Finalisation"
+    },
     "delete": "Supprimer",
     "edit": "Modifier",
     "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
@@ -107,10 +114,13 @@
     "newEstimateNameLabel": "Nom de la nouvelle offre"
   },
   "status": {
+    "cancelled": "Annulé",
+    "budget": "Budget",
+    "onhold": "En attente",
     "draft": "En traitement",
+    "won": "Gagné",
     "lost": "Perdu",
-    "pending": "En attente",
-    "won": "Gagné"
+    "pending": "Soumis"    
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

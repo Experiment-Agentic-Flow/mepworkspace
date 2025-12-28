@@ -1,13 +1,17 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 #viewSelector {
-   display: grid;
+  display: grid;
   grid-template-columns: max-content max-content;
   align-items: center;
 
   .view-label {
     padding-right: 0px;
     padding-top: 7px;
+  }
+
+  &.view-selector-disabled {
+    opacity: 0.5;
   }
 }
 

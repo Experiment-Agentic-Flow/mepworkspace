@@ -287,7 +287,12 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
-  abstract updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ): void;
+  abstract updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void;
 
   abstract setShowAddEndpointPopup(show: boolean): void;
 
@@ -362,4 +367,5 @@ export interface WorkspaceToCreate {
 export interface ExportDrawingOptions {
   includeHorizontalLengths?: boolean;
   includeVerticalLengths?: boolean;
+  includeLegend?: boolean;
 }

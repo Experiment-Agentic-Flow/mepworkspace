@@ -51,6 +51,7 @@ import { StateService } from '../application-services/state.service';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
@@ -1552,6 +1553,23 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.resetWorkspaceToCreate();
 
       expect(subject.workspaceToCreate()).toEqual(undefined);
+    });
+  });
+
+  describe('setAutoBranchingRoutesInfo()', () => {
+    it('should set AutoBranchingRoutesInfo', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.autoBranchingRoutesInfo()).toBe(undefined);
+
+      const autoBranchInfo = {
+        allRoutes: {},
+        defaultRouteType: 'mix',
+      } as AutoBranchingRoutesInfo;
+      facade.setAutoBranchingRoutesInfo(autoBranchInfo);
+      expect(facade.autoBranchingRoutesInfo()).toEqual(autoBranchInfo);
+
+      facade.setAutoBranchingRoutesInfo(undefined);
+      expect(facade.autoBranchingRoutesInfo()).toBe(undefined);
     });
   });
 

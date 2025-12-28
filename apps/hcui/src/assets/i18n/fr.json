@@ -235,10 +235,7 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer",
-      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
-      "summaryUserLaborTooltip": "Travail défini par l'utilisateur"
+      "clear": "Supprimer"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -298,7 +295,6 @@
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
-    "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
     "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
@@ -1239,7 +1235,8 @@
     "projects": "Projets",
     "allEstimates": "Toutes les offres",
     "companyWBS": "Subdivision",
-    "estimateWBS": "Subdivisions"
+    "estimateWBS": "Subdivisions",
+    "costAllocation": "Allocation des coûts"
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",

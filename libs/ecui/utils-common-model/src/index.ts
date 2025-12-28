@@ -17,6 +17,7 @@ export * from './lib/models/field-info-base';
 export * from './lib/models/item-field';
 export * from './lib/models/item-field-with-type';
 export * from './lib/models/name-and-id';
+export * from './lib/models/page-response';
 export * from './lib/models/quantity-and-unit';
 export * from './lib/models/simple-column-info';
 export * from './lib/models/sort-compare';

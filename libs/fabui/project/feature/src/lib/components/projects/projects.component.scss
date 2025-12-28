@@ -617,10 +617,47 @@ $transition-easing: ease;
   gap: 1.5rem;
   width: 100%; // Ensure grid fills container width
   box-sizing: border-box; // Include any borders/padding in width calculation
-   &.list-view {
+
+  &.list-view {
     grid-template-columns: 1fr;
     gap: 0.75rem;
-   }
+  }
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.empty-state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  max-width: 400px;
+
+  .empty-state-icon {
+    font-size: 4rem;
+    color: var(--modus-wc-color-gray-4, #90939f);
+    opacity: 0.6;
+    margin-bottom: 0.5rem;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--modus-wc-color-gray-8, #464b52);
+  }
+
+  p {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    margin: 0;
+  }
 }
 
 // Responsive adjustments
@@ -1610,5 +1647,247 @@ $transition-easing: ease;
   &:hover {
     border-color: #764ba2;
     transform: translateY(-2px);
+  }
+}
+
+// Skeleton Loader Styles
+.skeleton-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
+
+  .skeleton-thumbnail {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  .skeleton-content {
+    padding: 1rem;
+    
+    .skeleton-title {
+      height: 20px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+      width: 80%;
+    }
+
+    .skeleton-text {
+      height: 14px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+
+      &.short {
+        width: 60%;
+      }
+    }
+
+    .skeleton-badges {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+
+      .skeleton-badge {
+        height: 24px;
+        width: 60px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s ease-in-out infinite;
+        border-radius: 12px;
+      }
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Skeleton Stat Cards
+.skeleton-stat-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  animation: pulse 1.5s ease-in-out infinite;
+
+  .skeleton-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  .skeleton-stat-value {
+    height: 32px;
+    width: 60px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+
+  .skeleton-stat-label {
+    height: 14px;
+    width: 100px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+}
+
+// Loading More Indicator
+.loading-more-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 0;
+  margin: 1rem 0;
+
+  .loading-more-text {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 0.875rem;
+  }
+}
+
+// All Loaded Message
+.all-loaded-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 0;
+  margin: 1rem 0;
+  border-top: 1px solid #e0e0e0;
+
+  span {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
+// Skeleton List Card (for list view)
+.skeleton-list-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  min-height: 120px;
+
+  .skeleton-list-thumbnail {
+    width: 120px;
+    height: 100px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+
+  .skeleton-list-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+
+    .skeleton-list-title {
+      height: 20px;
+      width: 60%;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+
+    .skeleton-list-text {
+      height: 14px;
+      width: 80%;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+
+    .skeleton-list-badges {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+
+      .skeleton-badge {
+        height: 24px;
+        width: 60px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s ease-in-out infinite;
+        border-radius: 12px;
+      }
+    }
+  }
+}
+
+// Skeleton Table (for table view)
+.skeleton-table {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
+
+  .skeleton-table-row {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .skeleton-table-cell {
+      height: 16px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+
+      &.small {
+        width: 60px;
+        flex-shrink: 0;
+      }
+
+      &.medium {
+        width: 150px;
+        flex-shrink: 0;
+      }
+
+      &.large {
+        flex: 1;
+        min-width: 200px;
+      }
+    }
   }
 }
