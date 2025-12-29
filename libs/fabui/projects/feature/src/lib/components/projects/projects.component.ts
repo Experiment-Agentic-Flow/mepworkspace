@@ -12,14 +12,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import {
-  DataAccessFacade,
-  ICard,
-  Project,
-  ProjectPriority,
-  ProjectStatus,
-  projectNameToSlug,
-} from '@hcworkspace/fabui/shared/data-access';
+import { projectNameToSlug, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
+import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -29,7 +24,6 @@ import { combineLatest } from 'rxjs';
 import { ProjectCreateModalComponent } from '../project-create-modal/project-create-modal.component';
 import { ProjectListFilterComponent } from '../project-list-filter/project-list-filter.component';
 import { ProjectListStatsComponent } from '../project-list-stats/project-list-stats.component';
-// import { TrimbleConnectBrowserComponent } from './trimble-connect-browser.component';
 
 // Select options interfaces
 interface SelectOption {
@@ -47,7 +41,6 @@ interface SelectOption {
     ProjectListStatsComponent,
     ProjectListFilterComponent,
     ProjectCreateModalComponent,
-    // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcButton,
     DxDataGridModule,
   ],
@@ -273,31 +266,19 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   constructor(
-    public dataAccessFacade: DataAccessFacade,
+    public projectsFacade: ProjectsFacade,
     private router: Router,
     private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
-    this.dataAccessFacade.resetSandboxMode(); // Disable sandbox (WIP/testing) mode
-    this.dataAccessFacade.resetMockDataMode(); // Call real API endpoints (rather than mock data)
-
     // Use combineLatest to ensure all data is available together
     combineLatest({
-      projects: this.dataAccessFacade.projects$,
-      totalCount: this.dataAccessFacade.totalProjectCount$,
-      totalActive: this.dataAccessFacade.totalActiveProjects$,
-      totalAvg: this.dataAccessFacade.totalAvgCompletion$,
+      projects: this.projectsFacade.projects$,
+      totalCount: this.projectsFacade.totalProjectCount$,
+      totalActive: this.projectsFacade.totalActiveProjects$,
+      totalAvg: this.projectsFacade.totalAvgCompletion$,
     })
       .pipe(takeUntilDestroyed())
       .subscribe(({ projects, totalCount, totalActive, totalAvg }) => {
-        // console.log('📦 Projects + Stats updated:', {
-        //   projectCount: projects.length,
-        //   totalCount: totalCount,
-        //   totalActive: totalActive,
-        //   totalAvg: totalAvg,
-        //   currentPage: this.currentPage(),
-        //   initialLoad: this.initialLoad(),
-        // });
-
         // Update signals
         this.projects.set(projects);
         this.totalProjects.set(totalCount);
@@ -307,28 +288,22 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // Update pagination state - only clear initialLoad when we have projects
         if (this.initialLoad() && projects.length > 0) {
-          // console.log('✅ Initial load complete');
           this.initialLoad.set(false);
         }
         this.loadingMore.set(false);
 
         // Check if there are more pages to load
         const hasMorePages = projects.length < totalCount;
-        // console.log('🔍 Checking hasMore:', {
-        //   loadedCount: projects.length,
-        //   totalCount,
-        //   hasMorePages,
-        // });
         this.hasMore.set(hasMorePages);
       });
 
     // Subscribe to loading state
-    this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
+    this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
     });
 
     // Subscribe to project creation success to close modal
-    this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.projectsFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe((project) => {
       // Clear validation errors
       this.validationErrors.set({});
 
@@ -340,7 +315,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     // Load first page of projects
     this.loadingMore.set(true);
-    this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
+    this.projectsFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
   ngAfterViewInit(): void {
@@ -395,7 +370,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loadingMore.set(true);
     this.currentPage.update((page) => page + 1);
     // console.log('📡 Fetching page', this.currentPage(), 'with pageSize', this.pageSize());
-    this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
+    this.projectsFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
   // Dropdown toggle methods
@@ -849,10 +824,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       ...current,
       [field]: value,
     };
-
     this.newProject.set(updated);
-
-    // console.log('updateProjectField:', field, value, 'errors before:', this.validationErrors());
 
     // If there are any validation errors, re-validate to clear them dynamically
     if (Object.keys(this.validationErrors()).length > 0) {
@@ -885,9 +857,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       ) {
         errors['locationRegion'] = 'Region / Location is required.';
       }
-
       this.validationErrors.set(errors);
-      // console.log('Re-validated, errors after:', this.validationErrors());
     }
   }
 
@@ -908,7 +878,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // inputChange event wraps native input event in detail property
     // The actual value is on event.detail.target.value
     const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
-    // console.log('onModusSelectChange:', field, value);
     this.updateProjectField(field, value);
   }
 
@@ -1020,7 +989,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Dispatch create project action through facade
     // The facade will handle the API call and update the store
-    this.dataAccessFacade.createProject(project);
+    this.projectsFacade.createProject(project);
   }
 
   // Legacy method - keeping for compatibility

@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 
 import { ProjectsDataAccessConfig } from '../config/projects.config';
-import { ProjectsService } from './projects.services';
+import { ProjectsService } from './projects.service';
 
 describe('ProjectsService', () => {
 	let service: ProjectsService;

@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Project, ProjectFile, WorkPackage, DataAccessFacade, findProjectBySlug } from '@hcworkspace/fabui/shared/data-access';
+import { findProjectBySlug, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui/projects/models';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
 @Component({
@@ -32,16 +33,15 @@ export class ProjectDetailsComponent implements OnInit {
   });
 
   completedWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.status === 'Completed').length;
+    return this.workPackages().filter((wp) => wp.status === 'Completed').length;
   });
 
   activeWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.status === 'In Progress' || wp.status === 'On Hold').length;
+    return this.workPackages().filter((wp) => wp.status === 'In Progress' || wp.status === 'On Hold').length;
   });
 
   progressPercentage = computed(() => this.project()?.completion || 0);
   teamMembers = computed(() => this.project()?.teamSize || 0);
-
 
   // Project metadata
   projectManager = computed(() => this.project()?.projectManager || 'Unassigned');
@@ -63,10 +63,10 @@ export class ProjectDetailsComponent implements OnInit {
   projectTags = computed(() => this.project()?.tags || []);
 
   constructor(
-  private route: ActivatedRoute,
-  private router: Router,
-  private dataAccessFacade: DataAccessFacade
-) {
+    private route: ActivatedRoute,
+    private router: Router,
+    private projectsFacade: ProjectsFacade
+  ) {
     // Get slug from route IMMEDIATELY in constructor
     const slug = this.route.snapshot.paramMap.get('slug');
     if (slug) {
@@ -74,17 +74,17 @@ export class ProjectDetailsComponent implements OnInit {
     }
 
     // Subscribe to loading state
-    this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => {
+    this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading) => {
       this.loading.set(loading);
     });
 
     // Subscribe to error state
-    this.dataAccessFacade.error$.pipe(takeUntilDestroyed()).subscribe((error) => {
+    this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((error) => {
       this.error.set(error ? 'Failed to load project data' : null);
     });
 
     // Subscribe to projects to get project details by slug
-    this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
+    this.projectsFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
       const currentSlug = this.projectSlug();
       if (currentSlug && projects.length > 0) {
         // Find project by matching slug
@@ -107,10 +107,10 @@ export class ProjectDetailsComponent implements OnInit {
     }
 
     this.projectSlug.set(slug);
-    this.dataAccessFacade.getProjects();
+    this.projectsFacade.getProjects();
   }
 
-// Navigate back to main Projects page
+  // Navigate back to main Projects page
   onBackToProjects(): void {
     this.router.navigate(['/projects']);
   }
