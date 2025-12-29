@@ -18,11 +18,7 @@
     background-color: $col_neutral_gray_light;
   }
 
-  .dx-datagrid .dx-column-indicators {
-    display: none;
-  }
-
-  .dx-datagrid-action {
+  .dx-header-filter {
     display: none !important;
   }
 }
