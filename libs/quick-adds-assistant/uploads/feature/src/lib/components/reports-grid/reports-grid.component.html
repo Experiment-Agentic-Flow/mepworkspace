@@ -29,7 +29,6 @@
         caption="File Name"
         alignment="left"
         [minWidth]="500"
-        [maxWidth]="700"
         cellTemplate="fileNamesTpl"
       >
         <div *dxTemplate="let mkc of 'fileNamesTpl'">
@@ -62,7 +61,6 @@
         cellTemplate="uploadedAt"
         alignment="left"
         [minWidth]="250"
-        [maxWidth]="400"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
           <div>
@@ -77,8 +75,7 @@
         caption="Status"
         cellTemplate="status"
         alignment="left"
-        [minWidth]="450"
-        [maxWidth]="600"
+        [minWidth]="200"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
@@ -110,8 +107,7 @@
         dataType="date"
         cellTemplate="usedForTraining"
         alignment="left"
-        [minWidth]="250"
-        [maxWidth]="400"
+        [minWidth]="200"
       >
         <div *dxTemplate="let mkc of 'usedForTraining'">
           <div>
@@ -131,7 +127,7 @@
         <div *dxTemplate="let mkc of 'action'" class="action-data-row">
           <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
             <div class="action-container">
-              <ng-container [ngTemplateOutlet]="moreTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              <ng-container *ngIf="mkc.data.isTrainingData" [ngTemplateOutlet]="moreTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
               <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
             </div>
           </ng-container>
