@@ -1,3 +1,7 @@
+// *** IMPORTANT ***
+// shared/data-access is currently only used by the Sandbox projects-demo component.
+// The types & methods below will be dropped in the future.
+
 import { ProjectSettings } from './project-settings.model';
 import { ProjectPermissions } from './user.model';
 
@@ -35,14 +39,14 @@ export interface Project {
   projectPhoto?: string;
   assignedShop?: string;
   startDate: Date | string; // Date object or ISO 8601 string
-  endDate?: Date | string;   // Date object or ISO 8601 string
-  
+  endDate?: Date | string; // Date object or ISO 8601 string
+
   // External System Integration
   projectSightMode?: 'create' | 'link';
   projectSightPortfolio?: string;
   trimbleConnectMode?: 'create' | 'link';
   autoSyncAccess?: boolean;
-  
+
   // Project Identification
   location: string;
   locationRegion?: string; // North America, Europe, Asia, Australia
@@ -54,18 +58,18 @@ export interface Project {
   status: ProjectStatus;
   priority: ProjectPriority;
   description: string;
-  
+
   // Materials & Budget
   primaryMaterial?: string;
   materialType: MaterialType;
   budget: number;
   spent: number;
-  estimatedCompletion: Date | string;  // Date object or ISO 8601 string
-  actualCompletion?: Date | string;    // Date object or ISO 8601 string
+  estimatedCompletion: Date | string; // Date object or ISO 8601 string
+  actualCompletion?: Date | string; // Date object or ISO 8601 string
   buildingType?: string; // Commercial, Industrial, Residential, Infrastructure
   projectType?: string; // Pipe, Mechanical, Fire Protection, HVAC, Plumbing, Electrical, etc.
   tags?: string[];
-  
+
   // Key Contacts
   foreman?: string;
   projectManager?: string;
@@ -74,12 +78,12 @@ export interface Project {
   constructionManager?: string;
   superintendent?: string;
   fieldEngineer?: string;
-  
+
   // Customer Information
   customerContactPerson?: string;
   customerEmail?: string;
   customerPhone?: string;
-  
+
   // Shipping Details
   shippingStreetAddress?: string;
   shippingCity?: string;
@@ -89,51 +93,51 @@ export interface Project {
   shippingContactPerson?: string;
   shippingContactPhone?: string;
   shippingSpecialInstructions?: string;
-  
+
   // Contract Information
-  contractStartDate?: Date | string;  // Date object or ISO 8601 string
-  contractEndDate?: Date | string;    // Date object or ISO 8601 string
+  contractStartDate?: Date | string; // Date object or ISO 8601 string
+  contractEndDate?: Date | string; // Date object or ISO 8601 string
   contractValue?: number;
   contractType?: string;
   contractDetails?: string;
-  
+
   // Schedule Breakdown
-  fabricationStart?: Date | string;    // Date object or ISO 8601 string
-  fabricationEnd?: Date | string;      // Date object or ISO 8601 string
-  assemblyStart?: Date | string;       // Date object or ISO 8601 string
-  assemblyEnd?: Date | string;         // Date object or ISO 8601 string
-  qaStart?: Date | string;             // Date object or ISO 8601 string
-  qaEnd?: Date | string;               // Date object or ISO 8601 string
-  targetShippingDate?: Date | string;  // Date object or ISO 8601 string
-  
+  fabricationStart?: Date | string; // Date object or ISO 8601 string
+  fabricationEnd?: Date | string; // Date object or ISO 8601 string
+  assemblyStart?: Date | string; // Date object or ISO 8601 string
+  assemblyEnd?: Date | string; // Date object or ISO 8601 string
+  qaStart?: Date | string; // Date object or ISO 8601 string
+  qaEnd?: Date | string; // Date object or ISO 8601 string
+  targetShippingDate?: Date | string; // Date object or ISO 8601 string
+
   // Public Notary
   notaryName?: string;
   notaryState?: string;
   notaryCounty?: string;
   notaryCommissionExpires?: string;
-  
+
   // Additional Locations
   additionalProvinceState?: string;
   additionalTerritory?: string;
   additionalRegion?: string;
   additionalCountry?: string;
-  
+
   // Additional Notes
   notes?: string;
-  
+
   // Display/UI fields
   completion: number;
   teamSize: number;
   color?: string;
-  
+
   // Settings & Permissions
   settings?: ProjectSettings;
   permissions?: ProjectPermissions;
-  
+
   // Metadata
-  createdAt?: Date | string;       // Date object or ISO 8601 string
+  createdAt?: Date | string; // Date object or ISO 8601 string
   createdBy?: string;
-  lastModifiedAt?: Date | string;  // Date object or ISO 8601 string
+  lastModifiedAt?: Date | string; // Date object or ISO 8601 string
   lastModifiedBy?: string;
 }
 
@@ -152,5 +156,5 @@ export function projectNameToSlug(name: string): string {
  * Find project by slug (URL-friendly name)
  */
 export function findProjectBySlug(projects: Project[], slug: string): Project | undefined {
-  return projects.find(p => projectNameToSlug(p.name) === slug);
+  return projects.find((p) => projectNameToSlug(p.name) === slug);
 }

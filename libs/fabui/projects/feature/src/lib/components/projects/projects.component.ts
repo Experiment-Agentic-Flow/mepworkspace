@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { projectNameToSlug, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
@@ -1005,8 +1005,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to project details
   onProjectClick(project: Project): void {
-    const slug = projectNameToSlug(project.name);
-    this.router.navigate(['/projects', slug]);
+    this.router.navigate(['/projects', project.id]);
   }
 
   // Handle DataGrid row click

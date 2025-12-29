@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { findProjectBySlug, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui/projects/models';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
@@ -16,7 +16,7 @@ import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/proje
 })
 export class ProjectDetailsComponent implements OnInit {
   // Signals
-  projectSlug = signal<string>('');
+  projectId = signal<string>('');
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
@@ -67,10 +67,10 @@ export class ProjectDetailsComponent implements OnInit {
     private router: Router,
     private projectsFacade: ProjectsFacade
   ) {
-    // Get slug from route IMMEDIATELY in constructor
-    const slug = this.route.snapshot.paramMap.get('slug');
-    if (slug) {
-      this.projectSlug.set(slug);
+    // Get projectId from route IMMEDIATELY in constructor
+    const id = this.route.snapshot.paramMap.get('projectId');
+    if (id) {
+      this.projectId.set(id);
     }
 
     // Subscribe to loading state
@@ -83,30 +83,28 @@ export class ProjectDetailsComponent implements OnInit {
       this.error.set(error ? 'Failed to load project data' : null);
     });
 
-    // Subscribe to projects to get project details by slug
+    // Subscribe to projects to get project details by Id
     this.projectsFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
-      const currentSlug = this.projectSlug();
-      if (currentSlug && projects.length > 0) {
-        // Find project by matching slug
-        const foundProject = findProjectBySlug(projects, currentSlug);
+      const currentId = this.projectId();
+      if (currentId && projects.length > 0) {
+        // Find project by matching Id
+        const foundProject = findProjectById(projects, currentId);
         this.project.set(foundProject || null);
 
         if (!foundProject) {
-          this.error.set(`Project "${currentSlug}" not found`);
+          this.error.set(`Project "${currentId}" not found`);
         }
       }
     });
   }
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug');
-
-    if (!slug) {
+    const projectId = this.route.snapshot.paramMap.get('projectId');
+    if (!projectId) {
       this.error.set('No project specified');
       return;
     }
-
-    this.projectSlug.set(slug);
+    this.projectId.set(projectId);
     this.projectsFacade.getProjects();
   }
 
