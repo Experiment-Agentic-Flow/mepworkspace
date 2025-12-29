@@ -195,7 +195,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
 
     // Sorting
     this.gridOptions.sorting = {
-      mode: 'none'
+      mode: 'multiple'
     };
 
     // Filtering
