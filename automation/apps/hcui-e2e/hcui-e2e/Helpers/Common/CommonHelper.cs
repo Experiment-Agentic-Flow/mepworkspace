@@ -248,12 +248,14 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsAfterTakeoffAssemblyLibrary()
     {
       _projectHelper.DeleteAllProjects();
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.DeleteAllFolders();
     }
 
     public void CommonStepsBeforeTakeoffAssemblyLibrary()
     {
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
@@ -1241,10 +1243,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void NavigateToFavoritesPageAndAddItem(EstimateLineItemData searchItem, bool assemblyItem = false)
     {
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
+      _favoritesListsPage.ClickMenuMyContent();
       _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
       _navigationMenuPage.ClickFavoritesListsMenu();
       _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
@@ -1253,10 +1252,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem, bool addMoreItems = false)
     {
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
+      _favoritesListsPage.ClickMenuMyContent();
       _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
       _navigationMenuPage.ClickFavoritesListsMenu();
       _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
@@ -1273,13 +1269,10 @@ namespace hcui_e2e.Helpers.Common
 
     public void SelectMenuFromMyContent(string menu)
     {
-      if (_newFavoritesListsPage.IsMyContentMenuCollapsed())
-      {
-        _newFavoritesListsPage.ClickMyContentMenu();
-      }
+      _newFavoritesListsPage.ClickMyContentMenu();
 
       Dictionary<string, Action> menuActions = new Dictionary<string, Action>
-    {
+      {
         { "Item Library", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
