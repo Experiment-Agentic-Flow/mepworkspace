@@ -37,6 +37,7 @@ export class AssemblyMapperService {
         installationType: assemblyItemContent.installationType,
         color: assemblyItemContent.color,
         upc: assemblyItemContent.itemProps?.upc,
+        tsi: assemblyItemContent.itemProps?.tsi,
       },
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,

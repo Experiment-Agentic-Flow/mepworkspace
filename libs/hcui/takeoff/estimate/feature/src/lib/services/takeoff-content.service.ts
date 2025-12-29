@@ -71,7 +71,8 @@ export class TakeoffContentService {
         material: contentItem.material,
         color: contentItem.color,
         finish: contentItem.finish,
-        upc: contentItem.itemProps?.upc
+        upc: contentItem.itemProps?.upc,
+        tsi: contentItem.itemProps?.tsi
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,
