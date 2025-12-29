@@ -692,6 +692,7 @@ export class SummaryGridComponent implements OnInit {
     const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
       (catalog) => catalog !== Catalog.ItemLibrary
     );
+
     return (
       unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
       (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
@@ -733,7 +734,12 @@ export class SummaryGridComponent implements OnInit {
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: item.catalog == Catalog.ItemLibrary ? item.componentProperties.upc : item.itemId,
+      identifier:
+        item.catalog == Catalog.ItemLibrary
+          ? this.contentViewType == ContentViewType.UK
+            ? item.componentProperties.tsi
+            : item.componentProperties.upc
+          : item.itemId,
       source: undefined,
       componentInstanceIds: [...item.id],
     };
