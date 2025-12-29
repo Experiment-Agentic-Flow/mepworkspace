@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, InputSignal, output, signal } from '@angular/core';
-import { DataAccessFacade, Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/shared/data-access';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, InputSignal, output, signal } from '@angular/core';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -31,6 +32,7 @@ interface SelectOption {
     ModusWcDate,
     ModusWcDateFormatPipe,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './project-create-modal.component.html',
   styleUrls: ['./project-create-modal.component.scss'],
@@ -44,7 +46,6 @@ export class ProjectCreateModalComponent {
   datePickerWeekStartDay: InputSignal<
     'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
   > = input.required();
-  dataAccessFacade: InputSignal<DataAccessFacade> = input.required<DataAccessFacade>();
 
   // Select options
   projectTypeSelectOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
@@ -78,7 +79,10 @@ export class ProjectCreateModalComponent {
     return parts.length > 0 ? parts.join('-') : '';
   });
 
-  constructor(private modusWcDateFormatPipe: ModusWcDateFormatPipe) {}
+  constructor(
+    public projectsFacade: ProjectsFacade,
+    private modusWcDateFormatPipe: ModusWcDateFormatPipe
+  ) {}
 
   // Modal handlers
   closeCreateModal(): void {

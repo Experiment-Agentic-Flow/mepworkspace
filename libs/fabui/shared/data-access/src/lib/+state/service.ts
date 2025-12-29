@@ -1,3 +1,7 @@
+// *** IMPORTANT ***
+// shared/data-access is currently only used by the Sandbox projects-demo component.
+// The services below will be dropped in the future.
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'apps/fabui/src/environments/environment';

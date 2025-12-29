@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Project } from '@hcworkspace/fabui/shared/data-access';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
 import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 

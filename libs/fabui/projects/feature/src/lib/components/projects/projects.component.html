@@ -1,4 +1,4 @@
-<!-- FAB-6: Enhanced Projects UI with granular feature flags -->
+<!-- Enhanced Projects UI with granular feature flags -->
 <div class="page-container">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
@@ -11,7 +11,7 @@
         </div>
         <div class="header-actions">
           @if (showAdvancedModal) {
-            <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
+            <!-- ADVANCED_MODAL: Enhanced "New Project" button -->
             <modus-wc-button
               class="new-project-btn"
               color="primary"
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
+    <!-- STATS_CARDS: Stats Cards Section -->
     @if (showStatsCards) {
       <fabui-project-list-stats
         [initialLoad]="initialLoad()"
@@ -44,7 +44,7 @@
         [averageCompletion]="averageCompletion" />
     }
 
-    <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
+    <!-- FILTERS_TOOLBAR: Filter Toolbar -->
     @if (showFiltersToolbar) {
       <fabui-project-list-filter
         [showViewToggle]="showViewToggle"
@@ -230,7 +230,7 @@
   <!-- End Scrollable Content -->
 </div>
 
-<!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
+<!-- ADVANCED_MODAL: Advanced Project Creation Modal -->
 @if (showAdvancedModal) {
   <fabui-project-create-modal
     [showCreateModal]="showCreateModal()"
@@ -238,7 +238,6 @@
     [validationErrors]="validationErrors()"
     [datePickerFormat]="datePickerFormat()"
     [datePickerWeekStartDay]="datePickerWeekStartDay()"
-    [dataAccessFacade]="dataAccessFacade"
     [projectTypeSelectOptions]="projectTypeSelectOptions"
     [locationOptions]="locationOptions"
     [countryOptions]="countryOptions"
