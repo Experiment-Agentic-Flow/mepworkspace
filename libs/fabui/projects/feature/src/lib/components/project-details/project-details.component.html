@@ -1,12 +1,11 @@
 <div class="project-details-container">
   <!-- Loading Overlay (always in DOM, controlled by visibility) -->
- @if (loading()) {
+ <!-- @if (loading()) {
     <div class="loading-container">
       <modus-wc-loader color="primary" size="large"></modus-wc-loader>
       <p>Loading projects...</p>
     </div>
-  }
-
+  } -->
 
   <!-- Error State -->
   @if (error() && !loading()) {
