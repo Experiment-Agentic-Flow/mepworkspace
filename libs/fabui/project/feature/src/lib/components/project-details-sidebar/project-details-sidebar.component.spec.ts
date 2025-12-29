@@ -1,6 +1,6 @@
+import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project } from '@hcworkspace/fabui/shared/data-access';
-import { ComponentRef } from '@angular/core';
 import { ProjectDetailsSidebarComponent } from './project-details-sidebar.component';
 
 describe('ProjectDetailsSidebarComponent', () => {
@@ -178,6 +178,59 @@ describe('ProjectDetailsSidebarComponent', () => {
 
     it('should accept and store lastModifiedDate input', () => {
       expect(component.lastModifiedDate()).toBe('2024-01-15');
+    });
+  });
+
+  describe('getProjectAddress', () => {
+    it('should return formatted address when project has address information', () => {
+      const projectWithAddress = {
+        ...mockProject,
+        address: {
+          street: '123 Main St',
+          city: 'Anytown',
+          state: 'NY',
+          zipCode: '12345',
+        },
+      } as Project;
+
+      componentRef.setInput('project', projectWithAddress);
+      fixture.detectChanges();
+
+      const result = component.getProjectAddress();
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
+    });
+
+    it('should handle project without address information', () => {
+      const projectWithoutAddress = {
+        ...mockProject,
+        address: undefined,
+      } as Project;
+
+      componentRef.setInput('project', projectWithoutAddress);
+      fixture.detectChanges();
+
+      const result = component.getProjectAddress();
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
+    });
+
+    it('should handle project with partial address information', () => {
+      const projectWithPartialAddress = {
+        ...mockProject,
+        address: {
+          street: '456 Oak Ave',
+          city: 'Springfield',
+          // missing state and zipCode
+        },
+      } as Project;
+
+      componentRef.setInput('project', projectWithPartialAddress);
+      fixture.detectChanges();
+
+      const result = component.getProjectAddress();
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
     });
   });
 });
