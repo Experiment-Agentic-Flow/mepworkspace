@@ -1,58 +1,53 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CardComponent } from './card.component';
+import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ICard } from  '@hcworkspace/fabui/shared/data-access';
-import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
-import { event } from 'jquery';
+import { ModusWcBadge, ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { CardComponent } from './card.component';
 
 describe('CardComponent', () => {
   let component: CardComponent;
   let fixture: ComponentFixture<CardComponent>;
 
-  const mockCards: ICard[] = [{
-    id: '1',
-    number: 'abs123',
-    name: 'Test Card',
-    description: 'A test card description',
-    statusColor: '#2563eb',
-    statusText: 'Active',
-    priorityColor: 'red',
-    priorityText: 'High',
-    location: 'Test Location',
-    materialType: 'Test Material',
-    estimatedCompletion: '2024-12-31',
-    teamSize: 5,
-    completion: 75,
-    cardPhoto: 'test-photo-url',
-    cardThumbnail: 'test-thumbnail-url'
-  },
-{
-    id: '2',
-    number: 'def456',
-    name: 'Test Card 2',
-    description: 'A test card description 2',
-    statusColor: '#0e416c',
-    statusText: 'Active',
-    priorityColor: 'red',
-    priorityText: 'High',
-    location: 'Test Location',
-    materialType: 'Test Material',
-    estimatedCompletion: '2024-12-31',
-    teamSize: 5,
-    completion: 75,
-    cardPhoto: 'test-photo-url',
-    cardThumbnail: 'test-thumbnail-url'
-}
-];
+  const mockCards: ICard[] = [
+    {
+      id: '1',
+      number: 'abs123',
+      name: 'Test Card',
+      description: 'A test card description',
+      statusColor: '#2563eb',
+      statusText: 'Active',
+      priorityColor: 'red',
+      priorityText: 'High',
+      location: 'Test Location',
+      materialType: 'Test Material',
+      estimatedCompletion: '2024-12-31',
+      teamSize: 5,
+      completion: 75,
+      cardPhoto: 'test-photo-url',
+      cardThumbnail: 'test-thumbnail-url',
+    },
+    {
+      id: '2',
+      number: 'def456',
+      name: 'Test Card 2',
+      description: 'A test card description 2',
+      statusColor: '#0e416c',
+      statusText: 'Active',
+      priorityColor: 'red',
+      priorityText: 'High',
+      location: 'Test Location',
+      materialType: 'Test Material',
+      estimatedCompletion: '2024-12-31',
+      teamSize: 5,
+      completion: 75,
+      cardPhoto: 'test-photo-url',
+      cardThumbnail: 'test-thumbnail-url',
+    },
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CardComponent,
-        ModusWcButton,
-        ModusWcBadge,
-        ModusWcProgress,
-      ],
+      imports: [CardComponent, ModusWcButton, ModusWcBadge, ModusWcProgress],
       providers: [provideMockStore({ initialState: {} })],
     }).compileComponents();
 
@@ -191,8 +186,6 @@ describe('CardComponent', () => {
     expect(() => component.onImageLoad(event)).not.toThrow();
   });
 
-
-
   it('should render simple cards when showEnhancedCards is false', () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('showEnhancedCards', false);
@@ -301,5 +294,22 @@ describe('CardComponent', () => {
       imageElement.dispatchEvent(new Event('error'));
       expect(errorSpy).toHaveBeenCalledWith(mockCards[0]);
     }
+  });
+
+  describe('formatDate', () => {
+    it('should format a valid date string using the browser locale', () => {
+      const date = '2024-07-29T10:00:00Z';
+      // Note: The exact output depends on the test runner's locale.
+      // It's often better to mock navigator.language for predictable results.
+      const formattedDate = component.formatDate(date);
+      expect(formattedDate).toContain('Jul');
+      expect(formattedDate).toContain('29');
+      expect(formattedDate).toContain('2024');
+    });
+
+    it('should return "N/A" for a null or undefined date', () => {
+      expect(component.formatDate(null)).toBe('N/A');
+      expect(component.formatDate(undefined)).toBe('N/A');
+    });
   });
 });

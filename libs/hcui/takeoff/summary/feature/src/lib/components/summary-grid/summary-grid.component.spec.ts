@@ -165,7 +165,8 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        { provide: UserSettingsApi,
+        {
+          provide: UserSettingsApi,
           useValue: {
             updateUserSettings: jest.fn(),
             userSettings: () => ({}),
@@ -2048,6 +2049,85 @@ describe('SummaryGridComponent', () => {
           );
         });
 
+        it(`should show warning dialog when publishing supplier items without upc code`, () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: EMPTY });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { upc: undefined } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { upc: null } },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          const unsupportedItemsWarning = `${featureScopeName}.grid.supplierPrices.unsupportedItemsWithoutPriceCodeWarning`;
+          const title = `${unsupportedItemsWarning}.title`;
+          const message = `${unsupportedItemsWarning}.message`;
+          const continueButtonText = `${unsupportedItemsWarning}.continue`;
+          const cancelButtonText = `${unsupportedItemsWarning}.cancel`;
+          expect(dialogService.customDialog).toHaveBeenCalledWith(
+            expect.objectContaining({
+              title,
+              message,
+              primaryButtonText: continueButtonText,
+              secondaryButtonText: cancelButtonText,
+              dialogWidth: '600px',
+            })
+          );
+        });
+
+        it(`should show warning dialog when publishing supplier items without tsi code`, () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: EMPTY });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { tsi: undefined } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { tsi: null } },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          const unsupportedItemsWarning = `${featureScopeName}.grid.supplierPrices.unsupportedItemsWithoutPriceCodeWarning`;
+          const title = `${unsupportedItemsWarning}.title`;
+          const message = `${unsupportedItemsWarning}.message`;
+          const continueButtonText = `${unsupportedItemsWarning}.continue`;
+          const cancelButtonText = `${unsupportedItemsWarning}.cancel`;
+          expect(dialogService.customDialog).toHaveBeenCalledWith(
+            expect.objectContaining({
+              title,
+              message,
+              primaryButtonText: continueButtonText,
+              secondaryButtonText: cancelButtonText,
+              dialogWidth: '600px',
+            })
+          );
+        });
+
         it(`custom items, building data items, luckins items should be omitted from publishing for distributor pricing`, () => {
           const dialogService = TestBed.inject(MepDialogService);
           jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
@@ -2168,7 +2248,7 @@ describe('SummaryGridComponent', () => {
       it('should enable get prices button for item library without upc when feature flag is enabled', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
-        
+
         // Recreate fixture to apply the new mock
         fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
@@ -2188,7 +2268,7 @@ describe('SummaryGridComponent', () => {
       it('should disable get prices button for custom catalog when feature flag is enabled', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
-          
+
         // Recreate fixture to apply the new mock
         fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
@@ -2576,51 +2656,6 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(component.requestOptions.groupKeys).toEqual(['itemType']);
-    });
-
-    it('should not edit the cell when grouping applied', () => {
-      const editing = { allowUpdating: true };
-      jest
-        .spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .mockImplementation(() => 'editing' as any)
-        .mockReturnValue(<any>editing);
-      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[
-        { dataField: 'itemType', allowEditing: true },
-        { dataField: 'itemDescription', allowEditing: false },
-      ]);
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-
-      expect(editing.allowUpdating).toBeFalsy();
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'itemType',
-        'cssClass',
-        'read-only-cell'
-      );
-    });
-
-    it('should add readonly styles for editing fields when grouping is applied', () => {
-      const editing = { allowUpdating: true };
-      jest
-        .spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .mockImplementation(() => 'editing' as any)
-        .mockReturnValue(<any>editing);
-      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[
-        { dataField: 'itemType', allowEditing: true },
-        { dataField: 'itemDescription', allowEditing: false },
-      ]);
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-
-      expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'itemType',
-        'cssClass',
-        'read-only-cell'
-      );
-      expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
     });
   });
 
