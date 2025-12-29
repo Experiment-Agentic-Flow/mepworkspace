@@ -39,8 +39,8 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
     this.clickedInside = false;
   }
 
-  private router = inject(Router);
-  private navigationFacade = inject(NavigationFacade);
+  private readonly router = inject(Router);
+  private readonly navigationFacade = inject(NavigationFacade);
 
   ngOnInit(): void {
     combineLatest([this.navigationFacade.activeMenu$, this.navigationFacade.isMenuTypeLoaded$])
