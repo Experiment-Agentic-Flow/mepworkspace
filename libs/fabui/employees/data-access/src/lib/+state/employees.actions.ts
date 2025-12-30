@@ -1,9 +1,9 @@
 import { createAction, props } from '@ngrx/store';
 import { Employee } from './employees.models';
 
-export const getEmployees = createAction('[CorsaEmployees] Get Employees');
+export const getEmployees = createAction('[FabEmployees] Get Employees');
 export const getEmployeesSuccess = createAction(
-  '[CorsaEmployees] Get Employees Success',
+  '[FabEmployees] Get Employees Success',
   props<{ employees: Employee[] }>()
 );
-export const getEmployeesFailure = createAction('[CorsaEmployees] Get Employees Failure', props<{ error: any }>());
+export const getEmployeesFailure = createAction('[FabEmployees] Get Employees Failure', props<{ error: any }>());

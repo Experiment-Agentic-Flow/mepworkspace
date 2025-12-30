@@ -1,6 +1,6 @@
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Project } from '@hcworkspace/fabui/shared/data-access';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectDetailsSidebarComponent } from './project-details-sidebar.component';
 
 describe('ProjectDetailsSidebarComponent', () => {

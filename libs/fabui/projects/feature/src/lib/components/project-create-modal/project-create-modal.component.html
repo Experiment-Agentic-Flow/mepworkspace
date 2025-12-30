@@ -116,8 +116,8 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="Start Date"
-					  [format]="datePickerFormat()"
-					  [weekStartDay]="datePickerWeekStartDay()"
+                      [format]="datePickerFormat()"
+                      [weekStartDay]="datePickerWeekStartDay()"
                       [value]="(newProject().startDate || '')|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors()['startDate'] ? { level: 'error', message: validationErrors()['startDate'] } : undefined"
@@ -127,8 +127,8 @@
                   <div class="form-field">
                     <modus-wc-date
                       label="End Date"
-					  [format]="datePickerFormat()"
-					  [weekStartDay]="datePickerWeekStartDay()"
+                      [format]="datePickerFormat()"
+                      [weekStartDay]="datePickerWeekStartDay()"
                       [value]="(newProject().estimatedCompletion || '')|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors()['estimatedCompletion'] ? { level: 'error', message: validationErrors()['estimatedCompletion'] } : undefined"
@@ -174,7 +174,7 @@
                     label="Address Line 1"
                     placeholder="Street address"
                     [value]="newProject().addressLine1 || ''"
-                    (valueChange)="onModusTextInputChange('addressLine1', $event)"
+                    (inputChange)="onModusInputChange('addressLine1', $event)"
                   ></modus-wc-text-input>
                 </div>
 
@@ -184,7 +184,7 @@
                     label="Address Line 2"
                     placeholder="Apartment, suite, unit, building, floor, etc."
                     [value]="newProject().addressLine2 || ''"
-                    (valueChange)="onModusTextInputChange('addressLine2', $event)"
+                    (inputChange)="onModusInputChange('addressLine2', $event)"
                   ></modus-wc-text-input>
                 </div>
 
@@ -195,7 +195,7 @@
                       label="City"
                       placeholder="City"
                       [value]="newProject().city || ''"
-                      (valueChange)="onModusTextInputChange('city', $event)"
+                      (inputChange)="onModusInputChange('city', $event)"
                     ></modus-wc-text-input>
                   </div>
                   <div class="form-field">
@@ -203,7 +203,7 @@
                       label="State / Province"
                       placeholder="State or Province"
                       [value]="newProject().state || ''"
-                      (valueChange)="onModusTextInputChange('state', $event)"
+                      (inputChange)="onModusInputChange('state', $event)"
                     ></modus-wc-text-input>
                   </div>
                 </div>
@@ -214,7 +214,7 @@
                     label="ZIP / Postal Code"
                     placeholder="ZIP or Postal Code"
                     [value]="newProject().postalCode || ''"
-                    (valueChange)="onModusTextInputChange('postalCode', $event)"
+                    (inputChange)="onModusInputChange('postalCode', $event)"
                   ></modus-wc-text-input>
                 </div>
               </div>
@@ -335,7 +335,7 @@
                     label="Automatically sync user access"
                     size="sm"
                     [checked]="newProject().autoSyncAccess"
-                    (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $event)">
+                    (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $any($event))">
                   </modus-wc-checkbox>
                 </div>
               </div>

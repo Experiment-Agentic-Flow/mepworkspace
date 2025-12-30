@@ -130,11 +130,6 @@ export class ProjectCreateModalComponent {
     this.updateProjectField(field, value);
   }
 
-  onModusTextInputChange(field: string, event: any): void {
-    const value = event.detail || event.target?.value || '';
-    this.updateProjectField(field, value);
-  }
-
   onModusSelectChange(field: string, event: any): void {
     const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
     this.updateProjectField(field, value);
