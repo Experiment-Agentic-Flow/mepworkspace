@@ -1,71 +1,76 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectDetailsComponent } from './project-details.component';
-import { DataAccessFacade, Project, ProjectFile, WorkPackage, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/shared/data-access';
 
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
   let fixture: ComponentFixture<ProjectDetailsComponent>;
-  let mockDataAccessFacade: jest.Mocked<DataAccessFacade>;
-  let mockRouter: jest.Mocked<Router>;
+  let mockProjectsFacade: Partial<ProjectsFacade>;
+  let mockRouter: Partial<Router>;
   let mockActivatedRoute: any;
-  let projectsSubject: BehaviorSubject<Project[]>;
+  let projectsSubject: BehaviorSubject<Partial<Project>[]>;
   let loadingSubject: BehaviorSubject<boolean>;
-  let errorSubject: BehaviorSubject<string | null>;
+  let errorSubject: BehaviorSubject<any>;
 
-  const mockProject: Project = {
-    id: 'test-project',
+  const mockProject: Partial<Project> = {
+    id: 'test-project-123',
     name: 'Test Project',
-    completion: 75,
-    teamSize: 5,
-    projectManager: 'John Doe',
-    foreman: 'Jane Smith',
-    priority: ProjectPriority.High,
-    createdAt: '2024-01-15T10:00:00Z',
-    lastModifiedAt: '2024-01-20T14:30:00Z',
-    startDate: '2024-01-15T10:00:00Z',
-    tags: ['urgent', 'residential'],
     location: 'Test Location',
     status: ProjectStatus.Active,
-    description: 'Test project description',
-    materialType: 'steel',
+    priority: ProjectPriority.High,
+    description: 'Test Description',
+    materialType: 'piping',
     budget: 100000,
-    spent: 0,
-    estimatedCompletion: ''
+    spent: 50000,
+    startDate: '2024-01-01T00:00:00.000Z',
+    estimatedCompletion: '2024-12-31T00:00:00.000Z',
+    projectManager: 'John Doe',
+    foreman: 'Jane Smith',
+    completion: 65,
+    teamSize: 8,
+    createdAt: '2024-01-01T00:00:00.000Z',
+    lastModifiedAt: '2024-06-15T00:00:00.000Z',
+    tags: ['construction', 'high-priority'],
   };
 
   beforeEach(async () => {
-    projectsSubject = new BehaviorSubject<Project[]>([]);
-    loadingSubject = new BehaviorSubject<boolean>(false);
-    errorSubject = new BehaviorSubject<string | null>(null);
+    // Create BehaviorSubjects for facade observables
+    projectsSubject = new BehaviorSubject<Partial<Project>[]>([]);
+    loadingSubject = new BehaviorSubject<boolean>(true); // Start with true to match component's initial state
+    errorSubject = new BehaviorSubject<any>(null);
 
-    mockDataAccessFacade = {
-      getProjects: jest.fn(),
-      projects$: projectsSubject.asObservable(),
+    // Create mock ProjectsFacade
+    mockProjectsFacade = {
+      projects$: projectsSubject.asObservable() as any,
       loading$: loadingSubject.asObservable(),
-      error$: errorSubject.asObservable()
-    } as any;
+      error$: errorSubject.asObservable(),
+      getProjects: jest.fn(),
+    };
 
+    // Create mock Router
     mockRouter = {
-      navigate: jest.fn()
-    } as any;
+      navigate: jest.fn(),
+    };
 
+    // Create mock ActivatedRoute
     mockActivatedRoute = {
       snapshot: {
         paramMap: {
-          get: jest.fn().mockReturnValue('test-project')
-        }
-      }
+          get: jest.fn().mockReturnValue('test-project-123'),
+        },
+      },
     };
 
     await TestBed.configureTestingModule({
       imports: [ProjectDetailsComponent],
       providers: [
-        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: Router, useValue: mockRouter },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
-      ]
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectDetailsComponent);
@@ -76,259 +81,339 @@ describe('ProjectDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize with slug from route on construction', () => {
-    expect(component.projectSlug()).toBe('test-project');
+  describe('Initialization', () => {
+    it('should set projectId from route params in constructor', () => {
+      expect(component.projectId()).toBe('test-project-123');
+    });
+
+    it('should call getProjects on ngOnInit', () => {
+      fixture.detectChanges();
+      expect(mockProjectsFacade.getProjects).toHaveBeenCalled();
+    });
+
+    it('should set loading to true initially', () => {
+      expect(component.loading()).toBe(true);
+    });
+
+    it('should set error when projectId is not in route params', () => {
+      mockActivatedRoute.snapshot.paramMap.get = jest.fn().mockReturnValue(null);
+      component.ngOnInit();
+      expect(component.error()).toBe('No project specified');
+    });
   });
 
-  it('should not set slug in constructor if route param is null', () => {
-    mockActivatedRoute.snapshot.paramMap.get.mockReturnValue(null);
-    const newFixture = TestBed.createComponent(ProjectDetailsComponent);
-    const newComponent = newFixture.componentInstance;
-    expect(newComponent.projectSlug()).toBe('');
+  describe('Project Loading', () => {
+    it('should update project when found in projects$ stream', () => {
+      projectsSubject.next([mockProject]);
+      fixture.detectChanges();
+
+      expect(component.project()).toEqual(mockProject);
+      expect(component.error()).toBeNull();
+    });
+
+    it('should set error when project is not found', () => {
+      const otherProject = { ...mockProject, id: 'other-project' };
+      projectsSubject.next([otherProject]);
+      fixture.detectChanges();
+
+      expect(component.project()).toBeNull();
+      expect(component.error()).toBe('Project "test-project-123" not found');
+    });
+
+    it('should update loading state from facade', () => {
+      loadingSubject.next(true);
+      expect(component.loading()).toBe(true);
+
+      loadingSubject.next(false);
+      expect(component.loading()).toBe(false);
+    });
+
+    it('should update error state from facade', () => {
+      errorSubject.next({ message: 'API Error' });
+      expect(component.error()).toBe('Failed to load project data');
+
+      errorSubject.next(null);
+      expect(component.error()).toBeNull();
+    });
+
+    it('should handle empty projects array', () => {
+      projectsSubject.next([]);
+      fixture.detectChanges();
+
+      expect(component.project()).toBeNull();
+    });
   });
 
-  it('should set loading state from facade', () => {
-    loadingSubject.next(true);
-    expect(component.loading()).toBe(true);
-
-    loadingSubject.next(false);
-    expect(component.loading()).toBe(false);
-  });
-
-  it('should set error message when facade emits error', () => {
-    errorSubject.next('Network error');
-    expect(component.error()).toBe('Failed to load project data');
-
-    errorSubject.next(null);
-    expect(component.error()).toBeNull();
-  });
-
-  it('should find and set project when projects are loaded', () => {
-    projectsSubject.next([mockProject]);
-    expect(component.project()).toEqual(mockProject);
-  });
-
-  it('should set error when project is not found by slug', () => {
-    component.projectSlug.set('non-existent-slug');
-    projectsSubject.next([mockProject]);
-    expect(component.error()).toBe('Project "non-existent-slug" not found');
-  });
-
-  it('should not update project when slug is empty', () => {
-    component.projectSlug.set('');
-    projectsSubject.next([mockProject]);
-    expect(component.project()).toBeNull();
-  });
-
-  it('should not update project when projects array is empty', () => {
-    component.projectSlug.set('test-project');
-    projectsSubject.next([]);
-    expect(component.project()).toBeNull();
-  });
-
-  it('should set error when no slug is provided in route', () => {
-    mockActivatedRoute.snapshot.paramMap.get.mockReturnValue(null);
-    component.ngOnInit();
-    expect(component.error()).toBe('No project specified');
-  });
-
-  it('should call getProjects on ngOnInit with valid slug', () => {
-    component.ngOnInit();
-    expect(mockDataAccessFacade.getProjects).toHaveBeenCalled();
-  });
-
-  it('should not call getProjects when slug is missing in ngOnInit', () => {
-    mockActivatedRoute.snapshot.paramMap.get.mockReturnValue(null);
-    mockDataAccessFacade.getProjects.mockClear();
-    component.ngOnInit();
-    expect(mockDataAccessFacade.getProjects).not.toHaveBeenCalled();
-  });
-
-  it('should navigate back to projects list', () => {
-    component.onBackToProjects();
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/projects']);
-  });
-
-  it('should trigger change detection when loading changes', () => {
-    loadingSubject.next(true);
-    fixture.detectChanges();
-    expect(component.loading()).toBe(true);
-  });
-
-  it('should handle effect cleanup on component destruction', () => {
-    projectsSubject.next([mockProject]);
-    expect(component.project()).toEqual(mockProject);
-
-    fixture.destroy();
-    // Verify no errors on destroy
-    expect(() => projectsSubject.next([])).not.toThrow();
-  });
-
-  describe('computed values', () => {
+  describe('Computed Signals - File and Work Package Stats', () => {
     beforeEach(() => {
-      component.project.set(mockProject);
-      component.allFiles.set([
-        { id: '1', name: 'file1.dwg' } as ProjectFile,
-        { id: '2', name: 'file2.dwg' } as ProjectFile
-      ]);
-      component.workPackages.set([
-        { id: '1', status: 'Completed' } as WorkPackage,
-        { id: '2', status: 'In Progress' } as WorkPackage,
-        { id: '3', status: 'On Hold' } as WorkPackage,
-        { id: '4', status: 'Completed' } as WorkPackage
-      ]);
+      projectsSubject.next([mockProject]);
+      fixture.detectChanges();
     });
 
     it('should compute totalModels correctly', () => {
+      component.allFiles.set([{ id: '1', name: 'file1.pdf' } as any, { id: '2', name: 'file2.pdf' } as any]);
       expect(component.totalModels()).toBe(2);
     });
 
     it('should return 0 for totalModels when project is null', () => {
       component.project.set(null);
+      component.allFiles.set([{ id: '1', name: 'file1.pdf' } as any]);
       expect(component.totalModels()).toBe(0);
     });
 
     it('should compute totalWorkPackages correctly', () => {
-      expect(component.totalWorkPackages()).toBe(4);
+      component.workPackages.set([{ id: '1', status: 'Completed' } as any, { id: '2', status: 'In Progress' } as any]);
+      expect(component.totalWorkPackages()).toBe(2);
     });
 
     it('should compute completedWorkPackages correctly', () => {
+      component.workPackages.set([
+        { id: '1', status: 'Completed' } as any,
+        { id: '2', status: 'Completed' } as any,
+        { id: '3', status: 'In Progress' } as any,
+      ]);
       expect(component.completedWorkPackages()).toBe(2);
     });
 
     it('should compute activeWorkPackages correctly', () => {
-      expect(component.activeWorkPackages()).toBe(2);
-    });
-
-    it('should handle workPackages with no active or completed statuses', () => {
       component.workPackages.set([
-        { id: '1', status: 'Pending' } as WorkPackage,
-        { id: '2', status: 'Cancelled' } as WorkPackage
+        { id: '1', status: 'In Progress' } as any,
+        { id: '2', status: 'On Hold' } as any,
+        { id: '3', status: 'Completed' } as any,
+        { id: '4', status: 'In Progress' } as any,
       ]);
-      expect(component.completedWorkPackages()).toBe(0);
-      expect(component.activeWorkPackages()).toBe(0);
+      expect(component.activeWorkPackages()).toBe(3);
+    });
+  });
+
+  describe('Computed Signals - Project Metadata', () => {
+    beforeEach(() => {
+      projectsSubject.next([mockProject]);
+      fixture.detectChanges();
     });
 
-    it('should compute progressPercentage from project', () => {
-      expect(component.progressPercentage()).toBe(75);
+    it('should compute progressPercentage from project completion', () => {
+      expect(component.progressPercentage()).toBe(65);
     });
 
-    it('should return 0 for progressPercentage when project is null', () => {
-      component.project.set(null);
+    it('should return 0 for progressPercentage when project has no completion', () => {
+      const projectWithoutCompletion = { ...mockProject, completion: undefined };
+      component.project.set(projectWithoutCompletion as any);
       expect(component.progressPercentage()).toBe(0);
     });
 
-    it('should compute teamMembers from project', () => {
-      expect(component.teamMembers()).toBe(5);
+    it('should compute teamMembers from project teamSize', () => {
+      expect(component.teamMembers()).toBe(8);
     });
 
-    it('should return 0 for teamMembers when project is null', () => {
-      component.project.set(null);
+    it('should return 0 for teamMembers when project has no teamSize', () => {
+      const projectWithoutTeamSize = { ...mockProject, teamSize: undefined };
+      component.project.set(projectWithoutTeamSize as any);
       expect(component.teamMembers()).toBe(0);
     });
 
-    it('should compute projectManager with default value', () => {
+    it('should compute projectManager correctly', () => {
       expect(component.projectManager()).toBe('John Doe');
-      component.project.set({ ...mockProject, projectManager: undefined } as Project);
+    });
+
+    it('should return "Unassigned" when projectManager is missing', () => {
+      const projectWithoutPM = { ...mockProject, projectManager: undefined };
+      component.project.set(projectWithoutPM as any);
       expect(component.projectManager()).toBe('Unassigned');
     });
 
-    it('should return "Unassigned" for projectManager when project is null', () => {
-      component.project.set(null);
-      expect(component.projectManager()).toBe('Unassigned');
-    });
-
-    it('should compute foreman with default value', () => {
+    it('should compute foreman correctly', () => {
       expect(component.foreman()).toBe('Jane Smith');
-      component.project.set({ ...mockProject, foreman: undefined } as Project);
+    });
+
+    it('should return "Unassigned" when foreman is missing', () => {
+      const projectWithoutForeman = { ...mockProject, foreman: undefined };
+      component.project.set(projectWithoutForeman as any);
       expect(component.foreman()).toBe('Unassigned');
     });
 
-    it('should return "Unassigned" for foreman when project is null', () => {
-      component.project.set(null);
-      expect(component.foreman()).toBe('Unassigned');
-    });
-
-    it('should compute priority with default value', () => {
+    it('should compute priority correctly', () => {
       expect(component.priority()).toBe('high');
-      component.project.set({ ...mockProject, priority: undefined } as Project);
+    });
+
+    it('should return "medium" when priority is missing', () => {
+      const projectWithoutPriority = { ...mockProject, priority: undefined };
+      component.project.set(projectWithoutPriority as any);
       expect(component.priority()).toBe('medium');
     });
 
-    it('should return "medium" for priority when project is null', () => {
-      component.project.set(null);
-      expect(component.priority()).toBe('medium');
+    it('should compute projectTags correctly', () => {
+      expect(component.projectTags()).toEqual(['construction', 'high-priority']);
     });
 
-    it('should compute createdDate from createdAt', () => {
-      const formatted = component.createdDate();
-      expect(formatted).toContain('Jan');
-      expect(formatted).toContain('15');
-      expect(formatted).toContain('2024');
-    });
-
-    it('should fallback to startDate when createdAt is missing', () => {
-      component.project.set({ ...mockProject, createdAt: undefined } as Project);
-      const formatted = component.createdDate();
-      expect(formatted).toContain('Jan');
-      expect(formatted).toContain('15');
-      expect(formatted).toContain('2024');
-    });
-
-    it('should compute lastModifiedDate', () => {
-      const formatted = component.lastModifiedDate();
-      expect(formatted).toContain('Jan');
-      expect(formatted).toContain('20');
-      expect(formatted).toContain('2024');
-    });
-
-    it('should return "Not available" when dates are missing', () => {
-      component.project.set({ ...mockProject, createdAt: undefined, startDate: undefined, lastModifiedAt: undefined } as Project);
-      expect(component.createdDate()).toBe('Not available');
-      expect(component.lastModifiedDate()).toBe('Not available');
-    });
-
-    it('should return "Not available" for dates when project is null', () => {
-      component.project.set(null);
-      expect(component.createdDate()).toBe('Not available');
-      expect(component.lastModifiedDate()).toBe('Not available');
-    });
-
-    it('should compute projectTags', () => {
-      expect(component.projectTags()).toEqual(['urgent', 'residential']);
-    });
-
-    it('should return empty array when no tags', () => {
-      component.project.set({ ...mockProject, tags: undefined } as Project);
-      expect(component.projectTags()).toEqual([]);
-    });
-
-    it('should return empty array for tags when project is null', () => {
-      component.project.set(null);
+    it('should return empty array when tags are missing', () => {
+      const projectWithoutTags = { ...mockProject, tags: undefined };
+      component.project.set(projectWithoutTags as any);
       expect(component.projectTags()).toEqual([]);
     });
   });
 
-  describe('formatDate', () => {
+  describe('Computed Signals - Dates', () => {
+    beforeEach(() => {
+      projectsSubject.next([mockProject]);
+      fixture.detectChanges();
+    });
+
+    it('should format createdDate from createdAt', () => {
+      expect(component.createdDate()).toBe('Jan 1, 2024');
+    });
+
+    it('should fallback to startDate if createdAt is missing', () => {
+      const projectWithoutCreatedAt = { ...mockProject, createdAt: undefined };
+      component.project.set(projectWithoutCreatedAt as any);
+      expect(component.createdDate()).toBe('Jan 1, 2024');
+    });
+
+    it('should return "Not available" when both createdAt and startDate are missing', () => {
+      const projectWithoutDates = {
+        ...mockProject,
+        createdAt: undefined,
+        startDate: undefined,
+      };
+      component.project.set(projectWithoutDates as any);
+      expect(component.createdDate()).toBe('Not available');
+    });
+
+    it('should format lastModifiedDate correctly', () => {
+      expect(component.lastModifiedDate()).toBe('Jun 15, 2024');
+    });
+
+    it('should return "Not available" when lastModifiedAt is missing', () => {
+      const projectWithoutLastModified = { ...mockProject, lastModifiedAt: undefined };
+      component.project.set(projectWithoutLastModified as any);
+      expect(component.lastModifiedDate()).toBe('Not available');
+    });
+  });
+
+  describe('Navigation', () => {
+    it('should navigate back to projects list when onBackToProjects is called', () => {
+      component.onBackToProjects();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/projects']);
+    });
+  });
+
+  describe('Date Formatting', () => {
     it('should format string date correctly', () => {
-      const result = component.formatDate('2024-01-15T10:00:00Z');
-      expect(result).toContain('Jan');
-      expect(result).toContain('15');
-      expect(result).toContain('2024');
+      const result = component.formatDate('2024-03-15');
+      expect(result).toBe('Mar 15, 2024');
     });
 
     it('should format Date object correctly', () => {
-      const date = new Date('2024-01-15T10:00:00Z');
+      const date = new Date('2024-03-15');
       const result = component.formatDate(date);
-      expect(result).toContain('Jan');
-      expect(result).toContain('15');
-      expect(result).toContain('2024');
+      expect(result).toBe('Mar 15, 2024');
     });
 
-    it('should return "N/A" for null or undefined', () => {
-      expect(component.formatDate(null as any)).toBe('N/A');
-      expect(component.formatDate(undefined as any)).toBe('N/A');
-      expect(component.formatDate('')).toBe('N/A');
+    it('should return "N/A" for null date', () => {
+      const result = component.formatDate(null as any);
+      expect(result).toBe('N/A');
+    });
+
+    it('should return "N/A" for undefined date', () => {
+      const result = component.formatDate(undefined as any);
+      expect(result).toBe('N/A');
+    });
+
+    it('should return "N/A" for empty string', () => {
+      const result = component.formatDate('');
+      expect(result).toBe('N/A');
+    });
+  });
+
+  describe('Subscription Management', () => {
+    it('should handle multiple project updates', () => {
+      const project1 = { ...mockProject, id: 'project-1' };
+      const project2 = { ...mockProject, id: 'test-project-123', name: 'Updated Project' };
+
+      projectsSubject.next([project1]);
+      expect(component.project()).toBeNull();
+
+      projectsSubject.next([project1, project2]);
+      expect(component.project()).toEqual(project2);
+    });
+
+    it('should update when projectId changes via route', () => {
+      const newProject = { ...mockProject, id: 'new-project-456', name: 'New Project' };
+
+      component.projectId.set('new-project-456');
+      projectsSubject.next([newProject]);
+
+      expect(component.project()).toEqual(newProject);
+    });
+  });
+
+  describe('Error Handling', () => {
+    it('should clear error when project is successfully loaded', () => {
+      // First set an error
+      errorSubject.next({ message: 'API Error' });
+      expect(component.error()).toBe('Failed to load project data');
+
+      // Then clear it
+      errorSubject.next(null);
+      expect(component.error()).toBeNull();
+    });
+
+    it('should show error when project not found after loading', () => {
+      component.projectId.set('non-existent-project');
+      projectsSubject.next([mockProject]);
+
+      expect(component.error()).toBe('Project "non-existent-project" not found');
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('should handle project with null values gracefully', () => {
+      const projectWithNulls: Partial<Project> = {
+        id: 'test-project-123',
+        name: 'Test Project',
+        location: 'Test Location',
+        status: ProjectStatus.Active,
+        priority: null as any,
+        description: '',
+        materialType: 'piping',
+        budget: 0,
+        spent: 0,
+        startDate: '2024-01-01T00:00:00.000Z',
+        estimatedCompletion: '2024-12-31T00:00:00.000Z',
+      };
+
+      projectsSubject.next([projectWithNulls]);
+      fixture.detectChanges();
+
+      expect(component.project()).toEqual(projectWithNulls);
+      expect(component.priority()).toBe('medium'); // default value
+      expect(component.projectManager()).toBe('Unassigned');
+      expect(component.foreman()).toBe('Unassigned');
+    });
+
+    it('should handle rapid loading state changes', () => {
+      loadingSubject.next(true);
+      expect(component.loading()).toBe(true);
+
+      loadingSubject.next(false);
+      expect(component.loading()).toBe(false);
+
+      loadingSubject.next(true);
+      expect(component.loading()).toBe(true);
+    });
+
+    it('should handle empty workPackages array', () => {
+      component.workPackages.set([]);
+      expect(component.totalWorkPackages()).toBe(0);
+      expect(component.completedWorkPackages()).toBe(0);
+      expect(component.activeWorkPackages()).toBe(0);
+    });
+
+    it('should handle workPackages with unknown statuses', () => {
+      component.workPackages.set([{ id: '1', status: 'Unknown' } as any, { id: '2', status: 'Pending' } as any]);
+      expect(component.completedWorkPackages()).toBe(0);
+      expect(component.activeWorkPackages()).toBe(0);
+      expect(component.totalWorkPackages()).toBe(2);
     });
   });
 });

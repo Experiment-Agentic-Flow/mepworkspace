@@ -339,7 +339,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.scrollContainer.addEventListener('scroll', this.scrollHandler);
       // console.log('✅ Scroll listener attached to .page-container');
     } else {
-      console.warn('⚠️ .page-container not found - lazy loading may not work');
+      // console.warn('⚠️ .page-container not found - lazy loading may not work');
     }
   }
 
@@ -371,41 +371,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.currentPage.update((page) => page + 1);
     // console.log('📡 Fetching page', this.currentPage(), 'with pageSize', this.pageSize());
     this.projectsFacade.getProjects(this.currentPage(), this.pageSize());
-  }
-
-  // Dropdown toggle methods
-  toggleStatusDropdown(): void {
-    this.showStatusDropdown.update((value) => !value);
-    this.showPriorityDropdown.set(false);
-  }
-
-  togglePriorityDropdown(): void {
-    this.showPriorityDropdown.update((value) => !value);
-    this.showStatusDropdown.set(false);
-  }
-
-  // Select value methods (single-select, closes dropdown)
-  selectStatus(value: string): void {
-    this.selectedStatus.set(value);
-    this.showStatusDropdown.set(false);
-    this.applyFilters();
-  }
-
-  selectPriority(value: string): void {
-    this.selectedPriority.set(value);
-    this.showPriorityDropdown.set(false);
-    this.applyFilters();
-  }
-
-  // Get label for dropdowns (no parameters - for dropdown trigger display)
-  getDropdownStatusLabel(): string {
-    const option = this.statusOptions.find((opt) => opt.value === this.selectedStatus());
-    return option?.label || 'All Status';
-  }
-
-  getDropdownPriorityLabel(): string {
-    const option = this.priorityOptions.find((opt) => opt.value === this.selectedPriority());
-    return option?.label || 'All Priority';
   }
 
   // Close all dropdowns
@@ -458,25 +423,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       // console.log('🚀 Triggering loadNextPage() at', scrollPercentage.toFixed(1) + '%');
       this.loadNextPage();
     }
-  }
-
-  // Legacy methods for compatibility (if needed)
-  onStatusFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedStatus.set(value);
-    this.applyFilters();
-  }
-
-  onPriorityFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedPriority.set(value);
-    this.applyFilters();
-  }
-
-  onSortChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.sortBy.set(value);
-    this.applyFilters();
   }
 
   toggleSortDropdown(): void {
@@ -627,40 +573,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.filteredProjects.set(filtered);
   }
 
-  getStatusBadgeColor(status: ProjectStatus): string {
-    if (!status) return 'secondary';
-
-    switch (status) {
-      case ProjectStatus.Active:
-        return 'success';
-      case ProjectStatus.Completed:
-        return 'primary';
-      case ProjectStatus.OnHold:
-        return 'warning';
-      case ProjectStatus.Planning:
-        return 'secondary';
-      default:
-        return 'secondary';
-    }
-  }
-
-  getPriorityBadgeColor(priority: ProjectPriority): string {
-    if (!priority) return 'secondary';
-
-    switch (priority) {
-      case ProjectPriority.Critical:
-        return 'danger';
-      case ProjectPriority.High:
-        return 'warning';
-      case ProjectPriority.Medium:
-        return 'secondary';
-      case ProjectPriority.Low:
-        return 'tertiary';
-      default:
-        return 'secondary';
-    }
-  }
-
   getStatusLabel(status: string | ProjectStatus): string {
     if (status === 'all') return 'All Status';
     if (!status) return 'Unknown';
@@ -734,28 +646,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   getProjectThumbnail(project: Project): string {
     // Return a placeholder gradient if no photo is available
     return `linear-gradient(135deg, ${project.color || '#0e416c'} 0%, ${this.darkenColor(project.color || '#0e416c')} 100%)`;
-  }
-
-  getTagColor(tag: string): string {
-    // Saturated color palette for better readability with outline style
-    const colors = [
-      '#3b82f6', // Blue
-      '#10b981', // Green
-      '#f59e0b', // Amber
-      '#8b5cf6', // Purple
-      '#ec4899', // Pink
-      '#06b6d4', // Cyan
-      '#f97316', // Orange
-      '#14b8a6', // Teal
-    ];
-
-    // Create a consistent hash from the tag string
-    let hash = 0;
-    for (let i = 0; i < tag.length; i++) {
-      hash = tag.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    // Map to one of 8 colors
-    return colors[Math.abs(hash % colors.length)];
   }
 
   onImageError(event: Event): void {

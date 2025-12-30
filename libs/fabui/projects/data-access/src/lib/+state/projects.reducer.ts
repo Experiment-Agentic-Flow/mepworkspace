@@ -2,7 +2,7 @@ import { Project } from '@hcworkspace/fabui/projects/models';
 import { createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
 
-export const PROJECTS_FEATURE_KEY = 'projectsDataAccess';
+export const PROJECTS_FEATURE_KEY = 'fabProjects';
 
 export interface ProjectsState {
   projects: Project[];
