@@ -93,6 +93,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
     });
   }
 
+  /* istanbul ignore next */
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = [
@@ -147,17 +148,6 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         }
       });
 
-      // Debug: log first item to verify WBS columns are set
-      if (i === 0) {
-        console.log('First item WBS columns:', {
-          area: item['area'],
-          phase: item['phase'],
-          system: item['system'],
-          wbs1: item['wbs1'],
-          wbs2: item['wbs2']
-        });
-      }
-
       mockData.push(item);
     }
 
@@ -169,71 +159,41 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.height = 'calc(100vh - 200px)';
 
-    // Grid appearance
-    this.gridOptions.showBorders = true;
-    this.gridOptions.showColumnLines = true;
-    this.gridOptions.showRowLines = true;
-    this.gridOptions.rowAlternationEnabled = true;
-    this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.columnAutoWidth = false;
-
-    // Column operations
-    this.gridOptions.allowColumnReordering = true;
-    this.gridOptions.allowColumnResizing = true;
-    this.gridOptions.columnResizingMode = 'widget';
-
-    // Editing
     this.gridOptions.editing = {
-      allowUpdating: false
+      allowUpdating: false,
+      // allowAdding: false,
+      // allowDeleting: false
     };
 
-    // Selection
     this.gridOptions.selection = createSelectionOptions({
       mode: 'multiple',
       showCheckBoxesMode: 'always'
     });
 
-    // Sorting
     this.gridOptions.sorting = {
       mode: 'multiple'
     };
 
-    // Filtering
     this.gridOptions.filterRow = {
       visible: true
     };
-    this.gridOptions.headerFilter = {
-      visible: false
-    };
 
-    // Scrolling
     this.gridOptions.scrolling = {
       mode: 'virtual',
       showScrollbar: 'always',
       rowRenderingMode: 'virtual'
     };
 
-    // Paging
-    this.gridOptions.paging = {
-      enabled: false
-    };
-
-    // Toolbar
     this.gridOptions.toolbarOptions = createToolbarOptions({
-      visible: true,
-      showColumnPicker: false,
-      items: [],
-      showColumnGrouping: false
+      visible: true
     });
 
-    // State storing
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'localStorage',
       storageKey: 'costAllocationGridState'
     };
 
-    // Columns
     this.initializeColumns();
   }
 
@@ -249,19 +209,13 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         dataField: 'description',
         caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.description'),
         dataType: 'string',
-        allowEditing: false,
-        allowSorting: true,
-        allowReordering: true,
-        allowResizing: true
+        allowSorting: true
       },
       {
         dataField: 'costCategory',
         caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
         dataType: 'string',
-        allowEditing: false,
         allowSorting: true,
-        allowReordering: true,
-        allowResizing: true,
         lookup: {
           dataSource: this.costCategoryFilterOptions,
           valueExpr: 'value',
@@ -276,10 +230,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
           type: 'fixedPoint',
           precision: 2
         },
-        allowEditing: false,
-        allowSorting: true,
-        allowReordering: true,
-        allowResizing: true
+        allowSorting: true
       }
     ];
 
@@ -289,10 +240,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         dataField: wbsName.toLowerCase(),
         caption: wbsName,
         dataType: 'string',
-        allowEditing: false,
         allowSorting: true,
-        allowReordering: true,
-        allowResizing: true,
         lookup: {
           dataSource: this.allocationStatusFilterOptions,
           valueExpr: 'value',
