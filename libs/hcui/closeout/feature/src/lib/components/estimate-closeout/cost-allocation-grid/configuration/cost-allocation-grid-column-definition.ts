@@ -1,0 +1,158 @@
+import { Injectable, OnDestroy, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Subject, takeUntil } from 'rxjs';
+import {
+  CostCategory,
+  AllocationStatus,
+  CostCategoryFilterOption,
+  AllocationStatusFilterOption
+} from '../models/cost-allocation.models';
+
+@Injectable()
+export class CostAllocationGridColumnDefinition implements OnDestroy {
+  private unsubscribe$ = new Subject<void>();
+  private translocoService = inject(TranslocoService);
+  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
+
+  private currencySymbol = '';
+  private costCategoryFilterOptions: CostCategoryFilterOption[] = [];
+  private allocationStatusFilterOptions: AllocationStatusFilterOption[] = [];
+
+  constructor() {
+    this.initializeFilterOptions();
+    this.setupSubscriptions();
+  }
+
+  private initializeFilterOptions(): void {
+    this.costCategoryFilterOptions = [
+      { value: 'All', text: 'All' },
+      { value: CostCategory.IndirectLabor, text: 'Indirect Labor' },
+      { value: CostCategory.Overhead, text: 'Overhead' },
+      { value: CostCategory.Prelims, text: 'Prelims' },
+      { value: CostCategory.Quotes, text: 'Quotes' },
+      { value: CostCategory.SubContractor, text: 'Sub-contractor' }
+    ];
+
+    this.allocationStatusFilterOptions = [
+      { value: AllocationStatus.All, text: 'All' },
+      { value: AllocationStatus.Allocated, text: 'Allocated' },
+      { value: AllocationStatus.PartlyAllocated, text: 'Partly allocated' },
+      { value: AllocationStatus.NotAllocated, text: 'Not allocated' }
+    ];
+  }
+
+  private setupSubscriptions(): void {
+    this.translocoService.langChanges$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.updateTranslations();
+      });
+
+    this.hcuiEstimatesApi.currencySymbol$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((symbol) => {
+        this.currencySymbol = symbol;
+      });
+  }
+
+  private updateTranslations(): void {
+    const scope = 'closeoutFeature';
+
+    this.costCategoryFilterOptions = [
+      { value: 'All', text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
+      { value: CostCategory.IndirectLabor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`) },
+      { value: CostCategory.Overhead, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`) },
+      { value: CostCategory.Prelims, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`) },
+      { value: CostCategory.Quotes, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`) },
+      { value: CostCategory.SubContractor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`) }
+    ];
+
+    this.allocationStatusFilterOptions = [
+      { value: AllocationStatus.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
+      { value: AllocationStatus.Allocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.allocated`) },
+      { value: AllocationStatus.PartlyAllocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.partlyAllocated`) },
+      { value: AllocationStatus.NotAllocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.notAllocated`) }
+    ];
+  }
+
+  getColumns(wbsColumns: string[]): MEPColumnOptions[] {
+    const columns: MEPColumnOptions[] = [
+      this.getSelectionColumn(),
+      this.getDescriptionColumn(),
+      this.getCostCategoryColumn(),
+      this.getCostColumn(),
+      ...this.getWbsColumns(wbsColumns)
+    ];
+
+    return columns;
+  }
+
+  private getSelectionColumn(): MEPColumnOptions {
+    return {
+      type: 'selection',
+      width: 50,
+      allowFiltering: false,
+      allowSorting: false
+    } as MEPColumnOptions;
+  }
+
+  private getDescriptionColumn(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'description',
+      caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.description'),
+      dataType: 'string',
+      allowSorting: true
+    });
+  }
+
+  private getCostCategoryColumn(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'costCategory',
+      caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
+      dataType: 'string',
+      allowSorting: true,
+      lookup: {
+        dataSource: this.costCategoryFilterOptions,
+        valueExpr: 'value',
+        displayExpr: 'text'
+      }
+    });
+  }
+
+  private getCostColumn(): MEPColumnOptions {
+    const costCaption = this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.cost');
+    return createColumnOptions({
+      dataField: 'cost',
+      caption: `${costCaption} ${this.currencySymbol}`,
+      dataType: 'number',
+      format: {
+        type: 'fixedPoint',
+        precision: 2
+      },
+      allowSorting: true
+    });
+  }
+
+  private getWbsColumns(wbsColumns: string[]): MEPColumnOptions[] {
+    return wbsColumns.sort().map(wbsName =>
+      createColumnOptions({
+        dataField: wbsName.toLowerCase(),
+        caption: wbsName,
+        dataType: 'string',
+        allowSorting: true,
+        lookup: {
+          dataSource: this.allocationStatusFilterOptions,
+          valueExpr: 'value',
+          displayExpr: 'text'
+        }
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+}
