@@ -13,12 +13,12 @@ export class CostAllocationGridConfig {
   private readonly destroyRef = inject(DestroyRef);
   private columnDefinitions = inject(CostAllocationGridColumnDefinition);
 
-  getGridOptions(wbsColumns: string[], dataSource: DataSource): MEPGridOptions {
+  getGridOptions(dataSource: DataSource): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
       keyExpr: 'id',
       height: 'calc(100vh - 200px)',
-      columns: this.columnDefinitions.getColumns(wbsColumns),
+      columns: this.columnDefinitions.getColumns(),
       editing: {
         allowUpdating: false
       },

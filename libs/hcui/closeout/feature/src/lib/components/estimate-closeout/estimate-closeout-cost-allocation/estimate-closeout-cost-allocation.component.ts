@@ -15,5 +15,4 @@ import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-alloca
   ]
 })
 export class EstimateCloseoutCostAllocationComponent {
-  wbsColumns: string[] = ['Area', 'Phase', 'System', 'WBS1', 'WBS2']; // These should come from estimate data
 }

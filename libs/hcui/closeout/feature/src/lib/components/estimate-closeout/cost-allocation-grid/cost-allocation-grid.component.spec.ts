@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { CostAllocationGridComponent } from './cost-allocation-grid.component';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
@@ -17,7 +18,12 @@ describe('CostAllocationGridComponent', () => {
     };
 
     const hcuiEstimatesApiMock = {
-      currencySymbol$: of('$')
+      currencySymbol$: of('$'),
+      estimateWbsTreeList: jest.fn(() => [])
+    };
+
+    const wbsColumnFactoryMock = {
+      createColumns: jest.fn(() => [])
     };
 
     await TestBed.configureTestingModule({
@@ -25,6 +31,7 @@ describe('CostAllocationGridComponent', () => {
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
+        { provide: WbsColumnFactory, useValue: wbsColumnFactoryMock },
         CostAllocationGridConfig,
         CostAllocationGridColumnDefinition
       ]
@@ -32,7 +39,6 @@ describe('CostAllocationGridComponent', () => {
 
     fixture = TestBed.createComponent(CostAllocationGridComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('wbsColumns', ['Area', 'Phase', 'System']);
   });
 
   it('should create', () => {
