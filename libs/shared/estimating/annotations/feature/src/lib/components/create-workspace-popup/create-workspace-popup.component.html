@@ -44,14 +44,10 @@
         class="createWorkspaceSelect"
         bindLabel="name"
         formControlName="detailScale"
+        [items]="scalesData()"
         [clearable]="false"
         [searchable]="false"
       >
-        @for (scale of scalesData(); track scale?.id) {
-          <ng-option [value]="scale">
-            {{ scale?.name }}
-          </ng-option>
-        }
         <ng-template ng-footer-tmp *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
           <div
             id="createWorkspaceCalibrateDrawing"

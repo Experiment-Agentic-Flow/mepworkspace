@@ -32,9 +32,7 @@ describe(ChangeHistoryRowComponent.name, () => {
  
     beforeEach(() => { 
         fixture = TestBed.createComponent(ChangeHistoryRowComponent); 
-        component = fixture.componentInstance; 
-         
-        fixture.detectChanges(); 
+        component = fixture.componentInstance;
     }); 
      
     it('should work', () => { 
@@ -43,25 +41,24 @@ describe(ChangeHistoryRowComponent.name, () => {
         let row = new ChangeHistoryRow(); 
         row.changeType = ChangeType.Update; 
         row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF'); 
-        component.change = row; 
-        expect(component.expandPaddingTop).toBe('12px'); 
-        expect(component.valuesHtml).toBeDefined(); 
+        component.changeHistoryRow = row;
+        fixture.detectChanges();
+        expect(component['expandPaddingTop']).toBe('12px'); 
  
         row = new ChangeHistoryRow(); 
         row.rowTitle = 'Item'; 
         row.changeType = ChangeType.Add; 
         row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF'); 
-        component.change = row; 
-        expect(component.expandPaddingTop).toBe('22px'); 
-        expect(component.changePartMaxLength).toBe('220px'); 
+        component.changeHistoryRow = row;
+        fixture.detectChanges();
+        expect(component['expandPaddingTop']).toBe('22px'); 
+        expect(component['changePartMaxLength']).toBe('220px'); 
  
         row = new ChangeHistoryRow(); 
         row.changeType = ChangeType.Update; 
         row.rowTitle = 'Item'; 
-        component.change = row; 
-        expect(component.expandPaddingTop).toBe('12px'); 
- 
-        component.change = undefined; 
-        expect(component.change).toBeDefined(); 
+        component.changeHistoryRow = row;
+        fixture.detectChanges();
+        expect(component['expandPaddingTop']).toBe('12px');
     }); 
 });

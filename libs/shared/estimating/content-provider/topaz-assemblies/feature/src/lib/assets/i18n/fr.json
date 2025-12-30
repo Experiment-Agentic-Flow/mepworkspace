@@ -1,6 +1,12 @@
 {
   "columns": {
-    "name": "Description de l'assemblage"
+    "name": "Description de l'assemblage",
+    "assemblyType": "Type de décollage"
+  },
+  "assemblyType": {
+    "count": "Nombre",
+    "length": "Longueur",
+    "lengthAndCount": "Nombre et longueur"
   },
   "detailsColumns": {
     "productName": "Description de l'élément",

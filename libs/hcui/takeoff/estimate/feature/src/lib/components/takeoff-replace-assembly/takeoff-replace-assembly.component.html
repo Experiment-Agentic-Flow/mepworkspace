@@ -39,7 +39,9 @@
 
         <h2>{{ t('selectReplacement') }}</h2>
         <div class="selected-replacement-assembly-section">
-          <mep-takeoff-selected-replacement-assembly-grid [selectedReplacementAssembly]="selectedReplacementAssembly">
+          <mep-takeoff-selected-replacement-assembly-grid
+            [selectedReplacementAssembly]="selectedReplacementAssembly$ | async"
+          >
           </mep-takeoff-selected-replacement-assembly-grid>
         </div>
 
@@ -72,7 +74,7 @@
                   gridStoreKey="estimate-assemblies-grid"
                   [isGridEditingDisabled]="true"
                   [isToolbarVisible]="false"
-                  (takeoffSelectedEstimateAssembly)="onEstimateAssemblySelected($event)"
+                  (selectionChanged)="onEstimateAssemblySelected($event)"
                 ></mep-estimate-assemblies-takeoff-grid>
               }
             }
@@ -81,6 +83,21 @@
       </div>
     </div>
 
+    @if (numberOfAssemblies$ | async; as numberOfAssemblies) {
+      <dxi-toolbar-item toolbar="bottom" location="after">
+        <div class="replace-checkbox small-checkbox">
+          <dx-check-box
+            id="replaceAssemblyCheckbox"
+            [value]="false"
+            (onValueChanged)="onReplaceCheckboxChange($event)"
+          ></dx-check-box>
+          <span class="replace-checkbox-text">{{
+            t('replaceCheckboxText', { numberOfAssemblies: numberOfAssemblies })
+          }}</span>
+        </div>
+      </dxi-toolbar-item>
+    }
+
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelReplaceAssembly" (click)="onClose()">
         {{ t('cancel') }}
@@ -88,7 +105,13 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnReplaceAssembly" type="button" (click)="onReplaceAssembly()">
+      <button
+        class="theme-button-primary"
+        id="btnReplaceAssembly"
+        type="button"
+        (click)="onReplaceAssembly()"
+        [disabled]="!(selectedReplacementAssembly$ | async)"
+      >
         {{ t('replaceButton') }}
       </button>
     </dxi-toolbar-item>

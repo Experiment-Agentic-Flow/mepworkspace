@@ -98,7 +98,7 @@
           </div>
           <div class="container" [style.height]="'calc(100vh - 270px)'" style="overflow:auto;">
             @if (assemblyRows?.length > 0) {
-              @for (assembly of assemblyRows; track assembly) {
+              @for (assembly of assemblyRows; track assembly.id) {
                 <div
                   id="assembly-row"
                   class="row assembly-row centerVertical pl-5"
