@@ -2,7 +2,6 @@ import { Injectable, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   CostCategory,
@@ -16,7 +15,6 @@ export class CostAllocationGridColumnDefinition {
   private readonly destroyRef = inject(DestroyRef);
   private translocoService = inject(TranslocoService);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
-  private wbsColumnFactory = inject(WbsColumnFactory);
 
   private currencySymbol = '';
   private costCategoryFilterOptions: CostCategoryFilterOption[] = [];
@@ -85,7 +83,7 @@ export class CostAllocationGridColumnDefinition {
       this.getDescriptionColumn(),
       this.getCostCategoryColumn(),
       this.getCostColumn(),
-      ...this.wbsColumnFactory.createColumns({ allowFiltering: true, allowEditing: false })
+      ...this.getWbsColumns()
     ];
 
     return columns;
@@ -139,5 +137,40 @@ export class CostAllocationGridColumnDefinition {
       allowSorting: true,
       allowFiltering: true
     });
+  }
+
+  private getWbsColumns(): MEPColumnOptions[] {
+    // Get WBS trees from estimate
+    const estimateWbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
+
+    // Sort by translated name and create columns without custom templates
+    return estimateWbsTrees
+      .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)))
+      .map((tree) => {
+        const wbsDataField = this.getWbsDataFieldName(tree.name);
+        return createColumnOptions({
+          dataField: wbsDataField,
+          caption: this.getTranslatedWbsTreeName(tree.name),
+          dataType: 'string',
+          allowSorting: true,
+          allowFiltering: true,
+          width: 100,
+          lookup: {
+            dataSource: this.allocationStatusFilterOptions,
+            valueExpr: 'value',
+            displayExpr: 'text'
+          }
+        });
+      });
+  }
+
+  private getTranslatedWbsTreeName(wbsTreeName: string): string {
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
+  }
+
+  private getWbsDataFieldName(defaultTreeName: string): string {
+    return defaultTreeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 }

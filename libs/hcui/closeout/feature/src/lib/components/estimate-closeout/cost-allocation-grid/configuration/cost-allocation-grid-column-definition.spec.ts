@@ -2,14 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
 
 describe('CostAllocationGridColumnDefinition', () => {
   let service: CostAllocationGridColumnDefinition;
   let translocoService: jest.Mocked<TranslocoService>;
   let hcuiEstimatesApi: jest.Mocked<Partial<HcuiEstimatesApi>>;
-  let wbsColumnFactory: jest.Mocked<WbsColumnFactory>;
 
   beforeEach(() => {
     const translocoServiceMock = {
@@ -22,23 +20,17 @@ describe('CostAllocationGridColumnDefinition', () => {
       estimateWbsTreeList: jest.fn(() => [])
     };
 
-    const wbsColumnFactoryMock = {
-      createColumns: jest.fn(() => [])
-    };
-
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridColumnDefinition,
         { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
-        { provide: WbsColumnFactory, useValue: wbsColumnFactoryMock }
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
       ]
     });
 
     service = TestBed.inject(CostAllocationGridColumnDefinition);
     translocoService = TestBed.inject(TranslocoService) as jest.Mocked<TranslocoService>;
     hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi) as jest.Mocked<Partial<HcuiEstimatesApi>>;
-    wbsColumnFactory = TestBed.inject(WbsColumnFactory) as jest.Mocked<WbsColumnFactory>;
   });
 
   it('should be created', () => {
@@ -85,10 +77,12 @@ describe('CostAllocationGridColumnDefinition', () => {
       expect(costColumn?.dataType).toBe('number');
     });
 
-    it('should call WbsColumnFactory to create WBS columns', () => {
-      service.getColumns();
+    it('should create WBS columns from estimate WBS tree list', () => {
+      const columns = service.getColumns();
 
-      expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({ allowFiltering: true, allowEditing: false });
+      expect(hcuiEstimatesApi.estimateWbsTreeList).toHaveBeenCalled();
+      // With empty tree list, should have 4 base columns (selection, description, costCategory, cost)
+      expect(columns.length).toBe(4);
     });
   });
 });

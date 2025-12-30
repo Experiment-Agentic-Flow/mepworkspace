@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, input } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { CostAllocationItem } from './models/cost-allocation.models';
@@ -29,6 +30,8 @@ import { CostAllocationItem } from './models/cost-allocation.models';
 })
 export class CostAllocationGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
+
+  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
   gridOptions: MEPGridOptions;
   dataSource: DataSource;
@@ -56,6 +59,7 @@ export class CostAllocationGridComponent implements OnInit {
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
+    const allocationStatuses = ['Allocated', 'PartlyAllocated', 'NotAllocated', 'All'];
     const descriptions = [
       'Labor costs - General',
       'Equipment rental',
@@ -79,6 +83,9 @@ export class CostAllocationGridComponent implements OnInit {
       'Permits and licenses'
     ];
 
+    // Get WBS trees to generate appropriate columns
+    const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
+
     for (let i = 0; i < 100; i++) {
       const item: CostAllocationItem = {
         id: `cost-${i + 1}`,
@@ -86,6 +93,14 @@ export class CostAllocationGridComponent implements OnInit {
         costCategory: costCategories[i % costCategories.length],
         cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
       };
+
+      // Add allocation status for each WBS column
+      wbsTrees.forEach((tree) => {
+        const dataField = tree.name === 'Work Breakdown'
+          ? 'workBreakdown1'
+          : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+        item[dataField] = allocationStatuses[i % allocationStatuses.length];
+      });
 
       mockData.push(item);
     }

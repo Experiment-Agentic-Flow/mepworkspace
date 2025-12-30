@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { CostAllocationGridConfig } from './cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
 import DataSource from 'devextreme/data/data_source';
@@ -23,17 +22,12 @@ describe('CostAllocationGridConfig', () => {
       estimateWbsTreeList: jest.fn(() => [])
     };
 
-    const wbsColumnFactoryMock = {
-      createColumns: jest.fn(() => [])
-    };
-
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridConfig,
         CostAllocationGridColumnDefinition,
         { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
-        { provide: WbsColumnFactory, useValue: wbsColumnFactoryMock }
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
       ]
     });
 
