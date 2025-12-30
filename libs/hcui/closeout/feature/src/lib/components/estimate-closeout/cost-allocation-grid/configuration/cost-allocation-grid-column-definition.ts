@@ -103,7 +103,8 @@ export class CostAllocationGridColumnDefinition {
       dataField: 'description',
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.description'),
       dataType: 'string',
-      allowSorting: true
+      allowSorting: true,
+      allowFiltering: true
     });
   }
 
@@ -113,6 +114,7 @@ export class CostAllocationGridColumnDefinition {
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
       dataType: 'string',
       allowSorting: true,
+      allowFiltering: true,
       lookup: {
         dataSource: this.costCategoryFilterOptions,
         valueExpr: 'value',
@@ -131,7 +133,8 @@ export class CostAllocationGridColumnDefinition {
         type: 'fixedPoint',
         precision: 2
       },
-      allowSorting: true
+      allowSorting: true,
+      allowFiltering: true
     });
   }
 
@@ -142,6 +145,7 @@ export class CostAllocationGridColumnDefinition {
         caption: wbsName,
         dataType: 'string',
         allowSorting: true,
+        allowFiltering: true,
         lookup: {
           dataSource: this.allocationStatusFilterOptions,
           valueExpr: 'value',
