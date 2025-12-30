@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -53,11 +54,12 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
 
   private readonly translocoService = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
   gridOptions: MEPGridOptions = { ...defaultMEPGridOptions };
   dataSource: DataSource;
   wbsColumns: string[] = ['Area', 'Phase', 'System', 'WBS1', 'WBS2']; // These should come from estimate data
-  currencySymbol = '$'; // Should be determined by locale ($ for NA, £ for UK)
+  currencySymbol = '';
 
   costCategoryFilterOptions = [
     { value: 'All', text: 'All' },
@@ -161,8 +163,6 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
 
     this.gridOptions.editing = {
       allowUpdating: false,
-      // allowAdding: false,
-      // allowDeleting: false
     };
 
     this.gridOptions.selection = createSelectionOptions({
@@ -254,6 +254,13 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
     this.translocoService.langChanges$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
+        this.updateColumnCaptions();
+      });
+
+    this.hcuiEstimatesApi.currencySymbol$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((symbol) => {
+        this.currencySymbol = symbol;
         this.updateColumnCaptions();
       });
   }

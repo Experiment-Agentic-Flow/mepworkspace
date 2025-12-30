@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { EstimateCloseoutCostAllocationComponent, CostCategory, AllocationStatus } from './estimate-closeout-cost-allocation.component';
 
 describe('EstimateCloseoutCostAllocationComponent', () => {
   let component: EstimateCloseoutCostAllocationComponent;
   let fixture: ComponentFixture<EstimateCloseoutCostAllocationComponent>;
   let translocoService: jest.Mocked<TranslocoService>;
+  let hcuiEstimatesApi: jest.Mocked<Partial<HcuiEstimatesApi>>;
 
   beforeEach(async () => {
     const translocoServiceMock = {
@@ -14,14 +16,20 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       langChanges$: of('en-US')
     };
 
+    const hcuiEstimatesApiMock = {
+      currencySymbol$: of('$')
+    };
+
     await TestBed.configureTestingModule({
       imports: [EstimateCloseoutCostAllocationComponent],
       providers: [
-        { provide: TranslocoService, useValue: translocoServiceMock }
+        { provide: TranslocoService, useValue: translocoServiceMock },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
       ]
     }).compileComponents();
 
     translocoService = TestBed.inject(TranslocoService) as jest.Mocked<TranslocoService>;
+    hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi) as jest.Mocked<Partial<HcuiEstimatesApi>>;
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
     component = fixture.componentInstance;
   });
@@ -33,7 +41,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   describe('Component Initialization', () => {
     it('should initialize with default properties', () => {
       expect(component.wbsColumns).toEqual(['Area', 'Phase', 'System', 'WBS1', 'WBS2']);
-      expect(component.currencySymbol).toBe('$');
+      expect(component.currencySymbol).toBe('');
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -268,12 +276,21 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   describe('setupTranslations', () => {
-    it('should subscribe to language changes and trigger initial update', () => {
+    it('should subscribe to language changes and trigger update', () => {
       const updateColumnCaptionsSpy = jest.spyOn(component as any, 'updateColumnCaptions');
 
       component['setupTranslations']();
 
-      expect(updateColumnCaptionsSpy).toHaveBeenCalledTimes(1);
+      expect(updateColumnCaptionsSpy).toHaveBeenCalled();
+    });
+
+    it('should subscribe to currencySymbol$ and update currencySymbol', () => {
+      const updateColumnCaptionsSpy = jest.spyOn(component as any, 'updateColumnCaptions');
+
+      component['setupTranslations']();
+
+      expect(component.currencySymbol).toBe('$');
+      expect(updateColumnCaptionsSpy).toHaveBeenCalled();
     });
   });
 
