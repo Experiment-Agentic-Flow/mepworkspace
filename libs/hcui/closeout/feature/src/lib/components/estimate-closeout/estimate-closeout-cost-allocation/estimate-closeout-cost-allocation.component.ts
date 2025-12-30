@@ -54,7 +54,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
-  gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  gridOptions: MEPGridOptions = { ...defaultMEPGridOptions };
   dataSource: DataSource;
   wbsColumns: string[] = ['Area', 'Phase', 'System', 'WBS1', 'WBS2']; // These should come from estimate data
   currencySymbol = '$'; // Should be determined by locale ($ for NA, £ for UK)
@@ -252,8 +252,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowEditing: false,
         allowSorting: true,
         allowReordering: true,
-        allowResizing: true,
-        alignment: 'left'
+        allowResizing: true
       },
       {
         dataField: 'costCategory',
@@ -263,7 +262,6 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowSorting: true,
         allowReordering: true,
         allowResizing: true,
-        alignment: 'left',
         lookup: {
           dataSource: this.costCategoryFilterOptions,
           valueExpr: 'value',
@@ -275,14 +273,13 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         caption: `${this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.cost')} ${this.currencySymbol}`,
         dataType: 'number',
         format: {
-          type: 'currency',
+          type: 'fixedPoint',
           precision: 2
         },
         allowEditing: false,
         allowSorting: true,
         allowReordering: true,
-        allowResizing: true,
-        alignment: 'right'
+        allowResizing: true
       }
     ];
 
@@ -296,7 +293,6 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
         allowSorting: true,
         allowReordering: true,
         allowResizing: true,
-        alignment: 'center',
         lookup: {
           dataSource: this.allocationStatusFilterOptions,
           valueExpr: 'value',
