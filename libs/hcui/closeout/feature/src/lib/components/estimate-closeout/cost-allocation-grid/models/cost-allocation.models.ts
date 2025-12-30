@@ -3,8 +3,8 @@ export interface CostAllocationItem {
   description: string;
   costCategory: string;
   cost: number;
-  // Dynamic WBS columns will be added at runtime
-  [key: string]: any;
+  // Dynamic WBS columns will be added at runtime with AllocationStatus values
+  [key: string]: string | number;
 }
 
 export enum CostCategory {
