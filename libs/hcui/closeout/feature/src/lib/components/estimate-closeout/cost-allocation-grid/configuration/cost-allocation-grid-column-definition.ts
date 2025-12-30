@@ -1,8 +1,8 @@
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Injectable, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject, takeUntil } from 'rxjs';
 import {
   CostCategory,
   AllocationStatus,
@@ -11,8 +11,8 @@ import {
 } from '../models/cost-allocation.models';
 
 @Injectable()
-export class CostAllocationGridColumnDefinition implements OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+export class CostAllocationGridColumnDefinition {
+  private readonly destroyRef = inject(DestroyRef);
   private translocoService = inject(TranslocoService);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
@@ -45,13 +45,13 @@ export class CostAllocationGridColumnDefinition implements OnDestroy {
 
   private setupSubscriptions(): void {
     this.translocoService.langChanges$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.updateTranslations();
       });
 
     this.hcuiEstimatesApi.currencySymbol$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((symbol) => {
         this.currencySymbol = symbol;
       });
@@ -149,10 +149,5 @@ export class CostAllocationGridColumnDefinition implements OnDestroy {
         }
       })
     );
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
   }
 }

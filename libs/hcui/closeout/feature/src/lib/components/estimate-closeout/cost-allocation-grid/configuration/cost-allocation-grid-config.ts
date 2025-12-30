@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Injectable, inject, DestroyRef } from '@angular/core';
 import {
   createGridOptions,
   createSelectionOptions,
@@ -6,12 +6,11 @@ import {
   MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
-import { Subject, takeUntil } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 
 @Injectable()
-export class CostAllocationGridConfig implements OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+export class CostAllocationGridConfig {
+  private readonly destroyRef = inject(DestroyRef);
   private columnDefinitions = inject(CostAllocationGridColumnDefinition);
 
   getGridOptions(wbsColumns: string[], dataSource: DataSource): MEPGridOptions {
@@ -49,10 +48,5 @@ export class CostAllocationGridConfig implements OnDestroy {
     });
 
     return options;
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
   }
 }
