@@ -2,12 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
 
 describe('CostAllocationGridColumnDefinition', () => {
   let service: CostAllocationGridColumnDefinition;
   let translocoService: jest.Mocked<TranslocoService>;
   let hcuiEstimatesApi: jest.Mocked<Partial<HcuiEstimatesApi>>;
+  let wbsColumnFactory: jest.Mocked<WbsColumnFactory>;
 
   beforeEach(() => {
     const translocoServiceMock = {
@@ -16,20 +18,27 @@ describe('CostAllocationGridColumnDefinition', () => {
     };
 
     const hcuiEstimatesApiMock = {
-      currencySymbol$: of('$')
+      currencySymbol$: of('$'),
+      estimateWbsTreeList: jest.fn(() => [])
+    };
+
+    const wbsColumnFactoryMock = {
+      createColumns: jest.fn(() => [])
     };
 
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridColumnDefinition,
         { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
+        { provide: WbsColumnFactory, useValue: wbsColumnFactoryMock }
       ]
     });
 
     service = TestBed.inject(CostAllocationGridColumnDefinition);
     translocoService = TestBed.inject(TranslocoService) as jest.Mocked<TranslocoService>;
     hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi) as jest.Mocked<Partial<HcuiEstimatesApi>>;
+    wbsColumnFactory = TestBed.inject(WbsColumnFactory) as jest.Mocked<WbsColumnFactory>;
   });
 
   it('should be created', () => {
@@ -38,15 +47,14 @@ describe('CostAllocationGridColumnDefinition', () => {
 
   describe('getColumns', () => {
     it('should return all column definitions', () => {
-      const wbsColumns = ['Area', 'Phase', 'System'];
-      const columns = service.getColumns(wbsColumns);
+      const columns = service.getColumns();
 
       expect(columns).toBeDefined();
       expect(columns.length).toBeGreaterThan(0);
     });
 
     it('should include selection column', () => {
-      const columns = service.getColumns([]);
+      const columns = service.getColumns();
       const selectionColumn = columns.find(col => col.type === 'selection');
 
       expect(selectionColumn).toBeDefined();
@@ -54,7 +62,7 @@ describe('CostAllocationGridColumnDefinition', () => {
     });
 
     it('should include description column', () => {
-      const columns = service.getColumns([]);
+      const columns = service.getColumns();
       const descColumn = columns.find(col => col.dataField === 'description');
 
       expect(descColumn).toBeDefined();
@@ -62,7 +70,7 @@ describe('CostAllocationGridColumnDefinition', () => {
     });
 
     it('should include cost category column with lookup', () => {
-      const columns = service.getColumns([]);
+      const columns = service.getColumns();
       const costCategoryColumn = columns.find(col => col.dataField === 'costCategory');
 
       expect(costCategoryColumn).toBeDefined();
@@ -70,24 +78,17 @@ describe('CostAllocationGridColumnDefinition', () => {
     });
 
     it('should include cost column with currency symbol', () => {
-      const columns = service.getColumns([]);
+      const columns = service.getColumns();
       const costColumn = columns.find(col => col.dataField === 'cost');
 
       expect(costColumn).toBeDefined();
       expect(costColumn?.dataType).toBe('number');
     });
 
-    it('should create WBS columns dynamically', () => {
-      const wbsColumns = ['Area', 'Phase', 'System'];
-      const columns = service.getColumns(wbsColumns);
+    it('should call WbsColumnFactory to create WBS columns', () => {
+      service.getColumns();
 
-      const areaColumn = columns.find(col => col.dataField === 'area');
-      const phaseColumn = columns.find(col => col.dataField === 'phase');
-      const systemColumn = columns.find(col => col.dataField === 'system');
-
-      expect(areaColumn).toBeDefined();
-      expect(phaseColumn).toBeDefined();
-      expect(systemColumn).toBeDefined();
+      expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({ allowFiltering: true, allowEditing: false });
     });
   });
 });

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { EstimateCloseoutCostAllocationComponent } from './estimate-closeout-cost-allocation.component';
 import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
 
@@ -16,14 +17,20 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     };
 
     const hcuiEstimatesApiMock = {
-      currencySymbol$: of('$')
+      currencySymbol$: of('$'),
+      estimateWbsTreeList: jest.fn(() => [])
+    };
+
+    const wbsColumnFactoryMock = {
+      createColumns: jest.fn(() => [])
     };
 
     await TestBed.configureTestingModule({
       imports: [EstimateCloseoutCostAllocationComponent, CostAllocationGridComponent],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
+        { provide: WbsColumnFactory, useValue: wbsColumnFactoryMock }
       ]
     }).compileComponents();
 
@@ -33,9 +40,5 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should initialize with default WBS columns', () => {
-    expect(component.wbsColumns).toEqual(['Area', 'Phase', 'System', 'WBS1', 'WBS2']);
   });
 });

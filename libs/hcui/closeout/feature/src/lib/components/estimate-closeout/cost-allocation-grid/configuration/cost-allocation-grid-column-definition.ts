@@ -2,6 +2,7 @@ import { Injectable, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   CostCategory,
@@ -15,6 +16,7 @@ export class CostAllocationGridColumnDefinition {
   private readonly destroyRef = inject(DestroyRef);
   private translocoService = inject(TranslocoService);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private wbsColumnFactory = inject(WbsColumnFactory);
 
   private currencySymbol = '';
   private costCategoryFilterOptions: CostCategoryFilterOption[] = [];
@@ -77,13 +79,13 @@ export class CostAllocationGridColumnDefinition {
     ];
   }
 
-  getColumns(wbsColumns: string[]): MEPColumnOptions[] {
+  getColumns(): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
       this.getSelectionColumn(),
       this.getDescriptionColumn(),
       this.getCostCategoryColumn(),
       this.getCostColumn(),
-      ...this.getWbsColumns(wbsColumns)
+      ...this.wbsColumnFactory.createColumns({ allowFiltering: true, allowEditing: false })
     ];
 
     return columns;
@@ -137,22 +139,5 @@ export class CostAllocationGridColumnDefinition {
       allowSorting: true,
       allowFiltering: true
     });
-  }
-
-  private getWbsColumns(wbsColumns: string[]): MEPColumnOptions[] {
-    return wbsColumns.sort().map(wbsName =>
-      createColumnOptions({
-        dataField: wbsName.toLowerCase(),
-        caption: wbsName,
-        dataType: 'string',
-        allowSorting: true,
-        allowFiltering: true,
-        lookup: {
-          dataSource: this.allocationStatusFilterOptions,
-          valueExpr: 'value',
-          displayExpr: 'text'
-        }
-      })
-    );
   }
 }

@@ -28,8 +28,6 @@ import { CostAllocationItem } from './models/cost-allocation.models';
   ]
 })
 export class CostAllocationGridComponent implements OnInit {
-  wbsColumns = input<string[]>([]);
-
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
@@ -39,7 +37,7 @@ export class CostAllocationGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeDataSource();
-    this.gridOptions = this.gridConfig.getGridOptions(this.wbsColumns(), this.dataSource);
+    this.gridOptions = this.gridConfig.getGridOptions(this.dataSource);
   }
 
   private initializeDataSource(): void {
@@ -88,20 +86,6 @@ export class CostAllocationGridComponent implements OnInit {
         costCategory: costCategories[i % costCategories.length],
         cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
       };
-
-      // Add random allocation status for WBS columns
-      this.wbsColumns().forEach((wbsName) => {
-        const fieldName = wbsName.toLowerCase();
-        const random = Math.random();
-
-        if (random > 0.6) {
-          item[fieldName] = 'Allocated';
-        } else if (random > 0.3) {
-          item[fieldName] = 'PartlyAllocated';
-        } else {
-          item[fieldName] = 'NotAllocated';
-        }
-      });
 
       mockData.push(item);
     }
