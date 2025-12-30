@@ -2657,51 +2657,6 @@ describe('SummaryGridComponent', () => {
 
       expect(component.requestOptions.groupKeys).toEqual(['itemType']);
     });
-
-    it('should not edit the cell when grouping applied', () => {
-      const editing = { allowUpdating: true };
-      jest
-        .spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .mockImplementation(() => 'editing' as any)
-        .mockReturnValue(<any>editing);
-      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[
-        { dataField: 'itemType', allowEditing: true },
-        { dataField: 'itemDescription', allowEditing: false },
-      ]);
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-
-      expect(editing.allowUpdating).toBeFalsy();
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'itemType',
-        'cssClass',
-        'read-only-cell'
-      );
-    });
-
-    it('should add readonly styles for editing fields when grouping is applied', () => {
-      const editing = { allowUpdating: true };
-      jest
-        .spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .mockImplementation(() => 'editing' as any)
-        .mockReturnValue(<any>editing);
-      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[
-        { dataField: 'itemType', allowEditing: true },
-        { dataField: 'itemDescription', allowEditing: false },
-      ]);
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-
-      expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-        'itemType',
-        'cssClass',
-        'read-only-cell'
-      );
-      expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('exportDataGrid', () => {

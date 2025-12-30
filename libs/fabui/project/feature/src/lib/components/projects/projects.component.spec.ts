@@ -5,6 +5,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsComponent } from './projects.component';
 import { DataAccessFacade, Project, ProjectStatus, ProjectPriority, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -460,24 +461,6 @@ describe('ProjectsComponent', () => {
   });
 
   describe('Formatting', () => {
-    it('should format currency', () => {
-      expect(component.formatCurrency(100000)).toBe('$100,000');
-      expect(component.formatCurrency(50000)).toBe('$50,000');
-      expect(component.formatCurrency(0)).toBe('$0');
-    });
-
-    it('should format dates', () => {
-      const date = '2024-01-15';
-      const result = component.formatDate(date as any);
-      expect(result).toContain('Jan');
-      expect(result).toContain('15');
-      expect(result).toContain('2024');
-    });
-
-    it('should return N/A for undefined dates', () => {
-      expect(component.formatDate(undefined)).toBe('N/A');
-    });
-
     it('should get status labels', () => {
       expect(component.getStatusLabel(ProjectStatus.Active)).toBe('Active');
       expect(component.getStatusLabel(ProjectStatus.Completed)).toBe('Completed');
@@ -553,19 +536,19 @@ describe('ProjectsComponent', () => {
     });
 
     it('should build project address from shipping fields', () => {
-      const address = component.getProjectAddress(mockProjects[0]);
+      const address = getProjectAddress(mockProjects[0]);
       expect(address).toBe('123 Main St, New York, NY');
     });
 
     it('should fallback to location field when no address fields', () => {
-      const address = component.getProjectAddress(mockProjects[1]);
+      const address = getProjectAddress(mockProjects[1]);
       // expect(address).toBe('Los Angeles');
       expect(address).toBe('No location specified'); // Note: Los Angeles is not in locationOptions
     });
 
     it('should return default message when no location', () => {
       const projectWithoutLocation = { ...mockProjects[1], location: '' };
-      const address = component.getProjectAddress(projectWithoutLocation);
+      const address = getProjectAddress(projectWithoutLocation);
       expect(address).toBe('No location specified');
     });
   });

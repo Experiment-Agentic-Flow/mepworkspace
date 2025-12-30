@@ -107,6 +107,8 @@ export abstract class AnnotationsApi {
    */
   currentAdderOrElevationValue: Signal<number>;
 
+  pendingAnnotationGroups: Signal<{ [groupId: string]: AnnotationGroup }>;
+
   readonly updateHelper: AnnotationUpdateHelper;
 
   abstract loadAnnotationsForDrawing(drawingId: string);
