@@ -129,6 +129,7 @@ export class CostAllocationGridColumnDefinition {
       dataField: 'cost',
       caption: `${costCaption} ${this.currencySymbol}`,
       dataType: 'number',
+      alignment: 'right',
       format: {
         type: 'fixedPoint',
         precision: 2
