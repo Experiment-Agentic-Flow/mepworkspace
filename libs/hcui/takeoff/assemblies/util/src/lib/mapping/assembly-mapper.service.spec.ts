@@ -43,6 +43,7 @@ describe('AssemblyMapperService', () => {
       color: 'color',
       itemProps: {
         upc: 'upc',
+        tsi: 'tsi',
       },
       assemblyItemFrequency: 10,
       assemblyItemCalculationBase: CalculationBaseType.Length,
