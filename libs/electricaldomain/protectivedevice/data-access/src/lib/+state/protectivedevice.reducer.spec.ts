@@ -1,12 +1,104 @@
 import { Action } from '@ngrx/store';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
-import { applyCombinationChangesSuccess, getBulkCombinationOptionsSuccess, getCombinationOptionsForConductorSuccess, getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
+import { applyCombinationChangesSuccess, changeDeviceUpdateCombinationOptions, getBulkCombinationOptionsSuccess, getCombinationOptionsForConductorSuccess, getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
 import {
   initialProtectivedeviceState,
   protectivedeviceReducer
 } from './protectivedevice.reducer';
 
 describe('Protectivedevice Reducer', () => {
+  // Common test data constants
+  const mockOcpdDevice = {
+    id: "ocpd_id1",
+    protectiveDeviceType: {
+      pdKey: {
+        manufacturer: "m1",
+        family: "f1",
+        type: "t1",
+        protection: "p1"
+      },
+      circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+    },
+    isAutoRating: true,
+    rating: -1,
+    manufacturer: "m1_display",
+    family: "f1_display",
+    type: "t1_display",
+    protection: "p1_display",
+  };
+
+  const mockRcdDevice = {
+    id: "rcd_id1",
+    protectiveDeviceType: {
+      pdKey: {
+        manufacturer: "m11",
+        family: "f11",
+        type: "t11",
+        protection: "p11"
+      },
+      circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+    },
+    isAutoRating: true,
+    rating: -1,
+    manufacturer: "m11_display",
+    family: "f11_display",
+    type: "t11_display",
+    protection: "p11_display",
+  };
+
+  const mockAfddDevice = {
+    id: "afdd_id1",
+    protectiveDeviceType: {
+      pdKey: {
+        manufacturer: "m111",
+        family: "f111",
+        type: "t111",
+        protection: "p111"
+      },
+      circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+    },
+    isAutoRating: true,
+    rating: -1,
+    manufacturer: "m111_display",
+    family: "f111_display",
+    type: "t111_display",
+    protection: "p111_display",
+  };
+
+  const mockDeviceCombinationEntity = {
+    currentState: {
+      ocpd: mockOcpdDevice,
+      rcd: mockRcdDevice,
+      afdd: mockAfddDevice
+    },
+    options: {
+      ocpd: {
+        isMandatory: true,
+        hasRcd: true,
+        hasAfdd: true
+      }
+    }
+  };
+
+  const mockDeviceCombinationEntityWithConductor = {
+    currentState: {
+      ocpd: mockOcpdDevice,
+      rcd: mockRcdDevice,
+      afdd: mockAfddDevice
+    },
+    options: {
+      ocpd: {
+        isMandatory: true,
+        hasRcd: true,
+        hasAfdd: true
+      },
+      conductor: {
+        ownerId: "ownerId",
+        locationId: "locationId",
+        isConnectedUpstream: true
+      }
+    }
+  };
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -68,79 +160,13 @@ describe('Protectivedevice Reducer', () => {
     it('should update the state with the getCombinationOptionsSuccess data', () => {
       initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-      let deviceCombinationEntity = {
-        currentState: {
-          ocpd: {
-            id: "ocpd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m1",
-                family: "f1",
-                type: "t1",
-                protection: "p1"
-              },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: true,
-            rating: -1,
-            manufacturer: "m1_display",
-            family: "f1_display",
-            type: "t1_display",
-            protection: "p1_display",
-          },
-          rcd: {
-            id: "rcd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m11",
-                family: "f11",
-                type: "t11",
-                protection: "p11"
-              },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: true,
-            rating: -1,
-            manufacturer: "m11_display",
-            family: "f11_display",
-            type: "t11_display",
-            protection: "p11_display",
-          },
-          afdd: {
-            id: "afdd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m111",
-                family: "f111",
-                type: "t111",
-                protection: "p111"
-              },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: true,
-            rating: -1,
-            manufacturer: "m111_display",
-            family: "f111_display",
-            type: "t111_display",
-            protection: "p111_display",
-          }
-        },
-        options: {
-          ocpd: {
-            isMandatory: true,
-            hasRcd: true,
-            hasAfdd: true
-          }
-        }
-      };
-
-      const action = getCombinationOptionsSuccess({ deviceCombinationEntity: deviceCombinationEntity });
+      const action = getCombinationOptionsSuccess({ deviceCombinationEntity: mockDeviceCombinationEntity });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
         error: null,
         isApplying: false,
         loaded: true,
-        deviceCombinationEntity: deviceCombinationEntity
+        deviceCombinationEntity: mockDeviceCombinationEntity
       };
 
       expect(result).toEqual(expectedResult);
@@ -151,79 +177,13 @@ describe('Protectivedevice Reducer', () => {
     it('should update the state with the updateCombinationOptionsSuccess data', () => {
       initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-      let deviceCombinationEntity = {
-        currentState: {
-          ocpd: {
-            id: "ocpd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m1",
-                family: "f1",
-                type: "t1",
-                protection: "p1"
-              },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: true,
-            rating: -1,
-            manufacturer: "m1_display",
-            family: "f1_display",
-            type: "t1_display",
-            protection: "p1_display",
-          },
-          rcd: {
-            id: "rcd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m11",
-                family: "f11",
-                type: "t11",
-                protection: "p11"
-              },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: true,
-            rating: -1,
-            manufacturer: "m11_display",
-            family: "f11_display",
-            type: "t11_display",
-            protection: "p11_display",
-          },
-          afdd: {
-            id: "afdd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m111",
-                family: "f111",
-                type: "t111",
-                protection: "p111"
-              },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: true,
-            rating: -1,
-            manufacturer: "m111_display",
-            family: "f111_display",
-            type: "t111_display",
-            protection: "p111_display",
-          }
-        },
-        options: {
-          ocpd: {
-            isMandatory: true,
-            hasRcd: true,
-            hasAfdd: true
-          }
-        }
-      };
-
-      const action = updateCombinationOptionsSuccess({ deviceCombinationEntity: deviceCombinationEntity });
+      const action = updateCombinationOptionsSuccess({ deviceCombinationEntity: mockDeviceCombinationEntity });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
         error: null,
         isApplying: false,
         loaded: true,
-        deviceCombinationEntity: deviceCombinationEntity
+        deviceCombinationEntity: mockDeviceCombinationEntity
       };
 
       expect(result).toEqual(expectedResult);
@@ -293,84 +253,13 @@ describe('Protectivedevice Reducer', () => {
   it('should update the state with the getCombinationOptionsForConductorSuccess data', () => {
     initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-    let deviceCombinationEntity = {
-      currentState: {
-        ocpd: {
-          id: "ocpd_id1",
-          protectiveDeviceType: {
-            pdKey: {
-              manufacturer: "m1",
-              family: "f1",
-              type: "t1",
-              protection: "p1"
-            },
-            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-          },
-          isAutoRating: true,
-          rating: -1,
-          manufacturer: "m1_display",
-          family: "f1_display",
-          type: "t1_display",
-          protection: "p1_display",
-        },
-        rcd: {
-          id: "rcd_id1",
-          protectiveDeviceType: {
-            pdKey: {
-              manufacturer: "m11",
-              family: "f11",
-              type: "t11",
-              protection: "p11"
-            },
-            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-          },
-          isAutoRating: true,
-          rating: -1,
-          manufacturer: "m11_display",
-          family: "f11_display",
-          type: "t11_display",
-          protection: "p11_display",
-        },
-        afdd: {
-          id: "afdd_id1",
-          protectiveDeviceType: {
-            pdKey: {
-              manufacturer: "m111",
-              family: "f111",
-              type: "t111",
-              protection: "p111"
-            },
-            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-          },
-          isAutoRating: true,
-          rating: -1,
-          manufacturer: "m111_display",
-          family: "f111_display",
-          type: "t111_display",
-          protection: "p111_display",
-        }
-      },
-      options: {
-        ocpd: {
-          isMandatory: true,
-          hasRcd: true,
-          hasAfdd: true
-        },
-        conductor: {
-          ownerId: "ownerId",
-          locationId: "locationId",
-          isConnectedUpstream: true
-        }
-      }
-    };
-
-    const action = getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: deviceCombinationEntity });
+    const action = getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: mockDeviceCombinationEntityWithConductor });
     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
     let expectedResult = {
       error: null,
       isApplying: false,
       loaded: true,
-      deviceCombinationEntity: deviceCombinationEntity
+      deviceCombinationEntity: mockDeviceCombinationEntityWithConductor
     };
 
     expect(result).toEqual(expectedResult);
@@ -379,79 +268,8 @@ describe('Protectivedevice Reducer', () => {
   it('should update the state with the getBulkCombinationOptionsSuccess data', () => {
     initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-    const deviceCombinationEntity = {
-      currentState: {
-        ocpd: {
-          id: "ocpd_id1",
-          protectiveDeviceType: {
-            pdKey: {
-              manufacturer: "m1",
-              family: "f1",
-              type: "t1",
-              protection: "p1"
-            },
-            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-          },
-          isAutoRating: true,
-          rating: -1,
-          manufacturer: "m1_display",
-          family: "f1_display",
-          type: "t1_display",
-          protection: "p1_display",
-        },
-        rcd: {
-          id: "rcd_id1",
-          protectiveDeviceType: {
-            pdKey: {
-              manufacturer: "m11",
-              family: "f11",
-              type: "t11",
-              protection: "p11"
-            },
-            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-          },
-          isAutoRating: true,
-          rating: -1,
-          manufacturer: "m11_display",
-          family: "f11_display",
-          type: "t11_display",
-          protection: "p11_display",
-        },
-        afdd: {
-          id: "afdd_id1",
-          protectiveDeviceType: {
-            pdKey: {
-              manufacturer: "m111",
-              family: "f111",
-              type: "t111",
-              protection: "p111"
-            },
-            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-          },
-          isAutoRating: true,
-          rating: -1,
-          manufacturer: "m111_display",
-          family: "f111_display",
-          type: "t111_display",
-          protection: "p111_display",
-        }
-      },
-      options: {
-        ocpd: {
-          isMandatory: true,
-          hasRcd: true,
-          hasAfdd: true
-        },
-        conductor: {
-          ownerId: "ownerId",
-          locationId: "locationId",
-          isConnectedUpstream: true
-        }
-      }
-    };
-
     const deviceByLocationId: DeviceCombinationEntityByLocationId = {
-      'location1': deviceCombinationEntity
+      'location1': mockDeviceCombinationEntityWithConductor
     };
 
     const action = getBulkCombinationOptionsSuccess({ getBulkCombinationOptionsResponse: deviceByLocationId });
@@ -466,4 +284,120 @@ describe('Protectivedevice Reducer', () => {
     expect(result).toEqual(expectedResult);
   });
 
+  describe('changeDeviceUpdateCombinationOptions action', () => {
+    it('should update currentState in deviceCombinationEntity when deviceCombinationEntity exists', () => {
+      const existingDeviceCombinationEntity = {
+        currentState: {
+          ocpd: mockOcpdDevice,
+          rcd: undefined,
+          afdd: undefined
+        },
+        options: {
+          ocpd: {
+            isMandatory: true,
+            hasRcd: true,
+            hasAfdd: true
+          }
+        }
+      };
+
+      const newCurrentState = {
+        ocpd: {
+          id: "ocpd_id2",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m2",
+              family: "f2",
+              type: "t2",
+              protection: "p2"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: false,
+          rating: 20,
+          manufacturer: null,
+          family: null,
+          type: null,
+          protection: null
+        },
+        rcd: undefined,
+        afdd: undefined
+      };
+
+      const stateWithDevice = {
+        ...initialProtectivedeviceState,
+        deviceCombinationEntity: existingDeviceCombinationEntity,
+        loaded: true
+      };
+
+      const action = changeDeviceUpdateCombinationOptions({
+        projectId: 'project1',
+        ownerId: 'owner1',
+        locationId: 'location1',
+        currentState: newCurrentState
+      });
+
+      const result = protectivedeviceReducer(stateWithDevice, action);
+
+      const expectedResult = {
+        error: null,
+        isApplying: false,
+        loaded: false,
+        deviceCombinationEntity: {
+          ...existingDeviceCombinationEntity,
+          currentState: newCurrentState
+        }
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should keep deviceCombinationEntity undefined when no existing entity is in state', () => {
+      const stateWithoutDevice = {
+        ...initialProtectivedeviceState,
+        deviceCombinationEntity: undefined
+      };
+
+       const newCurrentState = {
+        ocpd: {
+          id: "ocpd_id2",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m2",
+              family: "f2",
+              type: "t2",
+              protection: "p2"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: false,
+          rating: 20,
+          manufacturer: null,
+          family: null,
+          type: null,
+          protection: null
+        },
+        rcd: undefined,
+        afdd: undefined
+      };
+
+      const action = changeDeviceUpdateCombinationOptions({
+        projectId: 'project1',
+        ownerId: 'owner1',
+        locationId: 'location1',
+        currentState: newCurrentState
+      });
+
+      const result = protectivedeviceReducer(stateWithoutDevice, action);
+
+      const expectedResult = {
+        error: null,
+        isApplying: false,
+        loaded: false,
+        deviceCombinationEntity: undefined
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });
