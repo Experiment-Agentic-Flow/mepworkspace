@@ -34,15 +34,7 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickAssemblyLibraryLink()
     {
-      if (_newFavoritesListsPage.IsMyContentMenuExpanded())
-      {
-        ActionsHelper.Click(_byAsseblyLibraryLink);
-      }
-      else
-      {
-        ClickMyContentLink();
-        ActionsHelper.Click(_byAsseblyLibraryLink);
-      }
+      ActionsHelper.Click(_byAsseblyLibraryLink);
     }
 
     public void ClickAssemblyLibraryMenu() => ActionsHelper.Click(_byAsseblyLibraryLink);

@@ -20,7 +20,6 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createScrollOptions,
-  addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -909,25 +908,6 @@ export class SummaryGridComponent implements OnInit {
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.requestOptions.groupKeys = [...groupKeys];
-
-    const isGroupingApplied = groupKeys.length > 0;
-    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
-    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
-
-    if (editingOptions.allowUpdating !== !isGroupingApplied) {
-      editingOptions.allowUpdating = !isGroupingApplied;
-      this.mepGrid.dxGrid.instance.beginUpdate();
-      columns
-        .filter((column) => column.allowEditing)
-        .forEach((column) => {
-          this.mepGrid.dxGrid.instance.columnOption(
-            column.dataField,
-            'cssClass',
-            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
-          );
-        });
-      this.mepGrid.dxGrid.instance.endUpdate();
-    }
   }
 
   private setupGetPriceButtonOptions() {
