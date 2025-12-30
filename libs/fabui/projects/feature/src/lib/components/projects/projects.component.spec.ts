@@ -111,7 +111,7 @@ describe('ProjectsComponent', () => {
       navigate: jest.fn(),
     } as any;
 
-    // Create mock date pipe
+    // Create mock date pipe with default passthrough behavior
     mockDatePipe = {
       transform: jest.fn((value: string) => value),
     } as any;
@@ -130,9 +130,14 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: Router, useValue: mockRouter },
-        { provide: ModusWcDateFormatPipe, useValue: mockDatePipe },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ProjectsComponent, {
+        set: {
+          providers: [{ provide: ModusWcDateFormatPipe, useValue: mockDatePipe }],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ProjectsComponent);
     component = fixture.componentInstance;
@@ -430,10 +435,17 @@ describe('ProjectsComponent', () => {
     });
 
     it('should handle Modus date change event', () => {
-      mockDatePipe.transform.mockReturnValue('2024-06-14T23:00:00.000Z');
+      const expectedDate = '2024-06-15T00:00:00.000Z';
+      // Reset and configure the mock for this specific test
+      mockDatePipe.transform.mockClear();
+      mockDatePipe.transform.mockReturnValue(expectedDate);
+
       const event = { detail: { target: { value: '15/06/2024' } } } as any;
       component.onModusDateChange('startDate', event);
-      expect(component.newProject().startDate).toBe('2024-06-14T23:00:00.000Z');
+
+      // Verify the pipe was called with the date value (additional params are format strings)
+      expect(mockDatePipe.transform).toHaveBeenCalledWith('15/06/2024', expect.anything(), expect.anything());
+      expect(component.newProject().startDate).toBe(expectedDate);
     });
 
     it('should handle select change event', () => {
