@@ -221,7 +221,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnInit {
     // Toolbar
     this.gridOptions.toolbarOptions = createToolbarOptions({
       visible: true,
-      showColumnPicker: true,
+      showColumnPicker: false,
       items: [],
       showColumnGrouping: false
     });
