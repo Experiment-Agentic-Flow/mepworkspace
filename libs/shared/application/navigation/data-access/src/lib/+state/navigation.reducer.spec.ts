@@ -147,4 +147,12 @@ describe('Navigation Reducer', () => {
       expect(result.isTrimbleAssistantVisible).toBe(false);
     });
   });
+  describe('setApplicationName action', () => {
+    it('should set applicationName', () => {
+      const applicationName = 'TestApp';
+      const action = NavigationActions.setApplicationName({ applicationName });
+      const result: NavigationState = reducer(initialState, action);
+      expect(result.applicationName).toEqual(applicationName);
+    });
+  });
 });

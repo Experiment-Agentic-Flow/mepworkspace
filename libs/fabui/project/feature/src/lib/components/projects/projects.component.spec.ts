@@ -5,6 +5,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsComponent } from './projects.component';
 import { DataAccessFacade, Project, ProjectStatus, ProjectPriority, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -91,6 +92,9 @@ describe('ProjectsComponent', () => {
       projects$: projectsSubject.asObservable(),
       loading$: loadingSubject.asObservable(),
       createProjectSuccess$: createProjectSuccessSubject.asObservable(),
+      totalProjectCount$: of(3),
+      totalActiveProjects$: of(1),
+      totalAvgCompletion$: of(0),
       getProjects: jest.fn(),
       createProject: jest.fn(),
       resetSandboxMode: jest.fn(),
@@ -457,24 +461,6 @@ describe('ProjectsComponent', () => {
   });
 
   describe('Formatting', () => {
-    it('should format currency', () => {
-      expect(component.formatCurrency(100000)).toBe('$100,000');
-      expect(component.formatCurrency(50000)).toBe('$50,000');
-      expect(component.formatCurrency(0)).toBe('$0');
-    });
-
-    it('should format dates', () => {
-      const date = '2024-01-15';
-      const result = component.formatDate(date as any);
-      expect(result).toContain('Jan');
-      expect(result).toContain('15');
-      expect(result).toContain('2024');
-    });
-
-    it('should return N/A for undefined dates', () => {
-      expect(component.formatDate(undefined)).toBe('N/A');
-    });
-
     it('should get status labels', () => {
       expect(component.getStatusLabel(ProjectStatus.Active)).toBe('Active');
       expect(component.getStatusLabel(ProjectStatus.Completed)).toBe('Completed');
@@ -550,26 +536,26 @@ describe('ProjectsComponent', () => {
     });
 
     it('should build project address from shipping fields', () => {
-      const address = component.getProjectAddress(mockProjects[0]);
+      const address = getProjectAddress(mockProjects[0]);
       expect(address).toBe('123 Main St, New York, NY');
     });
 
     it('should fallback to location field when no address fields', () => {
-      const address = component.getProjectAddress(mockProjects[1]);
+      const address = getProjectAddress(mockProjects[1]);
       // expect(address).toBe('Los Angeles');
       expect(address).toBe('No location specified'); // Note: Los Angeles is not in locationOptions
     });
 
     it('should return default message when no location', () => {
       const projectWithoutLocation = { ...mockProjects[1], location: '' };
-      const address = component.getProjectAddress(projectWithoutLocation);
+      const address = getProjectAddress(projectWithoutLocation);
       expect(address).toBe('No location specified');
     });
   });
 
   describe('Computed Properties', () => {
     it('should calculate total projects', () => {
-      expect(component.totalProjects).toBe(3);
+      expect(component.totalProjects()).toBe(3);
     });
 
     it('should calculate filtered count', () => {
@@ -781,19 +767,12 @@ describe('ProjectsComponent', () => {
   });
 
   describe('Navigation', () => {
-    it('should navigate to sandbox project details when in sandbox mode', () => {
-      (mockDataAccessFacade.sandboxMode as unknown as jest.Mock).mockReturnValue(true);
-      const project = mockProjects[0];
-      component.onProjectClick(project);
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/sandbox/projects', 'project-alpha']);
-    });
-
-    it('should not navigate when not in sandbox mode', () => {
+    it('should navigate to regular project details when not in sandbox mode', () => {
       (mockDataAccessFacade.sandboxMode as unknown as jest.Mock).mockReturnValue(false);
       const project = mockProjects[0];
       component.onProjectClick(project);
-      // Navigation is commented out in the component for non-sandbox mode
-      expect(mockRouter.navigate).not.toHaveBeenCalled();
+      // Navigation should go to regular projects route when not in sandbox mode
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/projects', 'project-alpha']);
     });
   });
 

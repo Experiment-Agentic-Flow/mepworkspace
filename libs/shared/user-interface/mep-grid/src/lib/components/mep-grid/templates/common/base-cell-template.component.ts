@@ -12,7 +12,6 @@ export abstract class BaseCellTemplateComponent {
 
   isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
     return (
-      !this.isGroupingApplied &&
       this.extensionMethods?.isCellManuallyChanged &&
       this.extensionMethods.isCellManuallyChanged(cell)
     );

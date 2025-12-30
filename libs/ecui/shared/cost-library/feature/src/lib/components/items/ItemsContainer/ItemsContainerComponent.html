@@ -188,7 +188,7 @@
                 click-on-enter-or-space tabindex="0">
                 <div class="row">
                   <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icons'" style="text-align: center; font-size: 16px;" class="col-2 centerVertical " [title]="itemRow.costTypesText" (click)="onItemRowClicked(itemRow)">
-                    @for (icon of itemRow.costTypesIcons; track icon) {
+                    @for (icon of itemRow.costTypesIcons; track $index) {
                       @if (icon !== '')
                         {
                         <i [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:' + icon" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>

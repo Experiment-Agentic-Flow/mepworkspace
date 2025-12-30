@@ -881,7 +881,9 @@
     "rowNumberPrefix": "nl - Row [[value]] - ",
     "to": "nl - to",
     "missingWBS": "nl - Missing WBS",
-    "totalsPage": "nl - Totals"
+    "totalsPage": "nl - Totals",
+    "selectedItemsExceedsMax": "nl - More than the maximum of ({{itemCountLimit}}) items were selected. Please refine your selection to see the change history.",
+    "historyServiceLoadRequestFailed": "nl - Failed to load change history."
   },
   "changeHistoryChangeType": {
     "add": "nl - Added",
