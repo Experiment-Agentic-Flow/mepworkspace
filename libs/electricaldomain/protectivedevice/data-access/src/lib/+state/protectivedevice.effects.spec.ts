@@ -301,7 +301,7 @@ describe('ProtectivedeviceEffects', () => {
       expect(effects.changeDevice$).toBeObservable(expected);
     });
 
-    it('changeDevice OCPD -> should dispatch updateCombinationOptions when changeDevice action is dispatched with valid data', () => {
+    it('changeDevice OCPD -> should dispatch changeDeviceUpdateCombinationOptions when changeDevice action is dispatched with valid data', () => {
       deviceCombination = {
         ocpd: {
           id: "ocpd_id1",
@@ -337,7 +337,7 @@ describe('ProtectivedeviceEffects', () => {
         isAutoRating: false,
         rating: 4,
       });
-      const outcome = ProtectivedeviceActions.updateCombinationOptions({
+      const outcome = ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
         projectId,
         ownerId,
         locationId,
@@ -370,7 +370,7 @@ describe('ProtectivedeviceEffects', () => {
       expect(effects.changeDevice$).toBeObservable(expected);
     });
 
-    it('changeDevice RCD -> should dispatch updateCombinationOptions when changeDevice action is dispatched with valid data', () => {
+    it('changeDevice RCD -> should dispatch changeDeviceUpdateCombinationOptions when changeDevice action is dispatched with valid data', () => {
       deviceCombination = {
         rcd: {
           id: "rcd_id1",
@@ -406,7 +406,7 @@ describe('ProtectivedeviceEffects', () => {
         isAutoRating: false,
         rating: 4,
       });
-      const outcome = ProtectivedeviceActions.updateCombinationOptions({
+      const outcome = ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
         projectId,
         ownerId,
         locationId,
@@ -439,7 +439,7 @@ describe('ProtectivedeviceEffects', () => {
       expect(effects.changeDevice$).toBeObservable(expected);
     });
 
-    it('changeDevice AFDD -> should dispatch updateCombinationOptions when changeDevice action is dispatched with valid data', () => {
+    it('changeDevice AFDD -> should dispatch changeDeviceUpdateCombinationOptions when changeDevice action is dispatched with valid data', () => {
       deviceCombination = {
         afdd: {
           id: "afdd_id1",
@@ -475,7 +475,7 @@ describe('ProtectivedeviceEffects', () => {
         isAutoRating: false,
         rating: 4,
       });
-      const outcome = ProtectivedeviceActions.updateCombinationOptions({
+      const outcome = ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
         projectId,
         ownerId,
         locationId,
@@ -506,6 +506,53 @@ describe('ProtectivedeviceEffects', () => {
       actions$ = hot('a', { a: action });
 
       expect(effects.changeDevice$).toBeObservable(expected);
+    });
+  });
+
+  describe('changeDeviceUpdateCombinationOptions effect', () => {
+    it('changeDeviceUpdateCombinationOptions -> should dispatch updateCombinationOptions with the provided currentState', () => {
+      const updatedCombination = {
+        ocpd: {
+          id: "ocpd_id1",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m_updated",
+              family: "f_updated",
+              type: "t_updated",
+              protection: "p_updated"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: false,
+          rating: 32,
+          manufacturer: null,
+          family: null,
+          type: null,
+          protection: null,
+        },
+        rcd: null,
+        afdd: null
+      };
+
+      const action = ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
+        projectId,
+        ownerId,
+        locationId,
+        currentState: updatedCombination
+      });
+
+      const outcome = ProtectivedeviceActions.updateCombinationOptions({
+        projectId,
+        ownerId,
+        locationId,
+        currentState: updatedCombination
+      });
+
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.changeDeviceUpdateCombinationOptions$).toBeObservable(expected);
     });
   });
 

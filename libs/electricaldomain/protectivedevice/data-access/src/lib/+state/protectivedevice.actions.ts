@@ -12,8 +12,11 @@ export const getCombinationOptionsFailure = createAction('[Protective Device Get
 
 export const updateCombinationOptions = createAction('[Protective Device Update Combination Options]',
     props<{ projectId: string, ownerId: string, locationId: string, currentState: DeviceCombination }>());
-export const updateCombinationOptionsSuccess = createAction('Protective Device Update Combination Options] Success', props<{ deviceCombinationEntity: DeviceCombinationEntity }>());
-export const updateCombinationOptionsFailure = createAction('Protective Device Update Combination Options] Failure', props<{ error: any }>());
+export const updateCombinationOptionsSuccess = createAction('[Protective Device Update Combination Options] Success', props<{ deviceCombinationEntity: DeviceCombinationEntity }>());
+export const updateCombinationOptionsFailure = createAction('[Protective Device Update Combination Options] Failure', props<{ error: any }>());
+
+export const changeDeviceUpdateCombinationOptions = createAction('[Protective Device Change Device Update Combination Options]',
+    props<{ projectId: string, ownerId: string, locationId: string, currentState: DeviceCombination }>());
 
 export const applyCombinationChanges = createAction('[Protective Device Apply Combination Changes]', props<{ projectId: string, ownerId: string, locationId: string }>());
 export const applyCombinationChangesSuccess = createAction('[Protective Device Apply Combination Changes] Success', props<{ applyResponse: ApplyResponse }>());

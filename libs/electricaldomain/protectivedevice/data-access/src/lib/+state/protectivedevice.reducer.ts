@@ -49,7 +49,16 @@ const reducer = createReducer(
   })),
   on(ProtectivedeviceActions.getCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(ProtectivedeviceActions.updateCombinationOptions, (state, { currentState }) => ({ 
+  on(ProtectivedeviceActions.updateCombinationOptions, (state) => ({ ...state, loaded: false, error: null })),
+
+  on(ProtectivedeviceActions.updateCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
+    ...state,
+    loaded: true,
+    deviceCombinationEntity: deviceCombinationEntity
+  })),
+  on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+   on(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions, (state, { currentState }) => ({ 
     ...state, 
     loaded: false, 
     error: null,
@@ -58,12 +67,6 @@ const reducer = createReducer(
       currentState: currentState
     } : undefined
   })),
-  on(ProtectivedeviceActions.updateCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
-    ...state,
-    loaded: true,
-    deviceCombinationEntity: deviceCombinationEntity
-  })),
-  on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({
      ...state, 
