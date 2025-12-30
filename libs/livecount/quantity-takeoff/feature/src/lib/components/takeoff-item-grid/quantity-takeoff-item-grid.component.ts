@@ -68,7 +68,6 @@ import { cloneDeep } from 'lodash';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
-import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
@@ -140,7 +139,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
-    private quantityTakeoffApi: QuantityTakeoffApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
@@ -714,7 +712,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.quantityTakeoffApi.isGridViewUpdated$
+    this.mepGridViewsApiService.isGridViewUpdated$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((updated) => updated && !this.selectedView.isDefaultView)
@@ -724,7 +722,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           viewName: this.selectedView?.name,
         });
         this.toastService.success(message);
-        this.quantityTakeoffApi.setIsGridUpdated(false);
+        this.mepGridViewsApiService.setIsGridUpdated(false);
       });
 
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
@@ -756,7 +754,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.quantityTakeoffApi.selectedView$
+    this.mepGridViewsApiService.selectedView$
       .pipe(
         filter((selectedView) => !!selectedView),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
@@ -1018,7 +1016,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.stateStoring.customLoad = () => this.quantityTakeoffApi.loadSelectedViewGridConfig();
+    this.gridOptions.stateStoring.customLoad = () => this.mepGridViewsApiService.loadSelectedViewGridConfig();
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
