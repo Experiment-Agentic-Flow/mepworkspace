@@ -1,0 +1,33 @@
+export interface CostAllocationItem {
+  id: string;
+  description: string;
+  costCategory: string;
+  cost: number;
+  // Dynamic WBS columns will be added at runtime
+  [key: string]: any;
+}
+
+export enum CostCategory {
+  IndirectLabor = 'IndirectLabor',
+  Overhead = 'Overhead',
+  Prelims = 'Prelims',
+  Quotes = 'Quotes',
+  SubContractor = 'SubContractor'
+}
+
+export enum AllocationStatus {
+  All = 'All',
+  Allocated = 'Allocated',
+  PartlyAllocated = 'PartlyAllocated',
+  NotAllocated = 'NotAllocated'
+}
+
+export interface CostCategoryFilterOption {
+  value: string;
+  text: string;
+}
+
+export interface AllocationStatusFilterOption {
+  value: string;
+  text: string;
+}
