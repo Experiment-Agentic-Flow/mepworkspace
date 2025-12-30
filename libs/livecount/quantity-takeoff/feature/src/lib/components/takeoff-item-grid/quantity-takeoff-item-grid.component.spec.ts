@@ -4,7 +4,6 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   ConnectFileItem,
-  Objects3DIdentifier,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -14,7 +13,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { signal } from '@angular/core';
-import { BehaviorSubject, EMPTY, Observable, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -48,7 +47,6 @@ import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { By } from '@angular/platform-browser';
 import { TRANSLOCO_NUMBER_TRANSFORMER } from '@jsverse/transloco-locale';
-import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
 jest.mock('jquery', () => {
   return {
@@ -77,7 +75,6 @@ let cancelRunSuccessSubject = new Subject<any>();
 let annotationsApi: jest.Mocked<Partial<AnnotationsApi>>;
 let canvasManager: jest.Mocked<Partial<CanvasManager>>;
 let drawingsApi: DrawingsApi;
-let quantityTakeoffApi: QuantityTakeoffApi;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -140,13 +137,6 @@ describe(TakeoffItemGridComponent.name, () => {
       setFieldsToProject: jest.fn(),
       addTakeoffEntry: jest.fn(),
     };
-    quantityTakeoffApi = {
-      objects3DToHighlight$: new Subject<Objects3DIdentifier>(),
-      selectedView$: new Subject<View>(),
-      isGridViewUpdated$: new Subject<boolean>(),
-      setIsGridUpdated: jest.fn(),
-      loadSelectedViewGridConfig: jest.fn(),
-    }
     quantityTakeoffServiceMock = {
       getPsetDefinitions: jest.fn().mockReturnValue(of([])),
       getActiveProperties: jest.fn().mockReturnValue(of([])),
@@ -208,6 +198,10 @@ describe(TakeoffItemGridComponent.name, () => {
       updateMepGridView: jest.fn(),
       getAllMepGridViews: jest.fn(),
       isApplicationSettingsGroupExists$: new Subject<boolean>(),
+      selectedView$: new Subject<View>(),
+      isGridViewUpdated$: new Subject<boolean>(),
+      setIsGridUpdated: jest.fn(),
+      loadSelectedViewGridConfig: jest.fn(),
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
 
@@ -247,7 +241,6 @@ describe(TakeoffItemGridComponent.name, () => {
           provide: QuantityTakeoffGridsNewRowManagementService,
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
-        { provide: QuantityTakeoffApi, useFactory: () => quantityTakeoffApi},
         provideMockStore({ initialState: {} }),
       ],
     })
@@ -1041,10 +1034,10 @@ describe(TakeoffItemGridComponent.name, () => {
           translocoService.translate.mockReturnValueOnce(successMessage);
           component.selectedView = { isDefaultView: false } as View;
 
-          (quantityTakeoffApi.isGridViewUpdated$ as Subject<boolean>).next(true);
+          (mepGridViewsApiService.isGridViewUpdated$ as Subject<boolean>).next(true);
 
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
-          expect(quantityTakeoffApi.setIsGridUpdated).toHaveBeenCalledWith(false);
+          expect(mepGridViewsApiService.setIsGridUpdated).toHaveBeenCalledWith(false);
         });
 
         it('On Cell click it should select the annotation that is linked', () => {
@@ -1149,23 +1142,23 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(typeof component.gridOptions.stateStoring.customLoad).toBe('function');
           });
 
-          it('should call quantityTakeoffApi.loadSelectedViewGridConfig when customLoad is invoked', async () => {
+          it('should call mepGridViewsApiService.loadSelectedViewGridConfig when customLoad is invoked', async () => {
             const mockGridConfig = [
               { id: 'col1', name: 'Column 1', type: 'string', visible: true },
               { id: 'col2', name: 'Column 2', type: 'number', visible: false },
             ];
-            (quantityTakeoffApi.loadSelectedViewGridConfig as jest.Mock).mockResolvedValue(mockGridConfig);
+            (mepGridViewsApiService.loadSelectedViewGridConfig as jest.Mock).mockResolvedValue(mockGridConfig);
 
             component['setUpGridOptions']();
             const result = await component.gridOptions.stateStoring.customLoad();
 
-            expect(quantityTakeoffApi.loadSelectedViewGridConfig).toHaveBeenCalledTimes(1);
+            expect(mepGridViewsApiService.loadSelectedViewGridConfig).toHaveBeenCalledTimes(1);
             expect(result).toEqual(mockGridConfig);
           });
 
           it('should return Promise when invoked', () => {
             const mockGridConfig = [{ id: 'col1', name: 'Column 1' }];
-            (quantityTakeoffApi.loadSelectedViewGridConfig as jest.Mock).mockResolvedValue(mockGridConfig);
+            (mepGridViewsApiService.loadSelectedViewGridConfig as jest.Mock).mockResolvedValue(mockGridConfig);
 
             component['setUpGridOptions']();
             const result = component.gridOptions.stateStoring.customLoad();
@@ -3784,7 +3777,7 @@ describe(TakeoffItemGridComponent.name, () => {
       gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
       quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
       mockSelectedViewSubject = new Subject<any>();
-      (quantityTakeoffApi.selectedView$ as any) = mockSelectedViewSubject.asObservable();
+      (mepGridViewsApiService.selectedView$ as any) = mockSelectedViewSubject.asObservable();
 
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;
