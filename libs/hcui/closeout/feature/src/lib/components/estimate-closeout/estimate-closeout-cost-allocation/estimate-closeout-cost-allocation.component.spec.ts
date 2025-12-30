@@ -21,16 +21,11 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       estimateWbsTreeList: jest.fn(() => [])
     };
 
-    const wbsColumnFactoryMock = {
-      createColumns: jest.fn(() => [])
-    };
-
     await TestBed.configureTestingModule({
       imports: [EstimateCloseoutCostAllocationComponent, CostAllocationGridComponent],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
-        { provide: WbsColumnFactory, useValue: wbsColumnFactoryMock }
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
       ]
     }).compileComponents();
 
