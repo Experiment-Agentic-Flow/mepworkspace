@@ -135,6 +135,7 @@ export class ProtectivedeviceEffects {
       ofType(ProtectivedeviceActions.changeDevice),
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
+
         if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
@@ -151,7 +152,7 @@ export class ProtectivedeviceEffects {
         // Get the current device based on type
         const currentDevice = action.deviceType === CircuitProtectionDeviceType.Ocpd ? deviceCombination.ocpd
           : action.deviceType === CircuitProtectionDeviceType.AddOnRcd ? deviceCombination.rcd
-          : deviceCombination.afdd;
+            : deviceCombination.afdd;
 
         const updatedDevice: ProtectiveDevice = {
           ...currentDevice,
@@ -167,18 +168,32 @@ export class ProtectivedeviceEffects {
           protection: null
         } as ProtectiveDevice;
 
-        const updatedCombination = this.updateDeviceCombination(deviceCombination,action.deviceType, updatedDevice );
+        const updatedCombination = this.updateDeviceCombination(deviceCombination, action.deviceType, updatedDevice);
 
         if (!updatedCombination) {
-          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
-            error: `Unknown device type: ${action.deviceType}` 
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({
+            error: `Unknown device type: ${action.deviceType}`
           }));
         }
 
-        return of(ProtectivedeviceActions.updateCombinationOptions({
+        return of(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
           projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
         }));
       })
+    )
+  );
+
+  changeDeviceUpdateCombinationOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions),
+      switchMap((action) =>
+        of(ProtectivedeviceActions.updateCombinationOptions({
+          projectId: action.projectId,
+          ownerId: action.ownerId,
+          locationId: action.locationId,
+          currentState: action.currentState
+        }))
+      )
     )
   );
 
