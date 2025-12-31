@@ -27,7 +27,7 @@ export class CostAllocationGridColumnDefinition {
 
   private initializeFilterOptions(): void {
     this.costCategoryFilterOptions = [
-      { value: 'All', text: 'All' },
+      { value: CostCategory.All, text: 'All' },
       { value: CostCategory.IndirectLabor, text: 'Indirect Labor' },
       { value: CostCategory.Overhead, text: 'Overhead' },
       { value: CostCategory.Prelims, text: 'Prelims' },
@@ -61,7 +61,7 @@ export class CostAllocationGridColumnDefinition {
     const scope = 'closeoutFeature';
 
     this.costCategoryFilterOptions = [
-      { value: 'All', text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
+      { value: CostCategory.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
       { value: CostCategory.IndirectLabor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`) },
       { value: CostCategory.Overhead, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`) },
       { value: CostCategory.Prelims, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`) },
