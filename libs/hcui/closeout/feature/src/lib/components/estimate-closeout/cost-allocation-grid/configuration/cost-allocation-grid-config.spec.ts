@@ -85,7 +85,7 @@ describe('CostAllocationGridConfig', () => {
 
       expect(options.stateStoring).toBeDefined();
       expect(options.stateStoring.enabled).toBe(true);
-      expect(options.stateStoring.storageKey).toBe('costAllocationGridState');
+      expect(options.stateStoring.type).toBe('localStorage');
     });
   });
 });

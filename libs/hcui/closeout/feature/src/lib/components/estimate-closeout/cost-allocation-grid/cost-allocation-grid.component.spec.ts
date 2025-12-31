@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridComponent } from './cost-allocation-grid.component';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
@@ -21,11 +22,16 @@ describe('CostAllocationGridComponent', () => {
       estimateWbsTreeList: jest.fn(() => [])
     };
 
+    const authenticateApiMock = {
+      userId: jest.fn(() => 'test-user-123')
+    };
+
     await TestBed.configureTestingModule({
       imports: [CostAllocationGridComponent],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
+        { provide: AuthenticateApi, useValue: authenticateApiMock },
         CostAllocationGridConfig,
         CostAllocationGridColumnDefinition
       ]
@@ -49,6 +55,11 @@ describe('CostAllocationGridComponent', () => {
       component.ngOnInit();
       expect(component.gridOptions).toBeDefined();
       expect(component.gridOptions.dataSource).toBeDefined();
+    });
+
+    it('should set per-user storageKey', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
     });
   });
 

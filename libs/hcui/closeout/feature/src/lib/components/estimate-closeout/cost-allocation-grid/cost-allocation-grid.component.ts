@@ -9,6 +9,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { CostAllocationItem } from './models/cost-allocation.models';
@@ -32,6 +33,7 @@ export class CostAllocationGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private authenticateApi = inject(AuthenticateApi);
 
   gridOptions: MEPGridOptions;
   dataSource: DataSource;
@@ -41,6 +43,7 @@ export class CostAllocationGridComponent implements OnInit {
   ngOnInit(): void {
     this.initializeDataSource();
     this.gridOptions = this.gridConfig.getGridOptions(this.dataSource);
+    this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
   }
 
   private initializeDataSource(): void {
