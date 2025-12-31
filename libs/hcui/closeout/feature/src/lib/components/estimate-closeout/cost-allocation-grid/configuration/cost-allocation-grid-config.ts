@@ -1,4 +1,4 @@
-import { Injectable, inject, DestroyRef } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   createGridOptions,
   createSelectionOptions,
@@ -10,8 +10,7 @@ import DataSource from 'devextreme/data/data_source';
 
 @Injectable()
 export class CostAllocationGridConfig {
-  private readonly destroyRef = inject(DestroyRef);
-  private columnDefinitions = inject(CostAllocationGridColumnDefinition);
+  private readonly columnDefinitions = inject(CostAllocationGridColumnDefinition);
 
   getGridOptions(dataSource: DataSource): MEPGridOptions {
     const options = createGridOptions({
@@ -42,8 +41,7 @@ export class CostAllocationGridConfig {
       }),
       stateStoring: {
         enabled: true,
-        type: 'localStorage',
-        storageKey: 'costAllocationGridState'
+        type: 'localStorage'
       }
     });
 

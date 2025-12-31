@@ -3,6 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateCloseoutCostAllocationComponent } from './estimate-closeout-cost-allocation.component';
 import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
 
@@ -21,11 +22,16 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       estimateWbsTreeList: jest.fn(() => [])
     };
 
+    const authenticateApiMock = {
+      userId: jest.fn(() => 'test-user-123')
+    };
+
     await TestBed.configureTestingModule({
       imports: [EstimateCloseoutCostAllocationComponent, CostAllocationGridComponent],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock },
+        { provide: AuthenticateApi, useValue: authenticateApiMock }
       ]
     }).compileComponents();
 
