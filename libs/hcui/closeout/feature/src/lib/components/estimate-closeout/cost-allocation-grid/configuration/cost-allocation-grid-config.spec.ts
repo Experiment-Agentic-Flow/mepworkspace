@@ -1,8 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { TranslocoService } from '@jsverse/transloco';
-import { of } from 'rxjs';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { CostAllocationGridConfig } from './cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
 import DataSource from 'devextreme/data/data_source';
@@ -11,34 +8,19 @@ import ArrayStore from 'devextreme/data/array_store';
 describe('CostAllocationGridConfig', () => {
   let service: CostAllocationGridConfig;
   let mockDataSource: DataSource;
-  let translocoService: TranslocoService;
 
   beforeEach(() => {
-   let costAllocationGridColumnDefinition: CostAllocationGridColumnDefinition;
-   translocoService = MockService(TranslocoService);
-   jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key);
-    Object.defineProperty(translocoService, 'langChanges$', {
-      value: of('en-US'),
-      writable: true,
-    });
-    costAllocationGridColumnDefinition = MockService(CostAllocationGridColumnDefinition, {
+    const costAllocationGridColumnDefinition = MockService(CostAllocationGridColumnDefinition, {
       getColumns: jest.fn(() => [
         { dataField: 'description', caption: 'Description' },
         { dataField: 'costCategory', caption: 'Cost Category' },
       ]),
     });
 
-    const hcuiEstimatesApiMock = {
-      currencySymbol$: of('$'),
-      estimateWbsTreeList: jest.fn(() => [])
-    };
-
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridConfig,
-        { provide: CostAllocationGridColumnDefinition, useValue: costAllocationGridColumnDefinition },
-        { provide: TranslocoService, useValue: translocoService },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
+        { provide: CostAllocationGridColumnDefinition, useValue: costAllocationGridColumnDefinition }
       ]
     });
 
