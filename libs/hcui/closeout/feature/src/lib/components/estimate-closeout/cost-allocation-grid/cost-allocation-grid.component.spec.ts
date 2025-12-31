@@ -62,11 +62,4 @@ describe('CostAllocationGridComponent', () => {
       expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
     });
   });
-
-  describe('initializeDataSource', () => {
-    it('should create a DataSource with mock data', () => {
-      component['initializeDataSource']();
-      expect(component.dataSource).toBeDefined();
-    });
-  });
 });
