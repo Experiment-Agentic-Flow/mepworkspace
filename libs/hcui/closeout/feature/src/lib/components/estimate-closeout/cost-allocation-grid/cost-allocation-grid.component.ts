@@ -32,9 +32,9 @@ import { CostAllocationItem } from './models/cost-allocation.models';
 export class CostAllocationGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
 
-  private gridConfig = inject(CostAllocationGridConfig);
-  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
-  private authenticateApi = inject(AuthenticateApi);
+  private readonly gridConfig = inject(CostAllocationGridConfig);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
 
   gridOptions: MEPGridOptions;
   private dataSource: DataSource;
