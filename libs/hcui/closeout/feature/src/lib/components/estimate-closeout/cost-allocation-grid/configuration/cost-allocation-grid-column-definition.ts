@@ -13,7 +13,7 @@ import {
 @Injectable()
 export class CostAllocationGridColumnDefinition {
   private readonly destroyRef = inject(DestroyRef);
-  private translocoService = inject(TranslocoService);
+  private readonly translocoService = inject(TranslocoService);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
   private currencySymbol = '';
