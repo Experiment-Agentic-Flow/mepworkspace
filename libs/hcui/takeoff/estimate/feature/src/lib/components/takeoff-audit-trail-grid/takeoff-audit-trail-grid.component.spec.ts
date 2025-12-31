@@ -53,6 +53,10 @@ import {
 } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 
+jest.mock('@hcworkspace/hcui/typicals/feature', () => ({
+  TypicalContextMenuComponent: class MockTypicalContextMenuComponent {},
+}));
+
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
@@ -136,6 +140,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let gridRefreshSignal: WritableSignal<number | null>;
   let drawingsApi: DrawingsApi;
   let takeoffAuditTrailGridToolbarHelperService: TakeoffAuditTrailGridToolbarHelperService;
+  let takeoffAuditTrailGridContextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition;
 
   beforeEach(() => {
     takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
@@ -280,7 +285,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getWbsTagsForLineItems: jest.fn(),
     });
 
-    const takeoffAuditTrailGridContextMenuDefinition = MockService(TakeoffAuditTrailGridContextMenuDefinition, {
+    takeoffAuditTrailGridContextMenuDefinition = MockService(TakeoffAuditTrailGridContextMenuDefinition, {
       getContextMenuDefinition: jest.fn().mockReturnValue([]),
     });
 

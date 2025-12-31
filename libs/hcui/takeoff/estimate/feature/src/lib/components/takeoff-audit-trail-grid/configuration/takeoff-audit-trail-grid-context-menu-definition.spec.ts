@@ -1,10 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridContextMenuDefinition } from './takeoff-audit-trail-grid-context-menu-definition';
+
+// Mock the external component to prevent loading its dependencies
+jest.mock('@hcworkspace/hcui/typicals/feature', () => ({
+  TypicalContextMenuComponent: class MockTypicalContextMenuComponent {},
+}));
+
+import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 
 describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
   let service: TakeoffAuditTrailGridContextMenuDefinition;
@@ -17,37 +23,19 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
   ];
 
   beforeEach(() => {
-    (toolbarHelper = MockService(TakeoffAuditTrailGridToolbarHelperService)),
-      {
-        isEditButtonDisabled: jest.fn(),
-        allowDuplicate: jest.fn(),
-        isReplaceButtonDisabled: jest.fn(),
-        allowChangeWorkBreakdown: jest.fn(),
-        isLinkButtonDisabled: jest.fn(),
-        isUnlinkButtonDisabled: jest.fn(),
-        isLinkButtonVisible: jest.fn(),
-        isUnlinkButtonVisible: jest.fn(),
-        canAddToTypical: jest.fn(),
-      };
+    toolbarHelper = MockService(TakeoffAuditTrailGridToolbarHelperService);
+    translocoService = MockService(TranslocoService);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key);
 
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
       providers: [
         TakeoffAuditTrailGridContextMenuDefinition,
         { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: toolbarHelper },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     });
 
     service = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
-    translocoService = TestBed.inject(TranslocoService);
   });
 
   it('should be created', () => {
@@ -393,6 +381,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
         expect(customComponentItem).toBeDefined();
         expect(customComponentItem.id).toBe('typicalCustomComponent');
         expect(customComponentItem.action).toBe('addToTypical');
+        expect(customComponentItem.customComponent).toBeDefined();
         expect(customComponentItem.customComponent).toBe(TypicalContextMenuComponent);
         expect(customComponentItem.disabled).toBe(false);
       });
