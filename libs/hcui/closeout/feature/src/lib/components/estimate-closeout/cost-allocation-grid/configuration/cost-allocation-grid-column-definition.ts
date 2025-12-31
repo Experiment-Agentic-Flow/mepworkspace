@@ -21,26 +21,8 @@ export class CostAllocationGridColumnDefinition {
   private allocationStatusFilterOptions: AllocationStatusFilterOption[] = [];
 
   constructor() {
-    this.initializeFilterOptions();
+    this.updateTranslations();
     this.setupSubscriptions();
-  }
-
-  private initializeFilterOptions(): void {
-    this.costCategoryFilterOptions = [
-      { value: CostCategory.All, text: 'All' },
-      { value: CostCategory.IndirectLabor, text: 'Indirect Labor' },
-      { value: CostCategory.Overhead, text: 'Overhead' },
-      { value: CostCategory.Prelims, text: 'Prelims' },
-      { value: CostCategory.Quotes, text: 'Quotes' },
-      { value: CostCategory.SubContractor, text: 'Sub-contractor' }
-    ];
-
-    this.allocationStatusFilterOptions = [
-      { value: AllocationStatus.All, text: 'All' },
-      { value: AllocationStatus.Allocated, text: 'Allocated' },
-      { value: AllocationStatus.PartlyAllocated, text: 'Partly allocated' },
-      { value: AllocationStatus.NotAllocated, text: 'Not allocated' }
-    ];
   }
 
   private setupSubscriptions(): void {
