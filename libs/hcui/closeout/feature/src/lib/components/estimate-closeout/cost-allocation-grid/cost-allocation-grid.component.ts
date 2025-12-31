@@ -36,7 +36,7 @@ export class CostAllocationGridComponent implements OnInit {
   private authenticateApi = inject(AuthenticateApi);
 
   gridOptions: MEPGridOptions;
-  dataSource: DataSource;
+  private dataSource: DataSource;
 
   constructor(private gridConfig: CostAllocationGridConfig) {}
 
