@@ -3,39 +3,36 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('CostAllocationGridColumnDefinition', () => {
   let service: CostAllocationGridColumnDefinition;
-  let translocoService: jest.Mocked<TranslocoService>;
-  let hcuiEstimatesApi: jest.Mocked<Partial<HcuiEstimatesApi>>;
+  let translocoService: TranslocoService;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
 
   beforeEach(() => {
- let hcuiEstimatesApi: HcuiEstimatesApi;
+    translocoService = MockService(TranslocoService);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key);
+    Object.defineProperty(translocoService, 'langChanges$', {
+      value: of('en-US'),
+      writable: true,
+    });
+
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       currencySymbol$: of('$'),
       estimateWbsTreeList: signal([]),
     });
-    { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
-      translate: jest.fn((key: string) => key),
-      langChanges$: of('en-US')
-    };
-
-    const hcuiEstimatesApiMock = {
-      currencySymbol$: of('$'),
-      estimateWbsTreeList: jest.fn(() => [])
-    };
 
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridColumnDefinition,
-        { provide: TranslocoService, useValue: translocoServiceMock },
-        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
+        { provide: TranslocoService, useValue: translocoService },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi }
       ]
     });
 
     service = TestBed.inject(CostAllocationGridColumnDefinition);
-    translocoService = TestBed.inject(TranslocoService) as jest.Mocked<TranslocoService>;
-    hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi) as jest.Mocked<Partial<HcuiEstimatesApi>>;
   });
 
   it('should be created', () => {
