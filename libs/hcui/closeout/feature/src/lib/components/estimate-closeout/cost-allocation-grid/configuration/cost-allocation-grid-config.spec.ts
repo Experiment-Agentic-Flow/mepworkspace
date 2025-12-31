@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -10,19 +11,22 @@ import ArrayStore from 'devextreme/data/array_store';
 describe('CostAllocationGridConfig', () => {
   let service: CostAllocationGridConfig;
   let mockDataSource: DataSource;
+  let translocoService: TranslocoService;
 
   beforeEach(() => {
    let costAllocationGridColumnDefinition: CostAllocationGridColumnDefinition;
-   costAllocationGridColumnDefinition = MockService(CostAllocationGridColumnDefinition, {
+   translocoService = MockService(TranslocoService);
+   jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key);
+    Object.defineProperty(translocoService, 'langChanges$', {
+      value: of('en-US'),
+      writable: true,
+    });
+    costAllocationGridColumnDefinition = MockService(CostAllocationGridColumnDefinition, {
       getColumns: jest.fn(() => [
         { dataField: 'description', caption: 'Description' },
         { dataField: 'costCategory', caption: 'Cost Category' },
       ]),
     });
-     { provide: CostAllocationGridColumnDefinition, useValue: costAllocationGridColumnDefinition },
-      translate: jest.fn((key: string) => key),
-      langChanges$: of('en-US')
-    };
 
     const hcuiEstimatesApiMock = {
       currencySymbol$: of('$'),
@@ -32,8 +36,8 @@ describe('CostAllocationGridConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridConfig,
-        CostAllocationGridColumnDefinition,
-        { provide: TranslocoService, useValue: translocoServiceMock },
+        { provide: CostAllocationGridColumnDefinition, useValue: costAllocationGridColumnDefinition },
+        { provide: TranslocoService, useValue: translocoService },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiMock }
       ]
     });
