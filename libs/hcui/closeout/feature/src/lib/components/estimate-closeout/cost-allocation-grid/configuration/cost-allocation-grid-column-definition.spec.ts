@@ -54,8 +54,8 @@ describe('CostAllocationGridColumnDefinition', () => {
       expect(selectionColumn).toBeDefined();
       expect(selectionColumn!.type).toBe('selection');
       expect(selectionColumn!.width).toBe(50);
-      expect(selectionColumn!.fixed).toBe(true);
-      expect(selectionColumn!.fixedPosition).toBe('left');
+      expect(selectionColumn!.allowFiltering).toBe(false);
+      expect(selectionColumn!.allowSorting).toBe(false);
     });
 
     it('should include description column', () => {
