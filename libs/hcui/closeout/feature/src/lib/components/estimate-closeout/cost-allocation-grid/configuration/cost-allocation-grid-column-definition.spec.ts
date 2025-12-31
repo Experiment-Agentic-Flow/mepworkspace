@@ -10,7 +10,12 @@ describe('CostAllocationGridColumnDefinition', () => {
   let hcuiEstimatesApi: jest.Mocked<Partial<HcuiEstimatesApi>>;
 
   beforeEach(() => {
-    const translocoServiceMock = {
+ let hcuiEstimatesApi: HcuiEstimatesApi;
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      currencySymbol$: of('$'),
+      estimateWbsTreeList: signal([]),
+    });
+    { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
       translate: jest.fn((key: string) => key),
       langChanges$: of('en-US')
     };
