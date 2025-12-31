@@ -12,7 +12,14 @@ describe('CostAllocationGridConfig', () => {
   let mockDataSource: DataSource;
 
   beforeEach(() => {
-    const translocoServiceMock = {
+   let costAllocationGridColumnDefinition: CostAllocationGridColumnDefinition;
+   costAllocationGridColumnDefinition = MockService(CostAllocationGridColumnDefinition, {
+      getColumns: jest.fn(() => [
+        { dataField: 'description', caption: 'Description' },
+        { dataField: 'costCategory', caption: 'Cost Category' },
+      ]),
+    });
+     { provide: CostAllocationGridColumnDefinition, useValue: costAllocationGridColumnDefinition },
       translate: jest.fn((key: string) => key),
       langChanges$: of('en-US')
     };
