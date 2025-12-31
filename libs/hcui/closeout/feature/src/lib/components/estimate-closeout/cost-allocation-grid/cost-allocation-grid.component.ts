@@ -32,13 +32,12 @@ import { CostAllocationItem } from './models/cost-allocation.models';
 export class CostAllocationGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
 
+  private gridConfig = inject(CostAllocationGridConfig);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private authenticateApi = inject(AuthenticateApi);
 
   gridOptions: MEPGridOptions;
   private dataSource: DataSource;
-
-  constructor(private gridConfig: CostAllocationGridConfig) {}
 
   ngOnInit(): void {
     this.initializeDataSource();
