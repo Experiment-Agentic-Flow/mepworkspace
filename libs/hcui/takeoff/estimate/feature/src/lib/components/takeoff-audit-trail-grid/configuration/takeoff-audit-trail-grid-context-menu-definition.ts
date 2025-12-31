@@ -36,7 +36,13 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       menuItems.push(this.unlink(selectedRows));
     }
 
-    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows), this.addToTypical(selectedRows), this.separator(), this.delete(selectedRows));
+    menuItems.push(
+      this.separator(),
+      this.changeBreakdowns(selectedRows),
+      this.addToTypical(selectedRows),
+      this.separator(),
+      this.delete(selectedRows)
+    );
 
     return menuItems;
   }
@@ -121,9 +127,8 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 
-
   private typicalCustomComponent(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
-    const itemIds = selectedRows.map(row => row.id);
+    const itemIds = selectedRows.map((row) => row.id);
 
     return {
       id: 'typicalCustomComponent',
