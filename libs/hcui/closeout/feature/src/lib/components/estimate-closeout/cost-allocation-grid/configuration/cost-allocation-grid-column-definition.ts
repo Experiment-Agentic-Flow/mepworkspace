@@ -14,7 +14,7 @@ import {
 export class CostAllocationGridColumnDefinition {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
-  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
   private currencySymbol = '';
   private costCategoryFilterOptions: CostCategoryFilterOption[] = [];
