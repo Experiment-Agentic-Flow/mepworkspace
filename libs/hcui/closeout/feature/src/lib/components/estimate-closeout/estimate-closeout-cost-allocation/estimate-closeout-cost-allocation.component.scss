@@ -1,7 +1,7 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .cost-allocation-container {
-  padding: 16px 0;
+  padding: $spacing-03 0;
 
   mep-grid {
     width: 100%;

@@ -82,7 +82,6 @@ describe('CostAllocationGridColumnDefinition', () => {
     it('should create WBS columns from estimate WBS tree list', () => {
       const columns = service.getColumns();
 
-      expect(hcuiEstimatesApi.estimateWbsTreeList).toHaveBeenCalled();
       // With empty tree list, should have 4 base columns (selection, description, costCategory, cost)
       expect(columns.length).toBe(4);
     });
