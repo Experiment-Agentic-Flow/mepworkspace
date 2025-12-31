@@ -52,7 +52,10 @@ describe('CostAllocationGridColumnDefinition', () => {
       const selectionColumn = columns.find(col => col.type === 'selection');
 
       expect(selectionColumn).toBeDefined();
-      expect(selectionColumn?.width).toBe(50);
+      expect(selectionColumn!.type).toBe('selection');
+      expect(selectionColumn!.width).toBe(50);
+      expect(selectionColumn!.fixed).toBe(true);
+      expect(selectionColumn!.fixedPosition).toBe('left');
     });
 
     it('should include description column', () => {
@@ -60,7 +63,9 @@ describe('CostAllocationGridColumnDefinition', () => {
       const descColumn = columns.find(col => col.dataField === 'description');
 
       expect(descColumn).toBeDefined();
-      expect(descColumn?.allowSorting).toBe(true);
+      expect(descColumn!.dataField).toBe('description');
+      expect(descColumn!.allowSorting).toBe(true);
+      expect(descColumn!.allowFiltering).toBe(true);
     });
 
     it('should include cost category column with lookup', () => {
@@ -68,7 +73,10 @@ describe('CostAllocationGridColumnDefinition', () => {
       const costCategoryColumn = columns.find(col => col.dataField === 'costCategory');
 
       expect(costCategoryColumn).toBeDefined();
-      expect(costCategoryColumn?.lookup).toBeDefined();
+      expect(costCategoryColumn!.dataField).toBe('costCategory');
+      expect(costCategoryColumn!.lookup).toBeDefined();
+      expect(costCategoryColumn!.allowSorting).toBe(true);
+      expect(costCategoryColumn!.allowFiltering).toBe(true);
     });
 
     it('should include cost column with currency symbol', () => {
@@ -76,13 +84,40 @@ describe('CostAllocationGridColumnDefinition', () => {
       const costColumn = columns.find(col => col.dataField === 'cost');
 
       expect(costColumn).toBeDefined();
-      expect(costColumn?.dataType).toBe('number');
+      expect(costColumn!.dataField).toBe('cost');
+      expect(costColumn!.dataType).toBe('number');
+      expect(costColumn!.alignment).toBe('right');
+      expect(costColumn!.allowSorting).toBe(true);
+      expect(costColumn!.allowFiltering).toBe(true);
     });
 
     it('should create WBS columns from estimate WBS tree list', () => {
       const columns = service.getColumns();
 
-      // With empty tree list, should have 4 base columns (selection, description, costCategory, cost)
+      expect(columns.length).toBe(4);
+    });
+
+    it('should create WBS columns when tree list is not empty', () => {
+      hcuiEstimatesApi.estimateWbsTreeList = signal([
+        { id: '1', name: 'Work Breakdown', sortOrder: 1, color: '#000000' },
+        { id: '2', name: 'Phase', sortOrder: 2, color: '#000000' }
+      ]);
+
+      const columns = service.getColumns();
+
+      expect(columns.length).toBe(6);
+
+      const wbsColumns = columns.filter(col =>
+        col.dataField === 'workBreakdown1' || col.dataField === 'phase'
+      );
+      expect(wbsColumns.length).toBe(2);
+    });
+
+    it('should handle null or undefined WBS tree list', () => {
+      hcuiEstimatesApi.estimateWbsTreeList = signal(null as any);
+
+      const columns = service.getColumns();
+
       expect(columns.length).toBe(4);
     });
   });
