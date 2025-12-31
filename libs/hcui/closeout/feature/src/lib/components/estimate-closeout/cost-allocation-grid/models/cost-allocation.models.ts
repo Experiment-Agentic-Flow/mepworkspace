@@ -8,6 +8,7 @@ export interface CostAllocationItem {
 }
 
 export enum CostCategory {
+  All = 'All',
   IndirectLabor = 'IndirectLabor',
   Overhead = 'Overhead',
   Prelims = 'Prelims',
