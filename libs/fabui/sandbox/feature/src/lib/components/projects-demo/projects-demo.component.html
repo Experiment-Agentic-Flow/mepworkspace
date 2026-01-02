@@ -195,7 +195,7 @@
 
   <!-- Scrollable Content Area -->
   <div class="scrollable-content">
-  
+
   <!-- Initial Loading with Skeleton -->
   @if (initialLoad() && loading()) {
     <!-- Grid View Skeleton -->
@@ -217,7 +217,7 @@
         }
       </div>
     }
-    
+
     <!-- List View Skeleton -->
     @if (viewMode() === 'list') {
       <div class="projects-grid list-view">
@@ -237,7 +237,7 @@
         }
       </div>
     }
-    
+
     <!-- Table View Skeleton -->
     @if (viewMode() === 'table') {
       <div class="skeleton-table">
@@ -261,7 +261,7 @@
       <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
         tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
-      
+
       <!-- Empty State -->
       @if (filteredProjects().length === 0) {
         <div class="empty-state">
@@ -302,7 +302,7 @@
           }
         </div>
       }
-      
+
       <!-- List View Skeleton -->
       @if (viewMode() === 'list') {
         <div class="projects-grid list-view">
@@ -322,7 +322,7 @@
           }
         </div>
       }
-      
+
       <!-- Table View Skeleton -->
       @if (viewMode() === 'table') {
         <div class="skeleton-table">
@@ -365,7 +365,8 @@
   title="{{ 'projects.createNewProject' | transloco }}"
   subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
   width="900px"
-  (closed)="closeCreateModal()">
+  (closed)="closeCreateModal()"
+  [closeOnBackdropClick]="false">
 
   <!-- Modal Body Content -->
   <div class="modal-body-content">

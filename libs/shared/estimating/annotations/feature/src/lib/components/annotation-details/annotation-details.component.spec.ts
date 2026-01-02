@@ -62,6 +62,7 @@ describe('AnnotationDetailsComponent', () => {
       selectedAnnotationSegmentDetails: signal(undefined),
       selectedAnnotationSegmentsCount: signal({ countedSegments: 0, totalCount: 0 }),
       scheduleAnnotationGroupUpdate: jest.fn(),
+      clearSelectedAnnotations: jest.fn(),
       updateHelper: MockService(AnnotationUpdateHelper, {
         updateGroup_setCircleCounted: jest.fn(),
         updateGroup_setLineCounted: jest.fn(),
@@ -90,6 +91,10 @@ describe('AnnotationDetailsComponent', () => {
       setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
       highlightMeasurementOnHover: jest.fn().mockName('highlightMeasurementOnHover').mockImplementation(),
       clearMeasurementHighlight: jest.fn().mockName('clearMeasurementHighlight').mockImplementation(),
+      selectAnnotationsByMeasurementIdsOnDrawing: jest
+        .fn()
+        .mockName('selectAnnotationsByMeasurementIdsOnDrawing')
+        .mockImplementation(),
     });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
@@ -1469,6 +1474,26 @@ describe('AnnotationDetailsComponent', () => {
       component.onMeasurementLeave();
 
       expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('onSelectAnnotationGroup()', () => {
+    it('should select measurement on current drawing', () => {
+      jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(
+        signal({
+          id: 'drawing-Id',
+          scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } },
+        } as Drawing)
+      );
+
+      const measurementId = 'measurementId';
+      createComponent().onSelectAnnotationGroup(measurementId);
+
+      expect(sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing).toHaveBeenCalledExactlyOnceWith(
+        [measurementId],
+        'drawing-Id',
+        false
+      );
     });
   });
 
