@@ -65,11 +65,11 @@ import {
   getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, OriginTranslated, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -293,6 +293,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
+    this.gridOptions.onCellPrepared = (event) => this.onCellPrepared(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
@@ -343,7 +344,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
-
+    
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({
@@ -782,6 +783,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
   }
 
+  private onCellPrepared = (event) => {
+    const { data, column, rowType, cellElement } = event;
+    const { dataField } = column;
+
+    if (
+      rowType === 'data' &&
+      column.allowEditing &&
+      (data.isAssembly || data.catalog === Catalog.Typical) &&
+      (dataField == this.columnDefinitions.discountMultiplier.dataField ||
+        dataField === this.columnDefinitions.netPrice.dataField ||
+        dataField === this.columnDefinitions.labor.dataField)
+    ) {
+      cellElement.classList.add('read-only-cell');
+    }
+  };
+
   onEditingStart(e) {
     const { data, column } = e;
     const { dataField } = column;
@@ -791,6 +808,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       data.catalog === Catalog.Typical ||
       // Cancel editing discount multiplier when unit price is 0
       (dataField === this.columnDefinitions.discountMultiplier.dataField && data.unitPrice === 0) ||
+      // Cancel editing discount multiplier / net price / labor for assembly library items/ designations
+      ((dataField === this.columnDefinitions.discountMultiplier.dataField ||
+        dataField === this.columnDefinitions.netPrice.dataField ||
+        dataField === this.columnDefinitions.labor.dataField) &&
+        data.isAssembly) ||
       // Cancel editing count/length for items with annotations
       (data.annotationGroupId &&
         (dataField === this.columnDefinitions.count.dataField ||
@@ -817,6 +839,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component.option('onContentReady', ({ component }) => {
           component._$list?.find('.dx-list-item').attr('data-product-id', 'wbsFilterOption');
         });
+      };
+    }
+
+    // Force text selection for editable numeric columns (Net Price, DM, Labor)
+    if (e.parentType === 'dataRow' && 
+        (e.dataField === this.columnDefinitions.netPrice.dataField ||
+         e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
+         e.dataField === this.columnDefinitions.labor.dataField)) {
+      
+      const originalOnInitialized = e.editorOptions.onInitialized;
+      e.editorOptions.onInitialized = (args) => {
+        if (originalOnInitialized) {
+          originalOnInitialized(args);
+        }
+        
+        const component = args.component;
+        if (component) {
+          requestAnimationFrame(() => {
+            const inputElement = component.element()?.querySelector('.dx-texteditor-input');
+            if (inputElement) {
+              inputElement.select();
+            }
+          });
+        }
       };
     }
   }

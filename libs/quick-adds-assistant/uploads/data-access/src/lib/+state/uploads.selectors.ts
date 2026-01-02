@@ -7,7 +7,7 @@ export const getUploadsState = createFeatureSelector<UploadsState>(UPLOADS_FEATU
 export const getIsFileUploading = createSelector(getUploadsState, (state) => state.isFileUploading);
 export const getIsFileUploaded = createSelector(getUploadsState, (state) => state.isFileUploaded);
 export const getLastLoadedAt = createSelector(getUploadsState, (state) => state.lastLoadedAt);
-export const getUploadedFileName = createSelector(getUploadsState, (state) => state.uploadingFileName);
+export const getSelectedFileName = createSelector(getUploadsState, (state) => state.selectedFileName);
 export const getFileUploads = createSelector(getUploadsState, (state) => state.fileUploads);
 export const getResultUploads = createSelector(getUploadsState, (state) => state.resultUploads);
 export const getReloadFileUploadsGrid = createSelector(getUploadsState, (state) => state.reloadFileUploadsGrid);
@@ -19,13 +19,21 @@ export const getIsPaused = createSelector(getUploadsState, (state) => state.isPa
 export const getIsCancelled = createSelector(getUploadsState, (state) => state.isCancelled);
 export const getSelectedResultUploadIds = createSelector(getUploadsState, (state) => state.selectedResultUploadIds);
 export const getAnalyticsDownloadUrl = createSelector(getUploadsState, (state) => state.analyticsDownloadUrl);
-export const getAnalyticsGeneratingInProgress = createSelector(getUploadsState, (state) => state.analyticsGeneratingInProgress);
+export const getAnalyticsGeneratingInProgress = createSelector(
+  getUploadsState,
+  (state) => state.analyticsGeneratingInProgress
+);
 export const getSelectionCleared = createSelector(getUploadsState, (state) => state.selectionCleared);
+export const getIsDeletedFromTrainingData = createSelector(getUploadsState, (state) => state.isDeletedFromTrainingData);
+export const getIsDeletedFromTrainingDataFailed = createSelector(
+  getUploadsState,
+  (state) => state.isDeletedFromTrainingDataFailed
+);
 
 export const uploadsQuery = {
   getIsFileUploading,
   getLastLoadedAt,
-  getUploadedFileName,
+  getSelectedFileName,
   getFileUploads,
   getResultUploads,
   getIsFileUploaded,
@@ -40,4 +48,6 @@ export const uploadsQuery = {
   getAnalyticsDownloadUrl,
   getAnalyticsGeneratingInProgress,
   getSelectionCleared,
+  getIsDeletedFromTrainingData,
+  getIsDeletedFromTrainingDataFailed,
 };
