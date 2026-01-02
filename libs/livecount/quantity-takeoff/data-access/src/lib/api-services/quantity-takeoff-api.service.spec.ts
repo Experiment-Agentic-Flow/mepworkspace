@@ -5,16 +5,8 @@ import * as quantityTakeoffManagerQuery from '../+state/quantity-takeoff-manager
 
 describe('QuantityTakeoffApiService', () => {
   beforeEach(() => {
-    const mepGridViewsFacadeMock = {
-      setIsGridUpdated: jest.fn(),
-      loadSelectedViewGridConfig: jest.fn(),
-    };
     TestBed.configureTestingModule({
-      providers: [QuantityTakeoffApiService, provideMockStore({}),
-        {
-          useValue: mepGridViewsFacadeMock,
-        },
-      ],
+      providers: [QuantityTakeoffApiService, provideMockStore({}),],
     });
   });
 

@@ -10,7 +10,6 @@ import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api'
 })
 export class QuantityTakeoffApiService implements QuantityTakeoffApi {
   objects3DToHighlight$: Observable<Objects3DIdentifier>;
-  
   constructor(private store: Store) {
     this.objects3DToHighlight$ = store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   }
