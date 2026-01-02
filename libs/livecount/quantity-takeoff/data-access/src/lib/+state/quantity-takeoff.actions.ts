@@ -12,11 +12,4 @@ export const quantityTakeoffCommitSuccess = createAction(
 
 export const quantityTakeoffCommitFailure = createAction('[Quantity Takeoff] Commit Failure');
 
-export const activateQuantityTakeoffPanel = createAction('[Quantity Takeoff] Activate Quantity Takeoff Panel');
-
-export const updateTakeoffQuantity = createAction(
-  '[Quantity Takeoff] Update Takeoff Quantity Details',
-  props<{ quantityName: string, quantity: PropertyDetail }>()
-);
-
 export const quantityResolved = createAction('[Quantity Takeoff] Quantity Resolved', props<{ quantityName: string }>());

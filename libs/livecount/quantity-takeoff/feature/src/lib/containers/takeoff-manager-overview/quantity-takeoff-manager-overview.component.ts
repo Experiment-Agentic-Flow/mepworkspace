@@ -20,9 +20,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
   @Input() resizedGridHeight: number;
   filter: FilterOptions;
-  isAddTakeoffItemSliderOpened = false;
-  isTakeoffElementButtonClick = false;
-  selectedRow: QuantityTakeoffItem;
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
@@ -49,25 +46,8 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     }
   }
 
-  onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {
-    if (event?.isTakeoffElementButtonClick) {
-      this.isTakeoffElementButtonClick = event.isTakeoffElementButtonClick;
-    } else {
-      this.isTakeoffElementButtonClick = false;
-    }
-    this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
-  }
-
-  onTakeoffPanelAddTakeoff() {
-    this.quantityTakeoffFacade.commitQuantityTakeoff();
-  }
-
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
-  }
-
-  selectedRowFromGrid(takeoffItem: QuantityTakeoffItem) {
-    this.selectedRow = takeoffItem;
   }
 
   updateInactiveColumnInfo(event: { inactiveColumnInfo?: string[] }) {

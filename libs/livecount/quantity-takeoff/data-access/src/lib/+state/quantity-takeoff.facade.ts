@@ -3,7 +3,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
-import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
@@ -13,22 +12,12 @@ import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quan
  */
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
-  quantityTakeoffCancelled$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
-  quantityTakeoffPanelOpened$: Observable<boolean>;
   constructor(
     private store: Store<any>,
     private actions$: Actions
   ) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
-    this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
-
-    this.quantityTakeoffCancelled$ = this.actions$.pipe(
-      ofType(
-        QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled,
-        QuantityTakeoffPanelAction.quantityTakeoffPanelClosed
-      )
-    );
   }
 
   cancelQuantityTakeoff() {
@@ -39,19 +28,11 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.commitQuantityTakeoff());
   }
 
-  onAddQuantityTakeoffButtonClick() {
-    this.store.dispatch(QuantityTakeoffAction.activateQuantityTakeoffPanel());
-  }
-
   commitSuccess(value: QuantityTakeoffItem) {
     this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
   }
 
   quantityResolved(quantityName: string) {
     this.store.dispatch(QuantityTakeoffAction.quantityResolved({ quantityName }));
-  }
-
-  updateTakeoffQuantity(quantityName: string, quantity: PropertyDetail) {
-    this.store.dispatch(QuantityTakeoffAction.updateTakeoffQuantity({ quantityName, quantity }));
   }
 }

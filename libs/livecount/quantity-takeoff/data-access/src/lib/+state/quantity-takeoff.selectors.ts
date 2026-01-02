@@ -8,10 +8,7 @@ export const getQuantityTakeoffIdState = createSelector(
   getQuantityTakeoffState,
   (state: QuantityTakeoffState) => state.id.value
 );
-export const getPanelState = createSelector(
-  getQuantityTakeoffState,
-  (state: QuantityTakeoffState) => state.quantityTakeoffPanel.isQuantityTakeoffPanelOpen
-);
+
 export const getQuantityTakeoff = createSelector(getQuantityTakeoffState, (state: QuantityTakeoffState) => {
   return {
     id: state.id.value,
@@ -20,7 +17,6 @@ export const getQuantityTakeoff = createSelector(getQuantityTakeoffState, (state
     parentId: state.quantityTakeoffItemDetails.parentId,
     referenceId: state.quantityTakeoffItemDetails.referenceId,
     jobModelId: state.quantityTakeoffItemDetails.jobModelId,
-    ...state.quantityTakeoffItemQuantities,
     estimateId: undefined,
     origin: undefined
   } as QuantityTakeoffItem;

@@ -4,12 +4,9 @@ import {
   quantityTakeoffIdReducer,
   clearPanelRelatedFeatureState,
 } from './quantity-takeoff.reducer';
-import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
-import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import { cloneDeep } from 'lodash';
-import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 import { initialTakeoffManagerState } from './quantity-takeoff-manager/quantity-takeoff-manager.reducer';
 
 describe('TakeoffReducer', () => {
@@ -19,8 +16,6 @@ describe('TakeoffReducer', () => {
     state = cloneDeep({
       id: { value: undefined },
       quantityTakeoffItemDetails: { ...initialDetailState },
-      quantityTakeoffPanel: { ...initialPanelState },
-      quantityTakeoffItemQuantities: { ...initialQuantitiesState },
       quantityTakeoffManager: { ...initialTakeoffManagerState },
     });
   });
@@ -34,17 +29,8 @@ describe('TakeoffReducer', () => {
     });
   });
 
-  describe('commitQuantityTakeoff', () => {
-    it('should activate the quantity takeoff panel', () => {
-      const result = quantityTakeoffIdReducer(state.id, QuantityTakeoffAction.activateQuantityTakeoffPanel());
-
-      expect(result.value).toBeDefined();
-    });
-  });
-
   describe('Metareducer clearPanelRelatedFeatureState ', () => {
     [
-      QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed,
       QuantityTakeoffAction.quantityTakeoffCommitSuccess,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
@@ -69,7 +55,6 @@ describe('TakeoffReducer', () => {
     const populatedState = cloneDeep(state);
     populatedState.id = { value: 'id' } as any;
     populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 1 };
-    populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
     populatedState.quantityTakeoffManager = {
       selectedRowTakeoffItem: undefined,
       isTakeoffManagerLoaded: false,

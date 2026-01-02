@@ -27,7 +27,7 @@ export class TakeoffContainerComponent implements OnInit {
   canvasSplitSize: number;
   splitSizeStorageKey = 'quantity_takeoff_manager_split_size';
   isSplitDisabled = false;
-  isBottomPanelOpen = false;
+  isBottomPanelOpen = true;
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject<void>();
   selectedEstimateId = null;
@@ -70,21 +70,11 @@ export class TakeoffContainerComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
     this.set3DViewerStatus();
-    // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
-    this.resetOnTakeoffFinished();
   }
 
   ngOnDestroy(): void {
     this.quantityTakeoffManagerFacade.clearDrawingSelection();
     this.unsubscribe$.next();
-  }
-
-  private resetOnTakeoffFinished() {
-    this.quantityTakeoffFacade.quantityTakeoffPanelOpened$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isPanelOpen: boolean) => {
-        this.onPanelOpenStateChange(isPanelOpen);
-      });
   }
 
   onDragStart() {
@@ -105,34 +95,8 @@ export class TakeoffContainerComponent implements OnInit {
     this.isSplitDisabled = false;
   }
 
-  onPanelOpenStateChange(isPanelOpen: boolean) {
-    if (isPanelOpen) {
-      this.isSplitDisabled = isPanelOpen;
-      this.collapseBottomPanel();
-    } else {
-      this.isSplitDisabled = isPanelOpen;
-      this.expandBottomPanel();
-    }
-  }
-
   selectedTakeoffIdFromGrid(id: string) {
     this.selectedTakeoffId$.next(id);
-  }
-
-  private collapseBottomPanel() {
-    this.isBottomPanelOpen = false;
-    if (this.splitArea && this.splitComponent) {
-      this.splitComponent.unit = 'pixel';
-      this.bottomPanelSplitSize = 46;
-    }
-  }
-
-  private expandBottomPanel() {
-    this.isBottomPanelOpen = true;
-    if (this.splitArea && this.splitComponent) {
-      this.splitComponent.unit = 'percent';
-      this.getLatestSplitSize();
-    }
   }
 
   private set3DViewerStatus() {

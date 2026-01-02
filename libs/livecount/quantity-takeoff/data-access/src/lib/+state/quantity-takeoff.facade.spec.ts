@@ -61,18 +61,6 @@ describe('QuantityTakeoffFacade', () => {
 
   });
 
-  describe('onAddQuantityTakeoffButtonClick', () => {
-    it('should dispatch action to activate quantity takeoff panel', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffFacade);
-      subject.onAddQuantityTakeoffButtonClick();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.activateQuantityTakeoffPanel());
-    });
-  });
-
   describe('commitSuccess', () => {
     it('should dispatch quantity takeoff commit success action', () => {
       const itemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other, estimateId: '1', origin: OriginType.manual };
@@ -87,20 +75,6 @@ describe('QuantityTakeoffFacade', () => {
     });
   });
 
-  describe('quantityTakeoffPanelOpened$', () => {
-    it('should provide the quantity takeoff panel state', () => {
-      const isOpened = true;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffQuery.getPanelState, isOpened);
-
-      const subject = TestBed.inject(QuantityTakeoffFacade);
-      let panelState;
-      subject.quantityTakeoffPanelOpened$.subscribe((isOpen) => (panelState = isOpen));
-
-      expect(panelState).toEqual(isOpened);
-    });
-  });
-
   describe('quantityResolved', () => {
     it('should dispatch the action that quantity has been resolved', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -110,27 +84,6 @@ describe('QuantityTakeoffFacade', () => {
       subject.quantityResolved('count');
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.quantityResolved({ quantityName: 'count' }));
-    });
-  });
-
-  describe('updateTakeoffQuantitiesInfo', () => {
-    it('should dispatch the action to update Takeoff Quantities Info', () => {
-      let quantity = { quantityTakeoffId: '1', value: 1, annotationId: '1' };
-      let storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      let subject = TestBed.inject(QuantityTakeoffFacade);
-      subject.updateTakeoffQuantity("count", quantity);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateTakeoffQuantity({quantityName: "count", quantity }));
-
-      quantity = { quantityTakeoffId: '1', value: 2, annotationId: '2' };
-      storeMock = TestBed.inject(MockStore);
-
-      subject = TestBed.inject(QuantityTakeoffFacade);
-      subject.updateTakeoffQuantity("length", quantity);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateTakeoffQuantity({quantityName: "length", quantity }));
     });
   });
 });
