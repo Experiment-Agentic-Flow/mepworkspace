@@ -11,8 +11,6 @@ import { ReplaySubject, of, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
-import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
-import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import { QuantityTakeoffEffects } from './quantity-takeoff.effects';
 import { QUANTITY_TAKEOFF_FEATURE_KEY, QuantityTakeoffState } from './quantity-takeoff.reducer';
@@ -26,8 +24,6 @@ describe('QuantityTakeoffEffects', () => {
     featureState = cloneDeep({
       id: { value: null },
       quantityTakeoffItemDetails: { ...initialDetailState },
-      quantityTakeoffPanel: { ...initialPanelState },
-      quantityTakeoffItemQuantities: { ...initialQuantitiesState },
     } as QuantityTakeoffState);
     actions$ = new ReplaySubject(1);
 
@@ -108,33 +104,6 @@ describe('QuantityTakeoffEffects', () => {
         parentId: 'parentId',
         referenceId: 'referenceId',
         jobModelId: 'jobModelId',
-        count: undefined,
-        length: undefined,
-        width: undefined,
-        height: undefined,
-        netVolume: undefined,
-        grossVolume: undefined,
-        bottomSurfaceArea: undefined,
-        topSurfaceArea: undefined,
-        endsSurfaceArea: undefined,
-        referenceSideOpeningSurfaceArea: undefined,
-        oppositeReferenceSideOpeningSurfaceArea: undefined,
-        perimeter: undefined,
-        edgePerimeter: undefined,
-        edgeSurfaceArea: undefined,
-        holeCount: undefined,
-        holePerimeter: undefined,
-        holeSurfaceArea: undefined,
-        referenceSideSurfaceArea: undefined,
-        oppositeReferenceSideSurfaceArea: undefined,
-        verticalSurfaceArea: undefined,
-        elementSurfaceArea: undefined,
-        floorSurfaceArea: undefined,
-        treadSurfaceArea: undefined,
-        sideSurfaceArea: undefined,
-        activeQuantity: undefined,
-        inActiveQuantityName: undefined,
-        annotationGroups: [],
         estimateId: '',
       };
       let service = TestBed.inject(QuantityTakeoffService);

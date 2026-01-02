@@ -46,9 +46,7 @@ describe('TakeoffContainerComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     quantityTakeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffCancelled$: EMPTY,
       quantityTakeoffItem$: of(newItem),
-      quantityTakeoffPanelOpened$: of(false),
     });
     spyOnAllFunctions(quantityTakeoffFacade);
 
@@ -121,19 +119,6 @@ describe('TakeoffContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show spinner initially when quantity takeoff is loading', () => {
-    const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.isQuantityTakeoffLoading = signal(true);
-
-    createComponent();
-    fixture.detectChanges();
-
-    const spinnerDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(spinnerDirective.mepSpinner).toBeTruthy();
-    expect(spinnerDirective.mepSpinnerPosition).toEqual('centre');
-    expect(spinnerDirective.mepSpinnerSize).toEqual('small');
-  });
-
   it('should be configured to load the component with the newly calculated canvas and bottom panel sizes based on the locally stored split size', () => {
     const localStorageService = TestBed.inject(LocalStorageService);
     jest.spyOn(localStorageService, 'get').mockReturnValue(50);
@@ -156,31 +141,6 @@ describe('TakeoffContainerComponent', () => {
     expect(component.showIframeHider).toBeFalsy();
     expect(localStorageSpy).toHaveBeenCalledExactlyOnceWith(component.splitSizeStorageKey, 65);
     expect(component.newGridHeight).toBe(65);
-  });
-
-  it('should collapse bottom panel on side panel open', () => {
-    createComponent();
-    const event = { element: { nativeElement: { id: 'split area' } } };
-    component.splitArea = <any>[event];
-    component.splitComponent = { unit: 'percent' } as any;
-
-    component.onPanelOpenStateChange(true);
-    expect(component.isSplitDisabled).toBeTrue();
-    expect(component.isBottomPanelOpen).toBeFalse();
-    expect(component.splitComponent.unit).toEqual('pixel');
-    expect(component.bottomPanelSplitSize).toEqual(46);
-  });
-
-  it('should expand bottom panel on side panel close', () => {
-    createComponent();
-    const event = { element: { nativeElement: { id: 'split area' } } };
-    component.splitArea = <any>[event];
-    component.splitComponent = { unit: 'pixel' } as any;
-
-    component.onPanelOpenStateChange(false);
-    expect(component.isSplitDisabled).toBeFalse();
-    expect(component.isBottomPanelOpen).toBeTrue();
-    expect(component.splitComponent.unit).toEqual('percent');
   });
 
   describe('showBottomPanel$', () => {

@@ -1,6 +1,5 @@
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import {
-  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   ConnectFileItem,
@@ -62,7 +61,6 @@ let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
-let quantityTakeoffItemQuantitiesFacade: jest.Mocked<Partial<QuantityTakeoffItemQuantitiesFacade>>;
 let stateService: jest.Mocked<Partial<StateService>>;
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
@@ -240,7 +238,6 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
         { provide: ModelsApi, useValue: modelsApi },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacade },
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
         { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: CanvasManager, useFactory: () => canvasManager },
