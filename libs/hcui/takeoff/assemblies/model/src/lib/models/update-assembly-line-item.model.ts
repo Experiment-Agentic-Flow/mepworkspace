@@ -10,7 +10,7 @@ export interface AssemblyHeaderUpdate {
 }
 
 export interface AssemblyComponentUpdate {
-  id: string;
+  lineItemId: string;
   calculationBaseType?: string;
   itemFrequency?: number;
   itemQuantity?: number;
@@ -19,6 +19,7 @@ export interface AssemblyComponentUpdate {
 export interface NewAssemblyComponent extends ComponentDefinition {
   id?: string;
   catalog: string;
+  calculationBaseType: string;
   itemFrequency: number;
   itemQuantity: number;
 }
@@ -26,24 +27,8 @@ export interface NewAssemblyComponent extends ComponentDefinition {
 export interface UpdateAssemblyLineItemRequest {
   lineItemId: string;
   estimateId: string;
-
-  /**
-   * Header updates
-   */
-  header?: AssemblyHeaderUpdate
-
-  /** 
-   * Components to be created
-   */
+  headerUpdate?: AssemblyHeaderUpdate
   newComponents: NewAssemblyComponent[];
-
-  /**
-   * Components to be updated
-   */
-  updatedComponents: AssemblyComponentUpdate[];
-
-  /**
-   * Components to be deleted
-   */
+  componentUpdates: AssemblyComponentUpdate[];
   deletedComponentIds: string[];
 }

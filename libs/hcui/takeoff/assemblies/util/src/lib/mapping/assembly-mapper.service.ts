@@ -215,6 +215,7 @@ export class AssemblyMapperService {
 
   mapAssemblyItemToNewAssemblyComponent(item: AssemblyItem): NewAssemblyComponent {
     return {
+      calculationBaseType: item.calculationBase,
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
       color: item.componentProperties?.color,

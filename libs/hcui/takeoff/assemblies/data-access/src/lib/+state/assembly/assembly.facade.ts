@@ -12,6 +12,7 @@ export class AssemblyFacade {
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
+  isAssemblyChanged$: Observable<boolean>;
 
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
@@ -19,6 +20,7 @@ export class AssemblyFacade {
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
+    this.isAssemblyChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyChanged);
   }
 
   assemblySelectedForTakeoff(

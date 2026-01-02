@@ -6,8 +6,8 @@ export function trackComponentAdded(changes: AssemblyChangeTracking, newComponen
 
   return {
     ...changes,
-    newAssemblyComponents: {
-      ...changes?.newAssemblyComponents,
+    newComponents: {
+      ...changes?.newComponents,
       [newComponent.assemblyItemId]: newComponent,
     },
   };
@@ -20,20 +20,20 @@ export function trackComponentUpdated(
   if(!changes) return;
 
   const updatedChanges = { ...changes };
-  if (updatedChanges.newAssemblyComponents?.[componentUpdate.id]) {
-    updatedChanges.newAssemblyComponents = {
-      ...updatedChanges.newAssemblyComponents,
-      [componentUpdate.id]: {
-        ...updatedChanges.newAssemblyComponents[componentUpdate.id],
+  if (updatedChanges.newComponents?.[componentUpdate.lineItemId]) {
+    updatedChanges.newComponents = {
+      ...updatedChanges.newComponents,
+      [componentUpdate.lineItemId]: {
+        ...updatedChanges.newComponents[componentUpdate.lineItemId],
         ...componentUpdate,
       },
     };
     return updatedChanges;
   }
-  updatedChanges.updatedAssemblyComponents = {
-    ...updatedChanges.updatedAssemblyComponents,
-    [componentUpdate.id]: {
-      ...updatedChanges.updatedAssemblyComponents?.[componentUpdate.id],
+  updatedChanges.componentUpdates = {
+    ...updatedChanges.componentUpdates,
+    [componentUpdate.lineItemId]: {
+      ...updatedChanges.componentUpdates?.[componentUpdate.lineItemId],
       ...componentUpdate,
     },
   };
@@ -47,17 +47,17 @@ export function trackComponentRemoved(
   if(!changes) return;
   
   const updatedChanges = { ...changes };
-  if (updatedChanges.newAssemblyComponents?.[deletedAsemblyItemId]) {
-    const { [deletedAsemblyItemId]: _, ...newAssemblyComponents } = updatedChanges.newAssemblyComponents;
-    updatedChanges.newAssemblyComponents = newAssemblyComponents;
+  if (updatedChanges.newComponents?.[deletedAsemblyItemId]) {
+    const { [deletedAsemblyItemId]: _, ...newAssemblyComponents } = updatedChanges.newComponents;
+    updatedChanges.newComponents = newAssemblyComponents;
     return updatedChanges;
   }
-  if (updatedChanges.updatedAssemblyComponents?.[deletedAsemblyItemId]) {
-    const { [deletedAsemblyItemId]: _, ...updatedAssemblyComponents } = updatedChanges.updatedAssemblyComponents;
-    updatedChanges.updatedAssemblyComponents = updatedAssemblyComponents;
+  if (updatedChanges.componentUpdates?.[deletedAsemblyItemId]) {
+    const { [deletedAsemblyItemId]: _, ...componentUpdates } = updatedChanges.componentUpdates;
+    updatedChanges.componentUpdates = componentUpdates;
   }
-  updatedChanges.deletedAssemblyComponentIds = [
-    ...(updatedChanges.deletedAssemblyComponentIds ?? []),
+  updatedChanges.deletedComponentIds = [
+    ...(updatedChanges.deletedComponentIds ?? []),
     deletedAsemblyItemId,
   ];
   return updatedChanges;
@@ -71,8 +71,8 @@ export function trackHeaderUpdated(
 
   const updatedChanges: AssemblyChangeTracking = {
     ...changes,
-    headerChanges: {
-      ...changes.headerChanges || {},
+    headerUpdates: {
+      ...changes.headerUpdates || {},
       ...headerUpdate,
     },
   };

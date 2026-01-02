@@ -71,16 +71,16 @@ export const assemblyTakeoffReducer = createReducer(
     isRecommendedAssembly: true,
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
-    console.log("assemblySelectedForEdit in assemblyTakeoffReducer");
     return ({
     ...state,
-    assemblyChanges: { headerChanges: { }, newAssemblyComponents: {}, updatedAssemblyComponents: {}, deletedAssemblyComponentIds: [] },
+    assemblyChanges: { headerUpdates: { }, newComponents: {}, componentUpdates: {}, deletedComponentIds: [] },
     isExistingAssembly: true,
     isRecommendedAssembly: false,
     originalAssembly: action.assembly,
   })}),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
+    contentCatalog: action.assembly.catalog,
     assemblyCount: action.assembly.count,
     assemblyLength: action.assembly.length,
     assemblyType: action.assembly.assemblyType,
@@ -118,7 +118,6 @@ export const assemblyTakeoffReducer = createReducer(
     }),
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
-    console.log("assemblyCountChanged in assemblyTakeoffReducer");
     var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
 
     return {
@@ -141,7 +140,6 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyAction.assemblyLengthChanged, (state, action) => {
-    console.log("assemblyLengthChanged in assemblyTakeoffReducer");
     var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
 
     return {
@@ -188,7 +186,7 @@ export const assemblyTakeoffReducer = createReducer(
     }
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
-      id: action.assemblyItemId,
+      lineItemId: action.assemblyItemId,
       itemQuantity: action.count,
     });
 
@@ -223,7 +221,7 @@ export const assemblyTakeoffReducer = createReducer(
     }
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
-      id: action.assemblyItemId,
+      lineItemId: action.assemblyItemId,
       itemFrequency: action.frequency,
     });
     return {
@@ -265,7 +263,7 @@ export const assemblyTakeoffReducer = createReducer(
     }
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges,{
-      id:  item.assemblyItemId,
+      lineItemId:  item.assemblyItemId,
       calculationBaseType: action.calculationBase,
     });
     return {
