@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
-import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
+import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
@@ -44,13 +44,7 @@ export class ProjectDetailsSidebarComponent {
   }
 
   formatDate(date: string | Date): string {
-    if (!date) return 'N/A';
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    return dateObj.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return formatDateShortMonth(date);
   }
 
   getProjectAddress(): string {
