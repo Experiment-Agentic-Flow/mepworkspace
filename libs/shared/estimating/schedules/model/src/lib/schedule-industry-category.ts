@@ -4,7 +4,7 @@ export const ELECTRICAL_CATEGORIES = new Set<ScheduleCategory>([
   ScheduleCategory.communications,
   ScheduleCategory.conduitsAndRaceways,
   ScheduleCategory.fireAlarm,
-  ScheduleCategory.lightingFixtures,
+  ScheduleCategory.scheduleLightingFixtures,
   ScheduleCategory.motorsAndControls,
   ScheduleCategory.motorizedAndHVACEquipment,
   ScheduleCategory.outletsAndReceptacles,
