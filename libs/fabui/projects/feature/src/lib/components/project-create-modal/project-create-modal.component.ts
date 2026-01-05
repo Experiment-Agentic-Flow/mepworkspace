@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, InputSignal, output, signal } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ModalComponent } from '@hcworkspace/fabui/shared/feature';
@@ -79,10 +79,8 @@ export class ProjectCreateModalComponent {
     return parts.length > 0 ? parts.join('-') : '';
   });
 
-  constructor(
-    public projectsFacade: ProjectsFacade,
-    private modusWcDateFormatPipe: ModusWcDateFormatPipe
-  ) {}
+  public readonly projectsFacade = inject(ProjectsFacade);
+  private readonly modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
 
   // Modal handlers
   closeCreateModal(): void {
