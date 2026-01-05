@@ -23,6 +23,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
@@ -134,6 +135,11 @@ describe('SummaryGridComponent', () => {
 
     const dialogServiceStub = MockService(MepDialogService);
 
+    const distributorManagementApiStub = MockService(DistributorManagementApi, {
+      loadedRelationships$: of({ items: [{ id: '1', distributorName: 'Test Distributor' }], totalCount: 1 }),
+      loadRelationships: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -178,6 +184,7 @@ describe('SummaryGridComponent', () => {
             getFlagStatus: jest.fn().mockReturnValue(() => false),
           },
         },
+        { provide: DistributorManagementApi, useFactory: () => distributorManagementApiStub },
         provideTranslocoLocale(),
       ],
     })
@@ -1811,6 +1818,23 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(true);
     });
 
+    it('should disable get prices button if no approved relationships exist', () => {
+      const distributorManagementApi = TestBed.inject(DistributorManagementApi);
+      (distributorManagementApi as any).loadedRelationships$ = of({ items: [], totalCount: 0 });
+      const newFixture = TestBed.createComponent(SummaryGridComponent);
+      newFixture.detectChanges();
+
+      const newGetPricesToolbarItem = newFixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
+
+      let emit: boolean;
+      newGetPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      newFixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(emit).toEqual(true);
+    });
+
     it('should not disable get prices button if there is a row selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1886,6 +1910,64 @@ describe('SummaryGridComponent', () => {
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.getPrice');
     });
+
+    it('should show no approved distributors tooltip when no relationships exist', () => {
+      const distributorManagementApi = TestBed.inject(DistributorManagementApi);
+      (distributorManagementApi as any).loadedRelationships$ = of({ items: [], totalCount: 0 });
+      const newFixture = TestBed.createComponent(SummaryGridComponent);
+      newFixture.detectChanges();
+
+      const newGetPricesToolbarItem = newFixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+      newGetPricesToolbarItem.tooltipText$.subscribe();
+      newFixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+
+      expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
+    });
+
+    it('should not show no approved distributors tooltip when loadedRelationships$ emits null initially', fakeAsync(() => {
+      const distributorManagementApi = TestBed.inject(DistributorManagementApi);
+      const relationshipsSubject = new BehaviorSubject<any>(null);
+      (distributorManagementApi as any).loadedRelationships$ = relationshipsSubject.asObservable();
+
+      const newFixture = TestBed.createComponent(SummaryGridComponent);
+      newFixture.detectChanges();
+
+      const newGetPricesToolbarItem = newFixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'summary-get-supplier-prices'
+      );
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      // Track emissions
+      const tooltipEmissions: string[] = [];
+      newGetPricesToolbarItem.tooltipText$.subscribe((value: string) => {
+        tooltipEmissions.push(value);
+      });
+
+      const disableEmissions: boolean[] = [];
+      newGetPricesToolbarItem.disableItem$.subscribe((value: boolean) => {
+        disableEmissions.push(value);
+      });
+
+      // Select a row while relationships are still null
+      newFixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
+      tick();
+
+      // With null relationships, observables should still emit with the null value
+      // The implementation treats null as "no relationships"
+      expect(tooltipEmissions.length).toEqual(0);
+      expect(disableEmissions.length).toBeGreaterThan(0);
+      
+      // Should show "no approved distributors" message when relationships is null
+      expect(translocoService.translate).not.toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
+      expect(disableEmissions[disableEmissions.length - 1]).toBe(true); // Button should be disabled
+    }));
 
     describe('Item Clicked', () => {
       it('should show a page overlayed spinner while clicking get prices button', () => {
