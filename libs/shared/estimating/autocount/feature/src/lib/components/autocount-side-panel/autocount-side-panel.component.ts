@@ -40,7 +40,7 @@ export class AutoCountSidePanelComponent {
       .reduce((groups, search) => {
         const category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
 
-        let existingGroup = groups.find((group) => group.category.toLowerCase() === category.toLowerCase());
+        let existingGroup = groups.find((group) => group.category === category);
         if (!existingGroup) {
           existingGroup = {
             category: category,
