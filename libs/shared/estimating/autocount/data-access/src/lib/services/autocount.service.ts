@@ -145,14 +145,14 @@ export class AutocountService {
 
   runAIForSelectedDrawingsV2(
     estimateId: string,
-   drawings: { pngDrawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[]
+   drawings: { drawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[]
   ): Observable<{ data: boolean }> {
     const body = {
       estimateId,
       drawings,
     };
 
-    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/v2/pattern/ai/start`, body);
+    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
   }
 
 

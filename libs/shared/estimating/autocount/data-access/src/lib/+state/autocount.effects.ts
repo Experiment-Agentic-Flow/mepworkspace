@@ -423,14 +423,14 @@ export class AutocountEffects {
       ofType(AutocountActions.runAIForSelectedDrawingsV2),
       withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
       concatMap(([action, pendingAIDetection, doneAIDetections]) => {
-        const filteredDrawings: { pngDrawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[] = [];
+        const filteredDrawings: { drawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[] = [];
 
        action.drawingsUrls.forEach((drawingUrl) => {
           const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
           const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
 
           if (!existPendingAIDetection && !existDoneAIDetection) {
-           filteredDrawings.push({ pngDrawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: action.categories, scheduleItems: action.scheduleItems } );
+           filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: action.categories, scheduleItems: action.scheduleItems } );
           } else {
             let added = false;
 
@@ -440,7 +440,7 @@ export class AutocountEffects {
               );
 
               if (differentCategories.length > 0) {
-                filteredDrawings.push({ pngDrawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: action.scheduleItems } );
+                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: action.scheduleItems } );
                 added = true;
               }
             }
@@ -451,7 +451,7 @@ export class AutocountEffects {
               );
 
               if (differentCategories.length > 0) {
-                filteredDrawings.push({ pngDrawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: action.scheduleItems} );
+                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: action.scheduleItems} );
               }
             }
           }
@@ -466,7 +466,7 @@ export class AutocountEffects {
             if (result.data) {
               return AutocountActions.runAIForSelectedDrawingsSuccess({
                 drawings: filteredDrawings.map(d => {
-                  return { drawingUrl: d.pngDrawingUrl, categories: d.categories, scheduleItems: d.scheduleItems };
+                  return { drawingUrl: d.drawingUrl, categories: d.categories, scheduleItems: d.scheduleItems };
                 }),
               });
             } else {
