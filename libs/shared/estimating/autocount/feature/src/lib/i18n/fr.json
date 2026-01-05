@@ -161,7 +161,7 @@
     "heatExchangers": "Échangeurs de chaleur",
     "hvacSystems": "Systèmes CVC",
     "insulation": "Isolation",
-    "scheduleLightingFixtures": "Luminaires",
+    "lightingFixtures": "Luminaires",
     "mechanicalEquipment": "Équipement mécanique",
     "meters": "Mètres",
     "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
