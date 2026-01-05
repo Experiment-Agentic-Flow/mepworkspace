@@ -80,14 +80,6 @@
       }
     }
 
-    // Footer toolbar (Cancel / Replace buttons)
-    .dx-popup-bottom {
-      padding: 8px 24px 6px;
-      .dx-toolbar-items-container {
-        padding-bottom: 5px;
-      }
-    }
-
     // Close button in header
     .close-icon-holder {
       background: transparent;
@@ -107,6 +99,39 @@
     #btnReplaceAssembly,
     #btnCancelReplaceAssembly {
       border-radius: 2px;
+    }
+  }
+
+  // Footer toolbar (Cancel / Replace buttons)
+  .dx-popup-bottom {
+    padding: 8px 24px 6px;
+
+    .dx-toolbar-items-container {
+      padding-bottom: 5px;
+    }
+
+    // Checkbox styling
+    .replace-checkbox {
+      display: flex;
+      align-items: center;
+
+      #replaceAssemblyCheckbox {
+        margin-right: 6px;
+      }
+
+      .replace-checkbox-text {
+        font-family: $primary-font;
+        font-size: 12px;
+        line-height: 18px;
+        letter-spacing: 0.0025em;
+        color: $col_black;
+        margin-left: 0;
+      }
+    }
+
+    .small-checkbox {
+      display: flex;
+      align-items: center;
     }
   }
 }

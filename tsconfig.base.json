@@ -168,8 +168,11 @@
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
 
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
-
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
+      "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
+
+      "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
+      "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],
 
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
@@ -345,6 +348,9 @@
       "@hcworkspace/shared/application/network/feature": ["libs/shared/application/network/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
+      "@hcworkspace/shared/content/distributor/management/api": [
+        "libs/shared/content/distributor/management/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/distributor/management/data-access": [
         "libs/shared/content/distributor/management/data-access/src/index.ts"
       ],
