@@ -8,6 +8,7 @@ import {
   OnInit,
   ViewChild,
   computed,
+  inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -49,6 +50,9 @@ interface SelectOption {
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly router = inject(Router);
+  private readonly modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
+  public readonly projectsFacade = inject(ProjectsFacade);
   private scrollContainer: HTMLElement | null = null;
   private scrollHandler: (() => void) | null = null;
 
@@ -265,11 +269,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     return Math.round(totalCompletion / allProjects.length);
   }
 
-  constructor(
-    public projectsFacade: ProjectsFacade,
-    private router: Router,
-    private modusWcDateFormatPipe: ModusWcDateFormatPipe
-  ) {
+  constructor() {
     // Use combineLatest to ensure all data is available together
     combineLatest({
       projects: this.projectsFacade.projects$,

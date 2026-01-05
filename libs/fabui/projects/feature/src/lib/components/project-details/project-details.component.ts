@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -62,11 +62,11 @@ export class ProjectDetailsComponent implements OnInit {
   // Project tags
   projectTags = computed(() => this.project()?.tags || []);
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private projectsFacade: ProjectsFacade
-  ) {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly projectsFacade = inject(ProjectsFacade);
+
+  constructor() {
     // Get projectId from route IMMEDIATELY in constructor
     const id = this.route.snapshot.paramMap.get('projectId');
     if (id) {
