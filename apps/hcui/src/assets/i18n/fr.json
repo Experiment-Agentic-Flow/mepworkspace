@@ -235,10 +235,7 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer",
-      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
-      "summaryUserLaborTooltip": "Travail défini par l'utilisateur"
+      "clear": "Supprimer"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -281,6 +278,7 @@
     "pricing": {
       "getPrice": "Obtenez les prix des fournisseurs",
       "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+      "noApprovedDistributors": "Pour obtenir les prix, ajoutez d'abord les fournisseurs dans Mes fournisseurs",
       "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
       "getPriceTrialUserTooltip": "«Obtenir les prix» n'est pas disponible pour les utilisateurs de la version de test"
     },

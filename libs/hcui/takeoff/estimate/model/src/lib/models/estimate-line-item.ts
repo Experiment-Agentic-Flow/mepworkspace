@@ -80,4 +80,5 @@ export interface ComponentProperties {
   color?: string;
   finish?: string;
   upc?: string;
+  tsi?: string;
 }

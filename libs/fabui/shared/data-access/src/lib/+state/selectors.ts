@@ -1,3 +1,7 @@
+// *** IMPORTANT ***
+// shared/data-access is currently only used by the Sandbox projects-demo component.
+// The selectors below will be dropped in the future.
+
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DataAccessState, FABUI_FEATURE_KEY } from './reducer';
 

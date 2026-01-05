@@ -75,15 +75,20 @@ export class QuickAddsAssistantUploadsEffects {
     this.actions$.pipe(
       ofType(UploadsActions.uploadResult),
       switchMap((action) =>
-        this.uploadsService.uploadResult(action.files.map((file) => file.name)).pipe(
-          switchMap((response) =>
-            from(this.uploadsService.uploadMultipleFilesToBlob(action.files, response.uploadUrls)).pipe(
-              switchMap(() => [UploadsActions.uploadResultSuccess(), UploadsActions.reloadResultUploadsGrid()]),
-              catchError((error) => of(UploadsActions.uploadResultFailure({ errorMessage: error.message })))
-            )
-          ),
-          catchError((error) => of(UploadsActions.uploadResultFailure({ errorMessage: error.message })))
-        )
+        this.uploadsService
+          .uploadResult(
+            action.files.map((file) => file.name),
+            action.isTrainingData
+          )
+          .pipe(
+            switchMap((response) =>
+              from(this.uploadsService.uploadMultipleFilesToBlob(action.files, response.uploadUrls)).pipe(
+                switchMap(() => [UploadsActions.uploadResultSuccess(), UploadsActions.reloadResultUploadsGrid()]),
+                catchError((error) => of(UploadsActions.uploadResultFailure({ errorMessage: error.message })))
+              )
+            ),
+            catchError((error) => of(UploadsActions.uploadResultFailure({ errorMessage: error.message })))
+          )
       )
     )
   );
@@ -229,6 +234,24 @@ export class QuickAddsAssistantUploadsEffects {
           catchError((error) => {
             return of(
               UploadsActions.generateAnalyticsReportFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  deleteFromTrainingData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.deleteFromTrainingData),
+      concatMap((action) => {
+        return this.uploadsService.deleteFromTrainingData(action.reportId).pipe(
+          switchMap(() => [UploadsActions.deleteFromTrainingDataSuccess(), UploadsActions.reloadResultUploadsGrid()]),
+          catchError((error) => {
+            return of(
+              UploadsActions.deleteFromTrainingDataFailure({
                 errorMessage: error,
               })
             );
