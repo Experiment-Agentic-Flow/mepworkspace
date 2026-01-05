@@ -346,67 +346,70 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
       });
     });
 
-    [true, false].forEach((hasGraphicalTakeoff) => {
-      it('should include the add to typical menu item with correct properties', () => {
-        const translatedText = 'Add to Typical';
-        jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
-        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+    describe('Add to Typical menu item', () => {
+      [true, false].forEach((hasGraphicalTakeoff) => {
+        it('should include the add to typical menu item with correct properties', () => {
+          const translatedText = 'Add to Typical';
+          jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+          jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
 
-        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
-        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+          const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+          const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
 
-        expect(addToTypicalMenuItem).toBeDefined();
-        expect(addToTypicalMenuItem.text).toBe(translatedText);
-        expect(addToTypicalMenuItem.action).toBe('addToTypical');
-        expect(Array.isArray(addToTypicalMenuItem.items)).toBe(true);
-        expect(addToTypicalMenuItem.items.length).toBe(1);
-        expect(addToTypicalMenuItem.disabled).toBe(false);
+          expect(addToTypicalMenuItem).toBeDefined();
+          expect(addToTypicalMenuItem.text).toBe(translatedText);
+          expect(addToTypicalMenuItem.action).toBe('addToTypical');
+          expect(Array.isArray(addToTypicalMenuItem.items)).toBe(true);
+          expect(addToTypicalMenuItem.items.length).toBe(1);
+          expect(addToTypicalMenuItem.disabled).toBe(false);
+        });
       });
-    });
 
-    [true, false].forEach((hasGraphicalTakeoff) => {
-      it('should include custom component in add to typical submenu', () => {
-        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+      [true, false].forEach((hasGraphicalTakeoff) => {
+        it('should include custom component in add to typical submenu', () => {
+          jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
 
-        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
-        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
-        const customComponentItem = addToTypicalMenuItem.items[0];
+          const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+          const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+          const customComponentItem = addToTypicalMenuItem.items[0];
 
-        expect(customComponentItem).toBeDefined();
-        expect(customComponentItem.id).toBe('typicalCustomComponent');
-        expect(customComponentItem.action).toBe('addToTypical');
-        expect(customComponentItem.customComponent).toBeDefined();
-        expect(customComponentItem.customComponent).toBe(TypicalContextMenuComponent);
-        expect(customComponentItem.disabled).toBe(false);
+          expect(customComponentItem).toBeDefined();
+          expect(customComponentItem.id).toBe('typicalCustomComponent');
+          expect(customComponentItem.text).toBe('');
+          expect(customComponentItem.action).toBe('addToTypical');
+          expect(customComponentItem.customComponent).toBeDefined();
+          expect(customComponentItem.customComponent).toBe(TypicalContextMenuComponent);
+          expect(customComponentItem.disabled).toBe(false);
+        });
       });
-    });
 
-    [true, false].forEach((hasGraphicalTakeoff) => {
-      it('should pass correct item ids to custom component inputs', () => {
-        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+      [true, false].forEach((hasGraphicalTakeoff) => {
+        it('should pass correct item ids to custom component inputs', () => {
+          jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
 
-        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
-        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
-        const customComponentItem = addToTypicalMenuItem.items[0];
+          const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+          const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+          const customComponentItem = addToTypicalMenuItem.items[0];
 
-        expect(customComponentItem.customComponentInputs).toBeDefined();
-        expect(customComponentItem.customComponentInputs.itemIdsToAdd).toEqual(['1', '2']);
+          expect(customComponentItem.customComponentInputs).toBeDefined();
+          expect(customComponentItem.customComponentInputs.itemIdsToAdd).toEqual(['1', '2']);
+        });
       });
-    });
 
-    [true, false].forEach((hasGraphicalTakeoff) => {
-      it('should include placeholder handlers for custom component outputs', () => {
-        jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
+      [true, false].forEach((hasGraphicalTakeoff) => {
+        it('should include placeholder handlers for custom component outputs', () => {
+          jest.spyOn(toolbarHelper, 'canAddToTypical').mockReturnValue(true);
 
-        const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
-        const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
-        const customComponentItem = addToTypicalMenuItem.items[0];
+          const result = service.getContextMenuDefinition(mockSelectedRows, hasGraphicalTakeoff);
+          const addToTypicalMenuItem = result.find((item) => item.id === 'menuAddToTypical');
+          const customComponentItem = addToTypicalMenuItem.items[0];
 
-        expect(customComponentItem.customComponentOutputs).toBeDefined();
-        expect(customComponentItem.customComponentOutputs.typicalSelected).toBeDefined();
-        expect(customComponentItem.customComponentOutputs.createNewTypical).toBeDefined();
-        expect(typeof customComponentItem.customComponentOutputs.typicalSelected).toBe('function');
-        expect(typeof customComponentItem.customComponentOutputs.createNewTypical).toBe('function');
+          expect(customComponentItem.customComponentOutputs).toBeDefined();
+          expect(customComponentItem.customComponentOutputs.typicalSelected).toBeDefined();
+          expect(customComponentItem.customComponentOutputs.createNewTypical).toBeDefined();
+          expect(typeof customComponentItem.customComponentOutputs.typicalSelected).toBe('function');
+          expect(typeof customComponentItem.customComponentOutputs.createNewTypical).toBe('function');
+        });
       });
     });
   });

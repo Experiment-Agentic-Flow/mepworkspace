@@ -25,6 +25,7 @@ describe('TakeoffAuditTrailComponent', () => {
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
+  let typicalsApi: TypicalsApi;
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
@@ -39,25 +40,6 @@ describe('TakeoffAuditTrailComponent', () => {
 
   const authenticateApiStub: AuthenticateApi = <any>{
     get userId$() {
-      return EMPTY;
-    },
-  };
-
-  const typicalsApiStub: TypicalsApi = {
-    editTypicalSuccess$: EMPTY,
-    addItemsToTypicalSuccess$: EMPTY,
-    get isTypicalSuccessfullyCreated$() {
-      return of(false);
-    },
-    get itemsSuccesfullyAddedToTypical$() {
-      return of(false);
-    },
-    get isTypicalSuccessfullyUpdated$() {
-      return of(false);
-    },
-    getTypicalDefinition() {},
-    resetTypical() {},
-    getTypicalRowDetails() {
       return EMPTY;
     },
   };
@@ -81,6 +63,15 @@ describe('TakeoffAuditTrailComponent', () => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
     spyOnAllFunctions(takeoffFacade);
 
+    typicalsApi = MockService(TypicalsApi, {
+      isTypicalSuccessfullyCreated$: of(false),
+      itemsSuccesfullyAddedToTypical$: of(false),
+      isTypicalSuccessfullyUpdated$: of(false),
+      resetTypical: jest.fn(),
+      editTypicalSuccess$: EMPTY,
+      addItemsToTypicalSuccess$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -102,7 +93,7 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
-        { provide: TypicalsApi, useFactory: () => typicalsApiStub },
+        { provide: TypicalsApi, useValue: typicalsApi },
         { provide: EstimateTakeoffFacade, useValue: takeoffFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: EstimatesApi, useValue: estimatesApiStub },
@@ -437,9 +428,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
-    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    jest.spyOn(typicalsApi, 'isTypicalSuccessfullyCreated$', 'get').mockReturnValue(of(true));
-    jest.spyOn(typicalsApi, 'resetTypical');
+    typicalsApi.isTypicalSuccessfullyCreated$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -458,9 +447,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
-    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    jest.spyOn(typicalsApi, 'itemsSuccesfullyAddedToTypical$', 'get').mockReturnValue(of(true));
-    jest.spyOn(typicalsApi, 'resetTypical');
+    typicalsApi.itemsSuccesfullyAddedToTypical$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -479,9 +466,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
-    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    jest.spyOn(typicalsApi, 'isTypicalSuccessfullyUpdated$', 'get').mockReturnValue(of(true));
-    jest.spyOn(typicalsApi, 'resetTypical');
+    typicalsApi.isTypicalSuccessfullyUpdated$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;

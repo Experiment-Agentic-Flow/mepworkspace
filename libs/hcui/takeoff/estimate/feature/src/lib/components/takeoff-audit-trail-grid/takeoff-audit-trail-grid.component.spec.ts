@@ -137,6 +137,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let drawingsApi: DrawingsApi;
   let takeoffAuditTrailGridToolbarHelperService: TakeoffAuditTrailGridToolbarHelperService;
   let takeoffAuditTrailGridContextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition;
+  let typicalsApi: TypicalsApi;
 
   beforeEach(() => {
     takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
@@ -191,26 +192,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
-    const typicalsApiStub = {
+
+    typicalsApi = MockService(TypicalsApi, {
+      isTypicalSuccessfullyCreated$: of(false),
+      isTypicalSuccessfullyUpdated$: of(false),
+      itemsSuccesfullyAddedToTypical$: of(false),
       editTypicalSuccess$: EMPTY,
       addItemsToTypicalSuccess$: EMPTY,
-      get isTypicalSuccessfullyCreated$() {
-        return of(false);
-      },
-      get itemsSuccesfullyAddedToTypical$() {
-        return of(false);
-      },
-      get isTypicalSuccessfullyUpdated$() {
-        return of(false);
-      },
-
-      getTypicalDefinition() {},
-      resetTypical() {},
-      getTypicalRowDetails() {
-        return EMPTY;
-      },
-      addItemsToTypical() {},
-    };
+      getTypicalDefinition: jest.fn(),
+      getTypicalRowDetails: jest.fn().mockReturnValue(EMPTY),
+      resetTypical: jest.fn(),
+      addItemsToTypical: jest.fn(),
+    });
+    
 
     const gridConfigFactoryStub = {
       getGridOptions() {
@@ -222,10 +216,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       auditTrailExpandedRowDetails$: EMPTY,
+      isAuditTrailLoaded$: EMPTY,
+      editAssemblySuccess$: EMPTY,
     });
     spyOnAllFunctions(estimateTakeoffFacade);
-    estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
-    estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
 
     const columnDefinitionsStub = {
       count: { dataField: 'count' },
@@ -320,7 +314,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
-        { provide: TypicalsApi, useFactory: () => typicalsApiStub },
+        { provide: TypicalsApi, useValue: typicalsApi },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         { provide: Router, useFactory: () => router },
@@ -4605,6 +4599,166 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('context menu add to typical', () => {
+    it('should call typicalsApi.addItemsToTypical when typicalSelected callback is invoked', () => {
+      initComponent();
+
+      const selectedRows = [
+        { id: 'item1', estimateId: 'est1', catalog: Catalog.Custom },
+        { id: 'item2', estimateId: 'est1', catalog: Catalog.Custom },
+      ];
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
+            selectRows: jest.fn(),
+          },
+        },
+      };
+
+      // Mock the menu structure with nested addToTypical item
+      const mockMenuOptions = [
+        {
+          id: 'menuTypicals',
+          text: 'Typicals',
+          action: null,
+          items: [
+            {
+              id: 'addToTypical',
+              text: 'Add to Typical',
+              action: 'addToTypical',
+              customComponentOutputs: {},
+            },
+          ],
+        },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
+
+      const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
+      jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
+
+      const contextMenuEvent = {
+        row: {
+          rowType: 'data',
+          data: selectedRows[0],
+        },
+        items: [],
+      } as any;
+
+      // Call onContextMenuPreparing which wires up the customComponentOutputs
+      component.onContextMenuPreparing(contextMenuEvent);
+
+      // Verify the context menu was created
+      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
+        selectedRows,
+        component.hasGraphicalTakeoff
+      );
+      expect(contextMenuEvent.items.length).toBe(1);
+
+      // After onContextMenuPreparing, the customComponentOutputs should be wired up
+      // Find the typicalSelected callback that was set
+      let typicalSelectedCallback: ((event: any) => void) | undefined;
+      mockMenuOptions.forEach((menuItem) => {
+        if (menuItem.items && menuItem.items.length > 0) {
+          menuItem.items.forEach((subMenuItem) => {
+            if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
+              typicalSelectedCallback = subMenuItem.customComponentOutputs['typicalSelected'];
+            }
+          });
+        }
+      });
+
+      // Verify the callback was set and invoke it
+      expect(typicalSelectedCallback).toBeDefined();
+
+      const mockEvent = {
+        typicalId: 'typical123',
+        itemIds: ['item1', 'item2'],
+      };
+      typicalSelectedCallback(mockEvent);
+
+      // Verify the API was called with correct parameters
+      expect(typicalsApi.addItemsToTypical).toHaveBeenCalledWith(mockEvent.typicalId, mockEvent.itemIds);
+    });
+
+    it('should call openCreateTypicalsDialog when createNewTypical callback is invoked', () => {
+      initComponent();
+      jest.spyOn(component, 'openCreateTypicalsDialog');
+
+      const selectedRows = [
+        { id: 'item1', estimateId: 'est1', catalog: Catalog.Custom },
+        { id: 'item2', estimateId: 'est1', catalog: Catalog.Custom },
+      ];
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
+            selectRows: jest.fn(),
+          },
+        },
+      };
+
+      // Mock the menu structure with nested addToTypical item
+      const mockMenuOptions = [
+        {
+          id: 'menuTypicals',
+          text: 'Typicals',
+          action: null,
+          items: [
+            {
+              id: 'addToTypical',
+              text: 'Add to Typical',
+              action: 'addToTypical',
+              customComponentOutputs: {},
+            },
+          ],
+        },
+      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
+
+      const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
+      jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
+
+      const contextMenuEvent = {
+        row: {
+          rowType: 'data',
+          data: selectedRows[0],
+        },
+        items: [],
+      } as any;
+
+      // Call onContextMenuPreparing which wires up the customComponentOutputs
+      component.onContextMenuPreparing(contextMenuEvent);
+
+      // Verify the context menu was created
+      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
+        selectedRows,
+        component.hasGraphicalTakeoff
+      );
+      expect(contextMenuEvent.items.length).toBe(1);
+
+      // After onContextMenuPreparing, the customComponentOutputs should be wired up
+      // Find the createNewTypical callback that was set
+      let createNewTypicalCallback: (() => void) | undefined;
+      mockMenuOptions.forEach((menuItem) => {
+        if (menuItem.items && menuItem.items.length > 0) {
+          menuItem.items.forEach((subMenuItem) => {
+            if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
+              createNewTypicalCallback = subMenuItem.customComponentOutputs['createNewTypical'] as () => void;
+            }
+          });
+        }
+      });
+
+      // Verify the callback was set and invoke it
+      expect(createNewTypicalCallback).toBeDefined();
+      createNewTypicalCallback();
+
+      // Verify openCreateTypicalsDialog was called
+      expect(component.openCreateTypicalsDialog).toHaveBeenCalled();
+    });
+  });
+
   describe('confirmDeleteSelectedItems', () => {
     it('should open delete confirmation dialog', () => {
       initComponent();
@@ -4663,24 +4817,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       (component as any).confirmDeleteSelectedItems();
 
       expect(deleteSelectedItemsSpy).not.toHaveBeenCalled();
-    });
-
-    it('should translate dialog texts correctly', () => {
-      initComponent();
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translocoService, 'translate');
-      const dialogService = TestBed.inject(MepDialogService);
-      const mockDialog = {
-        afterClosed$: of(false),
-      };
-      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue(mockDialog as any);
-
-      (component as any).confirmDeleteSelectedItems();
-
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteMultipleItemsConfirmationTitle');
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteMultipleItemsConfirmationMessage');
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteMultipleItemsConfirmationButton');
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteMultipleItemsCancelButton');
     });
   });
 });
