@@ -53,10 +53,6 @@ import {
 } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 
-jest.mock('@hcworkspace/hcui/typicals/feature', () => ({
-  TypicalContextMenuComponent: class MockTypicalContextMenuComponent {},
-}));
-
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 

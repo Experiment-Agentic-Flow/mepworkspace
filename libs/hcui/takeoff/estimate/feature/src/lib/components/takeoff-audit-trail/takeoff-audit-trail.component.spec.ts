@@ -20,10 +20,6 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
-jest.mock('@hcworkspace/hcui/typicals/feature', () => ({
-  TypicalContextMenuComponent: class MockTypicalContextMenuComponent {},
-}));
-
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;

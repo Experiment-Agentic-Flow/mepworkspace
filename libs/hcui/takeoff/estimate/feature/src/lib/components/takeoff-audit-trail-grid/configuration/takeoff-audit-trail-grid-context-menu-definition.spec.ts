@@ -4,12 +4,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { TakeoffAuditTrailGridToolbarHelperService } from '../helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridContextMenuDefinition } from './takeoff-audit-trail-grid-context-menu-definition';
-
-// Mock the external component to prevent loading its dependencies
-jest.mock('@hcworkspace/hcui/typicals/feature', () => ({
-  TypicalContextMenuComponent: class MockTypicalContextMenuComponent {},
-}));
-
 import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 
 describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
