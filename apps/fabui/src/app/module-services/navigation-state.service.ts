@@ -84,11 +84,6 @@ export class NavigationStateService implements StateService {
                   dataProductId: 'projectsDemo',
                 },
                 this.settings(),
-                // this.mikeTest1(),
-                // this.mikeTest2(),
-                // this.mikeTest3(),
-                // this.mikeTest4(),
-                // this.mikeTest5(),
               ],
               dataProductId: 'sandbox',
             },
@@ -107,61 +102,6 @@ export class NavigationStateService implements StateService {
       dataProductId: 'settings',
     };
   }
-
-  // private mikeTest1(): Menu {
-  //   return {
-  //     id: 'mikeTest1',
-  //     text: 'Simple Component',
-  //     link: '/sandbox/mike-test1',
-  //     icon: 'widgets',
-  //     items: [],
-  //     dataProductId: 'mikeTest1',
-  //   };
-  // }
-
-  // private mikeTest2(): Menu {
-  //   return {
-  //     id: 'mikeTest2',
-  //     text: 'NgRx Service',
-  //     link: '/sandbox/mike-test2',
-  //     icon: 'gears',
-  //     items: [],
-  //     dataProductId: 'mikeTest2',
-  //   };
-  // }
-
-  // private mikeTest3(): Menu {
-  //   return {
-  //     id: 'mikeTest3',
-  //     text: 'Sample Pie Chart',
-  //     link: '/sandbox/mike-test3',
-  //     icon: 'bar_graph',
-  //     items: [],
-  //     dataProductId: 'mikeTest3',
-  //   };
-  // }
-
-  // private mikeTest4(): Menu {
-  //   return {
-  //     id: 'mikeTest4',
-  //     text: 'Sample Data Grid',
-  //     link: '/sandbox/mike-test4',
-  //     icon: 'table',
-  //     items: [],
-  //     dataProductId: 'mikeTest4',
-  //   };
-  // }
-
-  // private mikeTest5(): Menu {
-  //   return {
-  //     id: 'mikeTest5',
-  //     text: 'Sample Dashboard',
-  //     link: '/sandbox/mike-test5',
-  //     icon: 'dashboard',
-  //     items: [],
-  //     dataProductId: 'mikeTest5',
-  //   };
-  // }
 
   logout() {
     this.mepAuthenticationFacade.logout();

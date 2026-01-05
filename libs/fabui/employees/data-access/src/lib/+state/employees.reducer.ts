@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { Employee } from './employees.models';
 import * as EmployeesActions from './employees.actions';
 
-export const EMPLOYEES_FEATURE_KEY = 'employeesDataAccess';
+export const EMPLOYEES_FEATURE_KEY = 'fabEmployees';
 
 export interface EmployeesState {
   employees: Employee[];
