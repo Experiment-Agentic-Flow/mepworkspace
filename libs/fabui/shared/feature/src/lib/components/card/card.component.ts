@@ -1,5 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, input, output } from '@angular/core';
 import { ICard } from '@hcworkspace/fabui/shared/data-access';
+import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 
@@ -25,17 +26,9 @@ export class CardComponent {
   imageLoaded = output<Event>();
   imageError = output<Event>();
 
-  /**
-   * Format date using browser's locale settings
-   */
+  // Format date using browser's locale settings
   formatDate(date: string | Date | null | undefined): string {
-    return date
-      ? new Intl.DateTimeFormat(navigator.language, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        }).format(new Date(date))
-      : 'N/A';
+    return formatDateShortMonth(date);
   }
 
   onCardClick(card: ICard): void {

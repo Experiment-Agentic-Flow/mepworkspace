@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui/projects/models';
+import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
 @Component({
@@ -114,12 +115,6 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   formatDate(date: string | Date): string {
-    if (!date) return 'N/A';
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    return dateObj.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return formatDateShortMonth(date);
   }
 }
