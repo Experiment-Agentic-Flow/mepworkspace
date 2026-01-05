@@ -1,30 +1,17 @@
-import { Component, OnInit, signal, output, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { 
-  ModusWcButton,
-  ModusWcLoader,
-  ModusWcAlert,
-  ModusWcTextInput
-} from '@trimble-oss/moduswebcomponents-angular';
-import {
-  TrimbleConnectService,
-  TrimbleConnectFile,
-} from '@hcworkspace/fabui/shared/data-access';
+import { Router } from '@angular/router';
+import { TrimbleConnectFile, TrimbleConnectService } from '@hcworkspace/fabui/shared/data-access';
+import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ModusWcAlert, ModusWcButton, ModusWcLoader, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-trimble-connect-browser',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcButton,
-    ModusWcLoader,
-    ModusWcAlert,
-    ModusWcTextInput
-  ],
+  imports: [CommonModule, ModusWcButton, ModusWcLoader, ModusWcAlert, ModusWcTextInput],
   template: `
     <div class="trimble-connect-section">
       <!-- Section Header -->
@@ -36,18 +23,18 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
       </div>
 
       <!-- Content (always show - uses Corsa auth) -->
-        @if (loading()) {
-          <div class="loading-state">
-            <modus-wc-loader></modus-wc-loader>
-            <p>Loading Trimble Connect projects...</p>
-          </div>
-        }
+      @if (loading()) {
+        <div class="loading-state">
+          <modus-wc-loader></modus-wc-loader>
+          <p>Loading Trimble Connect projects...</p>
+        </div>
+      }
 
-        @if (error()) {
-          <modus-wc-alert type="error" [message]="error()"></modus-wc-alert>
-        }
+      @if (error()) {
+        <modus-wc-alert type="error" [message]="error()"></modus-wc-alert>
+      }
 
-        @if (!loading() && !error() && !selectedProject()) {
+      @if (!loading() && !error() && !selectedProject()) {
         <!-- Projects Grid (same style as existing projects) -->
         <div class="projects-grid">
           @if (connectProjects().length === 0) {
@@ -83,15 +70,13 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
             </div>
           }
         </div>
-        }
+      }
 
-        @if (selectedProject()) {
+      @if (selectedProject()) {
         <!-- Files View -->
         <div class="files-section">
           <div class="files-header">
-            <modus-wc-button 
-              button-style="borderless"
-              (buttonClick)="deselectProject()">
+            <modus-wc-button button-style="borderless" (buttonClick)="deselectProject()">
               <i class="modus-icons">arrow_back</i>
               Back to Projects
             </modus-wc-button>
@@ -134,10 +119,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
                       </span>
                     </div>
                     <div class="file-action">
-                      <modus-wc-button 
-                        button-style="fill"
-                        color="primary"
-                        size="sm">
+                      <modus-wc-button button-style="fill" color="primary" size="sm">
                         <i class="modus-icons">open_in_new</i>
                         Open in 3D Viewer
                       </modus-wc-button>
@@ -147,252 +129,254 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
               }
             </div>
           }
-          </div>
-        }
+        </div>
+      }
     </div>
   `,
-  styles: [`
-    .trimble-connect-section {
-      margin-bottom: 3rem;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.5rem;
-      gap: 2rem;
-
-      .header-left {
-        flex: 1;
+  styles: [
+    `
+      .trimble-connect-section {
+        margin-bottom: 3rem;
       }
 
-      .header-right {
-        flex-shrink: 0;
-      }
-
-      h2 {
-        margin: 0 0 0.5rem;
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: #252a2e;
-      }
-
-      .section-subtitle {
-        margin: 0;
-        font-size: 0.875rem;
-        color: #6a6e79;
-      }
-
-      .auth-status {
+      .section-header {
         display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        background: #f0f9ff;
-        border: 1px solid #bae6fd;
-        border-radius: 0.375rem;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+        gap: 2rem;
 
-        .success-icon {
-          color: #059669;
-          font-size: 20px;
+        .header-left {
+          flex: 1;
         }
 
-        span {
-          color: #0c4a6e;
+        .header-right {
+          flex-shrink: 0;
+        }
+
+        h2 {
+          margin: 0 0 0.5rem;
+          font-size: 1.5rem;
+          font-weight: 600;
+          color: #252a2e;
+        }
+
+        .section-subtitle {
+          margin: 0;
           font-size: 0.875rem;
-          font-weight: 500;
+          color: #6a6e79;
+        }
+
+        .auth-status {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.5rem 1rem;
+          background: #f0f9ff;
+          border: 1px solid #bae6fd;
+          border-radius: 0.375rem;
+
+          .success-icon {
+            color: #059669;
+            font-size: 20px;
+          }
+
+          span {
+            color: #0c4a6e;
+            font-size: 0.875rem;
+            font-weight: 500;
+          }
         }
       }
-    }
 
-    .not-auth-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      padding: 4rem 2rem;
-      text-align: center;
-      background: white;
-      border-radius: 0.5rem;
-      border: 2px dashed #d1d5db;
-
-      i {
-        font-size: 64px;
-        color: #9ca3af;
-        margin-bottom: 0.5rem;
-      }
-
-      h3 {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: #111827;
-      }
-
-      p {
-        margin: 0;
-        font-size: 0.875rem;
-        color: #6b7280;
-        max-width: 500px;
-      }
-
-      .help-text {
-        font-size: 0.75rem;
-        color: #9ca3af;
-        margin-top: -0.5rem;
-      }
-
-      modus-wc-button {
-        margin-top: 0.5rem;
-      }
-    }
-
-    .loading-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      padding: 3rem;
-      text-align: center;
-      color: #6a6e79;
-    }
-
-    .empty-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 3rem;
-      text-align: center;
-      color: #6a6e79;
-
-      i {
-        font-size: 48px;
-        opacity: 0.3;
-      }
-
-      p {
-        margin: 0;
-      }
-    }
-
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .project-card {
-      background: white;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      cursor: pointer;
-      transition: all 0.3s ease;
-
-      &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-      }
-    }
-
-    .project-thumbnail {
-      height: 180px;
-      background: linear-gradient(135deg, #0063a3 0%, #004d7f 100%);
-      position: relative;
-      overflow: hidden;
-
-      .thumbnail-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
+      .not-auth-state {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.2);
+        gap: 1rem;
+        padding: 4rem 2rem;
+        text-align: center;
+        background: white;
+        border-radius: 0.5rem;
+        border: 2px dashed #d1d5db;
 
         i {
           font-size: 64px;
-          color: rgba(255, 255, 255, 0.8);
+          color: #9ca3af;
+          margin-bottom: 0.5rem;
+        }
+
+        h3 {
+          margin: 0;
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: #111827;
+        }
+
+        p {
+          margin: 0;
+          font-size: 0.875rem;
+          color: #6b7280;
+          max-width: 500px;
+        }
+
+        .help-text {
+          font-size: 0.75rem;
+          color: #9ca3af;
+          margin-top: -0.5rem;
+        }
+
+        modus-wc-button {
+          margin-top: 0.5rem;
         }
       }
-    }
 
-    .file-thumbnail {
-      background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%) !important;
-    }
-
-    .project-content {
-      padding: 1.25rem;
-    }
-
-    .project-title {
-      margin: 0 0 0.5rem;
-      font-size: 1.125rem;
-      font-weight: 600;
-      color: #252a2e;
-      line-height: 1.4;
-    }
-
-    .project-description {
-      margin: 0 0 1rem;
-      font-size: 0.875rem;
-      color: #6a6e79;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .project-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 1rem;
-
-      .meta-item {
+      .loading-state {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 0.375rem;
-        font-size: 0.75rem;
-        color: #90939e;
+        gap: 1rem;
+        padding: 3rem;
+        text-align: center;
+        color: #6a6e79;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 3rem;
+        text-align: center;
+        color: #6a6e79;
 
         i {
-          font-size: 16px;
+          font-size: 48px;
+          opacity: 0.3;
+        }
+
+        p {
+          margin: 0;
         }
       }
-    }
 
-    .file-action {
-      margin-top: 1rem;
-      
-      modus-wc-button {
-        width: 100%;
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
       }
-    }
 
-    .files-section {
-      margin-top: 2rem;
-    }
+      .project-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
 
-    .files-header {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+        &:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+      }
 
-      h3 {
-        margin: 0;
-        font-size: 1.25rem;
+      .project-thumbnail {
+        height: 180px;
+        background: linear-gradient(135deg, #0063a3 0%, #004d7f 100%);
+        position: relative;
+        overflow: hidden;
+
+        .thumbnail-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(0, 0, 0, 0.2);
+
+          i {
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.8);
+          }
+        }
+      }
+
+      .file-thumbnail {
+        background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%) !important;
+      }
+
+      .project-content {
+        padding: 1.25rem;
+      }
+
+      .project-title {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
         font-weight: 600;
         color: #252a2e;
+        line-height: 1.4;
       }
-    }
-  `]
+
+      .project-description {
+        margin: 0 0 1rem;
+        font-size: 0.875rem;
+        color: #6a6e79;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .project-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1rem;
+
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 0.375rem;
+          font-size: 0.75rem;
+          color: #90939e;
+
+          i {
+            font-size: 16px;
+          }
+        }
+      }
+
+      .file-action {
+        margin-top: 1rem;
+
+        modus-wc-button {
+          width: 100%;
+        }
+      }
+
+      .files-section {
+        margin-top: 2rem;
+      }
+
+      .files-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+
+        h3 {
+          margin: 0;
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: #252a2e;
+        }
+      }
+    `,
+  ],
 })
 export class TrimbleConnectBrowserComponent implements OnInit {
   connectProjects = signal<ProjectResponse[]>([]);
@@ -410,26 +394,24 @@ export class TrimbleConnectBrowserComponent implements OnInit {
     private projectsFacade: ProjectsFacade
   ) {
     // Subscribe to projects from shared ProjectsFacade (same as HCUI & LiveCount)
-    this.projectsFacade.allUserProjects$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (projects) => {
-          this.connectProjects.set(projects || []);
-          this.loading.set(false);
-          this.error.set(null);
-        },
-        error: (err) => {
-          console.error('❌ Error loading projects from facade:', err);
-          this.error.set('Failed to load projects from Trimble Connect.');
-          this.loading.set(false);
-        }
-      });
+    this.projectsFacade.allUserProjects$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (projects) => {
+        this.connectProjects.set(projects || []);
+        this.loading.set(false);
+        this.error.set(null);
+      },
+      error: (err) => {
+        console.error('❌ Error loading projects from facade:', err);
+        this.error.set('Failed to load projects from Trimble Connect.');
+        this.loading.set(false);
+      },
+    });
   }
 
   ngOnInit(): void {
     this.loading.set(true);
     this.error.set(null);
-    
+
     // Dispatch NgRx action to load projects (same as HCUI & LiveCount)
     this.projectsFacade.loadCustomerProjects();
   }
@@ -440,8 +422,8 @@ export class TrimbleConnectBrowserComponent implements OnInit {
     this.router.navigate(['/projects', 'connect-' + slug], {
       queryParams: {
         connectProjectId: project.id,
-        source: 'trimble-connect'
-      }
+        source: 'trimble-connect',
+      },
     });
   }
 
@@ -475,7 +457,7 @@ export class TrimbleConnectBrowserComponent implements OnInit {
         console.error('Failed to load Trimble Connect files:', err);
         this.error.set('Failed to load files from Trimble Connect');
         this.loadingFiles.set(false);
-      }
+      },
     });
   }
 
@@ -486,17 +468,13 @@ export class TrimbleConnectBrowserComponent implements OnInit {
         projectId: file.projectId,
         fileId: file.id,
         fileName: file.name,
-        filePath: file.path
-      }
+        filePath: file.path,
+      },
     });
   }
 
   formatDate(dateStr: string): string {
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    }).format(new Date(dateStr));
+    return formatDateShortMonth(dateStr);
   }
 
   formatFileSize(bytes: number): string {
@@ -504,7 +482,7 @@ export class TrimbleConnectBrowserComponent implements OnInit {
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   }
 
   getProjectGradient(project: ProjectResponse): string {
@@ -519,4 +497,3 @@ export class TrimbleConnectBrowserComponent implements OnInit {
     return gradients[index];
   }
 }
-
