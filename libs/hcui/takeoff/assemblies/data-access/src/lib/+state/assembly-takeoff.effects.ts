@@ -7,7 +7,7 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, debounceTime, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, debounceTime, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
@@ -19,7 +19,8 @@ import { UpdateAssemblyLineItemRequest } from '@hcworkspace/hcui/takeoff/assembl
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsUpdateGeneratorService } from '@hcworkspace/hcui/takeoff/shared/util';
-import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { TranslocoService } from '@jsverse/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 @Injectable()
 export class AssemblyTakeoffEffects {
   private wsbUpdateGenerator = inject(WbsUpdateGeneratorService);
@@ -31,19 +32,14 @@ export class AssemblyTakeoffEffects {
     private assemblyMapperService: AssemblyMapperService,
     private assemblyContentProviderFactory: AssembliesContentProviderFactory,
     private store: Store,
-    private wbsApi: HcuiWbsApi
+    private wbsApi: HcuiWbsApi,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
   ) {}
 
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
-    )
-  );
-
-  recommendedAssemblyTakeoffLoading$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
       map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
@@ -67,30 +63,6 @@ export class AssemblyTakeoffEffects {
             })
           )
       )
-    )
-  );
-
-  loadRecommendedAssembly$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
-      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-      switchMap(([action, providers]) => {
-        return providers
-          .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId)
-          .pipe(
-            map((assemblyContent) => {
-              const assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
-              assembly.annotationGroupId = action.annotationGroup?.id;
-              assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length : undefined;
-              assembly.length = undefined;
-              return AssemblyAction.assemblyLoaded({ assembly: assembly });
-            }),
-            catchError((error) => {
-              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
-            })
-          );
-      })
     )
   );
 
@@ -192,35 +164,51 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  editAssembly$ = createEffect(() =>
+  editAssemblyTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyAction.assemblyTakeoffEdited),
+      ofType(AssemblyAction.takeoffEdited),
       withLatestFrom(
         this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
         this.store.select(CoreTakeoffQuery.getTakeoff)
       ),
       switchMap(([_, assemblyTakeoff, coreTakeoff]) => {
-        const changes = assemblyTakeoff.assemblyChanges;
-        const newComponents = Object.values(changes.newComponents);
-        const componentUpdates = Object.values(changes.componentUpdates);
-        var currentTags = this.wbsApi.selectedTags();
-        const originalTagValues = this.wsbUpdateGenerator.extractWbsValues(assemblyTakeoff.originalAssembly);
-        const wbsUpdates = this.wsbUpdateGenerator.generateWbsFieldUpdates(currentTags, originalTagValues);
+        const assemblyChanges = assemblyTakeoff.assemblyChanges;
+        // Component changes
+        const newComponents = Object.values(assemblyChanges.newComponents).map(
+          this.assemblyMapperService.mapAssemblyItemToNewAssemblyComponent
+        );
+        const componentUpdates = Object.values(assemblyChanges.componentUpdates);
+        const deletedComponentIds = assemblyChanges.deletedComponentIds;
 
+        // Header changes inc wbs
+        var currentWbsTags = this.wbsApi.selectedTags();
+        const originalTagValues = this.wsbUpdateGenerator.extractWbsValues(assemblyTakeoff.originalAssembly);
+        const wbsUpdates = this.wsbUpdateGenerator.generateWbsFieldUpdates(currentWbsTags, originalTagValues);
+        const headerUpdate = { ...assemblyChanges.headerUpdates, wbsUpdates: wbsUpdates };
+        ``;
+
+        // Create the update request
         const updateRequest: UpdateAssemblyLineItemRequest = {
           lineItemId: coreTakeoff.id,
           estimateId: this.estimatesApi.selectedEstimateId(),
-          headerUpdate: { ...changes.headerUpdates, wbsUpdates: wbsUpdates },
-          newComponents: newComponents.map(this.assemblyMapperService.mapAssemblyItemToNewAssemblyComponent),
-          componentUpdates: componentUpdates,
-          deletedComponentIds: changes.deletedComponentIds,
+          headerUpdate,
+          newComponents,
+          componentUpdates,
+          deletedComponentIds,
         };
+
         return this.assemblyTakeoffService.updateAssemblyLineItem(updateRequest).pipe(
+          tap(() => {
+            this.toastService.success(this.translocoService.translate('assemblyTakeoff.editAssembly.success'));
+          }),
           map(() => {
             return CoreTakeoffAction.takeoffEditSuccess();
           }),
           catchError((error) => {
-            return of(AssemblyAction.assemblyTakeoffEditError({ error }));
+            if (error.status !== 409) {
+              this.toastService.error(this.translocoService.translate('assemblyTakeoff.editAssembly.failure'));
+            }
+            return of(CoreTakeoffAction.takeoffEditFailure());
           })
         );
       })
@@ -297,8 +285,7 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyFavoriteItemAdded,
         AssemblyItemAction.assemblyLibraryItemAdded
       ),
-      withLatestFrom(this.store.select(CoreTakeoffQuery.getTakeoff)),
-      map(([action, state]) => CoreTakeoffAction.generateNewItemId())
+      map((action) => CoreTakeoffAction.generateNewItemId())
     )
   );
 }

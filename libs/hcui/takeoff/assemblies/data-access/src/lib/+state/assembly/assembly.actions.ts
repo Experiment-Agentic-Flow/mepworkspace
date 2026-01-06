@@ -21,8 +21,4 @@ export const assemblySelected = createAction(
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');
 
-export const assemblyTakeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited', props<{ drawingId: string }>());
-
-export const assemblyTakeoffEditSuccess = createAction('[Assembly Takeoff] Assembly Takeoff Edit Success', props<{ drawingId: string }>());
-
-export const assemblyTakeoffEditError = createAction('[Assembly Takeoff] Assembly Takeoff Edit Error', props<{ error: string }>());
+export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited', props<{ drawingId: string }>());

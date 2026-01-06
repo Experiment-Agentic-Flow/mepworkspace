@@ -11,6 +11,7 @@ import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
+
 /**
  * Ngrx facade provides access to core takeoff feature state
  * @remarks For use within the various takeoff feature libraries
@@ -20,19 +21,51 @@ export class CoreTakeoffFacade {
   private store = inject(Store<any>);
   private actions$ = inject(Actions);
 
+  // State //
   activeTakeoff$: Observable<ActiveTakeoff>;
   activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
-  measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   isMeasureLinked$: Observable<boolean>;
-  takeoffQuantityCleared$: Observable<void>;
-  takeoffStarted$: Observable<ActiveTakeoff>;
-  takeoffFinished$: Observable<void>;
+  graphicalTakeoff = signal(false); // HON-1234 - Investigate if we can avoid leaking graphical takeoff state into core takeoff
   panelCommitted$: Observable<void>;
-  takeoffSuccess$: Observable<void>;
-  takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
-  graphicalTakeoff = signal(false);
-  takeoffSaveSuccess$: Observable<void>;
+
+  // Events //
+  /**
+   * Emits when the measure type is changed
+   */
+  measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
+  
+  /**
+   * Emits when the quantity (count or length) is cleared
+   */
+  takeoffQuantityCleared$: Observable<void>;
+
+  /**
+   * Emits when a takeoff has been started (creating or editing)
+   */
+  takeoffStarted$: Observable<ActiveTakeoff>;
+
+  /**
+   * Emits when a takeoff has finished (created, edited or cancelled).
+   * Does not emit on error.
+   */
+  takeoffFinished$: Observable<void>;
+
+  /**
+   * Emits when a takeoff is successfully created
+   */
+  takeoffCreated$: Observable<void>;
+
+  /**
+   * Emits when there is an error during takeoff creation or edits
+   */
+  takeoffError$: Observable<void>;
+
+  /**
+   * Emits when a takeoff is successfully created or edited
+   */
+  takeoffSaved$: Observable<void>;
+  
 
   constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -58,18 +91,14 @@ export class CoreTakeoffFacade {
       )
     );
 
-    this.takeoffSaveSuccess$ = this.actions$.pipe(
+    this.takeoffSaved$ = this.actions$.pipe(
       ofType(CoreTakeoffAction.takeoffEditSuccess, CoreTakeoffAction.takeoffCommitSuccess)
     );
 
     this.panelCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
-
-    this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
-
+    this.takeoffCreated$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
     this.isMeasureLinked$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
-
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
-
     this.contentLoadFailed$ = this.store.select(TakeoffPanelQuery.getContentLoadFailed);
   }
 

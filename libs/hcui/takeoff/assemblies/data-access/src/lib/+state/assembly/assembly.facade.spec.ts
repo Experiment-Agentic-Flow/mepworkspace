@@ -36,6 +36,19 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('isAssemblyChanged$', () => {
+    it('should provide the assembly changed flag', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getIsAssemblyChanged, true);
+
+      const subject = TestBed.inject(AssemblyFacade);
+      var actualChanged;
+      subject.isAssemblyChanged$.subscribe((changed) => (actualChanged = changed));
+
+      expect(actualChanged).toBeTruthy()
+    });
+  });
+
   describe('assemblySelectedForTakeoff', () => {
     it('should dispatch the assemblySelectedForTakeoff action', () => {
       const storeMock = TestBed.inject(MockStore);

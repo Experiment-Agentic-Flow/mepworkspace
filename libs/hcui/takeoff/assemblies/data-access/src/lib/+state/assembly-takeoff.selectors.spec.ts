@@ -84,4 +84,85 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getIsAssemblyChanged', () => {
+  it('should return false when assemblyChanges is undefined', () => {
+    featureState.assemblyChanges = undefined as any;
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
+
+    const result = AssemblyTakeoffSelectors.getIsAssemblyChanged(storeState);
+
+    expect(result).toBe(false);
+  });
+
+  it('should return false when all assemblyChanges fields are empty', () => {
+    featureState.assemblyChanges = {
+      headerUpdates: {},
+      newComponents: {},
+      componentUpdates: {},
+      deletedComponentIds: [],
+    } as any;
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
+
+    const result = AssemblyTakeoffSelectors.getIsAssemblyChanged(storeState);
+
+    expect(result).toBe(false);
+  });
+
+  it('should return true when headerUpdates is not empty', () => {
+    featureState.assemblyChanges = {
+      headerUpdates: { foo: 'bar' },
+      newComponents: {},
+      componentUpdates: {},
+      deletedComponentIds: [],
+    } as any;
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
+
+    const result = AssemblyTakeoffSelectors.getIsAssemblyChanged(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it('should return true when newComponents is not empty', () => {
+    featureState.assemblyChanges = {
+      headerUpdates: {},
+      newComponents: { id1: {} },
+      componentUpdates: {},
+      deletedComponentIds: [],
+    } as any;
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
+
+    const result = AssemblyTakeoffSelectors.getIsAssemblyChanged(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it('should return true when componentUpdates is not empty', () => {
+    featureState.assemblyChanges = {
+      headerUpdates: {},
+      newComponents: {},
+      componentUpdates: { id2: {} },
+      deletedComponentIds: [],
+    } as any;
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
+
+    const result = AssemblyTakeoffSelectors.getIsAssemblyChanged(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it('should return true when deletedComponentIds is not empty', () => {
+    featureState.assemblyChanges = {
+      headerUpdates: {},
+      newComponents: {},
+      componentUpdates: {},
+      deletedComponentIds: [1],
+    } as any;
+    storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
+
+    const result = AssemblyTakeoffSelectors.getIsAssemblyChanged(storeState);
+
+    expect(result).toBe(true);
+  });
+});
 });
