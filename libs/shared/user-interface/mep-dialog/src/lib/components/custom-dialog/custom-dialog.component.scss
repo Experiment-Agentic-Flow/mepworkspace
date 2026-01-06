@@ -10,8 +10,35 @@
 }
 
 #modalFooter {
-  float: right;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin: 16px 0 16px 0;
+
+  .dont-show-again-container {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+
+    input[type="checkbox"] {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+
+    label {
+      cursor: pointer;
+      margin: 0;
+      font-size: $font-size-regular;
+      color: $col_trimble_gray;
+      user-select: none;
+    }
+  }
+
+  .button-container {
+    display: flex;
+    justify-content: flex-end;
+  }
 }
 
 .modal-button {

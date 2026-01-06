@@ -36,24 +36,35 @@
   </div>
 
   <div id="modalFooter">
-    <button
-      *ngIf="ref?.data?.secondaryButtonText"
-      [dialogClose]="false"
-      class="btn btn-secondary modal-button"
-      id="modalCancel"
-      type="button"
-    >
-      {{ ref?.data?.secondaryButtonText }}
-    </button>
-    <button
-      #submitButton
-      *ngIf="ref?.data?.primaryButtonText"
-      [dialogClose]="true"
-      class="btn btn-primary modal-button"
-      id="modalSubmit"
-      type="button"
-    >
-      {{ ref?.data?.primaryButtonText }}
-    </button>
+    <div *ngIf="ref?.data?.showDontShowAgain" class="dont-show-again-container">
+      <input
+        type="checkbox"
+        id="dontShowAgainCheckbox"
+        [checked]="dontShowAgain"
+        (change)="onDontShowAgainChange($event)"
+      />
+      <label for="dontShowAgainCheckbox">{{ ref?.data?.dontShowAgainText }}</label>
+    </div>
+    <div class="button-container">
+      <button
+        *ngIf="ref?.data?.secondaryButtonText"
+        (click)="closeDialog(false)"
+        class="btn btn-secondary modal-button"
+        id="modalCancel"
+        type="button"
+      >
+        {{ ref?.data?.secondaryButtonText }}
+      </button>
+      <button
+        #submitButton
+        *ngIf="ref?.data?.primaryButtonText"
+        (click)="closeDialog(true)"
+        class="btn btn-primary modal-button"
+        id="modalSubmit"
+        type="button"
+      >
+        {{ ref?.data?.primaryButtonText }}
+      </button>
+    </div>
   </div>
 </div>
