@@ -76,7 +76,9 @@ export class ProjectCreateModalComponent {
     const parts = [project.prefix || '', project.sequence || '', project.suffix || ''].filter(
       (part) => part.trim() !== ''
     );
-    return parts.length > 0 ? parts.join('-') : '';
+    const result = parts.length > 0 ? parts.join('-') : '';
+    project.number = result;
+    return result;
   });
 
   public readonly projectsFacade = inject(ProjectsFacade);
