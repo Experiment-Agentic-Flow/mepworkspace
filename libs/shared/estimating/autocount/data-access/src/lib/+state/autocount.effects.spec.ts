@@ -1063,8 +1063,8 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category1', 'category2'], scheduleItems },
-          { pngDrawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category1', 'category2'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category1', 'category2'], scheduleItems },
+          { drawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category1', 'category2'], scheduleItems },
         ]);
       });
     });
@@ -1208,7 +1208,7 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
         ]);
       });
     });
@@ -1239,7 +1239,7 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
         ]);
       });
     });
@@ -1275,7 +1275,7 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
         ]);
       });
     });
@@ -1311,7 +1311,7 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
         ]);
       });
     });
@@ -1352,7 +1352,7 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
         ]);
       });
     });
@@ -1401,9 +1401,9 @@ describe('AutocountEffects', () => {
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2'], scheduleItems },
-          { pngDrawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category2'], scheduleItems },
-          { pngDrawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf', categories: ['category1', 'category2'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2'], scheduleItems },
+          { drawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category2'], scheduleItems },
+          { drawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf', categories: ['category1', 'category2'], scheduleItems },
         ]);
       });
     });

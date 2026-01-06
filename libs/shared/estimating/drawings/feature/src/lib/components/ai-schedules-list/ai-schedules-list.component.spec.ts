@@ -10,9 +10,9 @@ import { MockComponent } from 'ng-mocks';
 
 // Mock data for the AISchedule
 const mockSchedules: AISchedule[] = [
-  { id: '1', name: 'Z-Schedule (Cat B)', category: ScheduleCategory.controlsAndSensors } as AISchedule,
-  { id: '2', name: 'A-Schedule (Cat A)', category: ScheduleCategory.communications } as AISchedule,
-  { id: '3', name: 'B-Schedule (Cat A)', category: ScheduleCategory.communications } as AISchedule,
+  { id: '1', name: 'Z-Schedule (Cat B)', category: ScheduleCategory.ControlsAndSensors } as AISchedule,
+  { id: '2', name: 'A-Schedule (Cat A)', category: ScheduleCategory.Communications } as AISchedule,
+  { id: '3', name: 'B-Schedule (Cat A)', category: ScheduleCategory.Communications } as AISchedule,
   { id: '4', name: 'Unassigned Schedule', category: null } as AISchedule, // Empty category for 'uncategorized' test
 ];
 
@@ -360,9 +360,9 @@ describe('AiSchedulesListComponent', () => {
 
     it('should sort schedules alphabetically by name within each category', fakeAsync(() => {
       const unsortedSchedules: AISchedule[] = [
-        { id: '1', name: 'Z-Schedule', category: ScheduleCategory.communications } as AISchedule,
-        { id: '2', name: 'A-Schedule', category: ScheduleCategory.communications } as AISchedule,
-        { id: '3', name: 'M-Schedule', category: ScheduleCategory.communications } as AISchedule,
+        { id: '1', name: 'Z-Schedule', category: ScheduleCategory.Communications } as AISchedule,
+        { id: '2', name: 'A-Schedule', category: ScheduleCategory.Communications } as AISchedule,
+        { id: '3', name: 'M-Schedule', category: ScheduleCategory.Communications } as AISchedule,
       ];
 
       component.aiSchedules = unsortedSchedules;
