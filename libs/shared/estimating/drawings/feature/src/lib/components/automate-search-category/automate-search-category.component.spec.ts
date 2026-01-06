@@ -734,9 +734,9 @@ describe('AutomateSearchCategoryComponent', () => {
         [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
         [AutocountAICategory.OutletsAndReceptacles],
         [
-          { key: 'schedule-1', category: 'uncategorized' },
-          { key: 'schedule-2', category: 'uncategorized' },
-          { key: 'schedule-3', category: 'uncategorized' },
+          { key: 'schedule-1', category: 'Uncategorized' },
+          { key: 'schedule-2', category: 'Uncategorized' },
+          { key: 'schedule-3', category: 'Uncategorized' },
         ]
       );
     });
@@ -809,7 +809,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-1',
           name: 'Schedule A',
-          category: 'communications',
+          category: 'Communications',
           designations: [
             { id: 'des-1', name: 'Designation 1' } as any,
             { id: 'des-2', name: 'Designation 2' } as any,
@@ -818,7 +818,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-2',
           name: 'Schedule B',
-          category: 'fireAlarm',
+          category: 'FireAlarm',
           designations: [{ id: 'des-3', name: 'Designation 3' } as any],
         } as AISchedule,
       ];
@@ -826,9 +826,9 @@ describe('AutomateSearchCategoryComponent', () => {
       component.onScheduleSelectionChanged(mockSchedules);
 
       expect(component.selectedScheduleItems).toEqual([
-        { key: 'des-1', category: 'communications' },
-        { key: 'des-2', category: 'communications' },
-        { key: 'des-3', category: 'fireAlarm' },
+        { key: 'des-1', category: 'Communications' },
+        { key: 'des-2', category: 'Communications' },
+        { key: 'des-3', category: 'FireAlarm' },
       ]);
     });
 
@@ -841,7 +841,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-1',
           name: 'Schedule A',
-          category: 'communications',
+          category: 'Communications',
           designations: [{ id: 'des-1', name: 'Designation 1' } as any],
         } as AISchedule,
       ];
@@ -849,7 +849,7 @@ describe('AutomateSearchCategoryComponent', () => {
       component.onScheduleSelectionChanged(mockSchedules);
 
       expect(component.selectedScheduleItems).toEqual([
-        { key: 'des-1', category: 'communications' },
+        { key: 'des-1', category: 'Communications' },
       ]);
       expect(component.selectedScheduleItems).not.toContainEqual({ key: 'old-1', category: 'old-category' });
     });
@@ -867,7 +867,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-1',
           name: 'Schedule A',
-          category: 'communications',
+          category: 'Communications',
           designations: [],
         } as AISchedule,
       ];
@@ -883,7 +883,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-1',
           name: 'Schedule A',
-          category: 'communications',
+          category: 'Communications',
           designations: [{ id: 'des-1', name: 'Designation 1' } as any],
         } as AISchedule,
       ];
@@ -901,7 +901,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-1',
           name: 'Schedule A',
-          category: 'communications',
+          category: 'Communications',
           designations: [{ id: 'des-1', name: 'Designation 1' } as any],
         } as AISchedule,
       ];
@@ -916,7 +916,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: 'schedule-1',
           name: 'Schedule A',
-          category: 'communications',
+          category: 'Communications',
           designations: [
             { id: 'des-1', name: 'Designation 1' } as any,
             { id: 'des-2', name: 'Designation 2' } as any,
@@ -926,8 +926,8 @@ describe('AutomateSearchCategoryComponent', () => {
 
       component.onScheduleSelectionChanged(mockSchedules);
 
-      expect(component.selectedScheduleItems[0].category).toBe('communications');
-      expect(component.selectedScheduleItems[1].category).toBe('communications');
+      expect(component.selectedScheduleItems[0].category).toBe('Communications');
+      expect(component.selectedScheduleItems[1].category).toBe('Communications');
     });
   });
 
