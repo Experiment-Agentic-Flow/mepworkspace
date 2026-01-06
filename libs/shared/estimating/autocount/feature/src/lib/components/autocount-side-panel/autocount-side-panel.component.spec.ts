@@ -22,6 +22,7 @@ import { AutocountImageService } from '../../application-services/autocount-imag
 import { featureScopeName } from '../../transloco.scope';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -752,13 +753,51 @@ describe('AutocountSidePanelComponent', () => {
 
     describe('AutocountAICategory translations', () => {
       it('should translate OutletsAndReceptacles category', () => {
-        const result = component['translateCategory'](AutocountAICategory.OutletsAndReceptacles);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
+        const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
       });
 
       it('should translate SwitchesAndSensors category', () => {
-        const result = component['translateCategory'](AutocountAICategory.SwitchesAndSensors);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
+        const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
       });
 
       it('should translate OldAutomatedSearch category', () => {
@@ -767,94 +806,227 @@ describe('AutocountSidePanelComponent', () => {
       });
 
       it('should translate Communications category', () => {
-        const result = component['translateCategory'](AutocountAICategory.Communications);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.Communications`);
+        const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.Communications,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.Communications);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.Communications`);
       });
 
       it('should translate FireAlarm category', () => {
-        const result = component['translateCategory'](AutocountAICategory.FireAlarm);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+         const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.FireAlarm,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.FireAlarm);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
       });
 
       it('should translate LightingFixtures category', () => {
-        const result = component['translateCategory'](AutocountAICategory.LightingFixtures);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+         const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.LightingFixtures,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.LightingFixtures);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
       });
 
       it('should translate MotorizedAndHVACEquipment category', () => {
-        const result = component['translateCategory'](AutocountAICategory.MotorizedAndHVACEquipment);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+         const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.MotorizedAndHVACEquipment,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.MotorizedAndHVACEquipment);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
       });
 
       it('should translate MotorsAndControls category', () => {
-        const result = component['translateCategory'](AutocountAICategory.MotorsAndControls);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+         const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.MotorsAndControls);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
       });
 
       it('should translate PowerDistributionEquipment category', () => {
-        const result = component['translateCategory'](AutocountAICategory.PowerDistributionEquipment);
-        expect(result).toBe(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
+        const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.PowerDistributionEquipment,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.PowerDistributionEquipment);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
       });
 
       it('should return empty string for Undefined category', () => {
-        const result = component['translateCategory'](AutocountAICategory.Undefined);
-        expect(result).toBe('');
+        const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: AutocountAICategory.Undefined,
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
+
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(AutocountAICategory.Undefined);
+        expect(results[0].categoryLabel).toBe('');
       });
     });
 
     describe('ScheduleCategory translations', () => {
       it('should translate a valid schedule category', () => {
-        const mockTranslation = 'Translated Communications';
-        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(mockTranslation);
+        const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: ScheduleCategory.ControlsAndSensors,
+        } as SearchResult;
 
-        const result = component['translateCategory']('communications' as any);
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
 
-        expect(component['translocoService'].translate).toHaveBeenCalledWith(
-          `${featureScopeName}.scheduleCategories.communications`
-        );
-        expect(result).toBe(mockTranslation);
+        createComponent();
+
+        const results = component.automatedSearchResults();      
+
+        // Autocount category should come first
+        expect(results[0].category).toBe(ScheduleCategory.ControlsAndSensors);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.scheduleCategories.ControlsAndSensors`);
       });
 
       it('should return uncategorized translation when category is empty string', () => {
-        const uncategorizedTranslation = 'Uncategorized';
-        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(uncategorizedTranslation);
+      const automatedSearch_Autocount = {
+          searchId: '_automated_searchId_A',
+          userId: '_userId_',
+          url: '_url_',
+          name: 'Autocount Search',
+          isAutomated: true,
+          isDone: true,
+          autoDetectionCategory: ScheduleCategory.Uncategorized,
+        } as SearchResult;
 
-        const result = component['translateCategory']('' as any);
+        autocountFacade.activeDrawingSearches = signal([       
+          automatedSearch_Autocount,       
+        ]);
 
-        expect(component['translocoService'].translate).toHaveBeenCalledWith(
-          `${featureScopeName}.scheduleCategories.uncategorized`
-        );
-        expect(result).toBe(uncategorizedTranslation);
-      });
+        createComponent();
 
-      it('should return schedule category translation for valid schedule category', () => {
-        const pumpTranslation = 'Pumps Translation';
-        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(pumpTranslation);
+        const results = component.automatedSearchResults();      
 
-        const result = component['translateCategory']('pumps' as any);
-
-        expect(component['translocoService'].translate).toHaveBeenCalledWith(
-          `${featureScopeName}.scheduleCategories.pumps`
-        );
-        expect(result).toBe(pumpTranslation);
-      });
-
-      it('should handle dampers schedule category', () => {
-        const dampersTranslation = 'Dampers Translation';
-        jest.spyOn(component['translocoService'], 'translate').mockReturnValue(dampersTranslation);
-
-        const result = component['translateCategory']('dampers' as any);
-
-        expect(component['translocoService'].translate).toHaveBeenCalledWith(
-          `${featureScopeName}.scheduleCategories.dampers`
-        );
-        expect(result).toBe(dampersTranslation);
+        // Autocount category should come first
+        expect(results[0].category).toBe(ScheduleCategory.Uncategorized);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.scheduleCategories.Uncategorized`);
       });
     });
   });
 
   describe('automatedSearchResults with Schedule Categories', () => {
-    it('should sort schedule categories alphabetically after autocount categories', () => {
+    it('should sort schedule categories alphabetically after autocount categories and handle mixed autocount and schedule categories correctly', () => {
       const automatedSearch_Autocount = {
         searchId: '_automated_searchId_A',
         userId: '_userId_',
@@ -865,95 +1037,106 @@ describe('AutocountSidePanelComponent', () => {
         autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
       } as SearchResult;
 
-      const automatedSearch_Schedule_Pumps = {
+      const automatedSearch_Autocount_LightingFixtures = {
         searchId: '_automated_searchId_B',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Autocount Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.LightingFixtures,
+      } as SearchResult;
+
+
+      const automatedSearch_Schedule_Pumps = {
+        searchId: '_automated_searchId_C',
         userId: '_userId_',
         url: '_url_',
         name: 'Schedule Pumps',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: 'pumps' as any,
+        autoDetectionCategory: ScheduleCategory.Pumps,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_LightingFixtures = {
+        searchId: '_automated_searchId_D',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Schedule Pumps',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: ScheduleCategory.LightingFixtures,
       } as SearchResult;
 
       const automatedSearch_Schedule_Dampers = {
-        searchId: '_automated_searchId_C',
+        searchId: '_automated_searchId_E',
         userId: '_userId_',
         url: '_url_',
         name: 'Schedule Dampers',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: 'dampers' as any,
+        autoDetectionCategory: ScheduleCategory.Dampers,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([
         automatedSearch_Schedule_Pumps,
         automatedSearch_Autocount,
         automatedSearch_Schedule_Dampers,
+        automatedSearch_Autocount_LightingFixtures,
+        automatedSearch_Schedule_LightingFixtures,
       ]);
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.automatedSearchResults();   
 
       // Autocount category should come first
       expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbolRequest.OutletsAndReceptacles');
+
+      expect(results[1].category).toBe(AutocountAICategory.LightingFixtures);
+      expect(results[1].categoryLabel).toEqual('autoCount.aiSymbolRequest.LightingFixtures');
       
       // Schedule categories should be sorted alphabetically
-      expect(results[1].category).toBe('dampers');
-      expect(results[2].category).toBe('pumps');
+      expect(results[2].category).toBe(ScheduleCategory.Dampers);
+      expect(results[2].categoryLabel).toEqual('autoCount.scheduleCategories.Dampers');
+      expect(results[3].category).toBe(ScheduleCategory.Pumps);
+      expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Pumps');
     });
 
-    it('should handle mixed autocount and schedule categories correctly', () => {
-      const automatedSearch_Communications = {
-        searchId: '_automated_searchId_A',
-        name: 'Communications',
+     it('should sort only autocount in specified order', () => {
+      const automatedSearch_Autocount = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensors',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.Communications,
+        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
       } as SearchResult;
 
-      const automatedSearch_Motors = {
-        searchId: '_automated_searchId_B',
-        name: 'Motors',
+       const automatedSearch_Uncategorized = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Dampers',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+        autoDetectionCategory: ScheduleCategory.Dampers,
       } as SearchResult;
-
-      const automatedSearch_Schedule_Valves = {
-        searchId: '_automated_searchId_C',
-        name: 'Valves',
-        isAutomated: true,
-        isDone: true,
-        autoDetectionCategory: 'valves' as any,
-      } as SearchResult;
-
-      const automatedSearch_Schedule_Filters = {
-        searchId: '_automated_searchId_D',
-        name: 'Filters',
-        isAutomated: true,
-        isDone: true,
-        autoDetectionCategory: 'filters' as any,
-      } as SearchResult;
-
+    
       autocountFacade.activeDrawingSearches = signal([
-        automatedSearch_Schedule_Valves,
-        automatedSearch_Motors,
-        automatedSearch_Schedule_Filters,
-        automatedSearch_Communications,
+        automatedSearch_Uncategorized,
+        automatedSearch_Autocount,
       ]);
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.automatedSearchResults();   
 
-      // Autocount categories should come first in enum order
-      expect(results[0].category).toBe(AutocountAICategory.Communications);
-      expect(results[1].category).toBe(AutocountAICategory.MotorsAndControls);
-      
-      // Schedule categories should come after, sorted alphabetically
-      expect(results[2].category).toBe('filters');
-      expect(results[3].category).toBe('valves');
+      // Autocount category should come first
+      expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbolRequest.SwitchesAndSensors');     
     });
   });
 });

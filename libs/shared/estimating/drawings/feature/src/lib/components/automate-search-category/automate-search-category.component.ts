@@ -9,7 +9,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-automate-search-category',
@@ -184,7 +184,7 @@ export class AutomateSearchCategoryComponent {
 
     //set to uncategorized when schedule items are selected but no categories are checked.
     const selectedScheduleItems = this.selectedScheduleItems.map(item => {
-      return {key: item.key, category: item.category || 'uncategorized'};
+      return {key: item.key, category: item.category || ScheduleCategory.Uncategorized};
     });
 
     this.autocountApi.runAIForSelectedDrawingsV2(selectedDrawings[0].estimateId, selectedDrawingsUrls, selectedCategories, selectedScheduleItems);

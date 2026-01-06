@@ -26,8 +26,8 @@ export class AutoCountSidePanelComponent {
   patternDataUrls = [];
 
   readonly searches = this.autocountFacade.activeDrawingSearches;
-  autocountAICategoryValues = Object.values(AutocountAICategory);
-  autoCountIndexMap = new Map<string, number>(
+  readonly autocountAICategoryValues = Object.values(AutocountAICategory);
+  readonly autoCountIndexMap = new Map<string, number>(
     this.autocountAICategoryValues.map((val, index) => [val, index])
   );
 
@@ -212,10 +212,6 @@ export class AutoCountSidePanelComponent {
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
       case AutocountAICategory.Undefined:
         return '';
-    }
-
-    if(!category) {
-      return this.translocoService.translate(`${featureScopeName}.scheduleCategories.uncategorized`);
     }
 
     return this.translocoService.translate(`${featureScopeName}.scheduleCategories.${category}`);

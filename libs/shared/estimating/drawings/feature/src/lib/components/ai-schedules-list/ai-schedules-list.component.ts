@@ -1,5 +1,5 @@
 import { Component, Inject, Input, output, signal } from '@angular/core';
-import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { DxTreeViewModule } from 'devextreme-angular';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -60,7 +60,7 @@ export class AiSchedulesListComponent {
     });
 
     schedules.forEach(item => {
-      const categoryName = item.category || 'uncategorized';
+      const categoryName = item.category || ScheduleCategory.Uncategorized;
       
       if (!groupMap.has(categoryName)) {
         groupMap.set(categoryName, {
