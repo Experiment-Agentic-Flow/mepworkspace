@@ -7,6 +7,12 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 describe('MepGridViewsApiService', () => {
   let service: MepGridViewsApiService;
   let gridViewsfacadeMock: jest.Mocked<MepGridViewsFacade>;
+  const mockView: View = {
+    id: 'test-view-id',
+    name: 'Test View',
+    gridConfig: [],
+    isDefaultView: false,
+  };
 
   beforeEach(() => {
     // Create a mock for the MepGridViewsFacade
@@ -17,7 +23,11 @@ describe('MepGridViewsApiService', () => {
       saveMepGridView: jest.fn(),
       updateMepGridView: jest.fn(),
       setSelectedView: jest.fn(),
+      setIsGridUpdated: jest.fn(),
+      loadSelectedViewGridConfig: jest.fn(),
       checkApplicationSettingsGroupExists: jest.fn(),
+      isGridViewUpdated$: of(false),
+      selectedView$: of(mockView),
     } as unknown as jest.Mocked<MepGridViewsFacade>;
 
     TestBed.configureTestingModule({
@@ -118,6 +128,80 @@ describe('MepGridViewsApiService', () => {
       // Assert
       expect(gridViewsfacadeMock.checkApplicationSettingsGroupExists).toHaveBeenCalled();
       expect(gridViewsfacadeMock.checkApplicationSettingsGroupExists).toHaveBeenCalledTimes(1);
+    });
+  });
+
+    describe('isGridViewUpdated$', () => {
+      it('should expose isGridViewUpdated$ from MepGridViewsFacade', (done) => {
+        service.isGridViewUpdated$.subscribe((isUpdated) => {
+          expect(isUpdated).toBe(false);
+          done();
+        });
+      });
+
+      it('should reflect changes in grid view update state', (done) => {
+        gridViewsfacadeMock.isGridViewUpdated$ = of(true);
+        const newService = new MepGridViewsApiService(gridViewsfacadeMock);
+
+        newService.isGridViewUpdated$.subscribe((isUpdated) => {
+          expect(isUpdated).toBe(true);
+          done();
+        });
+      });
+    });
+
+  describe('selectedView$', () => {
+    it('should expose selectedView$ from gridViewsfacadeMock', (done) => {
+      service.selectedView$.subscribe((view) => {
+        expect(view).toEqual(mockView);
+        done();
+      });
+    });
+
+    it('should reflect changes in selected view', (done) => {
+      const updatedView: View = {
+        ...mockView,
+        name: 'Updated View',
+      };
+      gridViewsfacadeMock.selectedView$ = of(updatedView);
+      const newService = new MepGridViewsApiService(gridViewsfacadeMock);
+
+      newService.selectedView$.subscribe((view) => {
+        expect(view).toEqual(updatedView);
+        expect(view.name).toBe('Updated View');
+        done();
+      });
+    });
+  });
+
+   describe('setIsGridUpdated', () => {
+    it('should call setIsGridUpdated on gridViewsfacadeMock with true', () => {
+      service.setIsGridUpdated(true);
+      
+      expect(gridViewsfacadeMock.setIsGridUpdated).toHaveBeenCalledWith(true);
+      expect(gridViewsfacadeMock.setIsGridUpdated).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call setIsGridUpdated on gridViewsfacadeMock with false', () => {
+      service.setIsGridUpdated(false);
+      
+      expect(gridViewsfacadeMock.setIsGridUpdated).toHaveBeenCalledWith(false);
+      expect(gridViewsfacadeMock.setIsGridUpdated).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadSelectedViewGridConfig', () => {
+    it('should call loadSelectedViewGridConfig on gridViewsfacadeMock and return result', async () => {
+      const mockGridConfig = [
+        { id: 'col1', name: 'Column 1', type: 'string' },
+        { id: 'col2', name: 'Column 2', type: 'number' },
+      ];
+      gridViewsfacadeMock.loadSelectedViewGridConfig.mockResolvedValue(mockGridConfig);
+
+      const result = await service.loadSelectedViewGridConfig();
+
+      expect(gridViewsfacadeMock.loadSelectedViewGridConfig).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(mockGridConfig);
     });
   });
 });
