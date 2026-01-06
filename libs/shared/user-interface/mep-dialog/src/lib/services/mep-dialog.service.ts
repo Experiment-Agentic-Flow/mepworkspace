@@ -56,7 +56,7 @@ export class MepDialogService {
   }
 
   private showDialog(dialogOptions: MEPDialogOptions): {
-    afterClosed$: Observable<boolean>;
+    afterClosed$: Observable<any>;
   } {
     const dialogRef = this.dialog.open(CustomDialogComponent, {
       closeButton: false,
@@ -73,6 +73,8 @@ export class MepDialogService {
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
         useInnerHTML: dialogOptions.useInnerHTML,
         wrapperClass: dialogOptions.wrapperClass,
+        showDontShowAgain: dialogOptions.showDontShowAgain,
+        dontShowAgainText: dialogOptions.dontShowAgainText,
       },
     });
 

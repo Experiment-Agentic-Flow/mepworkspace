@@ -73,6 +73,7 @@ type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
 export const summaryGrid_settingsKey = 'summaryGrid';
+export const summaryGrid_dontShowGroupEditWarning = 'summaryGrid_dontShowGroupEditWarning';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -154,6 +155,8 @@ export class SummaryGridComponent implements OnInit {
   private isColumnFilterActive = false;
   private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
+  private isApplyingConfirmedEdit = false; // Flag to prevent recursive dialog showing
+  private isGroupEditDialogOpen = false; // Flag to prevent multiple dialogs
   private readonly unsupportedSupplierPricingCatalogs = this.isSupplierPricingEnabled()
     ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
@@ -364,6 +367,87 @@ export class SummaryGridComponent implements OnInit {
 
     if (!newValue || !previousValue) {
       this.updatePropertyName = updatePropertyName;
+    }
+
+    // Skip dialog if we're programmatically applying a confirmed edit or if dialog is already open
+    if (this.isApplyingConfirmedEdit || this.isGroupEditDialogOpen) {
+      return;
+    }
+
+    // Check if grouping is applied
+    const isGroupingApplied = this.mepGrid?.dxGrid?.instance?.getVisibleColumns()?.some(
+      (col) => col.groupIndex !== undefined && col.groupIndex >= 0
+    );
+
+    if (isGroupingApplied) {
+      // Check localStorage for user preference
+      const dontShowAgain = localStorage.getItem(summaryGrid_dontShowGroupEditWarning) === 'true';
+
+      if (!dontShowAgain) {
+        // Cancel the default update behavior - this prevents the grid from auto-saving
+        event.cancel = true;
+        
+        // Set flag to prevent multiple dialogs
+        this.isGroupEditDialogOpen = true;
+        
+        // Show confirmation dialog
+        const dialogRef = this.dialogService.customDialog(
+          createDialogOptions({
+            title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
+            message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
+            primaryButtonText: this.translocoService.translate(
+              `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
+            ),
+            secondaryButtonText: this.translocoService.translate(
+              `${featureScopeName}.grid.confirmEditDialog.cancelButton`
+            ),
+            showDontShowAgain: true,
+            dontShowAgainText: this.translocoService.translate(
+              `${featureScopeName}.grid.confirmEditDialog.checkboxLabel`
+            ),
+            dialogWidth: '500px',
+          })
+        );
+
+        dialogRef.afterClosed$.pipe(take(1)).subscribe((result) => {
+          // Reset dialog open flag first
+          this.isGroupEditDialogOpen = false;
+          
+          // Store preference if checkbox was checked (regardless of confirmed or cancelled)
+          if (result.dontShowAgain) {
+            localStorage.setItem(summaryGrid_dontShowGroupEditWarning, 'true');
+          }
+
+          if (result.confirmed) {
+            // User confirmed - apply the changes
+            const gridInstance = this.mepGrid?.dxGrid?.instance;
+            if (gridInstance) {
+              // Set flag to prevent recursive dialog
+              this.isApplyingConfirmedEdit = true;
+              
+              // Use setTimeout to ensure we're outside the current event cycle
+              requestAnimationFrame(() => {
+                try {
+                  // Apply the edit programmatically
+                  gridInstance.cellValue(event.key, updatePropertyName, newValue);
+                  gridInstance.saveEditData();
+                } finally {
+                  // Reset flag after save completes
+                  requestAnimationFrame(() => {
+                    this.isApplyingConfirmedEdit = false;
+                  });
+                }
+              });
+            }
+          } else {
+            // User cancelled - reset to original value and cancel edit mode
+            const gridInstance = this.mepGrid?.dxGrid?.instance;
+            if (gridInstance) {
+              gridInstance.cancelEditData();
+            }
+          }
+        });
+      }
     }
   };
 
@@ -893,6 +977,22 @@ export class SummaryGridComponent implements OnInit {
     this.quoteContactFormChanged.emit(event);
   }
 
+  private confirmEditOnGroupedSummary() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`summary.grid.confirmEditDialog.title`),
+      message: this.translocoService.translate(`summary.grid.confirmEditDialog.message`),
+      primaryButtonText: this.translocoService.translate(`summary.grid.confirmEditDialog.saveChangesButton`),
+      secondaryButtonText: this.translocoService.translate(`summary.grid.confirmEditDialog.cancelButton`),
+      dialogWidth: '380px',
+      useInnerHTML: true,
+      showDontShowAgain: true,
+      dontShowAgainText: this.translocoService.translate(`summary.grid.confirmEditDialog.checkboxLabel`),
+      wrapperClass: '',
+    });
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {});
+  }
+
   private toggleQuotePanelVisible(isVisible: boolean) {
     this.isQuotePanelVisible = isVisible;
     this.cd.markForCheck();
@@ -910,7 +1010,7 @@ export class SummaryGridComponent implements OnInit {
   private setupGetPriceButtonOptions() {
     this.disableGetPriceButton$ = combineLatest([
       this.selectedRows$.asObservable(),
-      this.distributorManagementApi.loadedRelationships$
+      this.distributorManagementApi.loadedRelationships$,
     ]).pipe(
       map(([rows, relationships]) => {
         const hasApprovedRelationships = relationships?.items?.length > 0;
@@ -922,7 +1022,7 @@ export class SummaryGridComponent implements OnInit {
 
     this.tooltipTextGetPriceButton$ = combineLatest([
       this.selectedRows$.asObservable(),
-      this.distributorManagementApi.loadedRelationships$
+      this.distributorManagementApi.loadedRelationships$,
     ]).pipe(
       filter(([_, relationships]) => relationships !== null && relationships !== undefined),
       map(([rows, relationships]) => {
