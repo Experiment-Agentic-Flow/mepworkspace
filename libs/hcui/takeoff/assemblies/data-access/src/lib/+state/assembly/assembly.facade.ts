@@ -45,6 +45,6 @@ export class AssemblyFacade {
   }
 
   takeoffEdited(drawingId: string) {
-    this.store.dispatch(AssemblyAction.assemblyTakeoffEdited({ drawingId }));
+    this.store.dispatch(AssemblyAction.takeoffEdited({ drawingId }));
   }
 }

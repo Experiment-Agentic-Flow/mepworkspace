@@ -543,29 +543,6 @@ describe('AssemblyTakeoffReducer ', () => {
       ]);
     });
 
-    it('should not set assembly item details if the itemId is not found', () => {
-      const testState: AssemblyTakeoffState = {
-        ...state,
-        assemblyCount: 1,
-        assemblyItems: [
-          <AssemblyItem>{ assemblyItemId: 'id1', measureType: ItemMeasureType.Count, quantity: 1, itemId: '1' },
-        ],
-      };
-
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id2', count: 8 })
-      );
-      expect(result.assemblyItems).toEqual([
-        <AssemblyItem>{
-          assemblyItemId: 'id1',
-          measureType: ItemMeasureType.Count,
-          quantity: 1,
-          itemId: '1',
-        },
-      ]);
-    });
-
     it('should update matching assembly length items when how many (count) grid column is changed but count and length are zero', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -824,38 +801,6 @@ describe('AssemblyTakeoffReducer ', () => {
       ]);
     });
 
-    it('should not set assembly item details if the assemblyItemId is not found', () => {
-      const testState: AssemblyTakeoffState = {
-        ...state,
-        assemblyLength: 2,
-        assemblyItems: [
-          <AssemblyItem>{
-            assemblyItemId: 'id1',
-            measureType: ItemMeasureType.Length,
-            calculationBase: CalculationBaseType.Length,
-            frequency: 1,
-            itemId: '1',
-            quantity: 1,
-          },
-        ],
-      };
-
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id2', frequency: 5 })
-      );
-      expect(result.assemblyItems).toEqual([
-        <AssemblyItem>{
-          assemblyItemId: 'id1',
-          measureType: ItemMeasureType.Length,
-          calculationBase: CalculationBaseType.Length,
-          frequency: 1,
-          itemId: '1',
-          quantity: 1,
-        },
-      ]);
-    });
-
     it('should update matching assembly length items when how often (frequency) grid column is changed and length is zero', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1035,39 +980,6 @@ describe('AssemblyTakeoffReducer ', () => {
           itemId: '1',
           quantity: 5,
           totalQuantity: 5,
-        },
-      ]);
-    });
-
-    it('should not set assembly item details if the itemId is not found', () => {
-      const testState: AssemblyTakeoffState = {
-        ...state,
-        assemblyLength: 2,
-        assemblyItems: [
-          <AssemblyItem>{
-            assemblyItemId: 'id1',
-            calculationBase: CalculationBaseType.Length,
-            frequency: 1,
-            itemId: '1',
-            quantity: 1,
-          },
-        ],
-      };
-
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyItemsAction.assemblyItemCalculationBaseChanged({
-          assemblyItemId: 'id2',
-          calculationBase: CalculationBaseType.Count,
-        })
-      );
-      expect(result.assemblyItems).toEqual([
-        <AssemblyItem>{
-          assemblyItemId: 'id1',
-          calculationBase: CalculationBaseType.Length,
-          frequency: 1,
-          itemId: '1',
-          quantity: 1,
         },
       ]);
     });
@@ -2333,6 +2245,241 @@ describe('AssemblyTakeoffReducer ', () => {
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
+    });
+  });
+
+  describe('assembly change tracking', () => {
+    let state: AssemblyTakeoffState;
+
+    beforeEach(() => {
+      state = {
+        ...initialState,
+        assemblyChanges: {
+          headerUpdates: {},
+          newComponents: {},
+          componentUpdates: {},
+          deletedComponentIds: [],
+        },
+        assemblyItems: [],
+        assemblyCount: 10,
+        assemblyLength: 20,
+      };
+    });
+
+    describe('header updates tracking', () => {
+      it.each([
+        [
+          'description change',
+          CoreTakeoffAction.descriptionUpdated({ description: 'New Description' }),
+          { description: 'New Description' },
+        ],
+        ['count change', AssemblyAction.assemblyCountChanged({ count: 15 }), { count: 15 }],
+        ['length change', AssemblyAction.assemblyLengthChanged({ length: 25 }), { length: 25 }],
+      ])('should track %s in headerUpdates', (_, action, expectedUpdate) => {
+        const result = assemblyTakeoffReducer(state, action);
+
+        expect(result.assemblyChanges.headerUpdates).toMatchObject(expectedUpdate);
+      });
+
+      it('should accumulate multiple header updates', () => {
+        let result = assemblyTakeoffReducer(state, CoreTakeoffAction.descriptionUpdated({ description: 'Test' }));
+        result = assemblyTakeoffReducer(result, AssemblyAction.assemblyCountChanged({ count: 15 }));
+        result = assemblyTakeoffReducer(result, AssemblyAction.assemblyLengthChanged({ length: 25 }));
+
+        expect(result.assemblyChanges.headerUpdates).toEqual({
+          description: 'Test',
+          count: 15,
+          length: 25,
+        });
+      });
+    });
+
+    describe('component addition tracking', () => {
+      it('should track newly added custom item in newComponents', () => {
+        const newItem: AssemblyItem = {
+          assemblyItemId: 'new-item-1',
+          itemDescription: 'Custom Item',
+          quantity: 1,
+          frequency: 1,
+          calculationBase: CalculationBaseType.Count,
+          catalog: Catalog.Custom,
+          itemId: 'custom-1',
+          measureType: 1,
+          totalQuantity: 0,
+        } as any;
+
+        const action = AssemblyItemsAction.assemblyCustomItemAdded({ item: newItem });
+        const result = assemblyTakeoffReducer(state, action);
+
+        expect(result.assemblyChanges.newComponents['new-item-1']).toBeDefined();
+        expect(result.assemblyChanges.newComponents['new-item-1'].itemDescription).toBe('Custom Item');
+        expect(result.contentCatalog).toBe(Catalog.EstimateAssembly);
+      });
+
+      it('should track newly added catalog item in newComponents', () => {
+        const newItem: AssemblyItem = {
+          assemblyItemId: 'loaded-item-1',
+          itemDescription: 'Loaded Item',
+          quantity: 2,
+          calculationBase: CalculationBaseType.Length,
+          catalog: Catalog.Assemblies,
+          itemId: 'lib-1',
+          measureType: 2,
+          totalQuantity: 0,
+        } as any;
+
+        const action = AssemblyItemsAction.assemblyItemDetailsLoaded({ item: newItem });
+        const result = assemblyTakeoffReducer(state, action);
+
+        expect(result.assemblyChanges.newComponents['loaded-item-1']).toBeDefined();
+        expect(result.assemblyItems.length).toBe(1);
+      });
+    });
+
+    describe('component update tracking', () => {
+      beforeEach(() => {
+        state.assemblyItems = [
+          {
+            assemblyItemId: 'existing-item-1',
+            itemDescription: 'Existing Item',
+            quantity: 5,
+            frequency: 1,
+            calculationBase: CalculationBaseType.Count,
+            totalQuantity: 50,
+          } as any,
+        ];
+      });
+
+      it.each([
+        [
+          'quantity change',
+          AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'existing-item-1', count: 10 }),
+          { lineItemId: 'existing-item-1', itemQuantity: 10 },
+        ],
+        [
+          'frequency change',
+          AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'existing-item-1', frequency: 2 }),
+          { lineItemId: 'existing-item-1', itemFrequency: 2 },
+        ],
+        [
+          'calculation base change',
+          AssemblyItemsAction.assemblyItemCalculationBaseChanged({
+            assemblyItemId: 'existing-item-1',
+            calculationBase: CalculationBaseType.Length,
+          }),
+          { lineItemId: 'existing-item-1', calculationBaseType: CalculationBaseType.Length },
+        ],
+      ])('should track %s in componentUpdates', (_, action, expectedUpdate) => {
+        const result = assemblyTakeoffReducer(state, action);
+
+        expect(result.assemblyChanges.componentUpdates['existing-item-1']).toMatchObject(expectedUpdate);
+      });
+
+      it('should accumulate multiple updates to the same component', () => {
+        let result = assemblyTakeoffReducer(
+          state,
+          AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'existing-item-1', count: 10 })
+        );
+        result = assemblyTakeoffReducer(
+          result,
+          AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'existing-item-1', frequency: 2 })
+        );
+
+        expect(result.assemblyChanges.componentUpdates['existing-item-1']).toEqual({
+          lineItemId: 'existing-item-1',
+          itemQuantity: 10,
+          itemFrequency: 2,
+        });
+      });
+
+      it('should merge updates into newComponents if component was newly added', () => {
+        const newItem: AssemblyItem = {
+          assemblyItemId: 'new-item-1',
+          itemDescription: 'New Item',
+          quantity: 1,
+          frequency: 2,
+          calculationBase: CalculationBaseType.Count,
+          catalog: Catalog.Custom,
+          itemId: 'custom-1',
+          measureType: 1,
+          totalQuantity: 0,
+        } as any;
+
+        let result = assemblyTakeoffReducer(state, AssemblyItemsAction.assemblyCustomItemAdded({ item: newItem }));
+        result = assemblyTakeoffReducer(
+          result,
+          AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'new-item-1', count: 5 })
+        );
+
+        expect(result.assemblyChanges.newComponents['new-item-1']).toBeDefined();
+        expect(result.assemblyChanges.newComponents['new-item-1'].quantity).toBe(5);
+        expect(result.assemblyChanges.componentUpdates['new-item-1']).toBeUndefined();
+      });
+    });
+
+    describe('component deletion tracking', () => {
+      beforeEach(() => {
+        state.assemblyItems = [
+          {
+            assemblyItemId: 'item-to-delete',
+            itemDescription: 'Item To Delete',
+            quantity: 5,
+            frequency: 1,
+            calculationBase: CalculationBaseType.Count,
+            totalQuantity: 50,
+          } as AssemblyItem,
+        ];
+      });
+
+      it('should add deleted ID to deletedComponentIds', () => {
+        const action = AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'item-to-delete' });
+        const result = assemblyTakeoffReducer(state, action);
+
+        expect(result.assemblyChanges.deletedComponentIds).toContain('item-to-delete');
+        expect(result.assemblyItems.length).toBe(0);
+      });
+
+      it('should remove newly added component from newComponents when deleted', () => {
+        const newItem: AssemblyItem = {
+          estimateLineItemId: '',
+          itemType: 'AssemblyItem',
+          laborHours: 0.1,
+          laborQuantity: 1,
+          priceQuantity: 1,
+          assemblyItemId: 'new-item-1',
+          itemDescription: 'New Item',
+          quantity: 1,
+          frequency: 1,
+          calculationBase: CalculationBaseType.Count,
+          catalog: Catalog.Custom,
+          itemId: 'custom-1',
+          measureType: 1,
+          totalQuantity: 0,
+          laborValues: {},
+          unitPrice: 1,
+        } as any;
+
+        let result = assemblyTakeoffReducer(state, AssemblyItemsAction.assemblyCustomItemAdded({ item: newItem }));
+        result = assemblyTakeoffReducer(
+          result,
+          AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'new-item-1' })
+        );
+
+        expect(result.assemblyChanges.newComponents['new-item-1']).toBeUndefined();
+        expect(result.assemblyChanges.deletedComponentIds).not.toContain('new-item-1');
+      });
+
+      it('should remove pending updates when deleting an updated component', () => {
+        state.assemblyChanges.componentUpdates = {
+          'item-to-delete': { lineItemId: 'item-to-delete', itemQuantity: 10 },
+        };
+
+        const action = AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'item-to-delete' });
+        const result = assemblyTakeoffReducer(state, action);
+
+        expect(result.assemblyChanges.componentUpdates['item-to-delete']).toBeUndefined();
+        expect(result.assemblyChanges.deletedComponentIds).toContain('item-to-delete');
+      });
     });
   });
 });

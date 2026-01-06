@@ -27,6 +27,8 @@ export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit 
 
 export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Success');
 
+export const takeoffEditFailure = createAction('[Core Takeoff] Takeoff Edit Failure');
+
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
 // HON-26326 - Simpliy payload to be flat list typed as TakeoffDetail + TakeoffMeasure

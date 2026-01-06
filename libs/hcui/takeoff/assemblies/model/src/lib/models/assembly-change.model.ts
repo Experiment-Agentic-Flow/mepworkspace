@@ -1,5 +1,5 @@
 import { AssemblyItem } from './assembly-item.model';
-import { AssemblyComponentUpdate, AssemblyHeaderUpdate } from './update-assembly-line-item.model';
+import { AssemblyComponentUpdate } from './update-assembly-line-item.model';
 
 export interface AssemblyChangeTracking {
   headerUpdates: { description?: string; count?: number; length?: number };

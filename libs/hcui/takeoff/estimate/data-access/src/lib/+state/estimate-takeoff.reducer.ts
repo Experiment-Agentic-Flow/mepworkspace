@@ -43,7 +43,7 @@ export const initialState: EstimateTakeoffState = {
 
 export function estimatesTakeoffReducer(
   state: EstimateTakeoffState = initialState,
-  action: any
+  action: EstimateTakeoffActions.EstimateTakeoffActionsUnion
 ): EstimateTakeoffState {
   switch (action.type) {
     case EstimateTakeoffActions.setSelectedLineItem.type: {
@@ -207,13 +207,6 @@ export function estimatesTakeoffReducer(
         isLineItemDescriptionUniqueError: action.isError,
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
-      };
-      break;
-    }
-    case CoreTakeoffAction.takeoffEditSuccess.type: {
-      state = {
-        ...state,
-        isAuditTrailLoaded: false,
       };
       break;
     }
