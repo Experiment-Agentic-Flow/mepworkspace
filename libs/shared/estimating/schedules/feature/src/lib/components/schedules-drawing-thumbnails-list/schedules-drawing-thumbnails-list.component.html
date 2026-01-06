@@ -15,16 +15,19 @@
     keyExpr="id"
   >
     <div *dxTemplate="let item of 'item'">
-      <div *ngIf="item?.hasAiSchedule" class="designations-indicator">
-        <div class="schedule-number"></div>
-      </div>
-      <img
-        *ngIf="item?.imagePath || item?.pngPath"
-        class="img-border"
-        [src]="item.thumbnailPath"
-        [ngStyle]="{ transform: 'rotate(' + item.rotation + 'deg)' }"
-        [ngClass]="[item.rotation % 180 === 0 ? 'img-fill' : 'img-rotated']"
-      />
+      @if (item?.hasAiSchedule) {
+        <div class="designations-indicator">
+          <div class="schedule-number"></div>
+        </div>
+      }
+      @if (item?.imagePath || item?.pngPath) {
+        <img
+          class="img-border"
+          [src]="item.thumbnailPath"
+          [ngStyle]="{ transform: 'rotate(' + item.rotation + 'deg)' }"
+          [ngClass]="[item.rotation % 180 === 0 ? 'img-fill' : 'img-rotated']"
+        />
+      }
       <div class="name-and-page">
         <div class="drawing-name" title="{{ item.name }}">
           {{ item.name }}
