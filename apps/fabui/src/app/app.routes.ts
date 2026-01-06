@@ -70,96 +70,6 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'sandbox/mike-test1',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp1/mike-test-comp1.component').then(
-        (m) => m.MikeTestComp1Component
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/mike-test2',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp2/mike-test-comp2.component').then(
-        (m) => m.MikeTestComp2Component
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/mike-test3',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp3/mike-test-comp3.component').then(
-        (m) => m.MikeTestComp3Component
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/mike-test4',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp4/mike-test-comp4.component').then(
-        (m) => m.MikeTestComp4Component
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/mike-test5',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/mike-test-comp5/mike-test-comp5.component').then(
-        (m) => m.MikeTestComp5Component
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
@@ -191,7 +101,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () =>
-      import('libs/fabui/project/feature/src/lib/components/projects/projects-page.component').then(
+      import('libs/fabui/projects/feature/src/lib/components/projects/projects-page.component').then(
         (m) => m.ProjectsPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -207,9 +117,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects/:slug',
+    path: 'projects/:projectId',
     loadComponent: () =>
-      import('libs/fabui/project/feature/src/lib/components/project-details/project-details.component').then(
+      import('libs/fabui/projects/feature/src/lib/components/project-details/project-details.component').then(
         (m) => m.ProjectDetailsComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -285,15 +195,22 @@ export const appRoutes: Route[] = [
         (m) => m.Viewer3dComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
+  },
+  {
+    path: 'bom-detached',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component').then(
+        (m) => m.BomDetachedPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
+        isToggleAndTitleHidden: true,  // ✅ Hide top bar
+        isApplicationIconInteractive: false,
         isGainsightHidden: true,
-        isUserSettingsHidden: false,
+        isUserSettingsHidden: true,  // ✅ Hide user settings
       },
-      isSidebarShown: true,
-      menuType: menuType.home,
+      isSidebarShown: false,  // ✅ Hide sidebar navigation
     },
   },
 ];

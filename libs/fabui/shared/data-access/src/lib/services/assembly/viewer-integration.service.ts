@@ -54,6 +54,13 @@ export class ViewerIntegrationService {
    * Set the viewer instance for integration
    */
   setViewerInstance(viewer: any, modelId: string): void {
+    console.log('🔌 [ViewerIntegration] setViewerInstance called:', {
+      viewer: !!viewer,
+      viewerType: viewer?.constructor?.name || 'unknown',
+      modelId,
+      hasGetModels: typeof viewer?.getModels === 'function'
+    });
+    
     this.viewerInstance.set(viewer);
     this.currentModelId.set(modelId);
 
@@ -270,20 +277,56 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Highlight elements in the viewer
+   * Highlight elements in the viewer by manually changing their material colors
    */
   async highlightElements(elementIds: string[], color?: string): Promise<void> {
     const viewer = this.viewerInstance();
-    if (!viewer) return;
+    
+    console.log('🔍 [ViewerIntegration] highlightElements called:', {
+      elementIds,
+      color,
+      hasViewer: !!viewer,
+      viewerType: viewer?.constructor?.name || 'none'
+    });
+    
+    if (!viewer) {
+      console.warn('⚠️ [ViewerIntegration] No viewer instance - cannot highlight');
+      return;
+    }
 
     try {
-      if (viewer.highlightObjects) {
-        await viewer.highlightObjects(elementIds, { color });
-      } else if (viewer.setObjectsColor) {
-        await viewer.setObjectsColor(elementIds, color || '#ffaa00');
+      const highlightColor = color || '#ffaa00'; // Default highlight color
+      
+      // Get all models in the viewer
+      const models = viewer.getModels();
+      console.log(`📦 Found ${models.length} models in viewer`);
+      
+      if (!models || models.length === 0) {
+        console.warn('⚠️ No models loaded in viewer');
+        return;
+      }
+      
+      // For each model, try to find and highlight the entities
+      for (const model of models) {
+        if (!model || !model.root) {
+          console.warn('⚠️ Model or model.root is undefined');
+          continue;
+        }
+        
+        console.log(`🔍 Searching model for entities matching: ${elementIds.join(', ')}`);
+        
+        // TODO: This is where we need to traverse the model's scene graph
+        // and find entities by their IDs (elementIds are like "revit-805")
+        // Then change their materials to create a highlight effect.
+        // 
+        // This requires understanding the web3d model structure.
+        // For now, we'll log that we need to implement this.
+        console.warn('⚠️ Manual highlighting not yet implemented');
+        console.warn('   Need to traverse model.root scene graph to find entities');
+        console.warn('   Then apply material changes to highlight them');
       }
 
-      console.log(`✨ Highlighted ${elementIds.length} elements`);
+      console.log(`✨ Attempted to highlight ${elementIds.length} elements`);
     } catch (error) {
       console.warn('⚠️ Could not highlight elements:', error);
     }

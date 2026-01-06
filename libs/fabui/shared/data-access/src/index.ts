@@ -16,7 +16,9 @@ export * from './lib/services/fabui-3d-viewer.service';
 export * from './lib/services/assembly';
 
 // Models
-export * from './lib/models';
+export * from './lib/models/project.model';
+export * from './lib/models/card.model';
+export * from './lib/models/assembly.model';
 
 // Utilities (Geometry, Math)
 export * from './lib/util';

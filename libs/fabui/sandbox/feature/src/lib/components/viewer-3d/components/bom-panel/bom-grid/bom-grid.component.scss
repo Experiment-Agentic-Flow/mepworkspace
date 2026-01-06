@@ -1,0 +1,1114 @@
+// BOM Grid Component Styles
+// Using Modus Design System variables
+
+$primary-color: #0063a3;
+$secondary-color: #6a6e79;
+$success-color: #1e8e3e;
+$warning-color: #e49325;
+$danger-color: #da212c;
+$border-color: #e0e1e3;
+$background-light: #f9fafb;
+$text-primary: #252a2e;
+$text-secondary: #6a6e79;
+
+.bom-grid-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  overflow: hidden;
+  
+  // Ensure Modus icons render correctly within this component
+  .modus-icons {
+    display: inline-block;
+    font-style: normal;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+// Toolbar
+.bom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: $background-light;
+  border-bottom: 1px solid $border-color;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  // Collapsed state - minimal height
+  &.collapsed {
+    padding: 6px 12px;
+    
+    .filters-section,
+    .group-section,
+    .actions-section {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+                  opacity 0.2s ease;
+    }
+  }
+  
+  .toolbar-section {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .search-section {
+    flex: 1;
+    min-width: 180px;
+    max-width: 300px;
+  }
+  
+  // Collapse toggle button
+  .toolbar-collapse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    background: white;
+    color: $text-secondary;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    
+    .modus-icons {
+      font-size: 18px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    &:hover {
+      background: $background-light;
+      border-color: darken($border-color, 10%);
+      color: $primary-color;
+    }
+    
+    &:active {
+      background: darken($background-light, 3%);
+    }
+  }
+  
+  .search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: $text-secondary;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    
+    .search-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px 0 32px;
+      border: 1px solid $border-color;
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      
+      &:focus {
+        border-color: $primary-color;
+        box-shadow: 0 0 0 2px rgba($primary-color, 0.1);
+      }
+      
+      &::placeholder {
+        color: $text-secondary;
+      }
+    }
+  }
+  
+  .filters-section {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  
+  .filter-select {
+    height: 32px;
+    padding: 0 26px 0 8px;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    font-size: 13px;
+    color: $text-primary;
+    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236a6e79' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 6px center;
+    appearance: none;
+    cursor: pointer;
+    width: auto;
+    min-width: 100px;
+    flex-shrink: 0;
+    
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+    }
+    
+    &:hover {
+      border-color: darken($border-color, 10%);
+    }
+    
+    // Specific widths for different filter types to fit content better
+    &.filter-category {
+      width: 155px;
+    }
+    
+    &.filter-work-package {
+      width: 185px;
+    }
+    
+    &.filter-assembly {
+      width: 130px;
+    }
+    
+    &.filter-status {
+      width: 130px;
+    }
+    
+    &.filter-load-size {
+      width: 120px;
+    }
+    
+    &.filter-group-by {
+      width: 145px;
+    }
+  }
+  
+  .group-section {
+    .group-label {
+      font-size: 13px;
+      color: $text-secondary;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+  
+  .load-size-section {
+    .load-size-label {
+      font-size: 13px;
+      color: $text-secondary;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+  
+  .actions-section {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .auto-select-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: $text-secondary;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    position: relative;
+    
+    .toggle-label {
+      font-size: 13px;
+      color: $text-secondary;
+      font-weight: 500;
+    }
+    
+    // Hide the default checkbox
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    // Slider toggle switch
+    .toggle-slider {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      background: #d1d5db;
+      border-radius: 20px;
+      transition: background-color 0.3s ease;
+      flex-shrink: 0;
+      
+      // Slider knob
+      &::before {
+        content: '';
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 2px;
+        top: 2px;
+        background: white;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+    }
+    
+    // Checked state
+    .toggle-input:checked + .toggle-slider {
+      background: $primary-color;
+      
+      &::before {
+        transform: translateX(16px);
+      }
+    }
+    
+    // Focus state
+    .toggle-input:focus + .toggle-slider {
+      box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+    }
+    
+    // Hover state
+    &:hover .toggle-slider {
+      background: darken(#d1d5db, 5%);
+    }
+    
+    &:hover .toggle-input:checked + .toggle-slider {
+      background: darken($primary-color, 5%);
+    }
+  }
+  
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    background: white;
+    font-size: 12px;
+    color: $text-primary;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    
+    .modus-icons {
+      font-size: 16px;
+    }
+    
+    &:hover {
+      background: $background-light;
+      border-color: darken($border-color, 10%);
+    }
+    
+    &:active {
+      background: darken($background-light, 3%);
+    }
+    
+    // Primary variant for important actions like Import
+    &.action-btn-primary {
+      background: $primary-color;
+      color: white;
+      border-color: $primary-color;
+      font-weight: 500;
+      
+      &:hover {
+        background: darken($primary-color, 8%);
+        border-color: darken($primary-color, 8%);
+        color: white;
+      }
+      
+      &:active {
+        background: darken($primary-color, 12%);
+        border-color: darken($primary-color, 12%);
+      }
+    }
+  }
+}
+
+// Summary Bar
+.summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  background: white;
+  border-bottom: 1px solid $border-color;
+  min-height: 40px;
+  
+  .summary-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    
+    &.selected {
+      .summary-value {
+        color: $primary-color;
+      }
+    }
+    
+    .summary-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: $text-primary;
+      line-height: 1.1;
+    }
+    
+    .summary-label {
+      font-size: 10px;
+      color: $text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+  }
+  
+  .summary-divider {
+    width: 1px;
+    height: 24px;
+    background: $border-color;
+    flex-shrink: 0;
+  }
+  
+  .selected-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    .selected-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 4px;
+      background: $primary-color;
+      font-size: 12px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+      
+      .modus-icons {
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+      
+      span {
+        display: inline;
+      }
+      
+      &:hover {
+        background: darken($primary-color, 8%);
+      }
+    }
+  }
+}
+
+// Grid Wrapper
+.grid-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  
+  // DevExtreme DataGrid overrides
+  ::ng-deep {
+    .dx-datagrid {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      
+      // Hide DevExtreme's default toolbar buttons (we use custom Modus buttons)
+      .dx-datagrid-export-button,
+      .dx-datagrid-column-chooser-button {
+        display: none !important;
+      }
+      
+      .dx-datagrid-headers {
+        background: $background-light;
+        border-bottom: 2px solid $border-color;
+        
+        .dx-header-row {
+          td {
+            padding: 4px 12px !important;
+            height: auto;
+            white-space: nowrap;
+          }
+          
+          .dx-datagrid-text-content {
+            font-size: 11px;
+            font-weight: 600;
+            color: $text-secondary;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            line-height: 1.1;
+            white-space: nowrap;
+          }
+          
+          // Ensure sort icons don't cause truncation
+          .dx-sort-up,
+          .dx-sort-down {
+            margin-left: 4px;
+          }
+          
+          // Ensure header filter icon has space
+          .dx-header-filter {
+            margin-left: 4px;
+            font-size: 10px;
+            padding: 2px;
+          }
+          
+          // Smaller sort indicators
+          .dx-sort-up,
+          .dx-sort-down {
+            font-size: 10px;
+          }
+        }
+      }
+      
+      .dx-datagrid-rowsview {
+        .dx-row {
+          font-size: 12px;
+          height: 32px;
+          
+          &.dx-row-alt {
+            background-color: rgba($background-light, 0.5);
+          }
+          
+          &.dx-selection {
+            background-color: rgba($primary-color, 0.08) !important;
+            
+            &.dx-row-alt {
+              background-color: rgba($primary-color, 0.12) !important;
+            }
+          }
+          
+          &:hover:not(.dx-selection) {
+            background-color: rgba($primary-color, 0.04);
+          }
+          
+          td {
+            padding: 4px 8px;
+            vertical-align: middle;
+            height: 32px;
+            line-height: 1.2;
+          }
+        }
+        
+        .dx-data-row {
+          cursor: pointer;
+        }
+      }
+      
+      // Group rows - entire row is clickable to expand/collapse
+      .dx-group-row {
+        background: $background-light !important;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer !important; // Show pointer cursor for entire row
+        
+        td {
+          padding: 8px 12px !important;
+          height: 36px !important;
+          line-height: 1.3;
+          cursor: pointer !important; // Make entire cell show pointer cursor
+        }
+        
+        // Style the expand/collapse icons
+        .dx-datagrid-group-opened, 
+        .dx-datagrid-group-closed {
+          display: inline-block !important;
+          
+          &::before {
+            font-size: 18px !important;
+            color: $primary-color !important;
+            transition: color 0.2s ease;
+          }
+        }
+        
+        // Hover effect for entire row
+        &:hover {
+          background: darken($background-light, 5%) !important;
+          
+          .dx-datagrid-group-opened::before,
+          .dx-datagrid-group-closed::before {
+            color: darken($primary-color, 10%) !important;
+          }
+        }
+      }
+      
+      // Group footer
+      .dx-group-footer {
+        td {
+          padding: 3px 8px !important;
+          height: 28px !important;
+          font-size: 11px;
+          line-height: 1.2;
+        }
+      }
+      
+      // Summary footer - compact
+      .dx-datagrid-total-footer {
+        .dx-datagrid-content {
+          padding: 3px 8px !important;
+          min-height: auto !important;
+        }
+        
+        .dx-row {
+          td {
+            padding: 3px 8px !important;
+            height: 28px !important;
+          }
+        }
+      }
+      
+      .dx-datagrid-summary-item {
+        font-weight: 600;
+        color: $text-primary;
+        font-size: 11px;
+        line-height: 1.2;
+      }
+      
+      // Pager - compact
+      .dx-pager {
+        padding: 4px 12px;
+        border-top: 1px solid $border-color;
+        min-height: 32px;
+        
+        .dx-page-sizes {
+          .dx-page-size {
+            font-size: 11px;
+            padding: 2px 6px;
+            min-height: 24px;
+            line-height: 1.2;
+          }
+        }
+        
+        .dx-pages {
+          .dx-page {
+            font-size: 11px;
+            padding: 2px 6px;
+            min-height: 24px;
+            line-height: 1.2;
+            
+            &.dx-selection {
+              background: $primary-color;
+              color: white;
+            }
+          }
+        }
+        
+        .dx-info {
+          font-size: 11px;
+          line-height: 1.2;
+        }
+      }
+      
+      // Filter row - ultra compact
+      .dx-datagrid-filter-row {
+        background: white;
+        
+        td {
+          padding: 0px 10px !important;
+          height: 20px !important;
+        }
+        
+        .dx-texteditor {
+          height: 18px !important;
+          min-height: 18px !important;
+        }
+        
+        .dx-texteditor-input {
+          font-size: 10px;
+          height: 18px !important;
+          min-height: 18px !important;
+          padding: 0px 4px !important;
+          line-height: 18px;
+        }
+        
+        .dx-texteditor-container {
+          height: 18px !important;
+          min-height: 18px !important;
+        }
+        
+        .dx-texteditor-input-container {
+          height: 18px !important;
+          min-height: 18px !important;
+        }
+        
+        .dx-dropdowneditor-button {
+          height: 18px !important;
+          width: 14px !important;
+          padding: 0 !important;
+          
+          .dx-icon {
+            font-size: 9px;
+          }
+        }
+        
+        .dx-editor-cell {
+          padding: 0 !important;
+        }
+      }
+      
+      // Column chooser - custom close button positioned absolutely on the right
+      .dx-popup-wrapper.dx-datagrid-column-chooser-mode-drag {
+        // Custom close button (added via JavaScript)
+        .custom-close-btn {
+          position: absolute !important;
+          right: 12px !important;
+          top: 50% !important;
+          transform: translateY(-50%) !important;
+          width: 28px;
+          height: 28px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: none;
+          background: transparent;
+          border-radius: 4px;
+          cursor: pointer;
+          transition: all 0.2s;
+          padding: 0;
+          z-index: 10;
+          
+          .modus-icons {
+            font-size: 18px;
+            color: $text-secondary;
+            transition: color 0.2s;
+          }
+          
+          &:hover {
+            background: rgba($text-secondary, 0.1);
+            
+            .modus-icons {
+              color: $text-primary;
+            }
+          }
+          
+          &:active {
+            background: rgba($text-secondary, 0.2);
+          }
+        }
+      }
+      
+      // Column chooser
+      .dx-datagrid-column-chooser {
+        .dx-popup-title {
+          font-size: 14px;
+          font-weight: 600;
+        }
+      }
+      
+      // Group panel - reduce height
+      .dx-datagrid-group-panel {
+        padding: 4px 10px !important;
+        min-height: 28px;
+        
+        .dx-group-panel-message {
+          font-size: 11px;
+          line-height: 1.1;
+        }
+        
+        .dx-group-panel-item {
+          padding: 2px 6px;
+          font-size: 11px;
+          margin: 2px 4px;
+        }
+      }
+    }
+  }
+}
+
+// Cell Templates
+.category-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  
+  .category-icon {
+    font-size: 14px;
+    color: $text-secondary;
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+.weight-cell, .length-cell, .angle-cell {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.actions-cell {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  
+  .action-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: $text-secondary;
+    cursor: pointer;
+    transition: all 0.2s;
+    
+    .modus-icons {
+      font-size: 16px;
+    }
+    
+    &:hover {
+      background: rgba($primary-color, 0.1);
+      color: $primary-color;
+    }
+  }
+}
+
+// Loading State
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(white, 0.8);
+  z-index: 10;
+}
+
+// Responsive adjustments
+@media (max-width: 1400px) {
+  .bom-toolbar {
+    gap: 6px;
+    
+    .filter-select {
+      min-width: 110px;
+      font-size: 12px;
+    }
+    
+    .group-label,
+    .load-size-label {
+      font-size: 12px;
+    }
+    
+    .auto-select-toggle .toggle-label {
+      font-size: 12px;
+    }
+    
+    .toolbar-section {
+      gap: 4px;
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .bom-toolbar {
+    .filters-section {
+      order: 1;
+      flex-basis: 100%;
+    }
+    
+    .group-section {
+      order: 2;
+    }
+    
+    .load-size-section {
+      order: 3;
+    }
+    
+    .actions-section {
+      order: 4;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .bom-toolbar {
+    padding: 6px 10px;
+    gap: 6px;
+    
+    .filter-select {
+      font-size: 11px;
+      height: 28px;
+      
+      // Reduce widths slightly on smaller screens
+      &.filter-category {
+        width: 145px;
+      }
+      
+      &.filter-work-package {
+        width: 170px;
+      }
+      
+      &.filter-assembly {
+        width: 120px;
+      }
+      
+      &.filter-status {
+        width: 120px;
+      }
+      
+      &.filter-load-size {
+        width: 110px;
+      }
+      
+      &.filter-group-by {
+        width: 135px;
+      }
+    }
+    
+    .action-btn {
+      height: 28px;
+      padding: 0 8px;
+      
+      span {
+        display: none;
+      }
+      
+      .modus-icons {
+        font-size: 14px;
+      }
+    }
+    
+    .group-label,
+    .load-size-label {
+      font-size: 11px;
+    }
+    
+    .auto-select-toggle {
+      gap: 6px;
+      
+      .toggle-label {
+        font-size: 11px;
+      }
+      
+      .toggle-slider {
+        width: 32px;
+        height: 18px;
+        
+        &::before {
+          width: 14px;
+          height: 14px;
+        }
+      }
+      
+      .toggle-input:checked + .toggle-slider::before {
+        transform: translateX(14px);
+      }
+    }
+  }
+  
+  .summary-bar {
+    padding: 6px 12px;
+    gap: 10px;
+    
+    .summary-item {
+      .summary-value {
+        font-size: 13px;
+      }
+      
+      .summary-label {
+        font-size: 9px;
+      }
+    }
+    
+    .summary-divider {
+      height: 20px;
+    }
+    
+    .selected-actions {
+      gap: 6px;
+      flex-wrap: wrap;
+      
+      .selected-action-btn {
+        font-size: 11px;
+        padding: 0 8px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .bom-toolbar {
+    .filter-select {
+      // Allow filters to shrink more on very small screens
+      min-width: 90px;
+      font-size: 11px;
+      
+      &.filter-category,
+      &.filter-work-package,
+      &.filter-assembly,
+      &.filter-status,
+      &.filter-load-size,
+      &.filter-group-by {
+        width: auto;
+        max-width: 150px;
+      }
+    }
+    
+    .auto-select-toggle {
+      .toggle-label {
+        display: none; // Hide text on very small screens, show only toggle
+      }
+    }
+  }
+  
+  .summary-bar {
+    .selected-actions {
+      gap: 4px;
+      
+      .selected-action-btn {
+        padding: 0 6px;
+        font-size: 10px;
+        
+        span {
+          display: none; // Hide text on very small screens, show only icon
+        }
+        
+        .modus-icons {
+          margin: 0;
+        }
+      }
+    }
+  }
+}
+
+// Bottom panel layout - ultra compact
+:host-context(.layout-bottom) {
+  // Hide summary bar in bottom layout mode
+  .summary-bar {
+    display: none !important;
+  }
+  
+  .bom-toolbar {
+    padding: 4px 10px;
+    gap: 6px;
+    min-height: 32px;
+    
+    &.collapsed {
+      padding: 3px 10px;
+      min-height: 28px;
+    }
+    
+    .search-input-wrapper {
+      .search-input {
+        height: 28px;
+        font-size: 12px;
+        padding: 0 8px 0 28px;
+      }
+      
+      .search-icon {
+        font-size: 14px;
+        left: 8px;
+      }
+    }
+    
+    .collapse-toggle-btn {
+      width: 28px;
+      height: 28px;
+      
+      .modus-icons {
+        font-size: 16px;
+      }
+    }
+    
+    .filter-select {
+      height: 28px;
+      font-size: 12px;
+      padding: 0 22px 0 6px;
+    }
+    
+    .group-label,
+    .load-size-label {
+      font-size: 12px;
+    }
+    
+    .auto-select-toggle {
+      gap: 6px;
+      
+      .toggle-label {
+        font-size: 12px;
+      }
+      
+      .toggle-slider {
+        width: 32px;
+        height: 18px;
+        
+        &::before {
+          width: 14px;
+          height: 14px;
+        }
+      }
+      
+      .toggle-input:checked + .toggle-slider::before {
+        transform: translateX(14px);
+      }
+    }
+    
+    .action-btn {
+      height: 28px;
+      padding: 0 8px;
+      font-size: 12px;
+      
+      .modus-icons {
+        font-size: 14px;
+      }
+    }
+  }
+  
+  // Summary bar is hidden in bottom layout mode (see above)
+  
+  // Compact group panel
+  .grid-wrapper {
+    ::ng-deep {
+      .dx-datagrid-group-panel {
+        padding: 3px 10px !important;
+        min-height: 24px !important;
+        
+        .dx-group-panel-message {
+          font-size: 10px;
+          line-height: 1.1;
+        }
+        
+        .dx-group-panel-item {
+          padding: 2px 5px;
+          font-size: 10px;
+          margin: 1px 3px;
+        }
+      }
+    }
+  }
+}
+
