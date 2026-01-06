@@ -323,7 +323,7 @@ describe('AutocountService', () => {
       const estimateId = 'estimateId';
       const drawings = [
         {
-          pngDrawingUrl: 'drawingUrl1',
+          drawingUrl: 'drawingUrl1',
           pdfDrawingUrl: 'pdfDrawingUrl1',
           categories: ['category1', 'category2'],
           scheduleItems: [{ key: 'schedule1', category: 'category1' }],
@@ -336,7 +336,7 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne(`${patternBaseUri}/v2/pattern/ai/start`);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/start`);
 
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
