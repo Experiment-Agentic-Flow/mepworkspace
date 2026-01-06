@@ -85,6 +85,11 @@
             "glob": "**/*",
             "input": "node_modules/@technology/web3d-plugin-planar/dist",
             "output": "/assets/web3d/web3d-plugin-planar/dist"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble/fab-3d-viewer/dist",
+            "output": "/assets/fab-3d-viewer"
           }
         ],
         "styles": [
@@ -139,7 +144,8 @@
           "sourceMap": true
         },
         "local": {
-          "optimization": false
+          "optimization": false,
+          "sourceMap": true
         }
       },
       "defaultConfiguration": ""

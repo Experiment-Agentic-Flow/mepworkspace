@@ -16,6 +16,7 @@ describe('AuthRedirectEffects', () => {
     mockRouter = {
       navigate: jest.fn().mockResolvedValue(true),
       navigateByUrl: jest.fn().mockResolvedValue(true),
+      url: '/login', // Default to login page
     } as any;
 
     mockActivatedRoute = {
@@ -278,6 +279,66 @@ describe('AuthRedirectEffects', () => {
 
       effects.loginSuccessRedirect$.subscribe(() => {
         expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(returnUrl);
+        done();
+      });
+    });
+
+    it('should NOT redirect when already on a valid route (bom-detached)', (done) => {
+      mockRouter.url = '/bom-detached';
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should NOT redirect when already on a valid application route', (done) => {
+      mockRouter.url = '/projects/123';
+      const action = { type: MepAuthenticateActionTypes.LoginIsValid };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should redirect when on login page', (done) => {
+      mockRouter.url = '/login';
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        done();
+      });
+    });
+
+    it('should redirect when on logout page', (done) => {
+      mockRouter.url = '/logout';
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        done();
+      });
+    });
+
+    it('should redirect when on externalRedirect page', (done) => {
+      mockRouter.url = '/externalRedirect';
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });

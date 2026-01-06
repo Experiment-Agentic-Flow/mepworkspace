@@ -4,9 +4,26 @@
   width: 100%;
   height: 100%;
   display: flex;
+  flex-direction: row; // Default: Side-by-side layout
+  position: relative;
+  overflow: hidden;
+  transition: flex-direction 0.3s ease;
+  
+  // Bottom panel layout
+  &.bom-layout-bottom {
+    flex-direction: column;
+  }
+}
+
+.viewer-main-area {
+  flex: 1; // Takes remaining space
+  display: flex;
   flex-direction: column;
   position: relative;
-  overflow: visible; // Changed from hidden to allow gizmo to be visible
+  overflow: visible; // Allow gizmo to be visible
+  min-width: 0; // Allow flexbox to shrink below content size
+  min-height: 0; // Allow flexbox to shrink below content size (for bottom panel)
+  transition: flex 0.3s ease; // Smooth resize animation
 }
 
 tc-fab-viewer-3d {

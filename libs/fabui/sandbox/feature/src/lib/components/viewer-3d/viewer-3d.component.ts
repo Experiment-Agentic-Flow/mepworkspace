@@ -2,6 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, V
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
+import { ResizableBomPanelComponent } from './components/resizable-bom-panel/resizable-bom-panel.component';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent],
+  imports: [CommonModule, ModelPanelComponent, ResizableBomPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -28,6 +29,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
+  @ViewChild(ResizableBomPanelComponent) bomPanel?: ResizableBomPanelComponent;
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -44,6 +46,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // User can change units in the viewer settings panel, which will persist in localStorage
   currentProjectUnit = signal<string>('Imperial');
   
+  // BOM panel layout state
+  bomPanelLayout = signal<'side' | 'bottom'>('side');
+  
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
@@ -53,6 +58,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     // Check feature flag before initializing
     if (!this.show3DViewer()) {
       return;
+    }
+    
+    // Load saved BOM panel layout preference
+    const savedLayout = localStorage.getItem('bom-panel-layout') as 'side' | 'bottom' | null;
+    if (savedLayout) {
+      this.bomPanelLayout.set(savedLayout);
     }
     
     // Auto-open the Project Data panel on page load
@@ -69,6 +80,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     if (!this.show3DViewer()) {
       return;
     }
+    
+    // Listen for toolbar button clicks from the web component
+    window.addEventListener('toolbar-button-click', (event: any) => {
+      const buttonId = event.detail?.buttonId;
+      console.log('🔧 Toolbar button clicked:', buttonId);
+      
+      if (buttonId === 'assembly') {
+        this.onAssembliesButtonClick();
+      }
+    });
     
     // Listen for viewer events
     if (this.viewerElement) {
@@ -163,7 +184,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             this.setupViewerIntegration();
             
             // Add custom assembly button to toolbar
-            this.addAssemblyButtonToToolbar();
+            // TODO: Re-enable once we have proper toolbar API for custom buttons
+            // DOM manipulation breaks responsive toolbar behavior
+            // this.addAssemblyButtonToToolbar();
             
             // Log models
             this.viewerInstance.getModels().then((models: any[]) => {
@@ -193,6 +216,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
 
   onLayersButtonClick(): void {
     this.modelPanel?.toggle();
+  }
+  
+  onBomButtonClick(): void {
+    this.bomPanel?.toggle();
+  }
+  
+  onBomLayoutToggled(layout: 'side' | 'bottom'): void {
+    this.bomPanelLayout.set(layout);
   }
 
   onAssembliesButtonClick(): void {

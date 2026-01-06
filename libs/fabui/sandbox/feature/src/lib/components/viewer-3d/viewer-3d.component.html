@@ -1,31 +1,45 @@
 @if (show3DViewer()) {
-  <div class="viewer-page-container">
-    <!-- 3D Viewer with fabrication toolbar preset -->
-    <tc-fab-viewer-3d
-      #viewer
-      web3d-path="/assets/web3d"
-      background-color="#f9fafb"
-      [attr.project-unit]="currentProjectUnit()"
-      show-toolbar="true"
-      use-connect-toolbar="true"
-      toolbar-preset="full"
-      toolbar-position="floating"
-      fit-to-view="true">
-    </tc-fab-viewer-3d>
+  <div class="viewer-page-container" [class.bom-layout-bottom]="bomPanelLayout() === 'bottom'">
+    <!-- Main viewer area (resizes with BOM panel) -->
+    <div class="viewer-main-area" [class.bom-open]="bomPanel?.isOpen()">
+      <!-- 3D Viewer with fabrication toolbar preset -->
+      <tc-fab-viewer-3d
+        #viewer
+        web3d-path="/assets/web3d"
+        background-color="#f9fafb"
+        [attr.project-unit]="currentProjectUnit()"
+        show-toolbar="true"
+        use-connect-toolbar="true"
+        toolbar-preset="full"
+        toolbar-position="floating"
+        fit-to-view="true">
+      </tc-fab-viewer-3d>
 
-    <!-- Project Data Button - Top Left -->
-    <div class="custom-toolbar-layers">
-      <button 
-        class="custom-tool-button" 
-        [class.active]="modelPanel?.isOpen() ?? false"
-        title="Project Data"
-        (click)="onLayersButtonClick()">
-        <i class="modus-icons">master_data</i>
-      </button>
+      <!-- Custom Toolbar - Top Left -->
+      <div class="custom-toolbar-layers">
+        <button 
+          class="custom-tool-button" 
+          [class.active]="modelPanel?.isOpen() ?? false"
+          title="Project Data"
+          (click)="onLayersButtonClick()">
+          <i class="modus-icons">master_data</i>
+        </button>
+        
+        <button 
+          class="custom-tool-button" 
+          [class.active]="bomPanel?.isOpen() ?? false"
+          title="Bill of Materials"
+          (click)="onBomButtonClick()">
+          <i class="modus-icons">clipboard_planning</i>
+        </button>
+      </div>
+
+      <!-- Floating Model Panel (includes Models, Assemblies, and Work Packages tabs) -->
+      <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
     </div>
-
-    <!-- Floating Model Panel (includes Models, Assemblies, and Work Packages tabs) -->
-    <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
+    
+    <!-- Resizable BOM Panel (pushes viewer when open) -->
+    <fabui-resizable-bom-panel (layoutChanged)="onBomLayoutToggled($event)" />
   </div>
 } @else {
   <div class="feature-disabled-message">

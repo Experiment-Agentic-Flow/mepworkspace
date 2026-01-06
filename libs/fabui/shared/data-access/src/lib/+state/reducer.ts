@@ -1,3 +1,7 @@
+// *** IMPORTANT ***
+// shared/data-access is currently only used by the Sandbox projects-demo component.
+// The reducer 'on' tests below will be dropped in the future.
+
 import { createReducer, on } from '@ngrx/store';
 import { Project } from '../models/project.model';
 import { User } from '../models/user.model';
