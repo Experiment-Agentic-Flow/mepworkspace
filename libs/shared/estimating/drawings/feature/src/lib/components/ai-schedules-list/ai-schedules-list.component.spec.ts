@@ -24,9 +24,9 @@ class MockTranslocoService {
   // Simulate the translation logic: map the category key to a translated string
   selectTranslateObject(scope: string) {
     return of({
-      communications: 'Communications', 
-      controlsAndSensors: 'Controls and Sensors', 
-      uncategorized: 'No Category Assigned'
+      Communications: 'Communications', 
+      ControlsAndSensors: 'Controls and Sensors', 
+      Uncategorized: 'No Category Assigned'
     });
   }
 }
@@ -96,7 +96,7 @@ describe('AiSchedulesListComponent', () => {
     expect(result[2].text).toBe('No Category Assigned');
 
     // Assert 4: Group 'Category Alpha' should have 2 items and be expanded/selected
-    const catA = result.find((c) => c.id === 'category_communications');
+    const catA = result.find((c) => c.id === 'category_Communications');
     expect(catA?.items.length).toBe(2);
     expect(catA?.expanded).toBe(true);
     expect(catA?.selected).toBe(true);
@@ -355,7 +355,7 @@ describe('AiSchedulesListComponent', () => {
 
       const result = component.treeDataSource();
       expect(result.length).toBe(1);
-      expect(result[0].id).toBe('category_uncategorized');
+      expect(result[0].id).toBe('category_Uncategorized');
     }));
 
     it('should sort schedules alphabetically by name within each category', fakeAsync(() => {
@@ -369,7 +369,7 @@ describe('AiSchedulesListComponent', () => {
       tick();
 
       const result = component.treeDataSource();
-      const commGroup = result.find((c) => c.id === 'category_communications');
+      const commGroup = result.find((c) => c.id === 'category_Communications');
       
       expect(commGroup?.items[0].text).toBe('A-Schedule');
       expect(commGroup?.items[1].text).toBe('M-Schedule');
