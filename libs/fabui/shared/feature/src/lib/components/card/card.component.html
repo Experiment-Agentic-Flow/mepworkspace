@@ -258,7 +258,7 @@
           @if (card.statusText === 'Completed') {
                 <div class="delivery-badge">
                   <i class="modus-icons">check_circle</i>
-                  <span>{{ tableTitle() }} delivered on {{ card.actualCompletion || card.estimatedCompletion }}</span>
+                  <span>{{ tableTitle() }} delivered on {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span>
                 </div>
               } @else {
                 <div class="progress-section">
