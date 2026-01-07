@@ -712,7 +712,7 @@
         }
 
         .dx-datagrid-table .dx-row > td {
-          padding: 0.75rem 1rem;
+          padding: 0.5rem 0.75rem;
           font-weight: 600;
           font-size: 0.875rem;
           color: var(--modus-wc-color-base-content, #464b52);
@@ -722,28 +722,35 @@
           position: relative; // For absolute positioning of indicators
           white-space: nowrap; // Prevent text wrapping
           overflow: visible; // Allow content to be visible
+          height: auto;
+          line-height: 1.5;
 
           .dx-datagrid-text-content {
             background-color: transparent !important;
             color: var(--modus-wc-color-base-content, #464b52);
             white-space: nowrap;
             overflow: visible;
+            display: inline-flex;
+            align-items: center;
           }
 
           .dx-column-indicators {
-            height: 100% !important;
-            display: flex !important;
+            height: auto !important;
+            min-height: 0 !important;
+            display: inline-flex !important;
             align-items: center !important;
-            padding-left: 0.5rem;
+            padding-left: 0.25rem;
+            vertical-align: middle;
             
             .dx-sort {
               color: var(--modus-wc-color-primary, #0063a3);
               opacity: 1;
+              font-size: 0.875rem;
               
               &.dx-sort-up,
               &.dx-sort-down {
                 display: inline-block;
-                font-size: 1rem;
+                font-size: 0.875rem;
               }
             }
           }
@@ -808,19 +815,37 @@
       .dx-sort,
       .dx-sort-up,
       .dx-sort-down {
-        color: var(--modus-wc-color-primary, #0063a3) !important;
+        color: transparent !important; // Hide default DevExtreme icon
         opacity: 1 !important;
         visibility: visible !important;
         display: inline-flex !important;
         align-items: center !important;
-        font-size: 1.125rem !important;
+        justify-content: center !important;
+        font-size: 0 !important; // Hide default icon content
         margin-left: 0.25rem !important;
+        width: 1rem !important;
+        height: 1rem !important;
         
-        &::before,
-        &::after {
-          color: var(--modus-wc-color-primary, #0063a3) !important;
-          opacity: 1 !important;
+        &::before {
+          display: none !important; // Hide DevExtreme default icon
         }
+      }
+      
+      // Add arrow icons using Material Icons font
+      .dx-sort-up::after {
+        content: 'arrow_upward';
+        font-family: 'modus-icons';
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+        display: inline-block;
+      }
+      
+      .dx-sort-down::after {
+        content: 'arrow_downward';
+        font-family: 'modus-icons';
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+        display: inline-block;
       }
       
       .dx-sort-indicator {
