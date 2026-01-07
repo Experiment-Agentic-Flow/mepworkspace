@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
-import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterSelectionEvent, ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -23,6 +23,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   fixedColumns = ['itemType', 'itemDescription'];
   modelIdNameList: ModelPropertiesFilterType[];
   filteredInactiveColumnsList: PropertyInfo[];
+  propertySetsList: ModelPropertiesFilterType[] = [];
 
   constructor(private modelsFacade: ModelsFacade) {}
 
@@ -46,6 +47,26 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
         selected: true,
       }));
     });
+    this.computePropertySets();
+  }
+
+  private computePropertySets(): void {
+
+     if (!this.filteredInactiveColumnsList || this.filteredInactiveColumnsList.length === 0) {
+       this.propertySetsList = [];
+       return;
+     }
+    const uniqueSetNames = [...new Set(
+      this.filteredInactiveColumnsList
+        .map(item => item.setName)
+        .filter((setName): setName is string => !!setName)
+    )];
+    
+    this.propertySetsList = uniqueSetNames.map(setName => ({
+      id: setName,
+      name: setName,
+      selected: true,
+    }));
   }
 
   closeManagePropertyPopup() {
@@ -106,9 +127,21 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     this.activeColumnsList.find((col) => col.id === property.id).isHidden = property.isHidden;
   }
 
-  filterInactiveColumnsBySelectedModels(models) {
-    const selectedModelIds = models.map((model) => model.id);
-    this.filteredInactiveColumnsList = this.inactiveColumnsList.filter((col) => selectedModelIds.includes(col.modelId));
+  filterInactiveColumnsBySelectedModels(event: FilterSelectionEvent): void {
+    const selectedIds = new Set(event.items.map(item => item.id));
+
+    if (event.type === 'propertySets') {
+      this.filteredInactiveColumnsList = this.inactiveColumnsList.filter(col => 
+        col.setName && selectedIds.has(col.setName)
+      );
+    } else {
+      // Filter by models
+      this.filteredInactiveColumnsList = this.inactiveColumnsList.filter(col => 
+        selectedIds.has(col.modelId)
+      );
+
+      this.computePropertySets();
+    }
   }
 
   ngOnDestroy() {

@@ -24,6 +24,7 @@ export class ManagePropertyRowComponent {
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
   @Input() modelList: ModelPropertiesFilterType[] = [];
+  @Input() propertySetsList: ModelPropertiesFilterType[] = [];
 
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
