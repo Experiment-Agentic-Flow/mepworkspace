@@ -1,19 +1,351 @@
-<div class="page-container">
-  
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-content">
-      <div>
-        <h1>{{ 'home.title' | transloco }}</h1>
-        <p class="subtitle">{{ 'home.subtitle' | transloco }}</p>
+<div class="dashboard-container">
+  <!-- Page Title Bar -->
+  <div class="title-bar">
+    <h1 class="dashboard-title">{{ 'dashboard.title' | transloco }}</h1>
+    <div class="title-actions">
+      <modus-wc-button variant="outlined" color="secondary" size="sm">
+        {{ 'dashboard.thisWeek' | transloco }}
+        <i class="modus-icons" style="margin-left: 4px;">expand_more</i>
+      </modus-wc-button>
+    </div>
+  </div>
+
+  <!-- Stats Cards Row -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <!-- Active Work Packages -->
+      <div class="stat-card">
+        <div class="stat-header">{{ 'dashboard.activeWorkPackages' | transloco }}</div>
+        <div class="stat-value-row">
+          <span class="stat-value">{{ stats().activeWorkPackages }}/</span>
+          <span class="stat-total">{{ stats().totalWorkPackages }}</span>
+        </div>
+        <div class="stat-change positive">+ {{ stats().weekChange }} {{ 'dashboard.fromLastWeek' | transloco }}</div>
+        <div class="stat-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="activeWorkPackagesProgress()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Projects Status -->
+      <div class="stat-card wide">
+        <div class="stat-header">{{ 'dashboard.activeProjectsStatus' | transloco }}</div>
+        <div class="projects-progress-grid">
+          @for (project of projectsProgress(); track project.id) {
+            <div class="project-progress-item">
+              <div class="project-name">{{ project.name }}</div>
+              <div class="project-bar-container">
+                <div class="project-bar">
+                  <div class="project-bar-fill" [style.width.%]="project.progress" [style.background-color]="project.color"></div>
+                </div>
+                <span class="project-percentage">{{ project.progress }}%</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Fabrication Progress -->
+      <div class="stat-card">
+        <div class="stat-header">{{ 'dashboard.fabricationProgress' | transloco }}</div>
+        <div class="stat-value-row">
+          <span class="stat-value">{{ stats().fabricationProgress }}</span>
+          <span class="stat-unit">%</span>
+        </div>
+        <div class="stat-change positive">↑ {{ stats().progressChange }}% {{ 'dashboard.fromYesterday' | transloco }}</div>
+        <div class="stat-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="fabricationProgressWidth()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work Packages on Hold -->
+      <div class="stat-card">
+        <div class="stat-header">{{ 'dashboard.workPackagesOnHold' | transloco }}</div>
+        <div class="stat-value-row">
+          <span class="stat-value">{{ stats().workPackagesOnHold }}</span>
+        </div>
+        <div class="stat-change invisible">placeholder</div>
+        <div class="stat-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="15"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-  
-  <!-- Page Content -->
-  <div class="content">
-    <p>{{ 'home.welcomeMessage' | transloco }}</p>
-  </div>
-  
-</div>
 
+  <!-- Charts Row -->
+  <div class="charts-section">
+    <div class="charts-grid">
+      <!-- Work Package Status (Donut Chart) -->
+      <div class="chart-card donut-card">
+        <div class="chart-header">{{ 'dashboard.workPackageStatus' | transloco }}</div>
+        <div class="donut-chart-container">
+          <svg class="donut-chart" viewBox="0 0 220 300">
+            <!-- Donut segments -->
+            <g transform="translate(110, 130)">
+              <!-- In Progress (Blue) -->
+              <circle class="donut-segment" 
+                      r="90" 
+                      fill="none" 
+                      stroke="#3b82f6" 
+                      stroke-width="35"
+                      stroke-dasharray="232 565"
+                      stroke-dashoffset="0"
+                      transform="rotate(-90)"/>
+              <!-- Not Started (Light Green) -->
+              <circle class="donut-segment" 
+                      r="90" 
+                      fill="none" 
+                      stroke="#86efac" 
+                      stroke-width="35"
+                      stroke-dasharray="73 565"
+                      stroke-dashoffset="-232"
+                      transform="rotate(-90)"/>
+              <!-- Completed (Green) -->
+              <circle class="donut-segment" 
+                      r="90" 
+                      fill="none" 
+                      stroke="#22c55e" 
+                      stroke-width="35"
+                      stroke-dasharray="116 565"
+                      stroke-dashoffset="-305"
+                      transform="rotate(-90)"/>
+              <!-- On Hold (Orange) -->
+              <circle class="donut-segment" 
+                      r="90" 
+                      fill="none" 
+                      stroke="#f59e0b" 
+                      stroke-width="35"
+                      stroke-dasharray="87 565"
+                      stroke-dashoffset="-421"
+                      transform="rotate(-90)"/>
+              <!-- Delayed (Red) -->
+              <circle class="donut-segment" 
+                      r="90" 
+                      fill="none" 
+                      stroke="#ef4444" 
+                      stroke-width="35"
+                      stroke-dasharray="58 565"
+                      stroke-dashoffset="-508"
+                      transform="rotate(-90)"/>
+              
+              <!-- Center text -->
+              <text class="donut-center-value" x="0" y="-5" text-anchor="middle">{{ workPackageStatus().total }}</text>
+              <text class="donut-center-label" x="0" y="18" text-anchor="middle">{{ 'dashboard.total' | transloco }}</text>
+            </g>
+            
+            <!-- Labels -->
+            <text class="donut-label" x="30" y="63">{{ 'dashboard.inProgress' | transloco }}</text>
+            <text class="donut-value" x="50" y="83">{{ workPackageStatus().inProgress }}</text>
+            
+            <text class="donut-label" x="165" y="18">{{ 'dashboard.notStarted' | transloco }}</text>
+            <text class="donut-value" x="195" y="47">{{ workPackageStatus().notStarted }}</text>
+            
+            <text class="donut-label" x="190" y="144">{{ 'dashboard.delayed' | transloco }}</text>
+            <text class="donut-value" x="193" y="124">{{ workPackageStatus().delayed }}</text>
+            
+            <text class="donut-label" x="10" y="282">{{ 'dashboard.completed' | transloco }}</text>
+            <text class="donut-value" x="85" y="248">{{ workPackageStatus().completed }}</text>
+            
+            <text class="donut-label" x="165" y="273">{{ 'dashboard.onHold' | transloco }}</text>
+            <text class="donut-value" x="185" y="228">{{ workPackageStatus().onHold }}</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Workshop Performance -->
+      <div class="chart-card performance-card">
+        <div class="chart-header">{{ 'dashboard.workshopPerformance' | transloco }}</div>
+        <div class="department-charts">
+          @for (dept of departmentPerformance(); track dept.name) {
+            <div class="department-chart">
+              <!-- Status Badge -->
+              <div class="dept-status-badge" [class]="'status-' + dept.status">
+                @if (dept.status === 'critical') {
+                  <i class="modus-icons">warning</i>
+                  <span>{{ dept.statusLabel }}</span>
+                } @else if (dept.status === 'on-target') {
+                  <i class="modus-icons">check_circle</i>
+                  <span>{{ dept.statusLabel }}</span>
+                } @else {
+                  <i class="modus-icons">warning</i>
+                  <span>{{ dept.statusLabel }}</span>
+                }
+              </div>
+              
+              <!-- Dual Bar Chart -->
+              <div class="dual-bar-chart">
+                <div class="bar-scale">
+                  <span class="scale-max">{{ dept.maxHours }}h</span>
+                  <span class="scale-100">100%</span>
+                </div>
+                <div class="bars-container">
+                  <!-- Hours Spent Bar (Left) -->
+                  <div class="bar-wrapper hours-bar">
+                    <div class="bar-background" [style.background-color]="dept.bgColor">
+                      <div class="bar-fill" 
+                           [style.height.%]="(dept.hoursSpent / dept.maxHours) * 100"
+                           [style.background-color]="dept.color">
+                        <span class="bar-value">{{ dept.hoursSpent }}h</span>
+                      </div>
+                    </div>
+                    <div class="bar-label">{{ 'dashboard.hoursSpent' | transloco }}</div>
+                  </div>
+                  <!-- Work Completed Bar (Right) -->
+                  <div class="bar-wrapper work-bar">
+                    <div class="bar-background" [style.background-color]="dept.bgColor">
+                      <div class="bar-fill" 
+                           [style.height.%]="dept.workCompleted"
+                           [style.background-color]="dept.color">
+                        <span class="bar-value">{{ dept.workCompleted }}%</span>
+                      </div>
+                    </div>
+                    <div class="bar-label">{{ 'dashboard.workCompleted' | transloco }}</div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Department Name -->
+              <div class="dept-name" [style.background-color]="dept.color">{{ dept.name }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Section -->
+  <div class="activity-section">
+    <div class="activity-grid">
+      <!-- Shop Floor Activity -->
+      <div class="activity-card shop-floor-card">
+        <div class="activity-header">{{ 'dashboard.shopFloorActivity' | transloco }}</div>
+        
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          @for (filter of activityFilters; track filter) {
+            <button 
+              class="filter-tab" 
+              [class.active]="isActiveFilter(filter)"
+              (click)="setFilter(filter)">
+              {{ filter }}
+            </button>
+          }
+        </div>
+
+        <!-- Activity Table -->
+        <div class="activity-table">
+          @for (wp of workPackageActivities(); track wp.id) {
+            <div class="activity-row" [style.background-color]="wp.rowColor">
+              <!-- Name -->
+              <div class="activity-cell name-cell">
+                <div class="cell-label">{{ 'dashboard.name' | transloco }}</div>
+                <div class="cell-value bold">{{ wp.name }}</div>
+              </div>
+              
+              <!-- Project -->
+              <div class="activity-cell project-cell">
+                <div class="cell-label">{{ 'dashboard.project' | transloco }}</div>
+                <div class="cell-value">{{ wp.project }}</div>
+              </div>
+              
+              <!-- Due Date -->
+              <div class="activity-cell date-cell">
+                <div class="cell-label">{{ 'dashboard.dueDate' | transloco }}</div>
+                <div class="cell-value">{{ wp.dueDate }}</div>
+              </div>
+              
+              <!-- Status -->
+              <div class="activity-cell status-cell">
+                <div class="cell-label">{{ 'dashboard.status' | transloco }}</div>
+                <div class="status-chip" [style.background-color]="wp.statusColor">{{ wp.status }}</div>
+              </div>
+              
+              <!-- Workflow Department -->
+              <div class="activity-cell workflow-cell">
+                <div class="cell-label">{{ 'dashboard.workflowDepartment' | transloco }}</div>
+                <div class="workflow-metro">
+                  <div class="metro-line"></div>
+                  <div class="metro-steps">
+                    @for (step of wp.workflowSteps; track step.name) {
+                      <div class="metro-step" [class]="'step-' + step.status">
+                        <div class="step-circle">
+                          @if (step.status === 'completed') {
+                            <i class="modus-icons">check</i>
+                          } @else {
+                            <span>{{ step.stepNumber }}</span>
+                          }
+                        </div>
+                        <div class="step-label">{{ step.name }}</div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Hours Completed -->
+              <div class="activity-cell hours-cell">
+                <div class="cell-label">{{ 'dashboard.hoursCompleted' | transloco }}</div>
+                <div class="hours-progress">
+                  <div class="progress-bar small">
+                    <div class="progress-fill" [style.width.%]="(wp.hoursCompleted / wp.totalHours) * 100"></div>
+                  </div>
+                  <span class="hours-text">{{ wp.hoursCompleted }}/{{ wp.totalHours }}</span>
+                </div>
+              </div>
+              
+              <!-- Personnel -->
+              <div class="activity-cell personnel-cell">
+                <div class="cell-label">{{ 'dashboard.personnel' | transloco }}</div>
+                <div class="personnel-avatars">
+                  @for (person of wp.personnel; track person.initials) {
+                    <div class="avatar" [style.background-color]="person.color">{{ person.initials }}</div>
+                  }
+                </div>
+              </div>
+              
+              <!-- Action -->
+              <div class="activity-cell action-cell">
+                <button class="view-btn" (click)="viewWorkPackage(wp)">
+                  <i class="modus-icons">visibility</i>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Alerts and Notifications -->
+      <div class="activity-card alerts-card">
+        <div class="activity-header">
+          {{ 'dashboard.alertsAndNotifications' | transloco }}
+          <span class="high-priority-count">({{ highPriorityCount() }} {{ 'dashboard.highPriority' | transloco }})</span>
+        </div>
+        
+        <div class="alerts-list">
+          @for (alert of alerts(); track alert.id) {
+            <div class="alert-item" [class]="'alert-' + alert.priority">
+              <div class="alert-title">
+                @if (alert.priority === 'high') {
+                  <span class="alert-icon">🔺</span>
+                } @else {
+                  <span class="alert-icon">⚪</span>
+                }
+                <span class="priority-label">{{ alert.priority === 'high' ? 'HIGH' : 'MED' }}:</span>
+                <span>{{ alert.title }}</span>
+              </div>
+              <div class="alert-description">
+                {{ alert.description }}<br/>
+                {{ 'dashboard.assignedTo' | transloco }}: {{ alert.assignedTo }}
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
