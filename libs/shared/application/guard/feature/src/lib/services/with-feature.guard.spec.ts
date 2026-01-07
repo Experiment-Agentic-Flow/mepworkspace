@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
-import { StateService } from '@hcworkspace/shared/application/guard/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { canActivateWithFeature } from './with-feature.guard';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('canActivateWithFeature', () => {
   let router: Router;
-  let state: StateService;
+  let licenseApi: LicenseApi;
 
   beforeEach(() => {
     router = MockService(Router, {
@@ -19,13 +19,13 @@ describe('canActivateWithFeature', () => {
       },
     });
 
-    state = MockService(StateService);
-    state.license$ = EMPTY;
+    licenseApi = MockService(LicenseApi);
+    licenseApi.license$ = EMPTY;
 
     TestBed.configureTestingModule({
       providers: [
         { provide: Router, useValue: router },
-        { provide: StateService, useValue: state },
+        { provide: LicenseApi, useValue: licenseApi },
       ],
     });
   });
@@ -40,7 +40,7 @@ describe('canActivateWithFeature', () => {
       features: ['feature'],
     } as TrimbleLicense;
 
-    state.license$ = of(trimbleLicense);
+    licenseApi.license$ = of(trimbleLicense);
 
     const result = await TestBed.runInInjectionContext(() =>
       firstValueFrom(canActivateWithFeature(next, undefined) as Observable<GuardResult>)
@@ -72,7 +72,7 @@ describe('canActivateWithFeature', () => {
         features: ['feature_CORE'],
       } as TrimbleLicense;
 
-      state.license$ = of(trimbleLicense);
+      licenseApi.license$ = of(trimbleLicense);
 
       const result = await TestBed.runInInjectionContext(() =>
         firstValueFrom(canActivateWithFeature(next, undefined) as Observable<GuardResult>)
