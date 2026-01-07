@@ -1,4 +1,4 @@
-import { Project } from '@hcworkspace/fabui/shared/data-access';
+import { Project } from '@hcworkspace/fabui/projects/models';
 
 // TODO: Once projects component has been modularized, make it reference this list instead...
 const locationOptions = [
@@ -27,4 +27,15 @@ export function getProjectAddress(project: Project): string {
     if (locationOption) return locationOption.label;
   }
   return 'No location specified';
+}
+
+// Format date using browser's locale settings
+export function formatDateShortMonth(date: string | Date | null | undefined): string {
+  return date
+    ? new Intl.DateTimeFormat(navigator.language, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }).format(new Date(date))
+    : 'N/A';
 }

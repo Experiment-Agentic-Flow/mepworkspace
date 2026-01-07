@@ -1,3 +1,7 @@
+// *** IMPORTANT ***
+// shared/data-access is currently only used by the Sandbox projects-demo component.
+// The effects below will be dropped in the future.
+
 import { Injectable } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';

@@ -5,7 +5,8 @@
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
-    "types": []
+    "types": [],
+    "sourceMap": true
   },
   "exclude": ["src/test.ts", "src/**/*.spec.ts", "jest.config.ts"],
   "include": ["src/**/*.ts"]

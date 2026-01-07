@@ -1,8 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { Project } from './../../.../model/src/lib/models/project.model'; //add path to tsconfig
 import * as ProjectsActions from './projects.actions';
 import { projectsQuery } from './projects.selectors';
 
@@ -32,7 +32,7 @@ export class ProjectsFacade {
     this.createProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.createProjectSuccess));
     this.createProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.createProjectFailure));
   }
-    
+
   public getProjects(page: number = 1, pageSize: number = 100): void {
     this.store.dispatch(ProjectsActions.getProjects({ page, pageSize }));
   }
@@ -44,5 +44,4 @@ export class ProjectsFacade {
   public deleteProject(project: Project): void {
     this.store.dispatch(ProjectsActions.deleteProject({ project }));
   }
-
 }

@@ -6,15 +6,13 @@ import { Employee } from '../+state/employees.models';
 import { EmployeesDataAccessConfig } from '../config/employees.config';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
 export class EmployeesService {
-
   private readonly httpClient = inject(HttpClient);
   private readonly env = inject(EmployeesDataAccessConfig);
 
   getEmployees(): Observable<Employee[]> {
     return this.httpClient.get<Employee[]>(`${this.env.apiUrl}/employees`);
   }
-
 }
