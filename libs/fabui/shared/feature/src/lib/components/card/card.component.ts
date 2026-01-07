@@ -33,11 +33,6 @@ export class CardComponent {
     return formatDateShortMonth(date);
   }
 
-  // Format date using browser's locale settings
-  formatDate(date: string | Date | null | undefined): string {
-    return formatDateShortMonth(date);
-  }
-
   onCardClick(card: ICard): void {
     this.cardClicked.emit(card);
   }

@@ -1,14 +1,9 @@
 import { CommonModule } from '@angular/common';
-<<<<<<<< HEAD:libs/fabui/sandbox/feature/src/lib/components/project-details-sidebar/project-details-sidebar.component.ts
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Project } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '../tag-badge';
-========
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Project } from '@hcworkspace/fabui/projects/models';
-import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
->>>>>>>> origin/develop:libs/fabui/projects/feature/src/lib/components/project-details-sidebar/project-details-sidebar.component.ts
 
 @Component({
   selector: 'fabui-project-details-sidebar',
