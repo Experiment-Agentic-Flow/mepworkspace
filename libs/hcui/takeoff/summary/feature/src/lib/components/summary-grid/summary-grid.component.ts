@@ -406,6 +406,7 @@ export class SummaryGridComponent implements OnInit {
               `${featureScopeName}.grid.confirmEditDialog.checkboxLabel`
             ),
             dialogWidth: '500px',
+            wrapperClass: 'summary-edit-confirm-dialog',
           })
         );
 
@@ -414,11 +415,11 @@ export class SummaryGridComponent implements OnInit {
           this.isGroupEditDialogOpen = false;
           
           // Store preference if checkbox was checked (regardless of confirmed or cancelled)
-          if (result.dontShowAgain) {
+          if (typeof result === 'object' && result !== null && result.dontShowAgain) {
             localStorage.setItem(summaryGrid_dontShowGroupEditWarning, 'true');
           }
 
-          if (result.confirmed) {
+          if (typeof result === 'object' && result !== null && result.confirmed) {
             // User confirmed - apply the changes
             const gridInstance = this.mepGrid?.dxGrid?.instance;
             if (gridInstance) {
