@@ -35,7 +35,7 @@
     </div>
   </div>
 
-  <div id="modalFooter">
+  <div id="modalFooter" [class.with-checkbox]="ref?.data?.showDontShowAgain">
     <div *ngIf="ref?.data?.showDontShowAgain" class="dont-show-again-container">
       <input
         type="checkbox"

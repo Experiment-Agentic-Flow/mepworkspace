@@ -10,7 +10,7 @@ export interface DialogResult {
   selector: 'mep-custom-dialog',
   templateUrl: './custom-dialog.component.html',
   styleUrls: ['./custom-dialog.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CustomDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('submitButton') submitButton!: ElementRef;
@@ -30,9 +30,12 @@ export class CustomDialogComponent implements OnInit, AfterViewInit {
   }
 
   closeDialog(confirmed: boolean): void {
+    if (!this.ref?.data?.showDontShowAgain) {
+      return this.ref.close(confirmed);
+    }
     const result: DialogResult = {
       confirmed,
-      dontShowAgain: this.ref?.data?.showDontShowAgain ? this.dontShowAgain : undefined
+      dontShowAgain: this.ref?.data?.showDontShowAgain ? this.dontShowAgain : undefined,
     };
     this.ref.close(result);
   }
