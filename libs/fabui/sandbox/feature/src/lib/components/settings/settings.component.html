@@ -146,8 +146,10 @@
                 </div>
                 <modus-wc-select 
                   [options]="themeOptions"
-                  [value]="theme"
+                  [value]="theme()"
                   (valueChange)="onThemeChange($event)"
+                  (change)="onThemeChange($event)"
+                  [attr.data-testid]="'theme-select'"
                   style="min-width: 200px;">
                 </modus-wc-select>
               </div>

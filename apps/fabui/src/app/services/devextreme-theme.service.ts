@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ThemeService } from './theme.service';
+import { ThemeService } from '@hcworkspace/fabui/shared/util';
 
 @Injectable({ providedIn: 'root' })
 export class DevExtremeThemeService {

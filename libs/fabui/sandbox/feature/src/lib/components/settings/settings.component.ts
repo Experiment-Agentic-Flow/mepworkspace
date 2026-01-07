@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { 
@@ -15,6 +15,7 @@ import {
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
 import { SettingsLayoutComponent, NavItem } from '../settings-layout';
+import { ThemeService, ThemePreference } from '@hcworkspace/fabui/shared/util';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
@@ -345,6 +346,15 @@ interface TemplateField {
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent {
+  // Inject services
+  private themeService = inject(ThemeService);
+  
+  constructor() {
+    // Initialize theme from service
+    this.theme.set(this.themeService.getThemePreference());
+    console.log('Settings initialized. Theme preference:', this.theme(), 'Current theme:', this.themeService.getCurrentTheme());
+  }
+  
   // Expose enums to template
   PermissionCategory = PermissionCategory;
   TagCategory = TagCategory;
@@ -442,7 +452,7 @@ export class SettingsComponent {
   timezone = 'America/New_York';
   dateFormat = 'MM/DD/YYYY';
   autoSave = true;
-  theme = 'light';
+  theme = signal<ThemePreference>('auto');
   
   // Preferences dropdown options
   languageOptions = [
@@ -1559,7 +1569,8 @@ export class SettingsComponent {
   onReset(): void {
     this.emailNotifications = true;
     this.autoSave = true;
-    this.theme = 'light';
+    this.theme.set('auto');
+    this.themeService.setThemePreference('auto');
     console.log('Settings reset to defaults');
   }
 
@@ -1594,8 +1605,17 @@ export class SettingsComponent {
   }
 
   onThemeChange(event: any): void {
-    this.theme = event.detail;
-    console.log('Theme:', this.theme);
+    console.log('onThemeChange called!', event);
+    // Handle both custom event (event.detail) and native change event (event.target.value)
+    const newTheme = (event.detail || event.target?.value) as ThemePreference;
+    console.log('Theme change requested:', newTheme);
+    if (!newTheme) {
+      console.error('No theme value found in event');
+      return;
+    }
+    this.theme.set(newTheme);
+    this.themeService.setThemePreference(newTheme);
+    console.log('Theme applied. Current theme:', this.themeService.getCurrentTheme());
   }
 
   onFullNameChange(event: any): void {

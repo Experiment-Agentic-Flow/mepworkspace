@@ -2,39 +2,40 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export type Theme = 'modus-modern-light' | 'modus-modern-dark' | 'modus-classic-light' | 'modus-classic-dark';
+export type ThemePreference = 'light' | 'dark' | 'auto';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService implements OnDestroy {
+  private readonly STORAGE_KEY = 'fabui-theme-preference';
   private currentTheme$ = new BehaviorSubject<Theme>('modus-modern-light');
+  private currentPreference$ = new BehaviorSubject<ThemePreference>('auto');
   private initialized = false;
   private mediaQuery?: MediaQueryList;
   private mediaQueryListener?: (e: MediaQueryListEvent) => void;
 
   constructor() {
-    // Sync with what main.ts already set
-    const currentTheme = document.documentElement.getAttribute('data-theme') as Theme | null;
-    if (currentTheme && this.isValidTheme(currentTheme)) {
-      this.currentTheme$.next(currentTheme);
-      this.initialized = true;
-    } else {
-      this.initializeTheme();
-    }
+    this.initializeTheme();
   }
 
   private initializeTheme(): void {
     if (this.initialized) return;
 
-    // Get system preference
+    // Check localStorage for saved preference
+    const savedPreference = localStorage.getItem(this.STORAGE_KEY) as ThemePreference | null;
+    const preference = savedPreference || 'auto';
+    
+    // Set up media query listener for auto mode
     this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const prefersDark = this.mediaQuery.matches;
-    const defaultTheme: Theme = prefersDark ? 'modus-modern-dark' : 'modus-modern-light';
     
-    this.setTheme(defaultTheme, false);
+    // Apply the preference
+    this.applyThemePreference(preference);
     
-    // Listen for system preference changes
+    // Listen for system preference changes (only matters in auto mode)
     this.mediaQueryListener = (e: MediaQueryListEvent) => {
-      const newTheme: Theme = e.matches ? 'modus-modern-dark' : 'modus-modern-light';
-      this.setTheme(newTheme, false);
+      if (this.currentPreference$.value === 'auto') {
+        const newTheme: Theme = e.matches ? 'modus-modern-dark' : 'modus-modern-light';
+        this.applyTheme(newTheme);
+      }
     };
     
     // Modern browsers
@@ -52,7 +53,7 @@ export class ThemeService implements OnDestroy {
     return ['modus-modern-light', 'modus-modern-dark', 'modus-classic-light', 'modus-classic-dark'].includes(theme);
   }
 
-  private setTheme(theme: Theme, saveToStorage: boolean = false): void {
+  private applyTheme(theme: Theme): void {
     // Apply theme to document root (Modus WC reads this)
     document.documentElement.setAttribute('data-theme', theme);
     // Also set on body for compatibility
@@ -62,22 +63,54 @@ export class ThemeService implements OnDestroy {
     this.currentTheme$.next(theme);
   }
 
-  /**
-   * Manually set a specific theme
-   */
-  public setThemeManually(theme: Theme): void {
-    this.setTheme(theme, false);
+  private applyThemePreference(preference: ThemePreference): void {
+    this.currentPreference$.next(preference);
+    
+    let theme: Theme;
+    if (preference === 'auto') {
+      // Use system preference
+      const prefersDark = this.mediaQuery?.matches || false;
+      theme = prefersDark ? 'modus-modern-dark' : 'modus-modern-light';
+    } else if (preference === 'dark') {
+      theme = 'modus-modern-dark';
+    } else {
+      theme = 'modus-modern-light';
+    }
+    
+    this.applyTheme(theme);
   }
 
   /**
-   * Toggle between light and dark themes
+   * Set theme preference (light, dark, or auto)
+   */
+  public setThemePreference(preference: ThemePreference): void {
+    localStorage.setItem(this.STORAGE_KEY, preference);
+    this.applyThemePreference(preference);
+  }
+
+  /**
+   * Get current theme preference
+   */
+  public getThemePreference(): ThemePreference {
+    return this.currentPreference$.value;
+  }
+
+  /**
+   * Manually set a specific theme (for backwards compatibility)
+   */
+  public setThemeManually(theme: Theme): void {
+    // Convert theme to preference
+    const preference: ThemePreference = theme.includes('dark') ? 'dark' : 'light';
+    this.setThemePreference(preference);
+  }
+
+  /**
+   * Toggle between light and dark themes (for backwards compatibility)
    */
   public toggleTheme(): void {
     const current = this.getCurrentTheme();
-    const newTheme: Theme = current.includes('dark') 
-      ? 'modus-modern-light' 
-      : 'modus-modern-dark';
-    this.setTheme(newTheme, false);
+    const newPreference: ThemePreference = current.includes('dark') ? 'light' : 'dark';
+    this.setThemePreference(newPreference);
   }
 
   getCurrentTheme(): Theme {
@@ -90,6 +123,10 @@ export class ThemeService implements OnDestroy {
 
   observeTheme(): Observable<Theme> {
     return this.currentTheme$.asObservable();
+  }
+
+  observeThemePreference(): Observable<ThemePreference> {
+    return this.currentPreference$.asObservable();
   }
 
   ngOnDestroy(): void {

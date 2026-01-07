@@ -2576,7 +2576,7 @@ $transition-easing: ease;
 
     // Skeleton Stat Cards
     .skeleton-stat-card {
-      background: white;
+      background: var(--modus-wc-color-base-100, #fff);
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       animation: pulse 1.5s ease-in-out infinite;
@@ -2585,7 +2585,7 @@ $transition-easing: ease;
         width: 48px;
         height: 48px;
         border-radius: 8px;
-        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
       }
@@ -2593,7 +2593,7 @@ $transition-easing: ease;
       .skeleton-stat-value {
         height: 32px;
         width: 60px;
-        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: 4px;
@@ -2603,7 +2603,7 @@ $transition-easing: ease;
       .skeleton-stat-label {
         height: 14px;
         width: 100px;
-        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: 4px;
@@ -2643,7 +2643,7 @@ $transition-easing: ease;
 
     // Skeleton List Card (for list view)
     .skeleton-list-card {
-      background: white;
+      background: var(--modus-wc-color-base-100, #fff);
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
@@ -2657,7 +2657,7 @@ $transition-easing: ease;
         width: 120px;
         height: 100px;
         flex-shrink: 0;
-        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: 4px;
@@ -2673,7 +2673,7 @@ $transition-easing: ease;
         .skeleton-list-title {
           height: 20px;
           width: 60%;
-          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: 4px;
@@ -2682,7 +2682,7 @@ $transition-easing: ease;
         .skeleton-list-text {
           height: 14px;
           width: 80%;
-          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: 4px;
@@ -2696,7 +2696,7 @@ $transition-easing: ease;
           .skeleton-badge {
             height: 24px;
             width: 60px;
-            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
             background-size: 200% 100%;
             animation: shimmer 1.5s ease-in-out infinite;
             border-radius: 12px;
@@ -2707,7 +2707,7 @@ $transition-easing: ease;
 
     // Skeleton Table (for table view)
     .skeleton-table {
-      background: white;
+      background: var(--modus-wc-color-base-100, #fff);
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
@@ -2717,7 +2717,7 @@ $transition-easing: ease;
         display: flex;
         gap: 1rem;
         padding: 1rem;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--modus-wc-color-base-200, #f0f0f0);
 
         &:last-child {
           border-bottom: none;
@@ -2725,7 +2725,7 @@ $transition-easing: ease;
 
         .skeleton-table-cell {
           height: 16px;
-          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
           border-radius: 4px;
