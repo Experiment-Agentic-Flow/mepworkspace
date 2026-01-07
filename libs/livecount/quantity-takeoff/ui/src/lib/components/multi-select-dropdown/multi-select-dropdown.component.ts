@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ModelPropertiesFilterType, FilterSelectionEvent } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-multi-select-dropdown',
@@ -10,7 +10,8 @@ import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeo
 })
 export class MultiSelectDropdownComponent {
   @Input() dataSource: ModelPropertiesFilterType[] = [];
-  @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
+  @Input() headerLabel: string = 'models';
+  @Output() modelsSelectionApplied = new EventEmitter<FilterSelectionEvent>();
   dropdownOpen: boolean = false;
   allSelected: boolean = true;
   previousSelectedStates: { id: string; selected: boolean }[] = [];
@@ -58,8 +59,11 @@ export class MultiSelectDropdownComponent {
   }
 
   onApplyFields() {
-    const filteredModels = this.dataSource.filter((field) => field.selected);
-    this.modelsSelectionApplied.emit(filteredModels);
+    const filteredItems = this.dataSource.filter((field) => field.selected);
+    this.modelsSelectionApplied.emit({
+      type: this.headerLabel === 'propertySets' ? 'propertySets' : 'models',
+      items: filteredItems
+    });
     this.toggleDropdown();
   }
 
