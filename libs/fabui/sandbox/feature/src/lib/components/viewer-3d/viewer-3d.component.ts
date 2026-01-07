@@ -1,5 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ResizableBomPanelComponent } from './components/resizable-bom-panel/resizable-bom-panel.component';
@@ -49,9 +50,24 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // BOM panel layout state
   bomPanelLayout = signal<'side' | 'bottom'>('side');
   
+  // Track viewer background color based on theme
+  // Updated dynamically via ngAfterViewInit by reading CSS variable
+  viewerBackgroundColor = signal<string>('#f9fafb');
+  
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
+  }
+  
+  /**
+   * Update viewer background color based on current theme
+   * Reads the data-theme attribute from document.documentElement
+   */
+  private updateBackgroundColorFromTheme(): void {
+    const theme = document.documentElement.getAttribute('data-theme');
+    const isDark = theme?.includes('dark') ?? false;
+    // Light mode: #f9fafb (Modus light gray), Dark mode: #171c1e (Modus dark background)
+    this.viewerBackgroundColor.set(isDark ? '#171c1e' : '#f9fafb');
   }
   
   ngOnInit(): void {
@@ -80,6 +96,18 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     if (!this.show3DViewer()) {
       return;
     }
+    
+    // Set initial background color based on current theme
+    this.updateBackgroundColorFromTheme();
+    
+    // Watch for theme changes on document.documentElement
+    const observer = new MutationObserver(() => {
+      this.updateBackgroundColorFromTheme();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
     
     // Listen for toolbar button clicks from the web component
     window.addEventListener('toolbar-button-click', (event: any) => {
@@ -188,10 +216,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             // DOM manipulation breaks responsive toolbar behavior
             // this.addAssemblyButtonToToolbar();
             
-            // Log models
-            this.viewerInstance.getModels().then((models: any[]) => {
-              console.log(`📦 ${models.length} model(s) available:`, models.map((m: any) => m.modelId));
-            });
+            // Log models (getModels returns an array directly, not a Promise)
+            try {
+              const models = this.viewerInstance.getModels();
+              if (models && Array.isArray(models)) {
+                console.log(`📦 ${models.length} model(s) available:`, models.map((m: any) => m.modelId));
+              } else {
+                console.log('📦 No models loaded yet');
+              }
+            } catch (e) {
+              console.warn('⚠️ Could not get models:', e);
+            }
           } else {
             console.warn('   ⚠️ web3d-viewer element found but getModels() not available yet');
           }
@@ -625,8 +660,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         // UNLOAD MODEL using viewer.unload() API
         console.log(`📤 Unloading model: "${modelId}"`);
         
-        // Get currently loaded models
-        const models = await this.viewerInstance.getModels();
+        // Get currently loaded models (getModels returns an array directly, not a Promise)
+        const models = this.viewerInstance.getModels();
         const nonMarkupModels = models.filter((m: any) => !m.modelId.includes('markup'));
         console.log(`📦 Currently loaded models: ${nonMarkupModels.length}`);
         

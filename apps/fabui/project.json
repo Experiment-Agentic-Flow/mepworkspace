@@ -63,33 +63,13 @@
           },
           {
             "glob": "**/*",
-            "input": "node_modules/@technology/web3d/dist",
+            "input": "apps/fabui/public/assets/web3d",
             "output": "/assets/web3d"
           },
           {
             "glob": "**/*",
-            "input": "node_modules/@technology/web3d/images",
+            "input": "apps/fabui/public/assets/web3d/web3d/images",
             "output": "/assets/web3d/images"
-          },
-          {
-            "glob": "**/*",
-            "input": "node_modules/@technology/web3d-plugin-trimbim/dist",
-            "output": "/assets/web3d/web3d-plugin-trimbim/dist"
-          },
-          {
-            "glob": "**/*",
-            "input": "node_modules/@technology/web3d-plugin-threejs/dist",
-            "output": "/assets/web3d/web3d-plugin-threejs/dist"
-          },
-          {
-            "glob": "**/*",
-            "input": "node_modules/@technology/web3d-plugin-planar/dist",
-            "output": "/assets/web3d/web3d-plugin-planar/dist"
-          },
-          {
-            "glob": "**/*",
-            "input": "node_modules/@trimble/fab-3d-viewer/dist",
-            "output": "/assets/fab-3d-viewer"
           }
         ],
         "styles": [
