@@ -236,6 +236,19 @@
     .card-icon-large i {
       color: var(--modus-wc-color-trimble-blue, #0063a3);
     }
+    
+    // Ensure text is readable on blue background
+    .card-title {
+      color: var(--modus-wc-color-trimble-blue-dark, #0e416c);
+    }
+    
+    .card-description {
+      color: var(--modus-wc-color-trimble-blue-dark, #252a2e);
+    }
+    
+    .feature-item {
+      color: var(--modus-wc-color-trimble-blue-dark, #252a2e);
+    }
   }
   
   &:active {

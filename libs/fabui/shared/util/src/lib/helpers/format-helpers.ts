@@ -1,4 +1,4 @@
-import { Project } from '@hcworkspace/fabui/projects/models';
+import { Project } from '@hcworkspace/fabui/shared/data-access';
 
 // TODO: Once projects component has been modularized, make it reference this list instead...
 const locationOptions = [
