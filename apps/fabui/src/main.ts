@@ -38,6 +38,9 @@ defineFabViewer3D();
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 
+// Set DevExtreme to use browser's locale for date formatting
+locale(navigator.language);
+
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => {
