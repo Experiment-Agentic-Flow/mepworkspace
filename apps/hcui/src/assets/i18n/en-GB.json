@@ -277,6 +277,7 @@
     "pricing": {
       "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
+      "noApprovedDistributors": "To get prices, add suppliers in My Suppliers first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
       "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
     },

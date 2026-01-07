@@ -66,6 +66,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -98,6 +100,7 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly distributorManagementApi = inject(DistributorManagementApi);
   private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_SupplierPricing_CustomItems
   );
@@ -178,6 +181,8 @@ export class SummaryGridComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.distributorManagementApi.loadRelationships(1, 100, RelationshipStatus.Approved);
+
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
       startWith([]),
       map((notifications) => notifications.length === 0)
@@ -903,19 +908,33 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private setupGetPriceButtonOptions() {
-    this.disableGetPriceButton$ = this.selectedRows$.asObservable().pipe(
-      map((rows) => {
-        return !(this.filterSupplierPricingItems(rows).length > 0);
+    this.disableGetPriceButton$ = combineLatest([
+      this.selectedRows$.asObservable(),
+      this.distributorManagementApi.loadedRelationships$
+    ]).pipe(
+      map(([rows, relationships]) => {
+        const hasApprovedRelationships = relationships?.items?.length > 0;
+        const hasValidRows = this.filterSupplierPricingItems(rows).length > 0;
+        return !hasApprovedRelationships || !hasValidRows;
       }),
       takeUntilDestroyed(this.destroyRef)
     );
 
-    this.tooltipTextGetPriceButton$ = this.selectedRows$.asObservable().pipe(
-      map((rows) => {
+    this.tooltipTextGetPriceButton$ = combineLatest([
+      this.selectedRows$.asObservable(),
+      this.distributorManagementApi.loadedRelationships$
+    ]).pipe(
+      filter(([_, relationships]) => relationships !== null && relationships !== undefined),
+      map(([rows, relationships]) => {
+        const hasApprovedRelationships = relationships?.items?.length > 0;
+        const hasValidRows = this.filterSupplierPricingItems(rows).length > 0;
+
+        if (!hasApprovedRelationships) {
+          return this.translocoService.translate('newSummary.pricing.noApprovedDistributors');
+        }
+
         return this.translocoService.translate(
-          this.filterSupplierPricingItems(rows).length > 0
-            ? 'newSummary.pricing.getPrice'
-            : 'newSummary.pricing.selectToGetPrice'
+          hasValidRows ? 'newSummary.pricing.getPrice' : 'newSummary.pricing.selectToGetPrice'
         );
       }),
       takeUntilDestroyed(this.destroyRef)
