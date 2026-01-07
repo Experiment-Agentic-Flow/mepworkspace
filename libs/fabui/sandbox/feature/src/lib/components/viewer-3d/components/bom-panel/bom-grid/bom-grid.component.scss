@@ -6,16 +6,12 @@ $secondary-color: #6a6e79;
 $success-color: #1e8e3e;
 $warning-color: #e49325;
 $danger-color: #da212c;
-$border-color: #e0e1e3;
-$background-light: #f9fafb;
-$text-primary: #252a2e;
-$text-secondary: #6a6e79;
 
 .bom-grid-container {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: white;
+  background: var(--modus-wc-color-base-100, #fff);
   overflow: hidden;
   
   // Ensure Modus icons render correctly within this component
@@ -35,8 +31,8 @@ $text-secondary: #6a6e79;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: $background-light;
-  border-bottom: 1px solid $border-color;
+  background: var(--modus-wc-color-base-200, #f9fafb);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
   // Collapsed state - minimal height
@@ -73,10 +69,10 @@ $text-secondary: #6a6e79;
     justify-content: center;
     width: 32px;
     height: 32px;
-    border: 1px solid $border-color;
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
     border-radius: 4px;
-    background: white;
-    color: $text-secondary;
+    background: var(--modus-wc-color-base-100, #fff);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     cursor: pointer;
     transition: all 0.2s;
     flex-shrink: 0;
@@ -87,13 +83,13 @@ $text-secondary: #6a6e79;
     }
     
     &:hover {
-      background: $background-light;
-      border-color: darken($border-color, 10%);
+      background: var(--modus-wc-color-base-200, #f9fafb);
+      border-color: var(--modus-wc-color-base-400, #cbcdd6);
       color: $primary-color;
     }
     
     &:active {
-      background: darken($background-light, 3%);
+      background: var(--modus-wc-color-base-300, #e0e1e3);
     }
   }
   
@@ -106,7 +102,7 @@ $text-secondary: #6a6e79;
     .search-icon {
       position: absolute;
       left: 10px;
-      color: $text-secondary;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-size: 16px;
       pointer-events: none;
     }
@@ -115,11 +111,13 @@ $text-secondary: #6a6e79;
       width: 100%;
       height: 32px;
       padding: 0 10px 0 32px;
-      border: 1px solid $border-color;
+      border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
       border-radius: 4px;
       font-size: 13px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--modus-wc-color-base-100, #fff);
+      color: var(--modus-wc-color-base-content, #252a2e);
       
       &:focus {
         border-color: $primary-color;
@@ -127,7 +125,7 @@ $text-secondary: #6a6e79;
       }
       
       &::placeholder {
-        color: $text-secondary;
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       }
     }
   }
@@ -140,11 +138,11 @@ $text-secondary: #6a6e79;
   .filter-select {
     height: 32px;
     padding: 0 26px 0 8px;
-    border: 1px solid $border-color;
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
     border-radius: 4px;
     font-size: 13px;
-    color: $text-primary;
-    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236a6e79' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 6px center;
+    color: var(--modus-wc-color-base-content, #252a2e);
+    background: var(--modus-wc-color-base-100, #fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236a6e79' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 6px center;
     appearance: none;
     cursor: pointer;
     width: auto;
@@ -157,7 +155,7 @@ $text-secondary: #6a6e79;
     }
     
     &:hover {
-      border-color: darken($border-color, 10%);
+      border-color: var(--modus-wc-color-base-400, #cbcdd6);
     }
     
     // Specific widths for different filter types to fit content better
@@ -189,7 +187,7 @@ $text-secondary: #6a6e79;
   .group-section {
     .group-label {
       font-size: 13px;
-      color: $text-secondary;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-weight: 500;
       white-space: nowrap;
     }
@@ -198,7 +196,7 @@ $text-secondary: #6a6e79;
   .load-size-section {
     .load-size-label {
       font-size: 13px;
-      color: $text-secondary;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-weight: 500;
       white-space: nowrap;
     }
@@ -216,7 +214,7 @@ $text-secondary: #6a6e79;
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: $text-secondary;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     cursor: pointer;
     user-select: none;
     white-space: nowrap;
@@ -224,7 +222,7 @@ $text-secondary: #6a6e79;
     
     .toggle-label {
       font-size: 13px;
-      color: $text-secondary;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-weight: 500;
     }
     
@@ -242,7 +240,7 @@ $text-secondary: #6a6e79;
       display: inline-block;
       width: 36px;
       height: 20px;
-      background: #d1d5db;
+      background: var(--modus-wc-color-base-400, #d1d5db);
       border-radius: 20px;
       transition: background-color 0.3s ease;
       flex-shrink: 0;
@@ -278,7 +276,7 @@ $text-secondary: #6a6e79;
     
     // Hover state
     &:hover .toggle-slider {
-      background: darken(#d1d5db, 5%);
+      background: var(--modus-wc-color-base-500, #9ca3af);
     }
     
     &:hover .toggle-input:checked + .toggle-slider {
@@ -298,11 +296,11 @@ $text-secondary: #6a6e79;
     gap: 5px;
     height: 32px;
     padding: 0 10px;
-    border: 1px solid $border-color;
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
     border-radius: 4px;
-    background: white;
+    background: var(--modus-wc-color-base-100, #fff);
     font-size: 12px;
-    color: $text-primary;
+    color: var(--modus-wc-color-base-content, #252a2e);
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
@@ -312,12 +310,12 @@ $text-secondary: #6a6e79;
     }
     
     &:hover {
-      background: $background-light;
-      border-color: darken($border-color, 10%);
+      background: var(--modus-wc-color-base-200, #f9fafb);
+      border-color: var(--modus-wc-color-base-400, #cbcdd6);
     }
     
     &:active {
-      background: darken($background-light, 3%);
+      background: var(--modus-wc-color-base-300, #e0e1e3);
     }
     
     // Primary variant for important actions like Import
@@ -347,8 +345,8 @@ $text-secondary: #6a6e79;
   align-items: center;
   gap: 12px;
   padding: 6px 16px;
-  background: white;
-  border-bottom: 1px solid $border-color;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
   min-height: 40px;
   
   .summary-item {
@@ -366,13 +364,13 @@ $text-secondary: #6a6e79;
     .summary-value {
       font-size: 14px;
       font-weight: 600;
-      color: $text-primary;
+      color: var(--modus-wc-color-base-content, #252a2e);
       line-height: 1.1;
     }
     
     .summary-label {
       font-size: 10px;
-      color: $text-secondary;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       line-height: 1;
@@ -382,7 +380,7 @@ $text-secondary: #6a6e79;
   .summary-divider {
     width: 1px;
     height: 24px;
-    background: $border-color;
+    background: var(--modus-wc-color-base-300, #e0e1e3);
     flex-shrink: 0;
   }
   
@@ -433,6 +431,8 @@ $text-secondary: #6a6e79;
   ::ng-deep {
     .dx-datagrid {
       font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--modus-wc-color-base-100, #fff) !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
       
       // Hide DevExtreme's default toolbar buttons (we use custom Modus buttons)
       .dx-datagrid-export-button,
@@ -441,54 +441,109 @@ $text-secondary: #6a6e79;
       }
       
       .dx-datagrid-headers {
-        background: $background-light;
-        border-bottom: 2px solid $border-color;
+        background: var(--modus-wc-color-base-200, #f9fafb) !important;
+        border-bottom: 2px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
         
         .dx-header-row {
           td {
             padding: 4px 12px !important;
             height: auto;
             white-space: nowrap;
+            background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+            position: relative; // For absolute positioning of indicators
           }
           
           .dx-datagrid-text-content {
             font-size: 11px;
             font-weight: 600;
-            color: $text-secondary;
+            color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
             text-transform: uppercase;
             letter-spacing: 0.3px;
             line-height: 1.1;
             white-space: nowrap;
+            background-color: transparent !important;
           }
           
-          // Ensure sort icons don't cause truncation
-          .dx-sort-up,
-          .dx-sort-down {
-            margin-left: 4px;
+          // Ensure all text elements in header cells are theme-aware
+          * {
+            color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
           }
           
-          // Ensure header filter icon has space
-          .dx-header-filter {
-            margin-left: 4px;
-            font-size: 10px;
-            padding: 2px;
-          }
-          
-          // Smaller sort indicators
-          .dx-sort-up,
-          .dx-sort-down {
-            font-size: 10px;
+          // Make column indicators (sort icons) inline with text
+          .dx-column-indicators {
+            height: 100% !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            padding-right: 0.25rem !important;
+            margin-top: 0 !important;
+            vertical-align: middle !important;
+            
+            // Hide the square box around sort indicator
+            background: transparent !important;
+            border: none !important;
+            
+            // Ensure sort indicators are visible and styled correctly
+            .dx-sort,
+            .dx-sort-up,
+            .dx-sort-down {
+              color: transparent !important; // Hide default DevExtreme icon
+              opacity: 1 !important;
+              visibility: visible !important;
+              display: inline-flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              font-size: 0 !important; // Hide default icon content
+              margin-left: 0.25rem !important;
+              width: 1rem !important;
+              height: 1rem !important;
+              background: transparent !important;
+              border: none !important;
+              
+              &::before {
+                display: none !important; // Hide DevExtreme default icon
+              }
+            }
+            
+            // Add arrow icons using Modus Icons font
+            .dx-sort-up::after {
+              content: 'arrow_upward';
+              font-family: 'modus-icons';
+              font-size: 1rem;
+              color: var(--modus-wc-color-primary, #0063a3) !important;
+              display: inline-block;
+            }
+            
+            .dx-sort-down::after {
+              content: 'arrow_downward';
+              font-family: 'modus-icons';
+              font-size: 1rem;
+              color: var(--modus-wc-color-primary, #0063a3) !important;
+              display: inline-block;
+            }
+            
+            // Header filter icon
+            .dx-header-filter {
+              margin-left: 4px !important;
+              font-size: 10px !important;
+              padding: 2px !important;
+              background: transparent !important;
+              border: none !important;
+            }
           }
         }
       }
       
       .dx-datagrid-rowsview {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        
         .dx-row {
           font-size: 12px;
           height: 32px;
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
           
           &.dx-row-alt {
-            background-color: rgba($background-light, 0.5);
+            background-color: var(--modus-wc-color-base-200, rgba(249, 250, 251, 0.5)) !important;
           }
           
           &.dx-selection {
@@ -500,7 +555,7 @@ $text-secondary: #6a6e79;
           }
           
           &:hover:not(.dx-selection) {
-            background-color: rgba($primary-color, 0.04);
+            background-color: rgba($primary-color, 0.04) !important;
           }
           
           td {
@@ -508,17 +563,52 @@ $text-secondary: #6a6e79;
             vertical-align: middle;
             height: 32px;
             line-height: 1.2;
+            background-color: inherit !important;
+            color: inherit !important;
+            border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+            
+            // Ensure all child elements inherit the dark mode colors
+            * {
+              background-color: inherit !important;
+              color: inherit !important;
+            }
+            
+            // Template wrappers and cell content
+            .dx-template-wrapper,
+            div,
+            span {
+              background-color: transparent !important;
+              color: inherit !important;
+            }
           }
         }
         
         .dx-data-row {
           cursor: pointer;
+          
+          td {
+            background-color: inherit !important;
+            color: inherit !important;
+            
+            &.dx-cell-modified {
+              background-color: inherit !important;
+            }
+          }
+        }
+        
+        // Freespace row (empty space at bottom)
+        .dx-freespace-row {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          
+          td {
+            background-color: var(--modus-wc-color-base-100, #fff) !important;
+          }
         }
       }
       
       // Group rows - entire row is clickable to expand/collapse
       .dx-group-row {
-        background: $background-light !important;
+        background: var(--modus-wc-color-base-200, #f9fafb) !important;
         font-weight: 600;
         font-size: 13px;
         cursor: pointer !important; // Show pointer cursor for entire row
@@ -528,6 +618,8 @@ $text-secondary: #6a6e79;
           height: 36px !important;
           line-height: 1.3;
           cursor: pointer !important; // Make entire cell show pointer cursor
+          background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
         }
         
         // Style the expand/collapse icons
@@ -544,7 +636,11 @@ $text-secondary: #6a6e79;
         
         // Hover effect for entire row
         &:hover {
-          background: darken($background-light, 5%) !important;
+          background: var(--modus-wc-color-base-300, darken(#f9fafb, 5%)) !important;
+          
+          td {
+            background-color: var(--modus-wc-color-base-300, darken(#f9fafb, 5%)) !important;
+          }
           
           .dx-datagrid-group-opened::before,
           .dx-datagrid-group-closed::before {
@@ -560,11 +656,15 @@ $text-secondary: #6a6e79;
           height: 28px !important;
           font-size: 11px;
           line-height: 1.2;
+          background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
         }
       }
       
       // Summary footer - compact
       .dx-datagrid-total-footer {
+        background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+        
         .dx-datagrid-content {
           padding: 3px 8px !important;
           min-height: auto !important;
@@ -574,13 +674,15 @@ $text-secondary: #6a6e79;
           td {
             padding: 3px 8px !important;
             height: 28px !important;
+            background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
           }
         }
       }
       
       .dx-datagrid-summary-item {
         font-weight: 600;
-        color: $text-primary;
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
         font-size: 11px;
         line-height: 1.2;
       }
@@ -588,7 +690,9 @@ $text-secondary: #6a6e79;
       // Pager - compact
       .dx-pager {
         padding: 4px 12px;
-        border-top: 1px solid $border-color;
+        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
         min-height: 32px;
         
         .dx-page-sizes {
@@ -622,16 +726,18 @@ $text-secondary: #6a6e79;
       
       // Filter row - ultra compact
       .dx-datagrid-filter-row {
-        background: white;
+        background: var(--modus-wc-color-base-100, #fff) !important;
         
         td {
           padding: 0px 10px !important;
           height: 20px !important;
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
         }
         
         .dx-texteditor {
           height: 18px !important;
           min-height: 18px !important;
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
         }
         
         .dx-texteditor-input {
@@ -640,6 +746,8 @@ $text-secondary: #6a6e79;
           min-height: 18px !important;
           padding: 0px 4px !important;
           line-height: 18px;
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
         }
         
         .dx-texteditor-container {
@@ -690,20 +798,20 @@ $text-secondary: #6a6e79;
           
           .modus-icons {
             font-size: 18px;
-            color: $text-secondary;
+            color: var(--modus-wc-color-base-content-secondary, #6a6e79);
             transition: color 0.2s;
           }
           
           &:hover {
-            background: rgba($text-secondary, 0.1);
+            background: var(--modus-wc-color-base-200, rgba(#6a6e79, 0.1));
             
             .modus-icons {
-              color: $text-primary;
+              color: var(--modus-wc-color-base-content, #252a2e);
             }
           }
           
           &:active {
-            background: rgba($text-secondary, 0.2);
+            background: var(--modus-wc-color-base-300, rgba(#6a6e79, 0.2));
           }
         }
       }
@@ -732,6 +840,41 @@ $text-secondary: #6a6e79;
           margin: 2px 4px;
         }
       }
+      
+      // Global override for all table cells and content
+      .dx-datagrid-table {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+        
+        .dx-row {
+          > td {
+            background-color: inherit !important;
+            color: inherit !important;
+            
+            > * {
+              background-color: transparent !important;
+              color: inherit !important;
+            }
+          }
+        }
+      }
+      
+      // Override for template wrappers
+      .dx-template-wrapper {
+        background-color: transparent !important;
+        color: inherit !important;
+      }
+      
+      // Override for editor cells
+      .dx-editor-cell {
+        background-color: inherit !important;
+        color: inherit !important;
+        
+        .dx-texteditor {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+        }
+      }
     }
   }
 }
@@ -745,7 +888,7 @@ $text-secondary: #6a6e79;
   
   .category-icon {
     font-size: 14px;
-    color: $text-secondary;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   }
 }
 
@@ -779,7 +922,7 @@ $text-secondary: #6a6e79;
     border: none;
     border-radius: 3px;
     background: transparent;
-    color: $text-secondary;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     cursor: pointer;
     transition: all 0.2s;
     
@@ -804,7 +947,7 @@ $text-secondary: #6a6e79;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(white, 0.8);
+  background: var(--modus-wc-color-base-overlay, rgba(255, 255, 255, 0.8));
   z-index: 10;
 }
 
