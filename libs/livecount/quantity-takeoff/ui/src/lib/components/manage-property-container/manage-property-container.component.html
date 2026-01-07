@@ -25,6 +25,7 @@
             <mep-manage-property-row
               [id]="'inactiveColumnSection'"
               [dataSource]="filteredInactiveColumnsList"
+              [propertySetsList]="propertySetsList"
               [modelList]="modelIdNameList"
               [isActiveList]="false"
               (itemStateChanged)="activateColumn($event)"
