@@ -867,8 +867,8 @@ export class ModelPanelComponent {
         }
       }
       
-      // Get all loaded models
-      const models = await viewer.getModels?.();
+      // Get all loaded models (getModels returns an array directly, not a Promise)
+      const models = viewer.getModels?.() || [];
       console.log(`📦 Found ${models?.length || 0} loaded model(s)`);
       
       if (!models || models.length === 0) {

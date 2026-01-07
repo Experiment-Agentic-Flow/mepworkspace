@@ -6,7 +6,7 @@
       <tc-fab-viewer-3d
         #viewer
         web3d-path="/assets/web3d"
-        background-color="#f9fafb"
+        [attr.background-color]="viewerBackgroundColor()"
         [attr.project-unit]="currentProjectUnit()"
         show-toolbar="true"
         use-connect-toolbar="true"

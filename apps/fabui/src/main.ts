@@ -35,9 +35,6 @@ document.head.appendChild(dxThemeLink);
 // Currently using local tarball, will switch to published package later
 defineFabViewer3D();
 
-// Force light mode until dark mode is fully implemented
-document.documentElement.setAttribute('data-theme', 'modus-modern-light');
-
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 

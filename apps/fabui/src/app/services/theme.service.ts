@@ -62,6 +62,24 @@ export class ThemeService implements OnDestroy {
     this.currentTheme$.next(theme);
   }
 
+  /**
+   * Manually set a specific theme
+   */
+  public setThemeManually(theme: Theme): void {
+    this.setTheme(theme, false);
+  }
+
+  /**
+   * Toggle between light and dark themes
+   */
+  public toggleTheme(): void {
+    const current = this.getCurrentTheme();
+    const newTheme: Theme = current.includes('dark') 
+      ? 'modus-modern-light' 
+      : 'modus-modern-dark';
+    this.setTheme(newTheme, false);
+  }
+
   getCurrentTheme(): Theme {
     return this.currentTheme$.value;
   }
