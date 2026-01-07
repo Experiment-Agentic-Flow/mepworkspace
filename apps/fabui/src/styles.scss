@@ -117,6 +117,14 @@ body {
 // Dark mode uses standard Modus colors (no overrides needed)
 :root[data-theme='modus-modern-dark'],
 :root[data-theme='modus-classic-dark'] {
+  // Explicitly define dark mode colors for skeleton loaders
+  --modus-wc-color-base-page: #171c1e;
+  --modus-wc-color-base-100: #252a2e;
+  --modus-wc-color-base-200: #353a40;
+  --modus-wc-color-base-300: #464b52;
+  --modus-wc-color-base-content: #f1f1f6;
+  --modus-wc-color-base-content-secondary: #b7b9c3;
+  
   // Theme-aware shadow variables (darker for dark mode)
   --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);

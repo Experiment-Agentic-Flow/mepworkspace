@@ -360,7 +360,11 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
         // Update pagination state - only clear initialLoad when we have projects
         if (this.initialLoad() && projects.length > 0) {
           // console.log('✅ Initial load complete');
-          this.initialLoad.set(false);
+          // Use setTimeout to show skeleton for minimum time for better UX
+          setTimeout(() => {
+            this.initialLoad.set(false);
+            this.loading.set(false); // Clear loading state after skeleton display
+          }, 800); // 800ms minimum skeleton display time for better UX
         }
         this.loadingMore.set(false);
 
@@ -391,6 +395,7 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     // Load first page of projects
+    this.loading.set(true); // Set loading state for skeleton display
     this.loadingMore.set(true);
     this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }

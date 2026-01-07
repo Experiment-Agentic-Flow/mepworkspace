@@ -561,9 +561,9 @@
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-    color: var(--modus-wc-color-gray-8, #464b52);
-    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    color: var(--modus-wc-color-base-content, #464b52);
+    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1;
     white-space: nowrap;
@@ -925,9 +925,9 @@
     padding: 0.25rem 0.5rem;
     font-size: 0.7rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9) !important;
-    color: var(--modus-wc-color-gray-8, #464b52);
-    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+    background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
+    color: var(--modus-wc-color-base-content, #464b52);
+    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1.2;
     white-space: nowrap;
