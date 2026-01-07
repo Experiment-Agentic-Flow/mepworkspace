@@ -1,15 +1,12 @@
 import { Injectable } from '@angular/core';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as ProjectsActions from './projects.actions';
-import { ProjectsService } from '../services/projects.services';
-
-//!!! remove meptoast and any other ui related imports, handle in component level, this is data access layer
 
 @Injectable()
 export class ProjectsEffects {
-
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getProjects),
