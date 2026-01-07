@@ -1,13 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
   FilterOptions,
-  QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 @Component({
@@ -26,7 +24,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   inactiveColumnsInfo: string[];
 
   constructor(
-    public quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private mepGridViewsApiService: MepGridViewsApi

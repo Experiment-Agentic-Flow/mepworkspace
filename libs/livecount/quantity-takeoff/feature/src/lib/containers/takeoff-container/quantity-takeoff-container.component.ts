@@ -1,6 +1,5 @@
 import { Component, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import {
-  QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -27,7 +26,6 @@ export class TakeoffContainerComponent implements OnInit {
   canvasSplitSize: number;
   splitSizeStorageKey = 'quantity_takeoff_manager_split_size';
   isSplitDisabled = false;
-  isBottomPanelOpen = true;
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject<void>();
   selectedEstimateId = null;
@@ -49,7 +47,6 @@ export class TakeoffContainerComponent implements OnInit {
   constructor(
     private autocountFacade: AutocountFacade,
     private localStorageService: LocalStorageService,
-    private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService
   ) {

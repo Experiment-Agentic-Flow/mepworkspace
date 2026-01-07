@@ -1,4 +1,4 @@
-<div class="h-100">
+<div class="h-100" [mepSpinner]="isQuantityTakeoffLoading()" mepSpinnerSize="small" mepSpinnerPosition="centre">
   <as-split
     direction="vertical"
     [useTransition]="true"
@@ -21,7 +21,7 @@
       [minSize]="defaultBottomPanelSplit"
       [maxSize]="defaultCanvasSplit"
     >
-      <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
+      <div id="takeoffBottom" class="bottom-open">
         <div class="bottom-panel-container">
           <mep-quantity-takeoff-manager-overview
             (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
