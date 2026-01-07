@@ -23,6 +23,8 @@ import {
 import { CardComponent, ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
+import { LabelBadgeComponent } from '../tag-badge';
+import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import {
   ModusWcButton,
   ModusWcCheckbox,
@@ -60,7 +62,9 @@ interface SelectOption {
     ModusWcDate,
     ModusWcNumberInput,
     DxDataGridModule,
+    LabelBadgeComponent,
     ModusWcDateFormatPipe,
+    ProjectDetailsSidebarComponent,
   ],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './projects-demo.component.html',
@@ -89,6 +93,9 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
   hideCompleted = signal(false);
+  
+  // Quick View state
+  quickViewProject = signal<Project | null>(null);
 
   // Pagination state for lazy loading
   currentPage = signal(1);
@@ -135,8 +142,46 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     'monday'
   );
 
+  // Tag autocomplete
+  tagSearchInput = signal<string>('');
+  showTagSuggestions = signal(false);
+  highlightedTagIndex = signal(0);
+  
+  // Available tags pool
+  availableTags = signal<string[]>([
+    'Commercial', 'Residential', 'Industrial', 'Healthcare', 'Education',
+    'Retail', 'Hospitality', 'Mixed-Use', 'Renovation', 'New Construction',
+    'LEED Certified', 'Green Building', 'High Priority', 'Rush', 'On Hold',
+    'Phase 1', 'Phase 2', 'Phase 3', 'Structural', 'MEP', 'Architectural',
+    'Interior', 'Exterior', 'Foundation', 'Roofing', 'HVAC', 'Electrical',
+    'Plumbing', 'Fire Protection', 'Steel', 'Concrete', 'Wood Frame'
+  ]);
+
+  // Filter available tags based on search input
+  filteredAvailableTags = computed(() => {
+    const query = this.tagSearchInput().toLowerCase().trim();
+    if (!query) return [];
+    
+    const currentTags = this.newProject().tags || [];
+    return this.availableTags()
+      .filter(tag => 
+        tag.toLowerCase().includes(query) && 
+        !currentTags.includes(tag)
+      )
+      .slice(0, 8);
+  });
+
+  // Check if tag already exists
+  tagExistsInAvailable = computed(() => {
+    const query = this.tagSearchInput().toLowerCase().trim();
+    const currentTags = this.newProject().tags || [];
+    return this.availableTags().some(tag => tag.toLowerCase() === query) ||
+           currentTags.some(tag => tag.toLowerCase() === query);
+  });
+
   newProject = signal<Partial<Project>>({
     name: '',
+    generalContractor: '',
     location: '',
     locationRegion: '',
     addressLine1: '',
@@ -373,12 +418,35 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       console.warn('⚠️ .page-container not found - lazy loading may not work');
     }
+
+    // Check if we need to scroll to a newly created project
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras?.state || (window.history.state as any);
+    if (state?.scrollToProjectId) {
+      this.scrollToProject(state.scrollToProjectId);
+    }
   }
 
   ngOnDestroy(): void {
     if (this.scrollContainer && this.scrollHandler) {
       this.scrollContainer.removeEventListener('scroll', this.scrollHandler);
     }
+  }
+
+  // Scroll to a specific project by ID
+  private scrollToProject(projectId: string): void {
+    // Wait for the DOM to update with the new project
+    setTimeout(() => {
+      const projectCard = document.querySelector(`[data-project-id="${projectId}"]`);
+      if (projectCard) {
+        projectCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Add a highlight effect
+        projectCard.classList.add('highlight-project');
+        setTimeout(() => {
+          projectCard.classList.remove('highlight-project');
+        }, 2000);
+      }
+    }, 500);
   }
 
   /**
@@ -476,6 +544,11 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   onDocumentClick(event: MouseEvent): void {
     if (!this.filterToolbar?.nativeElement.contains(event.target as Node)) {
       this.closeAllDropdowns();
+    }
+    // Close tag suggestions if clicking outside the autocomplete
+    const tagAutocomplete = document.querySelector('.tag-autocomplete');
+    if (tagAutocomplete && !tagAutocomplete.contains(event.target as Node)) {
+      this.showTagSuggestions.set(false);
     }
   }
 
@@ -824,11 +897,9 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
   }
 
-  // Modal handlers
+  // Navigate to create project wizard (replaces modal)
   openCreateModal(): void {
-    this.showCreateModal.set(true);
-    this.activeTab.set('quick'); // Reset to quick tab
-    this.openAccordions.set(new Set(['project-identification'])); // Reset accordions
+    this.router.navigate(['/sandbox/projects/create']);
   }
 
   closeCreateModal(): void {
@@ -884,6 +955,77 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isAccordionOpen(sectionId: string): boolean {
     return this.openAccordions().has(sectionId);
+  }
+
+  // Tag autocomplete methods
+  onTagSearchInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.tagSearchInput.set(input.value || '');
+    this.highlightedTagIndex.set(0);
+    this.showTagSuggestions.set(true);
+  }
+
+  clearTagInput(): void {
+    this.tagSearchInput.set('');
+    this.showTagSuggestions.set(false);
+  }
+
+  selectTag(tagName: string): void {
+    const currentTags = this.newProject().tags || [];
+    if (!currentTags.includes(tagName)) {
+      this.newProject.update(p => ({
+        ...p,
+        tags: [...currentTags, tagName]
+      }));
+    }
+    this.tagSearchInput.set('');
+    this.showTagSuggestions.set(false);
+  }
+
+  createAndAddTag(): void {
+    const tagName = this.tagSearchInput().trim();
+    if (!tagName) return;
+    
+    const currentTags = this.newProject().tags || [];
+    if (!currentTags.includes(tagName)) {
+      this.newProject.update(p => ({
+        ...p,
+        tags: [...currentTags, tagName]
+      }));
+      if (!this.availableTags().includes(tagName)) {
+        this.availableTags.update(tags => [...tags, tagName]);
+      }
+    }
+    this.tagSearchInput.set('');
+    this.showTagSuggestions.set(false);
+  }
+
+  onTagInputEnter(): void {
+    const suggestions = this.filteredAvailableTags();
+    const index = this.highlightedTagIndex();
+    
+    if (suggestions.length > 0 && index < suggestions.length) {
+      this.selectTag(suggestions[index]);
+    } else if (!this.tagExistsInAvailable()) {
+      this.createAndAddTag();
+    }
+  }
+
+  onTagArrowDown(): void {
+    const maxIndex = this.filteredAvailableTags().length + (this.tagExistsInAvailable() ? 0 : 1) - 1;
+    this.highlightedTagIndex.update(i => Math.min(i + 1, maxIndex));
+  }
+
+  onTagArrowUp(): void {
+    this.highlightedTagIndex.update(i => Math.max(i - 1, 0));
+  }
+
+  removeTag(tagName: string): void {
+    const currentTags = this.newProject().tags || [];
+    this.newProject.update(p => ({
+      ...p,
+      tags: currentTags.filter(t => t !== tagName)
+    }));
   }
 
   // Form field handlers
@@ -1020,6 +1162,11 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
       errors['name'] = 'Project name is required';
     }
 
+    // Required: General Contractor
+    if (!project.generalContractor || project.generalContractor.trim().length === 0) {
+      errors['generalContractor'] = 'General contractor is required';
+    }
+
     // Required: Project Type
     if (!project.projectType || project.projectType.trim().length === 0) {
       errors['projectType'] = 'Project type is required';
@@ -1059,6 +1206,7 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
       // Check if errors are in Quick Create tab
       const hasQuickTabErrors = !!(
         errors.name ||
+        errors.generalContractor ||
         errors.sequence ||
         errors.startDate ||
         errors.estimatedCompletion ||
@@ -1102,6 +1250,36 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   onCardClick(card: ICard): void {
     const project = this.projects().find((p) => p.id === card.id);
     this.onProjectClick(project);
+  }
+  
+  onSettingsClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    if (project) {
+      const slug = projectNameToSlug(project.name);
+      if (this.dataAccessFacade.sandboxMode()) {
+        // Navigate to sandbox project settings
+        this.router.navigate(['/sandbox/projects', slug, 'settings']);
+      } else {
+        // Navigate to production project settings
+        this.router.navigate(['/projects', slug, 'settings']);
+      }
+    }
+  }
+  
+  onQuickViewClick(card: ICard): void {
+    const project = this.projects().find((p) => p.id === card.id);
+    if (project) {
+      // Toggle quick view - if same project, close it; otherwise open new
+      if (this.quickViewProject()?.id === project.id) {
+        this.quickViewProject.set(null);
+      } else {
+        this.quickViewProject.set(project);
+      }
+    }
+  }
+  
+  closeQuickView(): void {
+    this.quickViewProject.set(null);
   }
 
   // Navigate to project details

@@ -25,6 +25,8 @@ export class CardComponent {
   cardClicked = output<ICard>();
   imageLoaded = output<Event>();
   imageError = output<Event>();
+  settingsClicked = output<ICard>();
+  quickViewClicked = output<ICard>();
 
   // Format date using browser's locale settings
   formatDate(date: string | Date | null | undefined): string {
@@ -41,5 +43,13 @@ export class CardComponent {
 
   onImageError(event: Event): void {
     this.imageError.emit(event);
+  }
+  onSettingsClick(event: Event, card: ICard): void {
+    event.stopPropagation(); // Prevent card click from firing
+    this.settingsClicked.emit(card);
+  }
+  onQuickViewClick(event: Event, card: ICard): void {
+    event.stopPropagation(); // Prevent card click from firing
+    this.quickViewClicked.emit(card);
   }
 }

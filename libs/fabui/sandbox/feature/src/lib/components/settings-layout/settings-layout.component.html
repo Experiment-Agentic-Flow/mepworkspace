@@ -1,0 +1,53 @@
+<div class="settings-layout">
+  <!-- Side Navigation -->
+  <nav class="settings-nav">
+    <ul class="nav-list">
+      @for (item of navItems(); track item.id) {
+        <li class="nav-item">
+          @if (item.children && item.children.length > 0) {
+            <!-- Parent menu item with children -->
+            <button 
+              class="nav-link nav-parent"
+              [class.expanded]="isMenuExpanded()(item.id)"
+              (click)="toggleMenu(item.id)">
+              <i class="modus-icons nav-icon">{{ item.icon }}</i>
+              <span class="nav-label">{{ item.label }}</span>
+              <i class="modus-icons expand-icon">{{ isMenuExpanded()(item.id) ? 'expand_less' : 'expand_more' }}</i>
+            </button>
+            
+            @if (isMenuExpanded()(item.id)) {
+              <!-- Child menu items -->
+              <ul class="nav-submenu">
+                @for (child of item.children; track child.id) {
+                  <li class="nav-item">
+                    <button 
+                      class="nav-link nav-child"
+                      [class.active]="activeSection() === child.id"
+                      (click)="setActiveSection(child.id)">
+                      <span class="nav-label">{{ child.label }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <!-- Regular menu item without children -->
+            <button 
+              class="nav-link"
+              [class.active]="activeSection() === item.id"
+              (click)="setActiveSection(item.id)">
+              <i class="modus-icons nav-icon">{{ item.icon }}</i>
+              <span class="nav-label">{{ item.label }}</span>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="settings-main">
+    <ng-content></ng-content>
+  </main>
+</div>
+

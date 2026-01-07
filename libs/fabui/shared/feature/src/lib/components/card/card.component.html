@@ -144,7 +144,7 @@
   @for (card of cards(); track card.id) {
     <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
       @if (showEnhancedCards()) {
-        <div class="enhanced-card" (click)="onCardClick(card)">
+        <div class="enhanced-card" [attr.data-project-id]="card.id" (click)="onCardClick(card)">
         <!-- Color Accent Bar -->
         @if (card.color) {
           <div class="card-color-bar" [style.background-color]="card.color"></div>
@@ -177,6 +177,24 @@
               {{ card.number }}
             </span>
           }
+          
+          <!-- Quick View Icon Button in Thumbnail -->
+          <button
+            class="card-quick-view-btn"
+            aria-label="Quick View"
+            (click)="onQuickViewClick($event, card)"
+            title="Quick View">
+            <i class="modus-icons">visibility_on</i>
+          </button>
+          
+          <!-- Settings Icon Button in Thumbnail -->
+          <button
+            class="card-settings-btn"
+            aria-label="Project Settings"
+            (click)="onSettingsClick($event, card)"
+            title="Project Settings">
+            <i class="modus-icons">settings</i>
+          </button>
         </div>
         <div class="card-content">
           <!-- Card Header -->
