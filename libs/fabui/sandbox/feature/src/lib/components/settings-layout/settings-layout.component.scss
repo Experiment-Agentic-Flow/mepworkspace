@@ -24,14 +24,14 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    background: white;
-    border: 1px solid #e0e1e9;
+    background: var(--modus-wc-color-base-100, #fff);
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     border-radius: 0.5rem;
     overflow: visible;
   }
   
   .nav-item {
-    border-bottom: 1px solid #e0e1e9;
+    border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     
     // Only apply rounded corners to top-level first item
     &:first-child {
@@ -56,10 +56,10 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    background-color: white;
+    background-color: var(--modus-wc-color-base-100, #fff);
     
     .nav-item {
-      border-top: 1px solid #f3f4f6;
+      border-top: 1px solid var(--modus-wc-color-base-200, #f3f4f6);
       border-bottom: none;
       
       &:first-child {
@@ -79,7 +79,7 @@
     gap: 0.75rem;
     padding: 0.875rem 1rem;
     width: 100%;
-    background: white;
+    background: var(--modus-wc-color-base-100, #fff);
     border: none;
     border-left: 3px solid transparent;
     cursor: pointer;
@@ -89,44 +89,44 @@
     font-weight: 600;
     
     &:hover {
-      background-color: #f9fafb;
+      background-color: var(--modus-wc-color-base-page, #f9fafb);
     }
     
     // Parent menu with children
     &.nav-parent {
       &.expanded {
-        background-color: #f3f4f6;
+        background-color: var(--modus-wc-color-base-200, #f3f4f6);
       }
       
       .expand-icon {
         margin-left: auto;
         font-size: 1.25rem;
-        color: var(--modus-gray-7, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       }
     }
     
     // Child menu items
     &.nav-child {
-      background: white;
+      background: var(--modus-wc-color-base-100, #fff);
       padding-left: 2.5rem;
       font-size: 0.75rem;
       font-weight: 400;
       
       &:hover {
-        background-color: #f9fafb;
+        background-color: var(--modus-wc-color-base-page, #f9fafb);
       }
     }
     
     &.active {
-      background-color: #e8f2ff;
-      border-left-color: var(--modus-primary-blue, #0e75bc);
+      background-color: var(--modus-wc-color-primary-pale, #e8f2ff);
+      border-left-color: var(--modus-wc-color-primary, #0e75bc);
       
       .nav-icon {
-        color: var(--modus-primary-blue, #0e75bc);
+        color: var(--modus-wc-color-primary, #0e75bc);
       }
       
       .nav-label {
-        color: var(--modus-primary-blue, #0e75bc);
+        color: var(--modus-wc-color-primary, #0e75bc);
         font-weight: 600;
       }
     }
@@ -134,7 +134,7 @@
     .nav-icon {
       font-family: 'modus-icons' !important;
       font-size: 1.25rem;
-      color: var(--modus-gray-7, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       transition: color 0.2s ease;
       font-style: normal;
       font-weight: normal;
@@ -151,7 +151,7 @@
     
     .nav-label {
       font-size: 0.9375rem;
-      color: var(--modus-primary, #252a2e);
+      color: var(--modus-wc-color-base-content, #252a2e);
       transition: color 0.2s ease;
     }
   }

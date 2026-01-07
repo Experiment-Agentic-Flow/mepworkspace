@@ -11,8 +11,11 @@
       width="100%"
       (onRowClick)="onCardClick($event.data)">
 
+      <!-- Disable selection -->
+      <dxo-selection mode="none"></dxo-selection>
+
       <!-- Enable sorting with visible indicators -->
-      <dxo-sorting mode="single" [showSortIndexes]="true"></dxo-sorting>
+      <dxo-sorting mode="single" [showSortIndexes]="false"></dxo-sorting>
 
       <!-- Color Column -->
       <dxi-column
