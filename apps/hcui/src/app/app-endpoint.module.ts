@@ -67,7 +67,7 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE, useValue: 'https://localhost:7254' },
-    { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
+    // { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
     // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
     // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
     // { provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },

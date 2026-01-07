@@ -534,8 +534,6 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
-  describe('editAssembly$', () => {});
-
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -882,6 +880,22 @@ describe('AssemblyTakeoffEffects', () => {
         expect(emits[0]).toEqual(CoreTakeoffAction.takeoffEditSuccess());
       });
 
+      it('should toast on success', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        const mockToastService = TestBed.inject(MepToastService);
+        jest.spyOn(mockToastService, 'success');
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.editAssemblyTakeoff$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockToastService.success).toHaveBeenCalled();
+      });
+
       it('should include header updates in the request', () => {
         mockAssemblyState.assemblyChanges.headerUpdates = { description: 'Updated Description', count: 10, length: 5 };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
@@ -1074,7 +1088,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
 
     describe('error handling scenarios', () => {
-      it('should dispatch takeoffCommitFailure when API call fails', () => {
+      it('should dispatch takeoffEditFailure when API call fails', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(throwError(() => new Error('test')));
 
@@ -1087,6 +1101,42 @@ describe('AssemblyTakeoffEffects', () => {
 
         // Assert
         expect(emits[0].type).toEqual(CoreTakeoffAction.takeoffEditFailure.type);
+      });
+
+      it('should toast when API call fails', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        const mockToastService = TestBed.inject(MepToastService);
+        jest.spyOn(mockToastService, 'error');
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem')
+          .mockReturnValue(throwError(() => new Error('test')));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.editAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockToastService.error).toHaveBeenCalled();
+      });
+
+      it('should NOT toast when API call fails with conflict error', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        const mockToastService = TestBed.inject(MepToastService);
+        jest.spyOn(mockToastService, 'error');
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem')
+          .mockReturnValue(throwError(() => ({ status: 409})));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.editAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockToastService.error).not.toHaveBeenCalled();
       });
     });
   });

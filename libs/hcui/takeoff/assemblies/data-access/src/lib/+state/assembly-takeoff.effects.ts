@@ -180,14 +180,13 @@ export class AssemblyTakeoffEffects {
         const componentUpdates = Object.values(assemblyChanges.componentUpdates);
         const deletedComponentIds = assemblyChanges.deletedComponentIds;
 
-        // Header changes inc wbs
+        // Header changes including wbs
         var currentWbsTags = this.wbsApi.selectedTags();
         const originalTagValues = this.wsbUpdateGenerator.extractWbsValues(assemblyTakeoff.originalAssembly);
         const wbsUpdates = this.wsbUpdateGenerator.generateWbsFieldUpdates(currentWbsTags, originalTagValues);
         const headerUpdate = { ...assemblyChanges.headerUpdates, wbsUpdates: wbsUpdates };
-        ``;
 
-        // Create the update request
+        // Build update request
         const updateRequest: UpdateAssemblyLineItemRequest = {
           lineItemId: coreTakeoff.id,
           estimateId: this.estimatesApi.selectedEstimateId(),
@@ -196,17 +195,17 @@ export class AssemblyTakeoffEffects {
           componentUpdates,
           deletedComponentIds,
         };
-
+        
         return this.assemblyTakeoffService.updateAssemblyLineItem(updateRequest).pipe(
           tap(() => {
-            this.toastService.success(this.translocoService.translate('assemblyTakeoff.editAssembly.success'));
+            this.toastService.success(this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.success'));
           }),
           map(() => {
             return CoreTakeoffAction.takeoffEditSuccess();
           }),
           catchError((error) => {
             if (error.status !== 409) {
-              this.toastService.error(this.translocoService.translate('assemblyTakeoff.editAssembly.failure'));
+              this.toastService.error(this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.failure'));
             }
             return of(CoreTakeoffAction.takeoffEditFailure());
           })
