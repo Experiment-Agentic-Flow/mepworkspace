@@ -3,7 +3,39 @@
   "menu": {
     "projects": "Projects",
     "settings": "Settings",
-    "home": "Home"
+    "home": "Dashboard",
+    "dashboard": "Dashboard"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "thisWeek": "This Week",
+    "activeWorkPackages": "Active Work Packages",
+    "activeProjectsStatus": "Active Projects Status",
+    "fabricationProgress": "Fabrication Progress",
+    "workPackagesOnHold": "Work Packages on Hold",
+    "workPackageStatus": "Work Package Status",
+    "workshopPerformance": "Workshop Performance",
+    "shopFloorActivity": "Shop floor activity",
+    "alertsAndNotifications": "Alerts and Notifications",
+    "highPriority": "High Priority",
+    "fromLastWeek": "from last week",
+    "fromYesterday": "from yesterday",
+    "total": "Total",
+    "inProgress": "In Progress",
+    "notStarted": "Not Started",
+    "completed": "Completed",
+    "onHold": "On Hold",
+    "delayed": "Delayed",
+    "hoursSpent": "Hours Spent",
+    "workCompleted": "Work Completed",
+    "name": "Name",
+    "project": "Project",
+    "dueDate": "Due Date",
+    "status": "Status",
+    "workflowDepartment": "Workflow Department",
+    "hoursCompleted": "Hours Completed",
+    "personnel": "Personnel",
+    "assignedTo": "Assigned to"
   },
   "projects": {
     "title": "Projects",
@@ -42,7 +74,7 @@
     "updateMcaaToken": "Update MCAA Token",
     "tooltip": {
       "mainMenu": "Main menu",
-      "home": "Home",
+      "home": "Dashboard",
       "help": "Help",
       "profile": "Profile",
       "mcaaTokenExpired": "MCAA token expired"
