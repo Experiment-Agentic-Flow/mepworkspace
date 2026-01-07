@@ -75,7 +75,6 @@
             line-height: 1.3; // Back to original
             font-weight: 600;
             margin: 0;
-            color: var(--modus-wc-color-base-content, #0e416c);
             -webkit-line-clamp: 1; // Single line
             line-clamp: 1; // Standard property for compatibility
             flex: 1;
@@ -192,9 +191,9 @@
                 padding: 0.25rem 0.625rem;
                 font-size: 0.75rem;
                 font-weight: 500;
-                background-color: var(--modus-wc-color-base-200, #e0e1e9);
-                color: var(--modus-wc-color-base-content, #464b52);
-                border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+                background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+                color: var(--modus-wc-color-gray-8, #464b52);
+                border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
                 border-radius: 1rem; // Pill shape (fully rounded)
                 line-height: 1;
                 white-space: nowrap;
@@ -224,8 +223,8 @@
 }
 
 .enhanced-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  background: var(--modus-wc-color-white, #fff);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
   border-radius: 0.5rem; // 8px
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -245,20 +244,6 @@
 
       .thumbnail-image {
         filter: saturate(1);
-      }
-      
-      // Show quick view button on thumbnail hover
-      .card-quick-view-btn {
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
-      }
-      
-      // Show settings button on thumbnail hover
-      .card-settings-btn {
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
       }
     }
   }
@@ -334,7 +319,7 @@
 }
 
 .card-id {
-  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.95));
+  background: rgba(255, 255, 255, 0.95);
   padding: 0.375rem 0.75rem;
   border-radius: 0.25rem; // 4px
   font-weight: 600;
@@ -364,97 +349,6 @@
   border: none; // No border
 }
 
-.card-thumbnail {
-  position: relative; // For positioning settings button
-}
-
-.card-settings-btn {
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
-  padding: 0.5rem;
-  margin: 0;
-  cursor: pointer;
-  border-radius: 0.25rem;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--modus-wc-color-gray-7, #6a6e79);
-  flex-shrink: 0;
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  opacity: 0;
-  transform: scale(0.9);
-  pointer-events: none;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10; // Above thumbnail image
-  
-  i {
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-  
-  &:hover {
-    background-color: white;
-    color: var(--modus-wc-color-trimble-blue, #0063a3);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-  
-  &:active {
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-  }
-  
-  &:focus-visible {
-    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
-    outline-offset: 2px;
-  }
-}
-
-// Quick View Button - positioned to the left of settings button
-.card-quick-view-btn {
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
-  padding: 0.5rem;
-  margin: 0;
-  cursor: pointer;
-  border-radius: 0.25rem;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--modus-wc-color-gray-7, #6a6e79);
-  flex-shrink: 0;
-  position: absolute;
-  top: 0.5rem;
-  right: 3rem; // To the left of settings button
-  opacity: 0;
-  transform: scale(0.9);
-  pointer-events: none;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10; // Above thumbnail image
-  
-  i {
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-  
-  &:hover {
-    background-color: white;
-    color: var(--modus-wc-color-trimble-blue, #0063a3);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-  
-  &:active {
-    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-  }
-  
-  &:focus-visible {
-    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
-    outline-offset: 2px;
-  }
-}
-
 .card-title-section {
   flex: 1;
 }
@@ -463,7 +357,7 @@
   font-size: 1.25rem;
   font-weight: 600;
   margin: 0;
-  color: var(--modus-wc-color-base-content, #0e416c);
+  color: var(--modus-wc-color-blue-dark, #0e416c);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -503,7 +397,7 @@
 
 .card-description {
   font-size: 0.8125rem;
-  color: var(--modus-wc-color-gray-6, #90939e);
+  color: var(--modus-wc-color-gray-5, #90939e);
   line-height: 1.4;
   margin: 0;
   display: -webkit-box;
@@ -544,7 +438,7 @@
 }
 
 .detail-value {
-  color: var(--modus-wc-color-base-content, #464b52);
+  color: var(--modus-wc-color-gray-8, #464b52);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
@@ -562,9 +456,9 @@
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    color: var(--modus-wc-color-base-content, #464b52);
-    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+    color: var(--modus-wc-color-gray-8, #464b52);
+    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1;
     white-space: nowrap;
@@ -629,7 +523,7 @@
 
 .progress-percentage {
   font-weight: 700;
-  color: var(--modus-wc-color-base-content, #0e416c);
+  color: var(--modus-wc-color-blue-dark, #0e416c);
   font-size: 0.875rem;
 }
 
@@ -656,7 +550,7 @@
 // ============================================================================
 
 .table-view-container {
-  background: var(--modus-wc-color-base-100, #fff);
+  background: white;
   border-radius: 0.375rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   padding: 0;
@@ -686,8 +580,8 @@
         border-top: none !important;
         border-left: none !important;
         border-right: none !important;
-        background-color: var(--modus-wc-color-base-200, #e8eaed); // Theme-aware darker gray
-        border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+        background-color: #e8eaed; // Darker gray
+        border-bottom: 1px solid #e0e1e3;
         position: -webkit-sticky !important;
         position: sticky !important;
         top: 0 !important; // Stick to top of its scroll container (scrollable-content)
@@ -702,15 +596,15 @@
         .dx-row {
           border-left: none !important;
           border-right: none !important;
-          background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+          background-color: #e8eaed !important;
         }
 
         .dx-datagrid-table .dx-row > td {
           padding: 0.25rem 0.75rem;
           font-weight: 600;
           font-size: 0.8125rem;
-          color: var(--modus-wc-color-base-content, #464b52);
-          background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+          color: var(--modus-wc-color-gray-8, #464b52);
+          background-color: #e8eaed !important;
           border-bottom: none !important;
           border-color: transparent !important;
           position: relative; // For absolute positioning of indicators
@@ -731,22 +625,22 @@
       // Row styling
       .dx-datagrid-rowsview {
         .dx-row {
-          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+          border-bottom: 1px solid #e0e1e3;
           cursor: pointer;
           transition: background-color 0.15s ease;
 
           &:hover {
-            background-color: var(--modus-wc-color-blue-pale, #dcedf9) !important;
+            background-color: #dcedf9 !important;
 
             td {
-              background-color: var(--modus-wc-color-blue-pale, #dcedf9) !important;
+              background-color: #dcedf9 !important;
             }
           }
 
           td {
             padding: 0.875rem 1rem;
             font-size: 0.875rem;
-            color: var(--modus-wc-color-base-content, #464b52);
+            color: var(--modus-wc-color-gray-8, #464b52);
             vertical-align: middle;
           }
         }
@@ -760,8 +654,8 @@
       // Pager styling
       .dx-datagrid-pager {
         padding: 0.75rem 1rem;
-        background-color: var(--modus-wc-color-base-200, #f5f6f8);
-        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+        background-color: #f5f6f8;
+        border-top: 1px solid #e0e1e3;
 
         .dx-page-sizes {
           .dx-selection {
@@ -785,7 +679,7 @@
 
       // Border styling
       .dx-datagrid-borders > .dx-datagrid-total-footer {
-        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+        border-top: 1px solid #e0e1e3;
       }
     }
   }
@@ -848,9 +742,9 @@
     padding: 0.25rem 0.5rem;
     font-size: 0.7rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
-    color: var(--modus-wc-color-base-content, #464b52);
-    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+    background-color: var(--modus-wc-color-gray-0, #e0e1e9) !important;
+    color: var(--modus-wc-color-gray-8, #464b52);
+    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1.2;
     white-space: nowrap;

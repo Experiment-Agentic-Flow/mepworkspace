@@ -2295,7 +2295,7 @@ $transition-easing: ease;
       position: absolute;
       top: 0.5rem;
       right: 0.5rem;
-      background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.95));
+      background: rgba(255, 255, 255, 0.95);
       color: #667eea;
       padding: 0.25rem 0.5rem;
       border-radius: 4px;
@@ -2316,7 +2316,7 @@ $transition-easing: ease;
 
 // Skeleton Loader Styles
 .skeleton-card {
-  background: var(--modus-wc-color-base-100, #fff);
+  background: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   overflow: hidden;
@@ -2576,7 +2576,7 @@ $transition-easing: ease;
 
     // Skeleton Stat Cards
     .skeleton-stat-card {
-      background: var(--modus-wc-color-base-100, #fff);
+      background: white;
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       animation: pulse 1.5s ease-in-out infinite;
@@ -2643,7 +2643,7 @@ $transition-easing: ease;
 
     // Skeleton List Card (for list view)
     .skeleton-list-card {
-      background: var(--modus-wc-color-base-100, #fff);
+      background: white;
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
@@ -2707,7 +2707,7 @@ $transition-easing: ease;
 
     // Skeleton Table (for table view)
     .skeleton-table {
-      background: var(--modus-wc-color-base-100, #fff);
+      background: white;
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
