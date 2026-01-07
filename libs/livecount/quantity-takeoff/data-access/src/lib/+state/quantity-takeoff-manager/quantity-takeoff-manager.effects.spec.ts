@@ -1051,6 +1051,83 @@ describe('QuantityTakeoffManagerEffects', () => {
           done();
         });
       });
+
+      it('should update manual takeoff element without parent update when parent has 3D Model origin', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: 'element-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+          itemType: QuantityTakeoffItemType.objectType,
+          parentId: 'parent-1',
+          netSurfaceArea: {
+            value: 3,
+            originalValue: null,
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²',
+          },
+        } as ConnectFileItem;
+        const parentToUpdate = {
+          id: 'parent-1',
+          estimateId: 'est1',
+          origin: OriginType.model3D, // Parent has 3D Model origin
+          itemType: QuantityTakeoffItemType.objectType,
+          netSurfaceArea: {
+            value: 10,
+            originalValue: null,
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²',
+          },
+        } as ConnectFileItem;
+        const propertyName = 'netSurfaceArea';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({
+          itemToUpdate,
+          propertyName,
+          parentToUpdate,
+        });
+
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+          // Should only include the element patch, not the parent (because parent is 3D Model origin)
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
+            itemPatches: [
+              {
+                id: 'element-1',
+                field: 'netSurfaceArea',
+                updatedValue: {
+                  value: 3,
+                  originalValue: null,
+                  isManuallyEdited: false,
+                  propertyType: 1,
+                  unit: 'ft²',
+                },
+              },
+              // Parent patch should NOT be included because parent.origin is model3D
+            ],
+          });
+          expect(quantityTakeoffOPFSService.updateEstimateElement).toHaveBeenCalled();
+          // Parent OPFS update should still be called for element edits
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith('parent-1', 'netSurfaceArea', {
+            value: 10,
+            originalValue: null,
+            isManuallyEdited: false,
+            propertyType: 1,
+            unit: 'ft²',
+          });
+          done();
+        });
+      });
     });
 
     describe('3D Model Takeoff Updates', () => {
