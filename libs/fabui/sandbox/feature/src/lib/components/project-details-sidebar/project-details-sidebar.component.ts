@@ -1,8 +1,14 @@
-import { Component, input, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+<<<<<<<< HEAD:libs/fabui/sandbox/feature/src/lib/components/project-details-sidebar/project-details-sidebar.component.ts
 import { Project } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '../tag-badge';
+========
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Project } from '@hcworkspace/fabui/projects/models';
+import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
+import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
+>>>>>>>> origin/develop:libs/fabui/projects/feature/src/lib/components/project-details-sidebar/project-details-sidebar.component.ts
 
 @Component({
   selector: 'fabui-project-details-sidebar',
@@ -44,13 +50,10 @@ export class ProjectDetailsSidebarComponent {
   }
 
   formatDate(date: string | Date): string {
-    if (!date) return 'N/A';
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    return dateObj.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return formatDateShortMonth(date);
+  }
+
+  getProjectAddress(): string {
+    return getProjectAddress(this.project());
   }
 }
-
