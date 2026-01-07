@@ -361,8 +361,8 @@ export class QuantityTakeoffManagerEffects {
       ]
     };
     
-    // If we have a parent update (for element edits), include it
-    if (parentToUpdate) {
+    // If a parent exists with a manual origin (and no jobModelId), include it for updates (element edits)
+    if (parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId) {
       request.itemPatches.push({
         id: parentToUpdate.id,
         field: propertyName,
