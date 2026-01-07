@@ -5,7 +5,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationStateService } from '../module-services/navigation-state.service';
-import { ThemeToggleComponent } from './theme-toggle.component';
 import { Subject } from 'rxjs';
 
 interface MenuItem {
@@ -25,8 +24,7 @@ interface MenuItem {
   standalone: true,
   imports: [
     CommonModule,
-    RouterModule,
-    ThemeToggleComponent
+    RouterModule
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss']

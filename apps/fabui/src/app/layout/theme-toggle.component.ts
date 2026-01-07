@@ -1,7 +1,7 @@
 import { Component, inject, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
-import { ThemeService } from '../services/theme.service';
+import { ThemeService } from '@hcworkspace/fabui/shared/util';
 
 @Component({
   selector: 'fabui-theme-toggle',
