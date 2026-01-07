@@ -46,7 +46,6 @@ describe('TakeoffContainerComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     quantityTakeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffItem$: of(newItem),
     });
     spyOnAllFunctions(quantityTakeoffFacade);
 

@@ -39,7 +39,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffItem$: of(newItem),
     });
 
 
