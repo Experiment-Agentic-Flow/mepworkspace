@@ -60,7 +60,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
   
   /**
-   * Update viewer background color based on current theme
+   * Update viewer background color and dark mode settings based on current theme
    * Reads the data-theme attribute from document.documentElement
    */
   private updateBackgroundColorFromTheme(): void {
@@ -68,6 +68,186 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     const isDark = theme?.includes('dark') ?? false;
     // Light mode: #f9fafb (Modus light gray), Dark mode: #171c1e (Modus dark background)
     this.viewerBackgroundColor.set(isDark ? '#171c1e' : '#f9fafb');
+    
+    // Also update viewer instance dark mode settings if available
+    if (this.viewerInstance && this.viewerInstance.settings) {
+      try {
+        this.viewerInstance.settings.darkModeMaterials = isDark;
+        console.log('🌙 Updated viewer dark mode materials:', isDark);
+      } catch (error) {
+        console.warn('⚠️ Could not update viewer dark mode settings:', error);
+      }
+    }
+    
+    // Update inline styles on contextual toolbar and settings panel
+    this.updateViewerPanelStyles(isDark);
+  }
+  
+  /**
+   * Directly update inline styles on contextual toolbar and settings panel
+   * This ensures dark mode works even when components use inline styles
+   */
+  private updateViewerPanelStyles(isDark: boolean): void {
+    if (!this.viewerElement?.nativeElement) {
+      return;
+    }
+    
+    const viewerContainer = this.viewerElement.nativeElement.querySelector('tc-fab-viewer-3d');
+    if (!viewerContainer) {
+      return;
+    }
+    
+    const root = document.documentElement;
+    const computedStyle = window.getComputedStyle(root);
+    
+    // Get theme colors from CSS variables
+    const bgColor = computedStyle.getPropertyValue('--modus-wc-color-base-100').trim() || (isDark ? '#171c1e' : '#fff');
+    const borderColor = computedStyle.getPropertyValue('--modus-wc-color-base-300').trim() || (isDark ? '#3a3f47' : '#e5e7eb');
+    const textColor = computedStyle.getPropertyValue('--modus-wc-color-base-content').trim() || (isDark ? '#e8eaed' : '#252a2e');
+    const headerBgColor = computedStyle.getPropertyValue('--modus-wc-color-base-200').trim() || (isDark ? '#252a2e' : '#f9fafb');
+    
+    // Update contextual toolbar
+    const contextualToolbar = viewerContainer.querySelector('.contextual-toolbar') as HTMLElement;
+    if (contextualToolbar) {
+      contextualToolbar.style.backgroundColor = bgColor;
+      contextualToolbar.style.color = textColor;
+      
+      // Update all child elements
+      const allElements = contextualToolbar.querySelectorAll('*');
+      allElements.forEach((el: Element) => {
+        const htmlEl = el as HTMLElement;
+        // Only update if element has inline background-color style
+        if (htmlEl.style.backgroundColor && (htmlEl.style.backgroundColor === 'white' || htmlEl.style.backgroundColor === 'rgb(255, 255, 255)')) {
+          htmlEl.style.backgroundColor = bgColor;
+        }
+        // Update text color for divs and spans
+        if (['DIV', 'SPAN', 'P', 'H4', 'H5', 'H6', 'LABEL'].includes(el.tagName)) {
+          if (!htmlEl.style.color || htmlEl.style.color === 'rgb(37, 42, 46)') {
+            htmlEl.style.color = textColor;
+          }
+        }
+      });
+      
+      // Update dropdown menus
+      const dropdowns = contextualToolbar.querySelectorAll('div[style*="position: absolute"]');
+      dropdowns.forEach((dropdown: Element) => {
+        const htmlEl = dropdown as HTMLElement;
+        htmlEl.style.backgroundColor = bgColor;
+        htmlEl.style.borderColor = borderColor;
+        htmlEl.style.color = textColor;
+      });
+    }
+    
+    // Update settings panel container (floating panel on right)
+    const settingsPanelContainer = Array.from(viewerContainer.querySelectorAll('div')).find((div: Element) => {
+      const htmlEl = div as HTMLElement;
+      const style = htmlEl.getAttribute('style') || '';
+      return style.includes('position: absolute') && 
+             style.includes('right:') && 
+             (style.includes('z-index: 9998') || style.includes('z-index:9998'));
+    }) as HTMLElement;
+    
+    if (settingsPanelContainer) {
+      settingsPanelContainer.style.backgroundColor = bgColor;
+      settingsPanelContainer.style.color = textColor;
+      
+      // Update all nested elements
+      const updateNestedStyles = (container: HTMLElement) => {
+        const allElements = container.querySelectorAll('*');
+        allElements.forEach((el: Element) => {
+          const htmlEl = el as HTMLElement;
+          const inlineStyle = htmlEl.getAttribute('style') || '';
+          const computedStyle = window.getComputedStyle(htmlEl);
+          
+          // Identify button type: color swatch (32px) vs accordion header (100% width)
+          const isColorSwatchButton = 
+            el.tagName === 'BUTTON' && 
+            (inlineStyle.includes('width: 32px') || inlineStyle.includes('width:32px')) &&
+            (inlineStyle.includes('height: 32px') || inlineStyle.includes('height:32px'));
+          
+          const isAccordionButton = 
+            el.tagName === 'BUTTON' &&
+            (inlineStyle.includes('width: 100%') || inlineStyle.includes('width:100%')) &&
+            (inlineStyle.includes('cursor: pointer') || inlineStyle.includes('cursor:pointer'));
+          
+          // Skip color swatch buttons entirely - they keep their actual colors
+          if (isColorSwatchButton) {
+            return;
+          }
+          
+          // Apply dark mode to accordion buttons
+          if (isAccordionButton) {
+            htmlEl.style.backgroundColor = headerBgColor;
+            htmlEl.style.color = textColor;
+            if (inlineStyle.includes('border')) {
+              htmlEl.style.borderColor = borderColor;
+            }
+            // Update text nodes inside
+            const textNodes = htmlEl.querySelectorAll('span, div');
+            textNodes.forEach((node: Element) => {
+              (node as HTMLElement).style.color = textColor;
+            });
+            return; // Already handled, skip other processing
+          }
+          
+          // Update background colors (but not color swatches)
+          if (inlineStyle.includes('background-color: white') || inlineStyle.includes('background-color:white') ||
+              inlineStyle.includes('background: white') || inlineStyle.includes('background:white')) {
+            htmlEl.style.backgroundColor = bgColor;
+          }
+          
+          // Update section headers (expandable bars / accordion headers) - DIVs only now
+          // (Buttons are handled above)
+          if (el.tagName === 'DIV' && 
+              (inlineStyle.includes('cursor: pointer') || inlineStyle.includes('cursor:pointer'))) {
+            htmlEl.style.backgroundColor = headerBgColor;
+            htmlEl.style.color = textColor;
+            if (inlineStyle.includes('border-bottom')) {
+              htmlEl.style.borderBottomColor = borderColor;
+            }
+            
+            // Also update text inside the accordion header
+            const headerText = htmlEl.querySelectorAll('span, div, h3, h4');
+            headerText.forEach((textEl: Element) => {
+              (textEl as HTMLElement).style.color = textColor;
+            });
+          }
+          
+          // Update informational message boxes (light backgrounds)
+          if (inlineStyle.includes('padding:') && (inlineStyle.includes('12px') || inlineStyle.includes('16px'))) {
+            const currentBg = htmlEl.style.backgroundColor || window.getComputedStyle(htmlEl).backgroundColor;
+            if (currentBg === 'rgb(59, 130, 246)' || currentBg.includes('blue') || 
+                currentBg === 'rgb(239, 246, 255)' || currentBg.includes('light')) {
+              htmlEl.style.backgroundColor = headerBgColor;
+              htmlEl.style.color = textColor;
+            }
+          }
+          
+          // Update text elements
+          if (['DIV', 'SPAN', 'P', 'H2', 'H3', 'H4', 'H5', 'H6', 'LABEL'].includes(el.tagName)) {
+            const currentColor = htmlEl.style.color || window.getComputedStyle(htmlEl).color;
+            // Only update if it's a dark color (likely not theme-aware)
+            if (!currentColor || currentColor === 'rgb(37, 42, 46)' || currentColor === 'rgb(107, 114, 128)') {
+              htmlEl.style.color = textColor;
+            }
+          }
+          
+          // Update icons
+          if (el.tagName === 'I' || el.classList.contains('modus-icons')) {
+            htmlEl.style.color = textColor;
+          }
+          
+          // Update inputs
+          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) {
+            htmlEl.style.backgroundColor = bgColor;
+            htmlEl.style.color = textColor;
+            htmlEl.style.borderColor = borderColor;
+          }
+        });
+      };
+      
+      updateNestedStyles(settingsPanelContainer);
+    }
   }
   
   ngOnInit(): void {
@@ -101,13 +281,41 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     this.updateBackgroundColorFromTheme();
     
     // Watch for theme changes on document.documentElement
-    const observer = new MutationObserver(() => {
+    const themeObserver = new MutationObserver(() => {
       this.updateBackgroundColorFromTheme();
     });
-    observer.observe(document.documentElement, {
+    themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme']
     });
+    
+    // Watch for dynamically created panels in the viewer
+    // This ensures styles are applied even when panels are created after initial load
+    setTimeout(() => {
+      const viewerContainer = this.viewerElement?.nativeElement?.querySelector('tc-fab-viewer-3d');
+      if (viewerContainer) {
+        const panelObserver = new MutationObserver(() => {
+          // Debounce updates to avoid excessive calls
+          setTimeout(() => {
+            const isDark = document.documentElement.getAttribute('data-theme')?.includes('dark') ?? false;
+            this.updateViewerPanelStyles(isDark);
+          }, 100);
+        });
+        
+        panelObserver.observe(viewerContainer, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style']
+        });
+        
+        // Also periodically check (fallback for edge cases)
+        setInterval(() => {
+          const isDark = document.documentElement.getAttribute('data-theme')?.includes('dark') ?? false;
+          this.updateViewerPanelStyles(isDark);
+        }, 2000);
+      }
+    }, 1000); // Wait for viewer to initialize
     
     // Listen for toolbar button clicks from the web component
     window.addEventListener('toolbar-button-click', (event: any) => {
@@ -148,6 +356,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           if (typeof (web3dElement as any).getModels === 'function') {
             this.viewerInstance = web3dElement;
             console.log('✅ The web3d-viewer element IS the viewer API!');
+            
+            // Update dark mode settings now that viewer is available
+            this.updateBackgroundColorFromTheme();
             
             // Check for toolbar-related properties/methods
             console.log('🔍 Checking toolbar API on viewer instance:');
@@ -510,6 +721,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           if (typeof (web3dElement as any).getModels === 'function') {
             this.viewerInstance = web3dElement;
             console.log('✅ Captured viewer from light DOM web3d-viewer element!');
+            
+            // Update dark mode settings now that viewer is available
+            this.updateBackgroundColorFromTheme();
           } else {
             console.warn('   ⚠️ web3d-viewer element found but getModels() not available yet');
             console.warn('   The viewer may still be initializing. Try clicking again in a moment.');
@@ -522,6 +736,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       
       if (this.viewerInstance) {
         console.log('✅ Successfully captured viewer instance directly!');
+        
+        // Update dark mode settings now that viewer is available
+        this.updateBackgroundColorFromTheme();
       }
     }
 
