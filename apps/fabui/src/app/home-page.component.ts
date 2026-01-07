@@ -5,6 +5,6 @@ import { HomeComponent } from './home.component';
   selector: 'fabui-home-page',
   standalone: true,
   imports: [HomeComponent],
-  template: `<fabui-home />`,
+  template: `<mep-home />`,
 })
 export class HomePageComponent {}

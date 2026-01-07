@@ -51,12 +51,12 @@ export class NavigationStateService implements StateService {
     return {
       menuTop: [
         {
-          id: 'dashboard',
-          text: 'Dashboard',
+          id: 'home',
+          text: 'Home',
           link: '/home',
-          icon: 'dashboard.svg',
+          icon: 'home.svg',
           items: [],
-          dataProductId: 'dashboard',
+          dataProductId: 'home',
         },
         {
           id: 'projects',
