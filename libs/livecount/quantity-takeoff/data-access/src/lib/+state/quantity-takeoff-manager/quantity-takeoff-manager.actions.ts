@@ -50,6 +50,8 @@ export enum QuantityTakeoffManagerActionTypes {
   UpdateTakeoffEntry = '[Quantity Takeoff Manager] Update Takeoff Entry',
   UpdateTakeoffEntrySuccess = '[Quantity Takeoff Manager] Update Takeoff Entry Success',
   UpdateTakeoffEntryFailure = '[Quantity Takeoff Manager] Update Takeoff Entry Failure',
+  AutoPublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Success',
+  AutoPublishTakeoffDataFailure = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Failure',
 }
 
 export const rowSelected = createAction(
@@ -234,4 +236,14 @@ export const updateTakeoffEntrySuccess = createAction(
 export const updateTakeoffEntryFailure = createAction(
   QuantityTakeoffManagerActionTypes.UpdateTakeoffEntryFailure,
   props<{ error: any }>()
+);
+
+export const autoPublishTakeoffDataSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.AutoPublishTakeoffDataSuccess,
+  props<{ estimateId: string }>()
+);
+
+export const autoPublishTakeoffDataFailure = createAction(
+  QuantityTakeoffManagerActionTypes.AutoPublishTakeoffDataFailure,
+  props<{ error: any; estimateId: string }>()
 );

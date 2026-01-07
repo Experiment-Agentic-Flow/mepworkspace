@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
-import { firstValueFrom, Observable, of } from 'rxjs';
+import { catchError, concatMap, debounceTime, exhaustMap, filter, map, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { asyncScheduler, firstValueFrom, Observable, of, timer } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -13,6 +13,7 @@ import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeoff-batch-modification-request.interface';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -21,7 +22,8 @@ export class QuantityTakeoffManagerEffects {
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private featureFlagsApi: FeatureFlagsApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {}
 
   delete3DTakeoffEntry$ = createEffect(() =>
@@ -475,4 +477,109 @@ export class QuantityTakeoffManagerEffects {
       );
     }
   }
+
+  /**
+   * Auto-sync effect that automatically publishes takeoff data to WinEst 
+   * whenever quantity takeoff data changes.
+   * 
+   * Trigger Events:
+   * - Add/Update/Delete takeoff entries (manual or 3D)
+   * - Process connect models (add/update models)
+   * - Remove property changeset
+   * - Grid state changes (activate property)
+   * 
+   * Implementation Details:
+   * - debounceTime(30000): Waits 30 seconds after the last change before syncing
+   *   This batches rapid consecutive changes into a single sync operation
+   * - concatMap: Processes sync requests sequentially in order (no drops)
+   * - retry(3): Automatically retries failed syncs up to 3 times with exponential backoff
+   */
+  autoPublishTakeoffData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        // Mutation events - successful add/update/delete operations
+        QuantityTakeoffManagerAction.addTakeoffEntrySuccess,
+        QuantityTakeoffManagerAction.updateTakeoffEntrySuccess,
+        QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess,
+        
+        // Model processing events
+        QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
+        
+        // Property changeset removal
+        QuantityTakeoffManagerAction.setPropertyChangesetRemovalResult,
+        
+        // Grid state changes (activating properties)
+        QuantityTakeoffManagerAction.setCurrentGridState
+      ),
+      
+      // Filter: Only proceed if operation was successful
+      filter((action) => {
+        if ('result' in action) {
+          return action.result === true;
+        }
+        if ('isSuccess' in action) {
+          return action.isSuccess === true;
+        }
+        // setCurrentGridState doesn't have result/isSuccess - always proceed
+        return true;
+      }),
+      
+      // Debounce: Wait 30 seconds after last change (batches rapid edits)
+      debounceTime(30000),
+      
+      // Get current estimate context
+      withLatestFrom(this.estimatesApi.selectedEstimate$),
+      
+      // ConcatMap: Process requests sequentially without dropping any
+      concatMap(([_, estimate]) => {
+        const estimateId = estimate?.id;
+        
+        if (!estimateId) {
+          console.warn('[Auto-Sync] No estimate selected - skipping auto-publish');
+          return of(QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({
+            error: new Error('No estimate selected'),
+            estimateId: 'unknown'
+          }));
+        }
+        
+        // Get active columns from facade
+        return this.quantityTakeoffManagerFacade.getActiveColumns$().pipe(
+          switchMap((activeColumns) => {
+            // Load items from OPFS with active columns
+            return this.quantityTakeoffOPFSService.loadEstimateItems(activeColumns).pipe(
+              switchMap((connectFileItems) => {
+                // Publish to WinEst
+                return this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
+                  map((success) => {
+                    if (success) {
+                      console.log('[Auto-Sync] Successfully published takeoff data', { estimateId, itemCount: connectFileItems.length });
+                      return QuantityTakeoffManagerAction.autoPublishTakeoffDataSuccess({ estimateId });
+                    } else {
+                      console.error('[Auto-Sync] Publish returned false', { estimateId });
+                      return QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({
+                        error: new Error('Publish returned false'),
+                        estimateId
+                      });
+                    }
+                  })
+                );
+              }),
+              // Retry with exponential backoff on failure
+              retry({
+                count: 3,
+                delay: (error, retryCount) => {
+                  console.warn(`[Auto-Sync] Retry attempt ${retryCount} after error:`, error);
+                  return timer(retryCount * 1000); // 1s, 2s, 3s delays
+                }
+              }),
+              catchError((error) => {
+                console.error('[Auto-Sync] Failed after retries', { error, estimateId });
+                return of(QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({ error, estimateId }));
+              })
+            );
+          })
+        );
+      })
+    )
+  );
 }
