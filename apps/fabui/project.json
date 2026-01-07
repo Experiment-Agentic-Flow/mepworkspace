@@ -103,7 +103,8 @@
           "sourceMap": true
         },
         "local": {
-          "optimization": false
+          "optimization": false,
+          "sourceMap": true
         }
       },
       "defaultConfiguration": ""
