@@ -115,7 +115,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isSelectingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing;
 
-  readonly isCreatingNewEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingNewEndpointOnDrawing;
+  readonly isCreatingNewEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
 
   constructor(
     private annotationsApi: AnnotationsApi,

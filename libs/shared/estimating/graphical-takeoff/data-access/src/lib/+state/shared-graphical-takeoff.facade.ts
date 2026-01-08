@@ -222,7 +222,7 @@ export class SharedGraphicalTakeoffFacade {
   readonly autoBranchingRoutesInfo = signal<AutoBranchingRoutesInfo>(undefined);
 
   readonly isSelectingEndpointOnDrawing = signal(false);
-  readonly isCreatingNewEndpointOnDrawing = signal(false);
+  readonly isCreatingEndpointOnDrawing = signal(false);
   readonly startPointsForConnection = signal<string[]>([]);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
@@ -704,26 +704,34 @@ export class SharedGraphicalTakeoffFacade {
     this.startPointsForConnection.set(startPointIds);
   }
 
-  activateCreateNewEndpointMode(startPointIds: string[]) {
-    this.isCreatingNewEndpointOnDrawing.set(true);
+  cancelSelectEndpointMode() {
+    this.isSelectingEndpointOnDrawing.set(false);
+    this.startPointsForConnection.set([]);
+  }
+
+  activateCreateEndpointOnDrawing(startPointIds: string[]) {
+    this.isCreatingEndpointOnDrawing.set(true);
     this.startPointsForConnection.set(startPointIds);
 
     this.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
   }
 
-  deactivateCreateNewEndpointMode() {
-    this.isCreatingNewEndpointOnDrawing.set(false);
+  createEndpointOnDrawingNextStep(groupId: string) {
+    this.isCreatingEndpointOnDrawing.set(false);
+
+    this.selectAnnotationsByMeasurementIdsOnDrawing([groupId], this.loadedDrawingId(), false);
+
+    this.setShowAddEndpointPopup(true);
   }
 
   cancelCreateEndpointOnDrawing() {
-    this.isCreatingNewEndpointOnDrawing.set(false);
+    this.isCreatingEndpointOnDrawing.set(false);
     this.startPointsForConnection.set([]);
 
     this.resetActiveTool();
   }
 
-  cancelSelectEndpointMode() {
-    this.isSelectingEndpointOnDrawing.set(false);
+  resetStartPointsForConnection() {
     this.startPointsForConnection.set([]);
   }
 }
