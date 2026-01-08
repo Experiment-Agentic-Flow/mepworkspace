@@ -374,25 +374,35 @@
 ::ng-deep {
   [data-theme='modus-modern-dark'],
   [data-theme='modus-classic-dark'] {
-    fabui-project-details-sidebar {
-      // Override Modus badge tertiary color in dark mode for better contrast
-      modus-wc-badge[color="tertiary"] {
-        --modus-badge-background-color: var(--modus-wc-color-gray-6, #585c65) !important;
-        --modus-badge-text-color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
-        --modus-badge-border-color: var(--modus-wc-color-gray-5, #6a6e79) !important;
-      }
-      
-      // Department tags
-      .department-tag {
-        background-color: color-mix(in srgb, var(--dept-color, #b7b9c3) 25%, transparent) !important;
-        color: var(--dept-color, #f1f1f6) !important;
-        border-color: color-mix(in srgb, var(--dept-color, #b7b9c3) 40%, transparent) !important;
-      }
-      
-      // Scope badges
-      .scope-badge {
-        color: var(--modus-wc-color-gray-2, #cbcdd6) !important;
-        border-color: var(--modus-wc-color-gray-5, #6a6e79) !important;
+    .sidebar {
+      // Target tags section specifically
+      .tags-section {
+        // Override Modus badge tertiary color in dark mode for better contrast
+        modus-wc-badge[color="tertiary"] {
+          background: var(--modus-wc-color-gray-6, #585c65) !important;
+          color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
+          border: 1px solid var(--modus-wc-color-gray-5, #6a6e79) !important;
+        }
+        
+        // Try to penetrate shadow DOM
+        modus-wc-badge[color="tertiary"]::part(badge) {
+          background: var(--modus-wc-color-gray-6, #585c65) !important;
+          color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
+          border: 1px solid var(--modus-wc-color-gray-5, #6a6e79) !important;
+        }
+        
+        // Department tags
+        .department-tag {
+          background-color: color-mix(in srgb, var(--dept-color, #b7b9c3) 25%, transparent) !important;
+          color: var(--dept-color, #f1f1f6) !important;
+          border-color: color-mix(in srgb, var(--dept-color, #b7b9c3) 40%, transparent) !important;
+        }
+        
+        // Scope badges
+        .scope-badge {
+          color: var(--modus-wc-color-gray-2, #cbcdd6) !important;
+          border-color: var(--modus-wc-color-gray-5, #6a6e79) !important;
+        }
       }
     }
   }

@@ -38,8 +38,8 @@ import { TagStandardsService, TagCategory, TagType } from '../../services/tag-st
         <modus-wc-badge [color]="modusColor()" size="md" variant="counter">{{ name() }}</modus-wc-badge>
       }
       @default {
-        <!-- User Defined: Pills with counter variant -->
-        <modus-wc-badge color="tertiary" size="md" variant="counter">{{ name() }}</modus-wc-badge>
+        <!-- User Defined: Pills with counter variant - using secondary for better dark mode contrast -->
+        <modus-wc-badge color="secondary" size="md" variant="counter">{{ name() }}</modus-wc-badge>
       }
     }
   `,
