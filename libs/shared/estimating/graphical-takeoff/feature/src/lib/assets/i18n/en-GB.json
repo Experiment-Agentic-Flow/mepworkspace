@@ -209,6 +209,13 @@
     "orthogonalRoute": "Orthogonal route",
     "directRoute": "Direct route",
     "multipleRoutes": "Multiple Routes",
-    "orthogonalRoutes": "Orthogonal Routes"
+    "orthogonalRoutes": "Orthogonal Routes",
+    "snackbar": {
+      "selectEndpoint": "[Select the endpoint you want to connect to.]",
+      "selectEndpointCancelButton": "[Cancel]"
+    },
+    "toast": {
+      "validEndPoint": "[Please select a valid endpoint. The selected point cannot be a starting point.]"
+    }
   }
 }
