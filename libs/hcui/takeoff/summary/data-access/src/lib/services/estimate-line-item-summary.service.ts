@@ -60,7 +60,7 @@ export class EstimateLineItemSummaryService {
             case 'netPrice':
             case 'labor':
             case 'discountMultiplier':
-            case "supplier":
+            case 'supplier':
               this.updateRequestWithComponentIdentifiers(dataSource, options);
               break;
           }
@@ -88,14 +88,18 @@ export class EstimateLineItemSummaryService {
     while (itemsStack.length > 0) {
       const item = itemsStack.pop();
 
-      const rowKey = item.id;
-      const updateKey = JSON.parse(options.data.key);
-      if (
-        updateKey.length === rowKey.length &&
-        updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
-      ) {
-        updateItem = item;
-        break;
+      if (this.isGroupData(item)) {
+        itemsStack.push(...(item.items || []));
+      } else {
+        const rowKey = item.id;
+        const updateKey = JSON.parse(options.data.key);
+        if (
+          updateKey.length === rowKey.length &&
+          updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
+        ) {
+          updateItem = item;
+          break;
+        }
       }
     }
 
@@ -107,6 +111,10 @@ export class EstimateLineItemSummaryService {
       options.data.alternateReplacedId = updateItem.replacedId;
       options.data.isDesignation = updateItem.isDesignation;
     }
+  }
+
+  private isGroupData(obj: any) {
+    return obj && obj.hasOwnProperty('items');
   }
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {

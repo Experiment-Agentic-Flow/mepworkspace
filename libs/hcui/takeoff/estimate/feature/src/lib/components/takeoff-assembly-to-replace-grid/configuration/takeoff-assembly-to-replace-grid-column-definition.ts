@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -19,11 +20,11 @@ export class TakeoffAssemblyToReplaceGridColumnDefinition {
     customizeText: (cellInfo) => {
       const assemblyType = cellInfo.value;
       switch (assemblyType) {
-        case "C": // AssemblyType.Count
+        case AssemblyType.Count:
           return this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.grid.count');
-        case "L": // AssemblyType.Length
+        case AssemblyType.Length:
           return this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.grid.length');
-        case "LnC": // AssemblyType.LengthAndCount
+        case AssemblyType.LengthAndCount:
           return this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.grid.lengthAndCount');
         default:
           return assemblyType?.toString() || '';

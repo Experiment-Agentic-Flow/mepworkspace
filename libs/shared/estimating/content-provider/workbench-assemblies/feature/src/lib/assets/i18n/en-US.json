@@ -1,6 +1,7 @@
 {
   "columns": {
-    "name": "Assembly Description"
+    "name": "Assembly Description",
+    "assemblyType": "Takeoff Type"
   },
   "designation": {
     "columns": {
