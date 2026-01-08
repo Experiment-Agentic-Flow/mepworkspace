@@ -22,7 +22,7 @@ import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedu
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-assemblies',
@@ -177,7 +177,7 @@ export class AssembliesComponent {
     this.showDesignationsAutoCreate = false;
   }
 
-  onProcessDesignations(schedules: any[]) {
+  onProcessDesignations(schedules: AISchedule[]) {
     this.showInProgressSpinner = true;
     const listCategories = 'Estimating:Designations';
     const estimateId = this.estimatesApi.selectedEstimateId();
