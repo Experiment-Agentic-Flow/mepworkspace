@@ -371,86 +371,98 @@ export class SummaryGridComponent implements OnInit {
 
     // Skip dialog if we're programmatically applying a confirmed edit or if dialog is already open
     if (this.isApplyingConfirmedEdit || this.isGroupEditDialogOpen) {
+      if (this.isGroupEditDialogOpen) {
+        event.cancel = true;
+      }
       return;
     }
 
-    // Check if grouping is applied
-    const isGroupingApplied = this.mepGrid?.dxGrid?.instance?.getVisibleColumns()?.some(
-      (col) => col.groupIndex !== undefined && col.groupIndex >= 0
-    );
-
-    if (isGroupingApplied) {
-      // Check localStorage for user preference
-      const dontShowAgain = localStorage.getItem(summaryGrid_dontShowGroupEditWarning) === 'true';
-
-      if (!dontShowAgain) {
-        // Cancel the default update behavior - this prevents the grid from auto-saving
-        event.cancel = true;
-        
-        // Set flag to prevent multiple dialogs
-        this.isGroupEditDialogOpen = true;
-        
-        // Show confirmation dialog
-        const dialogRef = this.dialogService.customDialog(
-          createDialogOptions({
-            title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
-            message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
-            primaryButtonText: this.translocoService.translate(
-              `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
-            ),
-            secondaryButtonText: this.translocoService.translate(
-              `${featureScopeName}.grid.confirmEditDialog.cancelButton`
-            ),
-            showDontShowAgain: true,
-            dontShowAgainText: this.translocoService.translate(
-              `${featureScopeName}.grid.confirmEditDialog.checkboxLabel`
-            ),
-            dialogWidth: '500px',
-            wrapperClass: 'summary-edit-confirm-dialog',
-          })
-        );
-
-        dialogRef.afterClosed$.pipe(take(1)).subscribe((result) => {
-          // Reset dialog open flag first
-          this.isGroupEditDialogOpen = false;
-          
-          // Store preference if checkbox was checked (regardless of confirmed or cancelled)
-          if (typeof result === 'object' && result !== null && result.dontShowAgain) {
-            localStorage.setItem(summaryGrid_dontShowGroupEditWarning, 'true');
-          }
-
-          if (typeof result === 'object' && result !== null && result.confirmed) {
-            // User confirmed - apply the changes
-            const gridInstance = this.mepGrid?.dxGrid?.instance;
-            if (gridInstance) {
-              // Set flag to prevent recursive dialog
-              this.isApplyingConfirmedEdit = true;
-              
-              // Use setTimeout to ensure we're outside the current event cycle
-              requestAnimationFrame(() => {
-                try {
-                  // Apply the edit programmatically
-                  gridInstance.cellValue(event.key, updatePropertyName, newValue);
-                  gridInstance.saveEditData();
-                } finally {
-                  // Reset flag after save completes
-                  requestAnimationFrame(() => {
-                    this.isApplyingConfirmedEdit = false;
-                  });
-                }
-              });
-            }
-          } else {
-            // User cancelled - reset to original value and cancel edit mode
-            const gridInstance = this.mepGrid?.dxGrid?.instance;
-            if (gridInstance) {
-              gridInstance.cancelEditData();
-            }
-          }
-        });
-      }
+    // Handle edit if grouping is applied
+    if (this.isGroupingApplied()) {
+      this.handleGroupedRowEdit(event, updatePropertyName, newValue);
     }
   };
+
+  private isGroupingApplied(): boolean {
+    return this.mepGrid?.dxGrid?.instance
+      ?.getVisibleColumns()
+      ?.some((col) => col.groupIndex !== undefined && col.groupIndex >= 0);
+  }
+
+  private handleGroupedRowEdit(event: any, updatePropertyName: string, newValue: any): void {
+    const dontShowAgain = localStorage.getItem(summaryGrid_dontShowGroupEditWarning) === 'true';
+
+    if (dontShowAgain) {
+      return; // Allow edit to proceed
+    }
+
+    event.cancel = true;
+    this.isGroupEditDialogOpen = true;
+
+    this.showGroupEditConfirmationDialog()
+      .pipe(take(1))
+      .subscribe((result) => {
+        this.isGroupEditDialogOpen = false;
+        this.handleGroupEditDialogResult(result, event, updatePropertyName, newValue);
+      });
+  }
+
+  private showGroupEditConfirmationDialog() {
+    return this.dialogService.customDialog(
+      createDialogOptions({
+        title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
+        message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
+        primaryButtonText: this.translocoService.translate(
+          `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
+        ),
+        secondaryButtonText: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.cancelButton`),
+        showDontShowAgain: true,
+        dontShowAgainText: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.checkboxLabel`),
+        dialogWidth: '500px',
+        useInnerHTML: true,
+        wrapperClass: 'summary-edit-confirm-dialog',
+      })
+    ).afterClosed$;
+  }
+
+  private handleGroupEditDialogResult(result: any, event: any, updatePropertyName: string, newValue: any): void {
+    if (typeof result === 'object' && result !== null && result.confirmed) {
+      this.applyConfirmedEdit(event, updatePropertyName, newValue);
+    } else {
+      this.cancelEdit();
+    }
+
+    // Store preference if checkbox was checked
+    if (typeof result === 'object' && result !== null && result.dontShowAgain) {
+      localStorage.setItem(summaryGrid_dontShowGroupEditWarning, 'true');
+    }
+  }
+
+  private applyConfirmedEdit(event: any, updatePropertyName: string, newValue: any): void {
+    const gridInstance = this.mepGrid?.dxGrid?.instance;
+    if (!gridInstance) return;
+
+    this.isApplyingConfirmedEdit = true;
+
+    requestAnimationFrame(() => {
+      try {
+        gridInstance.cellValue(event.key, updatePropertyName, newValue);
+        gridInstance.saveEditData();
+      } finally {
+        requestAnimationFrame(() => {
+          this.isApplyingConfirmedEdit = false;
+        });
+      }
+    });
+  }
+
+  private cancelEdit(): void {
+    const gridInstance = this.mepGrid?.dxGrid?.instance;
+
+    if (gridInstance) {
+      gridInstance.cancelEditData();
+    }
+  }
 
   private onRowUpdated = (event) => {
     if (this.updatePropertyName) {
@@ -976,22 +988,6 @@ export class SummaryGridComponent implements OnInit {
 
   onContactsPanelFormChanged(event) {
     this.quoteContactFormChanged.emit(event);
-  }
-
-  private confirmEditOnGroupedSummary() {
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`summary.grid.confirmEditDialog.title`),
-      message: this.translocoService.translate(`summary.grid.confirmEditDialog.message`),
-      primaryButtonText: this.translocoService.translate(`summary.grid.confirmEditDialog.saveChangesButton`),
-      secondaryButtonText: this.translocoService.translate(`summary.grid.confirmEditDialog.cancelButton`),
-      dialogWidth: '380px',
-      useInnerHTML: true,
-      showDontShowAgain: true,
-      dontShowAgainText: this.translocoService.translate(`summary.grid.confirmEditDialog.checkboxLabel`),
-      wrapperClass: '',
-    });
-    const deleteDialog = this.dialogService.customDialog(dialogOptions);
-    deleteDialog.afterClosed$.subscribe((dialogResult) => {});
   }
 
   private toggleQuotePanelVisible(isVisible: boolean) {

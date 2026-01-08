@@ -57,7 +57,7 @@
   overflow: visible !important;
 }
 
-.summary-edit-confirm-dialog {
+::ng-deep .ngneat-dialog-content:has(.summary-edit-confirm-dialog) {
   border-radius: 8px !important;
   overflow: hidden;
 }

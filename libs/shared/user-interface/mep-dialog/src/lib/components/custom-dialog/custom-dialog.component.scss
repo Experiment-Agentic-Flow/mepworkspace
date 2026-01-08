@@ -16,16 +16,17 @@
   // Apply styles when dont-show-again checkbox is enabled
   &.with-checkbox {
     display: flex;
-    float: none !important;
+    float: none !important; //override float right
     flex-direction: row;
     justify-content: space-between;
-    // align-items: center;
-    padding-top: 16px;
+    margin: 16px -16px 5px -16px;
+    padding: 16px 16px 0 16px;
     border-top: 1px #e0e1e9 solid;
 
     .dont-show-again-container {
       display: flex;
       gap: 8px;
+      padding-top: 5px;
 
       input[type='checkbox'] {
         cursor: pointer;
