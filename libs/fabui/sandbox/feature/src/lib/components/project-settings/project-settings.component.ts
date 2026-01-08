@@ -330,7 +330,7 @@ export class ProjectSettingsComponent implements OnInit {
       icon: 'folder_project',
       children: [
         { id: 'general', label: 'Basics', icon: '' },
-        { id: 'location', label: 'Location', icon: '' },
+        { id: 'location', label: 'Site Address', icon: '' },
         { id: 'key-contacts', label: 'Key Contacts', icon: '' },
         { id: 'integrations', label: 'Integrations', icon: '' },
         { id: 'tags', label: 'Tags', icon: '' },
