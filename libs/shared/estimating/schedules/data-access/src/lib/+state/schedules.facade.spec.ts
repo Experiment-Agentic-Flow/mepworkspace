@@ -237,14 +237,14 @@ describe('SchedulesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.showAISchedulesPreviewPanel());
   });
 
-  describe('createAiDesignationsCancelled', () => {
-    it('should dispatch createAiDesignationsCancelled action', () => {
+  describe('createAiDesignationCancelled', () => {
+    it('should dispatch createAiDesignationCancelled action', () => {
       const subject = TestBed.inject(SchedulesFacade);
 
-      subject.createAiDesignationsCancelled('drawing-123');
+      subject.createAiDesignationCancelled('drawing-123', 'item-123');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AiDesignationsActions.createAiDesignationsCancelled({ drawingId: 'drawing-123' })
+        AiDesignationsActions.createAiDesignationCancelled({ drawingId: 'drawing-123', itemId: 'item-123' })
       );
     });
   });
