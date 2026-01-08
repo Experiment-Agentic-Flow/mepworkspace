@@ -45,10 +45,6 @@ export class TakeoffAutomaticFittingService {
         takeUntilDestroyed()
       )
       .subscribe(([previousAnnotation, currentAnnotation]) => {
-        if (this.isDrawingChanged(previousAnnotation, currentAnnotation)) {
-          return;
-        }
-        // Only process connectors if we're on the same drawing
         this.updateConnectorsOnAnnotationDrawn(previousAnnotation, currentAnnotation);
         this.updateConnectorsOnAnnotationUndo(previousAnnotation, currentAnnotation);
       });
@@ -123,16 +119,22 @@ export class TakeoffAutomaticFittingService {
     }
 
     const hasBend = this.shouldRemoveConnectorWithBend(previousGroup);
-    
-    const lastConnectorRemoved = previousGroup.annotations[previousGroup.annotations.length - 1] as LengthTakeoffCircleAnnotation;
+
+    const lastConnectorRemoved = previousGroup.annotations[
+      previousGroup.annotations.length - 1
+    ] as LengthTakeoffCircleAnnotation;
     const connectorId = lastConnectorRemoved.counted ? lastConnectorRemoved.id : null;
-    const lastLineRemoved = previousGroup.annotations[previousGroup.annotations.length - 2] as LengthTakeoffLineAnnotation;
+    const lastLineRemoved = previousGroup.annotations[
+      previousGroup.annotations.length - 2
+    ] as LengthTakeoffLineAnnotation;
     const lineId = lastLineRemoved.counted ? lastLineRemoved.id : null;
     this.automaticFittingsApi.removeLastConnector(hasBend, connectorId, lineId);
 
     let nextConnector: LengthTakeoffCircleAnnotation = null;
-    if(currentGroup?.annotations.length > 1) {
-      const connectorToSolveAfterUndo = currentGroup.annotations[currentGroup.annotations.length - 1] as LengthTakeoffCircleAnnotation;
+    if (currentGroup?.annotations.length > 1) {
+      const connectorToSolveAfterUndo = currentGroup.annotations[
+        currentGroup.annotations.length - 1
+      ] as LengthTakeoffCircleAnnotation;
       nextConnector = connectorToSolveAfterUndo?.counted ? connectorToSolveAfterUndo : null;
     }
     this.automaticFittingsApi.setNextConnector(nextConnector);
@@ -141,9 +143,7 @@ export class TakeoffAutomaticFittingService {
   /**
    * Determine if connector removal should include a bend based on annotation pattern
    */
-  private shouldRemoveConnectorWithBend(
-    annotationGroup: AnnotationGroup
-  ): boolean {
+  private shouldRemoveConnectorWithBend(annotationGroup: AnnotationGroup): boolean {
     const length = annotationGroup.annotations.length;
 
     if (length < 5) {
@@ -159,7 +159,7 @@ export class TakeoffAutomaticFittingService {
     if (!line1?.counted) {
       return false;
     }
-    
+
     const line2 = annotationGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
     if (!line2?.counted) {
       return false;
@@ -170,20 +170,9 @@ export class TakeoffAutomaticFittingService {
   }
 
   /**
-   * Check if there was a drawing change between annotation groups
-   */
-  private isDrawingChanged(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
-    return (
-      previousGroup?.drawingId !== currentGroup?.drawingId &&
-      previousGroup?.drawingId !== undefined &&
-      currentGroup?.drawingId !== undefined
-    );
-  }
-
-  /**
    * Check if an annotation was removed during undo
    */
   private wasAnnotationRemoved(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
-    return (previousGroup?.annotations?.length || -1) > (currentGroup?.annotations?.length || -1);
+    return (previousGroup?.annotations?.length || 0) - 2 == (currentGroup?.annotations?.length || 1);
   }
 }

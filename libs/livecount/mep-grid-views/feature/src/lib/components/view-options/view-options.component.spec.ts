@@ -10,6 +10,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ViewOptionsComponent } from './view-options.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { By } from '@angular/platform-browser';
 
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
@@ -174,6 +175,34 @@ describe('ViewOptionsComponent', () => {
       createComponent();
   
       expect(toastService.success).not.toHaveBeenCalledWith('mepGridViewsFeature.createView.successMessage');
+    });
+  });
+
+  describe('view options behavior based on disabled state', () => {
+    it('should set disabled property on menu when disabled input is true', () => {
+      // Arrange
+      createComponent();
+      component.disabled = true;
+      fixture.detectChanges();
+
+      // Act
+      const menu = fixture.debugElement.query(By.css('dx-menu'));
+
+      // Assert - verify the disabled property is bound correctly
+      expect(menu.componentInstance.disabled).toBeTrue();
+    });
+
+    it('should not set disabled property on menu when disabled input is false', () => {
+      // Arrange
+      createComponent();
+      component.disabled = false;
+      fixture.detectChanges();
+
+      // Act
+      const menu = fixture.debugElement.query(By.css('dx-menu'));
+
+      // Assert
+      expect(menu.componentInstance.disabled).toBeFalse();
     });
   });
 });

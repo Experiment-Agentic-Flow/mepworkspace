@@ -215,9 +215,16 @@
     [config]="snackbarService.linkedViewSecondConfig"
   ></mep-snackbar>
 
-  <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
-    <mep-snackbar [config]="config"></mep-snackbar>
-  </ng-container>
+  @if (snackbarService.selectEndpointSnackbarConfig) {
+    <mep-snackbar
+      (snackbarCancel)="onCancelSelectEndpoint()"
+      [config]="snackbarService.selectEndpointSnackbarConfig"
+    ></mep-snackbar>
+  }
+
+  @if (!snackbarService.selectEndpointSnackbarConfig && (multipleAnnotationGroupsSelectedConfig$ | async)) {
+    <mep-snackbar [config]="multipleAnnotationGroupsSelectedConfig$ | async"></mep-snackbar>
+  }
 
   <mep-snackbar
     *ngIf="snackbarService.manageSymbolPointsConfig"

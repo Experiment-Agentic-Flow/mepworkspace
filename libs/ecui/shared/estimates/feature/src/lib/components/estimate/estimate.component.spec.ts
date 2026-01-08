@@ -7,7 +7,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { EMPTY, Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
@@ -31,11 +31,13 @@ import {
   EstimatesFacade,
   MEPEstimateDto,
   EstimateItemService,
+  EstimateItemHistoryService,
   SharedEstimateService,
   EstimateItemsFacade,
   AddEstimateTakeoffItem,
   MEPEstimate,
   MEPEstimateCustomPayload,
+  TrackableChangeDto,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -44,15 +46,16 @@ import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, ChangeType, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { SnackbarEntryMessageType, SnackbarService, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
@@ -93,7 +96,6 @@ import { WbsType } from '../../data/WbsType';
 import { WbsItem } from '../../data/WbsItem';
 
 import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { CostLibraryAssemblyServiceStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
@@ -275,6 +277,13 @@ export async function estCompBeforeEachAsync() {
     clearAssemblyError() { }
   };
 
+  const assemblyFormulaRepositoryStub = <any>{
+    getFormulas() { return of([]) },
+    getAssemblyFormulaById() { return of(undefined) },
+    getAssemblyMemberFormulaById() { return of(undefined) },
+    reset() {},
+  };
+
   const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
     getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
       return of({ itemsWithOutOfSyncMeasurements: []});
@@ -376,7 +385,7 @@ export async function estCompBeforeEachAsync() {
       { provide: LinkedMeasurementsService, useFactory: () => linkedMeasurementsServiceStub },
       //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
       LabEqDbsFacadeStub.provide(),
-      AssemblyFormulaRepositoryStub.provide(),
+      { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
       CostTypeServiceStub.provide(),
@@ -418,7 +427,7 @@ export function setupGrid(component: EstimateComponent) {
   component.loadEstimateData(estimate.id, estimate.projectId);
 }
 
-export function setupRows(numRows: number, component: EstimateComponent) {
+function setupRows(numRows: number, component: EstimateComponent) : EstimateItem[] {
   const estimateItems: EstimateItem[] = [];
 
   for (let i = 1; i <= numRows; i++) {
@@ -430,6 +439,8 @@ export function setupRows(numRows: number, component: EstimateComponent) {
   // Add rows
   component.transition.addEstimateItems(component.estimate, estimateItems);
   component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+
+  return estimateItems;
 }
 
 describe('EstimateComponent', () => {
@@ -2324,6 +2335,140 @@ describe('EstimateComponent', () => {
 
       expect(component['requestFocusOnFirstVariable']).toBe(false);
     }));
+  });
+
+  describe('spreadSheetSelectionChanged', () => {
+    describe('executeLoadHistoryFromService', () => {
+      let estimateItemHistoryService: any;
+
+      beforeEach(() => {
+        estimateItemHistoryService = TestBed.inject(EstimateItemHistoryService);
+
+        setupGrid(component);
+        component.selectedPanelToolbarName = PtbItemNames.changeHistory;
+      });
+
+      it('should call getItemsHistory when change history panel is open and selection changes', fakeAsync(() => {        
+        const estimateItems = setupRows(2, component);
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+
+        const mockDto = new TrackableChangeDto();
+        mockDto.id = 'change1';
+        mockDto.idOfRecord = estimateItems[0].id;
+        mockDto.typeIdOfRecord = 'EstimateItem';
+        mockDto.changeType = ChangeType.Update;
+        mockDto.changeTypeName = 'Update';
+        mockDto.changeMethod = ChangeMethod.Edit;
+        mockDto.baseItemId = estimateItems[0].id;
+        mockDto.baseChangeFieldName = 'description';
+        mockDto.timeStamp = new Date();
+        mockDto.userId = 'user1';
+        mockDto.userName = 'Test User';
+        mockDto.fromValues = { description: 'Old' };
+        mockDto.toValues = { description: 'New' };
+
+        const serviceSpy = spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of([mockDto]));
+
+        component.spreadSheetSelectionChanged();
+
+        // Trigger history loading
+        tick(100);
+
+        expect(component.changeHelper.isLoading).toBe(true);
+
+        // Wait for debounce time
+        tick(400);
+
+        // Verify getItemsHistory was called
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(component.changeHelper.isLoading).toBe(false);
+      }));
+
+      it('should should skip loading if all items already have changes', fakeAsync(() => {        
+        setupRows(2, component);
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(true);        
+
+        const mockDto = new TrackableChangeDto();
+        const serviceSpy = spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of([mockDto]));
+
+        component.spreadSheetSelectionChanged();
+
+        // Wait for debounce time
+        tick(500);
+
+        expect(serviceSpy).not.toHaveBeenCalled();
+        expect(component.changeHelper.isLoading).toBe(false);
+      }));
+
+      it('should load history for missing items only', fakeAsync(() => {        
+       const estimateItems = setupRows(3, component);
+       component.viewState.setSelectionToRowsByIndexes([0, 1, 2]);
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.callFake((id: string) => {
+          return id === estimateItems[0].id; // item1 already has changes
+        });
+        
+        const mockDto1 = new TrackableChangeDto();
+        mockDto1.id = 'change1';
+        mockDto1.idOfRecord = estimateItems[1].id; // ei2
+        mockDto1.typeIdOfRecord = 'EstimateItem';
+        mockDto1.changeType = ChangeType.Update;
+        mockDto1.changeTypeName = 'Update';
+        mockDto1.changeMethod = ChangeMethod.Edit;
+        mockDto1.baseItemId = estimateItems[1].id;
+        mockDto1.baseChangeFieldName = 'description';
+        mockDto1.timeStamp = new Date();
+        mockDto1.userId = 'user1';
+        mockDto1.userName = 'Test User';
+        mockDto1.fromValues = { description: 'Old' };
+        mockDto1.toValues = { description: 'New' };
+        
+        const mockDto2 = new TrackableChangeDto();
+        mockDto2.id = 'change2';
+        mockDto2.idOfRecord = estimateItems[2].id;
+        mockDto2.typeIdOfRecord = 'EstimateItem';
+        mockDto2.changeType = ChangeType.Update;
+        mockDto2.changeTypeName = 'Update';
+        mockDto2.changeMethod = ChangeMethod.Edit;
+        mockDto2.baseItemId = estimateItems[2].id;
+        mockDto2.baseChangeFieldName = 'quantity';
+        mockDto2.timeStamp = new Date();
+        mockDto2.userId = 'user1';
+        mockDto2.userName = 'Test User';
+        mockDto2.fromValues = { quantity: 1 };
+        mockDto2.toValues = { quantity: 5 };
+        
+        const mockDtos = [mockDto1, mockDto2];
+        spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of(mockDtos));
+        const receiveSpy = spyOn(component.changeHelper, 'receiveTrackableChanges');
+
+        component.spreadSheetSelectionChanged();
+        tick(500);
+
+        expect(estimateItemHistoryService.getItemsHistory).toHaveBeenCalledWith(['ei2', 'ei3']);
+        expect(receiveSpy).toHaveBeenCalledWith(component.estimate, mockDtos);
+        expect(component.changeHelper.isLoading).toBe(false);
+      }));
+
+
+      it('should handle service error gracefully', fakeAsync(() => {
+        setupRows(2, component)
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+        spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(throwError(() => new Error('Service error')));
+
+        const snackbarService = TestBed.inject(SnackbarService);
+        const snackbarSpy = spyOn(snackbarService, 'show');
+
+        component.spreadSheetSelectionChanged();
+        tick(500);
+
+        expect(component.changeHelper.isLoading).toBe(false);
+        expect(snackbarSpy).toHaveBeenCalled();
+      }));
+    });
   });
 
   afterEach(() => {

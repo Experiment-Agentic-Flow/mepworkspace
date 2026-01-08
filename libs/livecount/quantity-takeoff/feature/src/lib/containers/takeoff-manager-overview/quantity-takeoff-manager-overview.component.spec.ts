@@ -18,7 +18,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
-import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SimpleChange } from '@angular/core';
@@ -40,10 +39,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffCommitted$: of(null),
-      quantityTakeoffCancelled$: of(null),
-      quantityTakeoffItem$: of(newItem),
-      quantityTakeoffPanelOpened$: of(true),
     });
 
 
@@ -88,7 +83,6 @@ describe('TakeoffManagerOverviewComponent', () => {
         TakeoffManagerOverviewComponent,
         MockComponent(MEPGridComponent),
         MockComponent(TakeoffItemGridComponent),
-        MockComponent(TakeoffPanelComponent),
         MockComponent(ManageViewComponent),
       ],
       providers: [
@@ -128,20 +122,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     });
   });
 
-  it('should open slider panel on AddTakeoff Button Click', () => {
-    let facade = TestBed.inject(QuantityTakeoffFacade);
-    let facadeSpy = jest.spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-    component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: false });
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
-  it('should add the new Item on TakeoffPanel Add Takeoff', () => {
-    let facade = TestBed.inject(QuantityTakeoffFacade);
-    let commitSpy = jest.spyOn(facade, 'commitQuantityTakeoff');
-    component.onTakeoffPanelAddTakeoff();
-    expect(commitSpy).toHaveBeenCalled();
-  });
-
   it('should emit selected Takeoff Id From Grid', () => {
     let spy = jest.spyOn(component.takeoffIdToSelect, 'emit');
     component.selectedTakeoffIdFromGrid('123');
@@ -167,24 +147,5 @@ describe('TakeoffManagerOverviewComponent', () => {
     const event = [];
     component.updateInactiveColumnInfo({ inactiveColumnInfo: event });
     expect(component.inactiveColumnsInfo).toEqual(event);
-  });
-
-  it('should open takeoff Element slider panel on AddTakeoff Element Button Click', () => {
-    let facade = TestBed.inject(QuantityTakeoffFacade);
-    let facadeSpy = jest.spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-    component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: true });
-    expect(facadeSpy).toHaveBeenCalled();
-    expect(component.isTakeoffElementButtonClick).toBeTruthy();
-  });
-
-  it('should set selected row property on selecting a Takeoff row From Grid', () => {
-    expect(component.selectedRow).toBeUndefined();
-    const quantityTakeoffItem = {
-      id: 'qti-id',
-      itemDescription: 'QTI Description',
-    } as QuantityTakeoffItem;
-
-    component.selectedRowFromGrid(quantityTakeoffItem);
-    expect(component.selectedRow).toEqual(quantityTakeoffItem);
   });
 });

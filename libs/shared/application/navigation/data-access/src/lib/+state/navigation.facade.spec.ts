@@ -26,6 +26,7 @@ describe('NavigationFacade', () => {
     isTopbarElementsLoaded: false,
     isSidebarShownLoaded: false,
     isTrimbleAssistantVisible: false,
+    applicationName: 'DefaultApp',
   };
 
   let store: MockStore<NavigationPartialState>;
@@ -409,5 +410,14 @@ describe('NavigationFacade', () => {
     const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible }));
+  });
+  
+  it('setApplicationName() should dispatch a setApplicationName action', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const facade = new NavigationFacade(store);
+    const applicationName = 'TestApp';  
+    facade.setApplicationName(applicationName);
+    const action = dispatchSpy.mock.calls[0][0];
+    expect(action).toEqual(NavigationActions.setApplicationName({ applicationName }));
   });
 });

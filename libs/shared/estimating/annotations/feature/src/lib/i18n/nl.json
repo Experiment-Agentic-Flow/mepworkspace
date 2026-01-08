@@ -104,7 +104,8 @@
     "pathwayContents": "Inhoud van het pad",
     "yes": "Ja",
     "no": "Nee",
-    "noMeasurements": "Geen metingen"
+    "noMeasurements": "Geen metingen",
+    "selectOnDrawing": "Selecteer op tekening"
   },
   "canvas": {
     "flyout": {

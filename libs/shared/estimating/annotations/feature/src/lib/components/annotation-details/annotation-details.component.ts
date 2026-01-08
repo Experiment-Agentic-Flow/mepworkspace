@@ -215,6 +215,8 @@ export class AnnotationDetailsComponent {
     return firstAnnotation.endPoint?.name;
   });
 
+  hoverMeasurementId = null;
+
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade,
@@ -356,11 +358,21 @@ export class AnnotationDetailsComponent {
   }
 
   onMeasurementHover(measurementId: string): void {
+    this.hoverMeasurementId = measurementId;
     this.sharedGraphicalTakeoffApi.highlightMeasurementOnHover(measurementId);
   }
 
   onMeasurementLeave(): void {
+    this.hoverMeasurementId = null;
     this.sharedGraphicalTakeoffApi.clearMeasurementHighlight();
+  }
+
+  onSelectAnnotationGroup(measurementId: string) {
+    this.sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing(
+      [measurementId],
+      this.drawingsApi.selectedDrawing().id,
+      false
+    );
   }
 
   private saveAnnotationEndpoint(endpoint?: EndPoint) {
