@@ -4,6 +4,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, sign
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/shared/data-access';
+import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 
@@ -147,7 +148,7 @@ export class ProjectDetailsComponent implements OnInit {
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
   activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
-  
+
   // Feature flags
   showCorsaViews = signal(true); // Show Corsa Views feature
   showFilesTab = signal(true); // Show Files tab
@@ -1452,12 +1453,7 @@ export class ProjectDetailsComponent implements OnInit {
 
   // Utility methods
   formatDate(dateStr: string): string {
-    if (!dateStr) return 'N/A';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return formatDateShortMonth(dateStr);
   }
 
   formatFileSize(bytes: number): string {

@@ -71,12 +71,12 @@
     "QuoteRequest": "",
     "Length": "10.00",
     "Price": "1,279.62",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "1,279.62",
+    "DiscountMultiplier": "0.533",
+    "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "12.80",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112"
   },
   // 4

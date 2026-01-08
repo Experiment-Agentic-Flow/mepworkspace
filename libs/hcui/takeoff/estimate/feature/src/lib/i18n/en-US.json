@@ -1,6 +1,6 @@
 {
-  "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
-  "netPrice": "Net price must be between 0.00 and 99999.00",
+  "discountMultiplierGreater": "Value must be between 0 and 10",
+  "netPrice": "Net price must be a number greater than or equal to 0.00",
   "laborGreater": "Labor must be a value of 0.000 or greater",
   "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
   "assemblyQuantityMessage": "Quantity cannot be 0",
@@ -125,6 +125,7 @@
     "searchForReplacementTitle": "Search for Replacement",
     "assemblyToReplace": "Assembly To Replace",
     "selectReplacement": "Select Replacement",
+    "replaceCheckboxText": "Replace all {{numberOfAssemblies}} identical assemblies in the Audit Trail",
     "grid": {
       "takeoffType": "Takeoff Type",
       "count":"Count",

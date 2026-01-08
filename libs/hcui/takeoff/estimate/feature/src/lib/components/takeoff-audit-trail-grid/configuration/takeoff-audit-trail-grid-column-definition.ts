@@ -4,9 +4,9 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService } from '@jsverse/transloco';
 import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -14,6 +14,7 @@ import {
   CountLengthCellTemplateComponent,
   CountLengthEditCellTemplateComponent,
 } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -25,7 +26,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly quantityColumnFactory = inject(QuantityColumnFactory);
   private readonly wbsColumnFactory = inject(WbsColumnFactory);
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
     this.workBreakdownColumns = this.wbsColumnFactory.createColumns({ allowFiltering: true, allowEditing: true });
 
     this.drawing = computed(() => {
@@ -168,6 +169,15 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'discountMultiplierTemplate',
       component: DiscountMultiplierCellTemplateComponent,
     },
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0},
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        max: 10.0,
+        message: this.translocoService.translate('estimateTakeoffFeature.discountMultiplierGreater'),
+      }),
+    ],
     width: 75,
     allowFiltering: true,
     allowSorting: false,
@@ -178,7 +188,19 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'netPrice',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+    customCellTemplate: {
+      templateName: 'netPriceCellTemplate',
+      component: NetPriceCellTemplateComponent,
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('estimateTakeoffFeature.netPrice'),
+      }),
+    ],
     width: 50,
     allowSorting: false,
     allowFiltering: true,
@@ -190,7 +212,19 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.labor')} (${this.translocoService.translate(
       'estimateTakeoffFeature.grid.hrs'
     )})`,
-    cellTemplate: 'precisionThreeCell',
+    customCellTemplate: {
+      templateName: 'laborCellTemplate',
+      component: LaborCellTemplateComponent,
+    },
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0},
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('estimateTakeoffFeature.laborGreater'),
+      }),
+    ],
     width: 50,
     allowSorting: false,
     allowFiltering: true,
@@ -256,6 +290,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
     calculateFilterExpression: this.originFilterExpression,
   });
 
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+    
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
       return false;
