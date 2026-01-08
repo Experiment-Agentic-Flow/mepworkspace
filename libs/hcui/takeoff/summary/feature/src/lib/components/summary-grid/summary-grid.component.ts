@@ -384,9 +384,11 @@ export class SummaryGridComponent implements OnInit {
   };
 
   private isGroupingApplied(): boolean {
-    return this.mepGrid?.dxGrid?.instance
-      ?.getVisibleColumns()
-      ?.some((col) => col.groupIndex !== undefined && col.groupIndex >= 0);
+    return (
+      this.mepGrid?.dxGrid?.instance
+        ?.getVisibleColumns()
+        ?.some((col) => col.groupIndex !== undefined && col.groupIndex >= 0) ?? false
+    );
   }
 
   private handleGroupedRowEdit(event: any, updatePropertyName: string, newValue: any): void {

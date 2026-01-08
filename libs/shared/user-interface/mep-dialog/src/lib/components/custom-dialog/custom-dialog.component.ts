@@ -35,7 +35,7 @@ export class CustomDialogComponent implements OnInit, AfterViewInit {
     }
     const result: DialogResult = {
       confirmed,
-      dontShowAgain: this.ref?.data?.showDontShowAgain ? this.dontShowAgain : undefined,
+      dontShowAgain: this.dontShowAgain,
     };
     this.ref.close(result);
   }
