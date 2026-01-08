@@ -271,3 +271,101 @@
   }
 }
 
+// ============================================================
+// Dark Mode Support
+// ============================================================
+::ng-deep {
+  [data-theme='modus-modern-dark'],
+  [data-theme='modus-classic-dark'] {
+    .sidebar {
+      background: var(--modus-wc-color-base-100, #252a2e) !important;
+      
+      .sidebar-content {
+        &::-webkit-scrollbar-thumb {
+          background: var(--modus-wc-color-gray-6, #464b52) !important;
+          
+          &:hover {
+            background: var(--modus-wc-color-gray-5, #585c65) !important;
+          }
+        }
+      }
+      
+      .project-info-box {
+        background: var(--modus-wc-color-base-200, #353a3f) !important;
+        
+        &:hover {
+          background: var(--modus-wc-color-base-300, #464b52) !important;
+        }
+        
+        .project-name {
+          color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
+        }
+        
+        .project-desc {
+          color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
+        }
+      }
+      
+      .sidebar-divider {
+        background: var(--modus-wc-color-gray-7, #464b52) !important;
+      }
+      
+      .sidebar-stat-card-wrapper {
+        background: var(--modus-wc-color-base-200, #353a3f) !important;
+        border-color: var(--modus-wc-color-gray-7, #464b52) !important;
+        
+        &:hover {
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+        }
+      }
+      
+      .sidebar-stat-value {
+        color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
+      }
+      
+      .sidebar-stat-label {
+        color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
+      }
+      
+      .sidebar-stat-detail {
+        color: var(--modus-wc-color-gray-4, #90939f) !important;
+        
+        .stat-separator {
+          color: var(--modus-wc-color-gray-5, #6a6e79) !important;
+        }
+      }
+      
+      .sidebar-progress-bar {
+        background: var(--modus-wc-color-gray-8, #353a3f) !important;
+      }
+      
+      .details-section-title {
+        color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
+      }
+      
+      .detail-item {
+        &:hover {
+          background-color: var(--modus-wc-color-base-300, #464b52) !important;
+        }
+        
+        .detail-icon-wrapper {
+          background-color: var(--modus-wc-color-base-300, #464b52) !important;
+          
+          .detail-icon {
+            color: var(--modus-wc-color-trimble-blue-light, #019aeb) !important;
+          }
+        }
+        
+        .detail-info {
+          .detail-label {
+            color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
+          }
+          
+          .detail-value {
+            color: var(--modus-wc-color-gray-0, #f1f1f6) !important;
+          }
+        }
+      }
+    }
+  }
+}
