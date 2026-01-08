@@ -20,13 +20,34 @@ import { TagCategory } from '../../services/tag-standards.service';
   imports: [CommonModule, TagBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <fabui-tag-badge 
-      [name]="tag()" 
-      [category]="TagCategory.Custom"
-      color="#6a6e79">
-    </fabui-tag-badge>
+    <span class="custom-tag-badge">{{ tag() }}</span>
   `,
-  styles: [`:host { display: inline-flex; }`]
+  styles: [`
+    :host { 
+      display: inline-flex; 
+    }
+    
+    .custom-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      color: var(--modus-wc-color-base-content, #464b52);
+      border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+      border-radius: 1rem;
+      line-height: 1;
+    }
+    
+    /* Dark mode support */
+    :host-context([data-theme='modus-modern-dark']) .custom-tag-badge,
+    :host-context([data-theme='modus-classic-dark']) .custom-tag-badge {
+      background-color: var(--modus-wc-color-gray-7, #464b52);
+      color: var(--modus-wc-color-gray-1, #cbcdd6);
+      border-color: var(--modus-wc-color-gray-6, #585c65);
+    }
+  `]
 })
 export class ProjectTagBadgeComponent {
   tag = input.required<string>();
