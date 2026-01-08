@@ -109,7 +109,7 @@ export class CostAllocationGridColumnDefinition {
     const costCaption = this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.cost');
     return createColumnOptions({
       dataField: 'cost',
-      caption: `${costCaption} ${this.currencySymbol}`,
+      caption: `${costCaption} (${this.currencySymbol})`,
       dataType: 'number',
       alignment: 'right',
       format: {
