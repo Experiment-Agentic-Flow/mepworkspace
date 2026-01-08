@@ -21,6 +21,8 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsUpdateGeneratorService } from '@hcworkspace/hcui/takeoff/shared/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AssemblyTakeoffState } from './assembly-takeoff.reducer';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 @Injectable()
 export class AssemblyTakeoffEffects {
   private wsbUpdateGenerator = inject(WbsUpdateGeneratorService);
@@ -164,7 +166,7 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  editAssemblyTakeoff$ = createEffect(() =>
+  updateAssemblyTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.takeoffEdited),
       withLatestFrom(
@@ -172,40 +174,21 @@ export class AssemblyTakeoffEffects {
         this.store.select(CoreTakeoffQuery.getTakeoff)
       ),
       switchMap(([_, assemblyTakeoff, coreTakeoff]) => {
-        const assemblyChanges = assemblyTakeoff.assemblyChanges;
-        // Component changes
-        const newComponents = Object.values(assemblyChanges.newComponents).map(
-          this.assemblyMapperService.mapAssemblyItemToNewAssemblyComponent
-        );
-        const componentUpdates = Object.values(assemblyChanges.componentUpdates);
-        const deletedComponentIds = assemblyChanges.deletedComponentIds;
-
-        // Header changes including wbs
-        var currentWbsTags = this.wbsApi.selectedTags();
-        const originalTagValues = this.wsbUpdateGenerator.extractWbsValues(assemblyTakeoff.originalAssembly);
-        const wbsUpdates = this.wsbUpdateGenerator.generateWbsFieldUpdates(currentWbsTags, originalTagValues);
-        const headerUpdate = { ...assemblyChanges.headerUpdates, wbsUpdates: wbsUpdates };
-
-        // Build update request
-        const updateRequest: UpdateAssemblyLineItemRequest = {
-          lineItemId: coreTakeoff.id,
-          estimateId: this.estimatesApi.selectedEstimateId(),
-          headerUpdate,
-          newComponents,
-          componentUpdates,
-          deletedComponentIds,
-        };
-        
-        return this.assemblyTakeoffService.updateAssemblyLineItem(updateRequest).pipe(
+        const updateRequest = this.buildUpdateTakeoffRequest(assemblyTakeoff, coreTakeoff);
+        return this.assemblyTakeoffService.updateAssemblyTakeoff(updateRequest).pipe(
           tap(() => {
-            this.toastService.success(this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.success'));
+            this.toastService.success(
+              this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.success')
+            );
           }),
           map(() => {
             return CoreTakeoffAction.takeoffEditSuccess();
           }),
           catchError((error) => {
             if (error.status !== 409) {
-              this.toastService.error(this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.failure'));
+              this.toastService.error(
+                this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.failure')
+              );
             }
             return of(CoreTakeoffAction.takeoffEditFailure());
           })
@@ -287,4 +270,36 @@ export class AssemblyTakeoffEffects {
       map((action) => CoreTakeoffAction.generateNewItemId())
     )
   );
+
+  private buildUpdateTakeoffRequest(
+    assemblyTakeoff: AssemblyTakeoffState,
+    coreTakeoff: ActiveTakeoff
+  ): UpdateAssemblyLineItemRequest {
+    const assemblyChanges = assemblyTakeoff.assemblyChanges;
+
+    // Component changes
+    const newComponents = Object.values(assemblyChanges.newComponents).map(
+      this.assemblyMapperService.mapAssemblyItemToNewAssemblyComponent
+    );
+    const componentUpdates = Object.values(assemblyChanges.componentUpdates);
+    const deletedComponentIds = assemblyChanges.deletedComponentIds;
+
+    // Header changes including WBS
+    const currentWbsTags = this.wbsApi.selectedTags();
+    const originalTagValues = this.wsbUpdateGenerator.extractWbsValues(assemblyTakeoff.originalAssembly);
+    const wbsUpdates = this.wsbUpdateGenerator.generateWbsFieldUpdates(currentWbsTags, originalTagValues);
+    const headerUpdate = {
+      ...assemblyChanges.headerUpdates,
+      wbsUpdates,
+    };
+
+    return {
+      lineItemId: coreTakeoff.id,
+      estimateId: this.estimatesApi.selectedEstimateId(),
+      headerUpdate,
+      newComponents,
+      componentUpdates,
+      deletedComponentIds,
+    };
+  }
 }

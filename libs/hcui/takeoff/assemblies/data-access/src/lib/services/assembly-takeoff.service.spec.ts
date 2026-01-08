@@ -254,7 +254,7 @@ describe('AssemblyTakeoffService', () => {
       };
 
       // Act
-      subject.updateAssemblyLineItem(updateRequest).subscribe();
+      subject.updateAssemblyTakeoff(updateRequest).subscribe();
 
       const request = httpTestingController.expectOne(updateEndpointUrl);
       request.flush({});
@@ -275,7 +275,7 @@ describe('AssemblyTakeoffService', () => {
       };
       
       let resultResponse: any;
-      subject.updateAssemblyLineItem(updateRequest).subscribe((result) => (resultResponse = result));
+      subject.updateAssemblyTakeoff(updateRequest).subscribe((result) => (resultResponse = result));
 
       const request = httpTestingController.expectOne(updateEndpointUrl);
       const expectedResult = { id: 'new-line-id' };
@@ -296,7 +296,7 @@ describe('AssemblyTakeoffService', () => {
       };
 
       let resultError: any;
-      subject.updateAssemblyLineItem(updateRequest).subscribe({
+      subject.updateAssemblyTakeoff(updateRequest).subscribe({
         next: () => fail('Should have failed with 500 error'),
         error: (error) => (resultError = error),
       });

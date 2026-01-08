@@ -18,7 +18,7 @@ export class AssemblyTakeoffService {
     private httpClient: HttpClient
   ) {}
 
-  updateAssemblyLineItem(updateRequest: UpdateAssemblyLineItemRequest) {
+  updateAssemblyTakeoff(updateRequest: UpdateAssemblyLineItemRequest) {
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/update`;
     return this.httpClient.post(url, updateRequest);
   }
