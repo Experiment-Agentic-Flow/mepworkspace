@@ -1,0 +1,1840 @@
+// Wizard Container
+.wizard-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 0 2rem 0 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(100vh - 56px); // Fill viewport minus header
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+// Fixed Header Container
+.fixed-header-container {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+// Page Header
+.page-header {
+  margin-bottom: 2rem;
+  padding-top: 1.5rem;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--modus-wc-color-base-content, #171c1e);
+      margin: 0 0 0.25rem 0;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      margin: 0;
+    }
+  }
+}
+
+// Wizard Stepper
+.wizard-stepper {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0;
+}
+
+.stepper-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.stepper-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  flex: 0 0 auto;
+  position: relative;
+
+  // Interactive/clickable state
+  &.clickable {
+    cursor: pointer;
+    
+    &:hover {
+      .step-circle {
+        transform: scale(1.05);
+        box-shadow: 0 2px 8px rgba(0, 99, 163, 0.15);
+      }
+      
+      .step-label {
+        color: var(--modus-wc-color-trimble-blue, #0063a3);
+      }
+    }
+    
+    &:active {
+      .step-circle {
+        transform: scale(0.98);
+      }
+    }
+  }
+
+  .step-circle {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--modus-wc-color-base-300, #b7b9c3);
+    color: var(--modus-wc-color-white, #fff);
+    font-weight: 600;
+    font-size: 0.75rem;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+    z-index: 2; // Ensure circles are above connectors
+    flex-shrink: 0; // Prevent shrinking
+
+    .step-number {
+      color: var(--modus-wc-color-white, #fff);
+    }
+
+    i {
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-white, #fff);
+    }
+  }
+
+  .step-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    white-space: nowrap;
+    transition: color 0.3s ease;
+    text-align: center;
+  }
+
+  &.active {
+    .step-circle {
+      background-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      transform: scale(1.1);
+    }
+
+    .step-label {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      font-weight: 600;
+    }
+  }
+
+  &.complete {
+    .step-circle {
+      background-color: var(--modus-wc-color-success, #1e8a44);
+      border-color: var(--modus-wc-color-success, #1e8a44);
+    }
+
+    .step-label {
+      color: var(--modus-wc-color-base-content, #464b52);
+    }
+  }
+}
+
+.step-connector {
+  flex: 1;
+  height: 2px;
+  background-color: var(--modus-wc-color-base-300, #b7b9c3);
+  margin: 0 0.5rem;
+  transition: background-color 0.3s ease;
+  max-width: 100px;
+  flex-shrink: 0; // Prevent shrinking
+  align-self: flex-start; // Align to top
+  margin-top: 1rem; // Position at center of 2rem circle (1rem = half of circle height)
+
+  &.complete {
+    background-color: var(--modus-wc-color-success, #1e8a44);
+  }
+}
+
+// Wizard Content
+.wizard-content {
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 0.5rem;
+  padding: 2rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  flex: 0 0 auto; // Don't grow, wrap to content
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+// Selection Step (Step 0) Styles
+.selection-container {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.selection-title {
+  font-size: 1.375rem; // 22px - more reasonable size
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  margin: 0 0 1rem 0;
+}
+
+.selection-subtitle {
+  font-size: 1rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin: 0 0 3rem 0;
+  line-height: 1.5;
+}
+
+.selection-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.selection-card {
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.75rem;
+  padding: 1.75rem 1.5rem; // Reduced from 2.5rem 2rem
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  position: relative;
+  
+  &:hover {
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    box-shadow: 0 4px 12px rgba(0, 99, 163, 0.15);
+    transform: translateY(-2px);
+  }
+  
+  &.selected {
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    box-shadow: 0 4px 16px rgba(0, 99, 163, 0.2);
+    
+    .card-icon-large i {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+    }
+    
+    // Ensure text is readable on blue background
+    .card-title {
+      color: var(--modus-wc-color-trimble-blue-dark, #0e416c);
+    }
+    
+    .card-description {
+      color: var(--modus-wc-color-trimble-blue-dark, #252a2e);
+    }
+    
+    .feature-item {
+      color: var(--modus-wc-color-trimble-blue-dark, #252a2e);
+    }
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.card-icon-large {
+  width: 64px; // Reduced from 80px
+  height: 64px; // Reduced from 80px
+  margin: 0 auto 1rem; // Reduced from 1.5rem
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  
+  i {
+    font-size: 2.5rem; // Reduced from 3rem
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    transition: color 0.3s ease;
+  }
+  
+  .selection-card:hover & {
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    
+    i {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+    }
+  }
+}
+
+.selection-card .card-title {
+  font-size: 1.125rem; // Reduced from 1.25rem
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  margin: 0 0 0.5rem 0; // Reduced from 0.75rem
+}
+
+.selection-card .card-description {
+  font-size: 0.875rem; // Reduced from 0.9375rem
+  color: var(--modus-wc-color-base-content-secondary, #585c65);
+  margin: 0 0 1.5rem 0; // Reduced from 2rem
+  line-height: 1.5;
+}
+
+.card-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; // Reduced from 0.75rem
+  text-align: left;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; // Reduced from 0.625rem
+  font-size: 0.8125rem; // Reduced from 0.875rem
+  color: var(--modus-wc-color-base-content, #464b52);
+  
+  .feature-icon {
+    font-size: 1rem; // Reduced from 1.125rem
+    color: var(--modus-wc-color-success, #1e8a44);
+    flex-shrink: 0;
+  }
+}
+
+.wizard-step-content {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  margin: 0 0 0.5rem 0;
+}
+
+.step-description {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin: 0 0 2rem 0;
+}
+
+// Three-Column Layout for Basics Step
+.form-columns-new {
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr; // Fixed visual column, 2 flexible field columns
+  gap: 2rem;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+// Visual Column (Left - Photo & Color)
+.visual-column {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// Fields Columns (Right - Split into 2 columns)
+.fields-column {
+  grid-column: 2 / 4; // Span both right columns
+  display: grid;
+  grid-template-columns: 1fr 1fr; // 2 equal columns for form fields
+  column-gap: 1.5rem; // Horizontal gap between columns
+  row-gap: 1.25rem; // Vertical gap between rows
+  min-width: 0;
+  
+  .form-field {
+    margin-bottom: 0; // Remove margin since gap handles spacing
+  }
+  
+  // Full-width fields that span both columns
+  .form-field-full {
+    grid-column: 1 / 3;
+    
+    // Three-field row within full-width container
+    .form-row-three-compact {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr; // Prefix, Sequence (wider), Suffix
+      gap: 0.75rem;
+      margin-bottom: 0;
+      
+      .form-field {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// Large Photo Dropzone
+.photo-section-large {
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--modus-wc-color-base-content, #353a40);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+}
+
+.photo-dropzone {
+  width: 100%;
+  height: 200px;
+  border: 2px dashed var(--modus-wc-color-gray-2, #d1d5db);
+  border-radius: 0.5rem;
+  background-color: var(--modus-wc-color-base-100, #fafbfc); // Even lighter gray (almost white)
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+  }
+}
+
+.dropzone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+.upload-icon {
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  width: 48px;
+  height: 48px;
+}
+
+.dropzone-text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content, #464b52);
+  margin: 0;
+}
+
+.dropzone-subtext {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin: 0;
+}
+
+.photo-preview-large {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// Color Circles Section
+.color-section-circles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--modus-wc-color-base-content, #353a40);
+    margin-bottom: 0;
+    display: block;
+  }
+}
+
+.color-circles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 32px)); // Auto-fill with fixed 32px circles
+  gap: 0.625rem;
+  justify-content: space-between; // Distribute circles evenly across width
+}
+
+.color-circle {
+  width: 32px;  // Reduced from 40px
+  height: 32px; // Reduced from 40px
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+
+  &:hover {
+    transform: scale(1.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+
+  &.selected {
+    border-color: var(--modus-wc-color-base-content, #353a40);
+    border-width: 3px;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--modus-wc-color-gray-9, #353a40);
+  }
+}
+
+.check-icon-circle {
+  font-size: 1rem; // Reduced from 1.25rem to match smaller circles
+  color: white;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  line-height: 1;
+}
+
+// Compact Three-Column Row for Prefix/Sequence/Suffix (More specific selector)
+.fields-column .form-row-three-compact {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+}
+
+// Responsive for new 3-column layout
+@media (max-width: 1200px) and (min-width: 1025px) {
+  // Slightly reduce gap on smaller desktops
+  .form-columns-new {
+    gap: 1.5rem;
+  }
+  
+  .fields-column {
+    column-gap: 1.25rem;
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  // Medium screens: Keep 2-column grid for fields but with better spacing
+  .form-columns-new {
+    grid-template-columns: 200px 1fr; // Smaller visual column
+    gap: 1.5rem;
+  }
+  
+  .visual-column {
+    flex: 0 0 200px;
+  }
+  
+  .fields-column {
+    grid-column: 2 / 3;
+    grid-template-columns: 1fr 1fr; // Keep 2 columns with proper gap
+    column-gap: 1.25rem; // Balanced gap between columns
+    row-gap: 1.25rem;
+  }
+  
+  .photo-section-large .photo-dropzone {
+    height: 160px; // Smaller photo
+  }
+}
+
+@media (max-width: 768px) {
+  // Switch to single column (stacked) layout
+  .form-columns-new {
+    grid-template-columns: 1fr; // Single column
+    gap: 2rem;
+  }
+
+  .visual-column {
+    flex: 1;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    
+    // Make photo and color side-by-side on tablets
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  
+  .photo-section-large {
+    .photo-dropzone {
+      height: 160px;
+    }
+  }
+
+  .fields-column {
+    width: 100%;
+    grid-column: 1;
+    grid-template-columns: 1fr; // Ensure single column on mobile
+  }
+
+  .form-row-three-compact {
+    grid-template-columns: 1fr 2fr 1fr !important; // Keep 3 columns but adjust proportions
+    gap: 0.5rem !important;
+  }
+
+  .wizard-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background-color: var(--modus-wc-color-base-page, #f9fafb);
+  }
+}
+
+@media (max-width: 576px) {
+  // Extra small screens - stack everything
+  .visual-column {
+    grid-template-columns: 1fr; // Stack photo and color vertically
+    max-width: 100%;
+    gap: 1.5rem;
+  }
+  
+  .photo-section-large .photo-dropzone {
+    height: 200px; // Restore height for full width
+  }
+  
+  .color-circles {
+    justify-content: start; // Align to start on very small screens
+  }
+
+  .form-row-three-compact {
+    grid-template-columns: 1fr !important; // Stack prefix/sequence/suffix vertically on tiny screens
+    gap: 0.75rem !important;
+  }
+
+  .wizard-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background-color: var(--modus-wc-color-base-page, #f9fafb);
+  }
+}
+
+// Form Columns (Old layout - kept for other steps)
+.form-columns {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-column {
+  flex: 1;
+  min-width: 0; // Prevent flex blowout
+  width: 100%;
+  box-sizing: border-box;
+}
+
+// Form Sections
+.form-section {
+  margin-bottom: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible; // Allow dropdowns to show outside
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.form-field {
+  margin-bottom: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  // Ensure Modus Web Components are full-width and properly constrained
+  modus-wc-text-input,
+  modus-wc-select,
+  modus-wc-date,
+  modus-wc-number-input,
+  modus-wc-textarea {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    box-sizing: border-box;
+    margin: 0;
+  }
+}
+
+// Modus Input Label Styling
+::ng-deep {
+  // Host element padding
+  modus-wc-input-label.modus-wc-input-label-host {
+    padding-bottom: 4px; // Reduced from 8px
+  }
+
+  // Label element styling
+  label.modus-wc-input-label {
+    margin-bottom: 2px !important; // Reduced from 4px
+    padding-bottom: 4px !important; // Reduced from 8px
+    font-size: 14px;
+  }
+
+  // Checkbox host styling
+  modus-wc-checkbox.modus-wc-checkbox-host {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+}
+
+.form-field-spaced {
+  margin-top: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.form-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.form-row-three {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.project-number-field {
+  margin-top: 0.5rem;
+  
+  ::ng-deep .modus-wc-input-disabled {
+    background-color: #fafbfc !important; // Match dropzone light gray
+    border-color: var(--modus-wc-color-gray-2, #d1d5db) !important;
+    
+    input {
+      color: #000000 !important; // Black text for readability
+      -webkit-text-fill-color: #000000 !important; // Override Safari disabled text color
+    }
+  }
+}
+
+// Photo Upload
+.photo-upload-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.photo-placeholder {
+  width: 144px;
+  height: 144px;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.5rem;
+  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-icon {
+  color: var(--modus-wc-color-gray-4, #90939f);
+  width: 56px;
+  height: 56px;
+}
+
+.upload-button {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+  border-radius: 0.375rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #353a40);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 38px;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    border-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  }
+
+  &:focus {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+}
+
+.field-helper-text {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+}
+
+// Integration Cards
+// Integration Groups (matching project settings style)
+.integration-group {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border-radius: 0.5rem;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  .integration-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0;
+  }
+  
+  .integration-info {
+    flex: 1;
+  }
+  
+  .integration-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content, #252a2e);
+    margin: 0 0 0.25rem 0;
+  }
+  
+  .integration-description {
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    margin: 0;
+  }
+
+  .integration-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+
+    .toggle-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #252a2e;
+    }
+  }
+  
+  .integration-details {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0e1e9;
+    
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+
+      .radio-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--modus-wc-color-base-content, #252a2e);
+        cursor: pointer;
+
+        &.disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        input[type="radio"] {
+          width: 16px;
+          height: 16px;
+          cursor: pointer;
+          
+          &:disabled {
+            cursor: not-allowed;
+          }
+        }
+        
+        .radio-label-text {
+          flex: 1;
+        }
+      }
+    }
+
+    .empty-state-box {
+      padding: 2rem;
+      background-color: var(--modus-wc-color-base-page, #f9fafb);
+      border: 1px dashed #dce0e5;
+      border-radius: 0.375rem;
+      text-align: center;
+
+      .empty-state-text {
+        margin: 0;
+        font-size: 0.875rem;
+        color: #6a6e79;
+      }
+    }
+  }
+}
+
+// Toggle Button (fabui-toggle)
+.fabui-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--modus-wc-color-gray-3, #dce0e5);
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.fabui-toggle .toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--modus-wc-color-white, #fff);
+  box-shadow: 0 1px 2px rgba(26, 31, 36, 0.24);
+  transition: transform 0.2s ease;
+}
+
+.fabui-toggle.checked {
+  background: var(--modus-wc-color-primary, #0e6de1);
+}
+
+.fabui-toggle.checked .toggle-thumb {
+  transform: translateX(20px);
+}
+
+// Conditional Fields
+.conditional-field {
+  margin-top: 1rem;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--modus-wc-color-base-content, #353a40);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+// Wizard Actions (Navigation Buttons)
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem; // Match container padding
+  margin: auto -2rem 0 -2rem; // margin-top: auto pushes to bottom, negative sides extend to edges
+  width: calc(100% + 4rem); // Full width plus margins
+  max-width: none;
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  box-sizing: border-box;
+  z-index: 10;
+
+  modus-wc-button {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  // Cancel button on the left
+  modus-wc-button:last-child {
+    margin-left: auto;
+  }
+
+  // Action buttons group (Back/Next)
+  .action-buttons-group {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-shrink: 0;
+  }
+}
+
+// Responsive Design
+@media (max-width: 872px) {
+  .wizard-container {
+    padding: 0 0.5rem;
+    min-height: calc(100vh - 56px);
+    overflow-x: hidden;
+  }
+
+  .page-header {
+    padding-top: 1rem;
+    padding-left: 1rem; // Add left padding for header
+    padding-right: 1rem; // Add right padding for header
+
+    .header-content {
+      h1 {
+        font-size: 1.125rem;
+      }
+
+      .subtitle {
+        font-size: 0.75rem;
+      }
+    }
+  }
+
+  .wizard-stepper {
+    margin-bottom: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .stepper-step {
+    gap: 0.25rem;
+
+    .step-circle {
+      width: 1.75rem;
+      height: 1.75rem;
+      font-size: 0.6875rem;
+    }
+
+    .step-label {
+      font-size: 0.6875rem;
+    }
+  }
+
+  .step-connector {
+    max-width: 50px;
+  }
+
+  .wizard-content {
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    overflow: visible;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    width: calc(100% - 1rem);
+    box-sizing: border-box;
+    flex: 0 0 auto; // Don't grow, wrap to content
+  }
+
+  .form-columns {
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .form-column {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .form-row,
+  .form-row-two,
+  .form-row-three {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-color-row {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  // Selection cards responsive
+  .selection-container {
+    padding: 1rem 0;
+  }
+
+  .selection-title {
+    font-size: 1.25rem;
+  }
+
+  .selection-subtitle {
+    font-size: 0.875rem;
+    margin-bottom: 2rem;
+  }
+
+  .selection-cards {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .selection-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .card-icon-large {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1rem;
+    
+    i {
+      font-size: 2.5rem;
+    }
+  }
+
+  // Color dropdown responsive
+  .color-dropdown-container {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .color-dropdown-button {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .color-dropdown-menu {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .color-option {
+    &:hover {
+      transform: scale(1.02); // Smaller scale on mobile
+    }
+  }
+
+  .wizard-actions {
+    padding: 1rem 0.5rem;
+    margin: auto -0.5rem 0 -0.5rem; // margin-top: auto pushes to bottom
+    width: calc(100% + 1rem);
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+
+    modus-wc-button {
+      flex: 0 1 auto;
+      min-width: auto;
+      min-height: 44px; // Minimum tap target size
+    }
+
+    .action-buttons-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+  }
+  
+  // Contacts grid - single column on mobile
+  .contacts-grid {
+    grid-template-columns: 1fr; // Single column on mobile
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  // Integration cards - ensure they stack properly and fill width
+  .integration-cards {
+    grid-template-columns: 1fr;
+    gap: 1rem; // Reduced gap on mobile
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  
+  .integration-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  // Increase tap targets for toggles and buttons
+  // Make form inputs larger for mobile (but not toggles)
+  modus-wc-text-input,
+  modus-wc-select,
+  modus-wc-date {
+    min-height: 48px;
+  }
+}
+
+// Extra small screens
+@media (max-width: 480px) {
+  .wizard-container {
+    padding: 0 0.5rem;
+    min-height: calc(100vh - 56px);
+  }
+
+  .wizard-actions {
+    padding: 0.75rem 0.5rem;
+    margin: auto -0.5rem 0 -0.5rem;
+    width: calc(100% + 1rem);
+    gap: 0.375rem;
+    position: sticky;
+    bottom: 0;
+    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    z-index: 10;
+
+    .action-buttons-group {
+      gap: 0.375rem;
+    }
+  }
+
+  // Color grid - 3 columns on very small screens
+  .color-dropdown-menu {
+    padding: 0.5rem;
+  }
+}
+
+// Modal Warning Content Styles
+.modal-warning-content {
+  padding: 1.5rem;
+  
+  p {
+    margin: 0;
+    color: var(--modus-wc-color-base-content, #464b52);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+.modal-footer-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+// Photo and Color Container (Grouped with subtle background)
+.photo-color-container {
+  background-color: var(--modus-wc-color-gray-0, #f1f1f6);
+  border: 1px solid var(--modus-wc-color-gray-1, #e0e1e9);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  margin-top: 0.5rem; // Add space from top to create visual break
+}
+
+// Photo and Color Inline Row (Compact Version)
+.photo-color-inline {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem; // Reduced from 1.5rem for tighter grouping
+  width: 100%;
+  box-sizing: border-box;
+  align-items: flex-start;
+
+  .photo-section-compact,
+  .color-section-compact {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-section-compact .field-label,
+  .color-section-compact .field-label {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--modus-wc-color-base-content, #353a40);
+  }
+}
+
+// Compact Photo Upload
+.photo-upload-container-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem; // Reduced gap
+}
+
+.photo-placeholder-compact {
+  width: 100px;
+  height: 100px;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.5rem;
+  background-color: white; // Changed to white for contrast
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.upload-button-compact {
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+  border-radius: 0.375rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #353a40);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  height: 32px; // Fixed height to align with color dropdown
+  width: 100%;
+  max-width: 100px;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    border-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  }
+
+  &:focus {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+}
+
+// Photo and Color Inline Row (Old version for full-size)
+.photo-color-row {
+  display: flex;
+  flex-direction: column; // Stack vertically
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  .photo-section,
+  .color-section {
+    width: 100%;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .photo-section .field-label {
+    margin-bottom: 0.75rem;
+  }
+}
+
+// Color Dropdown Styles
+.color-dropdown-container {
+  position: relative;
+  margin-top: 1rem; // 16px gap between label and dropdown
+}
+
+.color-dropdown-button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 40px; // Match modus-wc-select height
+  padding: 0 0.75rem;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.25rem; // Match modus select radius
+  background: var(--modus-wc-color-base-100, #fff);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #353a40);
+  box-sizing: border-box;
+  
+  &:hover {
+    border-color: var(--modus-wc-color-gray-4, #90939f);
+  }
+  
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+}
+
+.selected-color-preview {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+  flex-shrink: 0;
+}
+
+.selected-color-name {
+  flex: 1;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.8125rem; // Smaller text
+}
+
+.dropdown-icon {
+  font-size: 1.25rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  flex-shrink: 0;
+  margin-left: auto; // Push to right edge like modus select
+}
+
+.color-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  padding: 0.75rem;
+  max-height: 300px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); // Auto-adapt columns, min 32px each
+  gap: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.color-option {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  min-width: 0; // Allow shrinking
+  
+  &:hover {
+    border-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    transform: scale(1.03);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    z-index: 1;
+  }
+  
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    outline-offset: 2px;
+  }
+  
+  &.selected {
+    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    border-width: 2px; // Reduced from 3px for better proportion
+    box-shadow: 0 0 0 1px rgba(0, 99, 163, 0.3); // Tighter shadow
+  }
+}
+
+.check-icon {
+  font-size: clamp(0.75rem, 2vw, 1rem); // Responsive: 12px to 16px
+  color: white;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+  line-height: 1;
+}
+
+// Key Contacts Step Styles
+.section-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  margin: 0 0 0.5rem 0;
+}
+
+.section-description {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin: 0 0 2rem 0;
+}
+
+.contacts-grid {
+  display: grid;
+  grid-template-columns: 1fr; // Single column by default for better mobile support
+  gap: 1.5rem;
+  max-width: 100%;
+  overflow: visible; // Allow dropdowns to show outside
+  
+  // 2 columns only on larger screens
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.contact-input-wrapper {
+  position: relative;
+}
+
+.contact-dropdown {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.contact-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  min-height: 48px; // Mobile-friendly tap target
+  
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  }
+  
+  &:active {
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+  }
+}
+
+.contact-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0063a3, #0052cc);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0; // Allow text truncation
+}
+
+.contact-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-role-badge {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-gray-7, #6a6e79);
+  font-weight: 400;
+}
+
+.contact-icon {
+  font-size: 1.25rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  flex-shrink: 0;
+}
+
+// Tags Step Styles
+.tags-input-container {
+  margin-bottom: 1.5rem;
+  
+  .tag-input-wrapper {
+    position: relative;
+    
+    .field-label {
+      display: block;
+      font-size: 14px; // Match Modus input labels (0.875rem)
+      font-weight: 700; // Match Modus input labels
+      color: var(--modus-wc-color-base-content, #171c1e);
+      margin-bottom: 6px; // Match Modus label spacing (2px margin + 4px padding)
+    }
+  }
+  
+  .tag-input-row {
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+    position: relative; // For icon positioning
+    
+    modus-wc-text-input {
+      flex: 1 1 auto;
+      min-width: 150px; // Prevent collapsing too small
+      position: relative;
+      
+      // Remove space under input
+      ::ng-deep .modus-wc-text-input {
+        margin-bottom: 0 !important;
+        padding-right: 48px !important; // Make room for icon
+      }
+      
+      ::ng-deep .modus-wc-input-label {
+        margin-bottom: 0 !important;
+      }
+      
+      ::ng-deep input {
+        padding-right: 48px !important; // Make room for icon
+      }
+    }
+    
+    // Icon button styled to appear inside input
+    .input-action-icon {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      z-index: 1;
+      
+      &:hover {
+        background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+      }
+      
+      &:active {
+        background-color: var(--modus-wc-color-blue-light, #b3d9f2);
+      }
+      
+      .modus-icons {
+        font-size: 20px;
+      }
+    }
+  }
+}
+
+.tag-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  display: block !important; // Override any global .dropdown rules
+}
+
+.tag-dropdown-item {
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-gray-0, #f1f1f6);
+  }
+  
+  &:first-child {
+    border-radius: 0.375rem 0.375rem 0 0;
+  }
+  
+  &:last-child {
+    border-radius: 0 0 0.375rem 0.375rem;
+  }
+}
+
+.tags-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  border-radius: 0.375rem;
+  min-height: 60px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  color: var(--modus-wc-color-base-content, #464b52);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 1rem; // Pill shape (fully rounded)
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-gray-1, #cbcdd6);
+  }
+}
+
+.tag-text {
+  line-height: 1.3;
+}
+
+.tag-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--modus-wc-color-gray-7, #6a6e79);
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+  
+  &:hover {
+    color: var(--modus-wc-color-base-content, #353a40);
+  }
+  
+  i {
+    font-size: 0.875rem;
+  }
+}
+
+.tags-empty-state {
+  padding: 1rem;
+  text-align: center;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  font-size: 0.875rem;
+  font-style: italic;
+  background-color: var(--modus-wc-color-gray-0, #f1f1f6);
+  border-radius: 0.375rem;
+}
+
+.section-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  margin: 0 0 0.5rem 0;
+}
+
+.section-description {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-gray-7, #6a6e79);
+  margin: 0 0 1.5rem 0;
+}
+
+// Responsive adjustments for tags
+@media (max-width: 768px) {
+  .tag-input-row {
+    modus-wc-text-input {
+      width: 100%;
+      min-width: 100%; // Ensure full width on mobile
+      
+      ::ng-deep input {
+        padding-right: 48px !important; // Keep room for icon
+      }
+    }
+    
+    .input-action-icon {
+      right: 8px; // Keep icon in place
+    }
+  }
+  
+  .tag-chip {
+    font-size: 0.8125rem;
+    padding: 0.3125rem 0.625rem;
+  }
+}
+

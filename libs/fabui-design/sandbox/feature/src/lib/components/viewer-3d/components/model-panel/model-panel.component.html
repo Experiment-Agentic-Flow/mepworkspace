@@ -1,0 +1,607 @@
+@if (isOpen()) {
+  <div class="model-panel" [style.width.px]="panelWidth()">
+    <!-- Resize Handle -->
+    <div class="resize-handle" (mousedown)="onResizeStart($event)"></div>
+    
+    <!-- Panel Header -->
+    <div class="panel-header">
+      <h3>Project Data</h3>
+      <button class="close-button" (click)="close()" title="Close panel">
+        <i class="modus-icons">close</i>
+      </button>
+    </div>
+
+    <!-- Project Selector -->
+    <div class="project-selector-container">
+      <label class="project-selector-label">
+        <i class="modus-icons label-icon">folder</i>
+        Project
+      </label>
+      
+      <div class="project-selector-dropdown" (click)="toggleProjectDropdown()">
+        <div class="selected-project">
+          @if (loadingProjects()) {
+            <div class="project-info loading">
+              <div class="spinner-icon"></div>
+              <span>Loading projects...</span>
+            </div>
+          } @else if (selectedProject()) {
+            <div class="project-info">
+              <div class="project-name">{{ selectedProject()!.name }}</div>
+              @if (selectedProject()!.location) {
+                <div class="project-meta">
+                  <i class="modus-icons meta-icon">location_on</i>
+                  <span>{{ selectedProject()!.location }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="project-info placeholder">
+              <div class="project-name">{{ getSelectedProjectName() }}</div>
+            </div>
+          }
+        </div>
+        <i class="modus-icons dropdown-icon">
+          {{ showProjectDropdown() ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+
+      <!-- Dropdown Menu -->
+      @if (showProjectDropdown()) {
+        <div class="project-dropdown-menu">
+          @if (tcProjects().length === 0) {
+            <div class="project-dropdown-empty">
+              <i class="modus-icons">folder_off</i>
+              <p>No projects found</p>
+            </div>
+          }
+          
+          @for (project of tcProjects(); track project.id) {
+            <div 
+              class="project-dropdown-item"
+              [class.selected]="selectedProject()?.id === project.id"
+              (click)="selectProjectFromDropdown(project)">
+              <div class="project-item-content">
+                <div class="project-item-name">{{ project.name }}</div>
+                @if (project.location) {
+                  <div class="project-item-meta">
+                    <i class="modus-icons meta-icon">location_on</i>
+                    <span>{{ project.location }}</span>
+                  </div>
+                }
+                @if (project.description) {
+                  <div class="project-item-description">{{ project.description }}</div>
+                }
+              </div>
+              @if (selectedProject()?.id === project.id) {
+                <i class="modus-icons check-icon">check</i>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Tabs -->
+    <div class="panel-tabs">
+      <div class="tab-buttons">
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'models'"
+          (click)="switchTab('models')">
+          <i class="modus-icons">view_in_ar</i>
+          <span>Models</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'assemblies'"
+          (click)="switchTab('assemblies')">
+          <i class="modus-icons">inventory_2</i>
+          <span>Assemblies</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'workPackages'"
+          (click)="switchTab('workPackages')">
+          <i class="modus-icons">work</i>
+          <span>Work Packages</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab() === 'bom'"
+          (click)="switchTab('bom')">
+          <i class="modus-icons">list_alt</i>
+          <span>BOM</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="panel-content">
+      @switch (activeTab()) {
+        @case ('models') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Project Models</h4>
+              <div class="content-actions">
+                <button 
+                  class="action-icon-btn" 
+                  title="Refresh models"
+                  [disabled]="loadingTCFiles() || !selectedProject()"
+                  (click)="selectedProject() && loadProjectFiles(selectedProject()!.id)">
+                  <i class="modus-icons" [class.spinning]="loadingTCFiles()">refresh</i>
+                </button>
+                <button class="action-icon-btn" title="Upload model">
+                  <i class="modus-icons">upload</i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="models-list">
+              <!-- Search bar -->
+              <div class="search-bar">
+                <i class="modus-icons">search</i>
+                <input type="text" placeholder="Search models..." />
+              </div>
+              
+              <!-- Loading state -->
+              @if (loadingTCFiles()) {
+                <div class="loading-state">
+                  <div class="spinner-icon spinner-large"></div>
+                  <p>Loading models from Trimble Connect...</p>
+                </div>
+              }
+              
+              <!-- Model items from Trimble Connect -->
+              @for (file of getModelFiles(); track file.id) {
+                <div class="model-item" [class.disabled]="!isValid3DModelFile(file)">
+                  <div class="model-info">
+                    <div class="model-icon" [class.has-thumbnail]="getThumbnailUrl(file.id) && !needsConversion(file)" [class.placeholder]="!getThumbnailUrl(file.id) || needsConversion(file)">
+                      @if (getThumbnailUrl(file.id) && !needsConversion(file)) {
+                        <img [src]="getThumbnailUrl(file.id)" [alt]="file.nm || 'Model thumbnail'" class="thumbnail-image" />
+                      } @else {
+                        <div class="thumbnail-placeholder">
+                          <span class="file-extension">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+                        </div>
+                      }
+                    </div>
+                    <div class="model-details">
+                      <div class="model-name">
+                        {{ file.nm || 'Unnamed' }}
+                        @if (!isValid3DModelFile(file)) {
+                          <span class="file-type-badge unsupported">{{ getFileExtension(file.nm || '').toUpperCase() }}</span>
+                        }
+                      </div>
+                      <div class="model-meta">
+                        {{ getFileSize(file) }} • From Trimble Connect
+                        @if (!isValid3DModelFile(file)) {
+                          <span class="unsupported-text">• Not supported for 3D viewing</span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <div class="model-actions">
+                    @if (!isValid3DModelFile(file)) {
+                      <!-- Unsupported file type - show disabled button -->
+                      <button 
+                        class="action-icon-btn visibility-toggle"
+                        [disabled]="true"
+                        title="File type not supported for 3D viewing">
+                        <i class="modus-icons">visibility_off</i>
+                      </button>
+                    } @else if (needsConversion(file) && !isFileConverted(file.id)) {
+                      <!-- Conversion button for files that need conversion -->
+                      <button 
+                        class="action-icon-btn conversion-btn"
+                        [disabled]="isFileConversionInProgress(file.id)"
+                        [title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
+                        (click)="triggerFileConversion(file)">
+                        @if (isFileConversionInProgress(file.id)) {
+                          <div class="spinner-icon"></div>
+                        } @else {
+                          <i class="modus-icons">update</i>
+                        }
+                      </button>
+                    } @else {
+                      <!-- Load/unload button (for TRB files or already-converted files) -->
+                      <button 
+                        class="action-icon-btn visibility-toggle"
+                        [class.active]="isModelVisible(file.id)"
+                        [disabled]="isModelLoading(file.id)"
+                        [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
+                        (click)="toggleModelVisibility(file.id)">
+                        @if (isModelLoading(file.id)) {
+                          <div class="spinner-icon"></div>
+                        } @else {
+                          <i class="modus-icons">
+                            {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
+                          </i>
+                        }
+                      </button>
+                    }
+                    
+                    <button class="action-icon-btn" [disabled]="!isValid3DModelFile(file)" title="More options">
+                      <i class="modus-icons">more_vert</i>
+                    </button>
+                  </div>
+                </div>
+              }
+              
+              <!-- Empty state -->
+              @if (!loadingTCFiles() && getModelFiles().length === 0) {
+                <div class="empty-state-compact">
+                  <i class="modus-icons">cloud_upload</i>
+                  <p>No models found</p>
+                  <span class="hint">Upload models to {{ selectedProject()?.name || 'this project' }} in Trimble Connect</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        
+        @case ('assemblies') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Assemblies</h4>
+              <div class="content-actions">
+                <modus-wc-button
+                  variant="outlined"
+                  color="primary"
+                  size="sm"
+                  [disabled]="selectedElementCount() === 0"
+                  (buttonClick)="openAssembliesCreate()">
+                  <i class="modus-icons">add</i>
+                  <span>Create</span>
+                  @if (selectedElementCount() > 0) {
+                    <modus-wc-badge color="primary" size="small" style="margin-left: 4px;">
+                      {{ selectedElementCount() }}
+                    </modus-wc-badge>
+                  }
+                </modus-wc-button>
+              </div>
+            </div>
+            
+            <div class="assembly-list">
+              <!-- Create Form -->
+              @if (showCreateForm()) {
+                <div class="assembly-create-form">
+                  @if (selectedElementCount() === 0) {
+                    <div class="empty-state-compact">
+                      <i class="modus-icons">touch_app</i>
+                      <p>No elements selected</p>
+                      <span class="hint">Select elements in the 3D viewer to create an assembly</span>
+                    </div>
+                  } @else {
+                    <!-- Selection info -->
+                    <div class="selection-info">
+                      <i class="modus-icons">check_circle</i>
+                      <span>{{ selectedElementCount() }} elements selected</span>
+                    </div>
+
+                    <!-- Preview section -->
+                    @if (currentPreview()) {
+                      <div class="preview-section">
+                        <h5>Preview</h5>
+                        <div class="preview-stats">
+                          <div class="stat">
+                            <span class="stat-label">Parts</span>
+                            <span class="stat-value">{{ currentPreview()?.elementCount }}</span>
+                          </div>
+                          @if (currentPreview()?.estimatedWeight) {
+                            <div class="stat">
+                              <span class="stat-label">Est. Weight</span>
+                              <span class="stat-value">{{ currentPreview()?.estimatedWeight | number:'1.1-1' }} kg</span>
+                            </div>
+                          }
+                          @if (currentPreview()?.dimensions) {
+                            <div class="stat">
+                              <span class="stat-label">Dimensions</span>
+                              <span class="stat-value">
+                                {{ formatDimension(currentPreview()!.dimensions.max.x - currentPreview()!.dimensions.min.x) }} × 
+                                {{ formatDimension(currentPreview()!.dimensions.max.y - currentPreview()!.dimensions.min.y) }}
+                              </span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Form -->
+                    <div class="create-form">
+                      <!-- Assembly Name -->
+                      <div class="form-group">
+                        <label for="assembly-name">Assembly Name</label>
+                        <modus-wc-text-input
+                          id="assembly-name"
+                          [value]="assemblyName()"
+                          placeholder="Enter assembly name"
+                          (valueChange)="onAssemblyNameChange($event)">
+                        </modus-wc-text-input>
+                      </div>
+
+                      <!-- Domain -->
+                      <div class="form-group">
+                        <label>Domain</label>
+                        <div class="domain-buttons">
+                          @for (option of domainOptions; track option.value) {
+                            <button 
+                              class="domain-btn"
+                              [class.active]="selectedDomain() === option.value"
+                              (click)="onDomainSelect(option.value)">
+                              {{ option.label }}
+                            </button>
+                          }
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="form-actions">
+                      <modus-wc-button 
+                        variant="outlined" 
+                        color="secondary"
+                        size="sm"
+                        (buttonClick)="cancelCreate()">
+                        Cancel
+                      </modus-wc-button>
+                      <modus-wc-button 
+                        variant="fill" 
+                        color="primary"
+                        size="sm"
+                        [disabled]="!assemblyName() || assemblyLoading()"
+                        (buttonClick)="createAssembly()">
+                        @if (assemblyLoading()) {
+                          Creating...
+                        } @else {
+                          Create Assembly
+                        }
+                      </modus-wc-button>
+                    </div>
+                  }
+                </div>
+              }
+              
+              <!-- Assembly List -->
+              @if (!showCreateForm()) {
+                @if (allAssemblies().length === 0) {
+                  <div class="empty-state">
+                    <i class="modus-icons">inventory_2</i>
+                    <p>No assemblies created</p>
+                    <span class="hint">Select components and create an assembly</span>
+                  </div>
+                } @else {
+                  <!-- Show All Button -->
+                  <div class="list-actions">
+                    <modus-wc-button 
+                      variant="outlined" 
+                      color="secondary" 
+                      size="sm"
+                      (buttonClick)="onShowAllAssemblies()">
+                      <i class="modus-icons" style="margin-right: 4px">visibility</i>
+                      Show All
+                    </modus-wc-button>
+                  </div>
+
+                  <!-- Assembly List -->
+                  <div class="assembly-items">
+                    @for (assembly of allAssemblies(); track assembly.id) {
+                      <div 
+                        class="assembly-item"
+                        [class.active]="activeAssembly()?.id === assembly.id"
+                        (click)="onAssemblyClick(assembly)">
+                        
+                        <!-- Color indicator -->
+                        <div 
+                          class="color-indicator"
+                          [style.background-color]="assembly.assemblyColor || '#6a6e79'">
+                        </div>
+
+                        <!-- Assembly info -->
+                        <div class="assembly-info">
+                          <div class="assembly-name">{{ assembly.name }}</div>
+                          <div class="assembly-meta">
+                            <span class="part-count">{{ assembly.itemIds?.length || 0 }} parts</span>
+                            <modus-wc-badge 
+                              [color]="getAssemblyStatusBadgeColor(assembly)" 
+                              size="small">
+                              {{ getAssemblyStatusLabel(assembly) }}
+                            </modus-wc-badge>
+                          </div>
+                        </div>
+
+                        <!-- Quick actions -->
+                        <div class="assembly-actions">
+                          <button 
+                            class="action-btn"
+                            title="Highlight assembly"
+                            (click)="onAssemblyHighlight(assembly); $event.stopPropagation()">
+                            <i class="modus-icons">highlight</i>
+                          </button>
+                          <button 
+                            class="action-btn"
+                            title="Isolate assembly"
+                            (click)="onAssemblyIsolate(assembly); $event.stopPropagation()">
+                            <i class="modus-icons">filter_center_focus</i>
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+        
+        @case ('workPackages') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Work Packages</h4>
+              <div class="content-actions">
+                <modus-wc-button
+                  variant="outlined"
+                  color="primary"
+                  size="sm">
+                  <i class="modus-icons">add</i>
+                  <span>Create</span>
+                </modus-wc-button>
+              </div>
+            </div>
+            
+            <div class="work-package-list">
+              @if (workPackageLoading()) {
+                <div class="loading-state">
+                  <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+                  <p>Loading work packages...</p>
+                </div>
+              } @else if (workPackageError()) {
+                <div class="empty-state">
+                  <i class="modus-icons">error_outline</i>
+                  <p>Error loading work packages</p>
+                  <span class="hint">{{ workPackageError() }}</span>
+                </div>
+              } @else if (allWorkPackages().length === 0) {
+                <div class="empty-state">
+                  <i class="modus-icons">work</i>
+                  <p>No work packages found</p>
+                  <span class="hint">Work packages will appear here when loaded from the model</span>
+                </div>
+              } @else {
+                <div class="work-package-items">
+                  @for (wp of allWorkPackages(); track wp.id) {
+                    <div class="work-package-item">
+                      <div class="item-header">
+                        <h5>{{ wp.name }}</h5>
+                        @if (wp.fabDataWorkPackage?.status) {
+                          <modus-wc-badge 
+                            [color]="wp.fabDataWorkPackage.status === 'Active' ? 'success' : 'tertiary'"
+                            size="sm">
+                            {{ wp.fabDataWorkPackage.status }}
+                          </modus-wc-badge>
+                        }
+                      </div>
+                      @if (wp.description) {
+                        <p class="item-description">{{ wp.description }}</p>
+                      }
+                      <div class="item-meta">
+                        @if (wp.createdBy) {
+                          <span class="meta-item">
+                            <i class="modus-icons">person</i>
+                            {{ wp.createdBy }}
+                          </span>
+                        }
+                        @if (wp.createdDate) {
+                          <span class="meta-item">
+                            <i class="modus-icons">calendar_today</i>
+                            {{ wp.createdDate | date:'short' }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+        
+        @case ('bom') {
+          <div class="tab-content">
+            <div class="content-header">
+              <h4>Bill of Materials</h4>
+              <div class="content-actions">
+                <modus-wc-button
+                  variant="outlined"
+                  color="secondary"
+                  size="sm"
+                  (buttonClick)="loadBOM()"
+                  [disabled]="bomLoading()">
+                  <i class="modus-icons">refresh</i>
+                  <span>Refresh</span>
+                </modus-wc-button>
+              </div>
+            </div>
+            
+            <div class="bom-list">
+              @if (bomLoading()) {
+                <div class="loading-state">
+                  <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+                  <p>Loading BOM...</p>
+                </div>
+              } @else if (bomError()) {
+                <div class="empty-state">
+                  <i class="modus-icons">error_outline</i>
+                  <p>Error loading BOM</p>
+                  <span class="hint">{{ bomError() }}</span>
+                </div>
+              } @else if (bomParts().length === 0) {
+                <div class="empty-state">
+                  <i class="modus-icons">list_alt</i>
+                  <p>No parts found</p>
+                  <span class="hint">Load models to see parts in the BOM</span>
+                </div>
+              } @else {
+                <!-- BOM Summary -->
+                <div class="bom-summary">
+                  <div class="summary-item">
+                    <span class="summary-label">Total Parts:</span>
+                    <span class="summary-value">{{ bomParts().length }}</span>
+                  </div>
+                </div>
+                
+                <!-- BOM Table -->
+                <div class="bom-table-container">
+                  <table class="bom-table">
+                    <thead>
+                      <tr>
+                        <th>Part #</th>
+                        <th>Name</th>
+                        <th>Family</th>
+                        <th>Dimensions</th>
+                        <th>Material</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (part of bomParts(); track part.id) {
+                        <tr>
+                          <td class="part-number-cell">
+                            @if (part.partNumber && part.partNumber !== '-') {
+                              <span class="part-number-value">{{ part.partNumber }}</span>
+                            } @else {
+                              <span class="part-number-empty">—</span>
+                            }
+                          </td>
+                          <td class="name-cell">
+                            <span class="part-name">{{ part.name }}</span>
+                          </td>
+                          <td class="family-cell">
+                            <span class="family-name">{{ part.familyName }}</span>
+                          </td>
+                          <td class="dimensions-cell">
+                            @if (part.dimensions && part.dimensions !== '-') {
+                              <span class="dimensions-value">{{ part.dimensions }}</span>
+                            } @else {
+                              <span class="dimensions-empty">—</span>
+                            }
+                          </td>
+                          <td class="material-cell">
+                            @if (part.material && part.material !== '-') {
+                              <span class="material-value">{{ part.material }}</span>
+                            } @else {
+                              <span class="material-empty">—</span>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
+
