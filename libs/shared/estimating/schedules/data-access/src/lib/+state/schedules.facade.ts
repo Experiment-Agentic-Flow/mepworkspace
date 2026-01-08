@@ -73,6 +73,10 @@ export class SchedulesFacade {
     this.store.dispatch(stopSignalRHub(hub));
   }
 
+  createAiDesignationCancelled(drawingId: string, itemId: string) {
+    this.store.dispatch(SchedulessActions.createAiDesignationCancelled({ drawingId, itemId }));
+  }
+
   createAiDesignationsCancelled(drawingId) {
     this.store.dispatch(SchedulessActions.createAiDesignationsCancelled({ drawingId }));
   }

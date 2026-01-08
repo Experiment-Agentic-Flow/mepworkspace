@@ -59,6 +59,11 @@ export const createAiDesignationsSuccess = createAction(
   props<{ drawingId: string }>()
 );
 
+export const createAiDesignationCancelled = createAction(
+  '[AI Designations] Create AI Designation Cancelled',
+  props<{ drawingId: string; itemId: string }>()
+);
+
 export const createAiDesignationsCancelled = createAction(
   '[AI Designations] Create AI Designations Cancelled',
   props<{ drawingId: string }>()

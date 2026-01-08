@@ -7,4 +7,5 @@ export interface SelectionRectangleButtonItem {
   aiScheduleTitle: string;
   drawingPngPath: string;
   id: string;
+  itemId?: string;
 }
