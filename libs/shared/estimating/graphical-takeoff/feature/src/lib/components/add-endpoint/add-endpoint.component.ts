@@ -102,7 +102,7 @@ export class AddEndpointComponent {
       this.autoBranchingManager.connectPointsToEndpoint(startPointIds, annotationId);
 
       // reset start points after creating connections
-      this.sharedGraphicalTakeoffFacade.startPointsForConnection.set([]);
+      this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
     }
   }
 
@@ -111,6 +111,6 @@ export class AddEndpointComponent {
     this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
     // reset start points on cancel
-    this.sharedGraphicalTakeoffFacade.startPointsForConnection.set([]);
+    this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
   }
 }
