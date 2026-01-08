@@ -1,0 +1,95 @@
+<!-- FILTERS_TOOLBAR: Filter Toolbar -->
+<div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()">
+  <div class="filter-toolbar-main">
+    <!-- VIEW_TOGGLE: View Toggle -->
+    @if (showViewToggle()) {
+      <div class="view-toggle-group">
+        <modus-wc-button
+          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+          [color]="viewMode() === 'grid' ? 'primary' : 'tertiary'"
+          size="md"
+          ariaLabel="Grid view"
+          (buttonClick)="onViewModeChange('grid')">
+          <i class="modus-icons">view_grid</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+          [color]="viewMode() === 'list' ? 'primary' : 'tertiary'"
+          size="md"
+          ariaLabel="Compact list view"
+          (buttonClick)="onViewModeChange('list')">
+          <i class="modus-icons">view_list</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
+          [color]="viewMode() === 'table' ? 'primary' : 'tertiary'"
+          size="md"
+          ariaLabel="Table view"
+          (buttonClick)="onViewModeChange('table')">
+          <i class="modus-icons">table_chart</i>
+        </modus-wc-button>
+      </div>
+    }
+
+    <!-- Quick Search Input -->
+    <div class="search-input-wrapper">
+      <i class="modus-icons search-icon">search</i>
+      <modus-wc-text-input
+        placeholder="Search projects..."
+        [value]="searchTerm()"
+        (valueChange)="onSearchInputChange($event)"
+        (inputChange)="onSearchInputChange($event)">
+      </modus-wc-text-input>
+    </div>
+
+    <!-- Sort By - Hidden in table view as table has its own sorting -->
+    @if (viewMode() !== 'table') {
+      <div class="custom-dropdown">
+        <button
+          type="button"
+          class="filter-dropdown-trigger"
+          (click)="toggleSortDropdown()">
+          <i class="modus-icons trigger-icon">sort</i>
+          <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
+          <i class="modus-icons expand-icon">
+            @if (showSortDropdown()) {
+              expand_less
+            } @else {
+              expand_more
+            }
+          </i>
+        </button>
+        @if (showSortDropdown()) {
+          <div class="dropdown-menu">
+            @for (option of sortOptions(); track option.value) {
+              <div
+                class="dropdown-item"
+                [class.selected]="sortBy() === option.value"
+                (click)="selectSort(option.value)">
+                {{ option.label }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Hide Completed Toggle -->
+    <div class="hide-completed-toggle">
+      <modus-wc-checkbox
+        label="Hide Completed"
+        [value]="hideCompleted()"
+        (inputChange)="toggleHideCompleted()">
+      </modus-wc-checkbox>
+    </div>
+
+    <!-- Project Count -->
+    <span class="count-text">
+      @if (totalProjects() > 0) {
+        Showing {{ filteredCount() }} of {{ totalProjects() }} projects
+      } @else {
+        {{ filteredCount() }} projects
+      }
+    </span>
+  </div>
+</div>

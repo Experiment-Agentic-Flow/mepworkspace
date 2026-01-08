@@ -1,0 +1,721 @@
+---
+alwaysApply: true
+---
+# Code Quality Standards
+
+## General Principles
+
+### SOLID Principles
+
+#### Single Responsibility
+```typescript
+// ❌ WRONG: Too many responsibilities
+class UserManager {
+  validateUser() {}
+  saveToDatabase() {}
+  sendEmail() {}
+  generateReport() {}
+}
+
+// ✅ CORRECT: Separated concerns
+class UserValidator {
+  validate(user: User): ValidationResult {}
+}
+
+class UserRepository {
+  save(user: User): Promise<void> {}
+}
+
+class EmailService {
+  send(to: string, subject: string): Promise<void> {}
+}
+```
+
+#### Open/Closed
+```typescript
+// ✅ CORRECT: Open for extension, closed for modification
+interface PaymentProcessor {
+  process(amount: number): Promise<void>;
+}
+
+class CreditCardProcessor implements PaymentProcessor {
+  async process(amount: number) {
+    // Credit card logic
+  }
+}
+
+class PayPalProcessor implements PaymentProcessor {
+  async process(amount: number) {
+    // PayPal logic
+  }
+}
+```
+
+#### Liskov Substitution
+```typescript
+// ✅ CORRECT: Derived classes can substitute base class
+class Rectangle {
+  constructor(public width: number, public height: number) {}
+  
+  area(): number {
+    return this.width * this.height;
+  }
+}
+
+// Don't create Square extends Rectangle (violates LSP)
+class Square {
+  constructor(public side: number) {}
+  
+  area(): number {
+    return this.side * this.side;
+  }
+}
+```
+
+#### Interface Segregation
+```typescript
+// ❌ WRONG: Fat interface
+interface Worker {
+  work(): void;
+  eat(): void;
+  sleep(): void;
+}
+
+// ✅ CORRECT: Segregated interfaces
+interface Workable {
+  work(): void;
+}
+
+interface Eatable {
+  eat(): void;
+}
+
+interface Sleepable {
+  sleep(): void;
+}
+```
+
+#### Dependency Inversion
+```typescript
+// ✅ CORRECT: Depend on abstractions
+interface Logger {
+  log(message: string): void;
+}
+
+class ConsoleLogger implements Logger {
+  log(message: string) {
+    console.log(message);
+  }
+}
+
+class UserService {
+  constructor(private logger: Logger) {} // Depends on abstraction
+  
+  createUser(user: User) {
+    this.logger.log(`Creating user: ${user.name}`);
+  }
+}
+```
+
+## DRY (Don't Repeat Yourself)
+
+### Extract Common Logic
+```typescript
+// ❌ WRONG: Repeated code
+function formatProjectName(project: Project): string {
+  return `${project.name} (${project.status})`;
+}
+
+function formatTaskName(task: Task): string {
+  return `${task.name} (${task.status})`;
+}
+
+// ✅ CORRECT: Extracted to utility
+function formatNameWithStatus(name: string, status: string): string {
+  return `${name} (${status})`;
+}
+```
+
+### Use Inheritance/Composition
+```typescript
+// ✅ CORRECT: Base class for common behavior
+abstract class BaseEntity {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+  
+  constructor(id: string) {
+    this.id = id;
+    this.createdAt = new Date();
+    this.updatedAt = new Date();
+  }
+  
+  touch() {
+    this.updatedAt = new Date();
+  }
+}
+
+class Project extends BaseEntity {
+  constructor(id: string, public name: string) {
+    super(id);
+  }
+}
+```
+
+## YAGNI (You Aren't Gonna Need It)
+
+### Don't Over-Engineer
+```typescript
+// ❌ WRONG: Over-engineered
+interface ProjectStrategy {
+  execute(project: Project): void;
+}
+
+class ProjectFactory {
+  createStrategy(type: string): ProjectStrategy {
+    // Complex factory logic
+  }
+}
+
+// ✅ CORRECT: Simple and direct
+function processProject(project: Project) {
+  // Simple implementation
+}
+```
+
+## KISS (Keep It Simple, Stupid)
+
+### Simple Solutions
+```typescript
+// ❌ WRONG: Overly complex
+function isValid(value: string | number | boolean): boolean {
+  if (typeof value === 'string') {
+    return value.length > 0 && value !== 'null' && value !== 'undefined';
+  } else if (typeof value === 'number') {
+    return !isNaN(value) && isFinite(value);
+  } else {
+    return value === true;
+  }
+}
+
+// ✅ CORRECT: Simple and clear
+function isValid(value: string | number | boolean): boolean {
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (typeof value === 'number') return !isNaN(value);
+  return value === true;
+}
+```
+
+## Code Organization
+
+### File Structure
+```
+component-name/
+├── component-name.component.ts    # Component logic
+├── component-name.component.html  # Template
+├── component-name.component.scss  # Styles
+└── component-name.component.spec.ts  # Tests
+```
+
+### Import Organization
+```typescript
+// 1. Angular imports
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+// 2. Third-party imports
+import { Observable } from 'rxjs';
+
+// 3. Application imports
+import { ProjectService } from '@hcworkspace/fabui/projects/data-access';
+import { Project } from '@hcworkspace/fabui/projects/model';
+
+// 4. Relative imports
+import { ProjectCardComponent } from './components/project-card.component';
+```
+
+## Naming Conventions
+
+### Variables and Functions
+```typescript
+// ✅ CORRECT: Descriptive camelCase
+const userProjects = [];
+const isLoading = false;
+
+function calculateTotalCost(items: Item[]): number {
+  return items.reduce((sum, item) => sum + item.price, 0);
+}
+
+// ❌ WRONG: Unclear abbreviations
+const usrPrj = [];
+const isLd = false;
+
+function calc(itms: Item[]): number {
+  return itms.reduce((s, i) => s + i.p, 0);
+}
+```
+
+### Classes and Interfaces
+```typescript
+// ✅ CORRECT: PascalCase nouns
+class ProjectService {}
+interface UserProfile {}
+type ProjectStatus = 'active' | 'completed';
+
+// ❌ WRONG: Not descriptive
+class PS {}
+interface UP {}
+```
+
+### Constants
+```typescript
+// ✅ CORRECT: UPPER_SNAKE_CASE for true constants
+const MAX_RETRY_ATTEMPTS = 3;
+const API_BASE_URL = 'https://api.example.com';
+
+// ✅ CORRECT: camelCase for config objects
+const apiConfig = {
+  baseUrl: 'https://api.example.com',
+  timeout: 5000
+} as const;
+```
+
+### Booleans
+```typescript
+// ✅ CORRECT: Use is/has/can prefix
+const isLoading = true;
+const hasPermission = false;
+const canEdit = true;
+
+// ❌ WRONG
+const loading = true;
+const permission = false;
+const edit = true;
+```
+
+## Comments and Documentation
+
+### When to Comment
+```typescript
+// ✅ CORRECT: Explain WHY, not WHAT
+// Using exponential backoff to avoid overwhelming the API
+// during high-traffic periods
+async function retryWithBackoff(fn: () => Promise<any>) {
+  // Implementation
+}
+
+// ❌ WRONG: Obvious comment
+// Increment counter by 1
+counter++;
+```
+
+### JSDoc for Public APIs
+```typescript
+/**
+ * Calculates project completion percentage
+ * 
+ * @param completedTasks - Number of completed tasks
+ * @param totalTasks - Total number of tasks
+ * @returns Completion percentage (0-100)
+ * @throws {Error} When totalTasks is 0
+ * 
+ * @example
+ * ```typescript
+ * const completion = calculateCompletion(5, 10);
+ * console.log(completion); // 50
+ * ```
+ */
+export function calculateCompletion(
+  completedTasks: number,
+  totalTasks: number
+): number {
+  if (totalTasks === 0) {
+    throw new Error('Total tasks cannot be zero');
+  }
+  return (completedTasks / totalTasks) * 100;
+}
+```
+
+### TODO Comments
+```typescript
+// TODO(username): Add caching layer - Issue #123
+// FIXME: Memory leak when component unmounts - Issue #456
+// HACK: Temporary workaround for IE11 - Remove after IE11 EOL
+```
+
+## Error Handling
+
+### Fail Fast
+```typescript
+// ✅ CORRECT: Validate early
+function processProject(project: Project | null) {
+  if (!project) {
+    throw new Error('Project is required');
+  }
+  
+  // Process with confidence that project exists
+  return project.name.toUpperCase();
+}
+```
+
+### Specific Error Types
+```typescript
+// ✅ CORRECT: Custom error classes
+export class ValidationError extends Error {
+  constructor(message: string, public field: string) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+export class NotFoundError extends Error {
+  constructor(resource: string, id: string) {
+    super(`${resource} not found: ${id}`);
+    this.name = 'NotFoundError';
+  }
+}
+```
+
+### Error Boundaries
+```typescript
+@Component({
+  // ...
+})
+export class ErrorBoundaryComponent {
+  error: Error | null = null;
+  
+  handleError(error: Error) {
+    this.error = error;
+    // Log to error tracking service
+    console.error('Caught error:', error);
+  }
+}
+```
+
+## Performance
+
+### Avoid Premature Optimization
+```typescript
+// ✅ CORRECT: Start simple, optimize if needed
+function filterProjects(projects: Project[], status: string): Project[] {
+  return projects.filter(p => p.status === status);
+}
+
+// ❌ WRONG: Premature optimization
+function filterProjects(projects: Project[], status: string): Project[] {
+  const result: Project[] = [];
+  const len = projects.length;
+  for (let i = 0; i < len; i++) {
+    if (projects[i].status === status) {
+      result[result.length] = projects[i];
+    }
+  }
+  return result;
+}
+```
+
+### Memoization for Expensive Calculations
+```typescript
+import { computed, signal } from '@angular/core';
+
+class ProjectsComponent {
+  projects = signal<Project[]>([]);
+  
+  // Computed signal automatically memoizes
+  completedProjects = computed(() => 
+    this.projects().filter(p => p.status === 'completed')
+  );
+}
+```
+
+### Virtual Scrolling
+```typescript
+// For large lists
+<cdk-virtual-scroll-viewport itemSize="50">
+  @for (project of projects; track project.id) {
+    <app-project-card [project]="project" />
+  }
+</cdk-virtual-scroll-viewport>
+```
+
+## Security
+
+### Sanitize User Input
+```typescript
+import { DomSanitizer } from '@angular/platform-browser';
+
+// ✅ CORRECT: Sanitize HTML
+constructor(private sanitizer: DomSanitizer) {}
+
+getSafeHtml(html: string) {
+  return this.sanitizer.sanitize(SecurityContext.HTML, html);
+}
+```
+
+### Avoid Eval
+```typescript
+// ❌ WRONG: Never use eval
+eval(userInput);
+
+// ✅ CORRECT: Use safe alternatives
+JSON.parse(safeJsonString);
+```
+
+### Prevent XSS
+```html
+<!-- ✅ CORRECT: Angular automatically escapes -->
+<div>{{ userInput }}</div>
+
+<!-- ⚠️ CAUTION: Only use when absolutely necessary -->
+<div [innerHTML]="sanitizedHtml"></div>
+```
+
+## Accessibility
+
+### Semantic HTML
+```html
+<!-- ✅ CORRECT: Semantic elements -->
+<nav>
+  <ul>
+    <li><a href="/home">Home</a></li>
+  </ul>
+</nav>
+
+<main>
+  <article>
+    <h1>Title</h1>
+    <p>Content</p>
+  </article>
+</main>
+
+<!-- ❌ WRONG: Divs everywhere -->
+<div class="nav">
+  <div class="link">Home</div>
+</div>
+```
+
+### ARIA Labels
+```html
+<!-- ✅ CORRECT: Descriptive labels -->
+<button aria-label="Close dialog">×</button>
+<input aria-describedby="email-help" />
+<span id="email-help">Enter your email address</span>
+```
+
+### Keyboard Navigation
+```typescript
+@HostListener('keydown', ['$event'])
+handleKeyboard(event: KeyboardEvent) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    this.onClick();
+    event.preventDefault();
+  }
+}
+```
+
+## Code Smells to Avoid
+
+### Long Functions
+```typescript
+// ❌ WRONG: Function too long (> 50 lines)
+function processData() {
+  // 100 lines of code
+}
+
+// ✅ CORRECT: Broken into smaller functions
+function processData() {
+  const validated = validateData();
+  const transformed = transformData(validated);
+  return saveData(transformed);
+}
+```
+
+### Too Many Parameters
+```typescript
+// ❌ WRONG: Too many parameters
+function createProject(
+  name: string,
+  description: string,
+  status: string,
+  priority: string,
+  startDate: Date,
+  endDate: Date,
+  budget: number
+) {}
+
+// ✅ CORRECT: Use object parameter
+interface CreateProjectParams {
+  name: string;
+  description: string;
+  status: string;
+  priority: string;
+  startDate: Date;
+  endDate: Date;
+  budget: number;
+}
+
+function createProject(params: CreateProjectParams) {}
+```
+
+### Magic Numbers
+```typescript
+// ❌ WRONG: Magic numbers
+if (status === 1) {}
+setTimeout(callback, 5000);
+
+// ✅ CORRECT: Named constants
+const STATUS_ACTIVE = 1;
+const RETRY_DELAY_MS = 5000;
+
+if (status === STATUS_ACTIVE) {}
+setTimeout(callback, RETRY_DELAY_MS);
+```
+
+### Deeply Nested Code
+```typescript
+// ❌ WRONG: Nested if statements
+function process(data: Data | null) {
+  if (data) {
+    if (data.isValid) {
+      if (data.hasPermission) {
+        // Process
+      }
+    }
+  }
+}
+
+// ✅ CORRECT: Early returns
+function process(data: Data | null) {
+  if (!data) return;
+  if (!data.isValid) return;
+  if (!data.hasPermission) return;
+  
+  // Process
+}
+```
+
+## Git Commit Best Practices
+
+### Commit Messages
+```bash
+# ✅ CORRECT: Descriptive conventional commits
+feat(projects): add filter by status functionality
+fix(api): handle null response from projects endpoint
+docs(readme): update installation instructions
+refactor(utils): simplify date formatting function
+test(projects): add tests for project service
+
+# ❌ WRONG: Vague messages
+fixed bug
+update
+wip
+```
+
+### Commit Size
+- Keep commits focused and atomic
+- One logical change per commit
+- Should be revertible without breaking functionality
+
+## Code Review Checklist
+
+### Before Submitting PR
+- [ ] Code follows style guidelines
+- [ ] All tests pass
+- [ ] New tests added for new features
+- [ ] Documentation updated
+- [ ] No console.log() statements
+- [ ] No commented-out code
+- [ ] Type safety maintained (no any)
+- [ ] Accessibility considered
+- [ ] Performance considered
+- [ ] Security reviewed
+
+### Reviewing PR
+- [ ] Code is understandable
+- [ ] Logic is correct
+- [ ] Edge cases handled
+- [ ] Error handling present
+- [ ] Tests are meaningful
+- [ ] No code duplication
+- [ ] Follows project conventions
+- [ ] Performance acceptable
+- [ ] Security concerns addressed
+
+## Linting and Formatting
+
+### ESLint Configuration
+```json
+{
+  "extends": [
+    "eslint:recommended",
+    "@typescript-eslint/recommended"
+  ],
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/explicit-function-return-type": "warn",
+    "no-console": "warn",
+    "max-lines": ["warn", 500],
+    "max-params": ["warn", 4],
+    "complexity": ["warn", 10]
+  }
+}
+```
+
+### Prettier Configuration
+```json
+{
+  "semi": true,
+  "trailingComma": "es5",
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2
+}
+```
+
+## Documentation Standards
+
+### README.md Structure
+```markdown
+# Project Name
+
+Brief description
+
+## Installation
+## Usage
+## Development
+## Testing
+## Deployment
+## Contributing
+## License
+```
+
+### Component Documentation
+- Purpose and responsibility
+- Inputs and outputs
+- Usage examples
+- Known limitations
+
+## Continuous Improvement
+
+### Regular Refactoring
+- Schedule time for technical debt
+- Improve code quality incrementally
+- Don't let technical debt accumulate
+
+### Learn from Mistakes
+- Document lessons learned
+- Update guidelines based on experience
+- Share knowledge with team
+
+### Stay Updated
+- Follow Angular updates
+- Learn new TypeScript features
+- Adopt best practices from community
+
+## Resources
+
+- [Clean Code by Robert C. Martin](https://www.oreilly.com/library/view/clean-code-a/9780136083238/)
+- [Refactoring by Martin Fowler](https://refactoring.com/)
+- [Angular Style Guide](https://angular.dev/style-guide)
+- [TypeScript Best Practices](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html)
+

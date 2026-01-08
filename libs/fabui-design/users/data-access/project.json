@@ -1,0 +1,17 @@
+{
+  "name": "fabui-design-users-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/users/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:fabui", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui-design/users/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-design-users-data-access"]
+    }
+  }
+}

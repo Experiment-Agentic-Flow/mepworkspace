@@ -1,0 +1,222 @@
+// BOM Panel Styles
+// Modus Design System variables
+
+$primary-color: #0063a3;
+$secondary-color: #6a6e79;
+$success-color: #1e8e3e;
+$warning-color: #e49325;
+$danger-color: #da212c;
+
+.bom-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--modus-wc-color-base-100, #fff);
+  overflow: hidden;
+}
+
+// Header
+.bom-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--modus-wc-color-base-200, #f9fafb);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+  flex-shrink: 0;
+  gap: 16px;
+  min-height: 57px;
+  
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--modus-wc-color-base-content, #252a2e);
+      white-space: nowrap;
+    }
+    
+    .item-count-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: $primary-color;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    
+    .load-time {
+      font-size: 12px;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+  }
+  
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    
+    .header-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+      border-radius: 4px;
+      background: var(--modus-wc-color-base-100, #fff);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      
+      .modus-icons {
+        font-size: 18px;
+      }
+      
+      &:hover {
+        background: var(--modus-wc-color-base-200, #f9fafb);
+        color: var(--modus-wc-color-base-content, #252a2e);
+        border-color: var(--modus-wc-color-base-400, #cbcdd6);
+      }
+      
+      &:active {
+        background: var(--modus-wc-color-base-300, #e0e1e3);
+      }
+      
+      &.close-btn {
+        margin-left: 4px;
+        border-color: transparent;
+        
+        &:hover {
+          background: rgba($danger-color, 0.1);
+          color: $danger-color;
+          border-color: rgba($danger-color, 0.2);
+        }
+      }
+    }
+  }
+}
+
+// Content
+.bom-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  
+  fabui-bom-grid {
+    display: block;
+    height: 100%;
+  }
+}
+
+// Loading State
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  
+  modus-wc-progress {
+    width: 200px;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  }
+}
+
+// Error State
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  padding: 24px;
+  
+  .error-icon {
+    font-size: 48px;
+    color: $danger-color;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    text-align: center;
+  }
+}
+
+// Detached mode specific styles
+:host-context(.detached-page) {
+  .bom-panel {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+// Bottom panel layout - keep header same size as side panel, hide summary bar
+:host-context(.layout-bottom) {
+  // Header stays at normal size (same as side panel)
+  // No special styling needed - uses default header styles
+}
+
+// Responsive header for narrow windows
+@media (max-width: 700px) {
+  .bom-panel-header {
+    padding: 10px 12px;
+    
+    .header-left {
+      gap: 8px;
+      
+      .panel-title {
+        font-size: 14px;
+      }
+      
+      .item-count-badge {
+        font-size: 11px;
+        padding: 2px 6px;
+      }
+    }
+    
+    .header-actions {
+      gap: 6px;
+      
+      .header-btn {
+        width: 30px;
+        height: 30px;
+        
+        .modus-icons {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .bom-panel-header {
+    .header-left {
+      .item-count-badge {
+        display: none; // Hide badge on very narrow windows
+      }
+    }
+  }
+}
