@@ -2877,3 +2877,27 @@ $transition-easing: ease;
     opacity: 1;
   }
 }
+
+// Dark mode for quick view sidebar container
+::ng-deep {
+  [data-theme='modus-modern-dark'],
+  [data-theme='modus-classic-dark'] {
+    .quick-view-sidebar {
+      background: var(--modus-wc-color-base-100, #252a2e) !important;
+      border-left-color: var(--modus-wc-color-gray-7, #464b52) !important;
+      border-top-color: var(--modus-wc-color-gray-7, #464b52) !important;
+      
+      .close-sidebar-btn {
+        color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
+        
+        &:hover {
+          background: var(--modus-wc-color-gray-7, #464b52) !important;
+        }
+        
+        &:active {
+          background: var(--modus-wc-color-gray-6, #585c65) !important;
+        }
+      }
+    }
+  }
+}
