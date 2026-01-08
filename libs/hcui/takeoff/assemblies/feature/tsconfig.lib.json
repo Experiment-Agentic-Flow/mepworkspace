@@ -10,5 +10,5 @@
     "lib": ["dom", "es2018"]
   },
   "exclude": ["src/test.ts", "**/*.spec.ts", "jest.config.ts", "**/*.test.ts"],
-  "include": ["**/*.ts", "../data-access/src/lib/transloco.scope.spec.ts"]
+  "include": ["**/*.ts",]
 }
