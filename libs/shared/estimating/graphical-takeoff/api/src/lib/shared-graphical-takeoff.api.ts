@@ -161,7 +161,7 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract readonly isSelectingEndpointOnDrawing: Signal<boolean>;
 
-  abstract readonly isCreatingNewEndpointOnDrawing: Signal<boolean>;
+  abstract readonly isCreatingEndpointOnDrawing: Signal<boolean>;
 
   /**
    * Sets the active canvas tool.

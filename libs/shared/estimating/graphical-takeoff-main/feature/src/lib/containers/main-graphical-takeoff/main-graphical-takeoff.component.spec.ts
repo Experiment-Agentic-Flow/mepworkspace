@@ -152,7 +152,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       closeRightCanvasPanel: jest.fn(),
       cancelRun: jest.fn(),
       cancelSelectEndpointMode: jest.fn(),
+      cancelCreateEndpointOnDrawing: jest.fn(),
       isSelectingEndpointOnDrawing: signal(false),
+      isCreatingEndpointOnDrawing: signal(false),
       canvasTool: signal<CanvasTool>(undefined),
       get splitMode() {
         return signal(undefined);
@@ -648,6 +650,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(drawingCanvasSnackbarService.toggleSelectEndpoint).toHaveBeenCalledWith(true);
+    });
+
+    it('should call snackbarService.toggleCreateEndpointOnDrawing when isCreatingEndpointOnDrawing changes', () => {
+      const isCreatingEndpointSignal = signal(false);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'isCreatingEndpointOnDrawing').mockImplementation(isCreatingEndpointSignal);
+      createComponent();
+
+      expect(drawingCanvasSnackbarService.toggleCreateEndpointOnDrawing).toHaveBeenCalledWith(false);
+
+      isCreatingEndpointSignal.set(true);
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleCreateEndpointOnDrawing).toHaveBeenCalledWith(true);
     });
 
     describe('right canvas panel', () => {
@@ -1653,6 +1668,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().onCancelSelectEndpoint();
 
       expect(sharedGraphicalTakeoffApi.cancelSelectEndpointMode).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCancelCreateEndpointOnDrawing', () => {
+    it('should call cancelSelectEndpointMode on sharedGraphicalTakeoffApi', () => {
+      createComponent().onCancelCreateEndpointOnDrawing();
+
+      expect(sharedGraphicalTakeoffApi.cancelCreateEndpointOnDrawing).toHaveBeenCalled();
     });
   });
 
