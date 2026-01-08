@@ -1,0 +1,17 @@
+{
+  "name": "fabui-employees-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/employees/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:fabui", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/employees/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-employees-data-access"]
+    }
+  }
+}

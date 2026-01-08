@@ -1,14 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { StateService } from '@hcworkspace/shared/application/guard/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 export const canActivateWithFeature: CanActivateFn = (next) => {
-  const stateService = inject(StateService);
   const router = inject(Router);
+  const licenseApi = inject(LicenseApi);
 
-  return stateService.license$.pipe(
+  return licenseApi.license$.pipe(
     switchMap((license) => {
       if (license.features.indexOf(next.data?.featureGuard?.name) > -1) {
         return of(true);

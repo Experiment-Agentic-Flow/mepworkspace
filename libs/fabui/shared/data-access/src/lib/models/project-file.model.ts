@@ -1,3 +1,6 @@
+// *** IMPORTANT ***
+// This shared/data-access model iscurrently only used by the Sandbox projects-demo component and will be dropped in the future.
+
 /**
  * Project File Model
  * Represents a fabrication project file in the system

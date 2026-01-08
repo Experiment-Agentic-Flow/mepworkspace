@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ManageViewComponent } from './components/manage-view/manage-view.component';
-import { DxButtonModule, DxMenuModule, DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule, DxMenuModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CreateViewComponent } from './components/create-view/create-view.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -22,6 +22,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     DxPopupModule,
     DxMenuModule,
     DxButtonModule,
+    DxTooltipModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedLegacyUiModule,
   ],

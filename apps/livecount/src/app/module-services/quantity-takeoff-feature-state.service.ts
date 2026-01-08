@@ -20,8 +20,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
   annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
   views$: Observable<View[]> = this.mepGridViewsFacade.views$;
-  selectedView$: Observable<View> = this.mepGridViewsFacade.selectedView$;
-  isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
   allDocumentNames: { id: string; name: string }[] = [];
   activeDrawing$: Observable<Drawing> = this.drawingsFacade.selectedDrawing$;
@@ -29,7 +27,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
   loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
-  setIsGridUpdated = (isUpdated: boolean) => this.mepGridViewsFacade.setIsGridUpdated(isUpdated);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

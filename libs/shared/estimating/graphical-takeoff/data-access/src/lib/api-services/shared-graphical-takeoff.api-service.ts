@@ -1,7 +1,7 @@
 import { computed, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -43,9 +43,17 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
       return undefined;
     }
 
-    const group = takeoffInProgress.isLinkToEstimatingStep
-      ? this.annotationsApi.selectedAnnotationGroups()[0]
-      : this.currentAnnotation();
+    let group: AnnotationGroup;
+    if (takeoffInProgress.isLinkToEstimatingStep) {
+      group = this.annotationsApi.selectedAnnotationGroups()[0];
+    } else if (this.currentAnnotation()) {
+      group = this.currentAnnotation();
+    } else if (this.isMultiPageRunInProgress()) {
+      const { multiPageId } = this.multiPageRunInfo();
+      const pendingGroups = Object.values(this.pendingGroups());
+      group = pendingGroups.find((g) => g.multiPageId === multiPageId);
+    }
+
     if (!group?.annotations) {
       return undefined;
     }
@@ -94,6 +102,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
+
+  pendingGroups = this.annotationsApi.pendingAnnotationGroups;
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
