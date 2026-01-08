@@ -2,6 +2,13 @@ import { Project } from '@hcworkspace/fabui/projects/models';
 import { formatDateShortMonth, getProjectAddress } from './format-helpers';
 
 describe('getProjectAddress', () => {
+  const locationOptions = [
+    { value: 'north-america', label: 'North America' },
+    { value: 'europe', label: 'Europe' },
+    { value: 'asia', label: 'Asia' },
+    { value: 'australia', label: 'Australia' },
+  ];
+
   it('should return formatted address when all shipping fields are provided', () => {
     const project: Partial<Project> = {
       shippingStreetAddress: '123 Main St',
@@ -9,7 +16,7 @@ describe('getProjectAddress', () => {
       shippingProvinceState: 'NY',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('123 Main St, New York, NY');
   });
@@ -20,7 +27,7 @@ describe('getProjectAddress', () => {
       shippingCity: 'Los Angeles',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('456 Oak Ave, Los Angeles');
   });
@@ -31,7 +38,7 @@ describe('getProjectAddress', () => {
       shippingProvinceState: 'IL',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('Chicago, IL');
   });
@@ -41,7 +48,7 @@ describe('getProjectAddress', () => {
       shippingStreetAddress: '789 Pine Rd',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('789 Pine Rd');
   });
@@ -51,7 +58,7 @@ describe('getProjectAddress', () => {
       location: 'north-america',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('North America');
   });
@@ -61,7 +68,7 @@ describe('getProjectAddress', () => {
       location: 'europe',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('Europe');
   });
@@ -71,7 +78,7 @@ describe('getProjectAddress', () => {
       location: 'asia',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('Asia');
   });
@@ -81,7 +88,7 @@ describe('getProjectAddress', () => {
       location: 'australia',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('Australia');
   });
@@ -91,7 +98,7 @@ describe('getProjectAddress', () => {
       location: 'unknown-region',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('No location specified');
   });
@@ -99,7 +106,7 @@ describe('getProjectAddress', () => {
   it('should return "No location specified" when no shipping fields or location are provided', () => {
     const project: Partial<Project> = {};
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('No location specified');
   });
@@ -112,7 +119,7 @@ describe('getProjectAddress', () => {
       location: 'europe',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('321 Elm St, Boston, MA');
   });
@@ -125,7 +132,7 @@ describe('getProjectAddress', () => {
       location: 'asia',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('Asia');
   });
@@ -138,7 +145,7 @@ describe('getProjectAddress', () => {
       location: 'australia',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('Australia');
   });
@@ -151,7 +158,7 @@ describe('getProjectAddress', () => {
       location: 'north-america',
     };
 
-    const result = getProjectAddress(project as Project);
+    const result = getProjectAddress(project as Project, locationOptions);
 
     expect(result).toBe('North America');
   });
