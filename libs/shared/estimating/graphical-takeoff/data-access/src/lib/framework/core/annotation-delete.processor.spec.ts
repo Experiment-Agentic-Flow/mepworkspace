@@ -21,7 +21,6 @@ import { SelectionRectangleService } from '../../services/selection-rectangle.se
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import AnnotationSaveProcessor from './annotation-save-processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
-import { AnnotationReverter } from './annotation.reverter';
 import Calculate from './calculate';
 import Connection from './connection';
 import Selector from './selector';
@@ -32,7 +31,6 @@ import WorkspaceUtil from './utilities.workspace';
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
-  let annotationReverter: AnnotationReverter;
   let annotationsApi: AnnotationsApi;
   let calculate: Calculate;
   let connection: Connection;
@@ -57,9 +55,6 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
-
-    annotationReverter = MockService(AnnotationReverter);
-    spyOnAllFunctions(annotationReverter);
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -108,7 +103,6 @@ describe('AnnotationDeleteProcessor', () => {
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: AnnotationReverter, useValue: annotationReverter },
         { provide: Calculate, useValue: calculate },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -235,7 +229,7 @@ describe('AnnotationDeleteProcessor', () => {
       const objectDeleted = annotationDeleteProcessor.deleteObjects([selectionRectangle]);
 
       expect(objectDeleted).toBe(false);
-      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith("123");
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith('123');
     });
 
     describe('delete Linked View', () => {
@@ -297,37 +291,13 @@ describe('AnnotationDeleteProcessor', () => {
     });
 
     describe('if deleting multiple circles in connected line', () => {
-      let expectedToBeReverted;
       beforeEach(() => {
-        expectedToBeReverted = {};
-
         ObjectUtils.destroy = jest.fn().mockImplementation((obj) => {
           obj && delete obj.canvas;
           const group = spyResults.Selector.getObjectGroup;
           const index = group.indexOf(obj);
           if (index >= 0) {
             group.splice(index, 1);
-          }
-        });
-        annotationReverter.registerObjectToRevert = jest.fn().mockImplementation((obj) => {
-          // ASSERT at the time they are registered, they should only be modified after!
-          const expected = expectedToBeReverted[obj.id];
-          if (expected) {
-            expect(obj.canvas).toBeDefined();
-
-            const connectionIds = obj.connectionIds as ObjectConnectionIds[];
-            const connection1Id = connectionIds?.find((c) => c.attach === 'end');
-            expect(connection1Id?.lineId).toBe(expected.line1Id);
-            const connection2Id = connectionIds?.find((c) => c.attach === 'start');
-            expect(connection2Id?.lineId).toBe(expected.line2Id);
-
-            const connections = obj.connections as ObjectConnection[];
-            const connection1 = connections?.find((c) => c.attach === 'end');
-            expect(connection1?.line).toBe(expected.line1);
-            const connection2 = connections?.find((c) => c.attach === 'start');
-            expect(connection2?.line).toBe(expected.line2);
-
-            delete expectedToBeReverted[obj.id];
           }
         });
       });
@@ -348,29 +318,12 @@ describe('AnnotationDeleteProcessor', () => {
 
         spyResults.Selector.getObjectGroup = [...connectedLine];
 
-        expectedToBeReverted = {
-          [connectedLine[0].id]: {
-            line2: connectedLine[1],
-            line2Id: connectedLine[1].id,
-          },
-          [connectedLine[1].id]: {},
-          [connectedLine[2].id]: {
-            line1: connectedLine[1],
-            line1Id: connectedLine[1].id,
-            line2: connectedLine[3],
-            line2Id: connectedLine[3].id,
-          },
-          [connectedLine[3].id]: {},
-        };
-
         // ACT
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
         expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
-        expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
-        expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
-        expect(annotationReverter.revert).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas).toHaveBeenCalled();
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
@@ -425,31 +378,12 @@ describe('AnnotationDeleteProcessor', () => {
 
         spyResults.Selector.getObjectGroup = [...connectedLine];
 
-        expectedToBeReverted = {
-          [connectedLine[2].id]: {
-            line1: connectedLine[1],
-            line1Id: connectedLine[1].id,
-            line2: connectedLine[3],
-            line2Id: connectedLine[3].id,
-          },
-          [connectedLine[3].id]: {},
-          [connectedLine[4].id]: {
-            line1: connectedLine[3],
-            line1Id: connectedLine[3].id,
-            line2: connectedLine[5],
-            line2Id: connectedLine[5].id,
-          },
-          [connectedLine[5].id]: {},
-        };
-
         // ACT
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
         expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
-        expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
-        expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
-        expect(annotationReverter.revert).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas).toHaveBeenCalled();
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
@@ -472,8 +406,7 @@ describe('AnnotationDeleteProcessor', () => {
         // ASSERT
         expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
-        expect(annotationReverter.revert).not.toHaveBeenCalled();
-        expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas).not.toHaveBeenCalled();
       });
 
       it('should clear objects registered to be reverted', () => {
@@ -494,8 +427,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ASSERT
         expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
-        expect(annotationReverter.revert).not.toHaveBeenCalled();
-        expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas).not.toHaveBeenCalled();
       });
     });
 

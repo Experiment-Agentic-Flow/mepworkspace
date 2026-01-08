@@ -1,6 +1,6 @@
 {
-  "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
-  "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
+  "discountMultiplierGreater": "La valeur doit être comprise entre 0 et 10",
+  "netPrice": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
   "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
@@ -9,16 +9,21 @@
   "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "replace": "Remplacer",
-  "enabledReplaceButtonTooltip": "Remplacer l'article",
+  "enabledReplaceItemButtonTooltip": "Remplacer l'article",
+  "enabledReplaceAssemblyButtonTooltip": "Remplacer l'assemblage",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
+  "disabledReplaceButtonTooltipForReplaceAssemblyFeature": "Pour remplacer un élément ou un assemblage, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Les assemblages ne peuvent pas être remplacés",
   "disabledReplaceTypicalTooltip": "Les documents typiques ne peuvent pas être remplacés",
-  "disabeldReplaceDesignationTooltip": "Les désignations ne peuvent pas être remplacées",
+  "disabledReplaceDesignationTooltip": "Les désignations ne peuvent pas être remplacées",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
+  "unlink": "Dissocier",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
   "linkButtonTooltip": "Associer un article à une annotation",
+  "link": "Associer",
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
+  "typicalsDisabledLinkButtonTooltip": "Typiques ne peuvent pas être liés à des annotations",
   "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "Pour modifier un assemblage, un type ou une désignation, sélectionnez l'un des éléments suivants",
   "disabledEditAssemblyOrDesignationButtonTooltip": "Pour modifier un assemblage ou une désignation, sélectionnez l'un des éléments suivants",
   "disabledEditAssemblyOrTypicalButtonTooltip": "Pour modifier un assemblage ou un type, sélectionnez l'un des éléments suivants",
@@ -111,6 +116,25 @@
     "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles",
     "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés.",
     "replaceFavoritesLuckinsError": "Échec du remplacement de l'élément par le favori sélectionné"
+  },
+  "replaceAssembly": {
+    "title": "Remplacer l'assemblage",
+    "closeButtonTooltip": "Fermer",
+    "cancel": "Annuler",
+    "replaceButton": "Remplacer l'assemblage",
+    "searchForReplacementTitle": "Rechercher un remplacement",
+    "assemblyToReplace": "Assemblage à remplacer",
+    "selectReplacement": "Remplacement sélectionné",
+    "replaceCheckboxText": "Remplacer tous les assemblages identiques {{numberOfAssemblies}} dans la piste d'audit",
+    "grid": {
+      "takeoffType": "Type de décollage",
+      "count": "Nombre",
+      "length": "Longueur",
+      "lengthAndCount": "Nombre et longueur",
+      "assemblyDescription": "Description de l'assemblage",
+      "totalPrice": "Prix total",
+      "totalLabor": "Main d'œuvre totale (heures)"
+    }
   },
   "footer": {
     "nextSummary": "Suivant: Aperçu"

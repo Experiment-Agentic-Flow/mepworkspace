@@ -1,0 +1,43 @@
+/* Viewer 3D Page Styles */
+
+.viewer-container {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fix FormattingSettings styling when embedded in Corsa */
+::ng-deep .formatting-settings-container .input-group {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 16px !important;
+  width: 100% !important;
+  margin-bottom: 16px !important;
+}
+
+::ng-deep .formatting-settings-container .input-group select,
+::ng-deep .formatting-settings-container .input-group .settings-select {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+::ng-deep .formatting-settings-container fieldset {
+  display: block !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 0 20px 0 !important;
+}
+
+::ng-deep .formatting-settings-container legend {
+  display: block !important;
+  width: 100% !important;
+  margin-bottom: 8px !important;
+}
+
+::ng-deep .formatting-settings-container label {
+  display: block !important;
+  width: 100% !important;
+}
+

@@ -19,30 +19,33 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { AvoidanceAreaAnnotationToolHandler } from './avoidance-area-annotation.tool-handler';
 
 describe('AvoidanceAreaAnnotationToolHandler', () => {
   let tool: AvoidanceAreaAnnotationToolHandler;
 
   let canvas: Canvas;
+
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
   let utilities: Utilities;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
       saveAnnotationObjects: jest.fn().mockName('saveAnnotationObjects').mockImplementation(),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('serializeAllObjects')
-        .mockImplementation((objects) => objects),
     });
 
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -86,6 +89,7 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       providers: [
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
@@ -157,8 +161,7 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       expect(objectFactory.buildLine).toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(mockLine);
       expect(canvas.add).toHaveBeenCalledExactlyOnceWith(mockLine);
-      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledExactlyOnceWith(tool['objectsToRemove']);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalled();
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it('should set pointer to polar coordinates if polar is active', () => {
@@ -186,6 +189,38 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
 
       const lastCallArgs = buildLineCalls[1][1];
       expect(lastCallArgs).toEqual([3, 4, 3, 4]);
+    });
+
+    it('should set current annotation group from polygon when valid', () => {
+      const event = { e: { button: 0 } };
+      const mockLine: any = {
+        id: 'line1',
+        x1: 37,
+        y1: 240,
+        x2: 37,
+        y2: 240,
+        set: jest.fn(),
+        setCoords: jest.fn(),
+      };
+      (objectFactory.buildLine as jest.Mock).mockReturnValue(mockLine);
+
+      const polygon = { id: 'polygon1' } as any as FabricAvoidanceAreaAnnotation;
+      jest.spyOn(objectFactory, 'buildAvoidanceArea').mockReturnValue(polygon);
+
+      tool.onMouseUp(event);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
+
+      jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mockClear();
+      tool.onMouseUp(event);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
+
+      jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mockClear();
+      tool.onMouseUp(event);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([polygon]);
+
+      jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mockClear();
+      tool.undoInRun();
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
     });
   });
 
@@ -309,16 +344,13 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       expect(polygon.setCoords).toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(polygon);
       expect(canvas.add).toHaveBeenCalledWith(polygon);
-      expect(canvas.remove).toHaveBeenCalledTimes(2);
+      expect(canvas.remove).toHaveBeenCalledOnce();
       expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledWith([polygon]);
       expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([polygon], {
-        isNew: true,
-        notify: false,
-        runEnded: true,
         actionType: ActionType.createGroup,
       });
       expect(canvas.requestRenderAll).toHaveBeenCalled();
-      const pointsOfPolygon = (objectFactory.buildAvoidanceArea as jest.Mock).mock.calls[0][1];
+      const pointsOfPolygon = (objectFactory.buildAvoidanceArea as jest.Mock).mock.lastCall[1];
       expect(pointsOfPolygon.length).toBe(3);
       expect(pointsOfPolygon).toEqual([
         { x: 3, y: 4 },
@@ -343,16 +375,12 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
 
       tool.endRun();
 
-      expect(canvas.remove).toHaveBeenCalledTimes(2);
-      const removeCalls = (canvas.remove as jest.Mock).mock.calls;
-      expect(removeCalls[0]).toEqual([mockLine, mockLine, mockLine]);
-      expect(removeCalls[1]).toEqual([polygon]);
+      expect(canvas.remove).toHaveBeenCalledExactlyOnceWith(mockLine, mockLine, mockLine);
 
       // Now the run should be ended
       expect(tool['runStarted']).toBe(false);
       expect(tool['line']).toBeNull();
       expect(tool['objectsToRemove'].length).toBe(0);
-      expect(tool['objectsToSave'].length).toBe(0);
     });
   });
 
@@ -400,8 +428,7 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       tool.onMouseUp(mouseUpEvent);
       tool.onMouseUp(mouseUpEvent); // Add a second line to allow undo
 
-      (annotationSaveProcessor.serializeAllObjects as jest.Mock).mockClear();
-      (sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup as jest.Mock).mockClear();
+      (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mockClear();
 
       expect(tool['objectsToRemove'].length).toBe(2);
 
@@ -410,8 +437,7 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       expect(tool['objectsToRemove'].length).toBe(1);
       expect(ObjectUtils.destroy).toHaveBeenCalledWith(lastLine);
 
-      expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledExactlyOnceWith(tool['objectsToRemove']);
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(1);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
     });
   });
 });

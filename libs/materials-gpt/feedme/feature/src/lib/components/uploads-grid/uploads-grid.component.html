@@ -6,28 +6,38 @@
       <ng-template ngPluralCase="other">files</ng-template>
     </ng-container>
   </p>
+  <mep-uploads-grid-search
+    *ngIf="searchEnabled"
+    [searchText]="searchText"
+    (searchTextChange)="searchTextChange($event)"
+  ></mep-uploads-grid-search>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
       id="product-grid-container"
+      noDataText="No results found"
       [dataSource]="dataSource"
       [height]="'75vh'"
       [showBorders]="false"
-      [remoteOperations]="{ paging: true }"
+      [remoteOperations]="{ paging: true, sorting: true }"
       [columnAutoWidth]="true"
       [paging]="{ pageSize: 15 }"
       [scrolling]="{ useNative: false }"
+      [sorting]="{ mode: 'single' }"
+      (onContentReady)="onGridContentReady()"
     >
       >
       <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
+      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="fileName"
         caption="File Name"
         alignment="left"
         cellTemplate="fileName"
-        class="file-name"
+        [minWidth]="600"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <span class="file-name-text" [attr.id]="'file-name-' + mkc.data.id">
@@ -47,13 +57,15 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
+        sortOrder="desc"
         dataField="uploadedAt"
         caption="Date Uploaded"
         dataType="date"
         cellTemplate="uploadedAt"
         alignment="left"
-        class="uploaded-at"
+        [minWidth]="200"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
           <div class="request-date-data-row">
@@ -63,12 +75,13 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="status"
         caption="Status"
         cellTemplate="status"
         alignment="left"
-        class="status"
+        [minWidth]="300"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
@@ -94,11 +107,13 @@
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
-        [allowSorting]="false"
+        [allowSorting]="true"
+        [allowFiltering]="false"
         dataField="documentType"
         caption="Document Type"
         cellTemplate="documentType"
         alignment="left"
+        [minWidth]="300"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">
@@ -109,11 +124,14 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
+        [allowFiltering]="false"
         dataField="action"
         cellTemplate="action"
         caption=""
         alignment="center"
         [width]="100"
+        fixed="true"
+        fixedPosition="right"
       >
         <div *dxTemplate="let mkc of 'action'">
           <ng-container *ngIf="mkc.data.status === uploadStatus.Completed || mkc.data.status === uploadStatus.Failed">

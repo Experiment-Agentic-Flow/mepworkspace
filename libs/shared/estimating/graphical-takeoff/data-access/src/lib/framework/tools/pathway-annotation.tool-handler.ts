@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -9,7 +9,6 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
@@ -18,27 +17,24 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PathwayAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly connection = inject(Connection);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly utilities = inject(Utilities);
+
   private runStarted = false;
   private readonly lines: FabricPathwayLineAnnotation[] = [];
   private readonly objectsToSave: FabricPathwayAnnotation[] = [];
-
-  constructor(
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private annotationStylesApi: AnnotationStylesApi,
-    private connection: Connection,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private translocoService: TranslocoService,
-    private utilities: Utilities
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -71,8 +67,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.push(line);
     this.canvas.add(line);
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
   }
@@ -99,8 +94,17 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    return this.objectsToSave.length > 0 && this.lines.length >= 2;
+  }
+
   endRun() {
-    if (!(this.objectsToSave.length > 0 && this.lines.length >= 2)) {
+    if (!this.canEndRun()) {
       return;
     }
 
@@ -113,8 +117,6 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas(objectsToSave);
 
     this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      isNew: true,
-      notify: false,
       actionType: ActionType.createGroup,
     });
 

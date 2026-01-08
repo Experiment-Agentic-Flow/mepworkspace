@@ -1,13 +1,13 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SchedulesService } from './schedules.service';
-import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { SCHEDULES_BASE_URI } from '@hcworkspace/shared/estimating/schedules/tokens';
 
 describe('AiDesignationsService ', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [SchedulesService, { provide: ASSEMBLY_BASE_URI, useValue: 'http://assemblies.service' }],
+      providers: [SchedulesService, { provide: SCHEDULES_BASE_URI, useValue: 'http://assemblies.service' }],
     });
   });
 

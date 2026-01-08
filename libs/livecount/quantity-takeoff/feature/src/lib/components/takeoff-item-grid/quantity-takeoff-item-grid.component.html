@@ -17,28 +17,42 @@
 </div>
 
 <ng-template #viewSelector>
-  <mep-view-selector></mep-view-selector>
+  <mep-view-selector [disabled]="isAddTakeoffWorkflowActive()"></mep-view-selector>
 </ng-template>
 <ng-template #viewMenus>
   <mep-view-options
+    [disabled]="isAddTakeoffWorkflowActive()"
     (discardViewChanges)="updateGridState()"
     (saveViewChanges)="saveCurrentGridState()"
   ></mep-view-options>
+</ng-template>
+<ng-template #threeDViewToggle>
+  <svg-icon
+    class="threeD-view-toggle"
+    (click)="viewToggleButtonClicked()"
+    [src]="show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg'"
+    [class.disabled]="isAddTakeoffWorkflowActive()"
+  ></svg-icon>
 </ng-template>
 
 <ng-template #managePropertiesButton>
   <mep-manage-property-button
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
+    [disabled]="isAddTakeoffWorkflowActive()"
     (columnConfigApplied)="onColumnConfigurationApplied($event)"
     (managePropertyPopupClosed)="onManagePropertiesDialogClosed()"
   ></mep-manage-property-button>
 </ng-template>
 
 <ng-template #defineTakeoffItemsButton>
-  <mep-define-takeoff-items (groupingDefinitionUpdated)="onGroupingDefinitionUpdated()"> </mep-define-takeoff-items>
+  <mep-define-takeoff-items
+    [disabled]="isAddTakeoffWorkflowActive()"
+    (groupingDefinitionUpdated)="onGroupingDefinitionUpdated()"
+  >
+  </mep-define-takeoff-items>
 </ng-template>
 
 <ng-template #dividerTemplate>
-  <img src="assets/shared/images/divider.svg" class="view-divider" alt="" />
+  <svg-icon [src]="'assets/shared/images/divider.svg'" [class.disabled]="isAddTakeoffWorkflowActive()"></svg-icon>
 </ng-template>

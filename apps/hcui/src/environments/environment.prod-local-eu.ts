@@ -20,9 +20,6 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   features: {
-    settings: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
     isProjectAddressVisible: false,

@@ -3,12 +3,8 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
-  AreaTakeoffAnnotation,
-  DimensionAnnotation,
   DrawingCount,
   MultiDrawingLink,
-  RectangleAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
@@ -28,7 +24,7 @@ describe('AnnotationQuantityProcessor', () => {
     annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
   });
 
-  describe('getGroupQuantities', () => {
+  describe('getMeasurementQuantities', () => {
     it('should return quantities of annotations', () => {
       const mockQuantities = {
         totalCount: 1,
@@ -39,12 +35,12 @@ describe('AnnotationQuantityProcessor', () => {
         countedLength: 6,
         totalArea: 0,
       };
-      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue(mockQuantities);
+      jest.spyOn(annotationQuantityProcessor, 'getIndividualGroupQuantities').mockReturnValue(mockQuantities);
       const group = { annotations: [] } as AnnotationGroup;
 
-      const result = annotationQuantityProcessor.getGroupQuantities(group);
+      const result = annotationQuantityProcessor.getMeasurementQuantities(group);
 
-      expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalledWith([]);
+      expect(annotationQuantityProcessor.getIndividualGroupQuantities).toHaveBeenCalledWith(group);
       expect(result).toBe(mockQuantities);
     });
 
@@ -114,7 +110,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      let result = annotationQuantityProcessor.getGroupQuantities(annotationGroup1);
+      let result = annotationQuantityProcessor.getMeasurementQuantities(annotationGroup1);
       expect(result).toEqual(expectedResult);
 
       const annotationGroup2 = {
@@ -134,7 +130,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      result = annotationQuantityProcessor.getGroupQuantities(annotationGroup2);
+      result = annotationQuantityProcessor.getMeasurementQuantities(annotationGroup2);
       expect(result).toEqual(expectedResult);
 
       const annotationGroup3 = {
@@ -150,7 +146,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      result = annotationQuantityProcessor.getGroupQuantities(annotationGroup3);
+      result = annotationQuantityProcessor.getMeasurementQuantities(annotationGroup3);
       expect(result).toEqual(expectedResult);
     });
 
@@ -193,7 +189,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
+      jest.spyOn(annotationQuantityProcessor, 'getIndividualGroupQuantities').mockReturnValue({
         totalCount: 5,
         countedCount: 4,
         totalSegments: 7,
@@ -203,7 +199,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalArea: 0,
       });
 
-      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+      const result = annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
       expect(result).toEqual({
         countedCount: 9,
         countedLength: 51,
@@ -226,7 +222,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
+      jest.spyOn(annotationQuantityProcessor, 'getIndividualGroupQuantities').mockReturnValue({
         totalCount: 5,
         countedCount: 4,
         totalSegments: 7,
@@ -236,7 +232,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalArea: 0,
       });
 
-      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+      const result = annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
       expect(result).toEqual({
         totalCount: 5,
         countedCount: 4,
@@ -249,19 +245,21 @@ describe('AnnotationQuantityProcessor', () => {
     });
   });
 
-  describe('getQuantities()', () => {
+  describe('getIndividualGroupQuantities()', () => {
     it(`should only add an annotation to the countedLength if
       length > 0
       groupType is not equal to pointGroup
       counted is true`, () => {
-      const groupCount = annotationQuantityProcessor.getQuantities([
-        { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: -1, counted: true },
-        { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
-        { groupType: AnnotationGroupType.manualCountTakeoff, type: AnnotationType.circle, length: 10, counted: true },
-        { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 100, counted: false },
-        { groupType: 'test' as AnnotationGroupType, type: AnnotationType.line, length: 1000, counted: null },
-        { groupType: 'test' as AnnotationGroupType, type: AnnotationType.line, length: 10000 },
-      ] as UngroupedAnnotation[]);
+      const groupCount = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: -1, counted: true },
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
+          { groupType: AnnotationGroupType.manualCountTakeoff, type: AnnotationType.circle, length: 10, counted: true },
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 100, counted: false },
+          { groupType: 'test' as AnnotationGroupType, type: AnnotationType.line, length: 1000, counted: null },
+          { groupType: 'test' as AnnotationGroupType, type: AnnotationType.line, length: 10000 },
+        ],
+      } as AnnotationGroup);
 
       expect(groupCount.countedLength).toEqual(1);
     });
@@ -270,112 +268,118 @@ describe('AnnotationQuantityProcessor', () => {
       length > 0
       groupType is not equal to pointGroup
       counted is true`, () => {
-      const groupCount = annotationQuantityProcessor.getQuantities([
-        { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 100, counted: true },
-        { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, length: 1, counted: true },
-      ] as UngroupedAnnotation[]);
+      const groupCount = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 100, counted: true },
+          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, length: 1, counted: true },
+        ],
+      } as AnnotationGroup);
 
       expect(groupCount.countedLength).toEqual(100);
     });
 
     it('should not return length for search results', () => {
-      const result = annotationQuantityProcessor.getQuantities([
-        { groupType: AnnotationGroupType.autoCountTakeoff, type: AnnotationType.circle, length: 3, counted: true },
-        { groupType: AnnotationGroupType.autoCountTakeoff, type: AnnotationType.circle, length: 4, counted: true },
-      ] as UngroupedAnnotation[]);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { groupType: AnnotationGroupType.autoCountTakeoff, type: AnnotationType.circle, length: 3, counted: true },
+          { groupType: AnnotationGroupType.autoCountTakeoff, type: AnnotationType.circle, length: 4, counted: true },
+        ],
+      } as AnnotationGroup);
       expect(result.countedLength).toBe(0);
       expect(result.totalLength).toBe(0);
     });
 
     it('countedCount should include every counted circle', () => {
-      const annotations = [
-        { type: AnnotationType.circle, counted: true },
-        { type: AnnotationType.circle, counted: true },
-      ] as UngroupedAnnotation[];
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { type: AnnotationType.circle, counted: true },
+          { type: AnnotationType.circle, counted: true },
+        ],
+      } as AnnotationGroup);
       expect(result.countedCount).toEqual(2);
     });
 
     it('countedLength should have only 2 decimals', () => {
-      const annotations = [
-        { type: AnnotationType.line, length: 10.12, counted: true },
-        { type: AnnotationType.line, length: 12.222, counted: true },
-      ] as UngroupedAnnotation[];
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { type: AnnotationType.line, length: 10.12, counted: true },
+          { type: AnnotationType.line, length: 12.222, counted: true },
+        ],
+      } as AnnotationGroup);
       expect(result.countedLength).toEqual(22.34);
     });
 
     it('totalArea should have only 2 decimals', () => {
-      const annotations = [
-        { type: AnnotationType.polygon, area: 12.345, groupType: AnnotationGroupType.areaTakeoff },
-      ] as UngroupedAnnotation[];
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [{ type: AnnotationType.polygon, area: 12.345, groupType: AnnotationGroupType.areaTakeoff }],
+      } as AnnotationGroup);
       expect(result.totalArea).toEqual(12.35);
     });
 
     it('should calculate `totalArea` for annotations with groupType = `areaAnnotation`', () => {
-      const annotations = [
-        { type: AnnotationType.polygon, area: 12.347, groupType: AnnotationGroupType.areaTakeoff },
-      ] as UngroupedAnnotation[];
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [{ type: AnnotationType.polygon, area: 12.347, groupType: AnnotationGroupType.areaTakeoff }],
+      } as AnnotationGroup);
       expect(result.totalArea).toEqual(12.35);
     });
 
     it('should not return area for point group', () => {
-      const result = annotationQuantityProcessor.getQuantities([
-        { type: AnnotationType.circle, groupType: AnnotationGroupType.manualCountTakeoff, area: 23 },
-      ] as UngroupedAnnotation[]);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [{ type: AnnotationType.circle, groupType: AnnotationGroupType.manualCountTakeoff, area: 23 }],
+      } as AnnotationGroup);
       expect(result.totalArea).toBe(0);
     });
 
     it('countedLength should only include of counted lines', () => {
-      const annotations = [
-        { type: AnnotationType.line, length: 1, counted: true },
-        { type: AnnotationType.line, length: 10, counted: null },
-        { type: AnnotationType.line, length: 100, counted: false },
-        { type: AnnotationType.line, length: 1000, counted: true },
-        { type: AnnotationType.line, length: 10000, counted: undefined },
-        { type: AnnotationType.line, length: 100000 },
-      ] as UngroupedAnnotation[];
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { type: AnnotationType.line, length: 1, counted: true },
+          { type: AnnotationType.line, length: 10, counted: null },
+          { type: AnnotationType.line, length: 100, counted: false },
+          { type: AnnotationType.line, length: 1000, counted: true },
+          { type: AnnotationType.line, length: 10000, counted: undefined },
+          { type: AnnotationType.line, length: 100000 },
+        ],
+      } as AnnotationGroup);
       expect(result.countedLength).toEqual(1001);
     });
 
     it('assign first segment length for isometric drawing', () => {
-      const annotations = [
-        { type: AnnotationType.line, length: 1, counted: true },
-        {
-          type: AnnotationType.line,
-          length: 10,
-          counted: null,
-          isIsometric: true,
-          groupType: AnnotationGroupType.lengthTakeoff,
-        },
-      ] as UngroupedAnnotation[];
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          { type: AnnotationType.line, length: 1, counted: true },
+          {
+            type: AnnotationType.line,
+            length: 10,
+            counted: null,
+            isIsometric: true,
+            groupType: AnnotationGroupType.lengthTakeoff,
+          },
+        ],
+      } as AnnotationGroup);
       expect(result.countedLength).toEqual(1);
     });
 
     it('assign length from annotation group in case of Isometric drawing', () => {
-      const annotations = [
-        { type: AnnotationType.line, length: 1, counted: true },
-        {
-          type: AnnotationType.line,
-          length: 10,
-          counted: null,
-          isIsometric: true,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          totalIsoLength: 100,
-        },
-      ] as UngroupedAnnotation[];
-
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        totalIsoLength: 100,
+        annotations: [
+          { type: AnnotationType.line, length: 1, counted: true },
+          {
+            type: AnnotationType.line,
+            length: 10,
+            counted: null,
+            isIsometric: true,
+            groupType: AnnotationGroupType.lengthTakeoff,
+          },
+        ],
+      } as AnnotationGroup);
       expect(result.totalLength).toEqual(100);
       expect(result.countedLength).toEqual(100);
     });
 
     it('should return 0 if annotations is not defined', () => {
-      const result = annotationQuantityProcessor.getQuantities(undefined);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({ annotations: undefined } as any);
       expect(result).toEqual({
         totalCount: 0,
         countedCount: 0,
@@ -388,112 +392,115 @@ describe('AnnotationQuantityProcessor', () => {
     });
 
     it('should calculate totalArea and totalLength for area annotations', () => {
-      const annotations = [
-        {
-          type: AnnotationType.polygon,
-          area: 20,
-          length: 15,
-          groupType: AnnotationGroupType.areaTakeoff,
-        },
-      ] as UngroupedAnnotation<AreaTakeoffAnnotation>[];
-
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          {
+            type: AnnotationType.polygon,
+            area: 20,
+            length: 15,
+            groupType: AnnotationGroupType.areaTakeoff,
+          },
+        ],
+      } as AnnotationGroup);
       expect(result.totalArea).toEqual(20);
       expect(result.totalLength).toEqual(15);
     });
 
     it('should calculate totalLength and countedLength for dimension annotations', () => {
-      const annotations = [
-        {
-          type: AnnotationType.line,
-          length: 15,
-          groupType: AnnotationGroupType.dimension,
-        },
-      ] as UngroupedAnnotation<DimensionAnnotation>[];
-
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          {
+            type: AnnotationType.line,
+            length: 15,
+            groupType: AnnotationGroupType.dimension,
+          },
+        ],
+      } as AnnotationGroup);
       expect(result.totalLength).toEqual(15);
       expect(result.countedLength).toEqual(15);
     });
 
     it('should calculate totalLength and countedLength for rectangle annotations', () => {
-      const annotations = [
-        {
-          type: AnnotationType.rectangle,
-          length: 40,
-          groupType: AnnotationGroupType.rectangle,
-        },
-      ] as UngroupedAnnotation<RectangleAnnotation>[];
-
-      const result = annotationQuantityProcessor.getQuantities(annotations);
+      const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+        annotations: [
+          {
+            type: AnnotationType.rectangle,
+            length: 40,
+            groupType: AnnotationGroupType.rectangle,
+          },
+        ],
+      } as AnnotationGroup);
       expect(result.totalLength).toEqual(40);
       expect(result.countedLength).toEqual(40);
     });
 
     describe('adder', () => {
       it('countedLength should include adder of circles', () => {
-        const annotations = [
-          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
-          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, adder: 1000, counted: true },
-          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
-        ] as UngroupedAnnotation[];
-        const result = annotationQuantityProcessor.getQuantities(annotations);
+        const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+          annotations: [
+            { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
+            { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, adder: 1000, counted: true },
+            { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
+          ],
+        } as AnnotationGroup);
         expect(result.countedLength).toEqual(1002);
       });
 
       it('countedLength should not include any length from circles without adder', () => {
-        const annotations = [
-          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
-          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, counted: true },
-          { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
-        ] as UngroupedAnnotation[];
-        const result = annotationQuantityProcessor.getQuantities(annotations);
+        const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+          annotations: [
+            { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
+            { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, counted: true },
+            { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
+          ],
+        } as AnnotationGroup);
         expect(result.countedLength).toEqual(2);
       });
     });
 
     describe('elevation', () => {
       it('countedLength should include changes in elevations between circles', () => {
-        const annotations = [
-          { type: AnnotationType.circle as const, elevation: 0 }, // 4.2
-          { type: AnnotationType.line as const, elevation: 0, length: 1 },
-          { type: AnnotationType.circle as const, elevation: 4.2, counted: false }, // 4.2
-          { type: AnnotationType.line as const, elevation: 4.2, length: 1 },
-          { type: AnnotationType.circle as const, elevation: 10.2, counted: false }, // 6
-          { type: AnnotationType.line as const, elevation: 10.2, length: 1 },
-          { type: AnnotationType.circle as const, elevation: -1 }, // 11.2
-          { type: AnnotationType.line as const, elevation: -1, length: 1 },
-          { type: AnnotationType.circle as const, elevation: -1 }, // no change
-          { type: AnnotationType.line as const, elevation: -1, length: 1 },
-          { type: AnnotationType.circle as const, elevation: 0 }, // 1
-          { type: AnnotationType.line as const, elevation: 0, length: 1 },
-          { type: AnnotationType.circle as const, elevation: 0 }, // 1
-        ].map((annotation, i) => ({
-          ...annotation,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          counted: 'counted' in annotation ? annotation.counted : true,
-          ordinal: i + 1,
-        })) as UngroupedAnnotation[];
-
-        const result = annotationQuantityProcessor.getQuantities(annotations);
+        const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+          annotations: [
+            { type: AnnotationType.circle as const, elevation: 0 }, // 4.2
+            { type: AnnotationType.line as const, elevation: 0, length: 1 },
+            { type: AnnotationType.circle as const, elevation: 4.2, counted: false }, // 4.2
+            { type: AnnotationType.line as const, elevation: 4.2, length: 1 },
+            { type: AnnotationType.circle as const, elevation: 10.2, counted: false }, // 6
+            { type: AnnotationType.line as const, elevation: 10.2, length: 1 },
+            { type: AnnotationType.circle as const, elevation: -1 }, // 11.2
+            { type: AnnotationType.line as const, elevation: -1, length: 1 },
+            { type: AnnotationType.circle as const, elevation: -1 }, // no change
+            { type: AnnotationType.line as const, elevation: -1, length: 1 },
+            { type: AnnotationType.circle as const, elevation: 0 }, // 1
+            { type: AnnotationType.line as const, elevation: 0, length: 1 },
+            { type: AnnotationType.circle as const, elevation: 0 }, // 1
+          ].map((annotation, i) => ({
+            ...annotation,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            counted: 'counted' in annotation ? annotation.counted : true,
+            ordinal: i + 1,
+          })),
+        } as AnnotationGroup);
 
         expect(result.countedLength).toEqual(28.4);
       });
 
       it('countedLength should not include any length for circles without elevation values', () => {
-        const annotations = [
-          { groupType: AnnotationGroupType.lengthTakeoff, counted: true, type: AnnotationType.line, length: 1 },
-          {
-            groupType: AnnotationGroupType.lengthTakeoff,
-            counted: true,
-            type: AnnotationType.circle,
-            length: 42,
-            elevation: undefined,
-          },
-          { groupType: AnnotationGroupType.lengthTakeoff, counted: true, type: AnnotationType.line, length: 1 },
-          { groupType: AnnotationGroupType.lengthTakeoff, counted: true, type: AnnotationType.circle, length: 43 },
-        ] as UngroupedAnnotation[];
-        const result = annotationQuantityProcessor.getQuantities(annotations);
+        const result = annotationQuantityProcessor.getIndividualGroupQuantities({
+          annotations: [
+            { groupType: AnnotationGroupType.lengthTakeoff, counted: true, type: AnnotationType.line, length: 1 },
+            {
+              groupType: AnnotationGroupType.lengthTakeoff,
+              counted: true,
+              type: AnnotationType.circle,
+              length: 42,
+              elevation: undefined,
+            },
+            { groupType: AnnotationGroupType.lengthTakeoff, counted: true, type: AnnotationType.line, length: 1 },
+            { groupType: AnnotationGroupType.lengthTakeoff, counted: true, type: AnnotationType.circle, length: 43 },
+          ],
+        } as AnnotationGroup);
         expect(result.countedLength).toEqual(2);
       });
     });

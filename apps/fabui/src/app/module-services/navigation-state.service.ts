@@ -53,7 +53,7 @@ export class NavigationStateService implements StateService {
         {
           id: 'home',
           text: 'Home',
-          link: '/',
+          link: '/home',
           icon: 'home.svg',
           items: [],
           dataProductId: 'home',
@@ -66,71 +66,40 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'projects',
         },
-        this.mikeTest1(),
-        this.mikeTest2(),
-        this.mikeTest3(),
-        this.mikeTest4(),
-        this.mikeTest5(),
       ],
-      menuBottom: [],
+      menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
+        ? [
+            {
+              id: 'sandbox',
+              text: 'Sandbox',
+              link: '/sandbox',
+              icon: 'labs.svg',
+              items: [
+                {
+                  id: 'projectsDemo',
+                  text: 'Projects Demo',
+                  link: '/sandbox/projects',
+                  icon: 'icon-project.svg',
+                  items: [],
+                  dataProductId: 'projectsDemo',
+                },
+                this.settings(),
+              ],
+              dataProductId: 'sandbox',
+            },
+          ]
+        : [],
     };
   }
 
-  private mikeTest1(): Menu {
-    const menu = this.getFeatureFlagStatus('C2F_Repair')
-      ? {
-          id: 'mikeTest1',
-          text: 'Simple Component',
-          link: '/mike-test1',
-          icon: 'component.svg',
-          items: [],
-          dataProductId: 'mikeTest1',
-        }
-      : ({ id: 'mikeTest1', text: 'C2F_Repair Feature rqd', items: [] } as Menu);
-    return menu;
-  }
-
-  private mikeTest2(): Menu {
+  private settings(): Menu {
     return {
-      id: 'mikeTest2',
-      text: 'NgRx Service',
-      link: '/mike-test2',
-      icon: 'gears.svg',
+      id: 'settings',
+      text: 'Settings',
+      link: '/sandbox/settings',
+      icon: 'settings',
       items: [],
-      dataProductId: 'mikeTest2',
-    };
-  }
-
-  private mikeTest3(): Menu {
-    return {
-      id: 'mikeTest3',
-      text: 'Sample Pie Chart',
-      link: '/mike-test3',
-      icon: 'bar_graph.svg',
-      items: [],
-      dataProductId: 'mikeTest3',
-    };
-  }
-
-  private mikeTest4(): Menu {
-    return {
-      id: 'mikeTest4',
-      text: 'Sample Data Grid',
-      link: '/mike-test4',
-      icon: 'table.svg',
-      items: [],
-      dataProductId: 'mikeTest4',
-    };
-  }
-
-  private mikeTest5(): Menu {
-    return {
-      id: 'mikeTest5',
-      text: 'Sample Dashboard',
-      link: '/mike-test5',
-      icon: 'dashboard.svg',
-      items: [],
-      dataProductId: 'mikeTest5',
+      dataProductId: 'settings',
     };
   }
 
@@ -139,7 +108,7 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/application-logo.svg';
+    return '../assets/images/corsa-icon.svg';
   }
 
   getFeatureFlagStatus(flagName: string): boolean {

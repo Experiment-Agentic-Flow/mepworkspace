@@ -107,6 +107,8 @@ export abstract class AnnotationsApi {
    */
   currentAdderOrElevationValue: Signal<number>;
 
+  pendingAnnotationGroups: Signal<{ [groupId: string]: AnnotationGroup }>;
+
   readonly updateHelper: AnnotationUpdateHelper;
 
   abstract loadAnnotationsForDrawing(drawingId: string);
@@ -188,6 +190,7 @@ export abstract class AnnotationsApi {
   abstract scheduleAnnotationGroupsUpdate(groups: AnnotationGroup[], update: (group: AnnotationGroup) => void): void;
 
   abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
+  abstract commitPendingAnnotationGroupById(groupId: string): void;
   abstract discardPendingAnnotationGroups(groupIds: string[]): void;
 
   abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;

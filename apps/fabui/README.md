@@ -6,7 +6,7 @@
 
 ## Overview
 
-FAB UI is the primary user interface for the Corsa application, providing a comprehensive platform for project management, learning modules, and administrative tools. The application is built with Angular 18+ and follows modern responsive design principles to ensure optimal user experience across all device sizes.
+FAB UI is the primary user interface for the Corsa application, providing a comprehensive platform for project management, sandbox modules, and administrative tools. The application is built with Angular 18+ and follows modern responsive design principles to ensure optimal user experience across all device sizes.
 
 ## Key Features
 

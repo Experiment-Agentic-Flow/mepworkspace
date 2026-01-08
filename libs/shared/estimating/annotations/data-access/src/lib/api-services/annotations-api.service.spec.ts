@@ -36,6 +36,10 @@ describe('AnnotationsApiService', () => {
       get selectedAnnotationGroups() {
         return signal([]);
       },
+      pendingAnnotationGroupsById$: of({
+        'group-id-1': { id: 'group-id-1' } as AnnotationGroup,
+        'group-id-2': { id: 'group-id-2' } as AnnotationGroup,
+      }),
     });
     spyOnAllFunctions(annotationsFacade);
 
@@ -467,6 +471,14 @@ describe('AnnotationsApiService', () => {
       expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[0]);
       expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[1]);
       expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[2]);
+    });
+  });
+
+  describe('commitPendingAnnotationGroupById', () => {
+    it('should call commitPendingAnnotationGroupById on the facade with the group id', () => {
+      TestBed.inject(AnnotationsApiService).commitPendingAnnotationGroupById('groupId');
+
+      expect(annotationsFacade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('groupId');
     });
   });
 

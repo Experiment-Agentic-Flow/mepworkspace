@@ -255,7 +255,7 @@ All flags default to true for UI development. Engineering will
 disable and remove flags incrementally as features are implemented."
 
 # Commit 2: UI implementation with feature flags
-git add libs/fabui/learning/feature/src/lib/components/projects/
+git add libs/fabui/sandbox/feature/src/lib/components/projects/
 git commit -m "feat(fabui): add enhanced projects UI with granular feature flags
 
 Implement enhanced projects page with 5 granular feature flags
@@ -281,7 +281,7 @@ This enables:
 - Incremental flag removal as work completes"
 
 # Commit 3: Bug fixes or styling refinements
-git add libs/fabui/learning/feature/src/lib/components/projects/projects.component.scss
+git add libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss
 git commit -m "fix(FAB-6): Fix sticky header and horizontal alignment in projects page
 
 - Fixed missing closing div tag for .fixed-header-container

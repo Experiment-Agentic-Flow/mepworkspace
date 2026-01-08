@@ -1,15 +1,23 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffAuditTrailGridToolbarHelperService } from './takeoff-audit-trail-grid-toolbar-helper.service';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
 import { featureScopeName } from '../../../transloco.scope';
+import { TakeoffAuditTrailGridToolbarHelperService } from './takeoff-audit-trail-grid-toolbar-helper.service';
 
 describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   let service: TakeoffAuditTrailGridToolbarHelperService;
   let translocoService: TranslocoService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -22,7 +30,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
           },
         }),
       ],
-      providers: [TakeoffAuditTrailGridToolbarHelperService],
+      providers: [TakeoffAuditTrailGridToolbarHelperService, { provide: FeatureFlagsApi, useValue: featureFlagsApi }],
     });
 
     service = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
@@ -31,138 +39,195 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   });
   describe('isReplaceButtonDisabled', () => {
     it('should return true when no rows are selected', () => {
-      // Arrange
       const rows: EstimateLineItem[] = [];
 
-      // Act
-      const result = service.isReplaceButtonDisabled(rows);
-
-      // Assert
-      expect(result).toEqual(true);
+      expect(service.isReplaceButtonDisabled(rows)).toBe(true);
     });
 
     it('should return true when multiple rows are selected', () => {
-      // Arrange
       const rows: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
 
-      // Act
-      const result = service.isReplaceButtonDisabled(rows);
-
-      // Assert
-      expect(result).toEqual(true);
+      expect(service.isReplaceButtonDisabled(rows)).toBe(true);
     });
 
     it('should return true when a typical is selected', () => {
-      // Arrange
       const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Typical } as EstimateLineItem];
 
-      // Act
-      const result = service.isReplaceButtonDisabled(rows);
-
-      // Assert
-      expect(result).toEqual(true);
+      expect(service.isReplaceButtonDisabled(rows)).toBe(true);
     });
 
-    it('should return true when an assembly is selected', () => {
-      // Arrange
+    it('should return true when a designation is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', assemblyCategory: AssemblyCategory.Designation } as EstimateLineItem,
+      ];
+
+      expect(service.isReplaceButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when an assembly is selected and TruEst_ReplaceAssembly FF is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(false);
+        } else return signal(false);
+      });
+
       const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
 
-      // Act
-      const result = service.isReplaceButtonDisabled(rows);
+      expect(service.isReplaceButtonDisabled(rows)).toBe(true);
+    });
 
-      // Assert
-      expect(result).toEqual(true);
+    it('should return false when an assembly is selected and TruEst_ReplaceAssembly FF is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(true);
+        } else return signal(false);
+      });
+
+      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
+
+      const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
+
+      expect(service.isReplaceButtonDisabled(rows)).toBe(false);
     });
 
     it('should return false when a single replaceable item is selected', () => {
-      // Arrange
       const rows: EstimateLineItem[] = [
         { id: '1', isAssembly: false, catalog: Catalog.TopazComponent } as EstimateLineItem,
       ];
 
-      // Act
-      const result = service.isReplaceButtonDisabled(rows);
-
-      // Assert
-      expect(result).toEqual(false);
+      expect(service.isReplaceButtonDisabled(rows)).toBe(false);
     });
   });
 
   describe('getReplaceButtonTooltip', () => {
-    it('should provide a translated tooltip for the replace button when no rows are selected', () => {
-      // Arrange
+    it('should provide a translated tooltip for the replace button when no rows are selected and TruEst_ReplaceAssembly FF is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(false);
+        } else return signal(false);
+      });
+
       const rows: EstimateLineItem[] = [];
 
-      // Act
       const result = service.getReplaceButtonTooltip(rows);
 
-      // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceButtonTooltip`);
       expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltip`);
     });
 
-    it('should provide a translated tooltip for the replace button when multiple rows are selected', () => {
-      // Arrange
-      const rows: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
+    it('should provide a translated tooltip for the replace button when no rows are selected and TruEst_ReplaceAssembly FF is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(true);
+        } else return signal(false);
+      });
+      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
 
-      // Act
+      const rows: EstimateLineItem[] = [];
+
       const result = service.getReplaceButtonTooltip(rows);
 
-      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`
+      );
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`);
+    });
+
+    it('should provide a translated tooltip for the replace button when multiple rows are selected and TruEst_ReplaceAssembly FF is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(false);
+        } else return signal(false);
+      });
+
+      const rows: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
+
+      const result = service.getReplaceButtonTooltip(rows);
+
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceButtonTooltip`);
       expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip for the replace button when multiple rows are selected and TruEst_ReplaceAssembly FF is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(true);
+        } else return signal(false);
+      });
+
+      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
+
+      const rows: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
+
+      const result = service.getReplaceButtonTooltip(rows);
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`
+      );
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`);
     });
 
     it('should provide a translated tooltip when a typical is selected', () => {
-      // Arrange
       const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Typical } as EstimateLineItem];
 
-      // Act
       const result = service.getReplaceButtonTooltip(rows);
 
-      // Assert
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceTypicalTooltip`);
       expect(result).toEqual(`${featureScopeName}.disabledReplaceTypicalTooltip`);
     });
 
-    it('should provide a translated tooltip when an assembly is selected', () => {
-      // Arrange
-      const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
+    it('should provide a translated tooltip when a designation is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', assemblyCategory: AssemblyCategory.Designation } as EstimateLineItem,
+      ];
 
-      // Act
       const result = service.getReplaceButtonTooltip(rows);
 
-      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceDesignationTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceDesignationTooltip`);
+    });
+
+    it('should provide a translated tooltip when an assembly is selected and TruEst_ReplaceAssembly FF is disabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(false);
+        } else return signal(false);
+      });
+
+      const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
+
+      const result = service.getReplaceButtonTooltip(rows);
+
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
       expect(result).toEqual(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
     });
 
-    it('should provide a translated tooltip when a designation assembly is selected', () => {
-      // Arrange
-      const rows: EstimateLineItem[] = [
-        { id: '1', isAssembly: true, assemblyCategory: AssemblyCategory.Designation } as EstimateLineItem,
-      ];
+    it('should provide a translated tooltip when an assembly is selected and TruEst_ReplaceAssembly FF is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_ReplaceAssembly') {
+          return signal(true);
+        } else return signal(false);
+      });
+      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
 
-      // Act
+      const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
+
       const result = service.getReplaceButtonTooltip(rows);
 
-      // Assert
-      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabeldReplaceDesignationTooltip`);
-      expect(result).toEqual(`${featureScopeName}.disabeldReplaceDesignationTooltip`);
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        `${featureScopeName}.enabledReplaceAssemblyButtonTooltip`
+      );
+      expect(result).toEqual(`${featureScopeName}.enabledReplaceAssemblyButtonTooltip`);
     });
 
     it('should provide a translated tooltip when a replaceable item is selected', () => {
-      // Arrange
       const rows: EstimateLineItem[] = [
         { id: '1', isAssembly: false, catalog: Catalog.TopazComponent } as EstimateLineItem,
       ];
 
-      // Act
       const result = service.getReplaceButtonTooltip(rows);
 
-      // Assert
-      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.enabledReplaceButtonTooltip`);
-      expect(result).toEqual(`${featureScopeName}.enabledReplaceButtonTooltip`);
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.enabledReplaceItemButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.enabledReplaceItemButtonTooltip`);
     });
   });
 
@@ -329,7 +394,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   });
 
   describe('allowDuplicate', () => {
-    it('should return "DissableDuplicateButton" when no rows are selected', () => {
+    it('should return "DisableDuplicateButton" when no rows are selected', () => {
       // Arrange
       const rows: EstimateLineItem[] = [];
 
@@ -337,7 +402,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const result = service.allowDuplicate(rows);
 
       // Assert
-      expect(result).toEqual('DissableDuplicateButton');
+      expect(result).toEqual('DisableDuplicateButton');
     });
 
     it('should return "InvalidSelectionForDuplicate" when selection contains a typical', () => {
@@ -396,7 +461,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   });
 
   describe('allowChangeWorkBreakdown', () => {
-    it('should return "DissableChangeWorkBreakdownButton" when no rows are selected', () => {
+    it('should return "DisableChangeWorkBreakdownButton" when no rows are selected', () => {
       // Arrange
       const rows: EstimateLineItem[] = [];
 
@@ -404,7 +469,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       const result = service.allowChangeWorkBreakdown(rows);
 
       // Assert
-      expect(result).toEqual('DissableChangeWorkBreakdownButton');
+      expect(result).toEqual('DisableChangeWorkBreakdownButton');
     });
 
     it('should return "InvalidSelectionForChangeWorkBreakdown" when selection contains a typical', () => {
@@ -459,6 +524,238 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
 
       // Assert
       expect(result).toEqual('ValidSelectionForChangeWorkBreakdown');
+    });
+  });
+
+  describe('isLinkButtonDisabled', () => {
+    it('should return true when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when multiple rows are selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single row is already linked', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single typical is selected', () => {
+      const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Typical } as EstimateLineItem];
+      expect(service.isLinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return false when a single unlinked non-typical item is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: undefined, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonDisabled(rows)).toBe(false);
+    });
+  });
+
+  describe('isUnlinkButtonDisabled', () => {
+    it('should return true when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when rows is null', () => {
+      const rows = null as any;
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when multiple rows are selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group-456', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single row is not linked', () => {
+      const rowsUndefined: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: undefined, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rowsUndefined)).toBe(true);
+
+      const rowsNull: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: null, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rowsNull)).toBe(true);
+
+      const rowsEmptyString: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: '', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rowsEmptyString)).toBe(true);
+    });
+
+    it('should return true when a single row is an automatic fitting', () => {
+      const rows: EstimateLineItem[] = [
+        {
+          id: '1',
+          annotationGroupId: 'group-123',
+          isAutomaticFitting: true,
+          catalog: Catalog.Custom,
+        } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return true when a single typical is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(true);
+    });
+
+    it('should return false when a single linked non-typical non-automatic-fitting item is selected', () => {
+      const rows: EstimateLineItem[] = [
+        {
+          id: '1',
+          annotationGroupId: 'group-123',
+          isAutomaticFitting: false,
+          catalog: Catalog.Custom,
+        } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonDisabled(rows)).toBe(false);
+    });
+  });
+
+  describe('isLinkButtonVisible', () => {
+    it('should return false when graphical takeoff is not available', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, false)).toBe(false);
+    });
+
+    it('should return true when graphical takeoff is available and no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when graphical takeoff is available and rows is null', () => {
+      const rows = null ;
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when selection contains typicals', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem,
+        { id: '2', catalog: Catalog.Custom, annotationGroupId: undefined } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when selection has only unlinked non-typical items', () => {
+      const rowsUndefined: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: undefined } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: undefined } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rowsUndefined, true)).toBe(true);
+
+      const rowsNull: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: null  } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: null  } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rowsNull, true)).toBe(true);
+
+      const rowsEmptyString: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: '' } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: '' } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rowsEmptyString, true)).toBe(true);
+    });
+
+    it('should return false when selection has only linked non-typical items', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: 'group-123' } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: 'group-456' } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return true when selection has both linked and unlinked non-typical items', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: 'group-123' } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: undefined } as EstimateLineItem,
+      ];
+      expect(service.isLinkButtonVisible(rows, true)).toBe(true);
+    });
+  });
+
+  describe('isUnlinkButtonVisible', () => {
+    it('should return false when graphical takeoff is not available', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, false)).toBe(false);
+    });
+
+    it('should return false when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return false when rows is null', () => {
+      const rows = null ;
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return false when a single row is not linked', () => {
+      const rowsUndefined: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: undefined, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rowsUndefined, true)).toBe(false);
+
+      const rowsNull: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: null as any, catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rowsNull, true)).toBe(false);
+
+      const rowsEmptyString: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: '', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rowsEmptyString, true)).toBe(false);
+    });
+    
+    it('should return false when selection has both linked and unlinked items', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: undefined, catalog: Catalog.TopazComponent } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return false when selection contains a mix of linked non-typicals and linked typicals', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: '', catalog: Catalog.Typical } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
+    });
+
+    it('should return true when a single linked non-typical item is selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(true);
+    });
+
+    it('should return true when multiple linked non-typical items are selected', () => {
+      const rows: EstimateLineItem[] = [
+        { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group-456', catalog: Catalog.TopazComponent } as EstimateLineItem,
+      ];
+      expect(service.isUnlinkButtonVisible(rows, true)).toBe(true);
     });
   });
 });

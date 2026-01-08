@@ -4,40 +4,54 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AiSchedulesPreviewPanelComponent } from './ai-schedules-preview-panel.component';
-import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
-import { AISchedule } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { By } from '@angular/platform-browser';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { CommonModule } from '@angular/common';
+import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { AiSchedulesPreviewPanelItemComponent } from '../ai-schedules-preview-panel-item/ai-schedules-preview-panel-item.component';
 
-describe('AiDesignationsPreviewPanelComponent  ', () => {
+
+describe('AiSchedulesPreviewPanelComponent   ', () => {
   let component: AiSchedulesPreviewPanelComponent;
   let fixture: ComponentFixture<AiSchedulesPreviewPanelComponent>;
-  let selectedDrawingSignal: WritableSignal<Drawing>;
-  let aiSchedulesSignal: WritableSignal<AISchedule[]>;
 
   beforeEach(async () => {
-    selectedDrawingSignal = signal(null);
-    aiSchedulesSignal = signal([]);
 
     await TestBed.configureTestingModule({
       imports: [
+        AiSchedulesPreviewPanelComponent,
         FeatureToggleModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-        RouterTestingModule,
-        FormsModule,
+        MockComponent(AiSchedulesPreviewPanelItemComponent),
         MockModule(ScrollingModule),
+        CommonModule,
       ],
-      declarations: [AiSchedulesPreviewPanelComponent, MockComponent(AiSchedulesPreviewGridComponent)],
-    }).compileComponents();
+      providers: [
+      ],
+    })  
+    .overrideComponent(AiSchedulesPreviewPanelComponent, {
+      remove: { 
+         imports: [
+          
+        ] 
+      },
+      add: { 
+       imports: [
+      ] 
+      }
+    })
+    // Call 2: Handle Providers (Set) - Must be separate!
+    .overrideComponent(AiSchedulesPreviewPanelComponent, {
+      set: {
+        providers: [
+        ]
+      }
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {
@@ -56,37 +70,31 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
     expect(initComponent()).toBeTruthy();
   });
 
-  describe('On Selected Drawing change', () => {
-    it('should show the schedule grid and Schedule name if schedule loaded is true', () => {
-      initComponent();
-      component.scheduleLoaded = true;
-      component.currentSchedule = {
+  describe('Panel Visibility', () => {
+    it('should show the panel when there are schedules loaded', () => {
+      initComponent();      
+      component.aiSchedules = [{
         id: '1',
         name: 'Schedule 1',
         drawingId: '1234',
         designations: [{ id: '1', description: 'Designation 1' }],
-      };
-      fixture.detectChanges();
+      }];
 
-      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel'));
-
-      expect(previewPanel).toBeTruthy();
+      fixture.detectChanges();  
+      const panelElement = fixture.debugElement.query(By.css('.canvas-layout-left-panel'));
+      
+      expect(panelElement).toBeTruthy();
     });
 
-    it('should not show the schedule grid and Schedule name if schedule loaded is false', () => {
+    it('should not show the panel when there are no schedulues loaded is false', () => {
       initComponent();
-      component.scheduleLoaded = false;
-      component.currentSchedule = {
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      };
-      fixture.detectChanges();
+      component.aiSchedules = [];
 
-      const previewPanel = fixture.debugElement.query(By.css('#ai-designations-preview-panel'));
+      fixture.detectChanges();  
 
-      expect(previewPanel).toBeFalsy();
+      const panelElement = fixture.debugElement.query(By.css('.canvas-layout-left-panel'));
+      expect(panelElement).toBeFalsy();
     });
   });
+  
 });

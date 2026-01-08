@@ -217,6 +217,52 @@
       </span>
     </div>
   }
+
+  @if (isPathwayAnnotation()) {
+    <div class="pathway-measurements-table">
+      <label>{{ t('pathwayContents') }}</label>
+      @if (measurementsFollowingPathway().length > 0) {
+        <table class="measurements-table">
+          <thead>
+            <tr>
+              <th>{{ t('description') }}</th>
+              <th>{{ t('linked') }}</th>
+              <th>{{ t('totalLength') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (measurement of measurementsFollowingPathway(); track measurement.id) {
+              <tr (mouseenter)="onMeasurementHover(measurement.id)" (mouseleave)="onMeasurementLeave()">
+                <td>
+                  <span class="description-with-icon">
+                    <span class="description-text">{{ measurement.description }}</span>
+                    @if (measurement.id === hoverMeasurementId) {
+                      <svg-icon
+                        class="linked-icon"
+                        [src]="annotationIconSrc"
+                        (click)="onSelectAnnotationGroup(measurement.id)"
+                        title="{{ t('selectOnDrawing') }}"
+                      ></svg-icon>
+                    }
+                  </span>
+                </td>
+                <td>{{ measurement.isLinked ? t('yes') : t('no') }}</td>
+                <td>
+                  {{
+                    measurement.totalLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                  }}
+                  {{ annotationLengthUom() }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="no-measurements">{{ t('noMeasurements') }}</div>
+      }
+    </div>
+  }
+
   @if (groupType()?.includes('Note')) {
     <form id="updateNoteForm" [formGroup]="noteForm">
       <div class="form-group">

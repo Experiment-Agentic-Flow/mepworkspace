@@ -1,6 +1,6 @@
 {
-  "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
-  "netPrice": "Net price must be between 0.00 and 99999.00",
+  "discountMultiplierGreater": "Value must be between 0 and 10",
+  "netPrice": "Net price must be a number greater than or equal to 0.00",
   "laborGreater": "Labour must be a value of 0.000 or greater",
   "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
   "assemblyQuantityMessage": "Quantity cannot be 0",
@@ -9,16 +9,21 @@
   "disabledDuplicateButtonTooltip": "To duplicate, select a row",
   "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",
   "replace": "Replace",
-  "enabledReplaceButtonTooltip": "Replace item",
+  "enabledReplaceItemButtonTooltip": "Replace item",
+  "enabledReplaceAssemblyButtonTooltip": "Replace assembly",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
+  "disabledReplaceButtonTooltipForReplaceAssemblyFeature": "To replace an item or assembly, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
   "disabledReplaceTypicalTooltip": "Typicals cannot be replaced",
-  "disabeldReplaceDesignationTooltip": "Designations cannot be replaced",
+  "disabledReplaceDesignationTooltip": "Designations cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
+  "unlink": "Unlink",
   "disabledUnlinkButtonTooltip": "To unlink one item from its annotation, select one linked item",
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
+  "link": "Link",
   "disabledLinkButtonTooltip": "To link one item to an annotation, select one unlinked item",
+  "typicalsDisabledLinkButtonTooltip": "Typicals cannot be linked to annotations",
   "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "To edit an assembly, typical or designation, select one",
   "disabledEditAssemblyOrDesignationButtonTooltip": "To edit an assembly or designation, select one",
   "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one",
@@ -112,6 +117,25 @@
     "replaceCheckboxText": "Replace {{numberOfLineItems}} other identical item(s) in the Audit Trail",
     "replaceCustomItemsText": "{{numberOfLineItems}} identical item(s) in the Audit Trail will be replaced.",
     "replaceFavoritesLuckinsError": "Failed to replace item with selected Favourite"
+  },
+  "replaceAssembly": {
+    "title": "Replace Assembly",
+    "closeButtonTooltip": "Close",
+    "cancel": "Cancel",
+    "replaceButton": "Replace assembly",
+    "searchForReplacementTitle": "Search for Replacement",
+    "assemblyToReplace": "Assembly To Replace",
+    "selectReplacement": "Select Replacement",
+    "replaceCheckboxText": "Replace all {{numberOfAssemblies}} identical assemblies in the Audit Trail",
+    "grid": {
+      "takeoffType": "Takeoff Type",
+      "count":"Count",
+      "length":"Length",
+      "lengthAndCount":"Count & Length",
+      "assemblyDescription": "Assembly Description",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour (Hrs)"
+    }
   },
   "footer": {
     "nextSummary": "Next: Summary"

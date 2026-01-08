@@ -7,24 +7,11 @@ import {
   AnnotationGroupType,
   AnnotationType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationSerializer,
-} from '@hcworkspace/shared/estimating/annotations/util';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import {
-  FabricAnnotation,
-  FabricObjectWith,
-  MultiPageRunInfo,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricAnnotation, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import { FabricAction } from '../models/fabric-action.enum';
 import AnnotationSaveProcessor from './annotation-save-processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { FabricAnnotationConverter } from './fabric-annotation-converter';
@@ -38,10 +25,8 @@ describe('AnnotationSaveProcessor', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let annotationSerializer: AnnotationSerializer;
   let estimatesApi: EstimatesApi;
   let fabricAnnotationConverter: FabricAnnotationConverter;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -64,9 +49,6 @@ describe('AnnotationSaveProcessor', () => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
-    annotationSerializer = MockService(AnnotationSerializer);
-    spyOnAllFunctions(annotationSerializer);
-
     fabricAnnotationConverter = MockService(FabricAnnotationConverter);
     spyOnAllFunctions(fabricAnnotationConverter);
 
@@ -77,19 +59,6 @@ describe('AnnotationSaveProcessor', () => {
       selectedSubJob: signal(undefined),
     });
     spyOnAllFunctions(estimatesApi);
-
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get loadedDrawing() {
-        return signal(undefined);
-      },
-      get loadedDrawingId() {
-        return signal(undefined);
-      },
-      get multiPageRunInfo() {
-        return signal(undefined);
-      },
-    });
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -105,33 +74,12 @@ describe('AnnotationSaveProcessor', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(AnnotationSaveProcessor);
-  });
-
-  describe('serializeObject', () => {
-    beforeEach(() => {
-      annotationSerializer.serializeObject = jest.fn().mockImplementation((obj) => ({ id: obj.id, type: obj.type }));
-      ObjectUtils.generateGuid = jest.fn().mockImplementation(() => 'test-new-id');
-    });
-
-    it('should return serialized object with new id if not already set', () => {
-      const obj = { type: 'circle', foo: 'bar' };
-      const result = annotationSaveProcessor.serializeObject(obj);
-      expect(result).toEqual({ id: 'test-new-id', type: 'circle' } as any);
-    });
-
-    it('should return serialized object with existing id if already set', () => {
-      const obj = { id: 'test-existing-id', type: 'circle', foo: 'bar' };
-      const result = annotationSaveProcessor.serializeObject(obj);
-      expect(result).toEqual({ id: 'test-existing-id', type: 'circle' } as any);
-    });
   });
 
   describe('saveAnnotationObjects', () => {
@@ -148,11 +96,10 @@ describe('AnnotationSaveProcessor', () => {
       jest
         .spyOn(estimatesApi, 'selectedSubJob')
         .mockImplementation(signal({ id: 'testSubJobId', name: 'testSubJobName' }));
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockImplementation(signal('loaded-drawingId'));
 
       const annotationGroups = [{ groupId: 'test1' }, { groupId: 'test1' }] as FabricAnnotation[];
 
-      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split };
+      const saveOptions = { actionType: ActionType.split };
 
       annotationSaveProcessor.saveAnnotationObjects(annotationGroups, saveOptions);
 
@@ -161,224 +108,6 @@ describe('AnnotationSaveProcessor', () => {
         groupsToSave: expectedAnnotationGroups,
         groupIdsToDelete: [],
         annotationsToDeleteInfo: undefined,
-      });
-    });
-
-    it('should call annotationsApi updateLinkedViewAnnotation when moving a linked view annotation', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [{ id: 'testAnnotationsId', groupType: AnnotationGroupType.linkedView }],
-        },
-      ] as AnnotationGroup[];
-
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockReturnValue({
-        zoomValue: 1.2,
-        absolutePanX: 159.36,
-        absolutePanY: -256.78,
-      });
-
-      const groups = [{ groupId: 'test1', groupType: AnnotationGroupType.linkedView }] as FabricAnnotation[];
-
-      const saveOptions = {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        action: FabricAction.drag,
-        actionType: ActionType.modifyAnnotations,
-      };
-      const viewport = { a: 1.2, b: 0, c: 0, d: 1.2, tx: 159.36, ty: -256.78 } as TransformMatrix;
-
-      annotationSaveProcessor.saveAnnotationObjects(groups, saveOptions);
-
-      expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(expectedAnnotationGroups[0], viewport);
-      expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
-    });
-
-    it('should NOT call annotationsApi updateLinkedViewAnnotation when annotation is a resized linked view', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [{ id: 'testAnnotationsId', groupType: AnnotationGroupType.linkedView }],
-        },
-      ] as AnnotationGroup[];
-
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      const annotationGroups = [] as FabricAnnotation[];
-
-      const saveOptions = {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.modifyAnnotations,
-      };
-
-      annotationSaveProcessor.saveAnnotationObjects(annotationGroups, saveOptions);
-
-      expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
-      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToSave: expectedAnnotationGroups,
-        groupIdsToDelete: [],
-        annotationsToDeleteInfo: undefined,
-        actionType: ActionType.modifyAnnotations,
-      });
-    });
-
-    it('should NOT call annotationsApi updateLinkedViewAnnotation when there are multiple annotation groups', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [{ id: 'testAnnotationsId1', groupType: AnnotationGroupType.linkedView }],
-        },
-        {
-          annotations: [{ id: 'testAnnotationsId2', groupType: AnnotationGroupType.linkedView }],
-        },
-        {
-          annotations: [{ id: 'testAnnotationsId3', groupType: AnnotationGroupType.polygon }],
-        },
-      ] as AnnotationGroup[];
-
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      const groups = [
-        { groupId: 'test1', groupType: AnnotationGroupType.linkedView },
-        { groupId: 'test2', groupType: AnnotationGroupType.linkedView },
-        { groupId: 'test3', groupType: AnnotationGroupType.polygon },
-      ] as FabricAnnotation[];
-
-      const saveOptions = { isNew: false, notify: true, context: null, actionType: ActionType.modifyAnnotations };
-
-      annotationSaveProcessor.saveAnnotationObjects(groups, saveOptions);
-
-      expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
-      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToSave: expectedAnnotationGroups,
-        groupIdsToDelete: [],
-        annotationsToDeleteInfo: undefined,
-        actionType: ActionType.modifyAnnotations,
-      });
-    });
-
-    it('should call request Iso Input if isometric', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [
-            { id: 'testAnnotationsId1' },
-            { id: 'testAnnotationsId2', groupType: AnnotationGroupType.lengthTakeoff, isIsometric: true },
-          ],
-        },
-      ] as AnnotationGroup[];
-
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      const groups = [
-        { groupId: 'test1' },
-        { groupId: 'test1', groupType: AnnotationGroupType.lengthTakeoff, isIsometric: true },
-      ] as FabricAnnotation[];
-
-      const saveOptions = {
-        isNew: true,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.modifyAnnotations,
-      };
-
-      annotationSaveProcessor.saveAnnotationObjects(groups, saveOptions);
-
-      expect(sharedGraphicalTakeoffFacade.requestIsoInput).toHaveBeenCalledWith(expectedAnnotationGroups[0]);
-    });
-
-    it('should call setPendingAnnotationGroups when multiPageRunInfo exists', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [{ id: 'group1', groupType: AnnotationGroupType.lengthTakeoff }],
-        },
-        { annotations: [{ id: 'group2', groupType: AnnotationGroupType.lengthTakeoff }] },
-      ] as AnnotationGroup[];
-
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
-
-      const groups = [{ groupId: 'test1' }] as FabricAnnotation[];
-
-      const saveOptions = {
-        isNew: false,
-        runEnded: false,
-        actionType: ActionType.addToRun,
-      };
-
-      annotationSaveProcessor.saveAnnotationObjects(groups, saveOptions);
-
-      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(expectedAnnotationGroups);
-      expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
-      expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
-    });
-
-    it('should commit pending groups and clear multiPageRunInfo when runEnded is true', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [{ id: 'group1', groupType: AnnotationGroupType.lengthTakeoff }],
-        },
-        { annotations: [{ id: 'group2', groupType: AnnotationGroupType.lengthTakeoff }] },
-      ] as AnnotationGroup[];
-
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
-
-      const groups = [{ groupId: 'test1' }] as FabricAnnotation[];
-
-      const saveOptions = {
-        isNew: false,
-        runEnded: true,
-        actionType: ActionType.addToRun,
-      };
-
-      annotationSaveProcessor.saveAnnotationObjects(groups, saveOptions);
-
-      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(expectedAnnotationGroups);
-      expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledWith('test-multipage-id');
-      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
-      expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
-    });
-
-    it('should not enter multiPageRunInfo branch when multiPageRunInfo is falsy', () => {
-      const expectedAnnotationGroups = [
-        {
-          annotations: [{ id: 'group1', groupType: AnnotationGroupType.lengthTakeoff }],
-        },
-        { annotations: [{ id: 'group2', groupType: AnnotationGroupType.lengthTakeoff }] },
-      ] as AnnotationGroup[];
-      jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue(expectedAnnotationGroups);
-
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(null));
-
-      const groups = [{ groupId: 'test1' }] as FabricAnnotation[];
-
-      const saveOptions = {
-        isNew: false,
-        runEnded: true,
-        actionType: ActionType.addToRun,
-      };
-
-      annotationSaveProcessor.saveAnnotationObjects(groups, saveOptions);
-
-      expect(annotationsApi.setPendingAnnotationGroups).not.toHaveBeenCalled();
-      expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
-      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToSave: expectedAnnotationGroups,
-        groupIdsToDelete: [],
-        annotationsToDeleteInfo: undefined,
-        actionType: ActionType.addToRun,
       });
     });
   });
@@ -416,9 +145,6 @@ describe('AnnotationSaveProcessor', () => {
       expect(workspaceUtil.getCollidingObjects).toHaveBeenCalled();
       expect(workspaceUtil.updateWorkspaceOnObjects).toHaveBeenCalled();
       expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(objectsToSave, {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.addToRun,
       });
     });
@@ -566,17 +292,13 @@ describe('AnnotationSaveProcessor', () => {
       };
 
       jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue([group]);
-      annotationSerializer.ungroup = jest.fn().mockImplementation((g) => g.annotations);
-      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({
+      annotationQuantityProcessor.getIndividualGroupQuantities = jest.fn().mockReturnValue({
         countedLength: 123,
         countedCount: 10,
         countedSegments: 5,
       });
 
       annotationSaveProcessor.saveAnnotationObjects([{ groupId: 'group1' }] as any, {
-        isNew: false,
-        notify: false,
-        context: null,
         actionType: ActionType.modifyAnnotations,
       });
 
@@ -648,16 +370,12 @@ describe('AnnotationSaveProcessor', () => {
       };
 
       jest.spyOn(fabricAnnotationConverter, 'toAnnotationGroups').mockReturnValue([group1, group2]);
-      annotationSerializer.ungroup = jest.fn().mockImplementation((g) => g.annotations);
-      annotationQuantityProcessor.getQuantities = jest
+      annotationQuantityProcessor.getIndividualGroupQuantities = jest
         .fn()
         .mockReturnValueOnce({ countedLength: 10, countedCount: 2, countedSegments: 1 }) // group1
         .mockReturnValueOnce({ countedLength: 50, countedCount: 5, countedSegments: 3 }); // group2
 
       annotationSaveProcessor.saveAnnotationObjects([{ groupId: 'g1' }, { groupId: 'g2' }] as any, {
-        isNew: false,
-        notify: false,
-        context: null,
         actionType: ActionType.modifyAnnotations,
       });
 

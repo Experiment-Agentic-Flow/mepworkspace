@@ -98,7 +98,14 @@
     "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties.",
     "selectSingleAnnotationGroup": "Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.",
     "description": "Description",
-    "requiredDescription": "Description is required"
+    "requiredDescription": "Description is required",
+    "pathwayDescription": "Description",
+    "pathwayDescriptionRequired": "Description is required",
+    "pathwayContents": "Pathway contents",
+    "yes": "Yes",
+    "no": "No",
+    "noMeasurements": "No measurements",
+    "selectOnDrawing": "Select on drawing"
   },
   "canvas": {
     "flyout": {

@@ -37,6 +37,10 @@ declare global {
        */
       resizeToScale(): void;
       _requestRerender(): void;
+      /**
+       * The last pointer position where the context menu was opened (undefined if never opened).
+       */
+      lastContextMenuPointer?: { x: number; y: number };
     }
     interface IUtilAnimation {
       cancelAnimFrame(animFrameId);
@@ -146,10 +150,12 @@ declare global {
       _isSelectionKeyPressed(e: Event);
       cancelSelection(this: MepCanvas);
 
+      // For the methods below we override the types to use FabricObject
       add(...object: FabricObject[]): this;
       getObjects<T extends FabricObject['type']>(type?: T): FabricObjectWith<'type', T>[];
       getActiveObject(): FabricObject;
       getActiveObjects(): FabricObject[];
+      forEachObject(callback: (element: FabricObject, index: number, array: Object[]) => void, context?: any): this;
     }
 
     export interface IAmorphousVertexOptions extends IObjectOptions {
@@ -164,13 +170,18 @@ declare global {
       initialize(this: AmorphousVertex, options?: IObjectOptions): AmorphousVertex;
     }
 
+    export interface IConnectImageOptions extends IImageOptions {
+      connectFileId?: string;
+    }
+
     export class ConnectImage extends fabric.Image {
       readonly type: AnnotationType.connectImage;
       readonly groupType: AnnotationGroupType.image;
       connectFileId: string;
       _hasNoImage: boolean;
-
       static fromObject(object: any, callback?: any, forceAsync?: any): ConnectImage;
+      constructor(options?: IConnectImageOptions);
+      initialize(this: fabric.ConnectImage, options: IConnectImageOptions): fabric.ConnectImage;
     }
 
     export class StickyNote extends fabric.Textbox {

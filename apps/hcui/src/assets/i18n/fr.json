@@ -235,10 +235,7 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer",
-      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
-      "summaryUserLaborTooltip": "Travail défini par l'utilisateur"
+      "clear": "Supprimer"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -281,6 +278,7 @@
     "pricing": {
       "getPrice": "Obtenez les prix des fournisseurs",
       "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+      "noApprovedDistributors": "Pour obtenir les prix, ajoutez d'abord les fournisseurs dans Mes fournisseurs",
       "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
       "getPriceTrialUserTooltip": "«Obtenir les prix» n'est pas disponible pour les utilisateurs de la version de test"
     },
@@ -298,7 +296,6 @@
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
-    "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
     "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
@@ -689,6 +686,8 @@
     "workBreakdown2": "Système",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Zone",
+    "workBreakdown5": "Subdivision 1",
+    "workBreakdown6": "Subdivision 2",
     "select": "Sélectionner",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
@@ -1237,12 +1236,14 @@
     "projects": "Projets",
     "allEstimates": "Toutes les offres",
     "companyWBS": "Subdivision",
-    "estimateWBS": "Subdivisions"
+    "estimateWBS": "Subdivisions",
+    "costAllocation": "Allocation des coûts"
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
   },
-    "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer."
+  "failedSaveCompanyDetails": "Échec de l'enregistrement des détails, veuillez réessayer.",
+  "failedLoadCompanyDetails": "Impossible de récupérer les informations de l'entreprise. Veuillez réessayer plus tard."
 }

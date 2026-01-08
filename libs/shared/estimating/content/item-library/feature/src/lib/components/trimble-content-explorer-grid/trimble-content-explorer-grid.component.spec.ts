@@ -2028,4 +2028,12 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(gridDataSource.items()).toEqual([]);
     }));
   });
+
+  describe('setDetails', () => {
+    it('should be callable without errors (implementation for interface compliance)', () => {
+      expect(() => {
+        component.setDetails([]);
+      }).not.toThrow();
+    });
+  });
 });

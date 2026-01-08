@@ -1,12 +1,12 @@
 import { Component, Input, AfterViewChecked, OnDestroy } from '@angular/core';
 import { HashMap, TranslocoService, TranslocoModule } from '@jsverse/transloco';
-import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
 import { ModifyCellsUtils } from './modify-cells-utils';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -15,7 +15,7 @@ import { FormsModule } from '@angular/forms';
   styleUrls: [
     './modify-cells.component.css'
   ],
-  imports: [CommonModule, TranslocoModule, UiCommonModule, FormsModule]
+  imports: [TranslocoModule, UiCommonModule, FormsModule]
 })
 export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   readonly dialogWidth = 350;
@@ -34,6 +34,8 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   isStringData = false;
   showContentErrorMessage = false;
   contentErrorMessage: string;
+  
+  get searchProvider(): SearchProvider { return this.modifyCellsState?.searchProvider; };
 
   maxLengthInputText: number = 0;
   focusHelper = new FocusHelper();
@@ -219,6 +221,23 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     if (event.key === KeyboardEventKey.Enter && !this.okDisabled) {
       this.onOkClicked();
     } 
+  }
+
+  onAutoCompleteSelected(selected: SuggestionSelection) {
+    if (this.showContentErrorMessage) {
+      this.showContentErrorMessage = false;
+      this.setModalStyle();
+    }
+  }
+
+  onAutoCompleteEntered() {
+    this.textInputLogic.errorCode = "";
+    if (this.textInputLogic.hasValue) {
+      const value = this.searchProvider.getEnteredValue(this.textInputLogic.value);
+      if (!value) {
+        this.textInputLogic.errorCode = "noMatchesFound";
+      }
+    }
   }
 
   onInputTextChanged() {

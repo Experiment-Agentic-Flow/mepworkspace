@@ -193,7 +193,8 @@
     }
   },
   "selectionRectangleButtons": {
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "confirm": "Confirmer"
   },
   "endPoint": {
     "endPointName": "Nom du point de terminaison",
@@ -201,5 +202,13 @@
     "nameRequired": "Le nom du point de terminaison est requis",
     "cancelButton": "Annuler",
     "confirmButton": "Confirmer"
+  },
+  "autoBranchingRoutes": {
+    "chooseRoute": "Choisir un itinéraire",
+    "ignorePathways": "Ignorer les chemins",
+    "orthogonalRoute": "Itinéraire orthogonale",
+    "directRoute": "Itinéraire direct",
+    "multipleRoutes": "Plusieurs itinéraires",
+    "orthogonalRoutes": "Voies orthogonales"
   }
 }

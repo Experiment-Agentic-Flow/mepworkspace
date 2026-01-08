@@ -59,6 +59,7 @@ namespace MEP.automation.core.SauceLabs
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
       sauceOptions.Add("build", "LiveCount CICD E2E");
+      sauceOptions.Add("extendedDebugging", true);
 
       // Use the scenario title as the job name for easier identification on Sauce Labs dashboard
       string jobName = (_scenarioContext?.ScenarioInfo?.Title != null)

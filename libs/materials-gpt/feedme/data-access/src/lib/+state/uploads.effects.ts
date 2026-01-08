@@ -76,8 +76,8 @@ export class MaterialsGptUploadsEffects {
   loadFileUploads$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.loadFileUploads),
-      concatMap((action) => {
-        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber).pipe(
+      switchMap((action) => {
+        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText).pipe(
           map((response) => {
             if (response.status === 204) {
               return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });

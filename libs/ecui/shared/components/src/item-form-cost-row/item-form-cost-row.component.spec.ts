@@ -13,7 +13,7 @@ import { ItemFormCostRowColumns, ItemFormCostRowComponent } from './item-form-co
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AdjustmentMethod, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
+import { AdjustmentMethod, CostCategory, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { Estimate, EstimateDataSource, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -27,7 +27,7 @@ import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LaborEquipDatabasesConfig, LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -631,5 +631,77 @@ describe(ItemFormCostRowComponent.name, () => {
 
     expect(logic.comboBoxSource).toBeUndefined();
     expect(logic.comboBoxSelectedId).toBeUndefined();
+  });
+
+  it('should skip LabEq wiring for non-labor cost types', () => {
+    const nonLaborCostItem = new CostItem();
+    nonLaborCostItem.costType = CostTypeTemplates.getMockCostTypes()[2];
+    component.costItem = nonLaborCostItem;
+
+    const databaseLogic = {
+      dataEntryInfo: { fieldName: EstimateCostItem.nameof('labEqDatabaseName') },
+      setUpLabEqDatabases: jasmine.createSpy('setUpLabEqDatabases'),
+    } as unknown as DataEntryLogic;
+
+    component.setUpLabEqRateTableAutoCompletes(databaseLogic);
+
+    expect(databaseLogic.setUpLabEqDatabases).not.toHaveBeenCalled();
+  });
+
+  it('should configure LabEq autocompletes for labor cost items', () => {
+    const laborCostItem = new EstimateCostItem('est-id', 'cost-id');
+    (laborCostItem as any).costType = CostTypeTemplates.getMockCostTypes()[1];
+    laborCostItem.costType.costCategory = CostCategory.Labor;
+    laborCostItem.labEqDatabaseId = 'db-labor';
+    laborCostItem.labEqRateTableName = 'Labor Table';
+    component.costItem = laborCostItem as unknown as CostItem;
+
+    const laborDatabase = { id: 'db-labor', name: 'Labor DB', type: LabEqType.Labor };
+    const equipmentDatabase = { id: 'db-equipment', name: 'Equipment DB', type: LabEqType.Equipment };
+    const laborCrew = { id: 'crew-1', databaseId: 'db-labor', code: 'CR1', name: 'Crew 1' };
+    const otherCrew = { id: 'crew-2', databaseId: 'db-equipment', code: 'CR2', name: 'Crew 2' };
+    const laborRateTable = { id: 'rt-labor', databaseId: 'db-labor', name: 'Labor Table', baseRateColumns: [{ name: 'Column A' }] };
+    const otherRateTable = { id: 'rt-other', databaseId: 'db-equipment', name: 'Other Table', baseRateColumns: [{ name: 'Column X' }] };
+
+    const collections = component.itemRow.collections as any;
+    collections.labEqDbs = [laborDatabase, equipmentDatabase];
+    collections.labEqCrews = [laborCrew, otherCrew];
+    collections.labEqLaborRateTables = [laborRateTable, otherRateTable];
+
+    const setUpLabEqDatabasesSpy = jasmine.createSpy('setUpLabEqDatabases');
+    const setUpCrewsSpy = jasmine.createSpy('setUpCrews');
+    const setUpLabEqRateTablesSpy = jasmine.createSpy('setUpLabEqRateTables');
+    const setUpLabEqRateTableColumnsSpy = jasmine.createSpy('setUpLabEqRateTableColumns');
+
+    const databaseLogic = {
+      dataEntryInfo: { fieldName: EstimateCostItem.nameof('labEqDatabaseName') },
+      setUpLabEqDatabases: setUpLabEqDatabasesSpy,
+    } as unknown as DataEntryLogic;
+    const codeLogic = {
+      dataEntryInfo: { fieldName: EstimateCostItem.nameof('code') },
+      setUpCrews: setUpCrewsSpy,
+    } as unknown as DataEntryLogic;
+    const rateTableNameLogic = {
+      dataEntryInfo: { fieldName: EstimateCostItem.nameof('labEqRateTableName') },
+      setUpLabEqRateTables: setUpLabEqRateTablesSpy,
+    } as unknown as DataEntryLogic;
+    const rateTableColumnLogic = {
+      dataEntryInfo: { fieldName: EstimateCostItem.nameof('labEqRateTableColumnName') },
+      setUpLabEqRateTableColumns: setUpLabEqRateTableColumnsSpy,
+    } as unknown as DataEntryLogic;
+
+    component.dataEntryLogics = [databaseLogic, codeLogic, rateTableNameLogic, rateTableColumnLogic];
+
+    component.setUpLabEqRateTableAutoCompletes();
+
+    expect(setUpLabEqDatabasesSpy).toHaveBeenCalledWith([laborDatabase]);
+
+    const crewArgs = setUpCrewsSpy.calls.mostRecent().args[0];
+    expect(crewArgs.length).toBe(2);
+    expect(crewArgs[0] instanceof LabEqCrewDto).toBeTrue();
+    expect(crewArgs[1]).toEqual(jasmine.objectContaining({ id: 'crew-1' }));
+
+    expect(setUpLabEqRateTablesSpy).toHaveBeenCalledWith([laborRateTable]);
+    expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
   });
 });

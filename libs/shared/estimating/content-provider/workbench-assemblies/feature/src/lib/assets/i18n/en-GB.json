@@ -1,7 +1,8 @@
 {
   "columns": {
     "name": "Assembly Description",
-    "path": "Folder Path"
+    "path": "Folder Path",
+    "assemblyType": "Takeoff Type"
   },
   "designation": {
     "columns": {
@@ -16,6 +17,7 @@
     }
   },
   "detailsColumns": {
+    "isQuotedItem": "Quoted?",
     "productName": "Item Description",
     "componentName": "Size",
     "calculationType": "Base",

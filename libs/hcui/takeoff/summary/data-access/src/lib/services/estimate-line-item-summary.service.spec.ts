@@ -272,24 +272,7 @@ describe('Estimate Line Item Summary Service', () => {
       );
     });
 
-    describe('when method is update', () => {
-      it('should add estimateId to options.data when data exists', () => {
-        const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-
-        estimateLineItemSummaryService.getDataSourceConfiguration({
-          estimateId: 'test-estimate-id',
-          authorizationToken: 'test-token',
-          groupKeys: ['testKey']
-        });
-
-        const beforeSendOptions = { headers: {}, data: {},  };
-        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
-
-        const expectedData =  { estimateId: 'test-estimate-id' }
-        expect(beforeSendOptions.data).toEqual(expectedData);
-      });
-    });
+    describe('when method is update', () => {});
   });
 
   it('should handle all request error', () => {
@@ -363,11 +346,17 @@ describe('Estimate Line Item Summary Service', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne(
-        `${estimateLineItemURI}/summary/` + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` + `&sort=[{"selector":"isDesignation","desc":true}]`
+        `${estimateLineItemURI}/summary/` +
+          estimateId +
+          `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` +
+          `&sort=[{"selector":"isDesignation","desc":true}]`
       );
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(
-        `${estimateLineItemURI}/summary/` + estimateId + `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` + `&sort=[{"selector":"isDesignation","desc":true}]`
+        `${estimateLineItemURI}/summary/` +
+          estimateId +
+          `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` +
+          `&sort=[{"selector":"isDesignation","desc":true}]`
       );
     });
   });
@@ -401,4 +390,132 @@ describe('Estimate Line Item Summary Service', () => {
     });
   });
 
+  describe('Updates', () => {
+    it('should add estimateId to request', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+      estimateLineItemSummaryService.getDataSourceConfiguration({
+        estimateId: 'test-estimate-id',
+        authorizationToken: 'test-token',
+        groupKeys: ['testKey'],
+      });
+
+      const sendData: any = { key: [], values: JSON.stringify({ prop: 'value' }) };
+      const beforeSendOptions = { headers: {}, data: sendData };
+      createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+      expect(sendData.estimateId).toEqual('test-estimate-id');
+    });
+
+    const testCases = [{ propertyName: 'netPrice' }, { propertyName: 'labor' }, { propertyName: 'discountMultiplier' }, { propertyName: 'supplier' }];
+    testCases.forEach((testCase) => {
+      describe(testCase.propertyName, () => {
+        it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+          const options = { data: {} };
+          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+          const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+          var datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
+            estimateId: 'test-estimate-id',
+            authorizationToken: 'test-token',
+            groupKeys: ['testKey'],
+          });
+
+          const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id', isDesignation: true };
+          const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+          jest.spyOn(datasourceConfig.dataSource, 'items').mockReturnValue([updateItem, otherItem]);
+
+          const beforeSendOptions: any = {
+            headers: {},
+            data: {
+              key: JSON.stringify([1, 2]),
+              values: JSON.stringify({ [testCase.propertyName]: 1 }),
+            },
+          };
+          createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+          expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+          expect(beforeSendOptions.data.itemId).toEqual('item-id');
+          expect(beforeSendOptions.data.sizeString).toEqual('size');
+          expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+          expect(beforeSendOptions.data.isDesignation).toEqual(true);
+        });
+      });
+    });
+
+    testCases.forEach((testCase) => {
+      describe(testCase.propertyName, () => {
+        it('should add grouped updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+          const options = { data: {} };
+          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+          const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+          var datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
+            estimateId: 'test-estimate-id',
+            authorizationToken: 'test-token',
+            groupKeys: ['testKey'],
+          });
+
+          const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id', isDesignation: true };
+          const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+          const groupedItem: GroupItem = {
+            key: 'group-key',
+            items: [updateItem, otherItem]
+          };
+          const emptyGroupedItem: GroupItem = {
+            key: 'group-key-empty',
+            items: null
+          };
+          jest.spyOn(datasourceConfig.dataSource, 'items').mockReturnValue([groupedItem, emptyGroupedItem]);
+
+          const beforeSendOptions: any = {
+            headers: {},
+            data: {
+              key: JSON.stringify([1, 2]),
+              values: JSON.stringify({ [testCase.propertyName]: 1 }),
+            },
+          };
+          createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+          expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+          expect(beforeSendOptions.data.itemId).toEqual('item-id');
+          expect(beforeSendOptions.data.sizeString).toEqual('size');
+          expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+          expect(beforeSendOptions.data.isDesignation).toEqual(true);
+        });
+      });
+    });
+
+    it('should not modify request payload for other requests', () => {
+      const options = { data: {} };
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+      var datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
+        estimateId: 'test-estimate-id',
+        authorizationToken: 'test-token',
+        groupKeys: ['testKey'],
+      });
+
+      const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id', isDesignation: true };
+      const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+      jest.spyOn(datasourceConfig.dataSource, 'items').mockReturnValue([updateItem, otherItem]);
+
+      const beforeSendOptions: any = {
+        headers: {},
+        data: {
+          key: JSON.stringify([1, 2]),
+          values: JSON.stringify({ catalogNumber: "catalog number" }),
+        },
+      };
+      createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+      expect(beforeSendOptions.data.key).toEqual(JSON.stringify([1, 2]));
+      expect(beforeSendOptions.data.itemId).toBeUndefined();
+      expect(beforeSendOptions.data.sizeString).toBeUndefined;
+      expect(beforeSendOptions.data.alternateReplacedId).toBeUndefined();
+      expect(beforeSendOptions.data.isDesignation).toBeUndefined();
+    });
+  });
 });

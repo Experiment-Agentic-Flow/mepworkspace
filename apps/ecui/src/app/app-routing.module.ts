@@ -168,6 +168,22 @@ const appRoutes: Routes = [
     canActivate: [...authGuards],
     resolve: [drawingsResolver, UnitsResolver],
   },
+  {
+    // This functionality is used to open the graphical takeoff drawing in a detached window
+    path: 'drawing-viewer',
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,

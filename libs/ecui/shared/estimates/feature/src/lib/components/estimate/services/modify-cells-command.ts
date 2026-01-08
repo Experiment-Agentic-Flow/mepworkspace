@@ -4,6 +4,7 @@ import {
   CommandState,
   ViewInfoKeys,
   BaseModalData,
+  UnitSearchProvider,
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
@@ -25,6 +26,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsCellData, ModifyCellsUtils, ModifyCellsConfirmResult } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { Estimate } from '../../../data/Estimate';
 import { ModalAdapterIds } from '../modal-adapter-ids';
+import { CostItem } from '../../../data/CostItem';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class ModifyCellsCommand  {
   // remember the settings during the session
@@ -46,6 +49,7 @@ export class ModifyCellsCommand  {
   constructor (
     public viewState: ViewState,
     public undoRedoStack: UndoRedoStack,
+    public unitRepository: UnitRepository,
     public translation: TranslocoService,
     modalAdapters: ModalAdapter[]) {
       this.modifyCellsModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.ModifyCells);
@@ -86,14 +90,16 @@ export class ModifyCellsCommand  {
     this.modifyCellsState = new ModifyCellsState();
     this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
 
-    this.loadModifyCellsState(this.modifyCellsState, fieldInfos);
+    this.unitRepository.getUnits().subscribe((units) => {
+      this.loadModifyCellsState(this.modifyCellsState, fieldInfos, units);
     
-    if (this.notAllowed) {
-      this.showCantModifyModal();
-    } else {
-      this.showModifyModal();
-    }
-  
+      if (this.notAllowed) {
+        this.showCantModifyModal();
+      } else {
+        this.showModifyModal();
+      }
+    });
+
     return true;
   }
 
@@ -165,13 +171,27 @@ export class ModifyCellsCommand  {
     return cellCoordinates;
   }
 
-  loadModifyCellsState(modifyCellsState: ModifyCellsState, fieldInfos: FieldInfo[]) {
+  isUnitFieldInfo(fieldInfo: FieldInfo): boolean {
+    if (fieldInfo.fieldName === EstimateItem.nameof("takeoffUnit")) {
+      return true;
+    }
+
+    if (EstimateItem.isCostItemFieldName(fieldInfo.fieldName, CostItem.nameof("unit"))) {
+      return true;
+    }
+
+    return false;
+  }
+
+  loadModifyCellsState(modifyCellsState: ModifyCellsState, fieldInfos: FieldInfo[], units: UnitWithCode[]) {
     const cellCoordinates = this.getSortedCellCoordinates();
     let dataType: DataType;
     let previousDataType: DataType;
     let previousRowIndex: number;
     let previousFieldName: string;
-    
+    let previousFieldIsUnit: boolean;
+    let modifyingUnits = false;
+
     this.notAllowedError = ModifyCellsNotAllowedError.None;
 
     modifyCellsState.selectedCells = [];      
@@ -211,10 +231,32 @@ export class ModifyCellsCommand  {
         break;
       }
 
+      const isUnit = this.isUnitFieldInfo(columnInfo);
+      if (isUnit) {
+        modifyingUnits = true;
+      }
+
+      // cannot mix unit and non-unit
+      if (previousFieldIsUnit !== undefined && previousFieldIsUnit != isUnit) {
+        this.notAllowedError = ModifyCellsNotAllowedError.MixedDataTypesUnit;
+        if (isUnit) {
+          this.notAllowedRowNumber2 = previousRowIndex + 1;
+          this.notAllowedFieldName2 = previousFieldName;
+        } else {
+          this.notAllowedRowNumber = previousRowIndex + 1;
+          this.notAllowedFieldName = previousFieldName;
+          this.notAllowedRowNumber2 = cellCoordinate.rowIndex + 1;
+          this.notAllowedFieldName2 = columnInfo.fieldDisplayName;
+        }
+        // no need to inspect further!
+        break;
+      }
+
       dataType = columnInfo.dataType;
       previousRowIndex = cellCoordinate.rowIndex;
       previousDataType = columnInfo.dataType;
       previousFieldName = columnInfo.fieldDisplayName;          
+      previousFieldIsUnit = isUnit;
 
       // columns can optionally be locked in a view to prevent edits, even if the field is normally editable
       if (columnInfo.locked) {
@@ -229,6 +271,10 @@ export class ModifyCellsCommand  {
         break;
       }
 
+      if ( ! this.viewState.fieldChangeAllowed(row.dataItem as object, fieldInfo.fieldName, ChangeMethod.CellModify)) {
+        continue;
+      }
+
       // OK, we have a cell that the user can modify
       const cellData = new ModifyCellsCellData(cellCoordinate.rowIndex, cellCoordinate.colIndex, fieldInfo);
       if (fieldInfo.dataType === DataType.String) {
@@ -241,6 +287,10 @@ export class ModifyCellsCommand  {
       modifyCellsState.selectedCells.push(cellData);
     }
     
+    if (modifyCellsState.selectedCells.length == 0) {
+      this.notAllowedError = ModifyCellsNotAllowedError.NoModifiableCells;
+    }
+
     this.notAllowed = this.notAllowedError !== ModifyCellsNotAllowedError.None;
 
     if (this.notAllowed) {
@@ -249,8 +299,16 @@ export class ModifyCellsCommand  {
 
     modifyCellsState.operations = [];
     if (!this.notAllowed) {
+      if (modifyingUnits) {
+        const unitSearchProvider = new UnitSearchProvider();
+        unitSearchProvider.setItems(units);
+        modifyCellsState.searchProvider = unitSearchProvider;
+      }
+  
       modifyCellsState.dataType = dataType;
-      if (dataType === DataType.String) {
+      if (modifyingUnits) {
+        modifyCellsState.operations = [ModifyCellsOperation.Replace];
+      } else if (dataType === DataType.String) {
         modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];
       } else if (dataType === DataType.Number) {
         modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.AddValue, ModifyCellsOperation.AddPercentage, ModifyCellsOperation.MultiplyBy];

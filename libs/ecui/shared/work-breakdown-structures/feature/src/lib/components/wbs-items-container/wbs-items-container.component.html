@@ -12,25 +12,28 @@
       [allWbsRows]="allWbsRows"
       [queryWbsItemsInUse]="queryWbsItemsInUse"
       (wbsDelete) = "deleteAlert($event)"
-    >
+      >
     </wbs-item-row>
   </div>
 </div>
-<div class="row" *ngIf="wbsItemRow?.isExpanded">
-  <div class="col">
-    <wbs-items-container
-      *ngFor="let child of wbsItemRow?.children"
-      [wbsItemRow]="child"
-      [wbsTypes]="wbsTypes"
-      [parentWbsRows]="parentWbsRows"
-      [queryWbsItemsInUse]="queryWbsItemsInUse"
-      [allWbsRows]="allWbsRows"
-      [keyQuantityTypes]="keyQuantityTypes"
-      [showKeyQuantityTypes]="showKeyQuantityTypes"
-      [units]="units"
-      [showUnits]="showUnits"
-      [showSettingsPanel]="showSettingsPanel"
-    >
-    </wbs-items-container>
+@if (wbsItemRow?.isExpanded) {
+  <div class="row">
+    <div class="col">
+      @for (child of wbsItemRow?.children; track child) {
+        <wbs-items-container
+          [wbsItemRow]="child"
+          [wbsTypes]="wbsTypes"
+          [parentWbsRows]="parentWbsRows"
+          [queryWbsItemsInUse]="queryWbsItemsInUse"
+          [allWbsRows]="allWbsRows"
+          [keyQuantityTypes]="keyQuantityTypes"
+          [showKeyQuantityTypes]="showKeyQuantityTypes"
+          [units]="units"
+          [showUnits]="showUnits"
+          [showSettingsPanel]="showSettingsPanel"
+          >
+        </wbs-items-container>
+      }
+    </div>
   </div>
-</div>
+}

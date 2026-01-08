@@ -49,6 +49,10 @@ export class ContextProcessor {
         takeoffInProgress ||
         this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
+    const runLength =
+      canvasTool?.name === MiscFabricGroupType.manualDrawingAlign
+        ? canvasTool.points.length
+        : this.currentAnnotationGroup()?.annotations.length || 0;
 
     const objects: FabricObject[] = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
@@ -77,7 +81,7 @@ export class ContextProcessor {
       selectedObject,
       activeRun,
       takeoffInProgress,
-      runLength: this.currentAnnotationGroup()?.annotations.length || 0,
+      runLength,
       runType: canvasTool?.name,
       canvasClickPoint: null,
     };
@@ -96,21 +100,19 @@ export class ContextProcessor {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.pathway:
-        return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.pen:
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.autoCountTakeoff:
-        return contextInfo.runLength >= 1;
       case AnnotationGroupType.avoidanceArea:
-        return contextInfo.runLength > 2;
       case AnnotationGroupType.polygonWorkspace:
       case AnnotationGroupType.polygon:
-      case AnnotationGroupType.areaTakeoff:
-        return true;
-
-      default:
+      case AnnotationGroupType.areaTakeoff: {
+        return contextInfo.runLength > 0;
+      }
+      default: {
         return false;
+      }
     }
   }
 
@@ -182,6 +184,7 @@ export class ContextProcessor {
 
     switch (contextInfo.runType) {
       case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.avoidanceArea:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.polygon:
@@ -322,14 +325,13 @@ export class ContextProcessor {
   }
 
   canConnectToEndpoint(contextInfo: ContextInfo) {
-    const { activeRun, selectedObject, groups } = contextInfo;
+    const { activeRun, objects } = contextInfo;
 
     return (
       this.sharedGraphicalTakeoffFeatures.autoBranching() &&
       !activeRun &&
-      groups.length === 1 &&
-      Boolean(selectedObject) &&
-      this.annotationObjectInfo.supportConnectToEndpoint(selectedObject)
+      Boolean(objects.length) &&
+      objects.every((selectedObject) => this.annotationObjectInfo.supportConnectToEndpoint(selectedObject))
     );
   }
 
@@ -347,14 +349,14 @@ export class ContextProcessor {
   }
 
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
-    let object: any;
+    let object: FabricObject;
 
-    canvas.forEachObject((obj: any) => {
+    canvas.forEachObject((obj) => {
       if (canvas.searchPossibleTarget(obj, pointer)) {
         const isCountedLine = !(obj.type === 'line' && !obj.counted && obj.length === 0);
 
-        if (obj.id && isCountedLine && obj.visible && !(ActiveCanvas.readOnly || obj.lockedOnCanvas)) {
-          obj.clickPoint = pointer;
+        if ('id' in obj && obj.id && isCountedLine && obj.visible && !ActiveCanvas.readOnly) {
+          obj.lastContextMenuPointer = pointer;
           // remember the last object found (the one that is in front - are sorted on annotations state)
           object = obj;
         }

@@ -1,0 +1,137 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+::ng-deep .replace-assembly-pop-up {
+  // Shell
+  .dx-overlay-content {
+    padding: 0;
+    border-radius: 12px 12px 0 0 !important;
+  }
+
+  // Header
+  .dx-popup-title {
+    background-color: #f3f3f7;
+    padding: 8px 24px 0;
+  }
+
+  // Body
+  .dx-popup-content {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 24px 0;
+    border-bottom: 1px solid $col_neutral_gray_2;
+  }
+
+  .dx-popup-content-scrollable {
+    margin-top: -5px;
+    padding-bottom: 0;
+  }
+
+  // Main content layout
+  .replace-assembly-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+
+    .assembly-to-replace-section,
+    .selected-replacement-assembly-section {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
+    }
+
+    .audit-trail-assembly-replace-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      margin-bottom: 0;
+
+      .replace-assembly-search-grid {
+        flex: 1;
+        height: 100%;
+        overflow: hidden;
+
+        .content-search-container {
+          // Left side panel border for visual separation
+          ::ng-deep .side-panel {
+            border-left: 1px solid $col_neutral_gray_2;
+          }
+
+          // Hide unused right action panel in this popup
+          ::ng-deep .action-panel {
+            display: none;
+          }
+
+          // Remove bottom borders from empty state views
+          ::ng-deep #selected-item-has-no-results,
+          #nothing-to-search-for,
+          #begin-your-search {
+            border-bottom: none;
+          }
+        }
+      }
+
+      h2 {
+        flex: 0 0 auto;
+        font-size: 16px;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: $col_neutral_gray_10;
+      }
+    }
+
+    // Close button in header
+    .close-icon-holder {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      &:hover {
+        background-color: var(--mep-color-neutral-100);
+      }
+      i {
+        font-size: 20px;
+        color: var(--mep-color-neutral-700);
+      }
+    }
+
+    // Action buttons styling
+    #btnReplaceAssembly,
+    #btnCancelReplaceAssembly {
+      border-radius: 2px;
+    }
+  }
+
+  // Footer toolbar (Cancel / Replace buttons)
+  .dx-popup-bottom {
+    padding: 8px 24px 6px;
+
+    .dx-toolbar-items-container {
+      padding-bottom: 5px;
+    }
+
+    // Checkbox styling
+    .replace-checkbox {
+      display: flex;
+      align-items: center;
+
+      #replaceAssemblyCheckbox {
+        margin-right: 6px;
+      }
+
+      .replace-checkbox-text {
+        font-family: $primary-font;
+        font-size: 12px;
+        line-height: 18px;
+        letter-spacing: 0.0025em;
+        color: $col_black;
+        margin-left: 0;
+      }
+    }
+
+    .small-checkbox {
+      display: flex;
+      align-items: center;
+    }
+  }
+}

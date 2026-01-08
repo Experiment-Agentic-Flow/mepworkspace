@@ -16,7 +16,7 @@ export const clearFileUploaded = createAction('[Uploads] Clear File Uploaded');
 
 export const loadFileUploads = createAction(
   '[Uploads] Load File Uploads',
-  props<{ pageSize: number; pageNumber: number }>()
+  props<{ pageSize: number; pageNumber: number; sortBy: string; sortDirection: string; searchText?: string }>()
 );
 export const loadFileUploadsSuccess = createAction(
   '[Uploads] Load File Uploads Success',
@@ -52,3 +52,6 @@ export const loadCatalogSuppliersFailure = createAction(
 );
 
 export const clearCatalogSuppliers = createAction('[Uploads] Clear Catalog Suppliers');
+
+export const toggleUploadsGridSearch = createAction('[Uploads] Toggle Uploads Grid Search');
+export const resetUploadsGridSearch = createAction('[Uploads] Reset Uploads Grid Search');

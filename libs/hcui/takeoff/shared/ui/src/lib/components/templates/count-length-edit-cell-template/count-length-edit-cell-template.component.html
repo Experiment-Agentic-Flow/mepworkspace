@@ -1,0 +1,55 @@
+<div *transloco="let t; read: 'takeoffSharedUi'">
+  <div
+    class="count-length-edit-template"
+    *dxTemplate="let cell of 'countLengthEditCellTemplate'"
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    [ngClass]="{
+      'cell-value-manually-changed': isCellManuallyChanged(cell),
+      'read-only-cell': loadCellLookupData(cell)?.isReadOnly,
+    }"
+  >
+    <ng-container *ngIf="loadCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
+      <div disabled="true" class="row">
+        <div
+          #annotationIcon
+          id="annotationIcon"
+          class="col-auto link-icon-container"
+          placement="top"
+          container="body"
+          *ngIf="showAnnotation(cell)"
+        >
+          <dx-tooltip
+            id="annotationIconTooltip"
+            [target]="annotationIcon"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div *dxTemplate="let data of 'content'" class="count-length-floating-tooltip">
+              {{ t('linkedAnnotation') }}
+            </div>
+          </dx-tooltip>
+          <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon>
+          <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
+        </div>
+        <div class="cell-text">
+          {{
+            loadCellLookupData(cell)?.cellText
+              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          }}
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #unlinkedQuantity>
+      <dx-number-box
+        id="unlinedCellText"
+        [value]="loadCellLookupData(cell)?.cellText"
+        (onValueChanged)="onDataChange($event, cell)"
+        (onInitialized)="onEditorInitialized($event)"
+      >
+      </dx-number-box>
+    </ng-template>
+  </div>
+</div>
