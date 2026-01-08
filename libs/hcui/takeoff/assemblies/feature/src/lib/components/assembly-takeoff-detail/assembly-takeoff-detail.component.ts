@@ -18,9 +18,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() assemblyCategory: AssemblyCategory;
   private isDestroyed$ = new Subject<void>();
-  private initalItemId: string;
-  private initialCatalog: string;
-  private initialDescription: string = '';
+  private initialItemId: string;
+  private initialCatalog: string ;
+  private initialDescription: string;
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -51,11 +51,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
-        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly && !this.initalItemId),
+        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly && !this.initialItemId),
         takeUntil(this.isDestroyed$)
       )
       .subscribe((takeoff) => {
-        this.initalItemId = takeoff?.itemId;
+        this.initialItemId = takeoff?.itemId;
       });
   }
 
@@ -163,19 +163,28 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {
-    const description = control.value;
-    if (control.dirty) {
-      if (this.initialCatalog !== Catalog.EstimateAssembly && this.initialDescription === description) {
-        // For catalog assemblies where no new description has been provided set the error directly
-        return of({ notUniqueDescription: true });
-      } else {
-        // Otherwise where the name is changed, we need to check the name uniqueness
-        return this.assemblyTakeoffService
-          .assemblyItemExists(this.estimatesApi.selectedEstimateId(), description, this.initalItemId)
-          .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
-      }
+    const currentDescription = control.value?.trim();
+
+    // Skip validation if initial state not loaded or control pristine / empty value
+    if (!control.dirty || !this.initialCatalog || !this.initialDescription || !currentDescription) {
+      return of(null);
     }
-    return of(null);
+
+    // Rule 1: Catalog assemblies must have modified description
+    if (this.initialCatalog !== Catalog.EstimateAssembly && this.initialDescription === currentDescription) {
+      return of({ notUniqueDescription: true });
+    }
+
+    // Rule 2: Check uniqueness for custom assemblies or modified catalog assemblies that are being updated to custom
+    return this.assemblyTakeoffService
+      .assemblyItemExists(
+        this.estimatesApi.selectedEstimateId(), 
+        currentDescription, 
+        this.initialItemId
+      )
+      .pipe(
+        map((exists: boolean) => exists ? { notUniqueDescription: true } : null)
+      );
   }
 
   private allAbsoluteAssembly(control: AbstractControl) {
