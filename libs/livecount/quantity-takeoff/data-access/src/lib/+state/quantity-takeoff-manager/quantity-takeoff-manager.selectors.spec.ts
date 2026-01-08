@@ -1,10 +1,6 @@
 import {
-  QUANTITY_TAKEOFF_FEATURE_KEY,
-  QuantityTakeoffIdState,
-  QuantityTakeoffPartialState,
-  QuantityTakeoffState,
-  getQuantityTakeoffState,
-} from '../quantity-takeoff.reducer';
+  QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY,
+} from './quantity-takeoff-manager.selectors';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import { cloneDeep } from 'lodash';
 import {
@@ -21,13 +17,13 @@ import {
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 describe('Takeoff Labor Selectors', () => {
-  let storeState: QuantityTakeoffPartialState;
+  let storeState: { [QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY]: QuantityTakeoffManagerState };
   let quantityTakeoffManagerState: QuantityTakeoffManagerState;
 
   beforeEach(() => {
     quantityTakeoffManagerState = cloneDeep(initialTakeoffManagerState);
     storeState = {
-      [QUANTITY_TAKEOFF_FEATURE_KEY]: { quantityTakeoffManager: quantityTakeoffManagerState } as QuantityTakeoffState,
+      [QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY]: quantityTakeoffManagerState,
     };
   });
 
