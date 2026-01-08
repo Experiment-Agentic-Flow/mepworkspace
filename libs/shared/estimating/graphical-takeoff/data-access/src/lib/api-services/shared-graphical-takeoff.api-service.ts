@@ -113,6 +113,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly showAddEndpointPopup = this.sharedGraphicalTakeoffFacade.showAddEndpointPopup;
 
+  readonly isSelectingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -228,5 +230,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   setShowAddEndpointPopup(show: boolean): void {
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(show);
+  }
+
+  cancelSelectEndpointMode(): void {
+    this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
   }
 }

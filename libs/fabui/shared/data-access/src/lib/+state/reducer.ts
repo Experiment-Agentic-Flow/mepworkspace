@@ -1,16 +1,27 @@
-// *** IMPORTANT ***
-// shared/data-access is currently only used by the Sandbox projects-demo component.
-// The reducer 'on' tests below will be dropped in the future.
-
+import { KeyValue } from '@angular/common';
 import { createReducer, on } from '@ngrx/store';
 import { Project } from '../models/project.model';
-import { User } from '../models/user.model';
 import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
 import * as DataAccessActions from './actions';
 
 export const FABUI_FEATURE_KEY = 'fabuiDataAccess';
 
 export interface DataAccessState {
+  locationRegionPicklist: KeyValue<string, string>[];
+  projectTypePicklist: KeyValue<string, string>[];
+  projectSortPicklist: KeyValue<string, string>[];
+  buildingTypePicklist: KeyValue<string, string>[];
+  materialOptionPicklist: KeyValue<string, string>[];
+  materialTypePicklist: KeyValue<string, string>[];
+  countryPicklist: KeyValue<string, string>[];
+  contractTypePicklist: KeyValue<string, string>[];
+
+  loading: boolean;
+  error: any;
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
   sampleStrings: string[];
   projects: Project[];
   totalProjectCount: number;
@@ -18,11 +29,23 @@ export interface DataAccessState {
   totalAvgCompletion: number;
   users: User[];
   tasks: Task[];
-  loading: boolean;
-  error: any;
 }
 
 export const initialState: DataAccessState = {
+  locationRegionPicklist: [],
+  projectTypePicklist: [],
+  projectSortPicklist: [],
+  buildingTypePicklist: [],
+  materialOptionPicklist: [],
+  materialTypePicklist: [],
+  countryPicklist: [],
+  contractTypePicklist: [],
+
+  loading: false,
+  error: null,
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
   sampleStrings: [],
   projects: [],
   totalProjectCount: 0,
@@ -30,12 +53,38 @@ export const initialState: DataAccessState = {
   totalAvgCompletion: 0,
   users: [],
   tasks: [],
-  loading: false,
-  error: null,
 };
 
 export const dataAccessReducer = createReducer(
   initialState,
+
+  // Picklists
+  on(DataAccessActions.getPicklists, (state) => ({
+    ...state,
+    loading: true,
+    error: null,
+  })),
+  on(DataAccessActions.getPicklistsSuccess, (state, { lists }) => ({
+    ...state,
+    locationRegionPicklist: lists.find((l) => l.listName === 'LocationRegion')?.list || [],
+    projectTypePicklist: lists.find((l) => l.listName === 'ProjectType')?.list || [],
+    projectSortPicklist: lists.find((l) => l.listName === 'ProjectSortOption')?.list || [],
+    buildingTypePicklist: lists.find((l) => l.listName === 'BuildingType')?.list || [],
+    materialOptionPicklist: lists.find((l) => l.listName === 'MaterialOption')?.list || [],
+    materialTypePicklist: lists.find((l) => l.listName === 'MaterialType')?.list || [],
+    countryPicklist: lists.find((l) => l.listName === 'Country')?.list || [],
+    contractTypePicklist: lists.find((l) => l.listName === 'ContractType')?.list || [],
+    loading: false,
+    error: null,
+  })),
+  on(DataAccessActions.getPicklistsFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
   on(DataAccessActions.getSampleStringsSuccess, (state, { strings }) => ({
     ...state,
     sampleStrings: strings,
@@ -52,15 +101,18 @@ export const dataAccessReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(DataAccessActions.getProjectsSuccess, (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
-    ...state,
-    projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
-    totalProjectCount: totalCount,
-    totalActiveProjects: totalActiveProjects,
-    totalAvgCompletion: totalAvgCompletion,
-    loading: false,
-    error: null,
-  })),
+  on(
+    DataAccessActions.getProjectsSuccess,
+    (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
+      ...state,
+      projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
+      totalProjectCount: totalCount,
+      totalActiveProjects: totalActiveProjects,
+      totalAvgCompletion: totalAvgCompletion,
+      loading: false,
+      error: null,
+    })
+  ),
   on(DataAccessActions.getProjectsFailure, (state, { error }) => ({
     ...state,
     loading: false,

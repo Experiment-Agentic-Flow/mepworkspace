@@ -2136,4 +2136,37 @@ describe('SharedGraphicalTakeoffFacade', () => {
       ]);
     });
   });
+
+  describe('activateSelectEndpointMode()', () => {
+    it('should set isSelectingEndpointOnDrawing to true and store start point IDs', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const startPointIds = ['start-point-1', 'start-point-2'];
+
+      expect(facade.isSelectingEndpointOnDrawing()).toBe(false);
+      expect(facade.startPointsForConnection()).toEqual([]);
+
+      facade.activateSelectEndpointMode(startPointIds);
+
+      expect(facade.isSelectingEndpointOnDrawing()).toBe(true);
+      expect(facade.startPointsForConnection()).toEqual(startPointIds);
+    });
+  });
+
+  describe('cancelSelectEndpointMode()', () => {
+    it('should set isSelectingEndpointOnDrawing to false and clear start point IDs', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const startPointIds = ['start-point-1', 'start-point-2'];
+
+      // activate
+      facade.activateSelectEndpointMode(startPointIds);
+      expect(facade.isSelectingEndpointOnDrawing()).toBe(true);
+      expect(facade.startPointsForConnection()).toEqual(startPointIds);
+
+      // cancel
+      facade.cancelSelectEndpointMode();
+
+      expect(facade.isSelectingEndpointOnDrawing()).toBe(false);
+      expect(facade.startPointsForConnection()).toEqual([]);
+    });
+  });
 });
