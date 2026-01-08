@@ -8,7 +8,8 @@ import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
 
-// Aggregate stats interface
+// *** IMPORTANT ***
+// Aggregate stats interface only used by the Sandbox projects-demo componentand and will be dropped in the future...
 export interface ProjectAggregateStats {
   totalActiveProjects: number;
   totalAvgCompletion: number;
@@ -20,6 +21,33 @@ export class DataAccessService {
     private dataAccessFacade: DataAccessFacade,
     private httpClient: HttpClient
   ) {}
+
+  getPicklists(listNames: string[]): Observable<
+    {
+      listName: string;
+      list: { key: string; value: string }[];
+    }[]
+  > {
+    const params = new URLSearchParams();
+    listNames.forEach((name) => params.append('list', name));
+    const url = `${environment.corsaURI}/picklists?${params.toString()}`;
+    return this.httpClient.get<any>(url).pipe(
+      map((result) => {
+        const picklistTypes = result.picklistTypes;
+        const lists = picklistTypes.map((type: any) => ({
+          listName: type.name,
+          list: type.items.map((item: any) => ({
+            key: item.value,
+            value: item.displayName,
+          })),
+        }));
+        return lists;
+      })
+    );
+  }
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
 
   getSampleStrings(): Observable<string[]> {
     // Simulate API call

@@ -1,3 +1,4 @@
+import { KeyValue } from '@angular/common';
 import { Injectable, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
@@ -10,6 +11,18 @@ import { fabQuery } from './selectors';
 
 @Injectable({ providedIn: 'root' })
 export class DataAccessFacade {
+  public readonly picklistsRead = signal<boolean>(false);
+  public readonly locationRegionPicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly projectTypePicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly projectSortPicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly buildingTypePicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly materialOptionPicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly materialTypePicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly countryPicklist$: Observable<KeyValue<string, string>[]>;
+  public readonly contractTypePicklist$: Observable<KeyValue<string, string>[]>;
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
   public readonly sampleStrings$: Observable<string[]>;
   public readonly projects$: Observable<Project[]>;
   public readonly totalProjectCount$: Observable<number>;
@@ -23,7 +36,6 @@ export class DataAccessFacade {
   public readonly createProjectSuccess$: Observable<void>;
   public readonly createProjectFailure$: Observable<void>;
 
-  // Sandbox & Mock Data mode flags
   public readonly sandboxMode = signal<boolean>(false);
   public readonly mockDataMode = signal<boolean>(false);
 
@@ -31,6 +43,17 @@ export class DataAccessFacade {
     private store: Store,
     private actions$: Actions
   ) {
+    this.locationRegionPicklist$ = this.store.pipe(select(fabQuery.getLocationRegionPicklist));
+    this.projectTypePicklist$ = this.store.pipe(select(fabQuery.getProjectTypePicklist));
+    this.projectSortPicklist$ = this.store.pipe(select(fabQuery.getProjectSortPicklist));
+    this.buildingTypePicklist$ = this.store.pipe(select(fabQuery.getBuildingTypePicklist));
+    this.materialOptionPicklist$ = this.store.pipe(select(fabQuery.getMaterialOptionPicklist));
+    this.materialTypePicklist$ = this.store.pipe(select(fabQuery.getMaterialTypePicklist));
+    this.countryPicklist$ = this.store.pipe(select(fabQuery.getCountryPicklist));
+    this.contractTypePicklist$ = this.store.pipe(select(fabQuery.getContractTypePicklist));
+
+    // *** IMPORTANT ***
+    // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
     this.sampleStrings$ = this.store.pipe(select(fabQuery.getSampleStrings));
     this.projects$ = this.store.pipe(select(fabQuery.getProjects));
     this.totalProjectCount$ = this.store.pipe(select(fabQuery.getTotalProjectCount));
@@ -45,6 +68,13 @@ export class DataAccessFacade {
     this.createProjectFailure$ = this.actions$.pipe(ofType(DataAccessActions.createProjectFailure));
   }
 
+  public getPicklists(listNames: string[]): void {
+    this.picklistsRead.set(true);
+    this.store.dispatch(DataAccessActions.getPicklists({ listNames }));
+  }
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
   public getSampleStrings(): void {
     this.store.dispatch(DataAccessActions.getSampleStrings());
   }

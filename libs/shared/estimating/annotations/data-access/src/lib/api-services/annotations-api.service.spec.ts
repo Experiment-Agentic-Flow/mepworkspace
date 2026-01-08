@@ -36,6 +36,10 @@ describe('AnnotationsApiService', () => {
       get selectedAnnotationGroups() {
         return signal([]);
       },
+      pendingAnnotationGroupsById$: of({
+        'group-id-1': { id: 'group-id-1' } as AnnotationGroup,
+        'group-id-2': { id: 'group-id-2' } as AnnotationGroup,
+      }),
     });
     spyOnAllFunctions(annotationsFacade);
 

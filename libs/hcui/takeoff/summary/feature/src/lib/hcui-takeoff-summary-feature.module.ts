@@ -29,7 +29,6 @@ import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-co
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
-import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
@@ -37,7 +36,7 @@ import { NotificationService } from './services/notification.service';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepGridModule, SharedUserInterfaceMepGridNotificationsModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
@@ -107,6 +106,7 @@ export const summaryRoutes: Route[] = [
     HcuiTakeoffSummaryDataAccessModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepGridNotificationsModule,
     FormsModule,
     ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
@@ -148,7 +148,6 @@ export const summaryRoutes: Route[] = [
     UniqueQuoteNameValidatorDirective,
     SummaryGridComponent,
     SummaryNotificationsComponent,
-    SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
@@ -159,7 +158,6 @@ export const summaryRoutes: Route[] = [
   ],
   exports: [
     SummaryComponent,
-    SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
