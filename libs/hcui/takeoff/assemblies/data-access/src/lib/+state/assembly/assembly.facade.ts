@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -11,16 +11,29 @@ export class AssemblyFacade {
   assemblyLength$: Observable<number>;
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog$: Observable<string>;
+  assemblyCatalog: Signal<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
-  isAssemblyChanged$: Observable<boolean>;
+
+  /**
+   * Indicates whether any pending changes for assembly takeoff exist
+   */
+  hasUnsavedChanges$: Observable<boolean>;
+
+  /**
+   * Indicates whether the definition of the assembly has been modified
+   */
+  isAssemblyDefinitionChanged$: Observable<boolean>;
 
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
+    this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
-    this.isAssemblyChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyChanged);
+    this.hasUnsavedChanges$ = this.store.select(AssemblyTakeoffQuery.getHasUnsavedChanges);
+
+    this.isAssemblyDefinitionChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyDefinitionChanged);
   }
 
   assemblySelectedForTakeoff(
