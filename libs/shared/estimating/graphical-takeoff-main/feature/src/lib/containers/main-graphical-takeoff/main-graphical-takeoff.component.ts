@@ -348,9 +348,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     effect(() => {
-      this.snackbarService.toggleCreateEndpointOnDrawing(
-        this.sharedGraphicalTakeoffApi.isCreatingNewEndpointOnDrawing()
-      );
+      this.snackbarService.toggleCreateEndpointOnDrawing(this.sharedGraphicalTakeoffApi.isCreatingEndpointOnDrawing());
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {

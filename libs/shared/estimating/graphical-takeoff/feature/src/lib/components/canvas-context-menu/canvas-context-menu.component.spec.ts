@@ -1191,6 +1191,30 @@ describe('CanvasContextMenuComponent', () => {
               ]);
             });
 
+            it('should activate create new endpoint mode when newEndpoint is clicked', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest
+                .spyOn(sharedGraphicalTakeoffFacade, 'endPoints')
+                .mockImplementation(signal([{ annotationId: 'endpointId', name: 'endpointName' }]));
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
+                { id: 'selectedObjectId2' } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const newEndpointItem = item.items.find((subItem) => subItem.id === 'newEndpoint');
+              expect(newEndpointItem).toBeDefined();
+
+              newEndpointItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing).toHaveBeenCalledWith([
+                'selectedObjectId1',
+                'selectedObjectId2',
+              ]);
+            });
+
             it('should exclude the selected endpoints from the submenu items', () => {
               jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
               const endPoints: AnnotationEndpoint[] = [
