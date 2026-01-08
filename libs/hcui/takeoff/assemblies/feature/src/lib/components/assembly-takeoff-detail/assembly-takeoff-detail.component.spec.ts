@@ -19,11 +19,11 @@ describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyCatalogSubject = new Subject<string>();
 
   beforeEach(async () => {
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({ description: 'assembly'} as ActiveTakeoff) });
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
       get assemblyCatalog() {
-        return signal(null);
+        return signal(Catalog.Assemblies);
       },
       assemblyCatalog$: assemblyCatalogSubject,
       isAllAbsoluteAssembly$: of(false),
@@ -236,6 +236,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
         const itemId = 'originalItemId';
         coreTakeoffFacadeStub.activeTakeoff$ = of({
+          description: 'original description',
           itemId: itemId,
           catalog: Catalog.EstimateAssembly,
         } as ActiveTakeoff);
