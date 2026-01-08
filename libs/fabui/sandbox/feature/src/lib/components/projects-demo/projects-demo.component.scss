@@ -2768,3 +2768,112 @@ $transition-easing: ease;
     }
   }
 }
+
+// Quick View Sidebar Styles
+.quick-view-sidebar {
+  position: fixed;
+  background: var(--modus-white, white);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+  z-index: 20; // Above content, below modals
+  overflow: hidden;
+  
+  // Mobile: Bottom sheet
+  @media (max-width: 767px) {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70vh;
+    max-height: 70vh;
+    border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    border-radius: 1rem 1rem 0 0;
+    animation: slideInUp 0.3s ease-out;
+  }
+  
+  // Medium+ screens: Side panel
+  @media (min-width: 768px) {
+    top: 56px; // Below navbar
+    right: 0;
+    width: 320px;
+    height: calc(100vh - 56px);
+    border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    animation: slideInRight 0.3s ease-out;
+  }
+  
+  .close-sidebar-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--modus-wc-color-gray-7, #6a6e79);
+    z-index: 10; // Above sidebar content
+    
+    i {
+      font-size: 1.25rem;
+    }
+    
+    &:hover {
+      background: var(--modus-wc-color-gray-0, #e0e1e9);
+    }
+    
+    &:active {
+      background: var(--modus-wc-color-gray-1, #cbcdd6);
+    }
+  }
+}
+
+// Backdrop for mobile quick view
+.page-container.with-sidebar {
+  @media (max-width: 767px) {
+    .quick-view-sidebar::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: -1;
+      animation: fadeIn 0.3s ease-out;
+    }
+  }
+}
+
+// Animations
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
