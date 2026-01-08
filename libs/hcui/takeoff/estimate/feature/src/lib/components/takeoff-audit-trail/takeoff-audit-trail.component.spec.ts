@@ -12,6 +12,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffReplaceAssemblyComponent } from '../takeoff-replace-assembly/takeoff-replace-assembly.component';
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 import { TakeoffChangeWorkBreakdownsComponent } from '../takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
@@ -86,6 +87,7 @@ describe('TakeoffAuditTrailComponent', () => {
         TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
         MockComponent(TakeoffReplaceItemComponent),
+        MockComponent(TakeoffReplaceAssemblyComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
         MockComponent(TakeoffChangeWorkBreakdownsComponent),

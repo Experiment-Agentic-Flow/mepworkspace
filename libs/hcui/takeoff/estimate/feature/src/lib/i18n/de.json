@@ -1,6 +1,6 @@
 {
-  "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
-  "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
+  "discountMultiplierGreater": "Value must be between 0 and 10",
+  "netPrice": "Net price must be a number greater than or equal to 0.00",
   "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
   "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
   "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",

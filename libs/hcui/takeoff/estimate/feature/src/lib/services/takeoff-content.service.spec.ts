@@ -525,5 +525,33 @@ describe('TakeoffContentService', () => {
         })
       );
     });
+
+    it('should set the assemblyType to estimateLineItem.assemblyType when it exists', () => {
+      contentProviderFactory.contentProviders$ = of(<any>[
+        {
+          providerKey: Catalog.Custom,
+          getContentDetails() {
+            return of({
+              assemblyType: AssemblyType.Count,
+              children: [
+                { id: 'child-1' },
+                { id: 'child-2' },
+              ],
+            });
+          },
+        },
+      ]);
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+
+      const subject = TestBed.inject(TakeoffContentService);
+      subject.prepareContentForTakeoff('item-id', Catalog.Custom);
+
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          drawingId: 'active-drawing-id',
+          assemblyType: AssemblyType.Count,
+        })
+      );
+    });
   });
 });

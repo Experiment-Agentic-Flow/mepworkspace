@@ -47,9 +47,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
       views$: EMPTY,
-      selectedView$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
-      isGridViewUpdated$: EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
 
@@ -212,14 +210,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.annotationsSaved$.subscribe((saved) => (result = saved));
 
     expect(result).toEqual(annotationsSaved);
-  });
-
-  it('should set Is Grid Updated Flag', () => {
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-
-    service.setIsGridUpdated(true);
-
-    expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
   });
 
   describe('getAllDocumentNames', () => {

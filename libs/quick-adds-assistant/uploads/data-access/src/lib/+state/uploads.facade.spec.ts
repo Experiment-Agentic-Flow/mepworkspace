@@ -38,8 +38,9 @@ describe('QuickAddsAssistantUploadsFacade', () => {
 
   it('should dispatch uploadResult action', () => {
     const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
-    facade.uploadResult(files);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadResult({ files }));
+    const isTrainingData = true;
+    facade.uploadResult(files, isTrainingData);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadResult({ files, isTrainingData }));
   });
 
   it('should dispatch loadFileUploads action', () => {
@@ -133,5 +134,12 @@ describe('QuickAddsAssistantUploadsFacade', () => {
   it('should dispatch clearAnalyticsReportDownloadUrl action', () => {
     facade.clearAnalyticsReportDownloadUrl();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearAnalyticsReportDownloadUrl());
+  });
+
+  it('should dispatch deleteFromTrainingData action', () => {
+    const reportId = 1;
+    const reportName = 'test';
+    facade.deleteFromTrainingData(reportId, reportName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.deleteFromTrainingData({ reportId, reportName }));
   });
 });

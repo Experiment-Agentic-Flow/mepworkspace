@@ -13,19 +13,15 @@ import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estima
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class OrchestrationEffects {
-  readonly isEstimateLandingPageEnabled = this.featureFlagsApi.getFlagStatus('TruEst_DEV_EstimateLandingPage');
-
   constructor(
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private estimateFacade: EstimatesFacade,
-    private estimateLastOpenedService: EstimateLastOpenedService,
-    private featureFlagsApi: FeatureFlagsApi
+    private estimateLastOpenedService: EstimateLastOpenedService
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -117,11 +113,7 @@ export class OrchestrationEffects {
       ofType(HcuiEstimateActions.openEstimateOnCreateSuccess),
       withLatestFrom(this.estimateFacade.selectedEstimate$),
       mergeMap(([_, estimate]) => {
-        if (this.isEstimateLandingPageEnabled()) {
-          this.router.navigate(['estimate-landing-page'], { state: { waitForResolver: false } });
-        } else {
-          this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-        }
+        this.router.navigate(['estimate-landing-page'], { state: { waitForResolver: false } });
         // Update the last opened timestamp for newly created estimates
         this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
         return [
