@@ -98,7 +98,8 @@ export class SelectionRectangleButtonsComponent {
       this.selectionRectangleService.cancelSelectionRectangle(this.buttonItem().selectionRectangle.id);
     }
 
-    this.onCancel.emit();
+    console.log('Cancel button clicked for rectangle item id:', this.buttonItem().selectionRectangle.itemId);
+    this.onCancel.emit(this.buttonItem().selectionRectangle.itemId);
   }
 
   showButtonPanel(selectionRectangle: SelectionRectangle): void {
