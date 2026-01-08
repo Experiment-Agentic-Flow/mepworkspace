@@ -1,0 +1,95 @@
+<!--
+  this is just base code
+  import modus components and update template to match UI prototype
+  update functionality as required for each step component
+-->
+<form [formGroup]="form" class="wizard-step-form" novalidate>
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Project Identification</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Project Name</span>
+        <input type="text" formControlName="name" placeholder="Example: Skyline Tower" />
+      </label>
+      <div class="wizard-step-form__field-group">
+        <label class="wizard-step-form__field">
+          <span class="wizard-step-form__label">Prefix</span>
+          <input type="text" formControlName="prefix" placeholder="FAB" />
+        </label>
+        <label class="wizard-step-form__field">
+          <span class="wizard-step-form__label">Sequence</span>
+          <input type="text" formControlName="sequence" placeholder="00123" />
+        </label>
+        <label class="wizard-step-form__field">
+          <span class="wizard-step-form__label">Suffix</span>
+          <input type="text" formControlName="suffix" placeholder="NY" />
+        </label>
+      </div>
+      <div class="wizard-step-form__readout">
+        <span class="wizard-step-form__label">Generated Number</span>
+        @if (projectNumber(); as generatedNumber) {
+          <span class="wizard-step-form__value">{{ generatedNumber }}</span>
+        }
+        @if (!projectNumber()) {
+          <span class="wizard-step-form__placeholder">Add a prefix, sequence, or suffix to generate</span>
+        }
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Timeline & Status</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Status</span>
+        <select formControlName="status">
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ statusLabel(status) }}</option>
+          }
+        </select>
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Priority</span>
+        <select formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <option [value]="priority">{{ priorityLabel(priority) }}</option>
+          }
+        </select>
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Start Date</span>
+        <input type="date" formControlName="startDate" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">End Date</span>
+        <input type="date" formControlName="endDate" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Classification</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Project Type</span>
+        <input type="text" formControlName="projectType" placeholder="Mechanical, Electrical, HVAC…" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Primary Material</span>
+        <input type="text" formControlName="materialType" placeholder="Steel, Copper, PVC…" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Budget (USD)</span>
+        <input type="number" formControlName="budget" min="0" step="1000" placeholder="250000" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Description</legend>
+    <label class="wizard-step-form__field">
+      <span class="wizard-step-form__label">Overview</span>
+      <textarea formControlName="description" rows="4" placeholder="Summarize the project scope"></textarea>
+    </label>
+  </fieldset>
+</form>

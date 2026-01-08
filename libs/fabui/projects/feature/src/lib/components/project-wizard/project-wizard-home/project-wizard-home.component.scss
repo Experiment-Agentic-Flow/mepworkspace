@@ -1,0 +1,86 @@
+/*
+  this is just base code
+  import modus components and update template to match UI prototype
+  update functionality as required for each step component
+*/
+.wizard-home {
+	display: flex;
+	flex-direction: column;
+}
+
+.wizard-home__fieldset {
+	margin: 0;
+	padding: 1.5rem;
+	border-radius: 0.75rem;
+	border: 1px solid #e5e7eb;
+	background-color: #f9fafb;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.wizard-home__legend {
+	font-weight: 600;
+	font-size: 1.1rem;
+}
+
+.wizard-home__description {
+	margin: 0;
+	color: #4b5563;
+	font-size: 0.95rem;
+}
+
+.wizard-home__options {
+	display: grid;
+	gap: 1rem;
+}
+
+.wizard-home__option {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 1rem;
+	border-radius: 0.75rem;
+	border: 1px solid #d1d5db;
+	background-color: #ffffff;
+	cursor: pointer;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wizard-home__option-input {
+	margin-top: 0.3rem;
+}
+
+.wizard-home__option-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+
+.wizard-home__option-title {
+	font-weight: 600;
+	color: #111827;
+}
+
+.wizard-home__option-text {
+	color: #4b5563;
+	font-size: 0.9rem;
+}
+
+.wizard-home__option:hover {
+	border-color: #2563eb;
+}
+
+.wizard-home__option--selected {
+	border-color: #2563eb;
+	box-shadow: 0 2px 12px rgba(37, 99, 235, 0.15);
+}
+
+.wizard-home__option--selected .wizard-home__option-title {
+	color: #1d4ed8;
+}
+
+.wizard-home__option:focus-within {
+	outline: 2px solid #2563eb;
+	outline-offset: 3px;
+}

@@ -1,0 +1,74 @@
+<!--
+  this is just base code
+  import modus components and update template to match UI prototype
+  update functionality as required for each step component
+-->
+<form [formGroup]="form" class="wizard-step-form" novalidate>
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Primary Location</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Location Name</span>
+        <input type="text" formControlName="location" placeholder="Headquarters" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Region</span>
+        <input type="text" formControlName="locationRegion" placeholder="Northeast" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Address Line 1</span>
+        <input type="text" formControlName="addressLine1" placeholder="123 Industrial Way" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Address Line 2</span>
+        <input type="text" formControlName="addressLine2" placeholder="Suite 400" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">City</span>
+        <input type="text" formControlName="city" placeholder="Denver" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">State / Province</span>
+        <input type="text" formControlName="state" placeholder="CO" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Postal Code</span>
+        <input type="text" formControlName="postalCode" placeholder="80203" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Shipping Destination</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Street Address</span>
+        <input type="text" formControlName="shippingStreetAddress" placeholder="Warehouse dock" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">City</span>
+        <input type="text" formControlName="shippingCity" placeholder="Aurora" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">State / Province</span>
+        <input type="text" formControlName="shippingProvinceState" placeholder="CO" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Postal Code</span>
+        <input type="text" formControlName="shippingPostalCode" placeholder="80011" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Country</span>
+        <input type="text" formControlName="shippingCountry" placeholder="United States" />
+      </label>
+    </div>
+    <label class="wizard-step-form__field wizard-step-form__field--full">
+      <span class="wizard-step-form__label">Special Instructions</span>
+      <textarea
+        rows="3"
+        formControlName="shippingSpecialInstructions"
+        placeholder="Loading dock hours, delivery notes, access requirements"
+      ></textarea>
+    </label>
+  </fieldset>
+</form>

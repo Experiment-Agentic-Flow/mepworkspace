@@ -1,0 +1,46 @@
+<!--
+  this is just base code
+  import modus components and update template to match UI prototype
+  update functionality as required for each step component
+-->
+<form [formGroup]="form" class="wizard-step-form" novalidate>
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">ProjectSight</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Mode</span>
+        <select formControlName="projectSightMode">
+          @for (mode of projectSightModes; track mode) {
+            <option [value]="mode">{{ integrationModeLabel(mode) }}</option>
+          }
+        </select>
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Portfolio (optional)</span>
+        <input
+          type="text"
+          formControlName="projectSightPortfolio"
+          placeholder="Existing ProjectSight portfolio or project ID"
+        />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Trimble Connect</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Mode</span>
+        <select formControlName="trimbleConnectMode">
+          @for (mode of trimbleConnectModes; track mode) {
+            <option [value]="mode">{{ connectModeLabel(mode) }}</option>
+          }
+        </select>
+      </label>
+      <label class="wizard-step-form__checkbox">
+        <input type="checkbox" formControlName="autoSyncAccess" />
+        <span>Automatically sync access permissions when project members change</span>
+      </label>
+    </div>
+  </fieldset>
+</form>
