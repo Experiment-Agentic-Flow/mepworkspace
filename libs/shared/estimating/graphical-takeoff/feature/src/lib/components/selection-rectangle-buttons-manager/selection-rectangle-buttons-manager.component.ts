@@ -165,7 +165,6 @@ export class SelectionRectangleButtonsManagerComponent {
   onSelectionRectangleCancel(itemId: string) {
     this.buttonsItems.update(items => items.filter((i) => i.selectionRectangle.id !== this.selectionRectangleInProgress?.id));
     this.selectionRectangleInProgress = null;
-    //this.aiSchedules().find(schedule => schedule.id === this.currentSchedule()?.id);
     this.onCancel.emit(itemId);
   }
 

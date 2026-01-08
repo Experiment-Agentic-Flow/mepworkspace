@@ -77,10 +77,6 @@ export class SchedulesFacade {
     this.store.dispatch(SchedulessActions.createAiDesignationCancelled({ drawingId, itemId }));
   }
 
-  createAiDesignationsCancelled(drawingId) {
-    this.store.dispatch(SchedulessActions.createAiDesignationsCancelled({ drawingId }));
-  }
-
   createAiDesignationsAndContentList(
     estimateId: string,
     designations: any[],

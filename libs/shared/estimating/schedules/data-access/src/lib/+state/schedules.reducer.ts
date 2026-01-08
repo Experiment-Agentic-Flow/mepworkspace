@@ -139,20 +139,6 @@ const schedulesReducer = createReducer(
     const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.id !== action.itemId);
 
     const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-      (drawingId) => drawingId !== action.itemId
-    );
-
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered],
-      currentSchedule: null,
-      aiSchedulesInProgress: [...schedulesInProgressFiltered],
-    };
-  }),
-  on(SchedulesActions.createAiDesignationsCancelled, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
-
-    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
       (drawingId) => drawingId !== action.drawingId
     );
 
