@@ -364,7 +364,7 @@ describe('DrawingCanvasSnackbarService', () => {
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.selectEndpoint'
       );
       expect(translateSpy.mock.calls[1][0]).toEqual(
-        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.selectEndpointCancelButton'
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
       );
     });
 
