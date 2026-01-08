@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, InputSignal, output, signal, WritableSignal } from '@angular/core';
+import { Component, effect, inject, input, InputSignal, output, signal, untracked, WritableSignal } from '@angular/core';
 import {
 	FormBuilder,
 	FormControl,
@@ -36,7 +36,8 @@ export class ProjectWizardTagsComponent {
 	constructor() {
 		effect(() => {
 			const incoming = [...(this.project().tags ?? [])];
-			if (!this.areEqual(this.tags(), incoming)) {
+			const current = untracked(() => this.tags());
+			if (!this.areEqual(current, incoming)) {
 				this.tags.set(incoming);
 			}
 		});
