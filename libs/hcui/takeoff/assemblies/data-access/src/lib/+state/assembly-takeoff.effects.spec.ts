@@ -867,11 +867,11 @@ describe('AssemblyTakeoffEffects', () => {
     describe('successful update scenarios', () => {
       it('should dispatch takeoffEditSuccess when update succeeds', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
-        effects.editAssemblyTakeoff$.subscribe((action) => emits.push(action));
+        effects.updateAssemblyTakeoff$.subscribe((action) => emits.push(action));
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
@@ -882,12 +882,12 @@ describe('AssemblyTakeoffEffects', () => {
 
       it('should toast on success', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
         const mockToastService = TestBed.inject(MepToastService);
         jest.spyOn(mockToastService, 'success');
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
-        effects.editAssemblyTakeoff$.subscribe((action) => emits.push(action));
+        effects.updateAssemblyTakeoff$.subscribe((action) => emits.push(action));
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
@@ -899,16 +899,16 @@ describe('AssemblyTakeoffEffects', () => {
       it('should include header updates in the request', () => {
         mockAssemblyState.assemblyChanges.headerUpdates = { description: 'Updated Description', count: 10, length: 5 };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             headerUpdate: expect.objectContaining({
               description: 'Updated Description',
@@ -926,7 +926,7 @@ describe('AssemblyTakeoffEffects', () => {
         };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const mockMapper = TestBed.inject(AssemblyMapperService);
         jest.spyOn(mockMapper, 'mapAssemblyItemToNewAssemblyComponent').mockImplementation((assemblyItem) => {
@@ -934,13 +934,13 @@ describe('AssemblyTakeoffEffects', () => {
         });
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             newComponents: expect.arrayContaining([
               expect.objectContaining({ itemId: 'item-id-1', description: 'component-a' }),
@@ -956,16 +956,16 @@ describe('AssemblyTakeoffEffects', () => {
           'id-2': { lineItemId: 'id-2', itemFrequency: 3, itemQuantity: 4 },
         };
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             componentUpdates: expect.arrayContaining([
               { lineItemId: 'id-1', itemFrequency: 1, itemQuantity: 2 },
@@ -979,16 +979,16 @@ describe('AssemblyTakeoffEffects', () => {
         mockAssemblyState.assemblyChanges.deletedComponentIds = ['id-4', 'id-5'];
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
 
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             deletedComponentIds: expect.arrayContaining(['id-4', 'id-5']),
           })
@@ -1005,7 +1005,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
 
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         let expectedUpdates = {
           1: {
@@ -1030,7 +1030,7 @@ describe('AssemblyTakeoffEffects', () => {
         jest.spyOn(mockWbsUpdateGenerator, 'extractWbsValues').mockReturnValue(mockExtractedValues);
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
@@ -1040,7 +1040,7 @@ describe('AssemblyTakeoffEffects', () => {
           mockSelectedTags,
           mockExtractedValues
         );
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             headerUpdate: expect.objectContaining({
               wbsUpdates: expectedUpdates,
@@ -1052,16 +1052,16 @@ describe('AssemblyTakeoffEffects', () => {
       it('should include current estimate ID', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         jest.spyOn(mockEstimatesApi, 'selectedEstimateId').mockImplementation(() => 'estimate-123');
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             estimateId: 'estimate-123',
           })
@@ -1070,16 +1070,16 @@ describe('AssemblyTakeoffEffects', () => {
 
       it('should include assembly line item ID', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(of({}));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
-        effects.editAssemblyTakeoff$.subscribe();
+        effects.updateAssemblyTakeoff$.subscribe();
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
 
         // Assert
-        expect(assemblyTakeoffService.updateAssemblyLineItem).toHaveBeenCalledWith(
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
           expect.objectContaining({
             lineItemId: 'line-item-123',
           })
@@ -1090,11 +1090,11 @@ describe('AssemblyTakeoffEffects', () => {
     describe('error handling scenarios', () => {
       it('should dispatch takeoffEditFailure when API call fails', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem').mockReturnValue(throwError(() => new Error('test')));
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(throwError(() => new Error('test')));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
-        effects.editAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+        effects.updateAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
@@ -1107,12 +1107,12 @@ describe('AssemblyTakeoffEffects', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         const mockToastService = TestBed.inject(MepToastService);
         jest.spyOn(mockToastService, 'error');
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem')
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
           .mockReturnValue(throwError(() => new Error('test')));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
-        effects.editAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+        effects.updateAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
@@ -1125,12 +1125,12 @@ describe('AssemblyTakeoffEffects', () => {
         storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
         const mockToastService = TestBed.inject(MepToastService);
         jest.spyOn(mockToastService, 'error');
-        jest.spyOn(assemblyTakeoffService, 'updateAssemblyLineItem')
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
           .mockReturnValue(throwError(() => ({ status: 409})));
 
         const effects = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
-        effects.editAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+        effects.updateAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
 
         // Act
         actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
