@@ -1,28 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TypicalContextMenuComponent } from './typical-context-menu.component';
-import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TypicalContextMenuComponent', () => {
   let component: TypicalContextMenuComponent;
   let fixture: ComponentFixture<TypicalContextMenuComponent>;
-  let typicalsFacade: jest.Mocked<TypicalsFacade>;
-  let typicalsService: jest.Mocked<TypicalsService>;
+  let typicalsService: TypicalsService;
 
   beforeEach(async () => {
-    const typicalsFacadeStub = {
-      addItemsToTypical: jest.fn(),
-    };
+    typicalsService = MockService(TypicalsService);
+    spyOnAllFunctions(typicalsService);
 
-    const typicalsServiceStub = {
-      getDataSourceConfiguration: jest.fn().mockReturnValue({
-        load: jest.fn().mockResolvedValue([
-          { id: '1', itemDescription: 'Typical 1' },
-          { id: '2', itemDescription: 'Typical 2' },
-        ]),
-      }),
-    };
+    (typicalsService.getDataSourceConfiguration as jest.Mock).mockReturnValue({
+      load: jest.fn().mockResolvedValue([
+        { id: '1', itemDescription: 'Typical 1' },
+        { id: '2', itemDescription: 'Typical 2' },
+      ]),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -35,28 +32,29 @@ describe('TypicalContextMenuComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: TypicalsFacade, useValue: typicalsFacadeStub },
-        { provide: TypicalsService, useValue: typicalsServiceStub },
-      ],
+      providers: [{ provide: TypicalsService, useValue: typicalsService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TypicalContextMenuComponent);
     component = fixture.componentInstance;
-    typicalsFacade = TestBed.inject(TypicalsFacade) as jest.Mocked<TypicalsFacade>;
-    typicalsService = TestBed.inject(TypicalsService) as jest.Mocked<TypicalsService>;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load typicals on init', () => {
-    fixture.detectChanges();
+  it('should load typicals on init', async () => {
     expect(typicalsService.getDataSourceConfiguration).toHaveBeenCalled();
     expect(component.existingTypicalItems).toBeDefined();
-  });
 
+    // Verify load can be called and returns the mocked data
+    const data = await component.existingTypicalItems?.load();
+    expect(data).toEqual([
+      { id: '1', itemDescription: 'Typical 1' },
+      { id: '2', itemDescription: 'Typical 2' },
+    ]);
+  });
   it('should emit typicalSelected event when item is clicked', () => {
     const itemIds = ['item1', 'item2'];
     component.itemIdsToAdd = itemIds;
@@ -84,15 +82,6 @@ describe('TypicalContextMenuComponent', () => {
 
     expect(emitSpy).toHaveBeenCalledWith({
       itemIds: itemIds,
-    });
-  });
-
-  it('should handle disabled state from observable', (done) => {
-    component.disableButton$ = of(true);
-
-    component.disableButton$.subscribe((disabled) => {
-      expect(disabled).toBe(true);
-      done();
     });
   });
 });
