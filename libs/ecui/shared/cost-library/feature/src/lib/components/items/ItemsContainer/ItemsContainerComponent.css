@@ -63,16 +63,6 @@
     background-color: #ccc;
 }
 
-/* Overrides */
-.cdk-virtual-scroll-viewport {
-    overflow: auto;
-}
-
-:host ::ng-deep cdk-virtual-scroll-viewport .cdk-virtual-scroll-content-wrapper {
-  height: 100%;
-} 
-
-
 .column-header-row {
     white-space: nowrap;
     background-color: #f9f9fb;
