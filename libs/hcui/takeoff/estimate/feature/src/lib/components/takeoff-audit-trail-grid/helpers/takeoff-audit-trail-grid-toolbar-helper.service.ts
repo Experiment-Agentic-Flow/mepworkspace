@@ -1,7 +1,9 @@
-import { Injectable } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { inject, Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService } from '@jsverse/transloco';
+import { FeatureFlags } from '../../../.././../../takeoff-flags';
 import { featureScopeName } from '../../../transloco.scope';
 
 /**
@@ -12,59 +14,97 @@ import { featureScopeName } from '../../../transloco.scope';
  */
 @Injectable()
 export class TakeoffAuditTrailGridToolbarHelperService {
+  private featureFlagsApi = inject(FeatureFlagsApi);
+
   constructor(private translocoService: TranslocoService) {}
 
+  isReplaceAssemblyEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_ReplaceAssembly);
+
   /**
-   * Determines if the replace button should be disabled based on selection state
+   * Determines if the replace button should be disabled based on selection and the TruEst_ReplaceAssembly feature flag.
    *
-   * The button is enabled only when:
-   * 1. Exactly one row is selected
-   * 2. The selected item is not a typical
-   * 3. The selected item is not an assembly
+   * The button is disabled if:
+   * - No row or multiple rows are selected
+   * - The selected row is a typical or a designation
+   * - The selected row is an assembly and the feature flag TruEst_ReplaceAssembly is disabled
+   *
+   * The button is enabled only for a single selected item or assembly when TruEst_ReplaceAssembly is enabled.
    *
    * @param rows - Currently selected rows
    * @returns true if replace button should be disabled, false otherwise
    */
   isReplaceButtonDisabled(rows: EstimateLineItem[]): boolean {
-    return rows.length !== 1 || rows[0]?.catalog === Catalog.Typical || !!rows[0]?.isAssembly;
-  }
-
-  /**
-   * Determines the appropriate tooltip text for the replace button based on selection state
-   *
-   * The function follows these rules:
-   * 1. For multiple selections: show "Select one item to replace" tooltip
-   * 2. For a single selected item:
-   *    - If it's a typical: show "Typicals cannot be replaced" tooltip
-   *    - If it's an assembly:
-   *      - If it's a designation: show specific "Designations cannot be replaced" tooltip
-   *      - Otherwise: show standard "Assemblies cannot be replaced" tooltip
-   *    - If it's a regular item: show enabled "Replace selected item" tooltip
-   *
-   * @param rows - Currently selected rows in the grid
-   * @returns Localized tooltip text appropriate for current selection
-   */
-  getReplaceButtonTooltip(rows: EstimateLineItem[]): string {
-    // Check for invalid selections first
+    // No selection or multiple selection disables
     if (rows.length !== 1) {
-      return this.translocoService.translate(`${featureScopeName}.disabledReplaceButtonTooltip`);
+      return true;
     }
 
     const selectedItem = rows[0];
 
-    // Handle different item types
+    // Typical or designation disables
+    if (selectedItem.catalog === Catalog.Typical || selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+      return true;
+    }
+
+    // Assembly
+    if (selectedItem.isAssembly) {
+      return !this.isReplaceAssemblyEnabled();
+    }
+
+    // Regular item is always enabled
+    return false;
+  }
+
+  /**
+   * Returns the appropriate tooltip text for the replace button based on selection and the TruEst_ReplaceAssembly feature flag.
+   *
+   * Tooltip logic:
+   * - If no row or multiple rows are selected:
+   *     - With FF TruEst_ReplaceAssembly enabled: returns "To replace an item or assembly, select one row"
+   *     - With FF disabled: returns "To replace an item, select one row"
+   * - If a typical is selected: returns "Typicals cannot be replaced"
+   * - If a designation is selected: returns "Designations cannot be replaced"
+   * - If an assembly is selected:
+   *     - With FF enabled: returns "Replace assembly"
+   *     - With FF disabled: returns "Assemblies cannot be replaced"
+   * - If a regular item is selected: returns "Replace item"
+   *
+   * @param rows - Currently selected rows in the grid
+   * @returns Tooltip text appropriate for current selection and feature flag state
+   */
+  getReplaceButtonTooltip(rows: EstimateLineItem[]): string {
+    // No selection or multiple selection
+    if (rows.length !== 1) {
+      return this.translocoService.translate(
+        this.isReplaceAssemblyEnabled()
+          ? `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`
+          : `${featureScopeName}.disabledReplaceButtonTooltip`
+      );
+    }
+
+    const selectedItem = rows[0];
+
+    // Typical: always disabled
     if (selectedItem.catalog === Catalog.Typical) {
       return this.translocoService.translate(`${featureScopeName}.disabledReplaceTypicalTooltip`);
     }
 
-    if (selectedItem.isAssembly) {
-      return selectedItem.assemblyCategory === AssemblyCategory.Designation
-        ? this.translocoService.translate(`${featureScopeName}.disabeldReplaceDesignationTooltip`)
-        : this.translocoService.translate(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
+    // Designation: always disabled
+    if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+      return this.translocoService.translate(`${featureScopeName}.disabledReplaceDesignationTooltip`);
     }
 
-    // Default case: regular item that can be replaced
-    return this.translocoService.translate(`${featureScopeName}.enabledReplaceButtonTooltip`);
+    // Assembly
+    if (selectedItem.isAssembly) {
+      if (this.isReplaceAssemblyEnabled()) {
+        return this.translocoService.translate(`${featureScopeName}.enabledReplaceAssemblyButtonTooltip`);
+      } else {
+        return this.translocoService.translate(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
+      }
+    }
+
+    // Regular item
+    return this.translocoService.translate(`${featureScopeName}.enabledReplaceItemButtonTooltip`);
   }
 
   /**
@@ -134,11 +174,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
     }
   }
 
-  allowDuplicate(
-    rows: EstimateLineItem[]
-  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  allowDuplicate(rows: EstimateLineItem[]): DuplicateStatus {
     if (rows.length === 0) {
-      return 'DissableDuplicateButton';
+      return 'DisableDuplicateButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
@@ -148,14 +186,9 @@ export class TakeoffAuditTrailGridToolbarHelperService {
     return 'ValidSelectionForDuplicate';
   }
 
-  allowChangeWorkBreakdown(
-    rows: EstimateLineItem[]
-  ):
-    | 'DissableChangeWorkBreakdownButton'
-    | 'ValidSelectionForChangeWorkBreakdown'
-    | 'InvalidSelectionForChangeWorkBreakdown' {
+  allowChangeWorkBreakdown(rows: EstimateLineItem[]): ChangeWorkBreakdownStatus {
     if (rows.length === 0) {
-      return 'DissableChangeWorkBreakdownButton';
+      return 'DisableChangeWorkBreakdownButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
@@ -164,4 +197,108 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
     return 'ValidSelectionForChangeWorkBreakdown';
   }
+
+  /**
+   * Determines if the link button should be disabled based on selection state
+   *
+   * The button is disabled if:
+   * - No row or multiple rows are selected
+   * - The selected row is already linked (has annotationGroupId)
+   * - The selected row is a typical
+   *
+   * @param rows - Currently selected rows
+   * @returns true if link button should be disabled, false otherwise
+   */
+  isLinkButtonDisabled(rows: EstimateLineItem[]): boolean {
+    if (!rows || rows.length === 0) {
+      return true;
+    }
+
+    return rows.length != 1 || !!rows[0].annotationGroupId || rows[0].catalog === Catalog.Typical;
+  }
+
+  /**
+   * Determines if the unlink button should be disabled based on selection state
+   *
+   * The button is disabled if:
+   * - No row or multiple rows are selected
+   * - The selected row is not linked (no annotationGroupId)
+   * - The selected row is an automatic fitting
+   * - The selected row is a typical
+   *
+   * @param rows - Currently selected rows
+   * @returns true if unlink button should be disabled, false otherwise
+   */
+  isUnlinkButtonDisabled(rows: EstimateLineItem[]): boolean {
+    if (!rows) {
+      return true;
+    }
+
+    return (
+      rows.length != 1 ||
+      !rows[0].annotationGroupId ||
+      !!rows[0].isAutomaticFitting ||
+      rows[0].catalog === Catalog.Typical
+    );
+  }
+
+  /**
+   * Determines if the link button should be visible based on selection state and graphical takeoff availability
+   *
+   * The button is hidden if:
+   * - Graphical takeoff is not available
+   * - All selected rows are linked and none are typicals
+   *
+   * @param rows - Currently selected rows
+   * @param hasGraphicalTakeoff - Whether graphical takeoff is available
+   * @returns true if link button should be visible, false otherwise
+   */
+  isLinkButtonVisible(rows: EstimateLineItem[], hasGraphicalTakeoff: boolean): boolean {
+    if (!hasGraphicalTakeoff) {
+      return false;
+    }
+
+    if (!rows || rows.length === 0) {
+      return true;
+    }
+
+    const hasTypicals = rows.some((row) => row.catalog === Catalog.Typical);
+    const hasUnlinked = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
+
+    return hasTypicals || hasUnlinked;
+  }
+
+  /**
+   * Determines if the unlink button should be visible based on selection state and graphical takeoff availability
+   *
+   * The button is hidden if:
+   * - Graphical takeoff is not available
+   * - No rows are selected
+   * - Any selected row is not linked or is a typical
+   *
+   * @param rows - Currently selected rows
+   * @param hasGraphicalTakeoff - Whether graphical takeoff is available
+   * @returns true if unlink button should be visible, false otherwise
+   */
+  isUnlinkButtonVisible(rows: EstimateLineItem[], hasGraphicalTakeoff: boolean): boolean {
+    if (!hasGraphicalTakeoff) {
+      return false;
+    }
+
+    if (!rows || rows.length === 0) {
+      return false;
+    }
+
+    return (
+      (rows.length === 1 || rows.length > 1) &&
+      rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
+    );
+  }
 }
+
+export type ChangeWorkBreakdownStatus =
+  | 'DisableChangeWorkBreakdownButton'
+  | 'ValidSelectionForChangeWorkBreakdown'
+  | 'InvalidSelectionForChangeWorkBreakdown';
+
+export type DuplicateStatus = 'DisableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate';

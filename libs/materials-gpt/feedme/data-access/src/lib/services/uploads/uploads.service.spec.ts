@@ -66,10 +66,28 @@ describe('UploadsService', () => {
         pageSize: 10,
         loading: false,
       };
-      uploadsService.getFileUploads(10, 1).subscribe((resp) => {
+      uploadsService.getFileUploads(10, 1, 'dateUploaded', 'asc').subscribe((resp) => {
         expect(resp.body).toEqual(mockResponse);
       });
-      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1`);
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockResponse);
+    });
+
+    it('should get file uploads with searchText', () => {
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
+      uploadsService.getFileUploads(10, 1, 'dateUploaded', 'asc', 'testsearch').subscribe((resp) => {
+        expect(resp.body).toEqual(mockResponse);
+      });
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc&searchText=testsearch`);
       expect(req.request.method).toEqual('GET');
       req.flush(mockResponse);
     });

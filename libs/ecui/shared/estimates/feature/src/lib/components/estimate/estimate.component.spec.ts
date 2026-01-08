@@ -31,11 +31,13 @@ import {
   EstimatesFacade,
   MEPEstimateDto,
   EstimateItemService,
+  EstimateItemHistoryService,
   SharedEstimateService,
   EstimateItemsFacade,
   AddEstimateTakeoffItem,
   MEPEstimate,
   MEPEstimateCustomPayload,
+  TrackableChangeDto,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -44,15 +46,16 @@ import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, ChangeType, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper, ViewRecGroupType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { SnackbarEntryMessageType, SnackbarService, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
@@ -93,7 +96,6 @@ import { WbsType } from '../../data/WbsType';
 import { WbsItem } from '../../data/WbsItem';
 
 import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { CostLibraryAssemblyServiceStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
@@ -124,11 +126,14 @@ import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databa
 import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
-import { Pass } from '../../data/pass';
+import { Pass, PassValue } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Message } from 'ngx-multi-window';
+import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
+import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -180,7 +185,12 @@ export async function estCompBeforeEachAsync() {
   };
   const estimateServiceStub = <any>{
     getById(id: string) {
-      return of({ id: id });
+      const estimate = new MEPEstimateDto();
+      estimate.id = id;
+      estimate.name = `Estimate ${id}`;
+      estimate.projectId = id;
+      estimate.createdDate = new Date();
+      return of(estimate);
     },
     update(dto: any) {
       return of(dto);
@@ -266,6 +276,19 @@ export async function estCompBeforeEachAsync() {
     loadAllAssemblies: (value: any) => { },
     clearAssemblyError() { }
   };
+
+  const assemblyFormulaRepositoryStub = <any>{
+    getFormulas() { return of([]) },
+    getAssemblyFormulaById() { return of(undefined) },
+    getAssemblyMemberFormulaById() { return of(undefined) },
+    reset() {},
+  };
+
+  const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
+    getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
+      return of({ itemsWithOutOfSyncMeasurements: []});
+    }
+  }
 
   messageSubject = new Subject<Message>();
 
@@ -359,9 +382,10 @@ export async function estCompBeforeEachAsync() {
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+      { provide: LinkedMeasurementsService, useFactory: () => linkedMeasurementsServiceStub },
       //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
       LabEqDbsFacadeStub.provide(),
-      AssemblyFormulaRepositoryStub.provide(),
+      { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
       CostTypeServiceStub.provide(),
@@ -387,6 +411,8 @@ export function setupGrid(component: EstimateComponent) {
   const estimate = new MEPEstimateDto();
   estimate.id = '1';
   estimate.name = 'test';
+  estimate.projectId = '1';
+  estimate.createdDate = new Date();
 
   const esSvc = TestBed.inject(EstimateService);
   spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
@@ -398,10 +424,10 @@ export function setupGrid(component: EstimateComponent) {
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
 
-  component.loadEstimateFromId(estimate.id);
+  component.loadEstimateData(estimate.id, estimate.projectId);
 }
 
-export function setupRows(numRows: number, component: EstimateComponent) {
+function setupRows(numRows: number, component: EstimateComponent) : EstimateItem[] {
   const estimateItems: EstimateItem[] = [];
 
   for (let i = 1; i <= numRows; i++) {
@@ -413,6 +439,8 @@ export function setupRows(numRows: number, component: EstimateComponent) {
   // Add rows
   component.transition.addEstimateItems(component.estimate, estimateItems);
   component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+
+  return estimateItems;
 }
 
 describe('EstimateComponent', () => {
@@ -450,28 +478,7 @@ describe('EstimateComponent', () => {
     expect(component.chooseModalStyle).toBeTruthy();
     component.onFocus(undefined);
   });
-
-  it('initialize', () => {
-    component.viewInfoLoader.setDefaultViewId('none');
-    component.initialize();
-
-    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(10);
-    expect(component.views.filter((v) => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
-    expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
-
-    component.estimate = new Estimate("1");
-    component.estimate.projectId = '1';
-    component.initialize();
-    expect(component.estimate).toBeDefined();
-
-    spyOn(component.viewInfoLoader.projectViewService, 'getForProject').and.returnValue(throwError('error') as any);
-    component.initialize();
-
-    expect(component.changeHelper.groups).toBeDefined();
-  });
-
+ 
   describe('ngOnInit', () => {  
     describe('multiWindowMessage$', () => {
       it('should handle AddNewEstimateItem event', () => {
@@ -518,6 +525,33 @@ describe('EstimateComponent', () => {
         expect(getActiveRowSpy).toHaveBeenCalled();
         const expectedMessage = { estimateId: '', type: 'estimateItem', item: undefined };
         expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('selectedItem', expectedMessage);
+      });
+
+      it('should handle graphicalTakeoffAnnotationChanged event', () => {
+        const spy = spyOn(component.takeoffQuantityChange, 'updateEstimateItemsFromAnnotationChange');
+
+        // Setup
+        const multiWindowManager = TestBed.inject(MultiWindowManager);        
+        const estimateItem = new EstimateItem("1", "1");
+        const message = {
+          event: 'graphicalTakeoffAnnotationChanged',
+          data: { 
+            countValueAndUnit: new ValueAndUnit(0, 'each'),
+            lengthValueAndUnit: new ValueAndUnit(0, 'ft'),
+            areaValueAndUnit: new ValueAndUnit(0, 'sqft')
+          }
+        } as Message;        
+
+        messageSubject.next(message);
+                
+
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Assert
+        expect(spy).toHaveBeenCalled();
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();        
       });
 
       it('should select items linked to the annotation ID', () => {
@@ -702,6 +736,61 @@ describe('EstimateComponent', () => {
         );
       });
     });
+
+    it('should request estimate data on init', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimate = new MEPEstimateDto();
+      estimate.id = '2';
+      estimate.projectId = '1';
+      estimate.name = 'estimate';
+      estimate.createdDate = new Date();
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimate) as any);
+      const multiWindowManager = TestBed.inject(MultiWindowManager) as any;
+      multiWindowManager.registerAsListener.calls.reset();
+      const viewState = TestBed.inject(ViewState);
+      const clearGridRowsSpy = spyOn(viewState, 'clearGridRows').and.stub();
+      const resetSpy = spyOn(component, 'resetForEstimate').and.stub();
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect(multiWindowManager.registerAsListener).toHaveBeenCalledWith('2');
+      expect(clearGridRowsSpy).toHaveBeenCalled();
+      expect(resetSpy).toHaveBeenCalled();
+      expect((component as any).deleted).toBeFalse();
+    });
+
+    it('should not request estimate data on init when estimate is deleted', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1/estimates/2');
+      const estimateService = TestBed.inject(EstimateService);
+      const getByIdSpy = spyOn(estimateService, 'getById').and.returnValue(of(undefined) as any);
+
+      component.ngOnInit();
+
+      expect(getByIdSpy).toHaveBeenCalledWith('2');
+      expect((component as any).deleted).toBeTrue();
+    });
+  });
+
+  it('should return combinedTotalItemChildrenCheck appropriately', () => {
+    setupGrid(component);
+    setupRows(3, component);
+    
+    let viewRow = component.viewState.getRowAtIndex(0);
+    const estimateItemCombineLikeItems = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
+    viewRow.dataItem = estimateItemCombineLikeItems;
+    component.viewState.combineLikeItemsIsEnabled = true;
+
+    const item1 = new EstimateItem(component.estimate, 'ei1');
+    const item2 = new EstimateItem(component.estimate, 'ei2');
+    const item3 = new EstimateItem(component.estimate, 'ei3');
+    
+    estimateItemCombineLikeItems.childItems = [item1, item2];
+    expect(component.combinedTotalItemChildrenCheck([item2])).toBeTrue();
+    expect(component.combinedTotalItemChildrenCheck([item3])).toBeFalse();
   });
 
   it('loadEstimateFromId', fakeAsync(() => {
@@ -711,24 +800,22 @@ describe('EstimateComponent', () => {
     ctMat.id = '1';
 
     const ctSvc = TestBed.inject(CosttypeService);
-    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
+    const getAllCostTypesSpy = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([ctMat]) as any);
 
     const wbsSrv = TestBed.inject(WbsLoadSaveService);
-    const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
+    const getWbsHierarchiesSpy = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
 
     const mepEstimateDto = new MEPEstimateDto();
     mepEstimateDto.id = '1';
     mepEstimateDto.name = 'test';
     mepEstimateDto.createdDate = new Date();
     mepEstimateDto.modifiedDate = null;
+    mepEstimateDto.projectId = '1';
 
     const payload = new MEPEstimateCustomPayload();
     payload.jobEstimate.jobSize = 3000;
     payload.jobEstimate.jobUnit = 'm2';
     mepEstimateDto.customPayload = payload.toString();
-
-    const esSvc = TestBed.inject(EstimateService);
-    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto) as any);
 
     const ci1 = new CostItem(mepEstimateDto.id, '1');
 
@@ -741,22 +828,26 @@ describe('EstimateComponent', () => {
     result.push(item);
 
     const eiSvc = TestBed.inject(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
+    const getByEstimateIdSpy = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-    // ugghhh
+    const projectViewSvc = TestBed.inject(ProjectViewService);
+    const getProjectViewsSpy = spyOn(projectViewSvc, 'getForProject').and.returnValue(of([]) as any);
+
     component.viewState.noWaitForGrid = true;
+    (component as any).setEstimateMetadata(mepEstimateDto);
 
-    component.loadEstimateFromId(mepEstimateDto.id);
+    component.loadEstimateData(mepEstimateDto.id, mepEstimateDto.projectId);
     tick(1000);
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
-    expect(spy4).toHaveBeenCalled();
-    expect(spy5).toHaveBeenCalled();
+    expect(getAllCostTypesSpy).toHaveBeenCalled();
+    expect(getWbsHierarchiesSpy).toHaveBeenCalled();
+    expect(getByEstimateIdSpy).toHaveBeenCalled();
+    expect(getProjectViewsSpy).toHaveBeenCalledWith(mepEstimateDto.projectId);
 
     expect(component.spinnerLoading()).toBeFalsy();
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
+    expect(component.projectViews).toEqual([]);
 
     expect(component.estimate.estimateInfo).toBeDefined();
     expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
@@ -775,6 +866,7 @@ describe('EstimateComponent', () => {
     meDto.id = '1';
     meDto.name = 'test';
     meDto.projectId = '1';
+    meDto.createdDate = new Date();
     const esSvc = TestBed.inject(EstimateService);
     spyOn(esSvc, 'getById').and.returnValue(of(meDto) as any);
 
@@ -782,7 +874,8 @@ describe('EstimateComponent', () => {
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-    component.loadEstimateFromId('1');
+    (component as any).setEstimateMetadata(meDto);
+    component.loadEstimateData('1', meDto.projectId);
 
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
@@ -971,20 +1064,20 @@ describe('EstimateComponent', () => {
     component.setTakeoffCalculatorEstimateItem(item);
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.formulaResult = new FormulaResult();
 
-    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+    component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [];
 
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue.results[0].value);
+    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(resultValue.formulaResults[0].value);
 
     component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
 
-    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.results[0].value, component.takeoffCalculator.takeoffCalculatorState.result.unit, item.takeoffUnit);
-    expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
+    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.formulaResults[0].value, component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit, item.takeoffUnit);
+    expect(component.takeoffCalculator.takeoffCalculatorState.formulaResult.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
   });
 
@@ -1005,11 +1098,11 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult()];
     component.takeoffCalculator.takeoffCalculatorState.assemblyMemberCalculationResults[0].value = 6;
     component.takeoffCalculator.takeoffCalculatorState.assemblyMemberCalculationResults[0].unit = 'sqft';
-    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
-    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+    component.takeoffCalculator.takeoffCalculatorState.formulaResult = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [];
 
     component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.SubtractQuantity);
@@ -1031,11 +1124,11 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult()];
     component.takeoffCalculator.takeoffCalculatorState.assemblyMemberCalculationResults[0].value = 6;
     component.takeoffCalculator.takeoffCalculatorState.assemblyMemberCalculationResults[0].unit = 'sqft';
-    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
-    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+    component.takeoffCalculator.takeoffCalculatorState.formulaResult = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: ""}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: ""}];
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty').and.throwError('error');
@@ -1046,7 +1139,7 @@ describe('EstimateComponent', () => {
   it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if estimate item is undefined', () => {
     component.setTakeoffCalculatorEstimateItem(undefined);
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: ""}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: ""}];
     resultValue.values = [];
 
     const updateItemTakeoffQtySpy = spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty').and.throwError('error');
@@ -1325,6 +1418,56 @@ describe('EstimateComponent', () => {
     it('should return true for combineLikeItem wbs fields ', () => {
       const estimateItemCombineLikeItems  = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
       const result = component.isChoosable(estimateItemCombineLikeItems, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      expect(result.isChoosableColumn).toBeTrue();
+      expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return false for item with equipment cost ', () => {
+      const estimate = new Estimate('equip-estimate');
+      const costType = new CostType(estimate, 'equip-type', 'Equipment Type', 'EQUIP');
+      costType.costCategory = CostCategory.Equipment;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'equip-item');
+      const costItem = new CostItem(estimate, 'equipment-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'EQUIPMENT-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
+      expect(result.isChoosableColumn).toBeFalse();
+      expect(result.canOpenChooser).toBeFalse();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return true for item with labor cost ', () => {
+      const estimate = new Estimate('labor-estimate');
+      const costType = new CostType(estimate, 'labor-type', 'Labor Type', 'LAB');
+      costType.costCategory = CostCategory.Labor;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'labor-item');
+      const costItem = new CostItem(estimate, 'labor-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'LABOR-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
       expect(result.isChoosableColumn).toBeTrue();
       expect(result.canOpenChooser).toBeTrue();
       expect(result.isReadOnly).toBeFalse();
@@ -1676,7 +1819,7 @@ describe('EstimateComponent', () => {
       createComponent();
       const onAddOrSubtractSpy = spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
-      result.results = [ new FormulaResult("1", "", 3, "ft")];
+      result.formulaResults = [ new FormulaResult("1", "", 3, "ft")];
       var change = { key: TakeoffCalculatorMessageKey.Add, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -1690,7 +1833,7 @@ describe('EstimateComponent', () => {
       createComponent();
       const onAddOrSubtractSpy = spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
-      result.results = [ new FormulaResult("1", "", 3, "ft")];      
+      result.formulaResults = [ new FormulaResult("1", "", 3, "ft")];      
       var change = { key: TakeoffCalculatorMessageKey.Subtract, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -1817,14 +1960,12 @@ describe('EstimateComponent', () => {
     const labor = new CostItem("estId", "itemId");
     labor.costType = costType;
     item.costItemsByCode[costType.code] = labor;
-    //item.costs = {"Labor": labor};
 
     //add a Labor Crew column and set spread selection
     const fieldName = EstimateItem.composeCostItemFieldName(costType, "code"); //"costItemsByCode.Labor.code"
     const col = new ViewColumnInfo(fieldName, "Labor Crew", DataType.String);
     component.spreadsheet.viewState.columns.push(col);
     const laborColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldDisplayName === "Labor Crew");
-    //expect(laborColIndex).toBe(6);
     component.viewState.setSelectionToCell(0, laborColIndex);
     
     const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
@@ -1919,7 +2060,7 @@ describe('EstimateComponent', () => {
     component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
     resultValue.values = [ {value: 11, name: "Area", unit: "acre", valueName: "", drawingId: undefined, annotationId: undefined}];
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);
@@ -2108,7 +2249,7 @@ describe('EstimateComponent', () => {
   it('should executeCommand', () => {
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
-    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh, undefined);
   });
 
   it('should queryCommand', () => {
@@ -2120,7 +2261,7 @@ describe('EstimateComponent', () => {
   it('should showChooseWbsItemDialog', () => {
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.showChooseWbsItemDialog();
-    expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem);
+    expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem, undefined);
   });
 
   it('should gridClipboardChanged', () => {
@@ -2140,14 +2281,14 @@ describe('EstimateComponent', () => {
     const event = { key: KeyboardEventKey.Enter, shiftKey: false, stopPropagation: () =>{} , preventDefault: () =>{}  } as KeyboardEvent
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.findTextOnKeyDown(event);
-    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext, undefined);
   });
 
   it('should findTextOnKeyDown FindPrevious', () => {
     const event = { key: KeyboardEventKey.Enter, shiftKey: true, stopPropagation: () =>{} , preventDefault: () =>{} } as KeyboardEvent
     const spy = spyOn(component.estimateCommands, 'executeCommand');
     component.findTextOnKeyDown(event);
-    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious, undefined);
   });
 
   it('should findTextInputEscaped', () => {
@@ -2194,6 +2335,140 @@ describe('EstimateComponent', () => {
 
       expect(component['requestFocusOnFirstVariable']).toBe(false);
     }));
+  });
+
+  describe('spreadSheetSelectionChanged', () => {
+    describe('executeLoadHistoryFromService', () => {
+      let estimateItemHistoryService: any;
+
+      beforeEach(() => {
+        estimateItemHistoryService = TestBed.inject(EstimateItemHistoryService);
+
+        setupGrid(component);
+        component.selectedPanelToolbarName = PtbItemNames.changeHistory;
+      });
+
+      it('should call getItemsHistory when change history panel is open and selection changes', fakeAsync(() => {        
+        const estimateItems = setupRows(2, component);
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+
+        const mockDto = new TrackableChangeDto();
+        mockDto.id = 'change1';
+        mockDto.idOfRecord = estimateItems[0].id;
+        mockDto.typeIdOfRecord = 'EstimateItem';
+        mockDto.changeType = ChangeType.Update;
+        mockDto.changeTypeName = 'Update';
+        mockDto.changeMethod = ChangeMethod.Edit;
+        mockDto.baseItemId = estimateItems[0].id;
+        mockDto.baseChangeFieldName = 'description';
+        mockDto.timeStamp = new Date();
+        mockDto.userId = 'user1';
+        mockDto.userName = 'Test User';
+        mockDto.fromValues = { description: 'Old' };
+        mockDto.toValues = { description: 'New' };
+
+        const serviceSpy = spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of([mockDto]));
+
+        component.spreadSheetSelectionChanged();
+
+        // Trigger history loading
+        tick(100);
+
+        expect(component.changeHelper.isLoading).toBe(true);
+
+        // Wait for debounce time
+        tick(400);
+
+        // Verify getItemsHistory was called
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(component.changeHelper.isLoading).toBe(false);
+      }));
+
+      it('should should skip loading if all items already have changes', fakeAsync(() => {        
+        setupRows(2, component);
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(true);        
+
+        const mockDto = new TrackableChangeDto();
+        const serviceSpy = spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of([mockDto]));
+
+        component.spreadSheetSelectionChanged();
+
+        // Wait for debounce time
+        tick(500);
+
+        expect(serviceSpy).not.toHaveBeenCalled();
+        expect(component.changeHelper.isLoading).toBe(false);
+      }));
+
+      it('should load history for missing items only', fakeAsync(() => {        
+       const estimateItems = setupRows(3, component);
+       component.viewState.setSelectionToRowsByIndexes([0, 1, 2]);
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.callFake((id: string) => {
+          return id === estimateItems[0].id; // item1 already has changes
+        });
+        
+        const mockDto1 = new TrackableChangeDto();
+        mockDto1.id = 'change1';
+        mockDto1.idOfRecord = estimateItems[1].id; // ei2
+        mockDto1.typeIdOfRecord = 'EstimateItem';
+        mockDto1.changeType = ChangeType.Update;
+        mockDto1.changeTypeName = 'Update';
+        mockDto1.changeMethod = ChangeMethod.Edit;
+        mockDto1.baseItemId = estimateItems[1].id;
+        mockDto1.baseChangeFieldName = 'description';
+        mockDto1.timeStamp = new Date();
+        mockDto1.userId = 'user1';
+        mockDto1.userName = 'Test User';
+        mockDto1.fromValues = { description: 'Old' };
+        mockDto1.toValues = { description: 'New' };
+        
+        const mockDto2 = new TrackableChangeDto();
+        mockDto2.id = 'change2';
+        mockDto2.idOfRecord = estimateItems[2].id;
+        mockDto2.typeIdOfRecord = 'EstimateItem';
+        mockDto2.changeType = ChangeType.Update;
+        mockDto2.changeTypeName = 'Update';
+        mockDto2.changeMethod = ChangeMethod.Edit;
+        mockDto2.baseItemId = estimateItems[2].id;
+        mockDto2.baseChangeFieldName = 'quantity';
+        mockDto2.timeStamp = new Date();
+        mockDto2.userId = 'user1';
+        mockDto2.userName = 'Test User';
+        mockDto2.fromValues = { quantity: 1 };
+        mockDto2.toValues = { quantity: 5 };
+        
+        const mockDtos = [mockDto1, mockDto2];
+        spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of(mockDtos));
+        const receiveSpy = spyOn(component.changeHelper, 'receiveTrackableChanges');
+
+        component.spreadSheetSelectionChanged();
+        tick(500);
+
+        expect(estimateItemHistoryService.getItemsHistory).toHaveBeenCalledWith(['ei2', 'ei3']);
+        expect(receiveSpy).toHaveBeenCalledWith(component.estimate, mockDtos);
+        expect(component.changeHelper.isLoading).toBe(false);
+      }));
+
+
+      it('should handle service error gracefully', fakeAsync(() => {
+        setupRows(2, component)
+
+        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+        spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(throwError(() => new Error('Service error')));
+
+        const snackbarService = TestBed.inject(SnackbarService);
+        const snackbarSpy = spyOn(snackbarService, 'show');
+
+        component.spreadSheetSelectionChanged();
+        tick(500);
+
+        expect(component.changeHelper.isLoading).toBe(false);
+        expect(snackbarSpy).toHaveBeenCalled();
+      }));
+    });
   });
 
   afterEach(() => {

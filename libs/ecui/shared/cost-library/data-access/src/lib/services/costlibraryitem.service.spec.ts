@@ -7,7 +7,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { ItemsPatchChunk } from './items-patch-chunk.model';
 import { provideHttpClient } from '@angular/common/http';
 import { ItemDto } from '../models/dto/costlibraries/item';
-import { PageResponse } from '../models/page-response/page-response.model';
+import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
@@ -285,7 +285,7 @@ describe(CostLibraryItemService.name, () => {
       req.flush({});
       
       // Verify results
-      expect(results).withContext('Results should be defined').toBeDefined();
+      expect(results).toBeDefined();
       expect(results.length).toBe(1);
       expect(results[0].chunkIndex).toBe(0);
       expect(results[0].chunkSize).toBe(2); // Two items in the batch
@@ -309,7 +309,7 @@ describe(CostLibraryItemService.name, () => {
       requests[0].flush({ success: true, details: 'chunk 0 processed' });
       requests[1].flush({ success: true, details: 'chunk 1 processed' });
       
-      expect(results).withContext('Results should be defined').toBeDefined();
+      expect(results).toBeDefined();
       expect(results.length).toBe(2);
       
       // Sort results by chunkIndex for consistent assertions as processing order might vary
@@ -338,7 +338,7 @@ describe(CostLibraryItemService.name, () => {
       // Simulate an error response
       req.flush(mockErrorMessage, { status: 500, statusText: 'Internal Server Error' });
 
-      expect(results).withContext('Results should be defined after error').toBeDefined();
+      expect(results).toBeDefined();
       expect(results.length).toBe(1);
       expect(results[0].chunkIndex).toBe(0);
       expect(results[0].chunkSize).toBe(5);
@@ -409,7 +409,7 @@ describe(CostLibraryItemService.name, () => {
       requests[1].flush(mockErrorMessage, { status: 400, statusText: 'Bad Request' }); // Chunk 1 for item-1
       requests[2].flush({ successData: 'chunk2_ok' }); // Chunk 2 for item-2
       
-      expect(results).withContext('Results should be defined').toBeDefined();
+      expect(results).toBeDefined();
       expect(results.length).toBe(3);
 
       results.sort((a, b) => a.chunkIndex - b.chunkIndex); // Ensure order
@@ -462,7 +462,7 @@ describe(CostLibraryItemService.name, () => {
       expect(results[0].patches).toEqual(updates);
     });
     
-    it('should respect concurrencyLimit when making requests', (done: DoneFn) => {
+    it('should respect concurrencyLimit when making requests', (done) => {
         service.patchItemsMax = 1; // 7 items => 7 batches
         service.concurrencyLimit = 3;     // Concurrency of 3
         const totalItems = 7;
@@ -471,9 +471,7 @@ describe(CostLibraryItemService.name, () => {
     
         service.patchItems(updates).subscribe(res => {
           finalResults = res;
-          expect(finalResults)
-            .withContext('Final results should be defined')
-            .toBeDefined();
+          expect(finalResults).toBeDefined();
           if (!finalResults) { 
             done.fail(); return; 
           }
@@ -490,18 +488,14 @@ describe(CostLibraryItemService.name, () => {
         allSentRequests.push(...req);
         madeRequests += req.length;
         
-        expect(madeRequests)
-          .withContext(`Initially ${service.concurrencyLimit} requests should be made`)
-          .toBe(service.concurrencyLimit)
+        expect(madeRequests).toBe(service.concurrencyLimit)
     
         let flushedRequests = 0;
         // Phase 2: As requests are flushed, new ones should be triggered
         // This loop runs for items that will trigger a new request (totalItems - service.concurrencyLimit) times
         for (let i = 0; i < totalItems - service.concurrencyLimit; i++) {
           // Flush the oldest non-flushed request from the current concurrent set
-          expect(allSentRequests[flushedRequests])
-            .withContext(`Request to flush (index ${flushedRequests}) should exist`)
-            .toBeDefined();
+          expect(allSentRequests[flushedRequests]).toBeDefined();
           allSentRequests[flushedRequests].flush({ success: `Response for original item ${flushedRequests}` });
           flushedRequests++;
     
@@ -510,15 +504,11 @@ describe(CostLibraryItemService.name, () => {
           allSentRequests.push(nextReq);
           madeRequests++;
         }
-        expect(madeRequests)
-          .withContext('All requests should have been initiated')
-          .toBe(totalItems);
+        expect(madeRequests).toBe(totalItems);
     
         // Phase 3: Flush any remaining requests (the last set of concurrent operations)
         for (let i = flushedRequests; i < totalItems; i++) {
-          expect(allSentRequests[i])
-            .withContext(`Request to flush (index ${i}) should exist`)
-            .toBeDefined();
+          expect(allSentRequests[i]).toBeDefined();
           allSentRequests[i].flush({ success: `Response for original item ${i}` });
         }
         // The `done()` in subscribe will confirm completion.
@@ -547,7 +537,7 @@ describe(CostLibraryItemService.name, () => {
     });
     
     it('should fetch all items in a single page when total items <= pageSize', () => {
-      const mockItems = generateMockItems(5);
+      const mockItems = generateMockItems(15);
       const totalItems = mockItems.length;
       let results: ItemDto[] = null;
       
@@ -603,12 +593,12 @@ describe(CostLibraryItemService.name, () => {
       expect(results.length).toBe(totalItems);
       
       // Check for items from different pages to ensure we merged correctly
-      expect(results.some(item => item.id.startsWith('page1-'))).toBeTrue();
-      expect(results.some(item => item.id.startsWith('page2-'))).toBeTrue();
-      expect(results.some(item => item.id.startsWith('page3-'))).toBeTrue();
+      expect(results.some(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.some(item => item.id.startsWith('page2-'))).toBe(true);
+      expect(results.some(item => item.id.startsWith('page3-'))).toBe(true);
     });
     
-    it('should respect the concurrency limit when fetching multiple pages', (done: DoneFn) => {
+    it('should respect the concurrency limit when fetching multiple pages', (done) => {
       const totalItems = 1500; // 3 pages with pageSize 500
       const pageSize = 500;
       service.concurrencyLimit = 2; // Only allow 2 concurrent requests
@@ -665,7 +655,7 @@ describe(CostLibraryItemService.name, () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
     });
     
     it('should handle empty response for specific pages', () => {
@@ -692,7 +682,7 @@ describe(CostLibraryItemService.name, () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should handle response with no items object for one request', () => {

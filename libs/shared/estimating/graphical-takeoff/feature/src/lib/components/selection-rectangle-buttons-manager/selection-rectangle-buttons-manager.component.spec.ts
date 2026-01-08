@@ -4,18 +4,21 @@ import { MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsManagerComponent } from './selection-rectangle-buttons-manager.component';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { MiscFabricGroupType, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { EMPTY } from 'rxjs';
-import { F } from '@angular/cdk/scrolling-module.d-BvCGMKMo';
-import { id } from 'date-fns/locale';
+import { EMPTY, Subject } from 'rxjs';
+import { Actions } from '@ngrx/effects';
+import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
 
 describe('SelectionRectangleButtonsManagerComponent', () => {
   let component: SelectionRectangleButtonsManagerComponent;
   let fixture: ComponentFixture<SelectionRectangleButtonsManagerComponent>;
-  let selectionRectangleService: SelectionRectangleService
+  let selectionRectangleService: SelectionRectangleService;
+  let actions$: Subject<any>;
   let mockCurrentSelectionRectangleSignal = signal<any>(null);
   let mockSelectionRectanglesSignal = signal<any[]>([]);
 
   beforeEach(async () => {
+    actions$ = new Subject();
+    
     selectionRectangleService = MockService(SelectionRectangleService, {
       selectionRectangles: mockSelectionRectanglesSignal,
       updateSelectionRectangleStyle: jest.fn(),
@@ -31,6 +34,7 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
       declarations: [SelectionRectangleButtonsManagerComponent],
       providers: [
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+        { provide: Actions, useValue: actions$ },
       ],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
@@ -149,28 +153,7 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
       });
     });
 
-    describe('getAiSchedulesSuccess changes', () => {
-      it (`should update the selection rectangle in progress's status and set aiScheduleSuccess to true`, () => {
-         const selectionRectangle1 = {
-            id: 'rect1',
-            text: 'Test Title 1',
-            drawingId: 'drawing1',
-            status: SelectionRectangleStatus.Success,
-          } as any;
-
-        initComponent();
-        component.selectionRectangleInProgress = selectionRectangle1;
-        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
-        fixture.detectChanges();
-        fixture.componentRef.setInput('getAiSchedulesSuccess', true);
-        fixture.detectChanges();
-
-        expect(selectionRectangleService.updateSelectionRectangleStatus)
-          .toHaveBeenLastCalledWith(SelectionRectangleStatus.Success, 'rect1', '');
-      });
-    });
-
-     describe('noResultsFound changes', () => {
+    describe('noResultsFound changes', () => {
       it (`should update the selection rectangle in progress's status and set noResultsFound to true`, () => {
          const selectionRectangle1 = {
             id: 'rect1',
@@ -187,28 +170,73 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         fixture.detectChanges();
 
         expect(selectionRectangleService.updateSelectionRectangleStatus)
-          .toHaveBeenLastCalledWith(SelectionRectangleStatus.NoResultsFound, 'rect1', '');
+          .toHaveBeenLastCalledWith(SelectionRectangleStatus.NoResultsFound, 'rect1');
       });
     });
 
-     describe('aiScheduleTitle changes', () => {
-      it (`should update the selection rectangles title`, () => {
-         const selectionRectangle1 = {
-            id: 'rect1',
-            text: 'Test Title 1',
-            drawingId: 'drawing1',
-            status: SelectionRectangleStatus.Success,
-          } as any;
+    describe('getAiDesignationsSuccess action', () => {
+      it('should update item and selection rectangle status when action is dispatched and selectionRectangleInProgress exists', () => {
+        const selectionRectangle = {
+          id: 'rect1',
+          text: 'Test Title 1',
+          drawingId: 'drawing1',
+          status: SelectionRectangleStatus.InProgress,
+        } as any;
+
+        const mockSchedule = {
+          id: 'schedule123',
+          name: 'Mock Schedule'
+        } as any;
 
         initComponent();
-        component.selectionRectangleInProgress = selectionRectangle1;
+        component.selectionRectangleInProgress = selectionRectangle;
         fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
         fixture.detectChanges();
-        fixture.componentRef.setInput('aiScheduleTitle', 'new title');
+
+        component.updateItem = jest.fn();
+
+        actions$.next(getAiDesignationsSuccess({ 
+          listName: 'Unique Schedule Name',
+          scheduleId: 'schedule123',
+        }));
+
+        expect(component.updateItem).toHaveBeenCalledWith({
+          selectionRectangle: expect.objectContaining({
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1'
+          }),
+          aiScheduleSuccess: true,
+          noResultsFound: false,
+          aiScheduleTitle: 'Unique Schedule Name',
+          drawingPngPath: 'path/to/png',
+          id: 'rect1'
+        });
+
+        expect(selectionRectangleService.updateSelectionRectangleStatus).toHaveBeenCalledWith(
+          SelectionRectangleStatus.Success,
+          'rect1',
+          'Unique Schedule Name',
+          'schedule123'
+        );
+      });
+
+      it('should not update when selectionRectangleInProgress is null', () => {
+        initComponent();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
         fixture.detectChanges();
 
-        expect(selectionRectangleService.updateSelectionRectangleStatus)
-          .toHaveBeenLastCalledWith(SelectionRectangleStatus.InProgress, 'rect1', 'new title');
+        component.selectionRectangleInProgress = null;
+
+        component.updateItem = jest.fn();
+        jest.clearAllMocks();
+
+        actions$.next(getAiDesignationsSuccess({ 
+          listName: 'Unique Schedule Name'
+        }));
+
+        expect(component.updateItem).not.toHaveBeenCalled();
+        expect(selectionRectangleService.updateSelectionRectangleStatus).not.toHaveBeenCalled();
       });
     });
   });

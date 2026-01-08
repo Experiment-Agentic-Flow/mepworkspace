@@ -30,7 +30,7 @@ import { Router } from "@angular/router";
 import { takeUntil,  } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { HttpErrorResponse } from "@angular/common/http";
-import { NgIf } from "@angular/common";
+
 
 export enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -42,7 +42,7 @@ export enum WbsMoreKeys {
   selector: "twineworkspace-wbshierarchiestable",
   templateUrl: "./wbs-table.component.html",
   styleUrls: ["./wbs-table.component.scss"],
-  imports: [TranslocoDirective, NgIf, ComboTitleComponent, TableComponent, SpinnerComponent, BsConfirmModalComponent, BsSimpleModalComponent]
+  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent, BsConfirmModalComponent, BsSimpleModalComponent]
 })
 export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   static readonly constRouter = 'WBS Type';

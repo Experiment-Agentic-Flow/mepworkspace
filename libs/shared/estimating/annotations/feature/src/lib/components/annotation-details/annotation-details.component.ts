@@ -11,7 +11,11 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  PathwayIntersectionHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
@@ -30,11 +34,12 @@ import { ScalesService } from '../../services/scales.service';
   standalone: false,
 })
 export class AnnotationDetailsComponent {
+  readonly annotationGroups = computed(() => this.annotationsFacade.annotationGroups());
   readonly selectedAnnotationGroup = computed(() => {
-    const groups = this.annotationsFacade.selectedAnnotationGroups();
+    const selectedAnnotationGroups = this.annotationsFacade.selectedAnnotationGroups();
     // This component is only displayed when a single annotation group is selected (it does not support showing and
     // editing properties of multiple groups at a time).
-    return groups.length === 1 ? groups[0] : undefined;
+    return selectedAnnotationGroups.length === 1 ? selectedAnnotationGroups[0] : undefined;
   });
   private readonly selectedAnnotationGroup$ = toObservable(this.selectedAnnotationGroup);
 
@@ -121,6 +126,7 @@ export class AnnotationDetailsComponent {
     })
   );
 
+  readonly isPathwayAnnotation = computed(() => this.groupType() === AnnotationGroupType.pathway);
   readonly canApplyRequiredDescription = computed(() =>
     [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea].includes(this.groupType())
   );
@@ -131,6 +137,33 @@ export class AnnotationDetailsComponent {
       validators: [Validators.required, this.noWhitespaceValidator],
     }),
   });
+
+  readonly measurementsFollowingPathway = computed(() => {
+    const selectedPathway = this.selectedAnnotationGroup();
+
+    // Only calculate if a pathway is selected
+    if (!selectedPathway || selectedPathway.annotations?.[0]?.groupType !== AnnotationGroupType.pathway) {
+      return [];
+    }
+
+    const followingGroups = this.pathwayIntersectionHelper.getMeasurementsFollowingPathway(
+      this.annotationGroups(),
+      selectedPathway
+    );
+
+    return followingGroups.map((group) => {
+      const quantities = this.annotationQuantityProcessor.getMeasurementQuantities(group);
+
+      return {
+        id: group.id,
+        description: group.description || group.customDescription || '',
+        isLinked: !!group.estimateLineItemId,
+        totalLength: quantities.countedLength,
+      };
+    });
+  });
+
+  readonly annotationIconSrc = this.assetPath('annotation.svg');
 
   readonly canApplySourceName$ = combineLatest([
     this.selectedAnnotationGroup$,
@@ -182,6 +215,8 @@ export class AnnotationDetailsComponent {
     return firstAnnotation.endPoint?.name;
   });
 
+  hoverMeasurementId = null;
+
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade,
@@ -190,7 +225,9 @@ export class AnnotationDetailsComponent {
     private scalesService: ScalesService,
     private stateService: StateService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private pathwayIntersectionHelper: PathwayIntersectionHelper,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor
   ) {
     effect(() => {
       const firstAnnotation = this.firstAnnotation();
@@ -320,6 +357,24 @@ export class AnnotationDetailsComponent {
     });
   }
 
+  onMeasurementHover(measurementId: string): void {
+    this.hoverMeasurementId = measurementId;
+    this.sharedGraphicalTakeoffApi.highlightMeasurementOnHover(measurementId);
+  }
+
+  onMeasurementLeave(): void {
+    this.hoverMeasurementId = null;
+    this.sharedGraphicalTakeoffApi.clearMeasurementHighlight();
+  }
+
+  onSelectAnnotationGroup(measurementId: string) {
+    this.sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing(
+      [measurementId],
+      this.drawingsApi.selectedDrawing().id,
+      false
+    );
+  }
+
   private saveAnnotationEndpoint(endpoint?: EndPoint) {
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
       group.annotations.forEach((a) => {
@@ -328,5 +383,9 @@ export class AnnotationDetailsComponent {
         }
       });
     });
+  }
+
+  private assetPath(fileName: string) {
+    return `/assets/estimation/images/${fileName}`;
   }
 }

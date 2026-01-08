@@ -1,7 +1,7 @@
 CODEOWNERS.destination_branch_pattern develop
 
-@@@OwnersGroup            matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
-@@@EstimationMepGroup     matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
+@@@OwnersGroup            radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
+@@@EstimationMepGroup     radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
 @@@EstimationQAGroup      ajitkartik_mohanraja@trimble.com dave_johnson@trimble.com rich_olson@trimble.com shwetha_devarajan@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com loredana_iosub@trimble.com nanina_marinescu@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com denisamadalina_iagar@trimble.com nithisha_sb@trimble.com poornashree_t@trimble.com suganya_devi@trimble.com
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com
@@ -19,7 +19,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com emanuela_suciu@trimble.com teodora_anton@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com
-@@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com
+@@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 

@@ -1,3 +1,8 @@
 {
-  "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin."
+  "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin.",
+  "notifications": {
+    "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
+    "netPriceUserIconTooltip": "Prix net défini par l'utilisateur",
+    "laborUserIconTooltip": "Travail défini par l'utilisateur"
+  }
 }

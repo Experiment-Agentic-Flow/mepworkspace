@@ -31,7 +31,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitSystemName } from '@hcworkspace/ecui/shared/units/data-access';
-import { NgIf, NgFor } from '@angular/common';
+
 import { ComboTitleComponent } from '@hcworkspace/ecui/ui-common';
 import { UnitRowContainerComponent } from '../components/unit-row-container/unit-row-container.component';
 
@@ -39,10 +39,7 @@ import { UnitRowContainerComponent } from '../components/unit-row-container/unit
   selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
-  imports: [TranslocoDirective, NgIf, ComboTitleComponent, SectionHeaderComponent, 
-    BreadcrumbComponent, ButtonGroupComponent, BsComboBoxComponent, IconButtonComponent, 
-    PrimaryButtonComponent, SortingColumnHeaderComponent, NgFor, UnitRowContainerComponent, 
-    SpinnerComponent, BsSimpleModalComponent, NonDeletedPipe]
+  imports: [TranslocoDirective, ComboTitleComponent, SectionHeaderComponent, BreadcrumbComponent, ButtonGroupComponent, BsComboBoxComponent, IconButtonComponent, PrimaryButtonComponent, SortingColumnHeaderComponent, UnitRowContainerComponent, SpinnerComponent, BsSimpleModalComponent, NonDeletedPipe]
 })
 export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal') unitCantDeleteModal: BsSimpleModalComponent;
@@ -87,12 +84,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       if (results) {
-        results.unitType.forEach(ut => UnitTypeDto.transitionRepair(ut));
-
-        results.uom.forEach(elem => { 
-          UnitDto.transitionRepair(elem, results.uom, results.unitType);
-        });
-
         // do unitSystems and unitTypes first!!!
         this.unitSystems = results.unitSystem.map(dto => {
           const unitSystem = new UnitSystemVM();

@@ -2,253 +2,263 @@
   <!-- Left panels -->
   <div class="col-auto left-panel scroll-panel">
     <div class="inner-ne-resize scroll-box pr-2">
-      <!-- Assembly members style="padding-bottom: 20px;" -->
-      <div *ngIf="toggle.assemblyMember" id="assemblyMember" class="row assembly-card">
-        <div class="col">
-        <!-- [columnHeadersLogic]="membersColumnHeadersLogic" -->
-          <twineworkspace-table
-            id="assemblyMember"
-            [dataTestField]="'edit-assembly-member'"
-            tableTitle="{{ tl('costLibrary.createAssembly.assemblyMembersCardTitle') }}"
-            buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
-            [columnInfos]="membersColumnInfos"
-            [rowCollection]="assemblyMembers"
-            buttonType="Primary"
-            [isDisableButton]="isDisableButton || isVariableAddDisabled"
-            (newEntryEvent)="addNewAssemblyMember($event)"
-            (rowClick)="onMemberRowClick($event)"
-            [selectedRow]="selectedMemberRow"
-            [dropdownButtonHeight]="'32px'"
-            [moreMenuItems]="moreMenuItems"
-            (onMoreMenuItem)="moreMenuItemSelectedOnMember($event)"
-            (onRowOrderChange)="onMembersRowOrderChange()"
-            [emptyStateData]="emptyStateDataMembers"
-            [showDragVertIcon]="true"
-            [showRowNumberColumn]="true"
-            [getRowInfo]="tableGetRowInfo"
-            [notSortable]="true"               
-          ></twineworkspace-table>
+      @if (toggle.assemblyMember) {
+        <div id="assemblyMember" class="row assembly-card">
+          <div class="col">
+            <twineworkspace-table
+              id="assemblyMember"
+              [dataTestField]="'edit-assembly-member'"
+              tableTitle="{{ tl('costLibrary.createAssembly.assemblyMembersCardTitle') }}"
+              buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
+              [columnInfos]="membersColumnInfos"
+              [rowCollection]="assemblyMembers"
+              [buttonType]="ButtonTypes.Primary"
+              [isDisableButton]="isDisableButton || isVariableAddDisabled"
+              (newEntryEvent)="addNewAssemblyMember($event)"
+              (rowClick)="onMemberRowClick($event)"
+              [selectedRow]="selectedMemberRow"
+              [dropdownButtonHeight]="'32px'"
+              [moreMenuItems]="moreMenuItems"
+              (onMoreMenuItem)="moreMenuItemSelectedOnMember($event)"
+              (onRowOrderChange)="onMembersRowOrderChange()"
+              [emptyStateData]="emptyStateDataMembers"
+              [showDragVertIcon]="true"
+              [showRowNumberColumn]="true"
+              [getRowInfo]="tableGetRowInfo"
+              [notSortable]="true"
+            ></twineworkspace-table>
+          </div>
         </div>
-      </div>
+      }
       <!-- Variables -->
-      <div *ngIf="toggle.variable" id="variable" class="row assembly-card" style="margin-top: 20px">
-        <div class="col">
-          <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
-          <twineworkspace-table
-            id="assemblyVariable"
-            [dataTestField]="'edit-assembly-variable'"
-            tableTitle="{{ tl('costLibrary.createAssembly.variablesCardTitle') }}"
-            buttonText="{{ tl('costLibrary.createAssembly.addVariableButtonText') }}"
-            [columnInfos]="variablesColumnInfos"
-            [rowCollection]="assemblyVariables"
-            [isDisableButton]="isDisableButton || isVariableAddDisabled"
-            buttonType="Primary"
-            [selectedRow]="selectedVariableRow"
-            (newEntryEvent)="addNewVariable()"
-            (rowClick)="onVariableRowClick($event)"
-            [primaryButtonHeight]="'32px'"
-            [moreMenuItems]="moreMenuItems"
-            (onMoreMenuItem)="moreMenuItemSelectedOnVariable($event)"
-            (onRowOrderChange)="onVariablesRowOrderChange()"
-            [emptyStateData]="emptyStateDataVariables"
-            [showDragVertIcon]="true"
-            [showRowNumberColumn]="true"
-            [notSortable]="true"               
-          >
-            <!-- 
-            buttonType="1"
-            [addOptions]="variableTypeTextMap"
-          -->
-          </twineworkspace-table>
+      @if (toggle.variable) {
+        <div id="variable" class="row assembly-card" style="margin-top: 20px">
+          <div class="col">
+            <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
+            <twineworkspace-table
+              id="assemblyVariable"
+              [dataTestField]="'edit-assembly-variable'"
+              tableTitle="{{ tl('costLibrary.createAssembly.variablesCardTitle') }}"
+              buttonText="{{ tl('costLibrary.createAssembly.addVariableButtonText') }}"
+              [columnInfos]="variablesColumnInfos"
+              [rowCollection]="assemblyVariables"
+              [isDisableButton]="isDisableButton || isVariableAddDisabled"
+              [buttonType]="ButtonTypes.Primary"
+              [selectedRow]="selectedVariableRow"
+              (newEntryEvent)="addNewVariable()"
+              (rowClick)="onVariableRowClick($event)"
+              [primaryButtonHeight]="'32px'"
+              [moreMenuItems]="moreMenuItems"
+              (onMoreMenuItem)="moreMenuItemSelectedOnVariable($event)"
+              (onRowOrderChange)="onVariablesRowOrderChange()"
+              [emptyStateData]="emptyStateDataVariables"
+              [showDragVertIcon]="true"
+              [showRowNumberColumn]="true"
+              [notSortable]="true"
+              >
+              <!--
+              buttonType="1"
+              [addOptions]="variableTypeTextMap"
+              -->
+            </twineworkspace-table>
+          </div>
         </div>
-      </div>
+      }
       <!-- WBS -->
-      <div *ngIf="toggle.workBreakdowns" id="workBreakdowns" class="row assembly-card" style="padding-top: 20px">
-        <div class="col h-100">
-          <div class="card h-100 side-border">
-            <div class="row section-header">
-              <div class="col">
-                <!-- Title -->
-                <div id="section-title" class="section-title">
-                  {{ tl('costLibrary.createAssembly.wbsCardTitle') }}
+      @if (toggle.workBreakdowns) {
+        <div id="workBreakdowns" class="row assembly-card" style="padding-top: 20px">
+          <div class="col h-100">
+            <div class="card h-100 side-border">
+              <div class="row section-header">
+                <div class="col">
+                  <!-- Title -->
+                  <div id="section-title" class="section-title">
+                    {{ tl('costLibrary.createAssembly.wbsCardTitle') }}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="row h-100 scroll-box" style="margin: 16px 0px 0px 16px;">
-              <div class="col" style="padding-bottom: 16px">
-                <div
-                  *ngIf="selectedWbsHierarchies?.length || selectedFlatWbsTypes?.length; else noWbs"
-                  id="{{ id }}-wbs"
-                  (click)="collapseWbsLists()"
-                >
-                  <div style="padding-bottom: 8px">
-                    <ng-container *ngFor="let wbsHierarchy of selectedWbsHierarchies">
-                      <wbs-row
-                        [wbsHierarchy]="wbsHierarchy"
-                        [item]="assemblyData"
-                        (collapseLists)="collapseWbsLists($event)"
-                        [collapseChildWbsLists]="collapseChildWbsLists"
-                        [updateToAssemblyService]="true"
-                        [updateToService]="false"
-                        [isDisable]="showWbs"
-                        (select)="disableRightPanel($event)"
-                      ></wbs-row>
-                    </ng-container>
-                  </div>
-                  <div style="padding-bottom: 8px">
-                    <ng-container *ngFor="let wbsHierarchy of selectedFlatWbsTypes">
-                      <wbs-row
-                        [wbsHierarchy]="wbsHierarchy"
-                        [item]="assemblyData"
-                        (collapseLists)="collapseWbsLists($event)"
-                        [collapseChildWbsLists]="collapseChildWbsLists"
-                        [updateToAssemblyService]="true"
-                        [updateToService]="false"
-                        [isDisable]="showWbs"
-                        (select)="disableRightPanel($event)"
-                      ></wbs-row>
-                    </ng-container>
-                  </div>
+              <div class="row h-100 scroll-box" style="margin: 16px 0px 0px 16px;">
+                <div class="col" style="padding-bottom: 16px">
+                  @if (selectedWbsHierarchies?.length || selectedFlatWbsTypes?.length) {
+                    <div
+                      id='"id-wbs"'
+                      (click)="collapseWbsLists()"
+                      >
+                      <div style="padding-bottom: 8px">
+                        @for (wbsHierarchy of selectedWbsHierarchies; track wbsHierarchy.id) {
+                          <wbs-row
+                            [wbsHierarchy]="wbsHierarchy"
+                            [item]="assemblyData"
+                            (collapseLists)="collapseWbsLists()"
+                            [collapseChildWbsLists]="collapseChildWbsLists"
+                            [updateToAssemblyService]="true"
+                            [updateToService]="false"
+                            [isDisable]="showWbs"
+                            (select)="disableRightPanel()"
+                          ></wbs-row>
+                        }
+                      </div>
+                      <div style="padding-bottom: 8px">
+                        @for (wbsHierarchy of selectedFlatWbsTypes; track wbsHierarchy.id) {
+                          <wbs-row
+                            [wbsHierarchy]="wbsHierarchy"
+                            [item]="assemblyData"
+                            (collapseLists)="collapseWbsLists()"
+                            [collapseChildWbsLists]="collapseChildWbsLists"
+                            [updateToAssemblyService]="true"
+                            [updateToService]="false"
+                            [isDisable]="showWbs"
+                            (select)="disableRightPanel()"
+                          ></wbs-row>
+                        }
+                      </div>
+                    </div>
+                  } @else {
+                    @if (wbsTypes && wbsTypes.length) {
+                      <twineworkspace-empty-state
+                        [id]='"id-nowbs"'
+                        [maxTextWidth]="'350px'"
+                        title="{{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}"
+                        innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}">
+                      </twineworkspace-empty-state>
+                    } @else {
+                      <twineworkspace-empty-state
+                        [id]='"id-nowbstypes"'
+                        [maxTextWidth]="'350px'"
+                        [iconWidth]="'135px'"
+                        [icon]="'empty-wbs.svg'"
+                        title="{{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}"
+                        innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}">
+                      </twineworkspace-empty-state>
+                    }
+                  }
                 </div>
-                <ng-template #noWbs>
-                  <twineworkspace-empty-state *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes"
-                    [id]="id + '-nowbs'"
-                    [maxTextWidth]="'350px'"
-                    [title]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs1')"
-                    [innerText]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs2')">
-                  </twineworkspace-empty-state>
-
-                  <ng-template #noWbsTypes>
-                    <twineworkspace-empty-state 
-                      [id]="id + '-nowbstypes'"
-                      [maxTextWidth]="'350px'"
-                      [iconWidth]="'135px'"
-                      [icon]="'empty-wbs.svg'"
-                      [title]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs1')"
-                      [innerText]="translation.translate('costLibrary.createAssembly.emptyCard.noWbs2')">
-                    </twineworkspace-empty-state>
-                  </ng-template>
-                </ng-template>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      }
       <!-- Assembly Formula -->
-      <div
-        *ngIf="toggle.formula"
-        id="assembly-formula-panel"
-        class="row assembly-card"
-        style="padding-top: 20px; flex-wrap: nowrap"
-      >
-        <div class="col">
-          <div class="card h-100 side-border">
-            <div class="row section-header" style="flex-wrap: nowrap">
-              <div class="col">
-                <!-- Title -->
-                <div id="section-title" class="section-title">
-                  {{ tl('costLibrary.createAssembly.assemblyFormulaCardTitle') }}
+      @if (toggle.formula) {
+        <div
+          id="assembly-formula-panel"
+          class="row assembly-card"
+          style="padding-top: 20px; flex-wrap: nowrap"
+          >
+          <div class="col">
+            <div class="card h-100 side-border">
+              <div class="row section-header" style="flex-wrap: nowrap">
+                <div class="col">
+                  <!-- Title -->
+                  <div id="section-title" class="section-title">
+                    {{ tl('costLibrary.createAssembly.assemblyFormulaCardTitle') }}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="row scroll-box" style="overflow-y: auto; height: 100%; flex-wrap: nowrap">
-              <div class="col">
-                <twineworkspace-edit-formula-definition
-                  [id]="assembly?.id + '@formula'"
-                  [formulaDefinition]="assembly?.formulaDefinition"
-                  [unit]="assembly?.unit"
-                  [variables]="assemblyVariables"
-                  [formulaMetaData]="assembly?.formulaMetaData"
-                  (onChanges)="onFormulaDefinitionChanged($event)"
-                  (onSelect)="formulaDefinitionSelected()"
-                  [definitionRowCount]="7"
-                  [isDisable]="isDisableButton"
-                ></twineworkspace-edit-formula-definition>
-                <!-- (onSelect)="disableRightPanel($event)" -->
-
+              <div class="row scroll-box" style="overflow-y: auto; height: 100%; flex-wrap: nowrap">
+                <div class="col">
+                  <twineworkspace-edit-formula-definition
+                    [id]="assembly?.id + '@formula'"
+                    [formulaDefinition]="assembly?.formulaDefinition"
+                    [unit]="assembly?.unit"
+                    [variables]="assemblyVariables"
+                    [formulaMetaData]="assembly?.formulaMetaData"
+                    (onChanges)="onFormulaDefinitionChanged($event)"
+                    (onSelect)="formulaDefinitionSelected()"
+                    [definitionRowCount]="7"
+                    [isDisable]="isDisableButton"
+                  ></twineworkspace-edit-formula-definition>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      }
     </div>
   </div>
   <!-- Side panel -->
   <div #sidePanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 280px);">
     <div class="card h-100 mw-100 sidePanelScroll hidescrollbar">
-      <div *ngIf="showEditMemberPanel && toggle.assemblyMember">
-        <edit-assembly-member
-          [id]="assemblyMemberLabel"
-          [assemblyMember]="assemblyMember"
-          [variables]="assemblyVariables"
-          [library]="library"
-          [selectGeneralTab]="selectedMemberIsNew"
-          (itemAdd)="onSetMemberItem($event)"
-          (fieldChanged)="onChangeMember($event)"
-          (tabSelectionReset)="selectedMemberIsNew = $event"
-          [isAssemblyNameHasError]="isDisableButton"
-        ></edit-assembly-member>
-      </div>
+      @if (showEditMemberPanel && toggle.assemblyMember) {
+        <div>
+          <edit-assembly-member
+            [id]="assemblyMemberLabel"
+            [assemblyMember]="assemblyMember"
+            [variables]="assemblyVariables"
+            [library]="library"
+            [selectGeneralTab]="selectedMemberIsNew"
+            (itemAdd)="onSetMemberItem($event)"
+            (fieldChanged)="onChangeMember($event)"
+            (tabSelectionReset)="selectedMemberIsNew = $event"
+            [isAssemblyNameHasError]="isDisableButton"
+          ></edit-assembly-member>
+        </div>
+      }
 
-      <div *ngIf="showEditVariablePanel && toggle.variable">
-        <edit-variable
-          [id]="assemblyVariableLabel"
-          [variableToEdit]="assemblyVariable"
-          [autoSelectNameOnLoad]="selectedVariableIsNew"
-          [allVariables]="assemblyVariables"
-          [isAssemblyNameHasError]="isDisableButton"
-          (fieldChanged)="onChangedVariable($event)"
-          (choiceChanged)="onChangedVariableChoice($event)"
-          (choicesReordered)="onReorderedVariableChoice($event)"
-          (choiceAdded)="onAddedVariableChoice($event)"
-          (choiceDeleted)="onDeletedVariableChoice($event)"
-          (disableButtonOnError)="isVariableAddDisabled = $event"
-          (tabSelectionReset)="selectedVariableIsNew = $event"
-        ></edit-variable>
-      </div>
+      @if (showEditVariablePanel && toggle.variable) {
+        <div>
+          <edit-variable
+            [id]="assemblyVariableLabel"
+            [variableToEdit]="assemblyVariable"
+            [autoSelectNameOnLoad]="selectedVariableIsNew"
+            [allVariables]="assemblyVariables"
+            [isAssemblyNameHasError]="isDisableButton"
+            (fieldChanged)="onChangedVariable($event)"
+            (choiceChanged)="onChangedVariableChoice($event)"
+            (choicesReordered)="onReorderedVariableChoice($event)"
+            (choiceAdded)="onAddedVariableChoice($event)"
+            (choiceDeleted)="onDeletedVariableChoice($event)"
+            (disableButtonOnError)="isVariableAddDisabled = $event"
+            (tabSelectionReset)="selectedVariableIsNew = $event"
+          ></edit-variable>
+        </div>
+      }
 
-      <div *ngIf="showCalculatorPanel && toggle.formula" class="container">
-        <twineworkspace-takeoff-calculator  
-          #takeoffCalculator                    
-          [isActive]="true"
-          [showAddSubButtons]="false"
-          [showPassControls]="false"
-          [unitByCodeRepository]="unitByCodeRepository"
-          [formula]="formulaForCalculator"
-          [containerHeight]="sidePanelHeight()"
-          [heightWithoutVariables]="160"
-          [titleHeight]="0"
-        ></twineworkspace-takeoff-calculator>
-      </div>      
+      @if (showCalculatorPanel && toggle.formula) {
+        <div class="container">
+          <twineworkspace-takeoff-calculator
+            #takeoffCalculator
+            [isActive]="true"
+            [showAddSubButtons]="false"
+            [showPassControls]="false"
+            [unitByCodeRepository]="unitByCodeRepository"
+            [formula]="formulaForCalculator"
+            [containerHeight]="sidePanelHeight()"
+            [heightWithoutVariables]="160"
+            [titleHeight]="0"
+          ></twineworkspace-takeoff-calculator>
+        </div>
+      }
 
-      <div
-        *ngIf="!((showEditMemberPanel && toggle.assemblyMember) || (showEditVariablePanel && toggle.variable) || (showCalculatorPanel && toggle.formula))"
-        class="card h-100 mw-100"
-      >
-        <div class="row h-100" style="margin: 75px; align-items: center; align-self: center">
-          <div class="col-auto" id="no-assemblies-icon">
-            <img
-              src="assets/images/empty-details-panel.svg"
-              style="margin-right: 5px; width: 120px; height: 100px"
-            />
-          </div>
-          <div id="no-assemblies-text" class="col m-2">
-            <div class="row">
-              <div class="noAssemblies-text" style="font-size: 20px">
-                {{ tl('costLibrary.createAssembly.emptyCard.noDialogue') }}
-              </div>
+      @if (!((showEditMemberPanel && toggle.assemblyMember) || (showEditVariablePanel && toggle.variable) || (showCalculatorPanel && toggle.formula))) {
+        <div
+          class="card h-100 mw-100"
+          >
+          <div class="row h-100" style="margin: 75px; align-items: center; align-self: center">
+            <div class="col-auto" id="no-assemblies-icon">
+              <img
+                src="assets/images/empty-details-panel.svg"
+                style="margin-right: 5px; width: 120px; height: 100px"
+                />
             </div>
-            <div class="row">
-              <div class="noAssemblies-text" style="font-size: 12px">
-                {{ tl('costLibrary.createAssembly.emptyCard.placeholderForEmptyState') }}
+            <div id="no-assemblies-text" class="col m-2">
+              <div class="row">
+                <div class="noAssemblies-text" style="font-size: 20px">
+                  {{ tl('costLibrary.createAssembly.emptyCard.noDialogue') }}
+                </div>
+              </div>
+              <div class="row">
+                <div class="noAssemblies-text" style="font-size: 12px">
+                  {{ tl('costLibrary.createAssembly.emptyCard.placeholderForEmptyState') }}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      }
     </div>
   </div>
-  <bs-confirm-modal 
+  <bs-confirm-modal
     #assemblyMemberDeleteConfirmModal
     [id]="'bs-confirm-delete-member'"
     (okClicked)="assemblyMemberDeleteConfirmOk()"

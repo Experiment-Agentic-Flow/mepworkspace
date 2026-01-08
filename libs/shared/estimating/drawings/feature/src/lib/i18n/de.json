@@ -167,6 +167,15 @@
       "cannotDeleteDrawing": "Sie können die ausgewählte( n) Zeichnung(en) nicht löschen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte löschen Sie alle Anmerkungen in der Zeichnung, um die Zeichnung zu löschen"
     },
     "setScale": "Massstab einstellen",
+    "connectSync": {
+      "uploadIndividualDrawingsToConnect": "[Upload individual drawings to Trimble Connect]",
+      "importingMultiPagePdfsResultsInSeparateDrawings": "[Importing multi-page PDFs results in separate drawings. By adding individual drawings back into Trimble Connect, you can organize them into different folders.]",
+      "totalCountDrawingWillBeUploaded": "[{{ totalCount }} drawings will be uploaded.]",
+      "allDrawingsAreAlreadyIndividuallyInConnect": "[All drawings are already individually uploaded to the Trimble Connect project.]",
+      "doneCountOutOfTotalCountUploaded": "[{{ doneCount }} out of {{ totalCount }} have been uploaded.]",
+      "totalCountUploaded": "[{{ totalCount }} have been uploaded.]",
+      "failCountFailedToUpload": "[{{ failCount }} failed to upload.]"
+    },
     "cannotSetScaleMultipleDrawings": {
       "message": "Sie können den Massstab für die ausgewählte(n ) Zeichnung(en) nicht einstellen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte deselektiren Sie die Zeichnungen, die Anmerkungen enthalten, um den Massstab für mehrere Zeichnungen festzulegen",
       "OkButtonText": "OK"
@@ -233,6 +242,7 @@
   "downloadDrawings": {
     "downloadDrawings": "[Download Drawings]",
     "selectDetailsToInclude": "[Select which details you would like to include in the downloaded drawings.]",
+    "horizontalLengths": "[Horizontal lengths]",
     "verticalLengths": "[Vertical lengths]",
     "cancel": "[Cancel]",
     "download": "[Download]"

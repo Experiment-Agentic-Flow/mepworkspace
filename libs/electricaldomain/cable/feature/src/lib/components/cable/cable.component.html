@@ -1,73 +1,75 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
-    <div style="width:100%">
-        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-            <span class="common-toolbar-text">{{t('cable.window.headerTitle')}}</span>
-            <span class="common-toolbar-spacer"></span>
-        </mat-toolbar>
-    </div>
-    <div class="common-contentarea" style="width:100%">
-        <mat-sidenav-container class="common-side-nav-container">
-            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
-                <mat-nav-list>
-                    <mat-list-item id="cableConnectionTab" 
-                        routerLink="connection"
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']"
-                        >
-                        <span [ngClass]="{'error':  hasConnectionValidationErrorsSignal()}">{{ t('cable.navigation.connection')}}</span>
-                    </mat-list-item>
-                    <mat-list-item id="cableProtectionTab" 
-                        *uiconfig="'cable.navigation.protection'" 
-                        routerLink="protection"
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.protection')}}
-                    </mat-list-item>
-                    <mat-list-item id="cableDetailsTab" 
-                        routerLink="details"
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']"
-                        >
-                        <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{ t('cable.navigation.details')}}</span>
-                    </mat-list-item>
-                    <mat-list-item id="cableGroupingTab" 
-                        routerLink="grouping"
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']"
-                        >
-                        <span [ngClass]="{'error':  hasGroupingValidationErrorsSignal()}">{{ t('cable.navigation.grouping')}}</span>
-                    </mat-list-item>
-                    <mat-list-item id="cableCpcTab" 
-                        routerLink="cpc"
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
-                        <span [ngClass]="{'error':  hasCpcValidationErrorsSignal()}">{{ t('cable.navigation.cpc')}}</span>
-                    </mat-list-item>
-                </mat-nav-list>
-            </mat-sidenav>
+@if (cable$ | async; as cable) {
+    <div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
+        <div style="width:100%">
+            <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+                <span class="common-toolbar-text">{{t('cable.window.headerTitle')}}</span>
+                <span class="common-toolbar-spacer"></span>
+            </mat-toolbar>
+        </div>
+        <div class="common-contentarea" style="width:100%">
+            <mat-sidenav-container class="common-side-nav-container">
+                <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
+                    <mat-nav-list>
+                        <mat-list-item id="cableConnectionTab" 
+                            routerLink="connection"
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']"
+                            >
+                            <span [ngClass]="{'error':  hasConnectionValidationErrorsSignal()}">{{ t('cable.navigation.connection')}}</span>
+                        </mat-list-item>
+                        <mat-list-item id="cableProtectionTab" 
+                            *uiconfig="'cable.navigation.protection'" 
+                            routerLink="protection"
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']">
+                            {{ t('cable.navigation.protection')}}
+                        </mat-list-item>
+                        <mat-list-item id="cableDetailsTab" 
+                            routerLink="details"
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']"
+                            >
+                            <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{ t('cable.navigation.details')}}</span>
+                        </mat-list-item>
+                        <mat-list-item id="cableGroupingTab" 
+                            routerLink="grouping"
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']"
+                            >
+                            <span [ngClass]="{'error':  hasGroupingValidationErrorsSignal()}">{{ t('cable.navigation.grouping')}}</span>
+                        </mat-list-item>
+                        <mat-list-item id="cableCpcTab" 
+                            routerLink="cpc"
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']">
+                            <span [ngClass]="{'error':  hasCpcValidationErrorsSignal()}">{{ t('cable.navigation.cpc')}}</span>
+                        </mat-list-item>
+                    </mat-nav-list>
+                </mat-sidenav>
 
-            <mat-sidenav-content opened="true" class="common-side-nav-content">
-                <router-outlet></router-outlet>
-            </mat-sidenav-content>
-        </mat-sidenav-container>
-    </div>
-    <div class="common-footer">
-        <div class="common-footer-button-container">
-            <button id="applyCableChanges" class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
-                [disabled]="!(isApplyEnabled$ | async)"
-                (mouseenter)="onMouseOverApply()"
-                (mouseleave)="onMouseOutApply()">
-                <span *ngIf="(isApplying$ | async)">
-                    <modus-spinner color="white" size=".5rem"></modus-spinner>
-                    &nbsp;{{t('cable.window.applyingState')}}...
-                </span>
-                <span *ngIf="!(isApplying$ | async)">{{t('cable.window.applyBtn')}}</span>
-            </button>
+                <mat-sidenav-content opened="true" class="common-side-nav-content">
+                    <router-outlet></router-outlet>
+                </mat-sidenav-content>
+            </mat-sidenav-container>
+        </div>
+        <div class="common-footer">
+            <div class="common-footer-button-container">
+                <button id="applyCableChanges" class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId, cableId, cable)"
+                    [disabled]="!(isApplyEnabled$ | async)"
+                    (mouseenter)="onMouseOverApply()"
+                    (mouseleave)="onMouseOutApply()">
+                    <span *ngIf="(isApplying$ | async)">
+                        <modus-spinner color="white" size=".5rem"></modus-spinner>
+                        &nbsp;{{t('cable.window.applyingState')}}...
+                    </span>
+                    <span *ngIf="!(isApplying$ | async)">{{t('cable.window.applyBtn')}}</span>
+                </button>
+            </div>
         </div>
     </div>
-</div>
+}

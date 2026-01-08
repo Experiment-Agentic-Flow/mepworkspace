@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExportDrawingOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -190,17 +190,23 @@ export class ExportProcessor {
 
     this.connection.bindConnectedObjects(annotationObjects, true);
 
+    if ('includeHorizontalLengths' in options) {
+      this.decoration.showHorizontalLengths = options.includeHorizontalLengths ? 'always' : 'never';
+    }
     if ('includeVerticalLengths' in options) {
-      this.decoration.showAdderAndElevation = options.includeVerticalLengths;
+      this.decoration.showVerticalLengths = options.includeVerticalLengths ? 'always' : 'whenSelected';
     }
     this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
-    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(
-      drawing,
-      annotationObjects as UngroupedAnnotation[],
-      canvas
-    );
     const allObjects: FabricObject[] = annotationObjects;
+
+    const legendObject: FabricObject = await this.legendProcessor.generateActiveLegendOnCanvas(
+      drawing,
+      annotationGroups,
+      canvas,
+      options.includeLegend === true
+    );
+
     if (legendObject) {
       allObjects.push(legendObject);
     }

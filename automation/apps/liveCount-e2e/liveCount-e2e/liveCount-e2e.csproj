@@ -40,6 +40,7 @@
     <None Remove="TestData\ComparisonImages\BaselineImage\baselineManualCount.webp" />
     <None Remove="TestData\ComparisonImages\BaselineImage\baselineManualCountUpdatedStyle.webp" />
     <None Remove="TestData\ComparisonImages\BaselineImage\baselineNoFilters.webp" />
+    <None Remove="TestData\ComparisonImages\BaselineImage\baselinePastedImage.webp" />
     <None Remove="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingAnnotations.webp" />
     <None Remove="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingCanvas.webp" />
     <None Remove="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp" />
@@ -54,37 +55,80 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendDescriptions.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendImperial.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLayerFilter.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLinkedFilter.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendMetric.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendDescriptions.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedImperial.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedMetric.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutCustomLayer.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutDefaultLayer.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutLinked.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutNonTakeoff.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutTakeoff.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutUnlinked.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutUser.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutWS.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineManualCount.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineManualCountUpdatedStyle.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineNoFilters.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingAnnotations.webp" />
-    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingCanvas.webp" />
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendImperial.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLayerFilter.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendLinkedFilter.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendMetric.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedImperial.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendUpdatedMetric.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutCustomLayer.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutDefaultLayer.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutLinked.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutNonTakeoff.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutTakeoff.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutUnlinked.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutUser.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineFilterOutWS.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineManualCount.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineManualCountUpdatedStyle.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineNoFilters.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselinePastedImage.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingAnnotations.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineReviewOnDrawingCanvas.webp">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.9.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="141.0.7390.5400" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="143.0.7499.4000" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
   <ItemGroup>

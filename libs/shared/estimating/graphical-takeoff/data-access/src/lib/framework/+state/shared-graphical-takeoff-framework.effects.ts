@@ -1,8 +1,6 @@
 import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -10,14 +8,15 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import _ from 'lodash';
 import { firstValueFrom, tap } from 'rxjs';
 import { filter, map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import Selector from '../core/selector';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
@@ -29,22 +28,22 @@ export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
     private readonly actions$: Actions,
     private readonly annotationClipboard: AnnotationClipboard,
+    private readonly annotationOutlineManager: AnnotationOutlineManager,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
-    private readonly annotationSerializer: AnnotationSerializer,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
     private readonly exportService: ExportService,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    private readonly translocoService: TranslocoService,
-    private readonly toastService: MepToastService
+    private readonly toastService: MepToastService,
+    private readonly translocoService: TranslocoService
   ) {
     effect(() => {
       const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
-      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
-      this.legendProcessor.refreshLegend(drawing, annotations, ActiveCanvas.canvas);
+      const annotationGroups = this.sharedGraphicalTakeoffFacade.loadedAnnotationGroups();
+      this.legendProcessor.refreshLegend(drawing, annotationGroups, ActiveCanvas.canvas);
     });
   }
 
@@ -69,7 +68,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
               // wait for the drawing to be loaded
               // and then select the annotations by takeoffIds
               // when annotations are loaded on canvas
-              this.sharedGraphicalTakeoffFacade.annotationsLoaded$
+              this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded$
                 .pipe(
                   take(2)
                   // first value is emitted when the drawing is changed and annotations are reset;
@@ -109,7 +108,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
             this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
           } else {
             this.drawingsApi.selectDrawing(drawingId);
-            this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(take(2)).subscribe(() => {
+            this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded$.pipe(take(2)).subscribe(() => {
               this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
             });
           }
@@ -251,7 +250,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           this.legendProcessor.toggleLegend(
             !isLegendActive,
             drawing,
-            this.sharedGraphicalTakeoffFacade.loadedAnnotations(),
+            this.sharedGraphicalTakeoffFacade.loadedAnnotationGroups(),
             ActiveCanvas.canvas,
             ActiveCanvas.getBackgroundCanvasTopLeft
           );
@@ -345,19 +344,39 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.downloadActiveDrawing),
         withLatestFrom(this.drawingsApi.selectedDrawing$),
         map(([action, activeDrawing]) => {
-          const groupedAnnotationsByGroupId = _.groupBy(action.annotations, 'groupId');
-
-          const groupedAnnotations = Object.keys(groupedAnnotationsByGroupId).map(
-            (key) => this.annotationSerializer.group(groupedAnnotationsByGroupId[key]) as AnnotationGroup
-          );
           this.exportService
-            .exportDrawingWithAnnotations(activeDrawing.id, groupedAnnotations)
+            .exportDrawingWithAnnotations(activeDrawing.id, action.annotationGroups)
             .then(() => {
               this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
             })
             .catch((err) => {
               this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
             });
+        })
+      ),
+    { dispatch: false }
+  );
+
+  highlightMeasurementOnHover$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.highlightMeasurementOnHover),
+        tap(({ measurementId }) => {
+          const objects = Selector.getObjectsByMeasurementId(measurementId);
+          if (objects.length > 0) {
+            this.annotationOutlineManager.create([objects]);
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  clearMeasurementHighlight$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.clearMeasurementHighlight),
+        tap(() => {
+          this.annotationOutlineManager.clear();
         })
       ),
     { dispatch: false }

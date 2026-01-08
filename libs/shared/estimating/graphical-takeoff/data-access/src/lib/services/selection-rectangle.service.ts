@@ -1,4 +1,4 @@
-import { effect, Injectable, Signal, signal } from '@angular/core';
+import { effect, Injectable, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { FabricSelectionRectangle, SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../framework/+state/active-canvas';
@@ -21,7 +21,7 @@ export class SelectionRectangleService {
   private currentDrawingId: string = null;
   
   constructor(
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private calculate: Calculate,
     private imageService: ImageService,
   ){
@@ -29,34 +29,44 @@ export class SelectionRectangleService {
       this.repositionSelectionRectangleButtons();
     });
     
-    //This is the code required to keep selection rectangles in sync with drawing changes
-    //Sorry did more code than I realised for the task I was on
-    //Just comment out when required
-    // effect(() => {
-   
-    //   const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
-
-    //   //when drawing changes, clear all selection rectangles from the canvas that are not for the current drawing and add the ones that are
-    //   if (loadedDrawing !== this.currentDrawingId) {
-    //     this.currentDrawingId = loadedDrawing;
-    //     this.selectionRectangleAnnotations.forEach(rectangle => {
-    //       if (rectangle){
-    //         if (rectangle.drawingId !== this.sharedGraphicalTakeoffFacade.loadedDrawingId()) {
-    //           if (this.canvas) {
-    //             this.canvas.remove(rectangle);
-    //             this.canvas.requestRenderAll();
-    //           }
-    //         } else{
-    //           if (this.canvas) {
-    //             this.canvas.add(rectangle);
-    //             this.canvas.requestRenderAll();
-    //           }
-    //         }
-    //       }
-    //     });
-    //     this.repositionSelectionRectangleButtons();
-    //   }
-    // });
+    effect(() => {
+      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+      if (!drawing) {
+        this.currentDrawingId = null;
+        this.canvas = null;
+        return;
+      }
+      
+      const newDrawingId = drawing.id;
+      
+      // When drawing changes, batch remove/add rectangles
+      if (newDrawingId !== this.currentDrawingId) {
+        this.currentDrawingId = newDrawingId;
+        if (this.canvas) {
+          const rectanglesToAdd = this.selectionRectangleAnnotations.filter(
+            rectangle => rectangle && rectangle.drawingId === newDrawingId
+          );
+          
+          // Remove rectangles
+          this.selectionRectangleAnnotations.forEach(rectangle => {
+            if (rectangle) {
+              this.canvas.remove(rectangle);
+            }
+          });
+          
+          // Add rectangles for the current drawing
+          rectanglesToAdd.forEach(rectangle => {
+            this.canvas.add(rectangle);
+          });
+          
+          this.canvas.requestRenderAll();
+          
+          if (rectanglesToAdd.length > 0) {
+            this.repositionSelectionRectangleButtons();
+          }
+        }
+      }
+    });
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
@@ -131,8 +141,8 @@ export class SelectionRectangleService {
     
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void {
-    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text);
+  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ): void {
+    this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, itemId);
   }
 
   updateSelectionRectangleStyle(

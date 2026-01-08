@@ -1,0 +1,287 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { environment } from 'apps/fabui/src/environments/environment';
+import { delay, map, Observable, of } from 'rxjs';
+import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
+import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
+import { DataAccessFacade } from './facade';
+
+// *** IMPORTANT ***
+// Aggregate stats interface only used by the Sandbox projects-demo componentand and will be dropped in the future...
+export interface ProjectAggregateStats {
+  totalActiveProjects: number;
+  totalAvgCompletion: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class DataAccessService {
+  constructor(
+    private dataAccessFacade: DataAccessFacade,
+    private httpClient: HttpClient
+  ) {}
+
+  getPicklists(listNames: string[]): Observable<
+    {
+      listName: string;
+      list: { key: string; value: string }[];
+    }[]
+  > {
+    const params = new URLSearchParams();
+    listNames.forEach((name) => params.append('list', name));
+    const url = `${environment.corsaURI}/picklists?${params.toString()}`;
+    return this.httpClient.get<any>(url).pipe(
+      map((result) => {
+        const picklistTypes = result.picklistTypes;
+        const lists = picklistTypes.map((type: any) => ({
+          listName: type.name,
+          list: type.items.map((item: any) => ({
+            key: item.value,
+            value: item.displayName,
+          })),
+        }));
+        return lists;
+      })
+    );
+  }
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+
+  getSampleStrings(): Observable<string[]> {
+    // Simulate API call
+    return of(['Alpha', 'Bravo', 'Charlie']);
+  }
+
+  getProjects(
+    page: number = 1,
+    pageSize: number = 100
+  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate pagination with mock data
+      const startIndex = (page - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      const paginatedProjects = MOCK_PROJECTS.slice(startIndex, endIndex);
+
+      // Calculate aggregate stats from ALL mock projects (not just this page)
+      const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
+      const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + p.completion, 0);
+      const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
+
+      // Simulate API call with slight delay
+      // console.log(`\nMockDataMode mode enabled - returning mock projects (page ${page}, pageSize ${pageSize})`);
+      return of({
+        projects: paginatedProjects,
+        totalCount: MOCK_PROJECTS.length,
+        stats: {
+          totalActiveProjects,
+          totalAvgCompletion,
+        },
+      }).pipe(delay(3000)); // 3 second delay to see skeleton screens
+    } else {
+      // console.log(`\nMockDataMode mode disabled - calling real project/search endpoint (page ${page}, pageSize ${pageSize})`);
+      const searchParams = {
+        // Optional params:
+        // status: undefined,
+        // priority: undefined,
+        // projectType: undefined,
+        // materialType: undefined,
+        // location: undefined,
+        // searchTerm: undefined,
+        pagination: {
+          page: page,
+          pageSize: pageSize,
+          sortBy: 'name',
+          sortOrder: 'asc',
+        },
+      };
+      return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+        map((result) => {
+          const pagination = result.pagination;
+          return {
+            projects: result.projects as Project[],
+            totalCount: pagination.totalCount,
+            stats: result.stats || {
+              totalActiveProjects: 0,
+              totalAvgCompletion: 0,
+            },
+          };
+        })
+      );
+    }
+  }
+
+  getUsers(): Observable<User[]> {
+    // Map workers to users format
+    const users: User[] = MOCK_WORKERS.map((worker) => ({
+      id: worker.id,
+      name: worker.name,
+      email: worker.email,
+      role: worker.role,
+    }));
+    return of(users).pipe(delay(300));
+  }
+
+  getTasks(): Observable<Task[]> {
+    return of(MOCK_TASKS).pipe(delay(300));
+  }
+
+  createProject(projectData: Partial<Project>): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate API call with validation and ID generation
+      const newProject: Project = {
+        id: `PROJ-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+        name: projectData.name || '',
+        location: projectData.location || '',
+        locationRegion: projectData.locationRegion,
+        description: projectData.description || '',
+        status: projectData.status || ('pending' as any),
+        priority: projectData.priority || ('medium' as any),
+        materialType: projectData.materialType || 'mixed',
+        teamSize: projectData.teamSize || 1,
+        budget: projectData.budget || 0,
+        spent: projectData.spent || 0,
+        completion: projectData.completion || 0,
+        startDate: projectData.startDate || new Date(),
+        estimatedCompletion: projectData.estimatedCompletion || new Date(),
+        actualCompletion: projectData.actualCompletion,
+        // Include all optional fields from projectData
+        prefix: projectData.prefix,
+        sequence: projectData.sequence,
+        suffix: projectData.suffix,
+        number: projectData.number,
+        company: projectData.company,
+        projectPhoto: projectData.projectPhoto,
+        assignedShop: projectData.assignedShop,
+        endDate: projectData.endDate,
+        projectSightMode: projectData.projectSightMode,
+        projectSightPortfolio: projectData.projectSightPortfolio,
+        trimbleConnectMode: projectData.trimbleConnectMode,
+        autoSyncAccess: projectData.autoSyncAccess,
+        primaryMaterial: projectData.primaryMaterial,
+        buildingType: projectData.buildingType,
+        tags: projectData.tags,
+        foreman: projectData.foreman,
+        projectManager: projectData.projectManager,
+        architect: projectData.architect,
+        constructionManager: projectData.constructionManager,
+        superintendent: projectData.superintendent,
+        fieldEngineer: projectData.fieldEngineer,
+        customerContactPerson: projectData.customerContactPerson,
+        customerEmail: projectData.customerEmail,
+        customerPhone: projectData.customerPhone,
+        shippingStreetAddress: projectData.shippingStreetAddress,
+        shippingCity: projectData.shippingCity,
+        shippingProvinceState: projectData.shippingProvinceState,
+        shippingPostalCode: projectData.shippingPostalCode,
+        shippingCountry: projectData.shippingCountry,
+        shippingContactPerson: projectData.shippingContactPerson,
+        shippingContactPhone: projectData.shippingContactPhone,
+        shippingSpecialInstructions: projectData.shippingSpecialInstructions,
+        contractStartDate: projectData.contractStartDate,
+        contractEndDate: projectData.contractEndDate,
+        contractValue: projectData.contractValue,
+        contractType: projectData.contractType,
+        contractDetails: projectData.contractDetails,
+        fabricationStart: projectData.fabricationStart,
+        fabricationEnd: projectData.fabricationEnd,
+        assemblyStart: projectData.assemblyStart,
+        assemblyEnd: projectData.assemblyEnd,
+        qaStart: projectData.qaStart,
+        qaEnd: projectData.qaEnd,
+        targetShippingDate: projectData.targetShippingDate,
+        notaryName: projectData.notaryName,
+        notaryState: projectData.notaryState,
+        notaryCounty: projectData.notaryCounty,
+        notaryCommissionExpires: projectData.notaryCommissionExpires,
+        additionalProvinceState: projectData.additionalProvinceState,
+        additionalTerritory: projectData.additionalTerritory,
+        additionalRegion: projectData.additionalRegion,
+        additionalCountry: projectData.additionalCountry,
+        notes: projectData.notes,
+        color: projectData.color || '#0e416c',
+        settings: projectData.settings,
+        permissions: projectData.permissions,
+        createdAt: new Date(),
+        createdBy: 'current-user', // TODO: Get from auth service
+        lastModifiedAt: new Date(),
+        lastModifiedBy: 'current-user', // TODO: Get from auth service
+      };
+      // console.log('\nMockDataMode mode enabled - project creation simulated');
+      // console.log('project =', newProject);
+      return of(newProject).pipe(delay(500)); // Simulate API call with delay
+    } else {
+      const validProject = this.validateProjectData({ ...projectData });
+      // console.log('\nMockDataMode mode disabled - calling real create endpoint');
+      // console.log('projectData =', projectData);
+      // console.log('project =', validProject);
+      return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+    }
+  }
+
+  deleteProject(project: Project): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      // Simulate API call with validation and ID generation
+      // console.log('\nMockDataMode mode enabled - project delete simulated');
+      // console.log('project =', project);
+      return of(project).pipe(delay(500)); // Simulate API call with delay
+    } else {
+      // console.log('\nMockDataMode mode disabled - calling real delete endpoint');
+      // console.log('project =', project);
+      return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+    }
+  }
+
+  private validateProjectData(projectData: Partial<Project>): Partial<Project> {
+    projectData.description = projectData.description || 'No description';
+    projectData.status = projectData.status || ProjectStatus.Planning;
+    projectData.priority = projectData.priority || ProjectPriority.Medium;
+    projectData.materialType = projectData.materialType || 'mixed';
+
+    // Delete unneeded fields
+    projectData.location = projectData.locationRegion;
+    delete projectData.locationRegion;
+
+    // Ensure all date fields are in ISO 8601 format for API consistency
+    const dateFields: (keyof Project)[] = [
+      'startDate',
+      'endDate',
+      'estimatedCompletion',
+      'actualCompletion',
+      'contractStartDate',
+      'contractEndDate',
+      'fabricationStart',
+      'fabricationEnd',
+      'assemblyStart',
+      'assemblyEnd',
+      'qaStart',
+      'qaEnd',
+      'targetShippingDate',
+      'createdAt',
+      'lastModifiedAt',
+    ];
+
+    dateFields.forEach((field) => {
+      const value = projectData[field];
+      if (value) {
+        // If it's a Date object, convert to ISO string
+        if (value instanceof Date) {
+          (projectData[field] as any) = value.toISOString();
+        }
+        // If it's a string, validate and normalize to ISO format
+        else if (typeof value === 'string') {
+          const parsed = new Date(value);
+          if (!isNaN(parsed.getTime())) {
+            (projectData[field] as any) = parsed.toISOString();
+          } else {
+            console.warn(`Invalid date value for ${field}:`, value);
+            delete projectData[field];
+          }
+        }
+      }
+    });
+
+    return projectData;
+  }
+}

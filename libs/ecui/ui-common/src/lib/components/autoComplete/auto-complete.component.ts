@@ -4,7 +4,7 @@ import { ISearchType, SearchProvider, SuggestionSelection } from "./search-provi
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputComponent } from "../textinput/textinput.component";
-import { NgIf, NgClass, NgFor } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { InputLabelComponent } from "../input-label/input-label.component";
 import { JQueryEventToDomEventDirective } from "@hcworkspace/ecui/utils-common";
 import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
@@ -21,7 +21,7 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
     selector: "auto-complete",
     templateUrl: "./auto-complete.component.html",
     styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
-    imports: [NgIf, InputLabelComponent, JQueryEventToDomEventDirective, NgClass, ClickOnEnterOrSpaceDirective, TextInputComponent, NgFor, TextInputErrorComponent]
+    imports: [InputLabelComponent, JQueryEventToDomEventDirective, NgClass, ClickOnEnterOrSpaceDirective, TextInputComponent, TextInputErrorComponent]
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {  
     @Input() searchProvider: SearchProvider;

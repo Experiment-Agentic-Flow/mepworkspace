@@ -17,4 +17,5 @@ export interface CompanyLogoDetails {
   fileId?: string;
   fileContent?: string; // Base64 encoded file content
   fileName?: string; // Original file name
+  mimeType?: string; // MIME type of the file  
 }

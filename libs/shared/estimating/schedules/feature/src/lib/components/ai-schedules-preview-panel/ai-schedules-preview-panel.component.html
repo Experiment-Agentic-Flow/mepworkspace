@@ -1,9 +1,8 @@
-@if (scheduleLoaded) {
-  <div id="ai-designations-preview-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
-    <div class="schedule-name">
-      {{ currentSchedule?.name }}
-    </div>
 
-    <mep-ai-schedules-preview-grid [schedule]="currentSchedule"></mep-ai-schedules-preview-grid>
-  </div>
+@for (schedule of aiSchedules; track $index) {
+  <mep-ai-schedules-preview-panel-item
+    class="canvas-layout-left-panel"
+    [currentSchedule]="schedule"
+    [showScheduleCategories]="showScheduleCategories"
+  ></mep-ai-schedules-preview-panel-item>
 }

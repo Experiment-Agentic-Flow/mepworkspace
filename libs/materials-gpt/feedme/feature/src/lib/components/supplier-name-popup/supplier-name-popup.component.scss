@@ -34,6 +34,10 @@
   .dx-popup-content {
     height: auto !important;
   }
+
+  .dx-dropdowneditor-icon {
+    background-color: transparent !important;
+  }
 }
 
 .popup-content-container {
@@ -62,31 +66,6 @@
     color: $col_red;
     margin-left: 2px;
     font-size: $font-size-14;
-  }
-
-  ::ng-deep {
-    .dx-texteditor.dx-editor-outlined {
-      border: 1px solid $col_neutral_gray_6;
-    }
-
-    .dx-placeholder::before {
-      font-size: $font-size-12;
-      font-style: normal;
-      color: $col_trimble_brand_neutral_gray;
-    }
-
-    .dx-texteditor-input::placeholder {
-      opacity: 0; /* hides placeholder in the main box */
-    }
-
-    .dx-texteditor-input {
-      font-size: $font-size-12;
-      color: $col_trimble_brand_neutral_gray;
-    }
-
-    .dx-dropdowneditor-active {
-      border: 2px solid $col_blue_light !important;
-    }
   }
 }
 

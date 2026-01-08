@@ -1,9 +1,7 @@
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   AnnotationGroup,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -19,6 +17,7 @@ import {
   SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
 export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
@@ -69,7 +68,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Toggle Polar Override': emptyProps(),
     'Toggle Adders And Elevations': emptyProps(),
     'Set Loaded Drawing': props<{ drawing: Drawing }>(),
-    'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Annotation Groups Loaded': props<{ annotationGroups: AnnotationGroup[] }>(),
     'Set Dpi': props<{ dpi: number }>(),
     'Toggle Legend': emptyProps(),
     'Set Pending Calibration Scale': props<{
@@ -79,7 +78,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Set Split Mode': props<{ isSplit: boolean }>(),
     'Calculate Canvas View Port': emptyProps(),
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
-    'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Download Active Drawing': props<{ annotationGroups: AnnotationGroup[] }>(),
     'Rename Current Drawing': emptyProps(),
     'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
     'Select Annotations By Measurement Ids On Drawing': props<{
@@ -89,9 +88,16 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     }>(),
 
     //Will need to update this to save coordinantes, willdo in later story
-    'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle}>(),
-    'Cancel selection rectangle': props<{ rectangleId: string}>(),
+    'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle }>(),
+    'Cancel selection rectangle': props<{ rectangleId: string }>(),
     'Cancel all selection rectangles': emptyProps(),
-    'Update selection rectangle status': props<{ status: SelectionRectangleStatus; rectangleId: string, text?: string}>(),
+    'Update selection rectangle status': props<{
+      status: SelectionRectangleStatus;
+      rectangleId: string;
+      text?: string;
+      itemId?: string;
+    }>(),
+    'Highlight Measurement On Hover': props<{ measurementId: string }>(),
+    'Clear Measurement Highlight': emptyProps(),
   },
 });

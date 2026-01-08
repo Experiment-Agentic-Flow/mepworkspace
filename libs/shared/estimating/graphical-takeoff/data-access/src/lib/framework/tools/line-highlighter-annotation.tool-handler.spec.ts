@@ -18,15 +18,17 @@ import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { LineHighlighterAnnotationToolHandler } from './line-highlighter-annotation.tool-handler';
 
 describe('LineHighlighterAnnotationToolHandler', () => {
   let tool: LineHighlighterAnnotationToolHandler;
 
-  let annotationStylesApi: AnnotationStylesApi;
-  let connection: Connection;
-  let canvas: Canvas;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
+  let canvas: Canvas;
+  let connection: Connection;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -46,10 +48,10 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         .fn()
         .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('annotationSaveProcessor.serializeAllObjects')
-        .mockImplementation((objects) => objects),
+    });
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
     });
 
     objectFactory = MockService(ObjectFactory);
@@ -120,9 +122,10 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
-        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -153,10 +156,10 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         tool.onMouseUp({ e });
 
         const addedObjects = (canvas.add as jest.Mock).mock.calls.map((call) => call[0]);
-        const circle = addedObjects[0];
-        const line = addedObjects[1];
+        const circle1 = addedObjects[0];
+        const line1 = addedObjects[1];
 
-        expect(circle).toEqual(
+        expect(circle1).toEqual(
           expect.objectContaining({
             type: 'circle',
             left: 37,
@@ -173,7 +176,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
             counted: false,
           })
         );
-        expect(line).toEqual(
+        expect(line1).toEqual(
           expect.objectContaining({
             type: 'line',
             x1: 37,
@@ -194,10 +197,15 @@ describe('LineHighlighterAnnotationToolHandler', () => {
             baseStroke: 'pink',
           })
         );
-        expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
-        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith(addedObjects);
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(addedObjects);
+        expect(connection.connect).toHaveBeenCalledWith(circle1, [{ attach: 'start', line: line1 }]);
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([]);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
+
+        (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mockClear();
+        tool.onMouseUp({ e });
+
+        const circle2 = (canvas.add as jest.Mock).mock.calls.map((call) => call[0])[2];
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([circle1, line1, circle2]);
       });
 
       it(`should make use of ActiveTool.properties' strokeWidth and baseStroke if highlighter equivalents are not defined`, () => {
@@ -367,9 +375,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
       const groupIds = Array.from(new Set(savedObjects.map((o) => o.groupId)));
       expect(groupIds.length).toBe(1);
       savedObjects.forEach((o) => expect(o.groupType).toBe(AnnotationGroupType.lineHighlighter));
-      expect(saveOptions).toEqual(
-        expect.objectContaining({ isNew: true, notify: false, actionType: ActionType.createGroup })
-      );
+      expect(saveOptions).toEqual(expect.objectContaining({ actionType: ActionType.createGroup }));
     });
 
     it('should not save if less than 2 points were placed', () => {

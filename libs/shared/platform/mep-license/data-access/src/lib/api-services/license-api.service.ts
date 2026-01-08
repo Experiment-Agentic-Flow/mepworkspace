@@ -18,6 +18,7 @@ export class LicenseApiService implements LicenseApi {
   licenseAccountId$ = this.licenseFacade.licenseAccountId$;
   licenseAccountId = toSignal(this.licenseFacade.licenseAccountId$);
   productSku = toSignal(this.licenseFacade.license$.pipe(map((license) => license?.productSku || null)));
+  license$ = this.licenseFacade.license$;
 
   constructor(private licenseFacade: LicenseFacade) {}
 }

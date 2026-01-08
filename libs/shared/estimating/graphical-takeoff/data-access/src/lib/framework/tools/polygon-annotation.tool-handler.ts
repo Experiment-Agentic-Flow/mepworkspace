@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
@@ -19,30 +18,27 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PolygonAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly calculate = inject(Calculate);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly localizationUtilities = inject(LocalizationUtilities);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
+
   private line: fabric.Line;
   private runStarted = false;
   private readonly objectsToSave: (FabricPolygonAnnotation | FabricAreaTakeoffAnnotation)[] = [];
   private readonly objectsToRemove: fabric.Object[] = [];
   private checkedDetailScale = false;
-
-  constructor(
-    private calculate: Calculate,
-    private cursorEventsProcessor: CursorEventsProcessor,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private localizationUtilities: LocalizationUtilities,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     const canvasToolName = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;
@@ -92,8 +88,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
 
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   onMouseMove(event) {
@@ -168,9 +163,18 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? [this.drawPolygon()] : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
+
+  private canEndRun() {
+    // at least 3 vertices (+2 lines) to create a polygon with area > 0
+    return this.objectsToRemove.length >= 5;
+  }
+
   endRun() {
-    if (this.objectsToRemove.length < 5) {
-      // at least 3 vertices (+2 lines) to create a polygon with area > 0
+    if (!this.canEndRun()) {
       return;
     }
 
@@ -183,16 +187,15 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     this.line.setCoords();
 
-    const polygonPoints = this.findPoints();
-    const polygon = this.drawPolygon(polygonPoints) as FabricPolygonAnnotation | FabricAreaTakeoffAnnotation;
+    const polygon = this.drawPolygon();
 
-    if (this.sharedGraphicalTakeoffFacade.canvasTool().name === AnnotationGroupType.areaTakeoff) {
+    if (polygon.groupType === AnnotationGroupType.areaTakeoff) {
       const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
       const takeoffId =
         takeoffInProgress?.annotationGroupType === AnnotationGroupType.areaTakeoff ? takeoffInProgress.takeoffId : null;
 
       if (takeoffId) {
-        (polygon as FabricAreaTakeoffAnnotation).takeoffId = takeoffId;
+        polygon.takeoffId = takeoffId;
       }
     }
 
@@ -213,9 +216,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
 
     this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
-      isNew: true,
-      notify,
-      runEnded: true,
       actionType: ActionType.createGroup,
     });
 
@@ -254,8 +254,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
       this.resetRun();
     }
 
-    const serializedObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToRemove);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
+    this.setCurrentAnnotationGroup();
   }
 
   protected resetToolState(): void {
@@ -299,11 +298,13 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     return polyPoints;
   }
 
-  private drawPolygon(points: { x: number; y: number }[]) {
+  private drawPolygon() {
+    const points = this.findPoints();
+
     const polygon = this.objectFactory.buildPolygon(this.options, points);
     polygon.strokeDashArray = [0, 0];
     polygon.objectCaching = false;
 
-    return polygon;
+    return polygon as FabricPolygonAnnotation | FabricAreaTakeoffAnnotation;
   }
 }

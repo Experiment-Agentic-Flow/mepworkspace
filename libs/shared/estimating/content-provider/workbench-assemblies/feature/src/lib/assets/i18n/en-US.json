@@ -1,6 +1,7 @@
 {
   "columns": {
-    "name": "Assembly Description"
+    "name": "Assembly Description",
+    "assemblyType": "Takeoff Type"
   },
   "designation": {
     "columns": {
@@ -14,6 +15,7 @@
     }
   },
   "detailsColumns": {
+    "isQuotedItem": "Quoted?",
     "productName": "Item Description",
     "componentName": "Size",
     "calculationType": "Base",

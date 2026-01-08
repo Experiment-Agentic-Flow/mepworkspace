@@ -1,19 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { filter, firstValueFrom, map } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfirmationPopupComponent } from '../confirmation-popup/confirmation-popup.component';
 import { DocumentTypeIconPipe } from '../../pipes/document-type-icon.pipe';
 import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe';
 import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
+import CustomStore from 'devextreme/data/custom_store';
+import { UploadsGridSearchComponent } from '../uploads-grid-search/uploads-grid-search.component';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -29,9 +29,10 @@ import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
     UploadStatusClassPipe,
     UploadStatusTooltipPipe,
     DocumentTypeIconPipe,
+    UploadsGridSearchComponent,
   ],
 })
-export class UploadsGridComponent {
+export class UploadsGridComponent implements OnInit {
   @Output() totalResultCountChange = new EventEmitter<number>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
 
@@ -41,6 +42,8 @@ export class UploadsGridComponent {
   showConfirmationPopup = false;
   deleteFileName: string;
   deleteFileId: number;
+  searchEnabled: boolean = false;
+  searchText: string = '';
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
@@ -50,33 +53,19 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
-    this.uploadsFacade.clearFileUploads();
-    this.dataSource = new CustomStore({
-      key: 'id',
-      load: (loadOptions) => {
-        const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
-        const pageSize = loadOptions.take;
-
-        this.uploadsFacade.loadFileUploads(pageSize, page);
-
-        return firstValueFrom(
-          this.uploadsFacade.fileUploads$.pipe(
-            filter((state) => state.pageSize === pageSize && state.pageNumber === page),
-            map((state) => {
-              this.totalResultCount = state.totalItems;
-              this.totalResultCountChange.emit(state.totalItems);
-              setTimeout(() => {
-                this.dataGrid.instance?.updateDimensions();
-              });
-              return {
-                data: state.items,
-                totalCount: state.totalItems,
-              };
-            })
-          )
-        );
-      },
+    this.subscribeToToggleSearch();
+    this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
+      this.totalResultCount = count;
+      this.totalResultCountChange.emit(count);
     });
+  }
+
+  onGridContentReady() {
+    // DevExtreme DataGrid may not have fully rendered columns after async data load when onContentReady fires.
+    // setTimeout ensures updateDimensions runs after the grid is painted, so column widths are calculated correctly.
+    setTimeout(() => {
+      this.dataGrid.instance?.updateDimensions();
+    }, 0);
   }
 
   delete(event: RowClickEvent): void {
@@ -94,6 +83,11 @@ export class UploadsGridComponent {
     this.showConfirmationPopup = false;
   }
 
+  searchTextChange(searchText: string): void {
+    this.searchText = searchText;
+    this.dataSource = this.uploadsFacade.getGridDataSource(undefined, searchText);
+  }
+
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
@@ -101,10 +95,20 @@ export class UploadsGridComponent {
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
           this.uploadsFacade.clearFileUploads();
+          this.dataGrid.instance.clearSorting();
+          this.dataGrid.instance.columnOption('uploadedAt', 'sortOrder', 'desc');
           this.dataGrid.instance.pageIndex(0);
           this.dataGrid.instance.refresh();
           this.uploadsFacade.resetReloadFileUploads();
         }
+      });
+  }
+
+  private subscribeToToggleSearch(): void {
+    this.uploadsFacade.toggleUploadsGridSearch$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((toggleUploadsGridSearch) => {
+        this.searchEnabled = toggleUploadsGridSearch;
       });
   }
 }

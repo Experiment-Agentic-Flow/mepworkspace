@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -9,17 +10,18 @@ import {
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep, last } from 'lodash';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 /**
@@ -31,23 +33,21 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
+  private readonly annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private readonly annotationsApi = inject(AnnotationsApi);
+  private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
+  private readonly annotationStylesApi = inject(AnnotationStylesApi);
+  private readonly decoration: Decoration = inject(Decoration);
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
+
   protected readonly objectsToSave: FabricManualCountTakeoffAnnotation[] = [];
   private additionStarted = false;
   private additionStarts = 0;
   private runStarted = false;
-
-  constructor(
-    private annotationStylesApi: AnnotationStylesApi,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
-    private decoration: Decoration,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -146,9 +146,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     point.workspaceId = workspaceId;
 
     this.objectsToSave.push(point);
-
-    const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+    this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
   }
@@ -187,15 +185,22 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
   }
 
-  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
-    if (!args) {
-      args = {};
-    }
+  private setCurrentAnnotationGroup() {
+    const objects = this.canEndRun() ? this.objectsToSave : [];
+    this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
+  }
 
-    if (this.objectsToSave.length < 1) {
+  private canEndRun() {
+    return this.objectsToSave.length > 0;
+  }
+
+  endRun(args?: { continueRun?: boolean; notify?: boolean }) {
+    if (!this.canEndRun()) {
       this.cancelRun({ isExternal: false });
       return;
     }
+
+    args ||= {};
 
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as ManualCountTakeoffAnnotationTool;
 
@@ -205,7 +210,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
     const continuedRun = multiPageRunInfo?.groupType === AnnotationGroupType.manualCountTakeoff;
 
-    const groupCount = this.annotationQuantityProcessor.getQuantities(this.objectsToSave);
+    const annotationGroup = this.fabricAnnotationConverter.toAnnotationGroups(this.objectsToSave)[0];
+    const groupCount = this.annotationQuantityProcessor.getIndividualGroupQuantities(annotationGroup);
+
     const drawingCounts = (continuedRun && cloneDeep(multiPageRunInfo.drawingCounts)) || [];
 
     //if continued run from previous page add a drawingCount to the first point
@@ -303,13 +310,24 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     const objectsToSave = [...this.objectsToSave];
     this.utilities.moveObjectsToMainCanvas(objectsToSave);
-    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      isNew: !Boolean(tool.addToGroupId),
-      notify: true,
-      context: null,
-      runEnded: !args.continueRun,
-      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
-    });
+
+    if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
+      const groupsToSave = this.fabricAnnotationConverter.toAnnotationGroups(objectsToSave);
+
+      this.annotationsApi.setPendingAnnotationGroups(groupsToSave);
+
+      if (!args.continueRun) {
+        this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
+          this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
+        );
+        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
+      }
+    } else {
+      this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
+        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
+      });
+    }
+
     this.resetToolState();
   }
 
@@ -360,8 +378,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
       this.canvas.requestRenderAll();
 
-      const serializesObjects = this.annotationSaveProcessor.serializeAllObjects(this.objectsToSave);
-      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+      this.setCurrentAnnotationGroup();
     }
   }
 

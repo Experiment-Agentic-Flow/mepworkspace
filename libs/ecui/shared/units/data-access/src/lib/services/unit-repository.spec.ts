@@ -7,6 +7,7 @@ import { UnitDto } from '../models/dto/unit-dto';
 import { UnitTypeDto } from '../models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { UnitWithCode } from '../models/unitwithcode';
 
 describe('UnitRepository', () => {
   let repository: UnitRepository;
@@ -24,22 +25,22 @@ describe('UnitRepository', () => {
     { 
       id: '1', code: 'ft', name: 'Feet', definition: 'Imperial unit of length', unitTypeId: '1',
       isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0,
-      convertMultiply: 1, convertDivide: 1
+      convertMultiply: 1, convertDivide: 1, dimensionLength: 1
     },
     { 
       id: '2', code: 'm', name: 'Meters', definition: 'Metric unit of length', unitTypeId: '1',
       isDefault: false, isBaseUnit: false, unitSystemId: '2', unitSystemIndex: 0, 
       defaultConversionUnitCode: 'ft', aliasCodes: 'meter,meters',
-      convertMultiply: 0.3048, convertDivide: 1
+      convertMultiply: 0.3048, convertDivide: 1, dimensionLength: 1
     },
     { 
       id: '3', code: 'sqft', name: 'Square Feet', definition: 'Imperial unit of area', unitTypeId: '2',
-      isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0
+      isDefault: true, isBaseUnit: true, unitSystemId: '1', unitSystemIndex: 0, dimensionLength: 2
     },
     {  
       id: '4', code: 'in', name: 'Inches', definition: 'Imperial unit of length (small)', unitTypeId: '1',
       isDefault: false, isDeleted: false, isBaseUnit: false, unitSystemId: '1', unitSystemIndex: 0,
-      aliasCodes: 'inch,inches'
+      aliasCodes: 'inch,inches', dimensionLength: 1
     }
   ] as UnitDto[];
   
@@ -168,6 +169,36 @@ describe('UnitRepository', () => {
       // Trying to convert length to area
       const result = repository.doUnitConversion(10, 'ft', 'sqft');
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('static doUnitConversion', () => {
+    it('should convert between compatible units', () => {
+      repository.getUnits().subscribe(() => {
+        const unitFoot = repository.getRepositoryByKey().getByKey("ft");
+        const unitMeter = repository.getRepositoryByKey().getByKey("m");
+        // Convert from feet to meters
+        const result = UnitRepository.doUnitConversion(10, unitFoot, unitMeter);
+        expect(result).toBeCloseTo(32.808, 3);
+      });
+    });
+
+    it('should return the original value when source and target units are the same', () => {
+      repository.getUnits().subscribe(() => {
+        const unitFoot = repository.getRepositoryByKey().getByKey("ft");
+        const result = UnitRepository.doUnitConversion(10, unitFoot, unitFoot);
+        expect(result).toBe(10);
+      });
+    });
+
+    it('should return undefined when conversion between incompatible units is attempted', () => {
+      repository.getUnits().subscribe(() => {
+        const unitFoot = repository.getRepositoryByKey().getByKey("ft");
+        const unitSqFt = repository.getRepositoryByKey().getByKey("sqft");
+        // Trying to convert length to area
+        const result = UnitRepository.doUnitConversion(10, unitFoot, unitSqFt);
+        expect(result).toBeUndefined();
+      });
     });
   });
 
