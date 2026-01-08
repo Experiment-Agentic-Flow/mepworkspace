@@ -1,6 +1,5 @@
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import {
-  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   ConnectFileItem,
@@ -20,7 +19,6 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { StateService } from '../../application-services/state.service';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
@@ -62,7 +60,6 @@ let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
-let quantityTakeoffItemQuantitiesFacade: jest.Mocked<Partial<QuantityTakeoffItemQuantitiesFacade>>;
 let stateService: jest.Mocked<Partial<StateService>>;
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
@@ -139,16 +136,6 @@ describe(TakeoffItemGridComponent.name, () => {
       setFieldsToProject: jest.fn(),
       addTakeoffEntry: jest.fn(),
     };
-    stateService = {
-      isAnnotationGroupDeleted$: new Subject<boolean>(),
-      isAnnotationGroupDeletionFailed$: new Subject<boolean>(),
-      selectedView$: new Subject<View>(),
-      isGridViewUpdated$: new Subject<boolean>(),
-      deleteAnnotationGroupsByQuantityTakeoffIds: jest.fn(),
-      setIsGridUpdated: jest.fn(),
-      loadSelectedViewGridConfig: jest.fn(),
-      saveAnnotationGroups: jest.fn(),
-    };
     quantityTakeoffServiceMock = {
       getPsetDefinitions: jest.fn().mockReturnValue(of([])),
       getActiveProperties: jest.fn().mockReturnValue(of([])),
@@ -210,6 +197,10 @@ describe(TakeoffItemGridComponent.name, () => {
       updateMepGridView: jest.fn(),
       getAllMepGridViews: jest.fn(),
       isApplicationSettingsGroupExists$: new Subject<boolean>(),
+      selectedView$: new Subject<View>(),
+      isGridViewUpdated$: new Subject<boolean>(),
+      setIsGridUpdated: jest.fn(),
+      loadSelectedViewGridConfig: jest.fn(),
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
 
@@ -227,7 +218,6 @@ describe(TakeoffItemGridComponent.name, () => {
       imports: [CommonModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
       providers: [
-        { provide: StateService, useFactory: () => stateService },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
@@ -240,7 +230,6 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
         { provide: ModelsApi, useValue: modelsApi },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacade },
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
         { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: CanvasManager, useFactory: () => canvasManager },
@@ -1043,10 +1032,10 @@ describe(TakeoffItemGridComponent.name, () => {
           translocoService.translate.mockReturnValueOnce(successMessage);
           component.selectedView = { isDefaultView: false } as View;
 
-          (stateService.isGridViewUpdated$ as Subject<boolean>).next(true);
+          (mepGridViewsApiService.isGridViewUpdated$ as Subject<boolean>).next(true);
 
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
-          expect(stateService.setIsGridUpdated).toHaveBeenCalledWith(false);
+          expect(mepGridViewsApiService.setIsGridUpdated).toHaveBeenCalledWith(false);
         });
 
         it('On Cell click it should select the annotation that is linked', () => {
@@ -1141,6 +1130,39 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(quantityTakeoffManagerFacade.setCurrentGridState).toHaveBeenCalledWith(gridState);
           expect(component.currentGridStateInfo).toEqual(gridState);
+        });
+
+        describe('gridOptions.stateStoring.customLoad', () => {
+          it('should configure customLoad as arrow function', () => {
+            component['setUpGridOptions']();
+
+            expect(component.gridOptions.stateStoring.customLoad).toBeDefined();
+            expect(typeof component.gridOptions.stateStoring.customLoad).toBe('function');
+          });
+
+          it('should call mepGridViewsApiService.loadSelectedViewGridConfig when customLoad is invoked', async () => {
+            const mockGridConfig = [
+              { id: 'col1', name: 'Column 1', type: 'string', visible: true },
+              { id: 'col2', name: 'Column 2', type: 'number', visible: false },
+            ];
+            (mepGridViewsApiService.loadSelectedViewGridConfig as jest.Mock).mockResolvedValue(mockGridConfig);
+
+            component['setUpGridOptions']();
+            const result = await component.gridOptions.stateStoring.customLoad();
+
+            expect(mepGridViewsApiService.loadSelectedViewGridConfig).toHaveBeenCalledTimes(1);
+            expect(result).toEqual(mockGridConfig);
+          });
+
+          it('should return Promise when invoked', () => {
+            const mockGridConfig = [{ id: 'col1', name: 'Column 1' }];
+            (mepGridViewsApiService.loadSelectedViewGridConfig as jest.Mock).mockResolvedValue(mockGridConfig);
+
+            component['setUpGridOptions']();
+            const result = component.gridOptions.stateStoring.customLoad();
+
+            expect(result).toBeInstanceOf(Promise);
+          });
         });
 
         describe('onOptionChanged', () => {
@@ -3753,7 +3775,7 @@ describe(TakeoffItemGridComponent.name, () => {
       gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
       quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
       mockSelectedViewSubject = new Subject<any>();
-      (stateService.selectedView$ as any) = mockSelectedViewSubject.asObservable();
+      (mepGridViewsApiService.selectedView$ as any) = mockSelectedViewSubject.asObservable();
 
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;

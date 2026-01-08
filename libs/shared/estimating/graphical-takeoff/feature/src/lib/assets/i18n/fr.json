@@ -209,6 +209,13 @@
     "orthogonalRoute": "Itinéraire orthogonale",
     "directRoute": "Itinéraire direct",
     "multipleRoutes": "Plusieurs itinéraires",
-    "orthogonalRoutes": "Voies orthogonales"
+    "orthogonalRoutes": "Voies orthogonales",
+    "snackbar": {
+      "selectEndpoint": "Sélectionnez le point de terminaison auquel vous souhaitez vous connecter.",
+      "selectEndpointCancelButton": "Annuler"
+    },
+    "toast": {
+      "validEndPoint": "Veuillez sélectionner un point de terminaison valide. Le point sélectionné ne peut pas être un point de départ."
+    }
   }
 }

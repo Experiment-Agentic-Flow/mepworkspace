@@ -329,8 +329,8 @@ public class DuplicateEstimateSteps
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
     _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", true, true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0, typicalGraphical:true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", typicalGraphical: true);
     _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataGraphical, 2);
     _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(singlePointCoordsSelection);
