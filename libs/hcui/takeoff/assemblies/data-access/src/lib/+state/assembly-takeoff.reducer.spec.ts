@@ -1658,7 +1658,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        AssemblyItemsAction.assemblyItemDetailsLoaded({
+        AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
           item: <any>{
             frequency: 1,
             catalog: '',
@@ -1715,7 +1715,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        AssemblyItemsAction.assemblyItemDetailsLoaded({
+        AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
           item: <any>{
             catalog: '',
             catalogNumber: '',
@@ -1810,7 +1810,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
         const result = assemblyTakeoffReducer(
           testState,
-          AssemblyItemsAction.assemblyItemDetailsLoaded({
+          AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
             item: <any>{
               frequency: 1,
               catalog: '',
@@ -1883,7 +1883,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
         const result = assemblyTakeoffReducer(
           testState,
-          AssemblyItemsAction.assemblyItemDetailsLoaded({
+          AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
             item: <any>{
               frequency: 1,
               catalog: '',
@@ -1953,7 +1953,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
         const result = assemblyTakeoffReducer(
           testState,
-          AssemblyItemsAction.assemblyItemDetailsLoaded({
+          AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
             item: <any>{
               frequency: 1,
               catalog: '',
@@ -2008,7 +2008,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        AssemblyItemsAction.assemblyItemDetailsLoaded({
+        AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
           item: <any>{
             frequency: 1,
             catalog: '',
@@ -2292,7 +2292,7 @@ describe('AssemblyTakeoffReducer ', () => {
           totalQuantity: 0,
         } as any;
 
-        const action = AssemblyItemsAction.assemblyItemDetailsLoaded({ item: newItem });
+        const action = AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItem });
         const result = assemblyTakeoffReducer(state, action);
 
         expect(result.assemblyChanges.newComponents['loaded-item-1']).toBeDefined();

@@ -78,7 +78,7 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((itemContent) => {
-              return AssemblyItemAction.assemblyItemDetailsLoaded({
+              return AssemblyItemAction.addedAssemblyItemDetailsLoaded({
                 item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
               });
             }),
@@ -224,7 +224,7 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyItemMeasureTypeChanged,
         AssemblyItemAction.assemblyItemCalculationBaseChanged,
         AssemblyItemAction.assemblyItemDeleted,
-        AssemblyItemAction.assemblyItemDetailsLoaded,
+        AssemblyItemAction.addedAssemblyItemDetailsLoaded,
         AssemblyItemAction.assemblyCustomItemAdded,
         AssemblyItemAction.assemblyFavoriteItemAdded,
         AssemblyItemAction.assemblyLibraryItemAdded
