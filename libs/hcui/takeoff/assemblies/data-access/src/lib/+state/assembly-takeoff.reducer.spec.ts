@@ -656,43 +656,20 @@ describe('AssemblyTakeoffReducer ', () => {
 
         expect(result.isExistingAssembly).toBe(false);
       });
-
-      it('should set isRecommendedAssembly to false', () => {
-        state.isRecommendedAssembly = true;
-        const result = assemblyTakeoffReducer(state, testAction({} as any));
-
-        expect(result.isRecommendedAssembly).toBe(false);
-      });
     });
   });
 
   describe('assemblySelectedForEdit', () => {
     it('should set isExistingAssembly to true', () => {
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({} as any));
+      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: {} } as any));
 
       expect(result.isExistingAssembly).toBe(true);
     });
 
-    it('should set isRecommendedAssembly to false', () => {
-      state.isRecommendedAssembly = true;
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({} as any));
+    it('should set the contentCatalog', () => {
+      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { catalog: Catalog.Assemblies } } as any));
 
-      expect(result.isRecommendedAssembly).toBe(false);
-    });
-  });
-
-  describe('takeoffRecommendedAssembly', () => {
-    it('should set isRecommendedAssembly to true', () => {
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly({} as any));
-
-      expect(result.isRecommendedAssembly).toBe(true);
-    });
-
-    it('should set isExistingAssembly to false', () => {
-      state.isExistingAssembly = true;
-      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly({} as any));
-
-      expect(result.isExistingAssembly).toBe(false);
+      expect(result.contentCatalog).toBe(Catalog.Assemblies);
     });
   });
 
@@ -1426,7 +1403,6 @@ describe('AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Length,
         itemMeasureType: ItemMeasureType.Count,
         assemblyType: AssemblyType.Length,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Length,
         calculationBase: CalculationBaseType.Length,
       },
@@ -1434,7 +1410,6 @@ describe('AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Count,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Count,
         calculationBase: CalculationBaseType.Count,
       },
@@ -1442,7 +1417,6 @@ describe('AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Absolute,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Count,
         calculationBase: CalculationBaseType.Count,
       },
@@ -1450,7 +1424,6 @@ describe('AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Absolute,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Length,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Length,
         calculationBase: CalculationBaseType.Length,
       },
@@ -1467,7 +1440,6 @@ describe('AssemblyTakeoffReducer ', () => {
           assemblyType: test.assemblyType,
           annotationGroupId: '1234', // Linked
           isExistingAssembly: test.isEditing,
-          isRecommendedAssembly: test.isRecommended,
         };
 
         const result = assemblyTakeoffReducer(
@@ -1531,14 +1503,12 @@ describe('AssemblyTakeoffReducer ', () => {
       {
         currentCalculationBase: CalculationBaseType.Length,
         assemblyType: AssemblyType.LengthAndCount,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Count,
         calculationBase: CalculationBaseType.Count,
       },
       {
         currentCalculationBase: CalculationBaseType.Count,
         assemblyType: AssemblyType.LengthAndCount,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Length,
         calculationBase: CalculationBaseType.Length,
       },
@@ -1555,7 +1525,6 @@ describe('AssemblyTakeoffReducer ', () => {
           assemblyType: test.assemblyType,
           annotationGroupId: '1234', // Linked
           isExistingAssembly: test.isEditing,
-          isRecommendedAssembly: test.isRecommended,
         };
 
         const result = assemblyTakeoffReducer(
@@ -1802,21 +1771,18 @@ describe('AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Length,
         calculationBase: CalculationBaseType.Length,
         assemblyType: AssemblyType.Length,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Length,
       },
       {
         currentCalculationBase: CalculationBaseType.Count,
         calculationBase: CalculationBaseType.Count,
         assemblyType: AssemblyType.Count,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Count,
       },
       {
         currentCalculationBase: CalculationBaseType.Absolute,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Count,
         calculationBase: CalculationBaseType.Count,
       },
@@ -1824,7 +1790,6 @@ describe('AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Absolute,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Length,
-        isRecommended: true,
         expectedCalculationBase: CalculationBaseType.Length,
         calculationBase: CalculationBaseType.Length,
       },
@@ -1841,7 +1806,6 @@ describe('AssemblyTakeoffReducer ', () => {
           assemblyType: test.assemblyType,
           annotationGroupId: '1234',
           isExistingAssembly: test.isEditing,
-          isRecommendedAssembly: test.isRecommended,
         };
 
         const result = assemblyTakeoffReducer(
@@ -2479,6 +2443,27 @@ describe('AssemblyTakeoffReducer ', () => {
 
         expect(result.assemblyChanges.componentUpdates['item-to-delete']).toBeUndefined();
         expect(result.assemblyChanges.deletedComponentIds).toContain('item-to-delete');
+      });
+    });
+
+    describe('initialization', () => {
+      it('should be initialized on assembly loaded', () => {
+        const result = assemblyTakeoffReducer(
+          state,
+          AssemblyAction.assemblyLoaded({
+            assembly: {
+              assemblyType: AssemblyType.LengthAndCount,
+              items: <any>[],
+              annotationGroupId: '123456',
+            } as Assembly,
+          })
+        );
+        expect(result.assemblyChanges).toEqual({
+          headerUpdates: {},
+          newComponents: {},
+          componentUpdates: {},
+          deletedComponentIds: [],
+        });
       });
     });
   });

@@ -3,17 +3,9 @@ import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Subject, of } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  pairwise,
-  skip,
-  takeUntil,
-  tap,
-} from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Subject, of } from 'rxjs';
+import { distinctUntilChanged, filter, map, switchMap, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -25,9 +17,10 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() assemblyCategory: AssemblyCategory;
-  isDestroyed$ = new Subject<void>();
-  initialDescription: string;
-  private originalItemId: string = null;
+  private isDestroyed$ = new Subject<void>();
+  private initalItemId: string;
+  private initialCatalog: string;
+  private initialDescription: string = '';
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -45,14 +38,34 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.setupTakeoffForm();
-    this.validateDescriptionOnCatalogChange();
-    this.syncMeasureTypeWithAssemblyType();
+    this.initialCatalog = this.assemblyFacade.assemblyCatalog();
 
+    this.setupTakeoffForm();
+    this.handleAsemblyDefinitionChange();
+    this.handleAssemblyTypeChange();
+    this.handleAllAbsoluteChange();
+    this.handleDescriptionChange();
+    this.handleTakeoffCountChange();
+    this.handleTakeoffLengthChange();
+    this.updateTakeoffOnFormEdit();
+
+    this.coreTakeoffFacade.activeTakeoff$
+      .pipe(
+        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly && !this.initalItemId),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((takeoff) => {
+        this.initalItemId = takeoff?.itemId;
+      });
+  }
+
+  private handleAllAbsoluteChange() {
     this.assemblyFacade.isAllAbsoluteAssembly$.pipe(takeUntil(this.isDestroyed$)).subscribe((isAllAbsoluteAssembly) => {
       this.takeoffForm.controls.allAbsolute.setValue(isAllAbsoluteAssembly, { emitEvent: true });
     });
+  }
 
+  private handleDescriptionChange() {
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.description),
@@ -61,57 +74,46 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((description) => {
-        if (!this.initialDescription) {
-          this.initialDescription = description;
-        }
-
+        this.initialDescription = this.initialDescription || description;
         this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
         this.takeoffForm.controls.allAbsolute.setValue(false, { emitEvent: false });
       });
-
-    this.coreTakeoffFacade.activeTakeoff$
-      .pipe(
-        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly),
-        takeUntil(this.isDestroyed$)
-      )
-      .subscribe((takeoff) => {
-        if (!this.originalItemId) {
-          this.originalItemId = takeoff?.itemId;
-        }
-      });
-
-    this.handleCountChanges();
-    this.handleLengthChanges();
-    this.updateTakeoffOnFormEdit();
   }
 
-  private handleLengthChanges() {
+  private handleTakeoffLengthChange() {
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.length),
-        distinctUntilChanged((previous, current) => previous.length == current.length), // Loose comparison to avoid triggering on both undefined and null
-        skip(1), // Skip the initial value to avoid triggering on load
+        map((activeTakeoff) => activeTakeoff.length),
+        distinctUntilChanged(),
+        // Check against existing to prevent propagating updates on load (occurs when editing existing takeoff)
+        withLatestFrom(this.assemblyFacade.assemblyLength$),
+        filter(([takeoffLength, assemblyLength]) => takeoffLength !== assemblyLength),
         takeUntil(this.isDestroyed$)
       )
-      .subscribe((activeTakeoff) => {
-        this.assemblyFacade.lengthChanged(activeTakeoff.length);
+      .subscribe(([takeoffLength]) => {
+        this.assemblyFacade.lengthChanged(takeoffLength);
       });
   }
 
-  private handleCountChanges() {
+  private handleTakeoffCountChange() {
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.count),
-        distinctUntilChanged((previous, current) => previous.count == current.count), // Loose comparison to avoid triggering on both undefined and null
-        skip(1), // Skip the initial value to avoid triggering on load
+        map((activeTakeoff) => activeTakeoff.count),
+        distinctUntilChanged(),
+        withLatestFrom(this.assemblyFacade.assemblyCount$),
+        filter(([takeoffCount, assemblyCount]) => takeoffCount !== assemblyCount),
         takeUntil(this.isDestroyed$)
       )
-      .subscribe((activeTakeoff) => {
-        this.assemblyFacade.countChanged(activeTakeoff.count);
+      .subscribe(([takeoffCount]) => {
+        this.assemblyFacade.countChanged(takeoffCount);
       });
   }
 
-  private syncMeasureTypeWithAssemblyType() {
+  private handleAssemblyTypeChange() {
+    // We're only interested in changing the core measure when the assembly has been changed
+    // it should not change when the assembly is first loaded or when it is unloaded.
     this.assemblyFacade.assemblyType$
       .pipe(
         filter((assemblyType) => !!assemblyType),
@@ -129,26 +131,19 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
   }
 
-  private validateDescriptionOnCatalogChange() {
-    // We're only interested in changing the core measure when the assembly has been changed
-    // it should not change when the assembly is first loaded or when it is unloaded.
-    // This may be better handled within an effect using a core action "changeMeasureType"
-    this.assemblyFacade.assemblyCatalog$
+  private handleAsemblyDefinitionChange() {
+    this.assemblyFacade.isAssemblyDefinitionChanged$
       .pipe(
-        filter((catalog) => !!catalog),
-        pairwise(), // process pairs of values to detect transitions
-        filter(
-          ([prevCatalog, currCatalog]) =>
-            // Only interested when changing from assembly catalog to estimate assembly
-            (prevCatalog === Catalog.Assemblies || prevCatalog === Catalog.AssemblyLibrary) &&
-            currCatalog === Catalog.EstimateAssembly
-        ),
-        // Only proceed if description has not been changed from its initial value
-        filter(() => this.initialDescription == this.takeoffForm.controls.description.value),
+        filter((isDefinitionChanged) => !!isDefinitionChanged),
+        switchMap(() => {
+          this.takeoffForm.controls.description.markAsDirty();
+          return this.takeoffForm.controls.description?.asyncValidator?.(this.takeoffForm.controls.description);
+        }),
+        filter((errors) => !!errors),
         takeUntil(this.isDestroyed$)
       )
-      .subscribe(() => {
-        this.takeoffForm.controls.description?.setErrors({ notUniqueDescription: true });
+      .subscribe((errors) => {
+        this.takeoffForm.controls.description.setErrors(errors);
       });
   }
 
@@ -157,13 +152,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       'description',
       new FormControl('', [], [this.customAssemblyDescriptionUnique.bind(this)])
     );
-
     this.takeoffForm.addControl('allAbsolute', new FormControl('', [], [this.allAbsoluteAssembly.bind(this)]));
   }
 
   private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((description) => {
-      this.takeoffForm.controls.description.asyncValidator;
       this.coreTakeoffFacade.descriptionUpdated(description);
       this.coreTakeoffFacade.generateNewItemId();
     });
@@ -171,13 +164,17 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {
     const description = control.value;
-
-    if (control.dirty && description && description !== this.initialDescription) {
-      return this.assemblyTakeoffService
-        .assemblyItemExists(this.estimatesApi.selectedEstimateId(), description, this.originalItemId)
-        .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
+    if (control.dirty) {
+      if (this.initialCatalog !== Catalog.EstimateAssembly && this.initialDescription === description) {
+        // For catalog assemblies where no new description has been provided set the error directly
+        return of({ notUniqueDescription: true });
+      } else {
+        // Otherwise where the name is changed, we need to check the name uniqueness
+        return this.assemblyTakeoffService
+          .assemblyItemExists(this.estimatesApi.selectedEstimateId(), description, this.initalItemId)
+          .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
+      }
     }
-
     return of(null);
   }
 
@@ -186,13 +183,12 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     if (isAllAbsolute) {
       return of({ invalid: true, required: true });
     }
-
     return of(null);
   }
 
   ngOnDestroy() {
     this.isDestroyed$.next();
-    // Removing control to prevent existing async validators from being used
+    // Removing control to prevent previously registered async validators from being re-used
     // HON-22897 will address the root cause, at which point this code can be removed
     this.takeoffForm.removeControl('description');
     this.takeoffForm.removeControl('allAbsolute');

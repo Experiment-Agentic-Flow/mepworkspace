@@ -31,7 +31,6 @@ export interface AssemblyTakeoffState {
   assemblyLength: number;
   annotationGroupId: string;
   isExistingAssembly: boolean;
-  isRecommendedAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
   assemblyChanges: AssemblyChangeTracking;
   originalAssembly: EstimateLineItem | undefined;
@@ -46,7 +45,6 @@ export const initialState: AssemblyTakeoffState = {
   assemblyLength: undefined,
   annotationGroupId: undefined,
   isExistingAssembly: false,
-  isRecommendedAssembly: false,
   isAllAbsoluteAssembly: false,
   assemblyChanges: undefined,
   originalAssembly: undefined,
@@ -62,25 +60,18 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
-    isRecommendedAssembly: false,
-  })),
-  on(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly, (state, action) => ({
-    ...state,
-    contentCatalog: action.catalog,
-    isExistingAssembly: false,
-    isRecommendedAssembly: true,
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
     return {
       ...state,
-      assemblyChanges: { headerUpdates: {}, newComponents: {}, componentUpdates: {}, deletedComponentIds: [] },
+      contentCatalog: action.assembly.catalog,
       isExistingAssembly: true,
-      isRecommendedAssembly: false,
       originalAssembly: action.assembly,
     };
   }),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
+    assemblyChanges: { headerUpdates: {}, newComponents: {}, componentUpdates: {}, deletedComponentIds: [] },
     contentCatalog: action.assembly.catalog,
     assemblyCount: action.assembly.count,
     assemblyLength: action.assembly.length,
@@ -275,7 +266,6 @@ export const assemblyTakeoffReducer = createReducer(
       state.assemblyType,
       state.annotationGroupId,
       state.isExistingAssembly,
-      state.isRecommendedAssembly
     );
 
     const assemblyItem: AssemblyItem = {
@@ -321,7 +311,6 @@ export const assemblyTakeoffReducer = createReducer(
       state.assemblyType,
       state.annotationGroupId,
       state.isExistingAssembly,
-      state.isRecommendedAssembly
     );
 
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
@@ -379,7 +368,7 @@ export const assemblyTakeoffReducer = createReducer(
 );
 
 /**
- * When adding an item into an existing / recommended assembly that is linked to an annotation we must
+ * When adding an item into an existing assembly that is linked to an annotation we must
  * enforce the incoming calculation base to match that of the assembly when dealing with a count only or length only assembly
  * as we cannot change the assembly type once it is linked.
  */
@@ -388,9 +377,8 @@ const alignCalculationBase = (
   assemblyType: AssemblyType,
   annotationGroupId: string,
   isExistingAssembly: boolean,
-  isRecommendedAssembly: boolean
 ) => {
-  if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
+  if (annotationGroupId && (isExistingAssembly)) {
     if (assemblyType === AssemblyType.Count) {
       // All items must be count based
       item.calculationBase = CalculationBaseType.Count;

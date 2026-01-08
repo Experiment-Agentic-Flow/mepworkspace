@@ -1,14 +1,4 @@
-import {
-  Component,
-  effect,
-  inject,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Signal,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { Component, effect, inject, Input, OnDestroy, Signal, ViewChild } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -81,21 +71,20 @@ export class EditAssemblyPanelComponent implements OnDestroy {
 
   ngAfterViewInit() {
     // When an assembly is loaded for editing, we want to force the user to make a change before we allow saving even though the form is valid.
-    // The below is a temporary workaround to resolve this by setting an artifical error after the data has been loaded into state.
-    // It should be removed as part of HON-26268: Rework Editing Assembly Requiring Changes Before Save
+    // The below is an attempt to resolve this by setting an artifical error after the data has been loaded into state.
     setTimeout(() => {
       this.detailComponent.takeoffForm.setErrors({ nochanges: true });
     }, 100);
   }
 
   private clearNoChangesErrorOnFirstEdit() {
-    this.assemblyFacade.isAssemblyChanged$
+    this.assemblyFacade.hasUnsavedChanges$
       .pipe(
         filter((hasChanges) => !!hasChanges),
         take(1)
       )
       .subscribe(() => {
-        // Clear the artificial form level 'nochanges' error once a change has been made.
+        // After any assembly change clear the artificial form level 'nochanges' error that was in place to disable the form initially
         this.detailComponent.takeoffForm.setErrors(null);
       });
   }
