@@ -24,7 +24,6 @@ describe('MEPGridComponent', () => {
     it('should return cell manually changed status', () => {
       const fixture = TestBed.createComponent(MockCellTemplate);
       const component = fixture.componentInstance;
-      component.isGroupingApplied = false;
       component.extensionMethods = {
         isCellManuallyChanged() {
           return true;
@@ -32,19 +31,6 @@ describe('MEPGridComponent', () => {
       };
 
       expect(component.isCellManuallyChanged(<any>{})).toBeTruthy();
-    });
-
-    it('should return cell manually changed status as if grouping applied', () => {
-      const fixture = TestBed.createComponent(MockCellTemplate);
-      const component = fixture.componentInstance;
-      component.isGroupingApplied = true;
-      component.extensionMethods = {
-        isCellManuallyChanged() {
-          return true;
-        },
-      };
-
-      expect(component.isCellManuallyChanged(<any>{})).toBeFalsy();
     });
 
     it('should return cell manually changed status as false if extension methods not defined', () => {

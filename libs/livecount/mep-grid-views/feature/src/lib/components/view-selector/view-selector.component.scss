@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 #viewSelector {
-   display: grid;
+  display: grid;
   grid-template-columns: max-content max-content;
   align-items: center;
 
@@ -9,25 +9,34 @@
     padding-right: 0px;
     padding-top: 7px;
   }
+
+  &.view-selector-disabled {
+    opacity: 0.5;
+  }
+}
+
+.view-label-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
 
 .view-name {
-  padding-right: 14px;
-  max-width: 100% !important;
-  width: 100% !important;
+  flex: 1; // Take available space
+  min-width: 0; // Allow shrinking below content size
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .edited-tag {
   padding: 1px 4px;
-  justify-content: center;
-  align-items: center;
-  width: auto !important;
-  gap: 10px;
+  flex-shrink: 0;
   border-radius: 2px;
   background-color: #cbcdd6;
   color: #252a2e;
   font-weight: bold;
-  margin-left: 10px;
 }
 
 .view-group-header {

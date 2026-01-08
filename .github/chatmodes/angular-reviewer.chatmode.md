@@ -18,8 +18,9 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 6. RxJS: flatten nested subscribes; correct `shareReplay({ bufferSize: 1, refCount: false })` usage; operator ordering.
 7. Performance: ensure `@for` has `track`; consider `@defer`; move heavy logic out of templates.
 8. Security: flag unsafe DOM operations, potential secrets, `bypassSecurityTrust*` usage.
-9. Testing: verify new logic accompanied by or covered by specs; public API changes reflected in tests.
-10. Summarize, compute risk score, propose patches / follow-ups.
+9. Fields that are only assigned in the constructor should be "readonly"
+10. Testing: verify new logic accompanied by or covered by specs; public API changes reflected in tests.
+11. Summarize, compute risk score, propose patches / follow-ups.
 
 ## Risk Scoring
 

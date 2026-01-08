@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import {
   getReloadResultUploadsGrid,
   getSelectionCleared,
@@ -10,31 +10,42 @@ import { Store } from '@ngrx/store';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
-import { filter, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, map } from 'rxjs';
+import { ResultFileNamesPipe } from '../../pipes/result-file-names.pipe';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-reports-grid',
   templateUrl: './reports-grid.component.html',
   styleUrl: './reports-grid.component.scss',
   standalone: false,
+  providers: [ResultFileNamesPipe],
 })
-export class ReportsGridComponent {
+export class ReportsGridComponent implements OnInit {
   @Output() totalResultCountChange = new EventEmitter<number>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
-  private readonly unsubscribe$ = new Subject<void>();
 
   uploadStatus = UploadStatus;
   dataSource: CustomStore;
   totalResultCount: number;
   showConfirmationPopup = false;
   showDownloadOptionsPopup = false;
-  cancelResultName: string;
-  cancelResultId: number;
+  selectedReportName: string;
+  selectedReportId: number;
+  isMenuVisible: boolean = false;
+  dataSourceMenu = [
+    {
+      text: 'Remove from Training Data Set',
+      icon: '/assets/images/icons/remove-icon.svg',
+    },
+  ];
 
   constructor(
     private uploadsService: UploadsService,
     private uploadsFacade: QuickAddsAssistantUploadsFacade,
-    private store: Store
+    private store: Store,
+    private resultFileNamesPipe: ResultFileNamesPipe,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
@@ -78,19 +89,19 @@ export class ReportsGridComponent {
 
   cancel(event: RowClickEvent): void {
     this.showConfirmationPopup = true;
-    this.cancelResultId = event.data.id;
-    this.cancelResultName = event.data.fileName;
+    this.selectedReportId = event.data.id;
+    this.selectedReportName = this.resultFileNamesPipe.transform(event.data.fileNames);
   }
 
   cancelFileProcessing(): void {
-    this.uploadsFacade.cancelResultUpload(this.cancelResultId, this.cancelResultName);
+    this.uploadsFacade.cancelResultUpload(this.selectedReportId, this.selectedReportName);
     this.showConfirmationPopup = false;
   }
 
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadResultUploadsGrid)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
           this.uploadsFacade.clearResultUploads();
@@ -105,7 +116,7 @@ export class ReportsGridComponent {
   private subscribeToClearSelection(): void {
     this.store
       .select(getSelectionCleared)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((cleared) => {
         if (cleared) {
           this.dataGrid.instance.pageIndex(0);
@@ -175,5 +186,46 @@ export class ReportsGridComponent {
         }
       }
     });
+
+    const scrollable = this.dataGrid?.instance?.getScrollable();
+    if (!scrollable) {
+      return;
+    }
+
+    scrollable.on('scroll', this.onGridScroll);
+  }
+
+  private onGridScroll = (): void => {
+    this.isMenuVisible = false;
+    this.selectedReportId = null;
+  };
+
+  showMenu(event: RowClickEvent): void {
+    this.openMenuForRow(event.data.id, event.data.fileNames);
+  }
+
+  openMenuForRow(reportId: number, reportName: string[]): void {
+    if (this.selectedReportId === reportId) {
+      this.isMenuVisible = false;
+      this.selectedReportId = null;
+
+      return;
+    }
+
+    this.selectedReportId = reportId;
+    this.selectedReportName = this.resultFileNamesPipe.transform(reportName);
+
+    this.isMenuVisible = true;
+  }
+
+  onMenuHidden(): void {
+    if (!this.isMenuVisible) {
+      this.selectedReportId = null;
+    }
+  }
+
+  onMenuItemClick(): void {
+    this.uploadsFacade.deleteFromTrainingData(this.selectedReportId, this.selectedReportName);
+    this.selectedReportId = null;
   }
 }
