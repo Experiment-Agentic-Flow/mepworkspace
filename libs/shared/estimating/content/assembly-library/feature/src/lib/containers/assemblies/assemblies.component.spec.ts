@@ -150,7 +150,7 @@ describe('AssembliesComponent', () => {
   });
 
   describe('createAiDesignationsSuccess$', () => {
-    it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
+    it('should call scheduleProcessing when createAiDesignationsSuccess$ emits', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       const createAiDesignationsSubject = new Subject<any>();
       schedulesApi.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
@@ -167,7 +167,7 @@ describe('AssembliesComponent', () => {
   });
 
   describe('createAiDesignationsFailed$', () => {
-    it('should call closePopUp when createAiDesignationsFailed$ emits', () => {
+    it('should call scheduleProcessing when createAiDesignationsFailed$ emits', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       const createAiDesignationsSubject = new Subject<any>();
       schedulesApi.createAiDesignationsFailed$ = createAiDesignationsSubject.asObservable();
