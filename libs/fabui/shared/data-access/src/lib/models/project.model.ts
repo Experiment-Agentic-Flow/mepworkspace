@@ -24,8 +24,6 @@ export enum ProjectPriority {
   Critical = 'critical',
 }
 
-export type MaterialType = 'steel' | 'piping' | 'mechanical' | 'mixed';
-
 // Extended Corsa-style project interface
 export interface Project {
   // Basic Info (Quick Create)
@@ -61,7 +59,7 @@ export interface Project {
 
   // Materials & Budget
   primaryMaterial?: string;
-  materialType: MaterialType;
+  materialType: string;
   budget: number;
   spent: number;
   estimatedCompletion: Date | string; // Date object or ISO 8601 string

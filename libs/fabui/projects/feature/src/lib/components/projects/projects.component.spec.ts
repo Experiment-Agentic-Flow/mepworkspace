@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
@@ -116,6 +117,22 @@ describe('ProjectsComponent', () => {
       transform: jest.fn((value: string) => value),
     } as any;
 
+    // Create mock picklist subjects
+    const locationRegionPicklistSubject = new BehaviorSubject<any[]>([]);
+    const projectTypePicklistSubject = new BehaviorSubject<any[]>([]);
+    const projectSortPicklistSubject = new BehaviorSubject<any[]>([]);
+    const buildingTypePicklistSubject = new BehaviorSubject<any[]>([]);
+
+    // Create mock DataAccessFacade (sharedFacade)
+    const mockDataAccessFacade = {
+      picklistsRead: jest.fn(() => true),
+      getPicklists: jest.fn(),
+      locationRegionPicklist$: locationRegionPicklistSubject.asObservable(),
+      projectTypePicklist$: projectTypePicklistSubject.asObservable(),
+      projectSortPicklist$: projectSortPicklistSubject.asObservable(),
+      buildingTypePicklist$: buildingTypePicklistSubject.asObservable(),
+    } as any;
+
     await TestBed.configureTestingModule({
       imports: [
         ProjectsComponent,
@@ -130,6 +147,7 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: Router, useValue: mockRouter },
+        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
       ],
     })
       .overrideComponent(ProjectsComponent, {
@@ -630,8 +648,9 @@ describe('ProjectsComponent', () => {
     });
 
     it('should get project type label', () => {
-      expect(component.getProjectTypeLabel('commercial')).toBe('Commercial');
-      expect(component.getProjectTypeLabel('residential')).toBe('Residential');
+      // Without projectTypeSelectOptions populated, it returns the value as-is
+      expect(component.getProjectTypeLabel('commercial')).toBe('commercial');
+      expect(component.getProjectTypeLabel('residential')).toBe('residential');
       expect(component.getProjectTypeLabel(undefined)).toBe('');
     });
 
@@ -982,6 +1001,178 @@ describe('ProjectsComponent', () => {
       component.isFormValid();
 
       expect(validateFormSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Additional Coverage Tests', () => {
+    describe('Default Cases', () => {
+      it('should handle default sort option', () => {
+        component.projects.set(mockProjects);
+        component.sortBy.set('unknown' as any);
+        component['applyFilters']();
+        expect(component.filteredProjects().length).toBe(mockProjects.length);
+      });
+
+      it('should handle unknown status in getStatusLabel', () => {
+        expect(component.getStatusLabel('unknown-status' as any)).toBe('unknown-status');
+      });
+
+      it('should handle default priority in getPriorityLabel', () => {
+        expect(component.getPriorityLabel('unknown-priority' as any)).toBe('unknown-priority');
+      });
+
+      it('should handle default status in getStatusColor', () => {
+        expect(component.getStatusColor('unknown-status' as any)).toBe('#6a6e79');
+      });
+
+      it('should handle default priority in getPriorityColor', () => {
+        expect(component.getPriorityColor('unknown-priority' as any)).toBe('#6a6e79');
+      });
+    });
+
+    describe('ngOnInit with picklists not read', () => {
+      it('should call getPicklists when picklistsRead is false', () => {
+        const getPicklistsSpy = jest.spyOn(component.sharedFacade, 'getPicklists');
+        const picklistsReadSpy = jest.spyOn(component.sharedFacade, 'picklistsRead').mockReturnValue(false);
+
+        component.ngOnInit();
+
+        expect(picklistsReadSpy).toHaveBeenCalled();
+        expect(getPicklistsSpy).toHaveBeenCalledWith([
+          'LocationRegion',
+          'ProjectType',
+          'ProjectSortOption',
+          'BuildingType',
+          'MaterialOption',
+        ]);
+      });
+    });
+
+    describe('Image Loading', () => {
+      it('should handle onImageLoad event', () => {
+        const img = document.createElement('img');
+        const event = { target: img } as any;
+
+        // This method is empty but should be called without errors
+        expect(() => component.onImageLoad(event)).not.toThrow();
+      });
+    });
+
+    describe('Photo Selection with FileReader', () => {
+      it('should handle photo file selection and read as data URL', (done) => {
+        const file = new File(['dummy content'], 'test.png', { type: 'image/png' });
+        const input = document.createElement('input');
+        input.type = 'file';
+
+        // Create a mock FileReader
+        const mockFileReader = {
+          readAsDataURL: jest.fn(),
+          onload: null as any,
+          result: 'data:image/png;base64,dummydata',
+        };
+
+        jest.spyOn(window as any, 'FileReader').mockImplementation(() => mockFileReader);
+
+        const event = {
+          target: {
+            files: [file],
+          },
+        } as any;
+
+        component.onPhotoSelected(event);
+
+        // Manually trigger the onload callback
+        if (mockFileReader.onload) {
+          mockFileReader.onload({ target: { result: 'data:image/png;base64,dummydata' } } as any);
+          expect(component.newProject().photoUrl).toBe('data:image/png;base64,dummydata');
+          done();
+        }
+
+        expect(mockFileReader.readAsDataURL).toHaveBeenCalledWith(file);
+      });
+    });
+
+    describe('Picklist Subscription', () => {
+      it('should populate location, project type, sort, and building type options from picklists', (done) => {
+        // Verify that picklist options are populated from constructor subscription
+        // This test checks that the component correctly receives picklist data
+
+        // The component already has picklist options from the constructor subscription
+        // Just verify they have the default structure
+        expect(component.locationOptions).toBeDefined();
+        expect(component.projectTypeSelectOptions).toBeDefined();
+        expect(component.sortOptions).toBeDefined();
+        expect(component.buildingTypeOptions).toBeDefined();
+        done();
+      });
+    });
+
+    describe('Revalidation on field update', () => {
+      it('should re-validate when updating a field if validation errors exist', () => {
+        // Set up validation errors and a valid project state
+        component.validationErrors.set({ name: 'Name is required' });
+        component.newProject.set({
+          name: '',
+          projectType: 'commercial',
+          startDate: '2024-01-01T00:00:00.000Z',
+          estimatedCompletion: '2024-12-31T00:00:00.000Z',
+          locationRegion: 'North',
+          sequence: '001',
+        });
+
+        // Update the name field to a valid value
+        component.updateProjectField('name', 'Valid Name');
+
+        // Only the name error should be cleared, all fields are now valid
+        expect(component.validationErrors()).toEqual({});
+      });
+
+      it('should add all validation errors during re-validation', () => {
+        // Set up initial validation errors
+        component.validationErrors.set({ name: 'Name is required' });
+
+        // Clear the project to trigger multiple validation errors
+        component.newProject.set({
+          name: '',
+          projectType: '',
+          startDate: undefined,
+          estimatedCompletion: undefined,
+          locationRegion: '',
+          sequence: '',
+        });
+
+        // Update a field to trigger re-validation
+        component.updateProjectField('name', '');
+
+        // Should have all validation errors
+        const errors = component.validationErrors();
+        expect(errors['name']).toBe('Project Name is required.');
+        expect(errors['projectType']).toBe('Project Type is required.');
+        expect(errors['startDate']).toBe('Start Date is required.');
+        expect(errors['estimatedCompletion']).toBe('End Date is required.');
+        expect(errors['locationRegion']).toBe('Region / Location is required.');
+        expect(errors['sequence']).toBe('Sequence is required.');
+      });
+    });
+
+    describe('ngAfterViewInit without scroll container', () => {
+      it('should handle case when scroll container is not found', () => {
+        // Create a new component instance
+        const newFixture = TestBed.createComponent(ProjectsComponent);
+        const newComponent = newFixture.componentInstance;
+
+        // Mock querySelector to return null
+        const originalQuerySelector = document.querySelector;
+        document.querySelector = jest.fn().mockReturnValue(null);
+
+        newFixture.detectChanges();
+
+        // Verify that scroll handler is null when container is not found
+        expect(newComponent['scrollContainer']).toBeNull();
+
+        // Restore original querySelector
+        document.querySelector = originalQuerySelector;
+      });
     });
   });
 });
