@@ -2887,4 +2887,449 @@ describe('SummaryGridComponent', () => {
       expect(state).toBeUndefined();
     });
   });
+
+  describe('Grouped Row Editing', () => {
+    let fixture: ComponentFixture<SummaryGridComponent>;
+    let component: SummaryGridComponent;
+    let dialogService: MepDialogService;
+    let mockGridInstance: any;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SummaryGridComponent);
+      component = fixture.componentInstance;
+      dialogService = TestBed.inject(MepDialogService);
+      
+      // Setup default dialog mock that returns proper structure
+      const mockAfterClosed$ = new BehaviorSubject({});
+      jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: mockAfterClosed$ } as any);
+      
+      fixture.detectChanges();
+
+      // Setup mock grid instance
+      mockGridInstance = {
+        getVisibleColumns: jest.fn(),
+        cellValue: jest.fn(),
+        saveEditData: jest.fn(),
+        cancelEditData: jest.fn(),
+      };
+
+      component.mepGrid.dxGrid = {
+        instance: mockGridInstance,
+      } as any;
+
+      // Clear localStorage before each test
+      localStorage.clear();
+    });
+
+    afterEach(() => {
+      localStorage.clear();
+    });
+
+    describe('isGroupingApplied', () => {
+      it('should return true when grouping is applied', () => {
+        mockGridInstance.getVisibleColumns.mockReturnValue([
+          { dataField: 'field1', groupIndex: 0 },
+          { dataField: 'field2' },
+        ]);
+
+        const result = (component as any).isGroupingApplied();
+
+        expect(result).toBe(true);
+      });
+
+      it('should return false when no grouping is applied', () => {
+        mockGridInstance.getVisibleColumns.mockReturnValue([
+          { dataField: 'field1' },
+          { dataField: 'field2' },
+        ]);
+
+        const result = (component as any).isGroupingApplied();
+
+        expect(result).toBe(false);
+      });
+
+      it('should return false when grid instance is not available', () => {
+        component.mepGrid.dxGrid = null as any;
+
+        const result = (component as any).isGroupingApplied();
+
+        expect(result).toBe(false);
+      });
+    });
+
+    describe('onRowUpdating', () => {
+      let mockEvent: any;
+
+      beforeEach(() => {
+        mockEvent = {
+          newData: { testProperty: 'newValue' },
+          oldData: { testProperty: 'oldValue' },
+          key: ['key1', 'key2'],
+          cancel: false,
+        };
+      });
+
+      it('should set updatePropertyName when newValue or previousValue is falsy', () => {
+        mockEvent.newData = { testProperty: '' };
+        mockEvent.oldData = { testProperty: 'oldValue' };
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect((component as any).updatePropertyName).toBe('testProperty');
+      });
+
+      it('should return early if isApplyingConfirmedEdit is true', () => {
+        (component as any).isApplyingConfirmedEdit = true;
+        const handleSpy = jest.spyOn(component as any, 'handleGroupedRowEdit');
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect(handleSpy).not.toHaveBeenCalled();
+      });
+
+      it('should cancel event and return early if isGroupEditDialogOpen is true', () => {
+        (component as any).isGroupEditDialogOpen = true;
+        const handleSpy = jest.spyOn(component as any, 'handleGroupedRowEdit');
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect(mockEvent.cancel).toBe(true);
+        expect(handleSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call handleGroupedRowEdit when grouping is applied', () => {
+        mockGridInstance.getVisibleColumns.mockReturnValue([{ dataField: 'field1', groupIndex: 0 }]);
+        const handleSpy = jest.spyOn(component as any, 'handleGroupedRowEdit');
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect(handleSpy).toHaveBeenCalledWith(mockEvent, 'testProperty', 'newValue');
+      });
+
+      it('should not call handleGroupedRowEdit when grouping is not applied', () => {
+        mockGridInstance.getVisibleColumns.mockReturnValue([{ dataField: 'field1' }]);
+        const handleSpy = jest.spyOn(component as any, 'handleGroupedRowEdit');
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect(handleSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('handleGroupedRowEdit', () => {
+      let mockEvent: any;
+
+      beforeEach(() => {
+        mockEvent = {
+          newData: { testProperty: 'newValue' },
+          oldData: { testProperty: 'oldValue' },
+          key: ['key1', 'key2'],
+          cancel: false,
+        };
+      });
+
+      it('should allow edit to proceed when dontShowAgain is true', () => {
+        localStorage.setItem('summaryGrid_dontShowGroupEditWarning', 'true');
+        const showDialogSpy = jest.spyOn(component as any, 'showGroupEditConfirmationDialog');
+
+        (component as any).handleGroupedRowEdit(mockEvent, 'testProperty', 'newValue');
+
+        expect(showDialogSpy).not.toHaveBeenCalled();
+        expect(mockEvent.cancel).toBe(false);
+      });
+
+      it('should cancel event and show dialog when dontShowAgain is false', fakeAsync(() => {
+        localStorage.setItem('summaryGrid_dontShowGroupEditWarning', 'false');
+        
+        // We need to test the actual method behavior, so don't spy
+        (component as any).handleGroupedRowEdit(mockEvent, 'testProperty', 'newValue');
+
+        expect(mockEvent.cancel).toBe(true);
+
+        // Wait for subscription to complete
+        tick();
+
+        // After subscription completes, flag should be false
+        expect((component as any).isGroupEditDialogOpen).toBe(false);
+      }));
+
+      it('should cancel event and show dialog when dontShowAgain is not set', fakeAsync(() => {
+        
+        // We need to test the actual method behavior, so don't spy
+        (component as any).handleGroupedRowEdit(mockEvent, 'testProperty', 'newValue');
+
+        expect(mockEvent.cancel).toBe(true);
+
+        // Wait for subscription to complete
+        tick();
+
+        // After subscription completes, flag should be false
+        expect((component as any).isGroupEditDialogOpen).toBe(false);
+      }));
+    });
+
+    describe('handleGroupEditDialogResult', () => {
+      let mockEvent: any;
+
+      beforeEach(() => {
+        mockEvent = {
+          key: ['key1', 'key2'],
+        };
+      });
+
+      it('should call applyConfirmedEdit when user confirms', () => {
+        const result = { confirmed: true, dontShowAgain: false };
+        const applySpy = jest.spyOn(component as any, 'applyConfirmedEdit');
+        const cancelSpy = jest.spyOn(component as any, 'cancelEdit');
+
+        (component as any).handleGroupEditDialogResult(result, mockEvent, 'testProperty', 'newValue');
+
+        expect(applySpy).toHaveBeenCalledWith(mockEvent, 'testProperty', 'newValue');
+        expect(cancelSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call cancelEdit when user cancels', () => {
+        const result = { confirmed: false, dontShowAgain: false };
+        const applySpy = jest.spyOn(component as any, 'applyConfirmedEdit');
+        const cancelSpy = jest.spyOn(component as any, 'cancelEdit');
+
+        (component as any).handleGroupEditDialogResult(result, mockEvent, 'testProperty', 'newValue');
+
+        expect(cancelSpy).toHaveBeenCalled();
+        expect(applySpy).not.toHaveBeenCalled();
+      });
+
+      it('should save dontShowAgain preference when checkbox is checked', () => {
+        const result = { confirmed: true, dontShowAgain: true };
+
+        (component as any).handleGroupEditDialogResult(result, mockEvent, 'testProperty', 'newValue');
+
+        expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBe('true');
+      });
+
+      it('should not save dontShowAgain preference when checkbox is not checked', () => {
+        const result = { confirmed: true, dontShowAgain: false };
+
+        (component as any).handleGroupEditDialogResult(result, mockEvent, 'testProperty', 'newValue');
+
+        expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBeNull();
+      });
+
+      it('should handle null result gracefully', () => {
+        const cancelSpy = jest.spyOn(component as any, 'cancelEdit');
+
+        (component as any).handleGroupEditDialogResult(null, mockEvent, 'testProperty', 'newValue');
+
+        expect(cancelSpy).toHaveBeenCalled();
+        expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBeNull();
+      });
+    });
+
+    describe('applyConfirmedEdit', () => {
+      it('should apply edit and set flags correctly', fakeAsync(() => {
+        const mockEvent = { key: ['key1'] };
+        
+        // Mock requestAnimationFrame to execute callbacks immediately
+        let rafCallbacks: Function[] = [];
+        const originalRaf = window.requestAnimationFrame;
+        window.requestAnimationFrame = jest.fn((callback: any) => {
+          rafCallbacks.push(callback);
+          return 0;
+        }) as any;
+
+        (component as any).applyConfirmedEdit(mockEvent, 'testProperty', 'newValue');
+
+        expect((component as any).isApplyingConfirmedEdit).toBe(true);
+
+        // Execute first requestAnimationFrame callback
+        rafCallbacks[0]();
+        tick();
+
+        expect(mockGridInstance.cellValue).toHaveBeenCalledWith(['key1'], 'testProperty', 'newValue');
+        expect(mockGridInstance.saveEditData).toHaveBeenCalled();
+
+        // Execute second requestAnimationFrame callback (from finally block)
+        rafCallbacks[1]();
+        tick();
+
+        expect((component as any).isApplyingConfirmedEdit).toBe(false);
+        
+        // Restore original
+        window.requestAnimationFrame = originalRaf;
+      }));
+
+      it('should not throw error when gridInstance is null', () => {
+        const mockEvent = { key: ['key1'] };
+        component.mepGrid.dxGrid = null as any;
+
+        expect(() => {
+          (component as any).applyConfirmedEdit(mockEvent, 'testProperty', 'newValue');
+        }).not.toThrow();
+      });
+
+      it('should reset isApplyingConfirmedEdit flag even if error occurs', fakeAsync(() => {
+        const mockEvent = { key: ['key1'] };
+        mockGridInstance.cellValue.mockImplementation(() => {
+          throw new Error('Test error');
+        });
+
+        // Mock requestAnimationFrame to execute callbacks immediately
+        let rafCallbacks: Function[] = [];
+        const originalRaf = window.requestAnimationFrame;
+        window.requestAnimationFrame = jest.fn((callback: any) => {
+          rafCallbacks.push(callback);
+          return 0;
+        }) as any;
+
+        (component as any).applyConfirmedEdit(mockEvent, 'testProperty', 'newValue');
+
+        expect((component as any).isApplyingConfirmedEdit).toBe(true);
+
+        // Execute first requestAnimationFrame callback - this throws error
+        try {
+          rafCallbacks[0]();
+        } catch (e) {
+          // Expected error
+        }
+        tick();
+
+        // Execute second requestAnimationFrame callback (from finally block)
+        rafCallbacks[1]();
+        tick();
+
+        expect((component as any).isApplyingConfirmedEdit).toBe(false);
+        
+        // Restore original
+        window.requestAnimationFrame = originalRaf;
+      }));
+    });
+
+    describe('cancelEdit', () => {
+      it('should call cancelEditData on grid instance', () => {
+        (component as any).cancelEdit();
+
+        expect(mockGridInstance.cancelEditData).toHaveBeenCalled();
+      });
+
+      it('should not throw error when gridInstance is null', () => {
+        component.mepGrid.dxGrid = null as any;
+        
+        expect(() => {
+          (component as any).cancelEdit();
+        }).not.toThrow();
+      });
+    });
+
+    describe('showGroupEditConfirmationDialog', () => {
+      it('should create dialog with correct options', () => {
+        const mockAfterClosed$ = new BehaviorSubject({});
+        const mockDialogRef = { afterClosed$: mockAfterClosed$ };
+        const dialogSpy = jest.spyOn(dialogService, 'customDialog').mockReturnValue(mockDialogRef as any);
+
+        const result = (component as any).showGroupEditConfirmationDialog();
+
+        expect(dialogSpy).toHaveBeenCalled();
+        expect(result).toBe(mockAfterClosed$);
+
+        const callArgs = dialogSpy.mock.calls[0][0];
+        expect(callArgs.showDontShowAgain).toBe(true);
+        expect(callArgs.dialogWidth).toBe('500px');
+        expect(callArgs.wrapperClass).toBe('summary-edit-confirm-dialog');
+      });
+    });
+
+    describe('Full workflow integration', () => {
+      it('should complete full workflow when user confirms with dontShowAgain', fakeAsync(() => {
+        const mockEvent = {
+          newData: { testProperty: 'newValue' },
+          oldData: { testProperty: 'oldValue' },
+          key: ['key1'],
+          cancel: false,
+        };
+
+        mockGridInstance.getVisibleColumns.mockReturnValue([{ dataField: 'field1', groupIndex: 0 }]);
+
+        // Mock requestAnimationFrame to execute callbacks immediately
+        let rafCallbacks: Function[] = [];
+        const originalRaf = window.requestAnimationFrame;
+        window.requestAnimationFrame = jest.fn((callback: any) => {
+          rafCallbacks.push(callback);
+          return 0;
+        }) as any;
+        
+        // Setup a custom dialog result that confirms with dontShowAgain
+        const mockDialogResult = new BehaviorSubject({ confirmed: true, dontShowAgain: true });
+        jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: mockDialogResult } as any);
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect(mockEvent.cancel).toBe(true);
+
+        // Wait for subscription to complete
+        tick();
+
+        expect((component as any).isGroupEditDialogOpen).toBe(false);
+        expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBe('true');
+
+        // Execute first requestAnimationFrame callback
+        rafCallbacks[0]();
+        tick();
+
+        expect(mockGridInstance.cellValue).toHaveBeenCalledWith(['key1'], 'testProperty', 'newValue');
+        expect(mockGridInstance.saveEditData).toHaveBeenCalled();
+
+        // Execute second requestAnimationFrame callback
+        rafCallbacks[1]();
+        tick();
+
+        expect((component as any).isApplyingConfirmedEdit).toBe(false);
+        
+        // Restore original
+        window.requestAnimationFrame = originalRaf;
+      }));
+
+      it('should complete full workflow when user cancels with dontShowAgain', fakeAsync(() => {
+        const mockEvent = {
+          newData: { testProperty: 'newValue' },
+          oldData: { testProperty: 'oldValue' },
+          key: ['key1'],
+          cancel: false,
+        };
+
+        mockGridInstance.getVisibleColumns.mockReturnValue([{ dataField: 'field1', groupIndex: 0 }]);
+
+        const mockDialogResult = new BehaviorSubject({ confirmed: false, dontShowAgain: true });
+        jest.spyOn(component as any, 'showGroupEditConfirmationDialog').mockReturnValue(mockDialogResult);
+
+        (component as any).onRowUpdating(mockEvent);
+
+        mockDialogResult.next({ confirmed: false, dontShowAgain: true });
+        tick();
+
+        expect(mockGridInstance.cancelEditData).toHaveBeenCalled();
+        expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBe('true');
+        expect(mockGridInstance.saveEditData).not.toHaveBeenCalled();
+      }));
+
+      it('should skip dialog on subsequent edits when dontShowAgain is set', () => {
+        localStorage.setItem('summaryGrid_dontShowGroupEditWarning', 'true');
+
+        const mockEvent = {
+          newData: { testProperty: 'newValue' },
+          oldData: { testProperty: 'oldValue' },
+          key: ['key1'],
+          cancel: false,
+        };
+
+        mockGridInstance.getVisibleColumns.mockReturnValue([{ dataField: 'field1', groupIndex: 0 }]);
+
+        const showDialogSpy = jest.spyOn(component as any, 'showGroupEditConfirmationDialog');
+
+        (component as any).onRowUpdating(mockEvent);
+
+        expect(showDialogSpy).not.toHaveBeenCalled();
+        expect(mockEvent.cancel).toBe(false);
+      });
+    });
+  });
 });
