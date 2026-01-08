@@ -731,4 +731,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(sharedGraphicalTakeoffFacade.clearMeasurementHighlight).toHaveBeenCalled();
     });
   });
+
+  describe('cancelSelectEndpointMode()', () => {
+    it('should call cancelSelectEndpointMode from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.cancelSelectEndpointMode();
+
+      expect(sharedGraphicalTakeoffFacade.cancelSelectEndpointMode).toHaveBeenCalled();
+    });
+  });
 });

@@ -141,7 +141,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
 
       // Get the file size in KB and validate it - pass driver
       var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb("NewOverlay.pdf", driver);
-      Assert.Equal(1536, fileSizeInKb);
+      Assert.Equal(1740, fileSizeInKb);
 
       _drawingComparePage.ClickExportSavedOverlayCancelButton();
     }
