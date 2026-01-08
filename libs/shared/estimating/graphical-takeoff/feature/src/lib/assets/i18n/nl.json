@@ -151,6 +151,7 @@
     "addImage": "Afbeelding toevoegen",
     "downloadActiveDrawing": "Actieve tekening downloaden",
     "lassoNotInUseToolTip": "Rechthoekige selectie inschakelen om een tabel te selecteren",
+    "lassoActiveToolTip": "Er kan slechts één schema tegelijk worden geselecteerd",
     "selection": {
       "onlyPoints": "Alleen punten kunnen worden geselecteerd",
       "onlyPointsFromSameGroup": "Alleen punten uit dezelfde run of groep kunnen worden geselecteerd"
