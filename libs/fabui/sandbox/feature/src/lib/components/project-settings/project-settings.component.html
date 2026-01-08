@@ -237,27 +237,14 @@
       }
 
       <!-- Team & Access Section (Placeholder) -->
-      <!-- Location Section -->
+      <!-- Site Address Section -->
       @if (activeSection() === 'location') {
         <div class="content-section">
-          <h2 class="section-main-title">Location</h2>
-          <p class="section-main-description">Configure project location and address information</p>
+          <h2 class="section-main-title">Site Address</h2>
+          <p class="section-main-description">Configure project site address information</p>
           
           <div class="settings-section">
             <div class="section-content">
-              
-              <!-- Region / Location -->
-              <div class="form-field">
-                <modus-wc-select
-                  label="Region / Location"
-                  placeholder="Please select"
-                  [options]="locationOptions"
-                  [value]="project().locationRegion || ''"
-                  [required]="true"
-                  [feedback]="validationErrors().locationRegion ? { level: 'error', message: validationErrors().locationRegion } : undefined"
-                  (inputChange)="onModusSelectChange('locationRegion', $event)"
-                ></modus-wc-select>
-              </div>
               
               <!-- Address Line 1 -->
               <div class="form-field">

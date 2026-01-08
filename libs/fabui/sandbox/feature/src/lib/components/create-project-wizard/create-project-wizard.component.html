@@ -91,7 +91,7 @@
               <span class="step-number">4</span>
             }
           </div>
-          <div class="step-label">Location</div>
+          <div class="step-label">Site Address</div>
         </div>
         
         <!-- Step Connector -->
@@ -187,7 +187,7 @@
               <span class="step-number">4</span>
             }
           </div>
-          <div class="step-label">Location</div>
+          <div class="step-label">Site Address</div>
         </div>
         
         <!-- Step Connector -->
@@ -257,6 +257,10 @@
               <h3 class="card-title">New project from scratch</h3>
               <p class="card-description">Set up a new project with all the details you need.</p>
               <div class="card-features">
+                <div class="feature-item">
+                  <i class="modus-icons feature-icon">check_circle</i>
+                  <span>Create new Trimble Connect project</span>
+                </div>
                 <div class="feature-item">
                   <i class="modus-icons feature-icon">check_circle</i>
                   <span>Optional integrations</span>
@@ -636,29 +640,16 @@
       </div>
     }
 
-    <!-- Step 4: Location -->
+    <!-- Step 4: Site Address -->
     @if (currentStep() === 4) {
       <div class="wizard-step-content">
-        <h3 class="section-title">Project Location</h3>
-        <p class="section-description">Specify where your project is located</p>
+        <h3 class="section-title">Site Address</h3>
+        <p class="section-description">Specify the site's address</p>
         
         <div class="form-columns">
           <!-- Left Column -->
           <div class="form-column form-column-left">
             <div class="form-section">
-              <!-- Region / Location -->
-              <div class="form-field">
-                <modus-wc-select
-                  label="Region / Location"
-                  placeholder="Please select"
-                  [options]="locationOptions"
-                  [value]="newProject().locationRegion || ''"
-                  [required]="true"
-                  [feedback]="validationErrors()['locationRegion'] ? { level: 'error', message: validationErrors()['locationRegion'] } : undefined"
-                  (inputChange)="onModusSelectChange('locationRegion', $event)"
-                ></modus-wc-select>
-              </div>
-
               <!-- Address Line 1 -->
               <div class="form-field">
                 <modus-wc-text-input
