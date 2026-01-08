@@ -1,13 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
   FilterOptions,
-  QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 @Component({
@@ -20,16 +18,12 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
   @Input() resizedGridHeight: number;
   filter: FilterOptions;
-  isAddTakeoffItemSliderOpened = false;
-  isTakeoffElementButtonClick = false;
-  selectedRow: QuantityTakeoffItem;
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
   inactiveColumnsInfo: string[];
 
   constructor(
-    public quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private mepGridViewsApiService: MepGridViewsApi
@@ -49,25 +43,8 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     }
   }
 
-  onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {
-    if (event?.isTakeoffElementButtonClick) {
-      this.isTakeoffElementButtonClick = event.isTakeoffElementButtonClick;
-    } else {
-      this.isTakeoffElementButtonClick = false;
-    }
-    this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
-  }
-
-  onTakeoffPanelAddTakeoff() {
-    this.quantityTakeoffFacade.commitQuantityTakeoff();
-  }
-
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
-  }
-
-  selectedRowFromGrid(takeoffItem: QuantityTakeoffItem) {
-    this.selectedRow = takeoffItem;
   }
 
   updateInactiveColumnInfo(event: { inactiveColumnInfo?: string[] }) {
