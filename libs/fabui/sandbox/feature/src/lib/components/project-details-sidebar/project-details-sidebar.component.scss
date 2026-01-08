@@ -4,7 +4,7 @@
 
 .sidebar {
   width: 100%; // Take full width of parent container
-  background: var(--modus-white, white);
+  background: var(--modus-wc-color-base-100, white);
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -43,7 +43,7 @@
   .project-info-box {
     margin-bottom: 1.5rem;
     padding: 1rem;
-    background: #f3f4f6;
+    background: var(--modus-wc-color-base-200, #f3f4f6);
     border-radius: 0.5rem;
     transition: all 0.2s ease;
     
@@ -92,7 +92,7 @@
   }
   
   .sidebar-stat-card-wrapper {
-    background: white;
+    background: var(--modus-wc-color-base-100, white);
     border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
     border-radius: 0.5rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
