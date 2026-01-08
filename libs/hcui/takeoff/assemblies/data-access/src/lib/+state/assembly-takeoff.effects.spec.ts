@@ -348,7 +348,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
 
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: assemblyItem }));
       });
     });
 
@@ -692,7 +692,7 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 }) },
-      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null }) },
+      { action: AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: null }) },
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null }) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
@@ -849,7 +849,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
-  describe('editAssemblyTakeoff$', () => {
+  describe('updateAssemblyTakeoff$', () => {
     let mockAssemblyState: AssemblyTakeoffState;
       beforeEach(() => {
         mockAssemblyState = {
