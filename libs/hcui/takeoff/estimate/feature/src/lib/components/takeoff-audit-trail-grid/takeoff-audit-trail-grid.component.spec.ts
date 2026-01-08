@@ -204,7 +204,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       resetTypical: jest.fn(),
       addItemsToTypical: jest.fn(),
     });
-    
 
     const gridConfigFactoryStub = {
       getGridOptions() {
@@ -4176,8 +4175,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should create context menu component with correct inputs', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Typicals') {
+          return signal(true);
+        }
+        return signal(false);
+      });
       initComponent();
       component.hasGraphicalTakeoff = true;
+
       const rowData = { id: 'row-123', catalog: 'test' };
       const mockMenuOptions = [
         { id: 'menuDelete', text: 'Delete', action: 'delete', items: [] },
@@ -4205,7 +4212,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.onContextMenuPreparing(event);
 
-      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith([rowData], true);
+      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith([rowData], true, true);
       expect(event.items.length).toBe(1);
       expect(event.items[0].template).toBeDefined();
     });
@@ -4601,13 +4608,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('context menu add to typical', () => {
     it('should call typicalsApi.addItemsToTypical when typicalSelected callback is invoked', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Typicals') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
       initComponent();
 
       const selectedRows = [
         { id: 'item1', estimateId: 'est1', catalog: Catalog.Custom },
         { id: 'item2', estimateId: 'est1', catalog: Catalog.Custom },
       ];
-
+      
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -4651,7 +4666,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       // Verify the context menu was created
       expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
         selectedRows,
-        component.hasGraphicalTakeoff
+        component.hasGraphicalTakeoff,
+        true
       );
       expect(contextMenuEvent.items.length).toBe(1);
 
@@ -4682,6 +4698,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should call openCreateTypicalsDialog when createNewTypical callback is invoked', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Typicals') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
       initComponent();
       jest.spyOn(component, 'openCreateTypicalsDialog');
 
@@ -4733,7 +4757,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       // Verify the context menu was created
       expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
         selectedRows,
-        component.hasGraphicalTakeoff
+        component.hasGraphicalTakeoff,
+        true
       );
       expect(contextMenuEvent.items.length).toBe(1);
 

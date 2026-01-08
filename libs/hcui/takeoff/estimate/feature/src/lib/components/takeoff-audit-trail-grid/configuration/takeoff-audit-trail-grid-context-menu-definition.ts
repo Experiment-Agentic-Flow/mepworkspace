@@ -21,7 +21,8 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
 
   getContextMenuDefinition(
     selectedRows: EstimateLineItem[],
-    hasGraphicalTakeoff: boolean
+    hasGraphicalTakeoff: boolean,
+    hasTypicalFeature: boolean
   ): MepGridContextMenu<TakeoffContextMenuAction>[] {
     const menuItems = [this.edit(selectedRows), this.duplicate(selectedRows), this.replace(selectedRows)];
 
@@ -36,13 +37,13 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       menuItems.push(this.unlink(selectedRows));
     }
 
-    menuItems.push(
-      this.separator(),
-      this.changeBreakdowns(selectedRows),
-      this.addToTypical(selectedRows),
-      this.separator(),
-      this.delete(selectedRows)
-    );
+    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows));
+
+    if (hasTypicalFeature) {
+      menuItems.push(this.addToTypical(selectedRows));
+    }
+
+    menuItems.push(this.separator(), this.delete(selectedRows));
 
     return menuItems;
   }
@@ -158,3 +159,4 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 }
+

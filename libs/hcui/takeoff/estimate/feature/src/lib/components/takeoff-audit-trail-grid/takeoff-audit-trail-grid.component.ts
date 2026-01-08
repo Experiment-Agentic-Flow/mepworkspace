@@ -929,7 +929,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // Get menu definition and wire up custom component output handlers
       const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
         this.mepGrid.dxGrid.instance.getSelectedRowsData(),
-        this.hasGraphicalTakeoff
+        this.hasGraphicalTakeoff,
+        this.isTypicalsEnabled(),
       );
 
       // Wire up custom component outputs for nested/child items
