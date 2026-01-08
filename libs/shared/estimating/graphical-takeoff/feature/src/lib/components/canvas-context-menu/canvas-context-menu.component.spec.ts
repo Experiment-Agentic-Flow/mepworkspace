@@ -1164,6 +1164,7 @@ describe('CanvasContextMenuComponent', () => {
                 id: 'newEndpoint',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
                 iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
               });
             });
 
