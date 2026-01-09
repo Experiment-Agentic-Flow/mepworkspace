@@ -14,7 +14,6 @@ import { ModelPanelProjectSelectorComponent } from './model-panel-project-select
 import { ModelsTabComponent } from './models-tab/models-tab.component';
 import { AssembliesTabComponent } from './assemblies-tab/assemblies-tab.component';
 import { WorkPackagesTabComponent } from './work-packages-tab/work-packages-tab.component';
-import { BomTabComponent } from './bom-tab/bom-tab.component';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
@@ -51,8 +50,7 @@ import {
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,
     AssembliesTabComponent,
-    WorkPackagesTabComponent,
-    BomTabComponent
+    WorkPackagesTabComponent
   ],
   templateUrl: './model-panel.component.html',
   styleUrls: ['./model-panel.component.scss'],
@@ -62,14 +60,13 @@ export class ModelPanelComponent {
   isOpen = signal<boolean>(false);
   
   // Current active tab
-  activeTab = signal<'models' | 'assemblies' | 'workPackages' | 'bom'>('models');
+  activeTab = signal<'models' | 'assemblies' | 'workPackages'>('models');
   
   // Tab definitions for Modus tabs component
   tabs = signal([
     { id: 'models', label: 'Models', icon: 'view_in_ar' },
     { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
-    { id: 'workPackages', label: 'Work', icon: 'work' },
-    { id: 'bom', label: 'BOM', icon: 'list_alt' }
+    { id: 'workPackages', label: 'Work Pkg.', icon: 'work' }
   ]);
   
   // Active tab index for Modus tabs (0-based)
@@ -385,18 +382,15 @@ export class ModelPanelComponent {
     const newIndex = event.detail.newTab;
     const tab = this.tabs()[newIndex];
     if (tab) {
-      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages' | 'bom');
+      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages');
     }
   }
   
-  switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'bom'): void {
+  switchTab(tab: 'models' | 'assemblies' | 'workPackages'): void {
     this.activeTab.set(tab);
     if (tab === 'assemblies' && this.selectedElementCount() > 0) {
       // Auto-generate preview when switching to assemblies tab with selection
       this.generatePreview();
-    } else if (tab === 'bom') {
-      // Load BOM when switching to BOM tab
-      this.loadBOM();
     }
   }
   

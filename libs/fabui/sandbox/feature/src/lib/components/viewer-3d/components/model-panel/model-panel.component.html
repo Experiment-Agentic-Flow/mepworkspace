@@ -80,15 +80,6 @@
             (workPackageClicked)="onWorkPackageClick($event)">
           </fabui-work-packages-tab>
         }
-        
-        @case ('bom') {
-          <fabui-bom-tab
-            [parts]="bomParts()"
-            [loading]="bomLoading()"
-            [error]="bomError()"
-            (refreshRequested)="loadBOM()">
-          </fabui-bom-tab>
-        }
       }
     </div>
   </div>
