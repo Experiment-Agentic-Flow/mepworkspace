@@ -56,6 +56,10 @@ export class ProjectsService {
     projectData.status = projectData.status || ProjectStatus.Planning;
     projectData.priority = projectData.priority || ProjectPriority.Medium;
     projectData.materialType = projectData.materialType || 'mixed';
+    projectData.shippingCity = projectData.city;
+    projectData.shippingStreetAddress = [projectData.addressLine1, projectData.addressLine2].filter(Boolean).join(' ');
+    projectData.shippingProvinceState = projectData.state;
+    projectData.shippingPostalCode = projectData.postalCode;
 
     // Delete unneeded fields
     projectData.location = projectData.locationRegion;
