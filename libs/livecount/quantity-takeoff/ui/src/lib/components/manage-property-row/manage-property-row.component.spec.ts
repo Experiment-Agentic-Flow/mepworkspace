@@ -105,13 +105,13 @@ describe('ManagePropertyRowComponent', () => {
     expect(columnVisibilityChangedSpy).toHaveBeenCalledWith(property);
   });
 
-  it('should emit modelsSelectionApplied with models when applyModelSelection is called', () => {
+  it('should emit filterSelectionApplied with models when handleSelectionApplied is called', () => {
     const models = [
       { id: '1', name: 'Model 1', selected: true },
       { id: '2', name: 'Model 2', selected: false },
     ];
-    const emitSpy = jest.spyOn(component.modelsSelectionApplied, 'emit');
-    component.applyModelSelection(models);
+    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+    component.handleSelectionApplied(models);
     expect(emitSpy).toHaveBeenCalledWith(models);
   });
 });

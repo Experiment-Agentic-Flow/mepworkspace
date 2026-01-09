@@ -4,9 +4,9 @@
   <div class="manage-property-row-list">
     <div class="filter-dropdowns">
       <mep-multi-select-dropdown *ngIf="!isActiveList" [dataSource]="modelList" [headerLabel]="'models'"
-        (modelsSelectionApplied)="applyModelSelection($event)"></mep-multi-select-dropdown>
+        (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
       <mep-multi-select-dropdown *ngIf="!isActiveList" [dataSource]="propertySetsList" [headerLabel]="'propertySets'"
-        (modelsSelectionApplied)="applyModelSelection($event)"></mep-multi-select-dropdown>
+        (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
     </div>
     <dx-list
       [ngClass]="{ allowItemReordering: allowItemReordering }"

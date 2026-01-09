@@ -61,17 +61,37 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component.allSelected).toBe(false);
   });
 
-  it('should emit selected fields on onApplyFields', () => {
-    const emitSpy = jest.spyOn(component.modelsSelectionApplied, 'emit');
-    component.dataSource[0].selected = true;
-    component.dataSource[1].selected = false;
+  describe('onApplyFields', () => {
+      it('should emit selected fields with correct event structure on onApplyFields', () => {
+    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+    component.headerLabel = 'models';
+    component.dataSource[0].selected = false;
+    component.dataSource[1].selected = true;
     component.dropdownOpen = true;
+
     component.onApplyFields();
-    expect(emitSpy).toHaveBeenCalledWith([
-      component.dataSource[0],
-    ]);
+
+    expect(emitSpy).toHaveBeenCalledWith({
+      type: 'models',
+      items: [component.dataSource[1]],
+    });
     expect(component.dropdownOpen).toBe(false);
   });
+
+  it('should emit propertySet type when headerLabel is propertySets', () => {
+    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+    component.headerLabel = 'propertySets';
+    component.dataSource[0].selected = true;
+    component.dataSource[1].selected = false;
+
+    component.onApplyFields();
+
+    expect(emitSpy).toHaveBeenCalledWith({
+      type: 'propertySets',
+      items: [component.dataSource[0]],
+    });
+  });
+  }) 
 
   describe('selectedModelsCount', () => {
     it('should return all if all the models are selected', () => {
