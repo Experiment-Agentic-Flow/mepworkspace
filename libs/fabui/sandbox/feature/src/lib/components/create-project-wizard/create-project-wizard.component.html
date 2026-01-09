@@ -891,7 +891,15 @@
             size="md"
             variant="fill"
             (buttonClick)="createProject()">
-            Create Project
+            Save
+          </modus-wc-button>
+        } @else if (currentStep() === 2) {
+          <modus-wc-button
+            color="primary"
+            size="md"
+            variant="fill"
+            (buttonClick)="nextStep()">
+            Create & Continue
           </modus-wc-button>
         } @else {
           <modus-wc-button
