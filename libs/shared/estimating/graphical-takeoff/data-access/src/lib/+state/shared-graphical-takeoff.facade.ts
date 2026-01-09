@@ -221,6 +221,9 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly autoBranchingRoutesInfo = signal<AutoBranchingRoutesInfo>(undefined);
 
+  readonly isSelectingEndpointOnDrawing = signal(false);
+  readonly startPointsForConnection = signal<string[]>([]);
+
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
@@ -459,8 +462,15 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles());
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({ status, rectangleId, text, itemId }));
+  updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ) {
+    this.store.dispatch(
+      SharedGraphicalTakeoffActions.updateSelectionRectangleStatus({ status, rectangleId, text, itemId })
+    );
   }
 
   changeCanvasMode(mode: MODES) {
@@ -686,5 +696,15 @@ export class SharedGraphicalTakeoffFacade {
 
   setShowAddEndpointPopup(show: boolean) {
     this.showAddEndpointPopup.set(show);
+  }
+
+  activateSelectEndpointMode(startPointIds: string[]) {
+    this.isSelectingEndpointOnDrawing.set(true);
+    this.startPointsForConnection.set(startPointIds);
+  }
+
+  cancelSelectEndpointMode() {
+    this.isSelectingEndpointOnDrawing.set(false);
+    this.startPointsForConnection.set([]);
   }
 }
