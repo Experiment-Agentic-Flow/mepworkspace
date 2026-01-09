@@ -30,7 +30,7 @@
     "HeatExchangers": "Heat Exchangers",
     "HvacSystems": "HVAC Systems",
     "Insulation": "Insulation",
-    "LightingFixtures": "Lighting Fixtures",
+    "ScheduleLightingFixtures": "Lighting Fixtures",
     "MechanicalEquipment": "Mechanical Equipment",
     "Meters": "Meters",
     "MotorizedAndHVACEquipment": "Motorized and HVAC Equipment",

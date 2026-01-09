@@ -1065,7 +1065,7 @@ describe('AutocountSidePanelComponent', () => {
         name: 'Schedule Pumps',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.LightingFixtures,
+        autoDetectionCategory: ScheduleCategory.ScheduleLightingFixtures,
       } as SearchResult;
 
       const automatedSearch_Schedule_Dampers = {
