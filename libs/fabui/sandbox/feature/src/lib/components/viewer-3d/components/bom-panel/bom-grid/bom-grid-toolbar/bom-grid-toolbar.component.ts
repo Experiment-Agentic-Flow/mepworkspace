@@ -42,7 +42,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
             size="sm"
             [options]="categoryOptions()"
             [value]="categoryFilter()"
-            (valueChange)="onCategoryChange($event)">
+            (inputChange)="onCategoryChange($event)">
           </modus-wc-select>
           
           <!-- Work Package Filter -->
@@ -51,7 +51,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
             size="sm"
             [options]="workPackageOptions()"
             [value]="workPackageFilter()"
-            (valueChange)="onWorkPackageChange($event)">
+            (inputChange)="onWorkPackageChange($event)">
           </modus-wc-select>
           
           <!-- Assembly Filter -->
@@ -60,7 +60,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
             size="sm"
             [options]="spoolOptions()"
             [value]="spoolFilter()"
-            (valueChange)="onSpoolChange($event)">
+            (inputChange)="onSpoolChange($event)">
           </modus-wc-select>
           
           <!-- Status Filter -->
@@ -69,7 +69,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
             size="sm"
             [options]="statusOptions()"
             [value]="statusFilter()"
-            (valueChange)="onStatusChange($event)">
+            (inputChange)="onStatusChange($event)">
           </modus-wc-select>
         </div>
         
@@ -81,7 +81,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
             size="sm"
             [options]="groupOptions()"
             [value]="groupBy()"
-            (valueChange)="onGroupByChange($event)">
+            (inputChange)="onGroupByChange($event)">
           </modus-wc-select>
         </div>
         
@@ -93,7 +93,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
             size="sm"
             [options]="loadSizeOptions"
             [value]="loadSize().toString()"
-            (valueChange)="onLoadSizeChange($event)">
+            (inputChange)="onLoadSizeChange($event)">
           </modus-wc-select>
         </div>
         
@@ -203,23 +203,34 @@ export class BomGridToolbarComponent {
     this.searchChanged.emit(value);
   }
   
-  onCategoryChange(value: string): void {
+  onCategoryChange(event: any): void {
+    // Modus select events wrap the value in event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Toolbar: Category changed to:', value);
     this.categoryChanged.emit(value as BOMCategory | 'all');
   }
   
-  onWorkPackageChange(value: string): void {
+  onWorkPackageChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Toolbar: Work Package changed to:', value);
     this.workPackageChanged.emit(value);
   }
   
-  onSpoolChange(value: string): void {
+  onSpoolChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Toolbar: Spool changed to:', value);
     this.spoolChanged.emit(value);
   }
   
-  onStatusChange(value: string): void {
+  onStatusChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Toolbar: Status changed to:', value);
     this.statusChanged.emit(value as BOMItemStatus | 'all');
   }
   
-  onGroupByChange(value: string): void {
+  onGroupByChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Toolbar: GroupBy changed to:', value);
     this.groupByChanged.emit(value);
   }
   

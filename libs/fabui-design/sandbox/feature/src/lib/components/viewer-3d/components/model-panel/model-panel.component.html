@@ -6,9 +6,15 @@
     <!-- Panel Header -->
     <div class="panel-header">
       <h3>Project Data</h3>
-      <button class="close-button" (click)="close()" title="Close panel">
+      <modus-wc-button
+        variant="icon"
+        button-style="borderless"
+        color="tertiary"
+        size="sm"
+        attr.title="Close panel"
+        (buttonClick)="close()">
         <i class="modus-icons">close</i>
-      </button>
+      </modus-wc-button>
     </div>
 
     <!-- Project Selector -->
@@ -124,16 +130,26 @@
             <div class="content-header">
               <h4>Project Models</h4>
               <div class="content-actions">
-                <button 
-                  class="action-icon-btn" 
-                  title="Refresh models"
+                <modus-wc-button
+                  class="action-icon-btn"
+                  variant="icon"
+                  button-style="borderless"
+                  color="tertiary"
+                  size="sm"
+                  attr.title="Refresh models"
                   [disabled]="loadingTCFiles() || !selectedProject()"
-                  (click)="selectedProject() && loadProjectFiles(selectedProject()!.id)">
+                  (buttonClick)="selectedProject() && loadProjectFiles(selectedProject()!.id)">
                   <i class="modus-icons" [class.spinning]="loadingTCFiles()">refresh</i>
-                </button>
-                <button class="action-icon-btn" title="Upload model">
+                </modus-wc-button>
+                <modus-wc-button
+                  class="action-icon-btn"
+                  variant="icon"
+                  button-style="borderless"
+                  color="tertiary"
+                  size="sm"
+                  attr.title="Upload model">
                   <i class="modus-icons">upload</i>
-                </button>
+                </modus-wc-button>
               </div>
             </div>
             
@@ -183,33 +199,45 @@
                   <div class="model-actions">
                     @if (!isValid3DModelFile(file)) {
                       <!-- Unsupported file type - show disabled button -->
-                      <button 
+                      <modus-wc-button
                         class="action-icon-btn visibility-toggle"
+                        variant="icon"
+                        button-style="borderless"
+                        color="tertiary"
+                        size="sm"
                         [disabled]="true"
-                        title="File type not supported for 3D viewing">
+                        attr.title="File type not supported for 3D viewing">
                         <i class="modus-icons">visibility_off</i>
-                      </button>
+                      </modus-wc-button>
                     } @else if (needsConversion(file) && !isFileConverted(file.id)) {
                       <!-- Conversion button for files that need conversion -->
-                      <button 
+                      <modus-wc-button
                         class="action-icon-btn conversion-btn"
+                        variant="icon"
+                        button-style="borderless"
+                        color="danger"
+                        size="sm"
                         [disabled]="isFileConversionInProgress(file.id)"
-                        [title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
-                        (click)="triggerFileConversion(file)">
+                        [attr.title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
+                        (buttonClick)="triggerFileConversion(file)">
                         @if (isFileConversionInProgress(file.id)) {
                           <div class="spinner-icon"></div>
                         } @else {
                           <i class="modus-icons">update</i>
                         }
-                      </button>
+                      </modus-wc-button>
                     } @else {
                       <!-- Load/unload button (for TRB files or already-converted files) -->
-                      <button 
+                      <modus-wc-button
                         class="action-icon-btn visibility-toggle"
                         [class.active]="isModelVisible(file.id)"
+                        variant="icon"
+                        button-style="borderless"
+                        color="tertiary"
+                        size="sm"
                         [disabled]="isModelLoading(file.id)"
-                        [title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
-                        (click)="toggleModelVisibility(file.id)">
+                        [attr.title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
+                        (buttonClick)="toggleModelVisibility(file.id)">
                         @if (isModelLoading(file.id)) {
                           <div class="spinner-icon"></div>
                         } @else {
@@ -217,12 +245,19 @@
                             {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
                           </i>
                         }
-                      </button>
+                      </modus-wc-button>
                     }
                     
-                    <button class="action-icon-btn" [disabled]="!isValid3DModelFile(file)" title="More options">
+                    <modus-wc-button
+                      class="action-icon-btn"
+                      variant="icon"
+                      button-style="borderless"
+                      color="tertiary"
+                      size="sm"
+                      [disabled]="!isValid3DModelFile(file)"
+                      attr.title="More options">
                       <i class="modus-icons">more_vert</i>
-                    </button>
+                    </modus-wc-button>
                   </div>
                 </div>
               }

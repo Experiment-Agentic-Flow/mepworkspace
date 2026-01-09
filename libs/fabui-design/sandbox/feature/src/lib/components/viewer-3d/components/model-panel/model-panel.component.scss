@@ -74,39 +74,7 @@
     color: var(--modus-primary, #0063a3);
   }
   
-  .close-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    margin: 0;
-    border: none;
-    background: transparent;
-    color: #6a6976;
-    cursor: pointer;
-    border-radius: 0.25rem;
-    transition: all 0.2s ease;
-    
-    .modus-icons {
-      font-size: 1.125rem;
-    }
-    
-    &:hover {
-      background: var(--modus-wc-color-base-200, #f3f4f6);
-      color: var(--modus-wc-color-base-content, #252a2e);
-    }
-    
-    &:active {
-      background: #e5e7eb;
-    }
-    
-    &:focus-visible {
-      outline: 2px solid var(--modus-primary, #0063a3);
-      outline-offset: 2px;
-    }
-  }
+  // Close button now uses modus-wc-button - no custom styling needed
 }
 
 // Project Selector Dropdown
@@ -440,57 +408,165 @@
     gap: 0.5rem;
     align-items: center;
     
-    .action-icon-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    modus-wc-button.action-icon-btn {
+      flex-shrink: 0;
+      --modus-wc-button-height: 1.75rem;
+      --modus-wc-button-min-height: 1.75rem;
+      --modus-wc-button-padding: 0.375rem;
       width: 1.75rem;
       height: 1.75rem;
-      padding: 0;
-      border: none;
-      background: transparent;
-      color: #6a6976;
-      cursor: pointer;
-      border-radius: 0.25rem;
-      transition: all 0.2s ease;
       
-      .modus-icons {
-        font-size: 1rem;
-      }
-      
-      &:hover {
-        background: var(--modus-wc-color-base-200, #f3f4f6);
-        color: var(--modus-wc-color-base-content, #252a2e);
-      }
-      
-      &:active,
-      &.active {
-        background: #e5e7eb;
-        color: var(--modus-primary, #0063a3);
-      }
-      
-      // Conversion button - special styling
-      &.conversion-btn {
-        color: #da212c; // Trimble red for attention
-        
-        &:hover {
-          background: #fef2f2;
-          color: #b91c1c; // Darker red on hover
-        }
-        
-        &:active {
-          background: #fee2e2;
-          color: #991b1b;
-        }
-        
-        &:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
+      // Target icons in the template
+      ::ng-deep i.modus-icons {
+        font-size: 1rem !important;
       }
     }
+  }
+}
+
+// Use :host ::ng-deep to target shadow DOM with maximum specificity for borderless buttons
+:host ::ng-deep .panel-header modus-wc-button,
+:host ::ng-deep .content-actions modus-wc-button.action-icon-btn,
+:host ::ng-deep .model-actions modus-wc-button.action-icon-btn {
+  // CSS custom properties for borderless buttons - set on the web component itself
+  --modus-wc-button-height: 1.5rem !important;
+  --modus-wc-button-min-height: 1.5rem !important;
+  --modus-wc-button-padding: 0.375rem !important;
+  --modus-wc-button-border-color: transparent !important;
+  --modus-wc-button-border-width: 0 !important;
+  --modus-wc-button-border-style: none !important;
+  --modus-wc-button-background-color: transparent !important;
+  --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+  --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+  --modus-wc-button-hover-border-color: transparent !important;
+  --modus-wc-button-active-border-color: transparent !important;
+  --modus-wc-button-focus-border-color: transparent !important;
+  --modus-wc-button-color: var(--modus-wc-color-tertiary, #6a6e79) !important;
+  --modus-wc-button-icon-color: var(--modus-wc-color-tertiary, #6a6e79) !important;
+  
+  // Target the shadow root button element
+  button,
+  .button,
+  [role="button"] {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+    min-width: 1.5rem !important;
+    min-height: 1.5rem !important;
+    padding: 0.375rem !important;
+    border: none !important;
+    border-color: transparent !important;
+    border-width: 0 !important;
+    border-style: none !important;
+    background-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
     
-    .create-btn {
+    &:hover,
+    &.hover {
+      border: none !important;
+      border-color: transparent !important;
+      border-width: 0 !important;
+      border-style: none !important;
+      background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+      background: var(--modus-wc-color-base-300, #e0e1e3) !important;
+      box-shadow: none !important;
+    }
+    
+    &:active,
+    &:focus,
+    &:focus-visible,
+    &.active,
+    &.focus {
+      border: none !important;
+      border-color: transparent !important;
+      border-width: 0 !important;
+      border-style: none !important;
+      background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+      background: var(--modus-wc-color-base-300, #e0e1e3) !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+  }
+  
+  // Target icon elements directly
+  i.modus-icons,
+  .modus-icons,
+  i {
+    font-size: 1rem !important;
+  }
+  
+  button i.modus-icons,
+  button .modus-icons,
+  button i {
+    font-size: 1rem !important;
+  }
+}
+
+// Special styling for conversion button (danger color)
+:host ::ng-deep .model-actions modus-wc-button.action-icon-btn.conversion-btn {
+  --modus-wc-button-color: var(--modus-wc-color-danger, #da212c) !important;
+  --modus-wc-button-icon-color: var(--modus-wc-color-danger, #da212c) !important;
+  --modus-wc-button-hover-background-color: rgba(218, 33, 44, 0.1) !important;
+  --modus-wc-button-active-background-color: rgba(218, 33, 44, 0.15) !important;
+  
+  button i.modus-icons,
+  button .modus-icons,
+  button i {
+    color: var(--modus-wc-color-danger, #da212c) !important;
+  }
+}
+
+// Active state for visibility toggle
+:host ::ng-deep .model-actions modus-wc-button.action-icon-btn.visibility-toggle.active {
+  --modus-wc-button-color: var(--modus-wc-color-primary, #0063a3) !important;
+  --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3) !important;
+  
+  button i.modus-icons,
+  button .modus-icons,
+  button i {
+    color: var(--modus-wc-color-primary, #0063a3) !important;
+  }
+}
+
+// Content actions - larger buttons
+.content-actions {
+  modus-wc-button.action-icon-btn {
+    --modus-wc-button-height: 1.75rem !important;
+    --modus-wc-button-min-height: 1.75rem !important;
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    
+    button,
+    .button,
+    [role="button"] {
+      width: 1.75rem !important;
+      height: 1.75rem !important;
+      min-width: 1.75rem !important;
+      min-height: 1.75rem !important;
+    }
+  }
+}
+
+// Model actions - standard size
+.model-actions {
+  modus-wc-button.action-icon-btn {
+    --modus-wc-button-height: 1.5rem !important;
+    --modus-wc-button-min-height: 1.5rem !important;
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+    
+    button,
+    .button,
+    [role="button"] {
+      width: 1.5rem !important;
+      height: 1.5rem !important;
+      min-width: 1.5rem !important;
+      min-height: 1.5rem !important;
+    }
+  }
+  
+  .create-btn {
       display: flex;
       align-items: center;
       gap: 0.375rem;

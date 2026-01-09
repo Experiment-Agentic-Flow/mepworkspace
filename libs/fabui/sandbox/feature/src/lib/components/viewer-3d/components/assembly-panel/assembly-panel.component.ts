@@ -13,7 +13,6 @@
 
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   inject,
   OnDestroy,
@@ -55,7 +54,6 @@ import {
     ModusWcTooltip,
     ModusWcSelect,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './assembly-panel.component.html',
   styleUrl: './assembly-panel.component.scss',
 })

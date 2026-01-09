@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
@@ -14,7 +14,6 @@ import { DxDataGridModule } from 'devextreme-angular';
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
   imports: [ModusWcBadge, ModusWcProgress, DxDataGridModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CardComponent {
   cards = input<ICard[]>([]);

@@ -7,33 +7,45 @@
         <i class="modus-icons">account_tree</i>
         <span>Assembly Manager</span>
       </div>
-      <button class="close-button" (click)="close()" title="Close panel">
+      <modus-wc-button
+        variant="icon"
+        button-style="borderless"
+        color="tertiary"
+        size="sm"
+        attr.title="Close panel"
+        (buttonClick)="close()">
         <i class="modus-icons">close</i>
-      </button>
+      </modus-wc-button>
     </div>
 
     <!-- Tab Navigation -->
     <div class="tab-nav">
-      <button 
+      <modus-wc-button
         class="tab-button"
         [class.active]="activeTab() === 'list'"
-        (click)="setTab('list')">
+        variant="outlined"
+        color="tertiary"
+        size="sm"
+        (buttonClick)="setTab('list')">
         <i class="modus-icons">list</i>
         <span>Assemblies</span>
         @if (allAssemblies().length > 0) {
           <modus-wc-badge color="tertiary" size="small">{{ allAssemblies().length }}</modus-wc-badge>
         }
-      </button>
-      <button 
+      </modus-wc-button>
+      <modus-wc-button
         class="tab-button"
         [class.active]="activeTab() === 'create'"
-        (click)="setTab('create')">
+        variant="outlined"
+        color="tertiary"
+        size="sm"
+        (buttonClick)="setTab('create')">
         <i class="modus-icons">add_circle</i>
         <span>Create</span>
         @if (selectedElementCount() > 0) {
           <modus-wc-badge color="primary" size="small">{{ selectedElementCount() }}</modus-wc-badge>
         }
-      </button>
+      </modus-wc-button>
     </div>
 
     <!-- Tab Content -->
@@ -89,18 +101,22 @@
 
                   <!-- Quick actions -->
                   <div class="assembly-actions">
-                    <button 
-                      class="action-btn"
-                      title="Highlight assembly"
-                      (click)="onAssemblyHighlight(assembly); $event.stopPropagation()">
+                    <modus-wc-button
+                      variant="icon"
+                      color="tertiary"
+                      size="sm"
+                      attr.title="Highlight assembly"
+                      (buttonClick)="onAssemblyHighlight(assembly); $event.stopPropagation()">
                       <i class="modus-icons">highlight</i>
-                    </button>
-                    <button 
-                      class="action-btn"
-                      title="Isolate assembly"
-                      (click)="onAssemblyIsolate(assembly); $event.stopPropagation()">
+                    </modus-wc-button>
+                    <modus-wc-button
+                      variant="icon"
+                      color="tertiary"
+                      size="sm"
+                      attr.title="Isolate assembly"
+                      (buttonClick)="onAssemblyIsolate(assembly); $event.stopPropagation()">
                       <i class="modus-icons">filter_center_focus</i>
-                    </button>
+                    </modus-wc-button>
                   </div>
                 </div>
               }
@@ -171,12 +187,13 @@
                 <label>Domain</label>
                 <div class="domain-buttons">
                   @for (option of domainOptions; track option.value) {
-                    <button 
-                      class="domain-btn"
-                      [class.active]="selectedDomain() === option.value"
-                      (click)="selectedDomain.set(option.value)">
+                    <modus-wc-button
+                      variant="outlined"
+                      [color]="selectedDomain() === option.value ? 'primary' : 'tertiary'"
+                      size="sm"
+                      (buttonClick)="selectedDomain.set(option.value)">
                       {{ option.label }}
-                    </button>
+                    </modus-wc-button>
                   }
                 </div>
               </div>

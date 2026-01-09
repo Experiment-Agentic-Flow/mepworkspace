@@ -10,27 +10,62 @@
     </div>
     <div class="header-actions">
       @if (!isDetached()) {
-        <button class="header-btn" [title]="panelLayout === 'side' ? 'Move to bottom' : 'Move to side'" (click)="toggleLayout()">
+        <modus-wc-button 
+          class="header-btn" 
+          size="sm"
+          button-style="borderless"
+          variant="icon"
+          color="primary"
+          [attr.title]="panelLayout === 'side' ? 'Move to bottom' : 'Move to side'" 
+          (buttonClick)="toggleLayout()">
           <i class="modus-icons">window_side_panel</i>
-        </button>
+        </modus-wc-button>
         
-        <button class="header-btn" title="Open in new window" (click)="detachPanel()">
+        <modus-wc-button 
+          class="header-btn" 
+          size="sm"
+          button-style="borderless"
+          variant="icon"
+          color="primary"
+          attr.title="Open in new window" 
+          (buttonClick)="detachPanel()">
           <i class="modus-icons">window_dock_undock</i>
-        </button>
+        </modus-wc-button>
       } @else {
-        <button class="header-btn" title="Return to viewer" (click)="attachPanel()">
+        <modus-wc-button 
+          class="header-btn" 
+          size="sm"
+          button-style="borderless"
+          variant="icon"
+          color="primary"
+          attr.title="Return to viewer" 
+          (buttonClick)="attachPanel()">
           <i class="modus-icons">close_fullscreen</i>
-        </button>
+        </modus-wc-button>
       }
       
-      <button class="header-btn" title="Refresh" (click)="loadBOM()">
+      <modus-wc-button 
+        class="header-btn" 
+        size="sm"
+        button-style="borderless"
+        variant="icon"
+        color="primary"
+        attr.title="Refresh" 
+        (buttonClick)="loadBOM()">
         <i class="modus-icons">refresh</i>
-      </button>
+      </modus-wc-button>
       
       @if (!isDetached()) {
-        <button class="header-btn close-btn" title="Close BOM panel" (click)="closePanel()">
+        <modus-wc-button 
+          class="header-btn close-btn" 
+          size="sm"
+          button-style="borderless"
+          variant="icon"
+          color="primary"
+          attr.title="Close BOM panel" 
+          (buttonClick)="closePanel()">
           <i class="modus-icons">close</i>
-        </button>
+        </modus-wc-button>
       }
     </div>
   </div>

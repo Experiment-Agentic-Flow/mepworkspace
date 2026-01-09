@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, OnDestroy, CUSTOM_ELEMENTS_SCHEMA, effect, Output, EventEmitter } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, effect, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 
@@ -6,7 +6,6 @@ import { BomPanelComponent } from '../bom-panel/bom-panel.component';
   selector: 'fabui-resizable-bom-panel',
   standalone: true,
   imports: [CommonModule, BomPanelComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './resizable-bom-panel.component.html',
   styleUrls: ['./resizable-bom-panel.component.scss']
 })

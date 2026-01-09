@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, InputSignal, output, signal } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ModalComponent } from '@hcworkspace/fabui/shared/feature';
@@ -32,7 +32,6 @@ interface SelectOption {
     ModusWcDate,
     ModusWcDateFormatPipe,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './project-create-modal.component.html',
   styleUrls: ['./project-create-modal.component.scss'],
