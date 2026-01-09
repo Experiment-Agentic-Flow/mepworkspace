@@ -25,7 +25,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
       get assemblyCatalog() {
         return signal(Catalog.Assemblies);
       },
-      assemblyCatalog$: assemblyCatalogSubject,
       isAllAbsoluteAssembly$: of(false),
       isAssemblyDefinitionChanged$: of(false),
       assemblyCount$: of(null),
