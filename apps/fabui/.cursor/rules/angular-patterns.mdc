@@ -67,16 +67,90 @@ Use modern control flow syntax:
 
 ## Signal-Based Reactivity
 
-### Use Signals for State
+### Reactive State Strategy (IMPORTANT)
+
+**Signals are the preferred reactive state mechanism for components.** Use this decision guide:
+
+| Data Source | Component State | Template Access | When to Use |
+|-------------|----------------|-----------------|-------------|
+| Facade observables | Subscribe → update signals | `{{ signal() }}` | **Default for feature components** |
+| Simple one-time fetch | Async pipe | `data$ \| async` | Display-only, no transformation |
+| Local UI state | Signals directly | `{{ signal() }}` | Toggles, counters, local flags |
+| Complex RxJS transforms | RxJS → signals | `{{ signal() }}` | Heavy stream manipulation |
+
+### ✅ Canonical Pattern: Facade → Signals
+
+**This is the recommended pattern for feature components:**
+
+```typescript
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DataFacade } from '@hcworkspace/fabui/shared/data-access';
+
+export class FeatureComponent {
+  // Local signals for template binding
+  data = signal<DataType[]>([]);
+  loading = signal(false);
+  error = signal<string | null>(null);
+  
+  // Inject Facade - NEVER inject Store or Services directly
+  private readonly facade = inject(DataFacade);
+  
+  constructor() {
+    // Subscribe to facade observables, update local signals
+    this.facade.data$
+      .pipe(takeUntilDestroyed())
+      .subscribe(data => this.data.set(data));
+    
+    this.facade.loading$
+      .pipe(takeUntilDestroyed())
+      .subscribe(loading => this.loading.set(loading));
+    
+    this.facade.error$
+      .pipe(takeUntilDestroyed())
+      .subscribe(error => this.error.set(error));
+  }
+  
+  loadData(): void {
+    this.facade.loadData();
+  }
+}
+```
+
+**Template uses signals (not async pipe):**
+```html
+@if (loading()) {
+  <modus-wc-progress></modus-wc-progress>
+}
+
+@if (error(); as err) {
+  <div class="error">{{ err }}</div>
+}
+
+@for (item of data(); track item.id) {
+  <fabui-item-card [item]="item"></fabui-item-card>
+}
+```
+
+### Use Signals for Local State
 ```typescript
 import { signal, computed } from '@angular/core';
 
 export class ExampleComponent {
+  // Local UI state as signals
   count = signal(0);
+  isExpanded = signal(false);
+  selectedId = signal<string | null>(null);
+  
+  // Computed values derived from signals
   doubleCount = computed(() => this.count() * 2);
   
   increment() {
     this.count.update(n => n + 1);
+  }
+  
+  toggle() {
+    this.isExpanded.update(v => !v);
   }
 }
 ```
@@ -110,14 +184,27 @@ export class ExampleComponent {
 <div>{{ calculateTotal(item) }}</div>
 ```
 
-### Use Async Pipe for Observables
+### Async Pipe: When Appropriate
+
+**Use async pipe for simple, display-only scenarios:**
 ```html
-<!-- ✅ CORRECT -->
-@if (data$ | async; as data) {
+<!-- ✅ OK: Simple display, no transformation needed -->
+@if (simpleData$ | async; as data) {
   <div>{{ data.name }}</div>
 }
+```
 
-<!-- ❌ WRONG: Manual subscription -->
+**Prefer signals for most cases (see Reactive State Strategy above):**
+```html
+<!-- ✅ BETTER: Signal-based (recommended for feature components) -->
+@if (data(); as data) {
+  <div>{{ data.name }}</div>
+}
+```
+
+**❌ AVOID: Unmanaged observable in template without async pipe:**
+```html
+<!-- ❌ WRONG: No subscription management -->
 <div>{{ data?.name }}</div>
 ```
 
@@ -160,37 +247,77 @@ function getById<T>(id: string, items: T[]): T | undefined {
 
 ## Dependency Injection
 
-### Constructor Injection
+### Inject Function (Preferred)
 ```typescript
+import { inject } from '@angular/core';
+
+export class ExampleComponent {
+  // ✅ CORRECT: Modern inject() function
+  private readonly router = inject(Router);
+  private readonly facade = inject(DataFacade);
+}
+```
+
+### FAB UI: Always Inject Facades
+
+**NEVER inject services or Store directly. Use Facades:**
+
+```typescript
+// ✅ CORRECT: Inject Facade
+export class FeatureComponent {
+  private readonly projectsFacade = inject(ProjectsFacade);
+}
+
+// ❌ WRONG: Direct service injection
+export class FeatureComponent {
+  private readonly projectsService = inject(ProjectsService); // NO!
+  private readonly store = inject(Store); // NO!
+}
+```
+
+### Constructor Injection (Legacy)
+```typescript
+// Still valid but prefer inject() function above
 export class ExampleComponent {
   constructor(
-    private dataService: DataService,
+    private facade: DataFacade,
     private router: Router
   ) {}
 }
 ```
 
-### Inject Function (Modern)
-```typescript
-import { inject } from '@angular/core';
-
-export class ExampleComponent {
-  private dataService = inject(DataService);
-  private router = inject(Router);
-}
-```
-
 ## RxJS Best Practices
 
-### Unsubscribe Pattern
+### Subscription Cleanup with takeUntilDestroyed
+
+**ALWAYS use `takeUntilDestroyed()` when subscribing to observables:**
+
 ```typescript
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+export class FeatureComponent {
+  private readonly facade = inject(DataFacade);
+  
+  // Local signals updated from facade
+  data = signal<DataType[]>([]);
+  
+  constructor() {
+    // ✅ CORRECT: takeUntilDestroyed in constructor (no DestroyRef needed)
+    this.facade.data$
+      .pipe(takeUntilDestroyed())
+      .subscribe(data => this.data.set(data));
+  }
+}
+```
+
+**If subscribing outside constructor, inject DestroyRef:**
+```typescript
 export class ExampleComponent {
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
   
   ngOnInit() {
-    this.dataService.getData()
+    // ✅ CORRECT: Pass destroyRef when not in constructor
+    someObservable$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(data => {
         // Handle data
@@ -199,10 +326,19 @@ export class ExampleComponent {
 }
 ```
 
-### Prefer Async Pipe
-- Automatically subscribes and unsubscribes
-- Marks component for change detection
-- Cleaner template code
+### When to Use Each Pattern
+
+| Pattern | Use When | Example |
+|---------|----------|---------|
+| Facade → signals | Feature components with state | `facade.data$.subscribe(d => signal.set(d))` |
+| Async pipe | Simple display-only templates | `@if (simple$ \| async; as data)` |
+| takeUntilDestroyed | Any manual subscription | Required for cleanup |
+
+### Prefer Signals Over Async Pipe for State
+- Signals provide better DX and type safety
+- Easier to combine and transform
+- Works seamlessly with Angular's new reactivity model
+- Use async pipe only for simple, isolated template bindings
 
 ## Change Detection
 

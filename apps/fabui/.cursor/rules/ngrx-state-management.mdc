@@ -1,6 +1,14 @@
 ---
 alwaysApply: true
 ---
+# NgRx State Management
+
+> **Authority:** This file is the **authoritative source** for CREATING NgRx state (actions, effects, reducers, selectors, facade).
+> 
+> For USING NgRx in components (signals, subscription patterns), see `fabui-modern-patterns.mdc`.
+
+---
+
 ## 🎯 The Facade Pattern (Required)
 
 ### ✅ Always Use the Facade
@@ -498,11 +506,15 @@ constructor(private facade: DataAccessFacade) {
 
 ---
 
-## 🔗 Related Patterns
+## 🔗 Related Documentation
 
-- **Angular Patterns** → See `.cursor/rules/angular-patterns.mdc`
-- **FAB UI Architecture** → See `.cursor/rules/fabui-architecture.mdc`
-- **Testing Standards** → See `.cursor/rules/testing-standards.mdc`
+| Topic | Authoritative File |
+|-------|-------------------|
+| **Using NgRx in Components** | `fabui-modern-patterns.mdc` |
+| **Component Modularization** | `component-architecture-patterns.mdc` |
+| **FAB UI Architecture** | `fabui-architecture.mdc` |
+| **Angular Patterns** | `angular-patterns.mdc` |
+| **Testing Standards** | `testing-standards.mdc` |
 
 ---
 
@@ -511,3 +523,7 @@ constructor(private facade: DataAccessFacade) {
 - [NgRx Documentation](https://ngrx.io)
 - [Nx NgRx Plugin](https://nx.dev/packages/angular/generators/ngrx)
 - [Facade Pattern](https://ngrx.io/guide/eslint-plugin/rules/use-effects-lifecycle-interface)
+
+---
+
+**Last Updated:** January 9, 2026

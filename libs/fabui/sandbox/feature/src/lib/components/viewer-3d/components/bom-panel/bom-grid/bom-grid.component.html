@@ -1,173 +1,43 @@
 <!-- BOM Grid Component -->
 <div class="bom-grid-container">
   <!-- Toolbar -->
-  <div class="bom-toolbar" [class.collapsed]="toolbarCollapsed()">
-    <!-- Search -->
-    <div class="toolbar-section search-section">
-      <div class="search-input-wrapper">
-        <i class="modus-icons search-icon">search</i>
-        <input 
-          type="text"
-          class="search-input"
-          placeholder="Search by part #, name, material..."
-          [value]="searchTerm()"
-          (input)="onSearchChange($event)" />
-      </div>
-    </div>
-    
-    <!-- Collapse Toggle Button -->
-    <button 
-      class="toolbar-collapse-toggle"
-      [title]="toolbarCollapsed() ? 'Expand filters' : 'Collapse filters'"
-      (click)="toggleToolbarCollapse()">
-      <i class="modus-icons">{{ toolbarCollapsed() ? 'expand_more' : 'expand_less' }}</i>
-    </button>
-    
-    <!-- Collapsible Sections -->
-    @if (!toolbarCollapsed()) {
-      <!-- Filters -->
-      <div class="toolbar-section filters-section">
-      <!-- Category Filter -->
-      <select 
-        class="filter-select filter-category"
-        [value]="filterCategory()"
-        (change)="onCategoryFilterChange($event)">
-        @for (option of categoryOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-      
-      <!-- Work Package Filter -->
-      <select 
-        class="filter-select filter-work-package"
-        [value]="filterWorkPackage()"
-        (change)="onWorkPackageFilterChange($event)">
-        @for (option of workPackageOptions(); track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-      
-      <!-- Assembly Filter -->
-      <select 
-        class="filter-select filter-assembly"
-        [value]="filterSpool()"
-        (change)="onSpoolFilterChange($event)">
-        @for (option of spoolOptions(); track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-      
-      <!-- Status Filter -->
-      <select 
-        class="filter-select filter-status"
-        [value]="filterStatus()"
-        (change)="onStatusFilterChange($event)">
-        @for (option of statusOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-    </div>
-    
-    <!-- Group By -->
-    <div class="toolbar-section group-section">
-      <label class="group-label">Group by:</label>
-      <select 
-        class="filter-select filter-group-by"
-        [value]="groupBy()"
-        (change)="onGroupByChange($event)">
-        @for (option of groupOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-    </div>
-    
-    <!-- Data Load Size Selector -->
-    <div class="toolbar-section load-size-section">
-      <label class="load-size-label">Load:</label>
-      <select 
-        class="filter-select filter-load-size"
-        [value]="itemCount"
-        (change)="onDataLoadCountChange($event)">
-        <option value="100">100 items</option>
-        <option value="500">500 items</option>
-        <option value="1000">1,000 items</option>
-        <option value="2000">2,000 items</option>
-        <option value="5000">5,000 items</option>
-        <option value="10000">10,000 items</option>
-      </select>
-    </div>
-    
-    <!-- Actions -->
-    <div class="toolbar-section actions-section">
-      <!-- Auto-Select Toggle -->
-      <label class="auto-select-toggle">
-        <span class="toggle-label">Auto-select</span>
-        <input 
-          type="checkbox"
-          class="toggle-input"
-          [checked]="autoSelectEnabled"
-          (change)="onAutoSelectToggle()" />
-        <span class="toggle-slider"></span>
-      </label>
-      
-      <div class="action-buttons">
-        <button class="action-btn action-btn-primary" title="Import from CSV/Excel" (click)="openImport()">
-          <i class="modus-icons">upload</i>
-          <span>Import</span>
-        </button>
-        
-        <button class="action-btn" title="Show/Hide Columns" (click)="toggleColumnChooser()">
-          <i class="modus-icons">columns</i>
-        </button>
-        
-        <button class="action-btn" title="Export to CSV" (click)="exportToCSV()">
-          <i class="modus-icons">download</i>
-          <span>Export</span>
-        </button>
-        
-        <button class="action-btn" title="Clear Filters" (click)="clearFilters()">
-          <i class="modus-icons">filter_off</i>
-        </button>
-      </div>
-    </div>
-    }
-  </div>
+  <fabui-bom-grid-toolbar
+    [searchTerm]="searchTerm()"
+    [collapsed]="toolbarCollapsed()"
+    [categoryFilter]="filterCategory()"
+    [workPackageFilter]="filterWorkPackage()"
+    [spoolFilter]="filterSpool()"
+    [statusFilter]="filterStatus()"
+    [groupBy]="groupBy()"
+    [loadSize]="itemCount"
+    [autoSelectEnabled]="autoSelectEnabled"
+    [categoryOptions]="categoryOptions"
+    [workPackageOptions]="workPackageOptions()"
+    [spoolOptions]="spoolOptions()"
+    [statusOptions]="statusOptions"
+    [groupOptions]="groupOptions"
+    (searchChanged)="onSearchChange($event)"
+    (collapseToggled)="toggleToolbarCollapse()"
+    (categoryChanged)="onCategoryFilterChange($event)"
+    (workPackageChanged)="onWorkPackageFilterChange($event)"
+    (spoolChanged)="onSpoolFilterChange($event)"
+    (statusChanged)="onStatusFilterChange($event)"
+    (groupByChanged)="onGroupByChange($event)"
+    (loadSizeChanged)="onDataLoadCountChange($event)"
+    (autoSelectToggled)="onAutoSelectToggle()"
+    (importRequested)="openImport()"
+    (columnChooserRequested)="toggleColumnChooser()"
+    (exportRequested)="exportToCSV()"
+    (clearFiltersRequested)="clearFilters()">
+  </fabui-bom-grid-toolbar>
   
   <!-- Summary Bar -->
-  <div class="summary-bar">
-    <div class="summary-item">
-      <span class="summary-value">{{ summary().totalItems | number }}</span>
-      <span class="summary-label">Items</span>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-item">
-      <span class="summary-value">{{ summary().totalQuantity | number }}</span>
-      <span class="summary-label">Total Qty</span>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-item">
-      <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
-      <span class="summary-label">Total Weight</span>
-    </div>
-    
-    @if (selectedItems().length > 0) {
-      <div class="summary-divider"></div>
-      <div class="summary-item selected">
-        <span class="summary-value">{{ selectedItems().length }}</span>
-        <span class="summary-label">Selected</span>
-      </div>
-      <div class="selected-actions">
-        <button class="selected-action-btn" (click)="createAssembly()" title="Create Assembly from Selected">
-          <i class="modus-icons">add_circle</i>
-          <span>Create Assembly</span>
-        </button>
-        <button class="selected-action-btn" (click)="createWorkPackage()" title="Create Work Package from Selected">
-          <i class="modus-icons">folder_new</i>
-          <span>Create Work Package</span>
-        </button>
-      </div>
-    }
-  </div>
+  <fabui-bom-grid-summary
+    [summary]="summary()"
+    [selectedItems]="selectedItems()"
+    (createAssemblyRequested)="createAssembly()"
+    (createWorkPackageRequested)="createWorkPackage()">
+  </fabui-bom-grid-summary>
   
   <!-- Data Grid -->
   <div class="grid-wrapper">

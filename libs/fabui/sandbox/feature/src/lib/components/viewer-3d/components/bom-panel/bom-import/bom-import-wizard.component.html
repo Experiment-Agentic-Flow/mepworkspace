@@ -22,318 +22,58 @@
       
       <!-- STEP 1: Upload -->
       @if (currentStep() === 'upload') {
-        <div class="upload-step">
-          <div class="upload-area" 
-               [class.has-file]="selectedFile()"
-               (click)="fileInput.click()">
-            <i class="modus-icons">upload_file</i>
-            @if (selectedFile(); as file) {
-              <div class="file-info">
-                <p class="file-name">{{ file.name }}</p>
-                <p class="file-size">{{ formatFileSize(file.size) }}</p>
-              </div>
-            } @else {
-              <p class="upload-text">Click to select a CSV or Excel file</p>
-              <p class="upload-hint">Supported formats: .csv, .xlsx (up to 10MB)</p>
-            }
-            <input #fileInput
-                   type="file"
-                   accept=".csv,.xlsx,.xls"
-                   style="display: none"
-                   (change)="onFileSelected($event)">
-          </div>
-
-          <div class="upload-options">
-            <h4>Import Options</h4>
-            
-            <div class="option-row">
-              <modus-wc-checkbox
-                [attr.checked]="hasHeaders() ? true : null"
-                (checkboxClick)="onHasHeadersChange($event)">
-                First row contains headers
-              </modus-wc-checkbox>
-            </div>
-
-            <div class="option-row">
-              <label for="csv-delimiter">CSV Delimiter:</label>
-              <select 
-                id="csv-delimiter"
-                class="delimiter-select"
-                [value]="delimiter()"
-                (change)="onDelimiterChange($event)">
-                <option value=",">Comma (,)</option>
-                <option value=";">Semicolon (;)</option>
-                <option value="\t">Tab</option>
-                <option value="|">Pipe (|)</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <fabui-bom-import-upload
+          [initialHasHeaders]="hasHeaders()"
+          [initialDelimiter]="delimiter()"
+          (fileSelected)="onFileSelected($event)"
+          (hasHeadersChanged)="onHasHeadersChanged($event)"
+          (delimiterChanged)="onDelimiterChanged($event)">
+        </fabui-bom-import-upload>
       }
 
       <!-- STEP 2: Preview -->
-      @if (currentStep() === 'preview' && parsedData(); as data) {
-        <div class="preview-step">
-          <modus-wc-alert [attr.message]="'Found ' + data.rowCount + ' rows and ' + data.columnCount + ' columns'"></modus-wc-alert>
-          
-          <div class="data-preview">
-            <h4>Data Preview (first 10 rows)</h4>
-            <div class="table-scroll">
-              <table class="preview-table">
-                <thead>
-                  <tr>
-                    @for (header of data.headers; track header) {
-                      <th>{{ header }}</th>
-                    }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of data.preview; track $index) {
-                    <tr>
-                      @for (cell of row; track $index) {
-                        <td>{{ cell }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+      @if (currentStep() === 'preview') {
+        <fabui-bom-import-preview
+          [parsedData]="parsedData()">
+        </fabui-bom-import-preview>
       }
 
       <!-- STEP 3: Mapping -->
-      @if (currentStep() === 'mapping' && parsedData(); as data) {
-        <div class="mapping-step">
-          <div class="template-selector">
-            <label for="template-select">Use a template:</label>
-            <select
-              id="template-select"
-              class="template-select"
-              [value]="selectedTemplate()"
-              (change)="onTemplateChange($event)">
-              @for (template of templates; track template.id) {
-                <option [value]="template.id">{{ template.name }} - {{ template.description }}</option>
-              }
-            </select>
-          </div>
-
-          <modus-wc-alert [attr.message]="'Map your file columns to BOM fields. Fields marked with * are required.'"></modus-wc-alert>
-
-          <div class="mapping-grid">
-            <div class="mapping-header">
-              <div class="col-source">File Column</div>
-              <div class="col-samples">Sample Data</div>
-              <div class="col-target">Maps To</div>
-            </div>
-
-            @for (preview of columnPreviews(); track preview.name) {
-              <div class="mapping-row">
-                <div class="col-source">
-                  <strong>{{ preview.name }}</strong>
-                  <span class="col-type">{{ preview.detectedType }}</span>
-                </div>
-                
-                <div class="col-samples">
-                  @for (sample of preview.samples.slice(0, 3); track $index) {
-                    <span class="sample-value">{{ sample }}</span>
-                  }
-                </div>
-                
-                <div class="col-target">
-                  <select
-                    class="field-selector"
-                    [value]="getMappingForColumn(preview.name)"
-                    (change)="onMappingChange(preview.name, $any($event.target).value)">
-                    @for (field of getAvailableFields(); track field.value) {
-                      <option [value]="field.value">{{ field.label }}</option>
-                    }
-                  </select>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
+      @if (currentStep() === 'mapping') {
+        <fabui-bom-import-mapping
+          [parsedData]="parsedData()"
+          [columnPreviews]="columnPreviews()"
+          [initialMappings]="columnMappings()"
+          (mappingsChanged)="onMappingsChanged($event)">
+        </fabui-bom-import-mapping>
       }
 
       <!-- STEP 4: Validation -->
-      @if (currentStep() === 'validation' && validationResult(); as result) {
-        <div class="validation-step">
-          <div class="validation-summary">
-            <div class="summary-card" [class.success]="result.isValid">
-              <i class="modus-icons">{{ result.isValid ? 'check_circle' : 'error' }}</i>
-              <div class="summary-content">
-                <h3>{{ result.isValid ? 'Validation Passed' : 'Validation Issues Found' }}</h3>
-                <p>{{ result.validRows }} of {{ result.totalRows }} rows are valid</p>
-              </div>
-            </div>
-
-            <div class="summary-stats">
-              <div class="stat">
-                <span class="stat-label">Total Rows:</span>
-                <span class="stat-value">{{ result.totalRows }}</span>
-              </div>
-              <div class="stat success">
-                <span class="stat-label">Valid:</span>
-                <span class="stat-value">{{ result.validRows }}</span>
-              </div>
-              <div class="stat error">
-                <span class="stat-label">Invalid:</span>
-                <span class="stat-value">{{ result.invalidRows }}</span>
-              </div>
-              <div class="stat warning">
-                <span class="stat-label">Warnings:</span>
-                <span class="stat-value">{{ result.warnings.length }}</span>
-              </div>
-            </div>
-          </div>
-
-          @if (result.errors.length > 0) {
-            <div class="validation-errors">
-              <h4>Errors ({{ result.errors.length }})</h4>
-              <div class="error-list">
-                @for (error of result.errors.slice(0, 20); track $index) {
-                  <div class="error-item">
-                    <i class="modus-icons">error</i>
-                    <div class="error-content">
-                      <strong>Row {{ error.row }}@if (error.field) {<span> - {{ error.field }}</span>}</strong>
-                      <p>{{ error.message }}</p>
-                    </div>
-                  </div>
-                }
-                @if (result.errors.length > 20) {
-                  <p class="more-errors">... and {{ result.errors.length - 20 }} more errors</p>
-                }
-              </div>
-
-              <div class="error-options">
-                <modus-wc-checkbox
-                  [attr.checked]="skipErrors() ? true : null"
-                  (checkboxClick)="onSkipErrorsChange($event)">
-                  Skip rows with errors and import valid rows only
-                </modus-wc-checkbox>
-              </div>
-            </div>
-          }
-
-          @if (result.warnings.length > 0) {
-            <div class="validation-warnings">
-              <h4>Warnings ({{ result.warnings.length }})</h4>
-              <div class="warning-list">
-                @for (warning of result.warnings.slice(0, 10); track $index) {
-                  <div class="warning-item">
-                    <i class="modus-icons">warning</i>
-                    <div class="warning-content">
-                      <strong>Row {{ warning.row }}</strong>
-                      <p>{{ warning.message }}</p>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          @if (result.previewItems.length > 0) {
-            <div class="preview-items">
-              <h4>Preview of Valid Items</h4>
-              <div class="table-scroll">
-                <table class="preview-table">
-                  <thead>
-                    <tr>
-                      <th>Part Number</th>
-                      <th>Name</th>
-                      <th>Category</th>
-                      <th>Quantity</th>
-                      <th>Size</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of result.previewItems; track item.id) {
-                      <tr>
-                        <td>{{ item.partNumber }}</td>
-                        <td>{{ item.name }}</td>
-                        <td>{{ item.category }}</td>
-                        <td>{{ item.quantity }}</td>
-                        <td>{{ item.size || '-' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          }
-        </div>
+      @if (currentStep() === 'validation') {
+        <fabui-bom-import-validation
+          [validationResult]="validationResult()"
+          [initialSkipErrors]="skipErrors()"
+          (skipErrorsChanged)="onSkipErrorsChanged($event)">
+        </fabui-bom-import-validation>
       }
 
       <!-- STEP 5: Confirm -->
       @if (currentStep() === 'confirm') {
-        <div class="confirm-step">
-          <div class="confirm-icon">
-            <i class="modus-icons">assignment</i>
-          </div>
-          <h3>Ready to Import</h3>
-          <p>Please review the import settings before proceeding:</p>
-
-          <div class="confirm-details">
-            <div class="detail-row">
-              <span class="detail-label">File:</span>
-              <span class="detail-value">{{ selectedFile()?.name }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Total Rows:</span>
-              <span class="detail-value">{{ parsedData()?.rowCount }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Valid Rows:</span>
-              <span class="detail-value">{{ validationResult()?.validRows }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Skip Errors:</span>
-              <span class="detail-value">{{ skipErrors() ? 'Yes' : 'No' }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Mapped Columns:</span>
-              <span class="detail-value">{{ columnMappings().length }}</span>
-            </div>
-          </div>
-
-          @if (processing()) {
-            <div class="importing-status">
-              <modus-wc-progress [attr.text]="'Importing...'"></modus-wc-progress>
-            </div>
-          }
-        </div>
+        <fabui-bom-import-confirm
+          [selectedFile]="selectedFile()"
+          [parsedData]="parsedData()"
+          [validationResult]="validationResult()"
+          [columnMappings]="columnMappings()"
+          [skipErrors]="skipErrors()"
+          [processing]="processing()">
+        </fabui-bom-import-confirm>
       }
 
       <!-- STEP 6: Complete -->
-      @if (currentStep() === 'complete' && importResult(); as result) {
-        <div class="complete-step">
-          <div class="success-icon">
-            <i class="modus-icons">check_circle</i>
-          </div>
-          <h3>Import Complete!</h3>
-          
-          <div class="result-summary">
-            <div class="result-stat success">
-              <span class="stat-label">Items Imported:</span>
-              <span class="stat-value">{{ result.itemsImported }}</span>
-            </div>
-            @if (result.itemsSkipped > 0) {
-              <div class="result-stat warning">
-                <span class="stat-label">Items Skipped:</span>
-                <span class="stat-value">{{ result.itemsSkipped }}</span>
-              </div>
-            }
-            <div class="result-stat">
-              <span class="stat-label">Duration:</span>
-              <span class="stat-value">{{ result.duration.toFixed(0) }}ms</span>
-            </div>
-          </div>
-
-          @if (result.errors.length > 0) {
-            <modus-wc-alert [attr.message]="result.itemsSkipped + ' rows were skipped due to errors'"></modus-wc-alert>
-          }
-        </div>
+      @if (currentStep() === 'complete') {
+        <fabui-bom-import-complete
+          [importResult]="importResult()">
+        </fabui-bom-import-complete>
       }
 
     </div>
