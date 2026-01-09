@@ -25,7 +25,7 @@ export class CoreTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
   isMeasureLinked$: Observable<boolean>;
-  graphicalTakeoff = signal(false); // HON-1234 - Investigate if we can avoid leaking graphical takeoff state into core takeoff
+  graphicalTakeoff = signal(false); // HON-35779 - Investigate avoid leaking graphical takeoff state into core takeoff
   panelCommitted$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
 

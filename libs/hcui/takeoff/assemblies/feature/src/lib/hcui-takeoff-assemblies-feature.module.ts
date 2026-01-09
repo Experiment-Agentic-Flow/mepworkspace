@@ -22,7 +22,7 @@ import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-pan
 import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
 import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
 import { DesignationTakeoffSearchComponent } from './container/designation-takeoff-search/designation-takeoff-search.component';
-import { featureScopeFactory } from '../../../data-access/src/lib/transloco.scope';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [

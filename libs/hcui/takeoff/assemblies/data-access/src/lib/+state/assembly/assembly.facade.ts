@@ -10,7 +10,6 @@ export class AssemblyFacade {
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
   assemblyType$: Observable<AssemblyType>;
-  assemblyCatalog$: Observable<string>;
   assemblyCatalog: Signal<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
 
@@ -28,7 +27,6 @@ export class AssemblyFacade {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
-    this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
     this.hasUnsavedChanges$ = this.store.select(AssemblyTakeoffQuery.getHasUnsavedChanges);
