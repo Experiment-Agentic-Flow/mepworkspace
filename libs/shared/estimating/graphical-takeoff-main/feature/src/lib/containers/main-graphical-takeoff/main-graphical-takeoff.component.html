@@ -215,6 +215,12 @@
     [config]="snackbarService.linkedViewSecondConfig"
   ></mep-snackbar>
 
+  @if (snackbarService.createEndpointOnDrawingSnackbarConfig) {
+    <mep-snackbar
+      (snackbarCancel)="onCancelCreateEndpointOnDrawing()"
+      [config]="snackbarService.createEndpointOnDrawingSnackbarConfig"
+    ></mep-snackbar>
+  }
   @if (snackbarService.selectEndpointSnackbarConfig) {
     <mep-snackbar
       (snackbarCancel)="onCancelSelectEndpoint()"
@@ -222,7 +228,11 @@
     ></mep-snackbar>
   }
 
-  @if (!snackbarService.selectEndpointSnackbarConfig && (multipleAnnotationGroupsSelectedConfig$ | async)) {
+  @if (
+    !snackbarService.selectEndpointSnackbarConfig &&
+    !snackbarService.createEndpointOnDrawingSnackbarConfig &&
+    (multipleAnnotationGroupsSelectedConfig$ | async)
+  ) {
     <mep-snackbar [config]="multipleAnnotationGroupsSelectedConfig$ | async"></mep-snackbar>
   }
 
