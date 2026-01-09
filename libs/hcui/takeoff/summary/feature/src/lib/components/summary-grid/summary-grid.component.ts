@@ -62,7 +62,7 @@ import saveAs from 'file-saver';
 import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { DialogResult, MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -155,8 +155,8 @@ export class SummaryGridComponent implements OnInit {
   private isColumnFilterActive = false;
   private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-  private isApplyingConfirmedEdit = false; // Flag to prevent recursive dialog showing
-  private isGroupEditDialogOpen = false; // Flag to prevent multiple dialogs
+  private isApplyingConfirmedEdit = false; // Flag to prevent recursive edit handling
+  private isGroupEditWarningDialogOpen = false; // Flag to prevent multiple dialogs
   private readonly unsupportedSupplierPricingCatalogs = this.isSupplierPricingEnabled()
     ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
@@ -370,8 +370,8 @@ export class SummaryGridComponent implements OnInit {
     }
 
     // Skip dialog if we're programmatically applying a confirmed edit or if dialog is already open
-    if (this.isApplyingConfirmedEdit || this.isGroupEditDialogOpen) {
-      if (this.isGroupEditDialogOpen) {
+    if (this.isApplyingConfirmedEdit || this.isGroupEditWarningDialogOpen) {
+      if (this.isGroupEditWarningDialogOpen) {
         event.cancel = true;
       }
       return;
@@ -399,18 +399,18 @@ export class SummaryGridComponent implements OnInit {
     }
 
     event.cancel = true;
-    this.isGroupEditDialogOpen = true;
+    this.isGroupEditWarningDialogOpen = true;
 
     this.showGroupEditConfirmationDialog()
       .pipe(take(1))
       .subscribe((result) => {
-        this.isGroupEditDialogOpen = false;
+        this.isGroupEditWarningDialogOpen = false;
         this.handleGroupEditDialogResult(result, event, updatePropertyName, newValue);
       });
   }
 
   private showGroupEditConfirmationDialog() {
-    return this.dialogService.customDialog(
+    return this.dialogService.customDialogWithDontShowAgain(
       createDialogOptions({
         title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
         message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
@@ -427,15 +427,15 @@ export class SummaryGridComponent implements OnInit {
     ).afterClosed$;
   }
 
-  private handleGroupEditDialogResult(result: any, event: any, updatePropertyName: string, newValue: any): void {
-    if (typeof result === 'object' && result !== null && result.confirmed) {
+  private handleGroupEditDialogResult(result: DialogResult, event: any, updatePropertyName: string, newValue: any): void {
+    if (result !== null && result.confirmed) {
       this.applyConfirmedEdit(event, updatePropertyName, newValue);
     } else {
       this.cancelEdit();
     }
 
     // Store preference if checkbox was checked
-    if (typeof result === 'object' && result !== null && result.dontShowAgain) {
+    if (result !== null && result.dontShowAgain) {
       localStorage.setItem(summaryGrid_dontShowGroupEditWarning, 'true');
     }
   }
