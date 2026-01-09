@@ -1,6 +1,6 @@
 {
-  "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
-  "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
+  "discountMultiplierGreater": "La valeur doit être comprise entre 0 et 10",
+  "netPrice": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
   "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
@@ -125,6 +125,7 @@
     "searchForReplacementTitle": "Rechercher un remplacement",
     "assemblyToReplace": "Assemblage à remplacer",
     "selectReplacement": "Remplacement sélectionné",
+    "replaceCheckboxText": "Remplacer tous les assemblages identiques {{numberOfAssemblies}} dans la piste d'audit",
     "grid": {
       "takeoffType": "Type de décollage",
       "count": "Nombre",

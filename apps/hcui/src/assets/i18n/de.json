@@ -235,10 +235,7 @@
       "showAllRows": "Alle Zeilen anzeigen",
       "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
       "itemsFilteredOn": "Artikel gefiltert nach",
-      "clear": "Löschen",
-      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
-      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer",
-      "summaryUserLaborTooltip": "Labor set by user"
+      "clear": "Löschen"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -281,6 +278,7 @@
     "pricing": {
       "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+      "noApprovedDistributors": "To get prices, add suppliers in My Suppliers first",
       "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
       "getPriceTrialUserTooltip": "Die Funktion \"Preise ermitteln\" ist für Testnutzer nicht verfügbar"
     },

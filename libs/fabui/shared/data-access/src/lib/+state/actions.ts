@@ -1,14 +1,42 @@
 import { createAction, props } from '@ngrx/store';
 import { Project } from '../models/project.model';
-import { User } from '../models/user.model';
 import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
+
+export const getPicklists = createAction('[FabShared] Get Picklists', props<{ listNames: string[] }>());
+export const getPicklistsSuccess = createAction(
+  '[FabShared] Get Picklists Success',
+  props<{
+    lists: {
+      listName: string;
+      list: { key: string; value: string }[];
+    }[];
+  }>()
+);
+export const getPicklistsFailure = createAction('[FabShared] Get Picklists Failure', props<{ error: any }>());
+
+// *** IMPORTANT ***
+// shared/data-access is currently only used by the Sandbox projects-demo component.
+// The actions below will be dropped in the future.
 
 export const getSampleStrings = createAction('[DataAccess] Get Sample Strings');
-export const getSampleStringsSuccess = createAction('[DataAccess] Get Sample Strings Success', props<{ strings: string[] }>());
+export const getSampleStringsSuccess = createAction(
+  '[DataAccess] Get Sample Strings Success',
+  props<{ strings: string[] }>()
+);
 export const getSampleStringsFailure = createAction('[DataAccess] Get Sample Strings Failure', props<{ error: any }>());
 
-export const getProjects = createAction('[DataAccess] Get Projects', props<{ page?: number, pageSize?: number }>());
-export const getProjectsSuccess = createAction('[DataAccess] Get Projects Success', props<{ projects: Project[], totalCount: number, totalActiveProjects: number, totalAvgCompletion: number, append?: boolean }>());
+export const getProjects = createAction('[DataAccess] Get Projects', props<{ page?: number; pageSize?: number }>());
+export const getProjectsSuccess = createAction(
+  '[DataAccess] Get Projects Success',
+  props<{
+    projects: Project[];
+    totalCount: number;
+    totalActiveProjects: number;
+    totalAvgCompletion: number;
+    append?: boolean;
+  }>()
+);
 export const getProjectsFailure = createAction('[DataAccess] Get Projects Failure', props<{ error: any }>());
 
 export const getUsers = createAction('[DataAccess] Get Users');

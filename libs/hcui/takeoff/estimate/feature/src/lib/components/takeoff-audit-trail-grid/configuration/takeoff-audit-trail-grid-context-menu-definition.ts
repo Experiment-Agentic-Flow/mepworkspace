@@ -14,8 +14,8 @@ export type TakeoffContextMenuAction =
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
-  private translocoService = inject(TranslocoService);
-  private toolbarHelper = inject(TakeoffAuditTrailGridToolbarHelperService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly toolbarHelper = inject(TakeoffAuditTrailGridToolbarHelperService);
 
   getContextMenuDefinition(
     selectedRows: EstimateLineItem[],

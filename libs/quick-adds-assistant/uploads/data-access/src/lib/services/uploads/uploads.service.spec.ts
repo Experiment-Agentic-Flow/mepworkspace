@@ -56,13 +56,14 @@ describe('UploadsService', () => {
 
     it('should upload result files', () => {
       const fileNames = ['a.txt', 'b.txt'];
+      const isTrainingData = true;
       const mockResponse = { uploadUrls: ['url1', 'url2'] };
-      uploadsService.uploadResult(fileNames).subscribe((data) => {
+      uploadsService.uploadResult(fileNames, isTrainingData).subscribe((data) => {
         expect(data).toEqual(mockResponse);
       });
       const req = httpTestingController.expectOne(`${baseUri}/resultUploads`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ fileNames });
+      expect(req.request.body).toEqual({ fileNames, isTrainingData });
       req.flush(mockResponse);
     });
   });
@@ -330,6 +331,32 @@ describe('UploadsService', () => {
         },
       });
       const req = httpTestingController.expectOne(`${baseUri}/resultUploads/TrendReport`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('deleteFromTrainingData', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+    it('should delete from training data', () => {
+      const reportId = 123;
+      uploadsService.deleteFromTrainingData(reportId).subscribe((data) => {
+        expect(data).toBeUndefined();
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/${reportId}/trainingData`);
+      expect(req.request.method).toEqual('DELETE');
+      req.flush(null);
+    });
+    it('should handle errors when deleting from training data', () => {
+      const reportId = 123;
+      uploadsService.deleteFromTrainingData(reportId).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+      const req = httpTestingController.expectOne(`${baseUri}/resultUploads/${reportId}/trainingData`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
