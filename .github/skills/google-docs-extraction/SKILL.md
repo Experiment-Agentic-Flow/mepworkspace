@@ -1,11 +1,11 @@
 ---
 name: google-docs-extraction
-description: Extract content from Google Docs and Presentations attached to Jira tickets using n8n webhook with automated OAuth token management.
+description: Extract content from Google Docs and Presentations referenced in Jira tickets (description, comments, attachments, custom fields) using an n8n webhook with automated OAuth token management.
 ---
 
 # Google Docs Extraction
 
-This skill enables extraction of content from Google Docs and Google Presentations attached to Jira tickets via an n8n workflow, with automated OAuth bearer token management.
+This skill enables detection and extraction of content from Google Docs and Google Presentations referenced anywhere in a Jira ticket (description, comments, attachments, custom fields) via an n8n workflow, with automated OAuth bearer token management.
 
 ## When to Use This Skill
 
@@ -42,8 +42,8 @@ Use this skill when you need to:
 
 ### 3. Jira Integration
 
-- Detect Google Docs/Presentations in Jira attachments
-- Filter by MIME type and URL patterns
+- Detect Google Docs/Presentations referenced in Jira tickets (description, comments, attachments, custom fields)
+- Filter by URL patterns (and MIME type for attachments when available)
 - Aggregate extracted content for requirement briefs
 
 ## Usage Examples
