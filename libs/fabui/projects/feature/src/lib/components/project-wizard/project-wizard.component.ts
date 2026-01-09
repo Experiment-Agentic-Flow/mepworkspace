@@ -184,6 +184,7 @@ export class ProjectWizardComponent {
 		this.currentStepIndex.set(0);
 		this.furthestEnabledIndex.set(0);
 		this.skipIntegrations.set(false);
+		this.onStepValidityChange('home', true);
 	}
 
 	onSkipIntegrationsChange(skip: boolean): void {
