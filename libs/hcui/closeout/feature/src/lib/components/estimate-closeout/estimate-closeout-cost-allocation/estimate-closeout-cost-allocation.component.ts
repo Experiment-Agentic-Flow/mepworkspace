@@ -1,12 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
 import { AngularSplitModule } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { map } from 'rxjs/operators';
-import { BehaviorSubject } from 'rxjs';
 
 interface CostAllocationContainersStorage {
   isContainerVisible: boolean;
@@ -44,16 +42,13 @@ export class EstimateCloseoutCostAllocationComponent {
 
   private splitSizeStorageKey: string;
   bottomContainerConfig: CostAllocationContainersStorage;
-  isBottomPanelVisible = signal<boolean | undefined>(undefined);
 
-  // Observable for showing/hiding bottom panel
-  showBottomPanel$ = new BehaviorSubject<boolean>(true).pipe(
-    map((value) => value)
-  );
+  gridItemCount = signal<number>(0);
+
+  showBottomPanel = computed(() => this.gridItemCount() > 0);
 
   get maxBottomPanelSize(): number {
-    // Maximum size is window height minus minimum grid size
-return window.innerHeight - this.MIN_GRID_SIZE;
+    return window.innerHeight - this.MIN_GRID_SIZE;
   }
 
   constructor() {
@@ -118,7 +113,6 @@ return window.innerHeight - this.MIN_GRID_SIZE;
     }
 
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
-    this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
   }
 
   ngOnDestroy(): void {
