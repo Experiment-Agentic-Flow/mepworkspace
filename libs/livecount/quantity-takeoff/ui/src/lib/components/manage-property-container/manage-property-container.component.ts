@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
-import { FilterSelectionEvent, ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItemSelectionEvent, FilterableItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -21,9 +21,9 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['itemType', 'itemDescription'];
-  modelIdNameList: ModelPropertiesFilterType[];
+  modelIdNameList: FilterableItem[];
   filteredInactiveColumnsList: PropertyInfo[];
-  propertySetsList: ModelPropertiesFilterType[] = [];
+  propertySetsList: FilterableItem[] = [];
 
   constructor(private modelsFacade: ModelsFacade) {}
 
@@ -47,10 +47,10 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
         selected: true,
       }));
     });
-    this.computePropertySets();
+    this.buildPropertySetOptions();
   }
 
-  private computePropertySets(): void {
+  private buildPropertySetOptions(): void {
 
      if (!this.filteredInactiveColumnsList || this.filteredInactiveColumnsList.length === 0) {
        this.propertySetsList = [];
@@ -127,7 +127,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     this.activeColumnsList.find((col) => col.id === property.id).isHidden = property.isHidden;
   }
 
-  filterInactiveColumnsBySelectedModels(event: FilterSelectionEvent): void {
+  filterInactiveColumnsBySelectedModels(event: FilterableItemSelectionEvent): void {
     const selectedIds = new Set(event.items.map(item => item.id));
 
     if (event.type === 'propertySets') {
@@ -140,7 +140,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
         selectedIds.has(col.modelId)
       );
 
-      this.computePropertySets();
+      this.buildPropertySetOptions();
     }
   }
 

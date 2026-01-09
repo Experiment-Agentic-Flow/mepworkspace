@@ -13,9 +13,7 @@
     .filter-dropdowns {
     position: absolute;
     display: flex;
-    right: 8px; 
     left: calc(50% + 10px); // Start after 50% width search bar + padding
-    gap: 8px;
   }
   }
 }
