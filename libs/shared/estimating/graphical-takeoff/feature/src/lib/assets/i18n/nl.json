@@ -207,7 +207,8 @@
     "orthogonalRoutes": "Orthogonale routes",
     "snackbar": {
       "selectEndpoint": "Selecteer het eindpunt waarmee u verbinding wilt maken.",
-      "selectEndpointCancelButton": "Annuleren"
+      "cancelButton": "Annuleren",
+      "createEndpointOnDrawing": "Teken en geef een naam aan het nieuwe eindpunt waarmee u verbinding wilt maken."
     },
     "toast": {
       "validEndPoint": "Selecteer een geldig eindpunt. Het geselecteerde punt mag geen startpunt zijn."
