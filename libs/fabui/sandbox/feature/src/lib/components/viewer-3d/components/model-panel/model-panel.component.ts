@@ -1,4 +1,4 @@
-import { Component, signal, output, input, CUSTOM_ELEMENTS_SCHEMA, HostListener, ElementRef, inject, computed } from '@angular/core';
+import { Component, signal, output, input, HostListener, ElementRef, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,6 +8,11 @@ import {
   ModusWcTextInput,
   ModusWcBadge
 } from '@trimble-oss/moduswebcomponents-angular';
+import { ModelPanelProjectSelectorComponent } from './model-panel-project-selector/model-panel-project-selector.component';
+import { ModelsTabComponent } from './models-tab/models-tab.component';
+import { AssembliesTabComponent } from './assemblies-tab/assemblies-tab.component';
+import { WorkPackagesTabComponent } from './work-packages-tab/work-packages-tab.component';
+import { BomTabComponent } from './bom-tab/bom-tab.component';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
@@ -38,9 +43,13 @@ import {
     ModusWcButton,
     ModusWcProgress,
     ModusWcTextInput,
-    ModusWcBadge
+    ModusWcBadge,
+    ModelPanelProjectSelectorComponent,
+    ModelsTabComponent,
+    AssembliesTabComponent,
+    WorkPackagesTabComponent,
+    BomTabComponent
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './model-panel.component.html',
   styleUrls: ['./model-panel.component.scss'],
 })
@@ -371,6 +380,29 @@ export class ModelPanelComponent {
   }
 
   /**
+   * Handle model visibility toggle from child component
+   */
+  onModelVisibilityToggled(event: { modelId: string; fileName?: string }): void {
+    this.toggleModelVisibility(event.modelId);
+  }
+  
+  /**
+   * Handle upload request from child component
+   */
+  onUploadRequested(): void {
+    // TODO: Implement upload functionality
+    console.log('Upload requested');
+  }
+  
+  /**
+   * Handle more options request from child component
+   */
+  onModelMoreOptions(file: FSObject): void {
+    // TODO: Implement more options menu
+    console.log('More options requested for:', file.nm);
+  }
+  
+  /**
    * Toggle model visibility and emit event to parent viewer
    */
   toggleModelVisibility(modelId: string): void {
@@ -542,9 +574,9 @@ export class ModelPanelComponent {
   }
 
   /**
-   * Select a TC project from dropdown
+   * Handle project selection from child component
    */
-  selectProjectFromDropdown(project: ProjectResponse): void {
+  onProjectSelected(project: ProjectResponse): void {
     this.selectedProject.set(project);
     this.showProjectDropdown.set(false);
     this.projectSelected.emit(project);
@@ -552,6 +584,13 @@ export class ModelPanelComponent {
     
     // Load files for the newly selected project
     this.loadProjectFiles(project.id);
+  }
+  
+  /**
+   * Select a TC project from dropdown (kept for backward compatibility if needed)
+   */
+  selectProjectFromDropdown(project: ProjectResponse): void {
+    this.onProjectSelected(project);
   }
 
   /**
@@ -729,9 +768,23 @@ export class ModelPanelComponent {
   /**
    * Handle assembly name change
    */
-  onAssemblyNameChange(event: CustomEvent): void {
-    this.assemblyName.set(event.detail);
-    this.assemblyFacade.setAssemblyName(event.detail);
+  onAssemblyNameChange(value: string | CustomEvent): void {
+    const name = typeof value === 'string' ? value : value.detail;
+    this.assemblyName.set(name);
+    this.assemblyFacade.setAssemblyName(name);
+  }
+  
+  /**
+   * Handle create request from assemblies tab
+   */
+  onAssembliesCreateRequested(): void {
+    if (this.showCreateForm()) {
+      // Already in create mode, create the assembly
+      this.createAssembly();
+    } else {
+      // Open create form
+      this.openAssembliesCreate();
+    }
   }
   
   /**
@@ -802,6 +855,22 @@ export class ModelPanelComponent {
       default:
         return 'tertiary';
     }
+  }
+  
+  /**
+   * Handle work package create request
+   */
+  onWorkPackageCreateRequested(): void {
+    // TODO: Implement work package creation
+    console.log('Work package create requested');
+  }
+  
+  /**
+   * Handle work package click
+   */
+  onWorkPackageClick(wp: IFabItem): void {
+    // TODO: Implement work package selection/viewing
+    console.log('Work package clicked:', wp.name);
   }
   
   /**

@@ -2,7 +2,7 @@
   <!-- Loading Overlay (always in DOM, controlled by visibility) -->
  <!-- @if (loading()) {
     <div class="loading-container">
-      <modus-wc-loader color="primary" size="large"></modus-wc-loader>
+      <modus-wc-progress [indeterminate]="true"></modus-wc-progress>
       <p>Loading projects...</p>
     </div>
   } -->
@@ -29,12 +29,15 @@
             <div class="header-content">
               <div class="header-title-section">
                 <!-- Back Button -->
-                <button
-                  class="back-button"
-                  aria-label="Back to Projects"
-                  (click)="onBackToProjects()">
+                <modus-wc-button
+                  variant="icon"
+                  button-style="borderless"
+                  color="tertiary"
+                  size="sm"
+                  attr.aria-label="Back to Projects"
+                  (buttonClick)="onBackToProjects()">
                   <i class="modus-icons">arrow_back</i>
-                </button>
+                </modus-wc-button>
 
                 <!-- Title -->
                 <div>

@@ -109,25 +109,9 @@ export class BomDetachmentService {
       'scrollbars=yes'
     ].join(',');
     
-    // Get current route for BOM panel
-    const currentUrl = window.location.href;
-    const baseUrl = currentUrl.split('?')[0].split('#')[0];
-    
-    // Create URL for detached window
-    let detachedUrl = baseUrl;
-    
-    // If we're already on a page with BOM, use same page
-    // Otherwise, create a dedicated BOM view route
-    if (currentUrl.includes('/sandbox/') || currentUrl.includes('/viewer')) {
-      detachedUrl = currentUrl;
-    } else {
-      // Fallback to current page
-      detachedUrl = currentUrl;
-    }
-    
-    // Add detached=true query param
-    const separator = detachedUrl.includes('?') ? '&' : '?';
-    detachedUrl += `${separator}detached=true&panel=bom`;
+    // Create URL for dedicated detached BOM page
+    const origin = window.location.origin;
+    const detachedUrl = `${origin}/detached-bom`;
     
     console.log('🚀 Opening detached window:', detachedUrl);
     

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, effect, OnInit, AfterViewInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { ModusWcButton, ModusWcBadge, ModusWcCheckbox, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
@@ -22,12 +22,14 @@ import { BomGridSummaryComponent } from './bom-grid-summary/bom-grid-summary.com
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
 })
-export class BomGridComponent implements OnInit {
+export class BomGridComponent implements OnInit, AfterViewInit {
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
   
   // Inputs
   @Input() set items(value: BOMItem[]) {
     this._items.set(value);
+    // Initialize grid data source when items are set
+    this.updateGridDataSource();
   }
   @Input() workPackages: WorkPackage[] = [];
   @Input() spools: Spool[] = [];
@@ -55,6 +57,9 @@ export class BomGridComponent implements OnInit {
   filterSpool = signal<string>('all');
   filterStatus = signal<BOMItemStatus | 'all'>('all');
   toolbarCollapsed = signal<boolean>(false);
+  
+  // Grid data source - updated when filters change
+  gridDataSource: BOMItem[] = [];
   
   // Grid configuration
   pageSize = 50;
@@ -191,12 +196,37 @@ export class BomGridComponent implements OnInit {
     ...this.spools.map(sp => ({ value: sp.id, label: sp.name }))
   ]);
   
+  constructor(private cdr: ChangeDetectorRef) {
+    // Effect to refresh grid when filteredItems changes
+    effect(() => {
+      const items = this.filteredItems();
+      // Refresh grid when filtered data changes - use spread to create new array reference
+      if (this.dataGrid?.instance) {
+        setTimeout(() => {
+          this.dataGrid.instance.option('dataSource', [...items]);
+          this.dataGrid.instance.refresh();
+          this.cdr.detectChanges();
+        }, 0);
+      }
+    });
+  }
+  
   ngOnInit(): void {
     // Load toolbar collapsed state from localStorage
     const saved = localStorage.getItem('bom-toolbar-collapsed');
     if (saved !== null) {
       this.toolbarCollapsed.set(saved === 'true');
     }
+  }
+  
+  ngAfterViewInit(): void {
+    // Ensure grid is initialized and update with current filtered data
+    setTimeout(() => {
+      if (this.dataGrid?.instance) {
+        this.dataGrid.instance.option('dataSource', [...this.filteredItems()]);
+        this.dataGrid.instance.refresh();
+      }
+    }, 100);
   }
   
   // Toggle toolbar collapsed state
@@ -208,24 +238,54 @@ export class BomGridComponent implements OnInit {
   
   // Event handlers - Now receive direct values from child components
   onSearchChange(value: string): void {
+    console.log('Search changed:', value);
     this.searchTerm.set(value);
+    this.updateGridDataSource();
   }
   
   onCategoryFilterChange(value: BOMCategory | 'all'): void {
+    console.log('Category filter changed:', value);
     this.filterCategory.set(value);
+    this.updateGridDataSource();
   }
   
   onWorkPackageFilterChange(value: string): void {
+    console.log('Work Package filter changed:', value);
     this.filterWorkPackage.set(value);
+    this.updateGridDataSource();
   }
   
   onSpoolFilterChange(value: string): void {
+    console.log('Spool filter changed:', value);
     this.filterSpool.set(value);
+    this.updateGridDataSource();
   }
   
   onStatusFilterChange(value: BOMItemStatus | 'all'): void {
+    console.log('Status filter changed:', value);
     this.filterStatus.set(value);
+    this.updateGridDataSource();
   }
+  
+  private updateGridDataSource(): void {
+    const filteredData = this.filteredItems();
+    console.log('Updating grid with filtered data:', filteredData.length, 'items');
+    
+    // Update the property used in template
+    this.gridDataSource = [...filteredData];
+    
+    if (this.dataGrid?.instance) {
+      // Update dataSource directly
+      this.dataGrid.instance.option('dataSource', this.gridDataSource);
+      // Force refresh
+      this.dataGrid.instance.refresh();
+      this.cdr.detectChanges();
+    } else {
+      // If grid not ready, try again
+      setTimeout(() => this.updateGridDataSource(), 100);
+    }
+  }
+  
   
   onGroupByChange(value: string): void {
     this.groupBy.set(value as 'none' | 'category' | 'workPackage' | 'spool' | 'assembly');

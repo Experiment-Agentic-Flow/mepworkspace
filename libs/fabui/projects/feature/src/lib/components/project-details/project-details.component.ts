@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui/projects/models';
 import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
+import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ProjectDetailsSidebarComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, ProjectDetailsSidebarComponent, ModusWcButton, ModusWcProgress],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
 })
