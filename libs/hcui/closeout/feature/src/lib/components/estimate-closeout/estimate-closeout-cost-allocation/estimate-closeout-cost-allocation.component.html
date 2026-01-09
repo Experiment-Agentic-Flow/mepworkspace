@@ -1,3 +1,30 @@
 <div class="cost-allocation-container">
-  <mep-cost-allocation-grid></mep-cost-allocation-grid>
+   <as-split
+      direction="vertical"
+      unit="pixel"
+      [useTransition]="true"
+      [disabled]="isSplitDisabled"
+      (dragEnd)="onDragEnd($event)"
+    >
+      <as-split-area
+        id="costAllocationGridSplitArea"
+        [size]="gridSplitSize"
+        style="overflow: hidden; display: flex; flex-direction: column;"
+        [order]="1"
+      >
+        <mep-cost-allocation-grid></mep-cost-allocation-grid>
+      </as-split-area>
+      <as-split-area
+        *ngIf="showBottomPanel$ | async"
+        id="costAlocationBottomPanelSplit"
+        [size]="bottomPanelSplitSize"
+        [minSize]="BOTTOM_PANEL_MIN_SIZE"
+        [maxSize]="maxBottomPanelSize"
+        [order]="2"
+      >
+        <div id="costAlocationBottom" [class.bottom-open]="isBottomPanelOpen">
+          costAlocationBottom
+        </div>
+      </as-split-area>
+    </as-split>
 </div>

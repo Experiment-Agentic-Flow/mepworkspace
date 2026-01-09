@@ -1,9 +1,23 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.cost-allocation-container {
-  padding: $spacing-03 0;
+:host {
+  display: block;
+  height: 100%;
+}
 
-  mep-grid {
-    width: 100%;
+.cost-allocation-container {
+  // padding: $spacing-03 0;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+
+  mep-cost-allocation-grid {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: $spacing-03;
+    box-sizing: border-box;
   }
 }
