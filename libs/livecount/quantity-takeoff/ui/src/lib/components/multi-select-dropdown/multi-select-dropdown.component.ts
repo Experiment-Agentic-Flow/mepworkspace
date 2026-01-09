@@ -18,12 +18,12 @@ export class MultiSelectDropdownComponent {
 
   constructor(private translocoService: TranslocoService) {}
 
-  get selectedModelsCount(): string {
-    const selectedModelsCount = this.dataSource?.filter((m) => m.selected).length;
-    if (selectedModelsCount === this.dataSource?.length) {
+  get selectedItemsCount(): string {
+    const selectedItemsCount = this.dataSource?.filter((m) => m.selected).length;
+    if (selectedItemsCount === this.dataSource?.length) {
       return this.translocoService.translate('quantityTakeoffUi.filterDropdown.all');
     }
-    return ` ${selectedModelsCount} `;
+    return ` ${selectedItemsCount} `;
   }
 
   get isAnyModelSelected(): boolean {

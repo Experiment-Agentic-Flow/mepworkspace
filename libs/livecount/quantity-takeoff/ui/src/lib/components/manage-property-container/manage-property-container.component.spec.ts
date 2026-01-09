@@ -208,7 +208,8 @@ describe('ManagePropertyContainerComponent', () => {
   });
 
   describe('applyFilterSelection', () => {
-    it('should filter the inactive list from inactiveColumnsList based on selected models', () => {
+    describe('when filtering by models', () => {
+      it('should filter the inactive list from inactiveColumnsList based on selected models', () => {
       component.inactiveColumnsList = [
         { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
         { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
@@ -262,6 +263,7 @@ describe('ManagePropertyContainerComponent', () => {
       component.applyFilterSelection(event);
       expect(component.filteredInactiveColumnsList).toEqual([]);
     });
+    })
 
     it('should filter by property sets when type is propertySets', () => {
       component.inactiveColumnsList = [

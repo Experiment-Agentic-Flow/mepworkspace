@@ -62,7 +62,7 @@ describe('MultiSelectDropdownComponent', () => {
   });
 
   describe('onApplyFields', () => {
-      it('should emit selected fields with correct event structure on onApplyFields', () => {
+      it('should emit correct event structure with headerLabel and fields on onApplyFields', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
     component.headerLabel = 'models';
     component.dataSource[0].selected = false;
@@ -93,17 +93,17 @@ describe('MultiSelectDropdownComponent', () => {
   });
   }) 
 
-  describe('selectedModelsCount', () => {
+  describe('selectedItemsCount', () => {
     it('should return all if all the models are selected', () => {
       translocoServiceMock.translate.mockReturnValue('All');
       component.dataSource.forEach((f) => (f.selected = true));
-      expect(component.selectedModelsCount).toBe('All');
+      expect(component.selectedItemsCount).toBe('All');
     });
 
     it('should return respective count value if not all models are selected', () => {
       component.dataSource[0].selected = true;
       component.dataSource[1].selected = false;
-      expect(component.selectedModelsCount).toBe(' 1 '); // Note: spaces are included in the title
+      expect(component.selectedItemsCount).toBe(' 1 '); // Note: spaces are included in the title
     });
   });
 
