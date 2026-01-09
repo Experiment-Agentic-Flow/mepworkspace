@@ -26,6 +26,7 @@ describe('CustomDialogComponent', () => {
       primaryButtonText: 'Primary text',
       useInnerHTML: false,
     },
+    close: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -108,7 +109,7 @@ describe('CustomDialogComponent', () => {
     it('should set dontShowAgain to true when checkbox is checked', () => {
       const mockEvent = {
         target: { checked: true } as HTMLInputElement,
-      } as Event;
+      } as unknown as Event;
 
       component.onDontShowAgainChange(mockEvent);
 
@@ -119,7 +120,7 @@ describe('CustomDialogComponent', () => {
       component.dontShowAgain = true;
       const mockEvent = {
         target: { checked: false } as HTMLInputElement,
-      } as Event;
+      } as unknown as Event;
 
       component.onDontShowAgainChange(mockEvent);
 
@@ -129,10 +130,10 @@ describe('CustomDialogComponent', () => {
     it('should handle multiple checkbox toggle events', () => {
       const checkedEvent = {
         target: { checked: true } as HTMLInputElement,
-      } as Event;
+      } as unknown as Event;
       const uncheckedEvent = {
         target: { checked: false } as HTMLInputElement,
-      } as Event;
+      } as unknown as Event;
 
       component.onDontShowAgainChange(checkedEvent);
       expect(component.dontShowAgain).toBe(true);
