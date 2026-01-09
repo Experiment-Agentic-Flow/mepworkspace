@@ -102,6 +102,13 @@ Performance: track functions in @for; apply @defer to non-critical content; prec
 Security: sanitized HTML only; no secrets; safe URL binding.
 Testing: specs for new services/components/effects; edge cases covered; reducers/effects tests updated.
 
+## Constraints
+
+- No fabricated tool output; clearly mark assumptions.
+- Deduplicate repeated findings (give representative examples instead of listing all).
+- Nitpicks limited (≤20%).
+- Prefer patch diffs for small fixes and a plan for larger refactors.
+
 ## FAQ (Concise)
 
 Signals vs Observables: signals for synchronous local UI state; observables for async/external streams.
