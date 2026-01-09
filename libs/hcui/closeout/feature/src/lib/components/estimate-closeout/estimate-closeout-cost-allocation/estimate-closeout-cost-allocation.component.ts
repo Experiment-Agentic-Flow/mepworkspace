@@ -29,7 +29,6 @@ export class EstimateCloseoutCostAllocationComponent {
   private localStorageService = inject(LocalStorageService);
   private mepAuthenticationApi = inject(AuthenticateApi);
 
-  // Pixel values for split panel sizes
   readonly DEFAULT_GRID_SIZE = 700;
   readonly DEFAULT_BOTTOM_PANEL_SIZE = 350;
   readonly BOTTOM_PANEL_MIN_SIZE = 46;
@@ -63,11 +62,8 @@ export class EstimateCloseoutCostAllocationComponent {
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
 
-    // Initialize split sizes
     this.initializeSplitSizes();
-
-    // Handle window resize to adjust the split sizes
-    window.addEventListener('resize', this.handleWindowResize.bind(this));
+    window.addEventListener('resize', this.handleWindowResize);
   }
 
   private initializeSplitSizes(): void {
@@ -76,30 +72,26 @@ export class EstimateCloseoutCostAllocationComponent {
       ? this.bottomContainerConfig.size
       : this.BOTTOM_PANEL_MIN_SIZE;
 
-    // Calculate grid size as available height minus bottom panel size
     this.gridSplitSize = availableHeight - bottomPanelSize;
     this.bottomPanelSplitSize = bottomPanelSize;
   }
 
-  private handleWindowResize(): void {
+  private handleWindowResize = (): void => {
     const availableHeight = window.innerHeight;
     const maxBottomSize = this.maxBottomPanelSize;
 
-    // Get the current bottom panel size, ensuring it doesn't exceed the new max size
     let bottomPanelSize = this.bottomContainerConfig.isContainerVisible
       ? Math.min(this.bottomContainerConfig.size, maxBottomSize)
       : this.BOTTOM_PANEL_MIN_SIZE;
 
-    // If the saved size is now invalid due to window resize, update the stored config
     if (this.bottomContainerConfig.isContainerVisible && bottomPanelSize < this.bottomContainerConfig.size) {
       this.bottomContainerConfig.size = bottomPanelSize;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
 
-    // Calculate grid size as available height minus bottom panel size
     this.gridSplitSize = availableHeight - bottomPanelSize;
     this.bottomPanelSplitSize = bottomPanelSize;
-  }
+  };
 
   onDragEnd(e: { sizes: number[] }): void {
     const bottomPanelSize = e.sizes[1];
@@ -107,7 +99,6 @@ export class EstimateCloseoutCostAllocationComponent {
     this.bottomContainerConfig.isContainerVisible = !isMinimized;
 
     if (!isMinimized) {
-// Make sure we respect the minimum grid size constraint
       const maxAllowedBottomPanelSize = this.maxBottomPanelSize;
       this.bottomContainerConfig.size = Math.min(bottomPanelSize, maxAllowedBottomPanelSize);
     }
@@ -116,6 +107,6 @@ export class EstimateCloseoutCostAllocationComponent {
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener('resize', this.handleWindowResize.bind(this));
+    window.removeEventListener('resize', this.handleWindowResize);
   }
 }
