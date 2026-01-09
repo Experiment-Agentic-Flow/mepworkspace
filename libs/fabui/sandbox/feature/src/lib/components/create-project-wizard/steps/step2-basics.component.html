@@ -1,0 +1,187 @@
+<div class="wizard-step-content">
+  <h3 class="section-title">Project Basics</h3>
+  <p class="section-description">Fill in the essential information about your project</p>
+  
+  <div class="form-columns-new">
+    <!-- Left Column: Photo & Color -->
+    <div class="visual-column">
+      <div class="photo-section-large">
+        <label class="field-label">Project Photo</label>
+        <div class="photo-dropzone" (click)="photoFileInput.click()">
+          @if (projectPhoto()) {
+            <img [src]="projectPhoto()" alt="Project photo" class="photo-preview-large" />
+          } @else {
+            <div class="dropzone-content">
+              <svg class="upload-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="currentColor"/>
+              </svg>
+              <p class="dropzone-text">Drop image here</p>
+              <p class="dropzone-subtext">or click to upload</p>
+            </div>
+          }
+          <input
+            #photoFileInput
+            type="file"
+            accept="image/*"
+            style="display: none"
+            (change)="onPhotoSelected($event)" />
+        </div>
+      </div>
+
+      <div class="color-section-circles">
+        <label class="field-label">Project Color</label>
+        <div class="color-circles">
+          @for (color of projectColorPalette(); track color) {
+            <button
+              type="button"
+              class="color-circle"
+              [class.selected]="projectColor() === color"
+              [style.background-color]="color"
+              [attr.aria-label]="getColorName(color)"
+              [title]="getColorName(color)"
+              (click)="selectColor(color)">
+              @if (projectColor() === color) {
+                <i class="modus-icons check-icon-circle">check</i>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Columns: Form Fields (2 columns) -->
+    <div class="fields-column">
+      <!-- Project Name - Full width -->
+      <div class="form-field form-field-full">
+        <modus-wc-text-input
+          label="Project Name"
+          placeholder="Enter project name"
+          [value]="form.get('name')?.value || ''"
+          [required]="true"
+          [feedback]="validationErrors()['name'] ? { level: 'error', message: validationErrors()['name'] } : undefined"
+          (inputChange)="onNameChange($event)">
+        </modus-wc-text-input>
+      </div>
+
+      <!-- Prefix, Sequence, Suffix - Full width row -->
+      <div class="form-field form-field-full">
+        <div class="form-row form-row-three-compact">
+          <div class="form-field">
+            <modus-wc-text-input
+              label="Prefix"
+              placeholder="Prefix"
+              [value]="form.get('prefix')?.value || ''"
+              (inputChange)="onPrefixChange($event)">
+            </modus-wc-text-input>
+          </div>
+          <div class="form-field">
+            <modus-wc-text-input
+              label="Sequence"
+              placeholder="Sequence"
+              [value]="form.get('sequence')?.value || ''"
+              [required]="true"
+              [feedback]="validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : undefined"
+              (inputChange)="onSequenceChange($event)">
+            </modus-wc-text-input>
+          </div>
+          <div class="form-field">
+            <modus-wc-text-input
+              label="Suffix"
+              placeholder="Suffix"
+              [value]="form.get('suffix')?.value || ''"
+              (inputChange)="onSuffixChange($event)">
+            </modus-wc-text-input>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Number - Full width -->
+      <div class="form-field form-field-full">
+        <modus-wc-text-input
+          class="project-number-field"
+          label="Project Number"
+          placeholder="Preview: DOC-2024-A"
+          [value]="projectNumber()"
+          [disabled]="true"
+          helper-text="Auto-generated from prefix-sequence-suffix">
+        </modus-wc-text-input>
+      </div>
+
+      <!-- Start Date - Column 1 -->
+      <div class="form-field">
+        <modus-wc-date
+          label="Start Date"
+          [value]="form.get('startDate')?.value || ''"
+          [required]="true"
+          [feedback]="validationErrors()['startDate'] ? { level: 'error', message: validationErrors()['startDate'] } : undefined"
+          (inputChange)="onStartDateChange($event)">
+        </modus-wc-date>
+      </div>
+
+      <!-- End Date - Column 2 -->
+      <div class="form-field">
+        <modus-wc-date
+          label="End Date"
+          [value]="form.get('estimatedCompletion')?.value || ''"
+          [required]="true"
+          [feedback]="validationErrors()['estimatedCompletion'] ? { level: 'error', message: validationErrors()['estimatedCompletion'] } : undefined"
+          (inputChange)="onEndDateChange($event)">
+        </modus-wc-date>
+      </div>
+
+      <!-- Project Type - Column 1 -->
+      <div class="form-field">
+        <modus-wc-select
+          label="Project Type"
+          placeholder="Please select"
+          [options]="projectTypeOptions()"
+          [value]="form.get('projectType')?.value || ''"
+          [required]="true"
+          [feedback]="validationErrors()['projectType'] ? { level: 'error', message: validationErrors()['projectType'] } : undefined"
+          (inputChange)="onProjectTypeChange($event)">
+        </modus-wc-select>
+      </div>
+
+      <!-- General Contractor - Column 2 -->
+      <div class="form-field">
+        <label class="field-label">General Contractor</label>
+        <div class="contact-input-wrapper">
+          <modus-wc-text-input
+            placeholder="Enter or select general contractor"
+            [value]="generalContractor()"
+            (inputChange)="onGeneralContractorInput($event)"
+            (blur)="onGeneralContractorBlur()"
+            (focus)="onGeneralContractorFocus()">
+          </modus-wc-text-input>
+          
+          @if (showGCDropdown() && filteredContacts().length > 0) {
+            <div class="contact-dropdown">
+              @for (contact of filteredContacts(); track contact.name) {
+                <div class="contact-option" (click)="selectContact(contact.name)">
+                  <div class="contact-avatar">{{ contact.initials || contact.name.charAt(0) }}</div>
+                  <div class="contact-info">
+                    <span class="contact-name">{{ contact.name }}</span>
+                    @if (contact.roles.includes('gc')) {
+                      <span class="contact-role-badge">Previously used as GC</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Description - Full width -->
+      <div class="form-field form-field-full">
+        <modus-wc-textarea
+          label="Description"
+          placeholder="Enter project description"
+          [value]="form.get('description')?.value || ''"
+          [rows]="3"
+          (inputChange)="onDescriptionChange($event)">
+        </modus-wc-textarea>
+      </div>
+    </div>
+  </div>
+</div>

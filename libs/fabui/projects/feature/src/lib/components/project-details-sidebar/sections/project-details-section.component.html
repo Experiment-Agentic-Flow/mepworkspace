@@ -1,0 +1,55 @@
+<div class="details-section">
+  <div class="detail-item">
+    <div class="detail-icon-wrapper">
+      <i class="modus-icons detail-icon">location_on</i>
+    </div>
+    <div class="detail-info">
+      <div class="detail-label">Location</div>
+      <div class="detail-value">{{ getProjectAddress() }}</div>
+    </div>
+  </div>
+
+  <div class="detail-item">
+    <div class="detail-icon-wrapper">
+      <i class="modus-icons detail-icon">calendar_today</i>
+    </div>
+    <div class="detail-info">
+      <div class="detail-label">Due Date</div>
+      <div class="detail-value">{{ formatDate(project().estimatedCompletion) }}</div>
+    </div>
+  </div>
+
+  <div class="detail-item">
+    <div class="detail-icon-wrapper">
+      <i class="modus-icons detail-icon">check_circle</i>
+    </div>
+    <div class="detail-info">
+      <div class="detail-label">Status</div>
+      <div class="detail-value status">{{ project().status }}</div>
+    </div>
+  </div>
+
+  @if (projectManager() !== 'Unassigned') {
+    <div class="detail-item">
+      <div class="detail-icon-wrapper">
+        <i class="modus-icons detail-icon">person</i>
+      </div>
+      <div class="detail-info">
+        <div class="detail-label">Project Manager</div>
+        <div class="detail-value">{{ projectManager() }}</div>
+      </div>
+    </div>
+  }
+
+  @if (foreman() !== 'Unassigned') {
+    <div class="detail-item">
+      <div class="detail-icon-wrapper">
+        <i class="modus-icons detail-icon">user_account</i>
+      </div>
+      <div class="detail-info">
+        <div class="detail-label">Foreman</div>
+        <div class="detail-value">{{ foreman() }}</div>
+      </div>
+    </div>
+  }
+</div>

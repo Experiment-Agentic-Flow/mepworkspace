@@ -1,0 +1,98 @@
+<div class="wizard-step-content">
+  <div class="form-section">
+    <h3 class="section-title">Key Contacts</h3>
+    <p class="section-description">Add key team members for this project (optional)</p>
+    
+    <div class="contacts-grid">
+      <!-- Project Manager -->
+      <div class="form-field">
+        <label class="field-label">Project Manager</label>
+        <div class="contact-input-wrapper">
+          <modus-wc-text-input
+            placeholder="Enter or select project manager"
+            [value]="projectManager()"
+            (inputChange)="onContactInput('pm', $event)"
+            (blur)="onContactBlur('pm')"
+            (focus)="onContactFocus('pm')">
+          </modus-wc-text-input>
+          
+          @if (showPMDropdown() && filteredPMContacts().length > 0) {
+            <div class="contact-dropdown">
+              @for (contact of filteredPMContacts(); track contact.name) {
+                <div class="contact-option" (click)="selectContact('pm', contact.name)">
+                  <div class="contact-avatar">{{ contact.initials || contact.name.charAt(0) }}</div>
+                  <div class="contact-info">
+                    <span class="contact-name">{{ contact.name }}</span>
+                    @if (contact.roles.includes('pm')) {
+                      <span class="contact-role-badge">Previously used as PM</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Shop Foreman -->
+      <div class="form-field">
+        <label class="field-label">Shop Foreman</label>
+        <div class="contact-input-wrapper">
+          <modus-wc-text-input
+            placeholder="Enter or select shop foreman"
+            [value]="shopForeman()"
+            (inputChange)="onContactInput('foreman', $event)"
+            (blur)="onContactBlur('foreman')"
+            (focus)="onContactFocus('foreman')">
+          </modus-wc-text-input>
+          
+          @if (showForemanDropdown() && filteredForemanContacts().length > 0) {
+            <div class="contact-dropdown">
+              @for (contact of filteredForemanContacts(); track contact.name) {
+                <div class="contact-option" (click)="selectContact('foreman', contact.name)">
+                  <div class="contact-avatar">{{ contact.initials || contact.name.charAt(0) }}</div>
+                  <div class="contact-info">
+                    <span class="contact-name">{{ contact.name }}</span>
+                    @if (contact.roles.includes('foreman')) {
+                      <span class="contact-role-badge">Previously used as Foreman</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Site Superintendent -->
+      <div class="form-field">
+        <label class="field-label">Site Superintendent</label>
+        <div class="contact-input-wrapper">
+          <modus-wc-text-input
+            placeholder="Enter or select site superintendent"
+            [value]="siteSuperintendent()"
+            (inputChange)="onContactInput('superintendent', $event)"
+            (blur)="onContactBlur('superintendent')"
+            (focus)="onContactFocus('superintendent')">
+          </modus-wc-text-input>
+          
+          @if (showSuperintendentDropdown() && filteredSuperintendentContacts().length > 0) {
+            <div class="contact-dropdown">
+              @for (contact of filteredSuperintendentContacts(); track contact.name) {
+                <div class="contact-option" (click)="selectContact('superintendent', contact.name)">
+                  <div class="contact-avatar">{{ contact.initials || contact.name.charAt(0) }}</div>
+                  <div class="contact-info">
+                    <span class="contact-name">{{ contact.name }}</span>
+                    @if (contact.roles.includes('superintendent')) {
+                      <span class="contact-role-badge">Previously used as Superintendent</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
