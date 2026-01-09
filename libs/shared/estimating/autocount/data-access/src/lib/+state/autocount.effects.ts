@@ -439,8 +439,12 @@ export class AutocountEffects {
                 (category) => !existPendingAIDetection.categories?.includes(category)
               );
 
-              if (differentCategories.length > 0) {
-                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: action.scheduleItems } );
+              const differentSchedules = action.scheduleItems.filter(
+                (scheduleItem) => !existDoneAIDetection.categories.includes(scheduleItem.key)
+              );
+
+              if (differentCategories.length > 0 || differentSchedules.length > 0) {
+                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: differentSchedules } );
                 added = true;
               }
             }
@@ -450,8 +454,12 @@ export class AutocountEffects {
                 (category) => !existDoneAIDetection.categories.includes(category)
               );
 
-              if (differentCategories.length > 0) {
-                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: action.scheduleItems} );
+              const differentSchedules = action.scheduleItems.filter(
+                (scheduleItem) => !existDoneAIDetection.categories.includes(scheduleItem.key)
+              );
+
+              if (differentCategories.length > 0 || differentSchedules.length > 0) {
+                filteredDrawings.push({ drawingUrl: drawingUrl.pngDrawingUrl, pdfDrawingUrl: drawingUrl.pdfDrawingUrl, categories: differentCategories, scheduleItems: differentSchedules} );
               }
             }
           }
