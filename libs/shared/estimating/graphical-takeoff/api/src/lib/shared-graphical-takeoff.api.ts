@@ -161,6 +161,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract readonly isSelectingEndpointOnDrawing: Signal<boolean>;
 
+  abstract readonly isCreatingEndpointOnDrawing: Signal<boolean>;
+
   /**
    * Sets the active canvas tool.
    *
@@ -315,6 +317,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * Cancels the canvas mode in which the user can select an endpoint on the drawing.
    */
   abstract cancelSelectEndpointMode(): void;
+
+  abstract cancelCreateEndpointOnDrawing(): void;
 }
 
 /**

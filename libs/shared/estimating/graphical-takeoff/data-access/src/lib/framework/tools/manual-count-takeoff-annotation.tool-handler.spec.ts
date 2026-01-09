@@ -109,6 +109,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       get takeoffInProgress() {
         return signal(undefined);
       },
+      get isCreatingEndpointOnDrawing() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -696,6 +699,17 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
       });
+    });
+
+    it('should handle creating new endpoint on drawing', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isCreatingEndpointOnDrawing').mockReturnValue(true);
+      jest.spyOn(tool, 'endRun').mockImplementation();
+
+      const event = new MouseEvent('test', { button: 0 });
+      tool.onMouseUp({ e: event });
+
+      expect(tool.endRun).toHaveBeenCalledWith({ continueRun: false, notify: true });
+      expect(sharedGraphicalTakeoffFacade.createEndpointOnDrawingNextStep).toHaveBeenCalledWith('newTestGuid');
     });
 
     it('should do nothing when panMode is active', () => {
