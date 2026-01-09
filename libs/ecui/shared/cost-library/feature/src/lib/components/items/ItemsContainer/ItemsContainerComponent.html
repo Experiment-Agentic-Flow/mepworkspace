@@ -100,7 +100,7 @@
   <div class="row">
     <div [ngClass]="isBrowseByWbsNone || expanded.isExpanded ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
       <!-- <span style="border: 1px solid gray;">WBS browser goes here</span> -->
-      <div class="container" [style.height]="'calc(100vh - 270px)'" style="overflow:auto;">
+      <div class="container items-container-wbs-height">
         <div id="wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
           @if (displayedWbsItems?.length > 0) {
             <twineworkspace-estimate-wbs-item-container
@@ -149,7 +149,7 @@
               [columnHeadersLogic]="columnHeadersLogic">
             </sorting-column-header>
           </div>
-          <div id="header2" class="col-7 column-header-cell centerVertical" style="cursor: pointer">
+          <div id="header2" class="col-8 column-header-cell centerVertical" style="cursor: pointer">
             <sorting-column-header
               fieldName="description"
               [isCssMedium]="true"
@@ -169,12 +169,12 @@
           </div>
             </div>
         <div class="col-auto">
-          <div class="column-header-cell" style="width: 100px">
+          <div class="column-header-cell" style="width: 40px">
             &nbsp;
           </div>
         </div>
       </div>
-      <div class="container" [style.height]="'calc(100vh - 320px)'" style="overflow:auto;">
+      <div class="container items-container-height">
         @if (itemRows?.length > 0) {
           <cdk-virtual-scroll-viewport
             itemSize="56"
@@ -184,7 +184,7 @@
               [attr.data-test-id]="'item-row:' + rowIndex"
               [ngClass]="{ focused: itemRow.focused }"
               class="row item-row centerVertical">
-              <div class="col-11" style="height: 56px; width: calc(100vw / 2);" (click)="onItemRowClicked(itemRow)" (focus)="itemSetFocus(itemRow)" (focusout)="itemRemoveFocus(itemRow)"
+              <div class="col" style="height: 56px; width: calc(100vw / 2);" (click)="onItemRowClicked(itemRow)" (focus)="itemSetFocus(itemRow)" (focusout)="itemRemoveFocus(itemRow)"
                 click-on-enter-or-space tabindex="0">
                 <div class="row">
                   <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icons'" style="text-align: center; font-size: 16px;" class="col-1 centerVertical " [title]="itemRow.costTypesText" (click)="onItemRowClicked(itemRow)">
@@ -202,7 +202,7 @@
                   <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':code'" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" (click)="onItemRowClicked(itemRow)">
                     {{itemRow.code}}
                   </div>
-                  <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':description'" class="col-7 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
+                  <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':description'" class="col-8 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
                     {{itemRow.description}}
                   </div>
                   <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':takeoffUnit'" class="col-1 item-row-cell useEllipses text-center" [title]="itemRow.takeoffUnit" (click)="onItemRowClicked(itemRow)">
