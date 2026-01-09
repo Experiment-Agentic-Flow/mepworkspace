@@ -1,0 +1,152 @@
+---
+name: google-docs-extraction
+description: Extract content from Google Docs and Presentations attached to Jira tickets using n8n webhook with automated OAuth token management.
+---
+
+# Google Docs Extraction
+
+This skill enables extraction of content from Google Docs and Google Presentations attached to Jira tickets via an n8n workflow, with automated OAuth bearer token management.
+
+## When to Use This Skill
+
+Use this skill when you need to:
+
+- Extract content from Google Docs attached to Jira tickets
+- Extract content from Google Presentations attached to Jira tickets
+- Enrich requirement briefs with detailed document content
+- Automate document analysis in PRD workflows
+
+## Prerequisites
+
+- Node.js environment
+- Environment variables configured:
+  - `TRIMBLE_CLIENT_ID` - OAuth client ID
+  - `TRIMBLE_CLIENT_SECRET` - OAuth client secret
+  - `TRIMBLE_OAUTH_SCOPE` - OAuth scope (e.g., `Agentic-N8N-Webhook`)
+
+## Core Capabilities
+
+### 1. OAuth Token Management
+
+- Automatic token fetch from Trimble OAuth endpoint
+- Token caching with expiry tracking (60s safety buffer)
+- Auto-refresh when token expires
+- Secure credential management via environment variables
+
+### 2. Document Content Extraction
+
+- GET request to n8n webhook with URL parameter
+- Automated bearer token injection
+- Structured content response handling
+- Error handling for failed extractions
+
+### 3. Jira Integration
+
+- Detect Google Docs/Presentations in Jira attachments
+- Filter by MIME type and URL patterns
+- Aggregate extracted content for requirement briefs
+
+## Usage Examples
+
+### Example 1: Extract Single Google Doc
+
+```javascript
+const { extractDocument } = require('./.github/skills/google-docs-extraction/document-extractor.js');
+
+const env = {
+  TRIMBLE_CLIENT_ID: process.env.TRIMBLE_CLIENT_ID,
+  TRIMBLE_CLIENT_SECRET: process.env.TRIMBLE_CLIENT_SECRET,
+  TRIMBLE_OAUTH_SCOPE: process.env.TRIMBLE_OAUTH_SCOPE
+};
+
+const result = await extractDocument('https://docs.google.com/document/d/ABC123/edit', env);
+console.log('Extracted content:', result);
+```
+
+### Example 2: Batch Extract from Multiple Docs
+
+```javascript
+const googleDocUrls = [
+  'https://docs.google.com/document/d/DOC1/edit',
+  'https://docs.google.com/presentation/d/PRES1/edit'
+];
+
+const results = await Promise.all(
+  googleDocUrls.map(url => extractDocument(url, env))
+);
+```
+
+### Example 3: Extract from Jira Attachments
+
+```javascript
+// Inside Jira Analyst workflow
+const attachments = jiraIssue.fields.attachment;
+const googleDocs = attachments.filter(att => 
+  att.content.includes('docs.google.com/document') ||
+  att.content.includes('docs.google.com/presentation')
+);
+
+for (const doc of googleDocs) {
+  try {
+    const content = await extractDocument(doc.content, env);
+    documentContents[doc.filename] = content;
+  } catch (error) {
+    openQuestions.push(`Failed to extract ${doc.filename}: ${error.message}`);
+  }
+}
+```
+
+## Guidelines
+
+1. **Environment Variables** - Always validate required environment variables before calling helper
+2. **Error Handling** - Wrap extraction calls in try-catch blocks
+3. **Token Caching** - Helper automatically caches tokens; reuse helper instance when possible
+4. **Rate Limiting** - Be mindful of OAuth token rate limits; don't create new tokens unnecessarily
+5. **Logging** - Log extraction failures to Open Questions for manual review
+6. **Timeout Handling** - Set reasonable timeouts for n8n webhook calls (default: 30s)
+7. **URL Encoding** - Document URLs are automatically URL-encoded in query parameters
+
+## Common Patterns
+
+### Pattern: Detect Google Documents
+
+```javascript
+function isGoogleDoc(attachment) {
+  const url = attachment.content || '';
+  return url.includes('docs.google.com/document') || 
+         url.includes('docs.google.com/presentation');
+}
+```
+
+### Pattern: Safe Extraction with Fallback
+
+```javascript
+async function safeExtract(url, env) {
+  try {
+    return await extractDocument(url, env);
+  } catch (error) {
+    console.error(`Extraction failed for ${url}:`, error.message);
+    return { error: error.message, url };
+  }
+}
+```
+
+### Pattern: Add to Requirement Brief
+
+```javascript
+// Append extracted content to Requirement Brief
+if (documentContents.size > 0) {
+  requirementBrief += '\n\n## Attached Documents\n\n';
+  for (const [filename, content] of documentContents) {
+    requirementBrief += `### ${filename}\n${content}\n\n`;
+  }
+}
+```
+
+## Limitations
+
+- Requires Node.js environment (browser environments not supported)
+- OAuth credentials must be pre-configured in environment
+- n8n webhook must be accessible from agent runtime
+- Document URLs must be publicly accessible or agent must have permissions
+- Large documents may exceed response size limits
