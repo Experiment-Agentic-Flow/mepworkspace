@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, input, InputSignal, output, ViewChild } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcCheckbox, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { featureScopeFactory } from '../../transloco.scope';
 
 interface SelectOption {
   value: string;
@@ -10,7 +12,14 @@ interface SelectOption {
 @Component({
   selector: 'fabui-project-list-filter',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcCheckbox, ModusWcTextInput],
+  imports: [CommonModule, TranslocoModule, ModusWcButton, ModusWcCheckbox, ModusWcTextInput],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './project-list-filter.component.html',
   styleUrls: ['./project-list-filter.component.scss'],
 })
@@ -36,10 +45,12 @@ export class ProjectListFilterComponent {
 
   @ViewChild('filterToolbar', { read: ElementRef }) filterToolbar?: ElementRef;
 
+  constructor(private translocoService: TranslocoService) {}
+
   // Get label for sort dropdown
   getDropdownSortLabel(): string {
     const option = this.sortOptions().find((opt) => opt.value === this.sortBy());
-    return option?.label || 'Project Number';
+    return option?.label || this.translocoService.translate('projects.filter.projectNumber');
   }
 
   // Event handlers
