@@ -46,7 +46,10 @@ export class ProjectWizardIntegrationsComponent {
 			nonNullable: true,
 			validators: [Validators.required],
 		}),
-		autoSyncAccess: this.formBuilder.control<boolean>(false, { nonNullable: true }),
+		autoSyncAccess: this.formBuilder.control<boolean>(false, {
+			nonNullable: true,
+			validators: [Validators.requiredTrue],
+		}),
 	});
 
 	constructor() {
