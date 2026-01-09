@@ -16,7 +16,7 @@ export class CostAllocationGridConfig {
     const options = createGridOptions({
       dataSource: dataSource,
       keyExpr: 'id',
-      height: 'calc(100vh - 200px)',
+      height: '100%',
       columns: this.columnDefinitions.getColumns(),
       editing: {
         allowUpdating: false
