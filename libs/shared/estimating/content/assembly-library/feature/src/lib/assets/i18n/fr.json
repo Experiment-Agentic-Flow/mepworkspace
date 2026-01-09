@@ -138,6 +138,7 @@
     "getAiDesignationsSuccess": "Désignations reconnues avec succès.",
     "getAiDesignationsNoResultsFound": "Aucun résultat n'a été renvoyé, veuillez essayer de définir une zone différente",
     "getAiDesignationsFailed": "Un problème est survenu lors de la tentative de création des désignations, veuillez réessayer",
+    "createDesignationsFailed": "Un problème est survenu lors de la création de certaines ou de toutes les désignations. Veuillez vérifier les résultats enregistrés",
     "page": "page",
     "schedule": "Calendrier"
   },
