@@ -47,6 +47,24 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
+3.5. **Document Content Extraction** (if Google Docs/Presentations attached):
+   - Inspect attachments for Google Docs/Presentations
+   - Filter attachments where URL contains `docs.google.com/document` or `docs.google.com/presentation`
+   - For each Google document URL:
+     - Use the `google-docs-extraction` skill's helper script
+     - Load `document-extractor.js` and call `extractDocument(url, env)` where env contains:
+       - `TRIMBLE_CLIENT_ID`: OAuth client ID from environment
+       - `TRIMBLE_CLIENT_SECRET`: OAuth client secret from environment
+       - `TRIMBLE_OAUTH_SCOPE`: OAuth scope from environment
+     **Attached Documents Summary** (if Google Docs/Presentations were extracted):
+     - List each Google Doc/Presentation with filename
+     - Key points extracted from each document
+     - Link to original document
+   - - Skill handles OAuth token lifecycle and n8n webhook GET request automatically
+     - Parse returned content and append to `documentContents` map
+   - If extraction fails, log in `Open Questions` with error message and document URL for manual review
+   - If environment variables are missing, skip extraction and note in `Open Questions`
+
 4. Identify personas and actors referenced in the ticket text.
 
 5. Produce:
