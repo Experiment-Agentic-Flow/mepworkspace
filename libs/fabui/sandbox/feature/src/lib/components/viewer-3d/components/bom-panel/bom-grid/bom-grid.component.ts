@@ -1,8 +1,10 @@
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { ModusWcButton, ModusWcBadge, ModusWcCheckbox, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool } from '../bom.models';
+import { BomGridToolbarComponent } from './bom-grid-toolbar/bom-grid-toolbar.component';
+import { BomGridSummaryComponent } from './bom-grid-summary/bom-grid-summary.component';
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -14,8 +16,9 @@ import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPa
     ModusWcBadge,
     ModusWcCheckbox,
     ModusWcSelect,
+    BomGridToolbarComponent,
+    BomGridSummaryComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
 })
@@ -203,35 +206,29 @@ export class BomGridComponent implements OnInit {
     localStorage.setItem('bom-toolbar-collapsed', newState.toString());
   }
   
-  // Event handlers
-  onSearchChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+  // Event handlers - Now receive direct values from child components
+  onSearchChange(value: string): void {
     this.searchTerm.set(value);
   }
   
-  onCategoryFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
-    this.filterCategory.set(value as BOMCategory | 'all');
+  onCategoryFilterChange(value: BOMCategory | 'all'): void {
+    this.filterCategory.set(value);
   }
   
-  onWorkPackageFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
+  onWorkPackageFilterChange(value: string): void {
     this.filterWorkPackage.set(value);
   }
   
-  onSpoolFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
+  onSpoolFilterChange(value: string): void {
     this.filterSpool.set(value);
   }
   
-  onStatusFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
-    this.filterStatus.set(value as BOMItemStatus | 'all');
+  onStatusFilterChange(value: BOMItemStatus | 'all'): void {
+    this.filterStatus.set(value);
   }
   
-  onGroupByChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'none';
-    this.groupBy.set(value);
+  onGroupByChange(value: string): void {
+    this.groupBy.set(value as 'none' | 'category' | 'workPackage' | 'spool' | 'assembly');
     this.applyGrouping();
   }
   
@@ -239,9 +236,8 @@ export class BomGridComponent implements OnInit {
     this.autoSelectToggled.emit(!this.autoSelectEnabled);
   }
   
-  onDataLoadCountChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value;
-    this.dataLoadCountChanged.emit(+value);
+  onDataLoadCountChange(value: number): void {
+    this.dataLoadCountChanged.emit(value);
   }
   
   // Grid events

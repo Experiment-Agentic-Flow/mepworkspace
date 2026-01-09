@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, CUSTOM_ELEMENTS_SCHEMA, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { ViewerIntegrationService } from '@hcworkspace/fabui/shared/data-access';
@@ -6,14 +6,7 @@ import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
 import { generateMockBOMData } from './bom-mock-data';
-
-// Cross-window communication message types
-type MessageType = 'BOM_SELECT' | 'BOM_HIGHLIGHT' | 'BOM_DATA' | 'VIEWER_READY' | 'DETACH_REQUEST' | 'ATTACH_REQUEST';
-
-interface WindowMessage {
-  type: MessageType;
-  payload?: any;
-}
+import { BomDetachmentService } from './bom-detachment.service';
 
 @Component({
   selector: 'fabui-bom-panel',
@@ -26,12 +19,12 @@ interface WindowMessage {
     BomGridComponent,
     BomImportWizardComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './bom-panel.component.html',
   styleUrls: ['./bom-panel.component.scss']
 })
 export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
+  private detachmentService = inject(BomDetachmentService);
   
   @ViewChild(BomImportWizardComponent) importWizard?: BomImportWizardComponent;
 
@@ -55,27 +48,23 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   bomError = signal<string | null>(null);
   selectedItem = signal<BOMItem | null>(null);
   selectedItems = signal<BOMItem[]>([]);
-  isDetached = signal(false);
   autoSelectEnabled = signal(true);
   
   // Data load info
   dataLoadTime = signal<number>(0);
   itemCount = signal<number>(0);
   
-  // Detached window reference
-  private detachedWindow: Window | null = null;
-  private messageHandlerBound = this.handleMessage.bind(this);
+  // Detachment state from service
+  isDetached = this.detachmentService.isDetached;
+  
+  private messageHandlerBound = (event: MessageEvent) => this.handleMessage(event);
   
   ngOnInit(): void {
-    // Listen for messages from parent window (if detached) or child window (if parent)
-    window.addEventListener('message', this.messageHandlerBound);
+    // Initialize detachment service
+    this.detachmentService.initialize();
     
-    // Check if this is running in a detached window
-    if (window.opener) {
-      this.isDetached.set(true);
-      // Notify parent that we're ready
-      window.opener.postMessage({ type: 'VIEWER_READY' }, '*');
-    }
+    // Listen for messages
+    window.addEventListener('message', this.messageHandlerBound);
     
     // Load initial BOM data
     this.loadBOM();
@@ -131,13 +120,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   ngOnDestroy(): void {
     window.removeEventListener('message', this.messageHandlerBound);
-    
-    // DON'T close the detached window when the component is destroyed
-    // The detached window should remain open even if the side panel is closed
-    // Only close it if the user explicitly closes the main window or the detached window itself
-    // if (this.detachedWindow && !this.detachedWindow.closed) {
-    //   this.detachedWindow.close();
-    // }
+    this.detachmentService.cleanup();
   }
   
   // Load BOM data
@@ -162,9 +145,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         this.bomLoading.set(false);
         
         // Send data to detached window if it exists
-        if (this.detachedWindow && !this.detachedWindow.closed) {
-          this.sendMessage('BOM_DATA', { items, workPackages, assemblies, spools });
-        }
+        this.detachmentService.sendMessage('BOM_DATA', { items, workPackages, assemblies, spools });
       } catch (error) {
         this.bomError.set('Failed to load BOM data');
         this.bomLoading.set(false);
@@ -200,7 +181,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     
     // Send message to detached window or parent
-    this.sendMessage('BOM_SELECT', { 
+    this.detachmentService.sendMessage('BOM_SELECT', { 
       itemId: item.id, 
       elementIds: item.revitElementIds || [] 
     });
@@ -309,22 +290,12 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Detach BOM panel to a new window
   detachPanel(): void {
-    if (this.isDetached()) return;
+    const detachedWindow = this.detachmentService.detachPanel();
     
-    const width = 1200;
-    const height = 800;
-    const left = window.screenX + window.outerWidth;
-    const top = window.screenY;
-    
-    this.detachedWindow = window.open(
-      '/bom-detached',
-      'BOM Panel',
-      `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-    );
-    
-    if (this.detachedWindow) {
-      this.detachedWindow.addEventListener('load', () => {
-        this.sendMessage('BOM_DATA', { 
+    if (detachedWindow) {
+      // Send initial data once window loads
+      detachedWindow.addEventListener('load', () => {
+        this.detachmentService.sendMessage('BOM_DATA', {
           items: this.bomItems(),
           workPackages: this.workPackages(),
           assemblies: this.assemblies(),
@@ -332,8 +303,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       });
       
-      // Notify parent to close the side panel AFTER window is opened
-      // Use setTimeout to ensure the window is fully initialized before closing parent
+      // Notify parent to close the side panel
       if (!this.isDetached()) {
         setTimeout(() => {
           this.panelDetached.emit();
@@ -344,10 +314,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Attach BOM panel back to main viewer
   attachPanel(): void {
-    if (window.opener) {
-      window.opener.postMessage({ type: 'ATTACH_REQUEST' }, '*');
-      window.close();
-    }
+    this.detachmentService.attachPanel();
   }
   
   // Close panel (for side panel mode)
@@ -361,8 +328,8 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     this.layoutToggled.emit(newLayout);
   }
   
-  // Handle messages from other windows
-  private handleMessage(event: MessageEvent<WindowMessage>): void {
+  // Handle messages from other windows (delegated to service)
+  private handleMessage(event: MessageEvent<any>): void {
     if (!event.data || !event.data.type) return;
     
     const { type, payload } = event.data;
@@ -391,14 +358,12 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         break;
         
       case 'VIEWER_READY':
-        if (this.detachedWindow) {
-          this.sendMessage('BOM_DATA', { 
-            items: this.bomItems(),
-            workPackages: this.workPackages(),
-            assemblies: this.assemblies(),
-            spools: this.spools()
-          });
-        }
+        this.detachmentService.sendMessage('BOM_DATA', { 
+          items: this.bomItems(),
+          workPackages: this.workPackages(),
+          assemblies: this.assemblies(),
+          spools: this.spools()
+        });
         break;
         
       case 'DETACH_REQUEST':
@@ -406,22 +371,8 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         break;
         
       case 'ATTACH_REQUEST':
-        if (this.detachedWindow) {
-          this.detachedWindow.close();
-          this.detachedWindow = null;
-        }
+        this.detachmentService.cleanup();
         break;
-    }
-  }
-  
-  // Send message to detached window or parent
-  private sendMessage(type: MessageType, payload?: any): void {
-    const message: WindowMessage = { type, payload };
-    
-    if (this.detachedWindow && !this.detachedWindow.closed) {
-      this.detachedWindow.postMessage(message, '*');
-    } else if (window.opener) {
-      window.opener.postMessage(message, '*');
     }
   }
   
