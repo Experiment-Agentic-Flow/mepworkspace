@@ -127,11 +127,11 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     this.activeColumnsList.find((col) => col.id === property.id).isHidden = property.isHidden;
   }
 
-  filterInactiveColumnsBySelectedModels(event: FilterableItemSelectionEvent): void {
+  applyFilterSelection(event: FilterableItemSelectionEvent): void {
     const selectedIds = new Set(event.items.map(item => item.id));
 
     if (event.type === 'propertySets') {
-      this.filteredInactiveColumnsList = this.inactiveColumnsList.filter(col => 
+      this.filteredInactiveColumnsList = this.filteredInactiveColumnsList.filter(col => 
         col.setName && selectedIds.has(col.setName)
       );
     } else {

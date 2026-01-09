@@ -29,7 +29,7 @@ export class ManagePropertyRowComponent {
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
-  @Output() modelsSelectionApplied = new EventEmitter<FilterableItem[]>();
+  @Output() filterSelectionApplied = new EventEmitter<FilterableItem[]>();
 
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
@@ -60,7 +60,7 @@ export class ManagePropertyRowComponent {
     this.columnVisibilityChanged.emit(property);
   }
 
-  applyModelSelection(models){
-    this.modelsSelectionApplied.emit(models)
+  handleSelectionApplied(models){
+    this.filterSelectionApplied.emit(models)
   }
 }
