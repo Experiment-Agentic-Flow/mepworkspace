@@ -3140,16 +3140,11 @@ describe('SummaryGridComponent', () => {
         (component as any).applyConfirmedEdit(mockEvent, 'testProperty', 'newValue');
 
         expect((component as any).isApplyingConfirmedEdit).toBe(true);
-
-        // Execute first requestAnimationFrame callback
-        rafCallbacks[0]();
-        tick();
-
         expect(mockGridInstance.cellValue).toHaveBeenCalledWith(['key1'], 'testProperty', 'newValue');
         expect(mockGridInstance.saveEditData).toHaveBeenCalled();
 
-        // Execute second requestAnimationFrame callback (from finally block)
-        rafCallbacks[1]();
+        // Execute requestAnimationFrame callback (from finally block)
+        rafCallbacks[0]();
         tick();
 
         expect((component as any).isApplyingConfirmedEdit).toBe(false);
@@ -3181,20 +3176,17 @@ describe('SummaryGridComponent', () => {
           return 0;
         }) as any;
 
-        (component as any).applyConfirmedEdit(mockEvent, 'testProperty', 'newValue');
+        // The error is thrown immediately during applyConfirmedEdit, but the finally block still runs
+        try {
+          (component as any).applyConfirmedEdit(mockEvent, 'testProperty', 'newValue');
+        } catch (e) {
+          // Expected error from cellValue
+        }
 
         expect((component as any).isApplyingConfirmedEdit).toBe(true);
 
-        // Execute first requestAnimationFrame callback - this throws error
-        try {
-          rafCallbacks[0]();
-        } catch (e) {
-          // Expected error
-        }
-        tick();
-
-        // Execute second requestAnimationFrame callback (from finally block)
-        rafCallbacks[1]();
+        // Execute requestAnimationFrame callback (from finally block)
+        rafCallbacks[0]();
         tick();
 
         expect((component as any).isApplyingConfirmedEdit).toBe(false);
@@ -3271,15 +3263,11 @@ describe('SummaryGridComponent', () => {
         expect((component as any).isGroupEditWarningDialogOpen).toBe(false);
         expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBe('true');
 
-        // Execute first requestAnimationFrame callback
-        rafCallbacks[0]();
-        tick();
-
         expect(mockGridInstance.cellValue).toHaveBeenCalledWith(['key1'], 'testProperty', 'newValue');
         expect(mockGridInstance.saveEditData).toHaveBeenCalled();
 
         // Execute second requestAnimationFrame callback
-        rafCallbacks[1]();
+        rafCallbacks[0]();
         tick();
 
         expect((component as any).isApplyingConfirmedEdit).toBe(false);

@@ -427,7 +427,12 @@ export class SummaryGridComponent implements OnInit {
     ).afterClosed$;
   }
 
-  private handleGroupEditDialogResult(result: DialogResult, event: any, updatePropertyName: string, newValue: any): void {
+  private handleGroupEditDialogResult(
+    result: DialogResult,
+    event: any,
+    updatePropertyName: string,
+    newValue: any
+  ): void {
     if (result !== null && result.confirmed) {
       this.applyConfirmedEdit(event, updatePropertyName, newValue);
     } else {
@@ -445,17 +450,15 @@ export class SummaryGridComponent implements OnInit {
     if (!gridInstance) return;
 
     this.isApplyingConfirmedEdit = true;
-
-    requestAnimationFrame(() => {
-      try {
-        gridInstance.cellValue(event.key, updatePropertyName, newValue);
-        gridInstance.saveEditData();
-      } finally {
-        requestAnimationFrame(() => {
-          this.isApplyingConfirmedEdit = false;
-        });
-      }
-    });
+    try {
+      gridInstance.cellValue(event.key, updatePropertyName, newValue);
+      gridInstance.saveEditData();
+    } finally {
+      //wait till the save succeeds to reset the flag to avoid recursive calls
+      requestAnimationFrame(() => {
+        this.isApplyingConfirmedEdit = false;
+      });
+    }
   }
 
   private cancelEdit(): void {
