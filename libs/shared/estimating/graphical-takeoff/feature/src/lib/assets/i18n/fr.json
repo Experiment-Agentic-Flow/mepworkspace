@@ -194,7 +194,8 @@
   },
   "selectionRectangleButtons": {
     "cancel": "Annuler",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "removeAndClear": "Supprimer la zone de sélection et effacer les résultats associés"
   },
   "endPoint": {
     "endPointName": "Nom du point de terminaison",
