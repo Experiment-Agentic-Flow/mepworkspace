@@ -1,6 +1,6 @@
 <div id="multiSelectDropdownContainer" *transloco="let t; read: 'quantityTakeoffUi.filterDropdown'">
 
-  <dx-button class="dropdown-button" [text]="t(headerLabel)  + ' (' + selectedModelsCount + ')'" stylingMode="outlined" icon="chevrondown"
+  <dx-button class="dropdown-button" [text]="t(headerLabel)  + ' (' + selectedItemsCount + ')'" stylingMode="outlined" icon="chevrondown"
     rtlEnabled="true" (onClick)="onToggleDropdown()">
   </dx-button>
   <div class="dropdown-content" [class.dropdown-open]="dropdownOpen">
