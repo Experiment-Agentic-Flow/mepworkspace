@@ -236,8 +236,13 @@
                 <td>
                   <span class="description-with-icon">
                     <span class="description-text">{{ measurement.description }}</span>
-                    @if (measurement.isLinked) {
-                      <svg-icon class="linked-icon" [src]="annotationIconSrc"></svg-icon>
+                    @if (measurement.id === hoverMeasurementId) {
+                      <svg-icon
+                        class="linked-icon"
+                        [src]="annotationIconSrc"
+                        (click)="onSelectAnnotationGroup(measurement.id)"
+                        title="{{ t('selectOnDrawing') }}"
+                      ></svg-icon>
                     }
                   </span>
                 </td>

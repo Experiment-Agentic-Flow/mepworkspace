@@ -19,7 +19,7 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   isUkLicense = toSignal(this.featureFlagsFacade.isUkLicenseFlag$);
   isEmsV4$ = this.featureFlagsFacade.isEmsV4$;
   flagsLoaded$ = this.featureFlagsFacade.flagsLoaded$;
-
+  flagsByGroupLoaded$ = this.featureFlagsFacade.flagsByGroupLoaded$;
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
 

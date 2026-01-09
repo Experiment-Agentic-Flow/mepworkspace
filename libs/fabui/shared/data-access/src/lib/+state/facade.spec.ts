@@ -249,6 +249,35 @@ describe('DataAccessFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.deleteProject({ project: projectToDelete }));
     });
+
+    it('should dispatch getPicklists action with list names and set picklistsRead signal to true', () => {
+      const listNames = ['locationRegion', 'projectType', 'buildingType'];
+
+      expect(facade.picklistsRead()).toBe(false);
+
+      facade.getPicklists(listNames);
+
+      expect(facade.picklistsRead()).toBe(true);
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
+
+    it('should dispatch getPicklists action with empty list', () => {
+      const listNames: string[] = [];
+
+      facade.getPicklists(listNames);
+
+      expect(facade.picklistsRead()).toBe(true);
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
+
+    it('should dispatch getPicklists action with single list name', () => {
+      const listNames = ['contractType'];
+
+      facade.getPicklists(listNames);
+
+      expect(facade.picklistsRead()).toBe(true);
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
   });
 
   describe('Action Effects Observables', () => {
