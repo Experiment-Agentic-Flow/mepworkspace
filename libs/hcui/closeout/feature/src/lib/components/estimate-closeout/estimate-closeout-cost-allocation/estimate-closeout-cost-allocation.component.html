@@ -12,19 +12,20 @@
         style="overflow: hidden; display: flex; flex-direction: column;"
         [order]="1"
       >
-        <mep-cost-allocation-grid></mep-cost-allocation-grid>
+        <mep-cost-allocation-grid (itemCountChanged)="gridItemCount.set($event)"></mep-cost-allocation-grid>
       </as-split-area>
-      <as-split-area
-        *ngIf="showBottomPanel$ | async"
-        id="costAlocationBottomPanelSplit"
-        [size]="bottomPanelSplitSize"
-        [minSize]="BOTTOM_PANEL_MIN_SIZE"
-        [maxSize]="maxBottomPanelSize"
-        [order]="2"
-      >
-        <div id="costAlocationBottom" [class.bottom-open]="isBottomPanelOpen">
-          costAlocationBottom
-        </div>
-      </as-split-area>
+      @if (showBottomPanel()) {
+        <as-split-area
+          id="costAlocationBottomPanelSplit"
+          [size]="bottomPanelSplitSize"
+          [minSize]="BOTTOM_PANEL_MIN_SIZE"
+          [maxSize]="maxBottomPanelSize"
+          [order]="2"
+        >
+          <div id="costAlocationBottom" [class.bottom-open]="isBottomPanelOpen">
+            costAlocationBottom
+          </div>
+        </as-split-area>
+      }
     </as-split>
 </div>
