@@ -9,7 +9,6 @@
       <as-split-area
         id="costAllocationGridSplitArea"
         [size]="gridSplitSize"
-        style="overflow: hidden; display: flex; flex-direction: column;"
         [order]="1"
       >
         <mep-cost-allocation-grid (itemCountChanged)="gridItemCount.set($event)"></mep-cost-allocation-grid>
@@ -23,7 +22,7 @@
           [order]="2"
         >
           <div id="costAlocationBottom" [class.bottom-open]="isBottomPanelOpen">
-            costAlocationBottom
+            CostAlocationBottom
           </div>
         </as-split-area>
       }
