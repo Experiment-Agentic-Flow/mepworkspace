@@ -4,7 +4,8 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, sign
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/shared/data-access';
-import { ModusWcBadge, ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
+import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
 
@@ -148,7 +149,7 @@ export class ProjectDetailsComponent implements OnInit {
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
   activeTab = signal<'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('corsa-views');
-  
+
   // Feature flags
   showCorsaViews = signal(true); // Show Corsa Views feature
   showFilesTab = signal(true); // Show Files tab
@@ -868,12 +869,16 @@ export class ProjectDetailsComponent implements OnInit {
   // Dates
   createdDate = computed(() => {
     const date = this.project()?.createdAt || this.project()?.startDate;
-    return date ? this.formatDate(date) : 'Not available';
+    if (!date) return 'Not available';
+    const dateStr = typeof date === 'string' ? date : date.toISOString();
+    return this.formatDate(dateStr);
   });
 
   lastModifiedDate = computed(() => {
     const date = this.project()?.lastModifiedAt;
-    return date ? this.formatDate(date) : 'Not available';
+    if (!date) return 'Not available';
+    const dateStr = typeof date === 'string' ? date : date.toISOString();
+    return this.formatDate(dateStr);
   });
 
   // Project tags
@@ -1508,14 +1513,8 @@ export class ProjectDetailsComponent implements OnInit {
     }).format(amount);
   }
 
-  formatDate(date: string | Date): string {
-    if (!date) return 'N/A';
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    return dateObj.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+  formatDate(dateStr: string): string {
+    return formatDateShortMonth(dateStr);
   }
 
   formatFileSize(bytes: number): string {
