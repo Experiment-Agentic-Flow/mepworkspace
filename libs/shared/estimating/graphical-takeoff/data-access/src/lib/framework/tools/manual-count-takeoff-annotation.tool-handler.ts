@@ -149,6 +149,14 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.setCurrentAnnotationGroup();
 
     this.canvas.requestRenderAll();
+
+    if (this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing()) {
+      const lastPoint = this.objectsToSave[this.objectsToSave.length - 1];
+
+      this.endRun({ continueRun: false, notify: true });
+
+      this.sharedGraphicalTakeoffFacade.createEndpointOnDrawingNextStep(lastPoint.groupId);
+    }
   }
 
   private getAdditionOptions(lastPoint: FabricManualCountTakeoffAnnotation) {
