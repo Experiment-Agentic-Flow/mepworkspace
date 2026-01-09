@@ -1,7 +1,7 @@
 <section class="wizard" aria-labelledby="project-wizard-title">
 	<header class="wizard__header">
 		<div class="wizard__headline">
-			<h2 id="project-wizard-title">Create Project</h2>
+			<h1 class="wizard__title" id="project-wizard-title">Create Project</h1>
 			<p class="wizard__subtitle">Complete each step to configure the project before publishing.</p>
 		</div>
 		<div class="wizard__progress" aria-live="polite">
@@ -10,45 +10,36 @@
 			</div>
 			<span class="wizard__progress-label">{{ completedStepsCount() }} / {{ steps.length }} steps complete</span>
 		</div>
+    <nav class="wizard__nav" aria-label="Wizard steps">
+      <ol class="wizard__step-list">
+        @for (step of steps; track step.id; let index = $index) {
+          <li class="wizard__step-item">
+            <button
+              type="button"
+              class="wizard__step-button"
+              [class.wizard__step-button--active]="isStepActive(step.id)"
+              [class.wizard__step-button--complete]="isStepCompleted(step.id)"
+              [disabled]="isStepDisabled(step.id)"
+              (click)="goToStep(step.id)"
+              [attr.aria-current]="isStepActive(step.id) ? 'step' : null"
+            >
+              <span class="wizard__step-index">{{ index + 1 }}</span>
+              <span class="wizard__step-text">
+                <span class="wizard__step-label">{{ step.label }}</span>
+                <span class="wizard__step-description">{{ step.description }}</span>
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
 	</header>
 
 	@if (error(); as wizardError) {
 		<div class="wizard__alert" role="alert">{{ wizardError }}</div>
 	}
 
-	<nav class="wizard__nav" aria-label="Wizard steps">
-		<ol class="wizard__step-list">
-			@for (step of steps; track step.id; let index = $index) {
-				<li class="wizard__step-item">
-					<button
-						type="button"
-						class="wizard__step-button"
-						[class.wizard__step-button--active]="isStepActive(step.id)"
-						[class.wizard__step-button--complete]="isStepCompleted(step.id)"
-						[disabled]="isStepDisabled(step.id)"
-						(click)="goToStep(step.id)"
-						[attr.aria-current]="isStepActive(step.id) ? 'step' : null"
-            title="{{ step.label }}: {{ step.description }}"
-					>
-						<span class="wizard__step-index">{{ index + 1 }}</span>
-						<span class="wizard__step-text">
-							<span class="wizard__step-label">{{ step.label }}</span>
-							<!--<span class="wizard__step-description">{{ step.description }}</span>-->
-						</span>
-					</button>
-				</li>
-			}
-		</ol>
-	</nav>
-
-	<section class="wizard__content" aria-live="polite" style="border:5px dotted red;">
-
-    <div style="background: lightblue;margin:2rem;padding:1rem;">
-      <h1>this is wizard tab container (remove red border from section element) - child components are just base code</h1>
-      <h2>import modus components and update template to match UI prototype</h2>
-      <h2>update functionality as required for each step component</h2>
-    </div>
-
+	<section class="wizard__content" aria-live="polite">
 		@switch (currentStep().id) {
 			@case ('home') {
 				<fabui-project-wizard-home
@@ -96,69 +87,56 @@
 	</section>
 
 	<footer class="wizard__footer">
-    <modus-wc-button
-      color="secondary"
-      size="md"
-      variant="outlined"
-      (buttonClick)="previous()"
-      [disabled]="isFirstStep()"
-    >
-      Back
-    </modus-wc-button>
-    <!-- replaced with Modus Web Component button
-		<button type="button" class="wizard__control wizard__control--previous" (click)="previous()" [disabled]="isFirstStep()">
-			Back
-		</button>
-    -->
-		@if (!isLastStep()) {
+    <div class="wizard__footer-left">
       <modus-wc-button
-        color="primary"
+        color="secondary"
         size="md"
-        variant="fill"
-        (buttonClick)="next()"
-        [disabled]="!canAdvance()">
-        Next
-      </modus-wc-button>
-      <!-- replaced with Modus Web Component button
-			<button type="button" class="wizard__control wizard__control--next" (click)="next()" [disabled]="!canAdvance()">
-				Next
-			</button>
-      -->
-		}
-
-    <!-- check step and add intermediate submit button (Create & Continue on step basics for example) -->
-
-		@if (isLastStep()) {
-      <modus-wc-button
-        color="primary"
-        size="md"
-        variant="fill"
-        (buttonClick)="submit()"
-        [disabled]="!canSubmit() || loading()"
+        variant="outlined"
+        (buttonClick)="resetWizard()"
       >
-        @if (loading()) {
-          <span>Saving...</span>
-        }
-        @if (!loading()) {
-          <span>Save</span>
-        }
+        Reset
       </modus-wc-button>
-
-      <!-- replaced with Modus Web Component button
-			<button
-				type="button"
-				class="wizard__control wizard__control--submit"
-				(click)="submit()"
-				[disabled]="!canSubmit() || loading()"
-			>
-				@if (loading()) {
-					<span>Creating…</span>
-				}
-				@if (!loading()) {
-					<span>Create Project</span>
-				}
-			</button>
-      -->
-		}
+    </div>
+    <div class="wizard__footer-right">
+      <modus-wc-button
+        class="wizard__control wizard__control--previous"
+        color="primary"
+        size="md"
+        variant="outlined"
+        (buttonClick)="previous()"
+        [disabled]="isFirstStep()"
+      >
+        Back
+      </modus-wc-button>
+      @if (!isLastStep()) {
+        <modus-wc-button
+          class="wizard__control wizard__control--next"
+          color="primary"
+          size="md"
+          variant="fill"
+          (buttonClick)="next()"
+          [disabled]="!canAdvance()"
+        >
+          Next
+        </modus-wc-button>
+      }
+      @if (isLastStep()) {
+        <modus-wc-button
+          class="wizard__control wizard__control--submit"
+          color="primary"
+          size="md"
+          variant="fill"
+          (buttonClick)="submit()"
+          [disabled]="!canSubmit() || loading()"
+        >
+          @if (loading()) {
+            <span>Saving...</span>
+          }
+          @if (!loading()) {
+            <span>Save</span>
+          }
+        </modus-wc-button>
+      }
+    </div>
 	</footer>
 </section>

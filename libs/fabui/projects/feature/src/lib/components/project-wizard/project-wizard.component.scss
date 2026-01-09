@@ -1,23 +1,24 @@
-/*
-*  project wizard component styles
-*  controls, layout, step navigation
-*  update steps style to match UI prototype
-*/
 .wizard {
 	display: flex;
 	flex-direction: column;
-	gap: 1.5rem;
-	padding: 1.5rem;
-  margin: 1rem;
-	background-color: #ffffff;
-	border-radius: 0.75rem;
-	box-shadow: 0 0.5rem 1.5rem rgba(17, 24, 39, 0.08);
+	gap: 0rem;
+  /*
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  */
+  background-color: #f9fafb;
+  min-height: calc(100vh - 56px);
 }
 
 .wizard__header {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
+  padding: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #f9fafb;
 }
 
 .wizard__headline {
@@ -26,9 +27,18 @@
 	gap: 0.25rem;
 }
 
+.wizard__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: #111827;
+}
+
 .wizard__subtitle {
+  font-size: 0.875rem;
 	margin: 0;
-	color: #4b5563;
+	color: #6a6e79;
 }
 
 .wizard__progress {
@@ -50,13 +60,14 @@
 	display: block;
 	height: 100%;
 	border-radius: inherit;
-	background-image: linear-gradient(90deg, #0063a3, #019aeb);
+	/*background-image: linear-gradient(90deg, #0063a3, #019aeb);*/
+  background-image: linear-gradient(90deg, #0063a3, #0063a3);
 	transition: width 200ms ease-in-out;
 }
 
 .wizard__progress-label {
 	font-size: 0.875rem;
-	color: #6b7280;
+	color: #6a6e79;
 }
 
 .wizard__alert {
@@ -67,8 +78,8 @@
 }
 
 .wizard__nav {
-	border-bottom: 1px solid #e5e7eb;
-	padding-bottom: 0.75rem;
+  margin: 0;
+	padding: 0;
 }
 
 .wizard__step-list {
@@ -78,19 +89,21 @@
 	list-style: none;
 	margin: 0;
 	padding: 0;
+  justify-content: center;
 }
 
 .wizard__step-item {
-	flex: 1 1 12rem;
+	flex: 0 1 8rem;
 }
 
 .wizard__step-button {
 	display: flex;
+  flex-direction: column;
 	width: 100%;
 	align-items: center;
-	gap: 0.75rem;
-	padding: 0.75rem 1rem;
-	border: 1px solid #d1d5db;
+	gap: 0rem;
+	padding: 0.5rem 0.25rem;
+	border: 0px solid #d1d5db;
 	border-radius: 0.75rem;
 	background-color: #f9fafb;
 	color: #111827;
@@ -98,14 +111,20 @@
 	transition: border-color 150ms ease, background-color 150ms ease;
 }
 
+.wizard__step-button:focus, .wizard__step-button:hover, .wizard__step-button:active {
+  border: none;
+	outline: 0px solid #0063a3;
+	outline-offset: 0px;
+}
+
 .wizard__step-button:focus-visible {
-	outline: 2px solid #0063a3;
-	outline-offset: 2px;
+	outline: 0px solid #0063a3;
+	outline-offset: 0px;
 }
 
 .wizard__step-button--active {
 	border-color: #0063a3;
-	background-color: #eff6ff;
+	/*background-color: #dcedf9;*/
 }
 
 .wizard__step-button--complete {
@@ -123,11 +142,19 @@
 	justify-content: center;
 	width: 2rem;
 	height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
 	border-radius: 999px;
 	background-color: #0063a3;
 	color: #ffffff;
 	font-weight: 600;
 }
+
+.wizard__step-button--active .wizard__step-index {
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15);
+}
+
 
 .wizard__step-text {
 	display: flex;
@@ -136,50 +163,80 @@
 }
 
 .wizard__step-label {
+  font-size: 0.8125rem;
 	font-weight: 600;
+  white-space: preserve nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 8rem;
+}
+
+@media (max-width: 992px) {
+  .wizard__step-label {
+    max-width: 6rem;
+  }
 }
 
 .wizard__step-description {
-	font-size: 0.875rem;
+  display:none;
+	font-size: 0.8125rem;
 	color: #6b7280;
+  white-space: preserve nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12rem;
 }
 
+.wizard__step-button--complete .wizard__step-index {
+	background-color: #006638;
+}
+
+
+
 .wizard__content {
-	min-height: 16rem;
+  flex: 1;
+  padding: 1rem;
+  padding-top: 0;
 }
 
 .wizard__footer {
 	display: flex;
-	justify-content: flex-end;
 	gap: 0.75rem;
+  padding: 1rem;
+  position: sticky;
+  bottom: 0;
+  background: #fff;
 }
 
+.wizard__footer-left {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.wizard__footer-right {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/*
 .wizard__control {
-	padding: 0.75rem 1.5rem;
-	border-radius: 0.75rem;
-	border: 1px solid transparent;
-	font-weight: 600;
 	cursor: pointer;
-	transition: background-color 150ms ease, color 150ms ease;
 }
 
 .wizard__control--previous {
-	border-color: #d1d5db;
-	background-color: #ffffff;
-	color: #111827;
 }
 
 .wizard__control--next {
-	background-color: #0063a3;
-	color: #ffffff;
 }
 
 .wizard__control--submit {
-	background-image: linear-gradient(90deg, #0063a3, #019aeb);
-	color: #ffffff;
 }
 
 .wizard__control:disabled {
 	opacity: 0.6;
 	cursor: not-allowed;
 }
+*/
