@@ -14,4 +14,5 @@ export enum SnackbarNames {
   ManageSymbolPoints = 'manageSymbolPoints',
   DrawingVersioningSuccess = 'drawingVersioningSuccess',
   SelectEndpoint = 'selectEndpoint',
+  CreateEndpointOnDrawing = 'createEndpointOnDrawing',
 }
