@@ -1,0 +1,38 @@
+<dx-popup
+  [wrapperAttr]="{ class: 'confirmation-popup' }"
+  [width]="313"
+  [height]="157"
+  [position]="{
+    my: 'center',
+    at: 'center',
+    offset: '0',
+  }"
+  [(visible)]="visible"
+  [dragEnabled]="false"
+>
+  <div class="title" *dxTemplate="let data of 'title'">
+    <div>Add to model data set?</div>
+    <dx-button
+      icon="/assets/images/icons/close-icon.svg"
+      class="btn"
+      text=""
+      type="outline"
+      (click)="setModelDataSetChoice(false)"
+    ></dx-button>
+  </div>
+
+  <div class="content" *dxTemplate="let data of 'content'">
+    <div class="description">Would you like to use this data to train the <br> model?</div>
+    <div class="actions">
+      <dx-button
+        class="btn"
+        [text]="'No'"
+        class="btn outlined"
+        stylingMode="outlined"
+        type="default"
+        (onClick)="setModelDataSetChoice(false)"
+      ></dx-button>
+      <dx-button class="btn" [text]="'Yes'" type="default" (onClick)="setModelDataSetChoice(true)"></dx-button>
+    </div>
+  </div>
+</dx-popup>

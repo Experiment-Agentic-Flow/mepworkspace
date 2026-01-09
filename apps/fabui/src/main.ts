@@ -1,5 +1,6 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
+import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 
 // Note: FAB UI uses Modus 2.0 (@trimble-oss/moduswebcomponents-angular)
@@ -8,6 +9,9 @@ defineCustomElements();
 
 // Force light mode until dark mode is fully implemented
 document.documentElement.setAttribute('data-theme', 'modus-modern-light');
+
+// Set DevExtreme to use browser's locale for date formatting
+locale(navigator.language);
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule)

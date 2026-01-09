@@ -50,6 +50,11 @@ const getIsTrimbleAssistantVisible = createSelector(
   (state: NavigationState) => state.isTrimbleAssistantVisible
 );
 
+const getApplicationName = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.applicationName
+);  
+
 export const navigationQuery = {
   getMenuType,
   getTopbarElements,
@@ -66,5 +71,6 @@ export const navigationQuery = {
   getIsMenuTypeLoaded,
   getIsTopbarElementsLoaded,
   getIsSidebarShownLoaded,
-  getIsTrimbleAssistantVisible
+  getIsTrimbleAssistantVisible,
+  getApplicationName,
 };

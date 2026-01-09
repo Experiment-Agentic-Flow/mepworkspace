@@ -1,3 +1,6 @@
+// *** IMPORTANT ***
+// This shared/data-access model iscurrently only used by the Sandbox projects-demo component and will be dropped in the future.
+
 /**
  * Worker Model
  * Represents a worker/employee in the fabrication system
@@ -21,6 +24,5 @@ export const COMMON_WORKER_ROLES = [
   'Project Manager',
   'Project Coordinator',
   'Quality Inspector',
-  'Safety Officer'
+  'Safety Officer',
 ] as const;
-

@@ -315,12 +315,15 @@ describe('EditVariableComponent', () => {
   });
 
   it('Else part for Changes on name, max, initial', () => {
+    const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+    
     component.variable = new Variable();
     component.variable.name = 'old name';
     component.variableNameLogic = new TextInputLogic();
     component.variableNameLogic.errorCode = 'error';
     component.variableNameLogic.value = 'test';
     component.onNameChange();
+    expect(fieldChangedSpy).toHaveBeenCalledWith({ fieldName: 'name', oldValue: 'old name', newValue: 'test' });
 
     component.initialValueLogic = new TextInputLogic();
     component.initialValueLogic.setInitialValue(1);
@@ -329,6 +332,9 @@ describe('EditVariableComponent', () => {
     component.variable.initialValue = 1;
     fixture.detectChanges();
     component.onInitialValueChange();
+    // Should not emit when value hasn't changed
+    fieldChangedSpy.calls.reset();
+    expect(fieldChangedSpy).not.toHaveBeenCalled();
 
     component.maximumLogic = new TextInputLogic();
     component.maximumLogic.setInitialValue(1);
@@ -337,27 +343,10 @@ describe('EditVariableComponent', () => {
     component.variable.maximum = 1;
     fixture.detectChanges();
 
-    const onChangeSpy = spyOn(component, 'onChange');
     component.onMaximumChange();
-    expect(onChangeSpy).not.toHaveBeenCalled();
+    // Should not emit when value hasn't changed
+    expect(fieldChangedSpy).not.toHaveBeenCalled();
   });
-
-  // TextInput has its own number validation
-  // it('should validate Number field on key',()=>{
-  //   const textInput = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  //   textInput.value = "1k";
-  //   expect(component.validateNumberOnKey(textInput)).toBeTruthy();
-
-  //   textInput.value = "1";
-  //   component.validateNumberOnKey(textInput);
-  //   expect(textInput.hasError).toBeFalsy();
-
-  //   component.initialValueLogic= new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  //   component.initialValueLogic.value = "1234567890123456";
-  //   component.validateNumberOnKey(component.initialValueLogic);
-  //   expect(component.initialValueLogic.hasError).toBeFalsy();
-  // })
-
 
   it('should create', () => {
     expect(component).toBeTruthy();

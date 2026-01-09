@@ -65,11 +65,11 @@ import {
   getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, OriginTranslated, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -293,6 +293,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
+    this.gridOptions.onCellPrepared = (event) => this.onCellPrepared(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
@@ -343,32 +344,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
-
-  private computeLinkVisibility = computed(() => {
-    if (!this.hasGraphicalTakeoff) return false;
-
-    const rows = this.selectedRowsSignal();
-    if (!rows || rows.length === 0) return true;
-
-    const hasTypicals = rows.some((row) => row.catalog === Catalog.Typical);
-    const hasLinked = rows.some((row) => row.annotationGroupId && row.catalog !== Catalog.Typical);
-    const hasUnlinked = rows.some((row) => !row.annotationGroupId && row.catalog !== Catalog.Typical);
-
-    return hasTypicals || (hasUnlinked && !hasLinked) || (hasLinked && hasUnlinked);
-  });
-
-  private computeUnlinkVisibility = computed(() => {
-    if (!this.hasGraphicalTakeoff) return false;
-
-    const rows = this.selectedRowsSignal();
-    if (!rows || rows.length === 0) return false;
-
-    return (
-      (rows.length === 1 || rows.length > 1) &&
-      rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
-    );
-  });
-
+    
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({
@@ -399,7 +375,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowDuplicate = this.toolbarHelper.allowDuplicate(rows);
             switch (allowDuplicate) {
-              case 'DissableDuplicateButton':
+              case 'DisableDuplicateButton':
                 return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
@@ -440,7 +416,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowChangeWorkBreakdown = this.toolbarHelper.allowChangeWorkBreakdown(rows);
             switch (allowChangeWorkBreakdown) {
-              case 'DissableChangeWorkBreakdownButton':
+              case 'DisableChangeWorkBreakdownButton':
                 return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
               case 'InvalidSelectionForChangeWorkBreakdown':
                 return this.translocoService.translate(
@@ -476,12 +452,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'link',
         dataProductId: 'linkItemToAnnotationButton',
         location: 'before',
-        isDisabled: computed(() => {
-          const rows = this.selectedRowsSignal();
-          if (!rows || rows.length === 0) return true;
-
-          return rows.length != 1 || rows[0].annotationGroupId || rows[0].catalog === Catalog.Typical;
-        }),
+        isDisabled: computed(() => this.toolbarHelper.isLinkButtonDisabled(this.selectedRowsSignal())),
         tooltip: computed(() => {
           const rows = this.selectedRowsSignal();
           const defaultTranslation = this.translocoService.translate(
@@ -498,23 +469,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.linkAnnotation();
         },
-        isVisible: this.computeLinkVisibility,
+        isVisible: computed(() =>
+          this.toolbarHelper.isLinkButtonVisible(this.selectedRowsSignal(), this.hasGraphicalTakeoff)
+        ),
         imageSrc: 'assets/estimation/images/link.svg',
       } as Partial<MEPToolbarItem>),
       getDefaultCustomButtonToolbarItem({
         id: 'unlink',
         location: 'before',
-        isDisabled: computed(() => {
-          const rows = this.selectedRowsSignal();
-          if (!rows) return true;
-
-          return (
-            rows.length != 1 ||
-            !rows[0].annotationGroupId ||
-            rows[0].isAutomaticFitting ||
-            rows[0].catalog === Catalog.Typical
-          );
-        }),
+        isDisabled: computed(() => this.toolbarHelper.isUnlinkButtonDisabled(this.selectedRowsSignal())),
         tooltip: computed(() => {
           const rows = this.selectedRowsSignal();
 
@@ -532,9 +495,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           return defaultTranslation;
         }),
         itemClicked: (action: MEPToolbarItem) => {
-          this.unlinkLineItemAnnotation();
+          this.unlinkAnnotation();
         },
-        isVisible: this.computeUnlinkVisibility,
+        isVisible: computed(() =>
+          this.toolbarHelper.isUnlinkButtonVisible(this.selectedRowsSignal(), this.hasGraphicalTakeoff)
+        ),
         imageSrc: 'assets/estimation/images/link-off.svg',
       } as Partial<MEPToolbarItem>),
       getLeftDeleteToolbarItem({
@@ -776,7 +741,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  unlinkLineItemAnnotation() {
+  unlinkAnnotation() {
     this.onToggleSpinner(true);
     this.takeoffOrchestratorApi.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
@@ -785,7 +750,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  linkAnnotation() {
+  private linkAnnotation() {
     const lineItem = this.selectedRows.value[0];
     const lineItemType = this.getLineItemType(lineItem);
     this.estimateTakeoffFacade.linkAnnotation(lineItem.id, lineItem.itemDescription, lineItemType);
@@ -818,6 +783,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
   }
 
+  private onCellPrepared = (event) => {
+    const { data, column, rowType, cellElement } = event;
+    const { dataField } = column;
+
+    if (
+      rowType === 'data' &&
+      column.allowEditing &&
+      (data.isAssembly || data.catalog === Catalog.Typical) &&
+      (dataField == this.columnDefinitions.discountMultiplier.dataField ||
+        dataField === this.columnDefinitions.netPrice.dataField ||
+        dataField === this.columnDefinitions.labor.dataField)
+    ) {
+      cellElement.classList.add('read-only-cell');
+    }
+  };
+
   onEditingStart(e) {
     const { data, column } = e;
     const { dataField } = column;
@@ -827,6 +808,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       data.catalog === Catalog.Typical ||
       // Cancel editing discount multiplier when unit price is 0
       (dataField === this.columnDefinitions.discountMultiplier.dataField && data.unitPrice === 0) ||
+      // Cancel editing discount multiplier / net price / labor for assembly library items/ designations
+      ((dataField === this.columnDefinitions.discountMultiplier.dataField ||
+        dataField === this.columnDefinitions.netPrice.dataField ||
+        dataField === this.columnDefinitions.labor.dataField) &&
+        data.isAssembly) ||
       // Cancel editing count/length for items with annotations
       (data.annotationGroupId &&
         (dataField === this.columnDefinitions.count.dataField ||
@@ -853,6 +839,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component.option('onContentReady', ({ component }) => {
           component._$list?.find('.dx-list-item').attr('data-product-id', 'wbsFilterOption');
         });
+      };
+    }
+
+    // Force text selection for editable numeric columns (Net Price, DM, Labor)
+    if (e.parentType === 'dataRow' && 
+        (e.dataField === this.columnDefinitions.netPrice.dataField ||
+         e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
+         e.dataField === this.columnDefinitions.labor.dataField)) {
+      
+      const originalOnInitialized = e.editorOptions.onInitialized;
+      e.editorOptions.onInitialized = (args) => {
+        if (originalOnInitialized) {
+          originalOnInitialized(args);
+        }
+        
+        const component = args.component;
+        if (component) {
+          requestAnimationFrame(() => {
+            const inputElement = component.element()?.querySelector('.dx-texteditor-input');
+            if (inputElement) {
+              inputElement.select();
+            }
+          });
+        }
       };
     }
   }
@@ -914,7 +924,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
    * This is useful when making UI changes that do not require data reload.
    */
   refreshGridWithoutDataReload() {
-
     if (!this.mepGrid?.dxGrid?.instance) {
       return;
     }
@@ -965,7 +974,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
       // Set input properties
       componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
-        this.mepGrid.dxGrid.instance.getSelectedRowsData()
+        this.mepGrid.dxGrid.instance.getSelectedRowsData(),
+        this.hasGraphicalTakeoff
       );
 
       // Subscribe to output events
@@ -1001,6 +1011,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         break;
       case 'replace':
         this.replaceSelectedRow();
+        break;
+      case 'link':
+        this.linkAnnotation();
+        break;
+      case 'unlink':
+        this.unlinkAnnotation();
         break;
       case 'changeBreakdowns':
         this.changeWorkBreakdowns();

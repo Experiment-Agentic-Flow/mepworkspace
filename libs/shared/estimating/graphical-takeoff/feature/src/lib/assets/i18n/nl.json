@@ -204,6 +204,14 @@
     "orthogonalRoute": "Orthogonale route",
     "directRoute": "Directe route",
     "multipleRoutes": "Meerdere routes",
-    "orthogonalRoutes": "Orthogonale routes"
+    "orthogonalRoutes": "Orthogonale routes",
+    "snackbar": {
+      "selectEndpoint": "Selecteer het eindpunt waarmee u verbinding wilt maken.",
+      "cancelButton": "Annuleren",
+      "createEndpointOnDrawing": "Teken en geef een naam aan het nieuwe eindpunt waarmee u verbinding wilt maken."
+    },
+    "toast": {
+      "validEndPoint": "Selecteer een geldig eindpunt. Het geselecteerde punt mag geen startpunt zijn."
+    }
   }
 }

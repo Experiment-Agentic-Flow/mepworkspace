@@ -17,7 +17,8 @@ export class ModalComponent implements OnChanges, OnDestroy {
   @Input() width = '800px';
   @Input() maxWidth = '90vw';
   @Input() maxHeight = '90vh';
-  
+  @Input() closeOnBackdropClick = true;
+
   @Output() closed = new EventEmitter<void>();
 
   @ViewChild('modalTemplate') modalTemplate!: TemplateRef<any>;
@@ -48,7 +49,7 @@ export class ModalComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.detachModalFromBody();
-    
+
     // Clean up portal outlet and remove container from DOM
     if (this.portalOutlet) {
       this.portalOutlet.dispose();
@@ -57,7 +58,7 @@ export class ModalComponent implements OnChanges, OnDestroy {
         container.remove();
       }
     }
-    
+
     if (isPlatformBrowser(this.platformId)) {
       document.body.style.overflow = '';
     }
@@ -100,7 +101,7 @@ export class ModalComponent implements OnChanges, OnDestroy {
   }
 
   onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
+    if (event.target === event.currentTarget && this.closeOnBackdropClick) {
       this.close();
     }
   }

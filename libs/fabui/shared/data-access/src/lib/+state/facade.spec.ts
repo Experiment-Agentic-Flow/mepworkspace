@@ -206,7 +206,7 @@ describe('DataAccessFacade', () => {
     it('should dispatch getProjects action', () => {
       facade.getProjects();
 
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects({ page: 1, pageSize: 100 }));
     });
 
     it('should dispatch getUsers action', () => {
@@ -249,6 +249,35 @@ describe('DataAccessFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.deleteProject({ project: projectToDelete }));
     });
+
+    it('should dispatch getPicklists action with list names and set picklistsRead signal to true', () => {
+      const listNames = ['locationRegion', 'projectType', 'buildingType'];
+
+      expect(facade.picklistsRead()).toBe(false);
+
+      facade.getPicklists(listNames);
+
+      expect(facade.picklistsRead()).toBe(true);
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
+
+    it('should dispatch getPicklists action with empty list', () => {
+      const listNames: string[] = [];
+
+      facade.getPicklists(listNames);
+
+      expect(facade.picklistsRead()).toBe(true);
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
+
+    it('should dispatch getPicklists action with single list name', () => {
+      const listNames = ['contractType'];
+
+      facade.getPicklists(listNames);
+
+      expect(facade.picklistsRead()).toBe(true);
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
   });
 
   describe('Action Effects Observables', () => {
@@ -286,7 +315,7 @@ describe('DataAccessFacade', () => {
         emitted = true;
       });
 
-      actions$.next(DataAccessActions.getProjects());
+      actions$.next(DataAccessActions.getProjects({ page: 1, pageSize: 100 }));
 
       setTimeout(() => {
         expect(emitted).toBe(false);
@@ -427,7 +456,7 @@ describe('DataAccessFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledTimes(4);
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getSampleStrings());
-      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects());
+      expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getProjects({ page: 1, pageSize: 100 }));
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getUsers());
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getTasks());
     });
