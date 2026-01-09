@@ -26,6 +26,7 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
       <modus-wc-button
         class="toolbar-collapse-toggle"
         variant="icon"
+        button-style="borderless"
         size="sm"
         [attr.title]="collapsed() ? 'Expand filters' : 'Collapse filters'"
         (buttonClick)="collapseToggled.emit()">
@@ -109,21 +110,21 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
           
           <div class="action-buttons">
             <modus-wc-button 
-              class="action-btn action-btn-primary" 
-              color="primary"
+              class="action-btn" 
+              color="tertiary"
               size="sm"
-              variant="outlined"
+              variant="icon"
+              button-style="borderless"
               attr.title="Import from CSV/Excel" 
               (buttonClick)="importRequested.emit()">
               <i class="modus-icons">upload</i>
-              Import
             </modus-wc-button>
             
             <modus-wc-button 
               class="action-btn" 
               color="tertiary"
               size="sm"
-              variant="outlined"
+              button-style="borderless"
               attr.title="Show/Hide Columns" 
               (buttonClick)="columnChooserRequested.emit()">
               <i class="modus-icons">columns</i>
@@ -133,18 +134,18 @@ import { BOMCategory, BOMItemStatus } from '../../bom.models';
               class="action-btn" 
               color="tertiary"
               size="sm"
-              variant="outlined"
+              variant="icon"
+              button-style="borderless"
               attr.title="Export to CSV" 
               (buttonClick)="exportRequested.emit()">
               <i class="modus-icons">download</i>
-              Export
             </modus-wc-button>
             
             <modus-wc-button 
               class="action-btn" 
               color="tertiary"
               size="sm"
-              variant="outlined"
+              button-style="borderless"
               attr.title="Clear Filters" 
               (buttonClick)="clearFiltersRequested.emit()">
               <i class="modus-icons">filter_off</i>

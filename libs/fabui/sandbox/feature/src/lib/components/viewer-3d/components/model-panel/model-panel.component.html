@@ -4,18 +4,10 @@
     <div class="resize-handle" (mousedown)="onResizeStart($event)"></div>
     
     <!-- Panel Header -->
-    <div class="panel-header">
-      <h3>Project Data</h3>
-      <modus-wc-button
-        variant="icon"
-        button-style="borderless"
-        color="tertiary"
-        size="sm"
-        attr.title="Close panel"
-        (buttonClick)="close()">
-        <i class="modus-icons">close</i>
-      </modus-wc-button>
-    </div>
+    <fabui-side-panel-header
+      title="Project Data"
+      [actions]="headerActions()">
+    </fabui-side-panel-header>
 
     <!-- Project Selector -->
     <fabui-model-panel-project-selector
@@ -26,49 +18,14 @@
     </fabui-model-panel-project-selector>
 
     <!-- Tabs -->
-    <div class="panel-tabs">
-      <div class="tab-buttons">
-        <modus-wc-button
-          class="tab-button"
-          [class.active]="activeTab() === 'models'"
-          variant="outlined"
-          color="tertiary"
-          size="sm"
-          (buttonClick)="switchTab('models')">
-          <i class="modus-icons">view_in_ar</i>
-          <span>Models</span>
-        </modus-wc-button>
-        <modus-wc-button
-          class="tab-button"
-          [class.active]="activeTab() === 'assemblies'"
-          variant="outlined"
-          color="tertiary"
-          size="sm"
-          (buttonClick)="switchTab('assemblies')">
-          <i class="modus-icons">inventory_2</i>
-          <span>Assemblies</span>
-        </modus-wc-button>
-        <modus-wc-button
-          class="tab-button"
-          [class.active]="activeTab() === 'workPackages'"
-          variant="outlined"
-          color="tertiary"
-          size="sm"
-          (buttonClick)="switchTab('workPackages')">
-          <i class="modus-icons">work</i>
-          <span>Work Packages</span>
-        </modus-wc-button>
-        <modus-wc-button
-          class="tab-button"
-          [class.active]="activeTab() === 'bom'"
-          variant="outlined"
-          color="tertiary"
-          size="sm"
-          (buttonClick)="switchTab('bom')">
-          <i class="modus-icons">list_alt</i>
-          <span>BOM</span>
-        </modus-wc-button>
-      </div>
+    <div class="tabs-wrapper">
+      <modus-wc-tabs
+        [activeTabIndex]="activeTabIndex()"
+        [tabs]="tabs()"
+        size="small"
+        customClass="full-width-tabs"
+        (tabChange)="onTabChange($event)">
+      </modus-wc-tabs>
     </div>
 
     <!-- Tab Content -->

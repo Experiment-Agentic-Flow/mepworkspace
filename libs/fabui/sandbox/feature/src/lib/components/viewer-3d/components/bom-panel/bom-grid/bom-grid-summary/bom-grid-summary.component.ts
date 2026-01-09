@@ -38,6 +38,7 @@ import { BOMSummary, BOMItem } from '../../bom.models';
             class="selected-action-btn" 
             color="tertiary"
             size="xs"
+            button-style="borderless"
             attr.title="Create Assembly from Selected" 
             (buttonClick)="createAssemblyRequested.emit()">
             <i class="modus-icons">add_circle</i>
@@ -47,6 +48,7 @@ import { BOMSummary, BOMItem } from '../../bom.models';
             class="selected-action-btn" 
             color="tertiary"
             size="xs"
+            button-style="borderless"
             attr.title="Create Work Package from Selected" 
             (buttonClick)="createWorkPackageRequested.emit()">
             <i class="modus-icons">folder_new</i>

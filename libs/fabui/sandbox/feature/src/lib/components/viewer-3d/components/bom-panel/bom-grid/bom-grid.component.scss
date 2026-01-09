@@ -31,13 +31,14 @@ $danger-color: #da212c;
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: var(--modus-wc-color-base-200, #f9fafb);
+  background: var(--modus-wc-color-base-200, #f9fafb); // Gray when expanded
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
-  // Collapsed state - minimal height
+  // Collapsed state - white background, minimal height
   &.collapsed {
     padding: 6px 12px;
+    background: var(--modus-wc-color-base-100, #fff) !important; // White when collapsed
     
     .filters-section,
     .group-section,
@@ -80,35 +81,29 @@ $danger-color: #da212c;
     }
   }
   
-  // Collapse toggle button - positioned all the way to the right
-  .toolbar-collapse-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-    border-radius: 4px;
-    background: var(--modus-wc-color-base-100, #fff);
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-    cursor: pointer;
-    transition: all 0.2s;
+  // Collapse toggle button - positioned all the way to the right with spacing
+  modus-wc-button.toolbar-collapse-toggle {
+    --modus-wc-button-height: 1.75rem !important;
+    --modus-wc-button-min-height: 1.75rem !important;
+    --modus-wc-button-padding: 0.25rem !important;
+    --modus-wc-button-border-color: transparent !important;
+    --modus-wc-button-border-width: 0 !important;
+    --modus-wc-button-background-color: transparent !important;
+    --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+    --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+    --modus-wc-button-color: var(--modus-wc-color-primary, #0063a3) !important;
+    --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3) !important;
+    box-shadow: none !important;
+    filter: none !important;
     flex-shrink: 0;
     margin-left: auto;
+    margin-right: 0.5rem; // Add spacing from the right edge
+    width: 32px;
+    height: 32px;
     
-    .modus-icons {
-      font-size: 18px;
+    ::ng-deep i.modus-icons {
+      font-size: 18px !important;
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    
-    &:hover {
-      background: var(--modus-wc-color-base-200, #f9fafb);
-      border-color: var(--modus-wc-color-base-400, #cbcdd6);
-      color: $primary-color;
-    }
-    
-    &:active {
-      background: var(--modus-wc-color-base-300, #e0e1e3);
     }
   }
   
@@ -331,26 +326,35 @@ $danger-color: #da212c;
     gap: 4px;
   }
   
-  // Modus button styling (minimal overrides - let Modus handle most styling)
+  // Modus button styling - borderless buttons
   modus-wc-button.action-btn {
-    --modus-wc-button-height: 1.5rem;
-    --modus-wc-button-min-height: 1.5rem;
-    --modus-wc-button-padding: 0 0.75rem;
+    --modus-wc-button-height: 1.75rem !important;
+    --modus-wc-button-min-height: 1.75rem !important;
+    --modus-wc-button-padding: 0.25rem 0.75rem !important;
+    --modus-wc-button-border-color: transparent !important;
+    --modus-wc-button-border-width: 0 !important;
+    --modus-wc-button-background-color: transparent !important;
+    --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+    --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
+    --modus-wc-button-color: var(--modus-wc-color-base-content, #252a2e) !important;
+    --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #252a2e) !important;
+    box-shadow: none !important;
+    filter: none !important;
     font-size: 0.875rem;
     
     ::ng-deep button {
-      height: 1.5rem !important;
-      min-height: 1.5rem !important;
-      padding: 0 0.75rem !important;
+      height: 1.75rem !important;
+      min-height: 1.75rem !important;
+      padding: 0.25rem 0.75rem !important;
       font-size: 0.875rem !important;
+      border: none !important;
+      background: transparent !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
     }
     
-    .modus-icons {
-      font-size: 16px;
-    }
-    
-    ::ng-deep .modus-icons {
-      font-size: 16px !important;
+    ::ng-deep i.modus-icons {
+      font-size: 18px !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
     }
     
     &:not(:last-child) {
@@ -415,16 +419,19 @@ $danger-color: #da212c;
     flex-wrap: wrap;
     
     modus-wc-button.selected-action-btn {
-      // Use CSS custom properties to style Modus web component - extra small size
+      // Use CSS custom properties to style Modus web component - extra small size, borderless
       --modus-wc-button-height: 20px;
       --modus-wc-button-min-height: 20px;
       --modus-wc-button-padding: 0 8px;
-      --modus-wc-button-background-color: #{$primary-color};
-      --modus-wc-button-color: #fff;
-      --modus-wc-button-border-color: #{$primary-color};
-      --modus-wc-button-hover-background-color: #{darken($primary-color, 8%)};
-      --modus-wc-button-hover-border-color: #{darken($primary-color, 8%)};
-      --modus-wc-button-icon-color: #fff;
+      --modus-wc-button-background-color: transparent;
+      --modus-wc-button-color: var(--modus-wc-color-primary, #0063a3);
+      --modus-wc-button-border-color: transparent;
+      --modus-wc-button-border-width: 0;
+      --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3);
+      --modus-wc-button-hover-border-color: transparent;
+      --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3);
+      box-shadow: none !important;
+      filter: none !important;
       font-size: 11px;
       white-space: nowrap;
       flex-shrink: 0;
@@ -432,8 +439,8 @@ $danger-color: #da212c;
       // Target the internal button element to remove any double borders/backgrounds
       ::ng-deep button {
         border: none !important;
-        background: $primary-color !important;
-        color: white !important;
+        background: transparent !important;
+        color: var(--modus-wc-color-primary, #0063a3) !important;
         white-space: nowrap;
         height: 20px !important;
         min-height: 20px !important;

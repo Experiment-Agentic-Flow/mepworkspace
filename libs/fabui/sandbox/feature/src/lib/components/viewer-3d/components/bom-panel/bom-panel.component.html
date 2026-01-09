@@ -1,74 +1,13 @@
 <!-- Enhanced BOM Panel -->
 <div class="bom-panel">
   <!-- Header -->
-  <div class="bom-panel-header">
-    <div class="header-left">
-      <h2 class="panel-title">Bill of Materials</h2>
-      @if (!bomLoading()) {
-        <span class="item-count-badge">{{ itemCount() | number }} items</span>
-      }
-    </div>
-    <div class="header-actions">
-      @if (!isDetached()) {
-        <modus-wc-button 
-          class="header-btn" 
-          size="sm"
-          button-style="borderless"
-          variant="icon"
-          color="primary"
-          [attr.title]="panelLayout === 'side' ? 'Move to bottom' : 'Move to side'" 
-          (buttonClick)="toggleLayout()">
-          <i class="modus-icons">window_side_panel</i>
-        </modus-wc-button>
-        
-        <modus-wc-button 
-          class="header-btn" 
-          size="sm"
-          button-style="borderless"
-          variant="icon"
-          color="primary"
-          attr.title="Open in new window" 
-          (buttonClick)="detachPanel()">
-          <i class="modus-icons">window_dock_undock</i>
-        </modus-wc-button>
-      } @else {
-        <modus-wc-button 
-          class="header-btn" 
-          size="sm"
-          button-style="borderless"
-          variant="icon"
-          color="primary"
-          attr.title="Return to viewer" 
-          (buttonClick)="attachPanel()">
-          <i class="modus-icons">close_fullscreen</i>
-        </modus-wc-button>
-      }
-      
-      <modus-wc-button 
-        class="header-btn" 
-        size="sm"
-        button-style="borderless"
-        variant="icon"
-        color="primary"
-        attr.title="Refresh" 
-        (buttonClick)="loadBOM()">
-        <i class="modus-icons">refresh</i>
-      </modus-wc-button>
-      
-      @if (!isDetached()) {
-        <modus-wc-button 
-          class="header-btn close-btn" 
-          size="sm"
-          button-style="borderless"
-          variant="icon"
-          color="primary"
-          attr.title="Close BOM panel" 
-          (buttonClick)="closePanel()">
-          <i class="modus-icons">close</i>
-        </modus-wc-button>
-      }
-    </div>
-  </div>
+  <fabui-side-panel-header
+    title="Bill of Materials"
+    [badgeText]="headerBadgeText()"
+    [showBadge]="!bomLoading()"
+    [actions]="headerActions()"
+    [isDetached]="isDetached()">
+  </fabui-side-panel-header>
   
   <!-- Content -->
   <div class="bom-panel-content">
@@ -81,7 +20,7 @@
       <div class="error-state">
         <i class="modus-icons error-icon">error</i>
         <p>{{ bomError() }}</p>
-        <modus-wc-button color="secondary" size="sm" (buttonClick)="loadBOM()">
+        <modus-wc-button color="secondary" size="sm" button-style="borderless" (buttonClick)="loadBOM()">
           Retry
         </modus-wc-button>
       </div>
