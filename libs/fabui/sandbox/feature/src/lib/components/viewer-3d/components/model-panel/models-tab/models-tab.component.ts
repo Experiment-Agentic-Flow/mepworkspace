@@ -14,6 +14,7 @@ import { FSObject } from 'trimble-connect-sdk';
         <div class="content-actions">
           <modus-wc-button
             variant="icon"
+            button-style="borderless"
             color="tertiary"
             size="sm"
             attr.title="Refresh models"
@@ -23,6 +24,7 @@ import { FSObject } from 'trimble-connect-sdk';
           </modus-wc-button>
           <modus-wc-button
             variant="icon"
+            button-style="borderless"
             color="tertiary"
             size="sm"
             attr.title="Upload model"
@@ -86,6 +88,7 @@ import { FSObject } from 'trimble-connect-sdk';
                 <!-- Unsupported file type - show disabled button -->
                 <modus-wc-button
                   variant="icon"
+                  button-style="borderless"
                   color="tertiary"
                   size="sm"
                   [disabled]="true"
@@ -96,6 +99,7 @@ import { FSObject } from 'trimble-connect-sdk';
                 <!-- Conversion button for files that need conversion -->
                 <modus-wc-button
                   variant="icon"
+                  button-style="borderless"
                   color="tertiary"
                   size="sm"
                   [disabled]="isFileConversionInProgress(file.id)"
@@ -111,6 +115,7 @@ import { FSObject } from 'trimble-connect-sdk';
                 <!-- Load/unload button (for TRB files or already-converted files) -->
                 <modus-wc-button
                   variant="icon"
+                  button-style="borderless"
                   color="tertiary"
                   size="sm"
                   [class.active]="isModelVisible(file.id)"
@@ -129,12 +134,13 @@ import { FSObject } from 'trimble-connect-sdk';
               
               <modus-wc-button
                 variant="icon"
+                button-style="borderless"
                 color="tertiary"
                 size="sm"
                 [disabled]="!isValid3DModelFile(file)"
                 attr.title="More options"
                 (buttonClick)="moreOptionsRequested.emit(file)">
-                <i class="modus-icons">more_vert</i>
+                <i class="modus-icons">more_vertical</i>
               </modus-wc-button>
             </div>
           </div>

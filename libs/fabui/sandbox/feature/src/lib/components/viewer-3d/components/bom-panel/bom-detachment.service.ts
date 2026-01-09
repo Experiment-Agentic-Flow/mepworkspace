@@ -111,7 +111,7 @@ export class BomDetachmentService {
     
     // Create URL for dedicated detached BOM page
     const origin = window.location.origin;
-    const detachedUrl = `${origin}/detached-bom`;
+    const detachedUrl = `${origin}/bom-detached?detached=true&panel=bom`;
     
     console.log('🚀 Opening detached window:', detachedUrl);
     

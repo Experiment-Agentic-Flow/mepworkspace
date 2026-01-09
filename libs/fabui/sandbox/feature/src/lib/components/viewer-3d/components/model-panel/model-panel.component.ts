@@ -6,8 +6,10 @@ import {
   ModusWcButton,
   ModusWcProgress,
   ModusWcTextInput,
-  ModusWcBadge
+  ModusWcBadge,
+  ModusWcTabs
 } from '@trimble-oss/moduswebcomponents-angular';
+import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fabui/shared/feature';
 import { ModelPanelProjectSelectorComponent } from './model-panel-project-selector/model-panel-project-selector.component';
 import { ModelsTabComponent } from './models-tab/models-tab.component';
 import { AssembliesTabComponent } from './assemblies-tab/assemblies-tab.component';
@@ -44,6 +46,8 @@ import {
     ModusWcProgress,
     ModusWcTextInput,
     ModusWcBadge,
+    ModusWcTabs,
+    SidePanelHeaderComponent,
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,
     AssembliesTabComponent,
@@ -59,6 +63,21 @@ export class ModelPanelComponent {
   
   // Current active tab
   activeTab = signal<'models' | 'assemblies' | 'workPackages' | 'bom'>('models');
+  
+  // Tab definitions for Modus tabs component
+  tabs = signal([
+    { id: 'models', label: 'Models', icon: 'view_in_ar' },
+    { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
+    { id: 'workPackages', label: 'Work', icon: 'work' },
+    { id: 'bom', label: 'BOM', icon: 'list_alt' }
+  ]);
+  
+  // Active tab index for Modus tabs (0-based)
+  activeTabIndex = computed(() => {
+    const tabId = this.activeTab();
+    const index = this.tabs().findIndex(tab => tab.id === tabId);
+    return index >= 0 ? index : 0;
+  });
   
   // Model visibility states (modelId -> visible)
   modelVisibility = signal<Map<string, boolean>>(new Map());
@@ -287,6 +306,17 @@ export class ModelPanelComponent {
     }
   }
 
+  // Header actions for side panel header component
+  headerActions = computed<SidePanelHeaderAction[]>(() => {
+    return [
+      {
+        icon: 'close',
+        title: 'Close panel',
+        action: () => this.close()
+      }
+    ];
+  });
+  
   /**
    * Close the panel
    */
@@ -350,6 +380,15 @@ export class ModelPanelComponent {
   /**
    * Switch to a specific tab
    */
+  // Handle tab change from Modus tabs component
+  onTabChange(event: CustomEvent<{ previousTab: number; newTab: number }>): void {
+    const newIndex = event.detail.newTab;
+    const tab = this.tabs()[newIndex];
+    if (tab) {
+      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages' | 'bom');
+    }
+  }
+  
   switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'bom'): void {
     this.activeTab.set(tab);
     if (tab === 'assemblies' && this.selectedElementCount() > 0) {

@@ -2,6 +2,7 @@ import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, 
 import { CommonModule } from '@angular/common';
 import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { ViewerIntegrationService } from '@hcworkspace/fabui/shared/data-access';
+import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fabui/shared/feature';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
@@ -16,6 +17,7 @@ import { BomDetachmentService } from './bom-detachment.service';
     ModusWcButton,
     ModusWcBadge,
     ModusWcProgress,
+    SidePanelHeaderComponent,
     BomGridComponent,
     BomImportWizardComponent,
   ],
@@ -56,6 +58,61 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Detachment state from service
   isDetached = this.detachmentService.isDetached;
+  
+  // Header actions for side panel header component
+  headerActions = computed<SidePanelHeaderAction[]>(() => {
+    const actions: SidePanelHeaderAction[] = [];
+    
+    if (!this.isDetached()) {
+      // Layout toggle button
+      actions.push({
+        icon: 'window_side_panel',
+        title: this.panelLayout === 'side' ? 'Move to bottom' : 'Move to side',
+        action: () => this.toggleLayout()
+      });
+      
+      // Detach button
+      actions.push({
+        icon: 'window_dock_undock',
+        title: 'Open in new window',
+        action: () => this.detachPanel()
+      });
+    } else {
+      // Attach button (when detached)
+      actions.push({
+        icon: 'close_fullscreen',
+        title: 'Return to viewer',
+        action: () => this.attachPanel()
+      });
+    }
+    
+    // Refresh button (always shown)
+    actions.push({
+      icon: 'refresh',
+      title: 'Refresh',
+      action: () => this.loadBOM()
+    });
+    
+    // Close button (only when not detached)
+    if (!this.isDetached()) {
+      actions.push({
+        icon: 'close',
+        title: 'Close BOM panel',
+        action: () => this.closePanel()
+      });
+    }
+    
+    return actions;
+  });
+  
+  // Badge text for header
+  headerBadgeText = computed(() => {
+    if (this.bomLoading()) {
+      return undefined;
+    }
+    const count = this.itemCount();
+    return count > 0 ? `${count.toLocaleString()} items` : undefined;
+  });
   
   private messageHandlerBound = (event: MessageEvent) => this.handleMessage(event);
   
@@ -290,6 +347,10 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Detach BOM panel to a new window
   detachPanel(): void {
+    // Emit panelDetached event BEFORE opening the window so the side panel closes immediately
+    // We're in the main window, so isDetached will be false at this point
+    this.panelDetached.emit();
+    
     const detachedWindow = this.detachmentService.detachPanel();
     
     if (detachedWindow) {
@@ -302,13 +363,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
           spools: this.spools()
         });
       });
-      
-      // Notify parent to close the side panel
-      if (!this.isDetached()) {
-        setTimeout(() => {
-          this.panelDetached.emit();
-        }, 100);
-      }
     }
   }
   

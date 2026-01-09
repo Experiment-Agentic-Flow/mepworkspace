@@ -243,4 +243,20 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: 'bom-detached',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component').then(
+        (m) => m.DetachedBomPageComponent
+      ),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
 ];

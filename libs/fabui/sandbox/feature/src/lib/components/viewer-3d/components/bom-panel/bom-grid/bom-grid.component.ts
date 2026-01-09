@@ -56,7 +56,7 @@ export class BomGridComponent implements OnInit, AfterViewInit {
   filterWorkPackage = signal<string>('all');
   filterSpool = signal<string>('all');
   filterStatus = signal<BOMItemStatus | 'all'>('all');
-  toolbarCollapsed = signal<boolean>(false);
+  toolbarCollapsed = signal<boolean>(true); // Default to collapsed
   
   // Grid data source - updated when filters change
   gridDataSource: BOMItem[] = [];
