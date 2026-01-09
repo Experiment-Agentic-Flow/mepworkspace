@@ -194,7 +194,8 @@
     "orthogonalRoutes": "[Orthogonal Routes]",
     "snackbar": {
       "selectEndpoint": "[Select the endpoint you want to connect to.]",
-      "selectEndpointCancelButton": "[Cancel]"
+      "cancelButton": "[Cancel]",
+      "createEndpointOnDrawing": "[Draw and name the new endpoint you want to connect to.]"
     },
     "toast": {
       "validEndPoint": "[Please select a valid endpoint. The selected point cannot be a starting point.]"

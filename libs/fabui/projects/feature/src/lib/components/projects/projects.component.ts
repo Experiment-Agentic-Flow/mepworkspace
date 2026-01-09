@@ -877,7 +877,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               statusText: this.getStatusLabel(project.status),
               priorityColor: this.getPriorityColor(project.priority),
               priorityText: this.getPriorityLabel(project.priority),
-              location: getProjectAddress(project, this.locationOptions),
+              location: getProjectAddress(project as Project),
               teamSize: project.teamSize,
               materialType: project.materialType,
               estimatedCompletion: project.estimatedCompletion,

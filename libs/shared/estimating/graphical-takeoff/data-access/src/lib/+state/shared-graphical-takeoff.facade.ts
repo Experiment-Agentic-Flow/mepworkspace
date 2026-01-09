@@ -40,10 +40,10 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
+import { AutoBranchingRoutesInfo } from '../..';
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { AutoBranchingRoutesInfo } from '../..';
 
 @Injectable({
   providedIn: 'root',
@@ -222,6 +222,7 @@ export class SharedGraphicalTakeoffFacade {
   readonly autoBranchingRoutesInfo = signal<AutoBranchingRoutesInfo>(undefined);
 
   readonly isSelectingEndpointOnDrawing = signal(false);
+  readonly isCreatingEndpointOnDrawing = signal(false);
   readonly startPointsForConnection = signal<string[]>([]);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
@@ -705,6 +706,32 @@ export class SharedGraphicalTakeoffFacade {
 
   cancelSelectEndpointMode() {
     this.isSelectingEndpointOnDrawing.set(false);
+    this.startPointsForConnection.set([]);
+  }
+
+  activateCreateEndpointOnDrawing(startPointIds: string[]) {
+    this.isCreatingEndpointOnDrawing.set(true);
+    this.startPointsForConnection.set(startPointIds);
+
+    this.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
+  }
+
+  createEndpointOnDrawingNextStep(groupId: string) {
+    this.isCreatingEndpointOnDrawing.set(false);
+
+    this.selectAnnotationsByMeasurementIdsOnDrawing([groupId], this.loadedDrawingId(), false);
+
+    this.setShowAddEndpointPopup(true);
+  }
+
+  cancelCreateEndpointOnDrawing() {
+    this.isCreatingEndpointOnDrawing.set(false);
+    this.startPointsForConnection.set([]);
+
+    this.resetActiveTool();
+  }
+
+  resetStartPointsForConnection() {
     this.startPointsForConnection.set([]);
   }
 }
