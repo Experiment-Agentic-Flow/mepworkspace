@@ -1095,18 +1095,18 @@ describe('AutocountEffects', () => {
       );
     });
 
-    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is in pending for selected drawings', () => {
+    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is in pending for selected drawings for both categories and Schedule Items', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       autocountFacade.pendingAIDetections$ = of([
         {
           drawingUrl: 'drawingUrl.png',
-          categories: ['category1', 'category2'],
+          categories: ['category1', 'category2', 'A1'],
         },
       ]);
       autocountFacade.doneAIDetections$ = of([]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [{ key: 'A1', category: 'Category1' }] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1133,8 +1133,8 @@ describe('AutocountEffects', () => {
         return of(true);
       });
       autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl.png', categories: ['category1', 'category2'] }]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl.png', categories: ['category1', 'category2', 'A1'] }]);
+      const scheduleItems = [{ key: 'A1', category: 'Category1' }] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1160,7 +1160,7 @@ describe('AutocountEffects', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
       autocountFacade.pendingAIDetections$ = of([]);
       autocountFacade.doneAIDetections$ = of([]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [{ key: 'A1', category: 'Category1' }] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1188,7 +1188,7 @@ describe('AutocountEffects', () => {
         },
       ]);
       autocountFacade.doneAIDetections$ = of([]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1213,13 +1213,49 @@ describe('AutocountEffects', () => {
       });
     });
 
+    it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is in pending for different schedule keys', () => {
+      (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl1.png',
+          categories: ['category1', 'category2', 'A1'],
+        },
+      ]);
+      autocountFacade.doneAIDetections$ = of([]);
+      const scheduleItems = [{ key: 'A2', category: 'category1' }] as any[];
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' }],
+          categories: [],
+          scheduleItems,
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: [], scheduleItems }],
+          }),
+        })
+      );
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: [], scheduleItems },
+        ]);
+      });
+    });
+
     it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is already done for different categories', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
         return of({ data: true });
       });
       autocountFacade.pendingAIDetections$ = of([]);
       autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl1.png', categories: ['category1', 'category2'] }]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1240,6 +1276,37 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
           { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems },
+        ]);
+      });
+    });
+
+    it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is already done for different keys', () => {
+      (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl1.png', categories: ['category1', 'category2', 'A1', 'A2'] }]);
+      const scheduleItems = [{ key: 'A3', category: 'category1' } ] as any[];
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' }],
+          categories: ['category3', 'category4'],
+          scheduleItems,
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: ['category3', 'category4'], scheduleItems: [{ key: 'A3', category: 'category1' }] }],
+          }),
+        })
+      );
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category3', 'category4'], scheduleItems: [{ key: 'A3', category: 'category1' }] },
         ]);
       });
     });
@@ -1255,7 +1322,7 @@ describe('AutocountEffects', () => {
         },
       ]);
       autocountFacade.doneAIDetections$ = of([]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [{ key: 'A1', category: 'category1' } ] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1280,6 +1347,45 @@ describe('AutocountEffects', () => {
       });
     });
 
+    it('should filter out schedule keys that are already pending and only include different ones', () => {
+      (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl1.png',
+          categories: ['category1', 'A1'],
+        },
+      ]);
+      autocountFacade.doneAIDetections$ = of([]);
+      const scheduleItems = [
+        { key: 'A1', category: 'category1' },
+        { key: 'A2', category: 'category1' } 
+      ] as any[];
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' }],
+          categories: ['category1', 'category2', 'category3'],
+          scheduleItems,
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] }],
+          }),
+        })
+      );
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] },
+        ]);
+      });
+    });
+
     it('should filter out categories that are already done and only include different ones', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
         return of({ data: true });
@@ -1291,7 +1397,7 @@ describe('AutocountEffects', () => {
           categories: ['category1'],
         },
       ]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1312,6 +1418,46 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
           { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems },
+        ]);
+      });
+    });
+
+    it('should filter out schedule keys that are already done and only include different ones', () => {
+      (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl1.png',
+          categories: ['category1', 'A1'],
+        },
+      ]);
+      const scheduleItems = [
+        { key: 'A1', category: 'category1' },
+        { key: 'A2', category: 'category1' } 
+      ] as any[];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' }],
+          categories: ['category1', 'category2', 'category3'],
+          scheduleItems,
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1.png', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] }],
+          }),
+        })
+      );
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2', 'category3'], scheduleItems: [{ key: 'A2', category: 'category1' }] },
         ]);
       });
     });
@@ -1332,7 +1478,7 @@ describe('AutocountEffects', () => {
           categories: ['category2'],
         },
       ]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+      const scheduleItems = [] as any[];
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1357,6 +1503,64 @@ describe('AutocountEffects', () => {
       });
     });
 
+    it('should prioritize pending detection over done detection when filtering schedule keys', () => {
+      (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl1.png',
+          categories: ['category1', 'A1'],
+        },
+      ]);
+      autocountFacade.doneAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl1.png',
+          categories: ['category2', 'A2'],
+        },
+      ]);
+      const scheduleItems = [
+        { key: 'A1', category: 'category1' },
+        { key: 'A2', category: 'category1' }, 
+        { key: 'A3', category: 'category1' } 
+      ] as any[];
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf' }],
+          categories: ['category1', 'category2', 'category3'],
+          scheduleItems,
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1.png', 
+              categories: ['category2', 'category3'], 
+              scheduleItems: [ 
+                { key: 'A2', category: 'category1' }, 
+                { key: 'A3', category: 'category1' } 
+              ] }],
+          }),
+        })
+      );
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
+          { 
+            drawingUrl: 'drawingUrl1.png', 
+            pdfDrawingUrl: 'drawingUrl1.pdf', 
+            categories: ['category2', 'category3'], 
+            scheduleItems:  [ 
+                { key: 'A2', category: 'category1' }, 
+                { key: 'A3', category: 'category1' } 
+              ]
+          },
+        ]);
+      });
+    });
+
     it('should handle multiple drawings with mixed pending and done statuses', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
         return of({ data: true });
@@ -1364,16 +1568,16 @@ describe('AutocountEffects', () => {
       autocountFacade.pendingAIDetections$ = of([
         {
           drawingUrl: 'drawingUrl1.png',
-          categories: ['category1'],
+          categories: ['category1', 'A1'],
         },
       ]);
       autocountFacade.doneAIDetections$ = of([
         {
           drawingUrl: 'drawingUrl2.png',
-          categories: ['category1'],
+          categories: ['category1', 'A1'],
         },
       ]);
-      const scheduleItems = [{ id: 'item1', name: 'Item 1' }] as any[];
+     
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -1383,7 +1587,10 @@ describe('AutocountEffects', () => {
             { pngDrawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf' },
           ],
           categories: ['category1', 'category2'],
-          scheduleItems,
+          scheduleItems:  [ 
+            { key: 'A2', category: 'category1' }, 
+            { key: 'A1', category: 'category1' } 
+          ]
         }),
       });
 
@@ -1392,18 +1599,29 @@ describe('AutocountEffects', () => {
         hot('-a-|', {
           a: AutocountActions.runAIForSelectedDrawingsSuccess({
             drawings: [
-              { drawingUrl: 'drawingUrl1.png', categories: ['category2'], scheduleItems },
-              { drawingUrl: 'drawingUrl2.png', categories: ['category2'], scheduleItems },
-              { drawingUrl: 'drawingUrl3.png', categories: ['category1', 'category2'], scheduleItems },
+              { drawingUrl: 'drawingUrl1.png', categories: ['category2'], scheduleItems: [{ key: 'A2', category: 'category1' } ] },
+              { drawingUrl: 'drawingUrl2.png', categories: ['category2'], scheduleItems: [{ key: 'A2', category: 'category1' } ] },
+              { drawingUrl: 'drawingUrl3.png', categories: ['category1', 'category2'], 
+                scheduleItems: [
+                  { key: 'A2', category: 'category1' },
+                  { key: 'A1', category: 'category1' }
+                ] },
             ],
           }),
         })
       );
       expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
         expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2'], scheduleItems },
-          { drawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category2'], scheduleItems },
-          { drawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf', categories: ['category1', 'category2'], scheduleItems },
+          { drawingUrl: 'drawingUrl1.png', pdfDrawingUrl: 'drawingUrl1.pdf', categories: ['category2'], 
+            scheduleItems: [{ key: 'A2', category: 'category1' } ] },
+          { drawingUrl: 'drawingUrl2.png', pdfDrawingUrl: 'drawingUrl2.pdf', categories: ['category2'], 
+            scheduleItems: [{ key: 'A2', category: 'category1' } ] },
+          { drawingUrl: 'drawingUrl3.png', pdfDrawingUrl: 'drawingUrl3.pdf', categories: ['category1', 'category2'], 
+            scheduleItems:[
+              { key: 'A2', category: 'category1' },
+              { key: 'A1', category: 'category1' }
+            ]
+          },
         ]);
       });
     });

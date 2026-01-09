@@ -440,7 +440,7 @@ export class AutocountEffects {
               );
 
               const differentSchedules = action.scheduleItems.filter(
-                (scheduleItem) => !existDoneAIDetection.categories.includes(scheduleItem.key)
+                (scheduleItem) => !existPendingAIDetection.categories.includes(scheduleItem.key)
               );
 
               if (differentCategories.length > 0 || differentSchedules.length > 0) {
