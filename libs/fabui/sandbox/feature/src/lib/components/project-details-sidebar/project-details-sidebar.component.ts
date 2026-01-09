@@ -49,6 +49,6 @@ export class ProjectDetailsSidebarComponent {
   }
 
   getProjectAddress(): string {
-    return getProjectAddress(this.project());
+    return getProjectAddress(this.project(), []);
   }
 }
