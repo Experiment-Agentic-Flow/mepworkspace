@@ -62,8 +62,6 @@ export class CostAllocationGridComponent implements OnInit {
     });
 
     this.itemCountChanged.emit(mockData.length);
-    // For testing without bottom part on split area uncomment this
-    // this.itemCountChanged.emit(0);
   }
 
   /* istanbul ignore next */
