@@ -1,8 +1,3 @@
-/*
-  this is just base code
-  import modus components and update template to match UI prototype
-  update functionality as required for each step component
-*/
 .wizard-home {
 	display: flex;
 	flex-direction: column;
@@ -10,10 +5,7 @@
 
 .wizard-home__fieldset {
 	margin: 0;
-	padding: 1.5rem;
-	border-radius: 0.75rem;
-	border: 1px solid #e5e7eb;
-	background-color: #f9fafb;
+	padding: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
@@ -22,29 +14,38 @@
 .wizard-home__legend {
 	font-weight: 600;
 	font-size: 1.1rem;
+  text-align: center;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .wizard-home__description {
 	margin: 0;
 	color: #4b5563;
 	font-size: 0.95rem;
+
+  display: none;
 }
 
 .wizard-home__options {
-	display: grid;
+	display: flex;
+  flex-direction: row;
+  justify-content: center;
 	gap: 1rem;
 }
 
 .wizard-home__option {
 	display: flex;
 	align-items: flex-start;
-	gap: 0.75rem;
+	gap: 0.5rem;
 	padding: 1rem;
-	border-radius: 0.75rem;
+	border-radius: 0.5rem;
 	border: 1px solid #d1d5db;
 	background-color: #ffffff;
 	cursor: pointer;
 	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+  max-width: 24rem;
 }
 
 .wizard-home__option-input {
@@ -52,35 +53,104 @@
 }
 
 .wizard-home__option-body {
-	display: flex;
+	display: inline-flex;
 	flex-direction: column;
 	gap: 0.3rem;
+  width: 100%;
 }
 
 .wizard-home__option-title {
 	font-weight: 600;
-	color: #111827;
+	color: var(--modus-wc-color-gray-10, #171c1e);
+  font-size: 1.125rem;
+  margin: 0;
+  text-align: center;
 }
 
 .wizard-home__option-text {
-	color: #4b5563;
-	font-size: 0.9rem;
+	color: var(--modus-wc-color-gray-7, #585c65);
+	font-size: 0.875rem;
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+  text-align: center;
 }
 
+.card-icon-large {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  
+  i {
+    font-size: 2.5rem; // Reduced from 3rem
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    transition: color 0.3s ease;
+  }
+  
+  .selection-card:hover & {
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    
+    i {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+    }
+  }
+}
+
+.card-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; // Reduced from 0.75rem
+  text-align: left;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; // Reduced from 0.625rem
+  font-size: 0.8125rem; // Reduced from 0.875rem
+  color: var(--modus-wc-color-gray-8, #464b52);
+  
+  .feature-icon {
+    font-size: 1rem; // Reduced from 1.125rem
+    color: var(--modus-wc-color-success, #1e8a44);
+    flex-shrink: 0;
+  }
+}
+
+
+
+
+
+
+
 .wizard-home__option:hover {
-	border-color: #2563eb;
+	border-color: #0063a3;
 }
 
 .wizard-home__option--selected {
-	border-color: #2563eb;
-	box-shadow: 0 2px 12px rgba(37, 99, 235, 0.15);
+	border-color: #0063a3;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 .wizard-home__option--selected .wizard-home__option-title {
-	color: #1d4ed8;
+	color: #004f83;
+}
+
+
+.wizard-home__option--selected .card-icon-large {
+  background-color: #dcedf9;
+}
+
+.wizard-home__option--selected .card-icon-large i {
+  color: var(--modus-wc-color-trimble-blue, #0063a3);
 }
 
 .wizard-home__option:focus-within {
-	outline: 2px solid #2563eb;
+	outline: 2px solid #0063a3;
 	outline-offset: 3px;
 }

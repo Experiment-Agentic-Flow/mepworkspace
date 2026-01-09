@@ -26,13 +26,13 @@ export class ProjectWizardHomeComponent {
 	readonly options: ReadonlyArray<{ value: IntegrationsPreference; label: string; description: string }> = [
 		{
 			value: 'include',
-			label: 'Configure integrations',
-			description: 'Step through ProjectSight and Trimble Connect setup.',
+			label: 'Connect to Existing Project',
+			description: 'Link to Project Sight or Trimble Connect.',
 		},
 		{
 			value: 'skip',
-			label: 'Skip integrations for now',
-			description: 'You can configure external systems later from project settings.',
+			label: 'New project from scratch',
+			description: 'Set up a new project with all the details you need.',
 		},
 	];
 
