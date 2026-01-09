@@ -740,4 +740,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(sharedGraphicalTakeoffFacade.cancelSelectEndpointMode).toHaveBeenCalled();
     });
   });
+
+  describe('cancelCreateEndpointOnDrawing()', () => {
+    it('should call cancelCreateEndpointOnDrawing from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.cancelCreateEndpointOnDrawing();
+
+      expect(sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing).toHaveBeenCalled();
+    });
+  });
 });

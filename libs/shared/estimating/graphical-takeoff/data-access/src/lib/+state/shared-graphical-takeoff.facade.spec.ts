@@ -2169,4 +2169,68 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.startPointsForConnection()).toEqual([]);
     });
   });
+
+  describe('activateCreateEndpointMode()', () => {
+    it('should set isCreatingEndpointOnDrawing to true, store start point IDs, and set canvas tool', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(facade, 'setCanvasTool').mockImplementation();
+      const startPointIds = ['start-point-1', 'start-point-2'];
+
+      expect(facade.isCreatingEndpointOnDrawing()).toBe(false);
+      expect(facade.startPointsForConnection()).toEqual([]);
+
+      facade.activateCreateEndpointOnDrawing(startPointIds);
+
+      expect(facade.isCreatingEndpointOnDrawing()).toBe(true);
+      expect(facade.startPointsForConnection()).toEqual(startPointIds);
+      expect(facade.setCanvasTool).toHaveBeenCalledWith({ name: AnnotationGroupType.manualCountTakeoff }, false);
+    });
+  });
+
+  describe('createEndpointOnDrawingNextStep', () => {
+    it('should advance to the next step in creating endpoint on drawing process', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(facade, 'setCanvasTool').mockImplementation();
+      jest.spyOn(facade, 'selectAnnotationsByMeasurementIdsOnDrawing').mockImplementation();
+      jest.spyOn(facade, 'loadedDrawingId').mockReturnValue('loadedDrawingId');
+      const startPointIds = ['start-point-1', 'start-point-2'];
+
+      // activate
+      facade.activateCreateEndpointOnDrawing(startPointIds);
+      expect(facade.isCreatingEndpointOnDrawing()).toBe(true);
+      expect(facade.startPointsForConnection()).toEqual(startPointIds);
+
+      // next step
+      facade.createEndpointOnDrawingNextStep('group-id-123');
+
+      expect(facade.isCreatingEndpointOnDrawing()).toBe(false);
+      expect(facade.selectAnnotationsByMeasurementIdsOnDrawing).toHaveBeenCalledWith(
+        ['group-id-123'],
+        'loadedDrawingId',
+        false
+      );
+      expect(facade.showAddEndpointPopup()).toBe(true);
+    });
+  });
+
+  describe('cancelCreateEndpointOnDrawing()', () => {
+    it('should set isCreatingNewEndpointOnDrawing to false, clear start point IDs, and reset active tool', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(facade, 'resetActiveTool').mockImplementation();
+      jest.spyOn(facade, 'setCanvasTool').mockImplementation();
+      const startPointIds = ['start-point-1', 'start-point-2'];
+
+      // activate
+      facade.activateCreateEndpointOnDrawing(startPointIds);
+      expect(facade.isCreatingEndpointOnDrawing()).toBe(true);
+      expect(facade.startPointsForConnection()).toEqual(startPointIds);
+
+      // cancel
+      facade.cancelCreateEndpointOnDrawing();
+
+      expect(facade.isCreatingEndpointOnDrawing()).toBe(false);
+      expect(facade.startPointsForConnection()).toEqual([]);
+      expect(facade.resetActiveTool).toHaveBeenCalled();
+    });
+  });
 });

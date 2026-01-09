@@ -364,7 +364,7 @@ describe('DrawingCanvasSnackbarService', () => {
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.selectEndpoint'
       );
       expect(translateSpy.mock.calls[1][0]).toEqual(
-        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.selectEndpointCancelButton'
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
       );
     });
 
@@ -376,6 +376,45 @@ describe('DrawingCanvasSnackbarService', () => {
       service.toggleSelectEndpoint(false);
 
       expect(service.selectEndpointSnackbarConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleCreateEndpointOnDrawing', () => {
+    it(`should set the create endpoint on drawing config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.CreateEndpointOnDrawing,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest
+        .spyOn(translateService, 'translate')
+        .mockReturnValueOnce('translatedContent')
+        .mockReturnValueOnce('translatedCancel');
+
+      service.toggleCreateEndpointOnDrawing(true);
+
+      expect(service.createEndpointOnDrawingSnackbarConfig).toEqual(expected);
+      expect(translateSpy.mock.calls[0][0]).toEqual(
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.createEndpointOnDrawing'
+      );
+      expect(translateSpy.mock.calls[1][0]).toEqual(
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
+      );
+    });
+
+    it(`should set the create endpoint on drawing config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+
+      service.toggleCreateEndpointOnDrawing(false);
+
+      expect(service.createEndpointOnDrawingSnackbarConfig).toBeNull();
       expect(translateSpy).not.toHaveBeenCalled();
     });
   });

@@ -115,6 +115,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isSelectingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing;
 
+  readonly isCreatingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -234,5 +236,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   cancelSelectEndpointMode(): void {
     this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
+  }
+
+  cancelCreateEndpointOnDrawing() {
+    this.sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing();
   }
 }

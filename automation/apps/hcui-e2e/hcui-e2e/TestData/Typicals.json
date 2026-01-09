@@ -50,9 +50,9 @@
     "Labor": "1,012.393",
     "LaborUnit": "1",
     "TotalPrice": "2,994.09",
-    "TotalLabor": "",
-    "Origin": "",
-    "Source": ""
+    "TotalLabor": "4,049.570",
+    "Origin": "Manual",
+    "Source": "Typicals"
   },
   // [2] After editing typical - Update name,wbs tag quantity,delete an item
   {
@@ -158,9 +158,9 @@
     "Labor": "16.240",
     "LaborUnit": "1",
     "TotalPrice": "38,935.60",
-    "TotalLabor": "",
-    "Origin": "",
-    "Source": ""
+    "TotalLabor": "64.960",
+    "Origin": "Manual",
+    "Source": "Typicals"
   },
   // [6] Create Typicals with count only and lnc assembly items
   {
@@ -185,9 +185,9 @@
     "Labor": "20.587",
     "LaborUnit": "1",
     "TotalPrice": "157,165.40",
-    "TotalLabor": "",
-    "Origin": "",
-    "Source": ""
+    "TotalLabor": "102.936",
+    "Origin": "Manual",
+    "Source": "Typicals"
   },
   // [7] Create Typicals with length only and lnc assembly items
   {
@@ -212,9 +212,9 @@
     "Labor": "6.027",
     "LaborUnit": "1",
     "TotalPrice": "144,374.75",
-    "TotalLabor": "",
-    "Origin": "",
-    "Source": ""
+    "TotalLabor": "36.163",
+    "Origin": "Manual",
+    "Source": "Typicals"
   },
   // [8] Add assembly item to existing typical
   {
