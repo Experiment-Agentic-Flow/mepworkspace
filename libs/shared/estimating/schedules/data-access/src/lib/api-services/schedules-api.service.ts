@@ -14,9 +14,11 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 })
 export class SchedulesApiService {
   readonly createAiDesignationsSuccess$: Observable<{drawingId: string}> = this.schedulesFacade.createAiDesignationsSuccess$;
+  readonly createAiDesignationsFailed$: Observable<{ correlationId: string, description: string, errorMessage: string }> = this.schedulesFacade.createAiDesignationsFailed$;
   readonly aiSelectedDrawing: Signal<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing;
   readonly aiSelectedDrawing$: Observable<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing$;
   readonly aiSchedules: Signal<AISchedule[]> = this.schedulesFacade.aiSchedules;
+  readonly aiSchedulesCreated: Signal<AISchedule[]> = this.schedulesFacade.aiSchedulesCreated;
   
   constructor(private schedulesFacade: SchedulesFacade) {}
 
@@ -28,8 +30,16 @@ export class SchedulesApiService {
     this.schedulesFacade.deleteAllSchedules();
   }
 
-  createAiDesignationsAndContentList(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string) {
-    this.schedulesFacade.createAiDesignationsAndContentList(estimateId, designations, contentList, listCategories, drawingId);
+  createAiDesignationsAndContentList(
+    estimateId: string,
+    listCategories: string,
+    schedules: Array<{
+      designations: any[];
+      contentList: ContentList;
+      drawingId: string;
+    }>
+  ): void {
+    this.schedulesFacade.createAiDesignationsAndContentList(estimateId, listCategories, schedules);
   }
 
   onShowHideAISChedulesPreviewPanelClicked(): void {
