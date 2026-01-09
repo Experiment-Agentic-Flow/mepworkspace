@@ -4,7 +4,7 @@
  */
 
 const OAUTH_ENDPOINT = 'https://stage.id.trimblecloud.com/oauth/token';
-const N8N_WEBHOOK = 'https://flows.stage.trimble-ai.com/agentic/workflows/v1/webhook-test/b698bb8f-2bf9-4e88-b061-fc27945f2ae6';
+const N8N_WEBHOOK = 'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6';
 
 // Token cache (in-memory, persists during skill execution)
 let cachedToken = null;
