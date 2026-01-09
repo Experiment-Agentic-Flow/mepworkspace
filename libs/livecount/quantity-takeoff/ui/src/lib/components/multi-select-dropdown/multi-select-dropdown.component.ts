@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModelPropertiesFilterType, FilterSelectionEvent } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItem, FilterableItemSelectionEvent } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-multi-select-dropdown',
@@ -9,9 +9,9 @@ import { ModelPropertiesFilterType, FilterSelectionEvent } from '@hcworkspace/li
   standalone: false,
 })
 export class MultiSelectDropdownComponent {
-  @Input() dataSource: ModelPropertiesFilterType[] = [];
+  @Input() dataSource: FilterableItem[] = [];
   @Input() headerLabel: string = 'models';
-  @Output() modelsSelectionApplied = new EventEmitter<FilterSelectionEvent>();
+  @Output() filterSelectionApplied = new EventEmitter<FilterableItemSelectionEvent>();
   dropdownOpen: boolean = false;
   allSelected: boolean = true;
   previousSelectedStates: { id: string; selected: boolean }[] = [];
@@ -49,7 +49,7 @@ export class MultiSelectDropdownComponent {
     });
   }
 
-  onChange(quantityField: ModelPropertiesFilterType, event: any) {
+  onChange(quantityField: FilterableItem, event: any) {
     if (event.target.checked) {
       quantityField.selected = true;
     } else {
@@ -60,7 +60,7 @@ export class MultiSelectDropdownComponent {
 
   onApplyFields() {
     const filteredItems = this.dataSource.filter((field) => field.selected);
-    this.modelsSelectionApplied.emit({
+    this.filterSelectionApplied.emit({
       type: this.headerLabel === 'propertySets' ? 'propertySets' : 'models',
       items: filteredItems
     });

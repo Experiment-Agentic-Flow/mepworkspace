@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
-import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -23,13 +23,13 @@ export class ManagePropertyRowComponent {
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
-  @Input() modelList: ModelPropertiesFilterType[] = [];
-  @Input() propertySetsList: ModelPropertiesFilterType[] = [];
+  @Input() modelList: FilterableItem[] = [];
+  @Input() propertySetsList: FilterableItem[] = [];
 
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
-  @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
+  @Output() modelsSelectionApplied = new EventEmitter<FilterableItem[]>();
 
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);

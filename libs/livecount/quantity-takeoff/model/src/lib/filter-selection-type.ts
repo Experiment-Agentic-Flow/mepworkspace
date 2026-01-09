@@ -1,6 +1,6 @@
-import { ModelPropertiesFilterType } from "./model-properties-filter-type";
+import { FilterableItem } from "./model-properties-filter-type";
 
-export interface FilterSelectionEvent {
+export interface FilterableItemSelectionEvent {
   type: 'models' | 'propertySets';
-  items: ModelPropertiesFilterType[];
+  items: FilterableItem[];
 }
