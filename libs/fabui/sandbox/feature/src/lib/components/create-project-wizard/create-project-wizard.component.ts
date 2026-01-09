@@ -21,6 +21,19 @@ import {
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
+import {
+  Step0SelectionComponent,
+  Step1IntegrationsComponent,
+  Step2BasicsComponent,
+  Step3TagsComponent,
+  Step4LocationComponent,
+  Step5ContactsComponent,
+  IntegrationsFormData,
+  BasicsFormData,
+  TagsFormData,
+  LocationFormData,
+  ContactsFormData,
+} from './steps';
 
 // Select options interfaces
 interface SelectOption {
@@ -51,6 +64,12 @@ interface SavedContact {
     ModusWcTextarea,
     ModusWcDateFormatPipe,
     ModalComponent,
+    Step0SelectionComponent,
+    Step1IntegrationsComponent,
+    Step2BasicsComponent,
+    Step3TagsComponent,
+    Step4LocationComponent,
+    Step5ContactsComponent,
   ],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './create-project-wizard.component.html',
@@ -154,6 +173,20 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Validation errors
   validationErrors = signal<Record<string, string>>({});
+
+  // Step data aggregation (from child components)
+  step1IntegrationsData = signal<IntegrationsFormData | null>(null);
+  step2BasicsData = signal<BasicsFormData | null>(null);
+  step3TagsData = signal<TagsFormData | null>(null);
+  step4LocationData = signal<LocationFormData | null>(null);
+  step5ContactsData = signal<ContactsFormData | null>(null);
+
+  // Step validity tracking
+  step1Valid = signal<boolean>(true);
+  step2Valid = signal<boolean>(false);
+  step3Valid = signal<boolean>(true);
+  step4Valid = signal<boolean>(true);
+  step5Valid = signal<boolean>(true);
 
   // Expose enums to template
   ProjectStatus = ProjectStatus;
@@ -399,6 +432,186 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     }
   }
 
+  // Step component output handlers
+  onStep0ModeSelected(mode: 'new' | 'existing'): void {
+    this.selectCreationMode(mode);
+  }
+
+  onStep1ValueChange(data: IntegrationsFormData): void {
+    this.step1IntegrationsData.set(data);
+    // Update project with integration data
+    this.updateProjectField('trimbleConnectMode', data.trimbleConnectMode);
+    this.updateProjectField('autoSyncAccess', data.autoSyncAccess);
+    this.updateProjectField('projectSightMode', data.projectSightMode);
+    if (data.projectSightPortfolio) {
+      this.updateProjectField('projectSightPortfolio', data.projectSightPortfolio);
+    }
+    this.projectSightActive.set(data.projectSightActive);
+  }
+
+  onStep1ValidityChange(valid: boolean): void {
+    this.step1Valid.set(valid);
+  }
+
+  onStep2ValueChange(data: BasicsFormData): void {
+    this.step2BasicsData.set(data);
+    // Update project with basics data
+    this.updateProjectField('name', data.name);
+    this.updateProjectField('prefix', data.prefix);
+    this.updateProjectField('sequence', data.sequence);
+    this.updateProjectField('suffix', data.suffix);
+    this.updateProjectField('startDate', data.startDate);
+    this.updateProjectField('estimatedCompletion', data.estimatedCompletion);
+    this.updateProjectField('projectType', data.projectType);
+    this.updateProjectField('description', data.description);
+  }
+
+  onStep2ValidityChange(valid: boolean): void {
+    this.step2Valid.set(valid);
+    // Update validation errors based on form validity
+    if (!valid) {
+      const errors: Record<string, string> = {};
+      const data = this.step2BasicsData();
+      if (!data?.name || data.name.trim().length === 0) {
+        errors['name'] = 'Project name is required';
+      }
+      if (!data?.sequence || data.sequence.trim().length === 0) {
+        errors['sequence'] = 'Sequence is required';
+      }
+      if (!data?.startDate) {
+        errors['startDate'] = 'Start date is required';
+      }
+      if (!data?.estimatedCompletion) {
+        errors['estimatedCompletion'] = 'End date is required';
+      }
+      if (!data?.projectType || data.projectType.trim().length === 0) {
+        errors['projectType'] = 'Project type is required';
+      }
+      this.validationErrors.set(errors);
+    } else {
+      // Clear step 2 errors if valid
+      const errors = { ...this.validationErrors() };
+      delete errors['name'];
+      delete errors['sequence'];
+      delete errors['startDate'];
+      delete errors['estimatedCompletion'];
+      delete errors['projectType'];
+      this.validationErrors.set(errors);
+    }
+  }
+
+  onStep2ColorChange(color: string): void {
+    this.updateProjectField('color', color);
+  }
+
+  onStep2PhotoChange(photo: string | undefined): void {
+    this.updateProjectField('projectPhoto', photo);
+  }
+
+  onStep2GeneralContractorChange(name: string): void {
+    this.generalContractor.set(name);
+  }
+
+  onStep3ValueChange(data: TagsFormData): void {
+    this.step3TagsData.set(data);
+    this.projectTags.set(data.tags);
+    this.updateProjectField('tags', data.tags);
+  }
+
+  onStep3ValidityChange(valid: boolean): void {
+    this.step3Valid.set(valid);
+  }
+
+  onStep4ValueChange(data: LocationFormData): void {
+    this.step4LocationData.set(data);
+    // Update project with location data
+    this.updateProjectField('addressLine1', data.addressLine1);
+    this.updateProjectField('addressLine2', data.addressLine2);
+    this.updateProjectField('city', data.city);
+    this.updateProjectField('state', data.state);
+    this.updateProjectField('postalCode', data.postalCode);
+  }
+
+  onStep4ValidityChange(valid: boolean): void {
+    this.step4Valid.set(valid);
+  }
+
+  onStep5ValueChange(data: ContactsFormData): void {
+    this.step5ContactsData.set(data);
+    this.projectManager.set(data.projectManager);
+    this.shopForeman.set(data.shopForeman);
+    this.siteSuperintendent.set(data.siteSuperintendent);
+  }
+
+  onStep5ValidityChange(valid: boolean): void {
+    this.step5Valid.set(valid);
+  }
+
+  // Helper methods to get initial data for step components
+  getStep1InitialData(): IntegrationsFormData | null {
+    const project = this.newProject();
+    const existing = this.step1IntegrationsData();
+    if (existing) return existing;
+    
+    return {
+      trimbleConnectMode: (project.trimbleConnectMode as 'create' | 'link') || 'create',
+      autoSyncAccess: project.autoSyncAccess ?? true,
+      projectSightActive: this.projectSightActive(),
+      projectSightMode: (project.projectSightMode as 'create' | 'link') || 'create',
+      projectSightPortfolio: project.projectSightPortfolio,
+    };
+  }
+
+  getStep2InitialData(): BasicsFormData | null {
+    const project = this.newProject();
+    const existing = this.step2BasicsData();
+    if (existing) return existing;
+    
+    // Convert Date objects to ISO strings if needed
+    const startDate = project.startDate instanceof Date 
+      ? project.startDate.toISOString().split('T')[0]
+      : (project.startDate || undefined);
+    const estimatedCompletion = project.estimatedCompletion instanceof Date
+      ? project.estimatedCompletion.toISOString().split('T')[0]
+      : (project.estimatedCompletion || undefined);
+    
+    return {
+      name: project.name || '',
+      prefix: project.prefix,
+      sequence: project.sequence || '',
+      suffix: project.suffix,
+      startDate: startDate,
+      estimatedCompletion: estimatedCompletion,
+      projectType: project.projectType || '',
+      description: project.description,
+    };
+  }
+
+  getStep4InitialData(): LocationFormData | null {
+    const project = this.newProject();
+    const existing = this.step4LocationData();
+    if (existing) return existing;
+    
+    return {
+      addressLine1: project.addressLine1,
+      addressLine2: project.addressLine2,
+      city: project.city,
+      state: project.state,
+      postalCode: project.postalCode,
+    };
+  }
+
+  getStep5InitialData(): ContactsFormData | null {
+    const existing = this.step5ContactsData();
+    if (existing) return existing;
+    
+    return {
+      projectManager: this.projectManager(),
+      shopForeman: this.shopForeman(),
+      siteSuperintendent: this.siteSuperintendent(),
+    };
+  }
+
   /**
    * Prefill form with mock data as if it came from Trimble Connect
    */
@@ -496,70 +709,36 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     return step !== this.currentStep() && this.projectCreationMode() !== null;
   }
 
-  // Step validation
+  // Step validation - now uses step validity signals
   validateCurrentStep(): boolean {
-    const project = this.newProject();
-    const errors: Record<string, string> = {};
     const currentStep = this.currentStep();
 
-    console.log('=== VALIDATION DEBUG ===');
-    console.log('Current step:', currentStep);
-    console.log('Project creation mode:', this.projectCreationMode());
-
     if (currentStep === 0) {
-      // Step 0: Selection - no validation needed, handled by selectCreationMode
+      // Step 0: Selection - no validation needed
       return true;
     } else if (currentStep === 1) {
-      // Step 1: Integrations - no required fields, all optional
-      return true;
+      // Step 1: Integrations - always valid (no required fields)
+      return this.step1Valid();
     } else if (currentStep === 2) {
-      // Step 2: Basics validation
-      console.log('--- Step 2 Field Values ---');
-      console.log('name:', JSON.stringify(project.name), '| empty?', !project.name || project.name.trim().length === 0);
-      console.log('sequence:', JSON.stringify(project.sequence), '| empty?', !project.sequence || project.sequence.trim().length === 0);
-      console.log('projectType:', JSON.stringify(project.projectType), '| empty?', !project.projectType || project.projectType.trim().length === 0);
-      console.log('startDate:', JSON.stringify(project.startDate), '| empty?', !project.startDate);
-      console.log('estimatedCompletion:', JSON.stringify(project.estimatedCompletion), '| empty?', !project.estimatedCompletion);
-      
-      if (!project.name || project.name.trim().length === 0) {
-        errors['name'] = 'Project name is required';
-      }
-      if (!project.sequence || project.sequence.trim().length === 0) {
-        errors['sequence'] = 'Sequence is required';
-      }
-      if (!project.startDate) {
-        errors['startDate'] = 'Start date is required';
-      }
-      if (!project.estimatedCompletion) {
-        errors['estimatedCompletion'] = 'End date is required';
-      }
-      if (!project.projectType || project.projectType.trim().length === 0) {
-        errors['projectType'] = 'Project type is required';
-      }
+      // Step 2: Basics - use form validity
+      return this.step2Valid();
     } else if (currentStep === 3) {
-      // Step 3: Tags - no required fields, all optional
-      return true;
+      // Step 3: Tags - always valid (no required fields)
+      return this.step3Valid();
     } else if (currentStep === 4) {
-      // Step 4: Location validation
-      console.log('--- Step 4 Field Values ---');
-      console.log('locationRegion:', JSON.stringify(project.locationRegion), '| empty?', !project.locationRegion || project.locationRegion.trim().length === 0);
-      
+      // Step 4: Location - check locationRegion requirement
+      const project = this.newProject();
       if (!project.locationRegion || project.locationRegion.trim().length === 0) {
-        errors['locationRegion'] = 'Region / Location is required';
+        this.validationErrors.set({ locationRegion: 'Region / Location is required' });
+        return false;
       }
+      return this.step4Valid();
     } else if (currentStep === 5) {
-      // Step 5: Key Contacts - no required fields, all optional
-      return true;
+      // Step 5: Key Contacts - always valid (no required fields)
+      return this.step5Valid();
     }
 
-    this.validationErrors.set(errors);
-    const hasErrors = Object.keys(errors).length > 0;
-    
-    console.log('Validation errors found:', errors);
-    console.log('Has errors:', hasErrors);
-    console.log('=====================');
-    
-    return !hasErrors;
+    return true;
   }
 
   // Form field handlers

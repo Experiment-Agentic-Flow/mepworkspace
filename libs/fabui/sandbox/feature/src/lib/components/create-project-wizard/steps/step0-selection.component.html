@@ -1,0 +1,61 @@
+<div class="wizard-step-content">
+  <div class="selection-container">
+    <h2 class="selection-title">How would you like to create your project?</h2>
+    
+    <div class="selection-cards">
+      <!-- Connect to Existing Project Card -->
+      <div 
+        class="selection-card"
+        (click)="selectMode('existing')">
+        <div class="card-icon-large">
+          <i class="modus-icons">link</i>
+        </div>
+        <h3 class="card-title">Connect to Existing Project</h3>
+        <p class="card-description">Link to a project that already exists in Project Sight or Trimble Connect.</p>
+        <div class="card-features">
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Link to Project Sight</span>
+          </div>
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Link to Trimble Connect</span>
+          </div>
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Sync existing data</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create New Project Card -->
+      <div 
+        class="selection-card"
+        (click)="selectMode('new')">
+        <div class="card-icon-large">
+          <i class="modus-icons">add_circle</i>
+        </div>
+        <h3 class="card-title">New project from scratch</h3>
+        <p class="card-description">Set up a new project with all the details you need.</p>
+        <div class="card-features">
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Create new Trimble Connect project</span>
+          </div>
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Optional integrations</span>
+          </div>
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Define project basics</span>
+          </div>
+          <div class="feature-item">
+            <i class="modus-icons feature-icon">check_circle</i>
+            <span>Set location details</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

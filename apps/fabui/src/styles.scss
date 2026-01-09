@@ -159,6 +159,12 @@ body {
   --modus-wc-color-base-content: #f1f1f6;
   --modus-wc-color-base-content-secondary: #b7b9c3;
   
+  // Warning colors for dark mode
+  --fab-warning-background: rgba(232, 119, 34, 0.15);
+  --fab-warning-border: #e87722;
+  --fab-warning-text: #f1f1f6;
+  --fab-warning-icon: #e87722;
+  
   // Theme-aware shadow variables (darker for dark mode)
   --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
@@ -167,4 +173,13 @@ body {
   --fab-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
   --fab-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
   --fab-shadow-overlay: rgba(0, 0, 0, 0.8);
+}
+
+// Light mode warning colors
+:root[data-theme='modus-modern-light'],
+:root[data-theme='modus-classic-light'] {
+  --fab-warning-background: #fff4e5;
+  --fab-warning-border: #f5a623;
+  --fab-warning-text: #252a2e;
+  --fab-warning-icon: #f5a623;
 }
