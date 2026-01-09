@@ -9,6 +9,14 @@
     flex: 1;
     height: calc(100% - 32px);
     position: relative;
+
+    .filter-dropdowns {
+    position: absolute;
+    display: flex;
+    right: 8px; 
+    left: calc(50% + 10px); // Start after 50% width search bar + padding
+    gap: 8px;
+  }
   }
 }
 
@@ -181,9 +189,5 @@
 }
 
 mep-multi-select-dropdown {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 50%;
   padding-left: 8px;
 }

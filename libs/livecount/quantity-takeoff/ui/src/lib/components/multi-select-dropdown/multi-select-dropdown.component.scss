@@ -2,7 +2,8 @@
 
 #multiSelectDropdownContainer {
   .dropdown-content {
-    height: 580px;
+    max-height: min(580px, 70vh); // Responsive to viewport height
+    min-height: auto;
     display: none;
     position: absolute;
     background-color: white;
@@ -11,15 +12,15 @@
     border: 1px solid #6a6e79;
     border-radius: 6px;
 
-     #dropdown-items dx-scroll-view {
-      height: 500px;
+    #dropdown-items dx-scroll-view {
+      max-height: 500px; // Adjust proportionally
     }
   }
 
   .dropdown-open {
     display: block;
-    max-width: 265px;
-    min-width: 256px;
+    max-width: min(265px, calc(100vw - 500px));
+    min-width: 180px;
     padding: 8px 8px 0px 6px;
     gap: 4px;
     box-sizing: border-box;
@@ -83,3 +84,7 @@
     border-top: 1px solid #e0e1e9;
   }
 }
+
+ :host ::ng-deep .dx-scrollview-content {
+    max-height: calc(70vh - 208px);
+  }
