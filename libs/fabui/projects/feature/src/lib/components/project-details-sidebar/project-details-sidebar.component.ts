@@ -58,6 +58,6 @@ export class ProjectDetailsSidebarComponent {
   }
 
   getProjectAddress(): string {
-    return getProjectAddress(this.project(), this.locationOptions);
+    return getProjectAddress(this.project());
   }
 }
