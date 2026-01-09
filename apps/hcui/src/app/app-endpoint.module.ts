@@ -73,7 +73,7 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },
     // { provide: MCAA_WEBLEM_HOST_OVERRIDE_URI, useValue: 'http://localhost:49792' }
     // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
-     { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
+    // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
     // { provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
