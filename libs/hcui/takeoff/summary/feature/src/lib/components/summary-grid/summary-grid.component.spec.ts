@@ -2901,7 +2901,7 @@ describe('SummaryGridComponent', () => {
       
       // Setup default dialog mock that returns proper structure
       const mockAfterClosed$ = new BehaviorSubject({});
-      jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: mockAfterClosed$ } as any);
+      jest.spyOn(dialogService, 'customDialogWithDontShowAgain').mockReturnValue({ afterClosed$: mockAfterClosed$ } as any);
       
       fixture.detectChanges();
 
@@ -2988,7 +2988,7 @@ describe('SummaryGridComponent', () => {
       });
 
       it('should cancel event and return early if isGroupEditDialogOpen is true', () => {
-        (component as any).isGroupEditDialogOpen = true;
+        (component as any).isGroupEditWarningDialogOpen = true;
         const handleSpy = jest.spyOn(component as any, 'handleGroupedRowEdit');
 
         (component as any).onRowUpdating(mockEvent);
@@ -3050,7 +3050,7 @@ describe('SummaryGridComponent', () => {
         tick();
 
         // After subscription completes, flag should be false
-        expect((component as any).isGroupEditDialogOpen).toBe(false);
+        expect((component as any).isGroupEditWarningDialogOpen).toBe(false);
       }));
 
       it('should cancel event and show dialog when dontShowAgain is not set', fakeAsync(() => {
@@ -3064,7 +3064,7 @@ describe('SummaryGridComponent', () => {
         tick();
 
         // After subscription completes, flag should be false
-        expect((component as any).isGroupEditDialogOpen).toBe(false);
+        expect((component as any).isGroupEditWarningDialogOpen).toBe(false);
       }));
     });
 
@@ -3224,7 +3224,7 @@ describe('SummaryGridComponent', () => {
       it('should create dialog with correct options', () => {
         const mockAfterClosed$ = new BehaviorSubject({});
         const mockDialogRef = { afterClosed$: mockAfterClosed$ };
-        const dialogSpy = jest.spyOn(dialogService, 'customDialog').mockReturnValue(mockDialogRef as any);
+        const dialogSpy = jest.spyOn(dialogService, 'customDialogWithDontShowAgain').mockReturnValue(mockDialogRef as any);
 
         const result = (component as any).showGroupEditConfirmationDialog();
 
@@ -3259,7 +3259,7 @@ describe('SummaryGridComponent', () => {
         
         // Setup a custom dialog result that confirms with dontShowAgain
         const mockDialogResult = new BehaviorSubject({ confirmed: true, dontShowAgain: true });
-        jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: mockDialogResult } as any);
+        jest.spyOn(dialogService, 'customDialogWithDontShowAgain').mockReturnValue({ afterClosed$: mockDialogResult } as any);
 
         (component as any).onRowUpdating(mockEvent);
 
@@ -3268,7 +3268,7 @@ describe('SummaryGridComponent', () => {
         // Wait for subscription to complete
         tick();
 
-        expect((component as any).isGroupEditDialogOpen).toBe(false);
+        expect((component as any).isGroupEditWarningDialogOpen).toBe(false);
         expect(localStorage.getItem('summaryGrid_dontShowGroupEditWarning')).toBe('true');
 
         // Execute first requestAnimationFrame callback

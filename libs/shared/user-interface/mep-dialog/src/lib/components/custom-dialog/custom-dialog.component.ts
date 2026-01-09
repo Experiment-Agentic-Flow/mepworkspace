@@ -3,7 +3,7 @@ import { DialogRef } from '@ngneat/dialog';
 
 export interface DialogResult {
   confirmed: boolean;
-  dontShowAgain?: boolean;
+  dontShowAgain: boolean;
 }
 
 @Component({
