@@ -235,10 +235,7 @@
       "showAllRows": "Show All Rows",
       "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
       "itemsFilteredOn": "Items filtered on",
-      "clear": "Clear",
-      "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user",
-      "summaryUserLaborTooltip": "Labor set by user"
+      "clear": "Clear"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -281,6 +278,7 @@
     "pricing": {
       "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
+      "noApprovedDistributors": "To get prices, add suppliers in My Suppliers first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
       "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
     },
@@ -1239,7 +1237,8 @@
     "projects": "Projects",
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
-    "estimateWBS": "Work Breakdowns"
+    "estimateWBS": "Work Breakdowns",
+    "costAllocation": "Cost Allocation"
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",

@@ -66,7 +66,36 @@ function handleError(error: unknown, operation: DataProcessorMessageType, reques
 
 // Process messages from main thread
 self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage>) => {
+  // Security: Verify the origin of the received message
+  // Note: In Web Workers, event.origin is typically an empty string ('') for messages
+  // from the parent thread. Only verify origin if it's explicitly set (cross-origin scenarios).
+  // For same-origin worker-parent communication, validate message structure instead.
+  if (event.origin !== '' && event.origin !== self.location.origin) {
+    console.error('Message received from untrusted origin:', event.origin);
+    return;
+  }
+
+  // Verify the message has the expected structure
+  if (!event.data || typeof event.data !== 'object' || !event.data.type) {
+    console.error('Invalid message received: missing required properties');
+    return;
+  }
+
   const { type, payload, requestId } = event.data;
+
+  // Validate that message type is from our expected enum
+  if (!Object.values(DataProcessorMessageType).includes(type)) {
+    console.error('Invalid message type received:', type);
+    sendResponse<ErrorResponse>(
+      DataProcessorMessageType.Error,
+      {
+        message: `Unknown message type: ${type}`,
+        operation: type,
+      },
+      requestId
+    );
+    return;
+  }
 
   try {
     // Initialize if not done yet (except for Init messages)

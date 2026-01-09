@@ -176,6 +176,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
       }
+      if (scrollRequired)
+      {
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
     }
 
     public void AssertHelper_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex, bool scrollRequired = false)

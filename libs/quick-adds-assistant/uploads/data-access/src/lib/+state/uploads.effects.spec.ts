@@ -8,7 +8,7 @@ import * as UploadsActions from './uploads.actions';
 import { initialState, UPLOADS_FEATURE_KEY } from './uploads.reducer';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { UploadsService } from '../services/uploads/uploads.service';
-import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { HttpResponse } from '@angular/common/http';
 import { PaginatedFileUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 describe('UploadsEffects', () => {
@@ -44,6 +44,7 @@ describe('UploadsEffects', () => {
         status: 'Completed',
         statusDetail: 'done',
         downloadUrl: 'result-download',
+        isTrainingData: true,
       },
     ],
     itemCount: 2,
@@ -74,6 +75,7 @@ describe('UploadsEffects', () => {
       cancelFileUpload: jest.fn().mockReturnValue(of({})),
       cancelResultUpload: jest.fn().mockReturnValue(of({})),
       generateAnalyticsReport: jest.fn().mockReturnValue(of({})),
+      deleteFromTrainingData: jest.fn().mockReturnValue(of({})),
     };
 
     TestBed.configureTestingModule({
@@ -251,14 +253,14 @@ describe('UploadsEffects', () => {
           done();
         }
       });
-      actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')] }));
+      actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')], isTrainingData: true }));
     });
     it('should dispatch uploadResultFailure on error', () => {
       const error = new Error('error');
       jest.spyOn(uploadsService, 'uploadResult').mockReturnValue(throwError(() => error));
       let result: Action | null = null;
       effects.uploadResult$.subscribe((action) => (result = action));
-      actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')] }));
+      actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')], isTrainingData: true }));
       expect(result).toEqual(UploadsActions.uploadResultFailure({ errorMessage: error.message }));
     });
   });
@@ -368,7 +370,7 @@ describe('UploadsEffects', () => {
           done();
         }
       });
-      actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')] }));
+      actions$.next(UploadsActions.uploadResult({ files: [new File(['a'], 'a.txt')], isTrainingData: true }));
     });
   });
 
@@ -396,6 +398,32 @@ describe('UploadsEffects', () => {
         done();
       });
       actions$.next(UploadsActions.generateAnalyticsReport({ resultUploadIds: ['id1', 'id2'] }));
+    });
+  });
+
+  describe('deleteFromTrainingData$', () => {
+    it('should call deleteFromTrainingData and dispatch deleteFromTrainingDataSuccess', (done) => {
+      jest.spyOn(uploadsService, 'deleteFromTrainingData').mockReturnValue(of(void 0));
+      const emitted: Action[] = [];
+      effects.deleteFromTrainingData$.subscribe((action) => {
+        emitted.push(action);
+        if (emitted.length === 1) {
+          expect(uploadsService.deleteFromTrainingData).toHaveBeenCalledWith(1);
+          expect(emitted[0]).toEqual(UploadsActions.deleteFromTrainingDataSuccess());
+          done();
+        }
+      });
+      actions$.next(UploadsActions.deleteFromTrainingData({ reportId: 1, reportName: 'report.csv' }));
+    });
+
+    it('should dispatch deleteFromTrainingDataFailure on error', (done) => {
+      const error = new Error('fail');
+      jest.spyOn(uploadsService, 'deleteFromTrainingData').mockReturnValue(throwError(() => error));
+      effects.deleteFromTrainingData$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.deleteFromTrainingDataFailure({ errorMessage: error }));
+        done();
+      });
+      actions$.next(UploadsActions.deleteFromTrainingData({ reportId: 1, reportName: 'report.csv' }));
     });
   });
 });

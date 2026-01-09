@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
+import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
@@ -264,8 +264,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'discountMultiplier',
       caption: this.translocoService.translate('summary.grid.discountMultiplier'),
       customCellTemplate: {
-        templateName: 'summaryDiscountMultiplierTemplate',
-        component: SummaryDiscountMultiplierCellTemplateComponent,
+        templateName: 'discountMultiplierTemplate',
+        component: DiscountMultiplierCellTemplateComponent,
       },
       allowEditing: true,
       calculateCellValue: (data) => {
@@ -288,8 +288,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       alignment: 'right',
       dataField: 'netPrice',
       customCellTemplate: {
-        templateName: 'summaryNotificationTemplate',
-        component: SummaryNotficationCellTemplateComponent,
+        templateName: 'netPriceCellTemplate',
+        component: NetPriceCellTemplateComponent,
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
@@ -317,8 +317,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         'summary.grid.hrs'
       )})`,
       customCellTemplate: {
-        templateName: 'summaryNotificationTemplate',
-        component: SummaryNotficationCellTemplateComponent,
+        templateName: 'laborCellTemplate',
+        component: LaborCellTemplateComponent,
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 3, 3),
       allowEditing: true,

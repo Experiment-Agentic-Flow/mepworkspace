@@ -433,9 +433,149 @@ describe('ExportProcessor', () => {
       expect(loadedObjects[0].top).toBe(0);
       expect(loadedObjects[0].left).toBe(0);
 
-      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(drawing, annotationGroups, canvas);
+      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(
+        drawing,
+        annotationGroups,
+        canvas,
+        false
+      );
       expect(legendObj.top).toBe(100);
       expect(legendObj.left).toBe(-100);
+    });
+
+    it('should force generate legend when includeLegend option is true', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcACoords: jest.fn(() => ({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        })) as any,
+        setOptions: jest.fn() as any,
+        filters: [] as any,
+        applyFilters: () => {},
+      } as fabric.Image;
+      const canvas = {
+        add: () => {},
+        setWidth: jest.fn(function (width) {
+          this.width = width;
+        }),
+        setHeight: jest.fn(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
+      } as any as fabric.Canvas;
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+      ];
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
+
+      const legendObj = {
+        top: 100,
+        left: -100,
+      };
+      (legendProcessor.generateActiveLegendOnCanvas as jest.Mock).mockReturnValue(legendObj);
+
+      // ACT
+      const drawing = {
+        imagePath: 'test-image-path',
+      } as Drawing;
+      const annotationGroups = [] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(drawing, annotationGroups, {
+        includeLegend: true,
+      });
+
+      // ASSERT
+      expect(result).toBe(canvas);
+      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(
+        drawing,
+        annotationGroups,
+        canvas,
+        true
+      );
+    });
+
+    it('should not force generate legend when includeLegend option is false', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcACoords: jest.fn(() => ({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        })) as any,
+        setOptions: jest.fn() as any,
+        filters: [] as any,
+        applyFilters: () => {},
+      } as fabric.Image;
+      const canvas = {
+        add: () => {},
+        setWidth: jest.fn(function (width) {
+          this.width = width;
+        }),
+        setHeight: jest.fn(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jest.fn(function (imageUrl, callback, options) {
+          if (imageUrl === 'test-image-path' && options.crossOrigin === 'anonymous') {
+            this.backgroundImage = backgroundImage;
+          }
+          callback();
+        }),
+        requestRenderAll: jest.fn(),
+        toSVG: jest.fn(),
+      } as any as fabric.Canvas;
+      jest.spyOn(fabric, 'Canvas').mockImplementation(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const loadedObjects = [
+        {
+          top: 0,
+          left: 0,
+        },
+      ];
+      (annotationObjectLoader.load as jest.Mock).mockReturnValue(Promise.resolve(loadedObjects));
+      (legendProcessor.generateActiveLegendOnCanvas as jest.Mock).mockReturnValue(null);
+
+      // ACT
+      const drawing = {
+        imagePath: 'test-image-path',
+      } as Drawing;
+      const annotationGroups = [] as AnnotationGroup[];
+      const result = await exportProcessor.createCanvasForExport(drawing, annotationGroups, {
+        includeLegend: false,
+      });
+
+      // ASSERT
+      expect(result).toBe(canvas);
+      expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(
+        drawing,
+        annotationGroups,
+        canvas,
+        false
+      );
     });
 
     it('should set apply horizontal lengths option when specified', async () => {
