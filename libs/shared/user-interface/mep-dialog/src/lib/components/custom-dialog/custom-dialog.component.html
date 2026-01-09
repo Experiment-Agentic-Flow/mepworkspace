@@ -3,68 +3,75 @@
     <div id="title-div">
       <h2 id="modalTitle">{{ ref?.data?.title }}</h2>
     </div>
-    <div *ngIf="!ref?.data?.isCloseButtonDisabled" id="closePanelContainer">
-      <button #closePanelBtn [dialogClose]="false" class="btn close-icon-holder" id="closePanelBtn">
-        <i class="ticons ticons-content_close"></i>
-      </button>
-      <dx-tooltip
-        [hideOnOutsideClick]="false"
-        [target]="closePanelBtn"
-        hideEvent="dxhoverend"
-        position="top"
-        showEvent="dxhoverstart"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('closeButtonTooltipText') }}</p>
-        </div>
-      </dx-tooltip>
-    </div>
+    @if (!ref?.data?.isCloseButtonDisabled) {
+      <div id="closePanelContainer">
+        <button #closePanelBtn [dialogClose]="false" class="btn close-icon-holder" id="closePanelBtn">
+          <i class="ticons ticons-content_close"></i>
+        </button>
+        <dx-tooltip
+          [hideOnOutsideClick]="false"
+          [target]="closePanelBtn"
+          hideEvent="dxhoverend"
+          position="top"
+          showEvent="dxhoverstart"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('closeButtonTooltipText') }}</p>
+          </div>
+        </dx-tooltip>
+      </div>
+    }
   </div>
 
   <div id="modalBody">
-    <div *ngIf="ref?.data?.icon" id="modalIcon" class="modal-icon">
-      <img [src]="ref?.data?.icon" id="modalIconImg" />
-    </div>
+    @if (ref?.data?.icon) {
+      <div id="modalIcon" class="modal-icon">
+        <img [src]="ref?.data?.icon" id="modalIconImg" />
+      </div>
+    }
     <div id="modalMessage" class="modal-message">
-      <ng-container *ngIf="ref?.data?.useInnerHTML; else plainText">
+      @if (ref?.data?.useInnerHTML) {
         <div [innerHTML]="ref?.data?.message"></div>
-      </ng-container>
-      <ng-template #plainText>
+      } @else {
         {{ ref?.data?.message }}
-      </ng-template>
+      }
     </div>
   </div>
 
   <div id="modalFooter" [class.with-checkbox]="ref?.data?.showDontShowAgain">
-    <div *ngIf="ref?.data?.showDontShowAgain" class="dont-show-again-container">
-      <input
-        type="checkbox"
-        id="dontShowAgainCheckbox"
-        [checked]="dontShowAgain"
-        (change)="onDontShowAgainChange($event)"
-      />
-      <label for="dontShowAgainCheckbox">{{ ref?.data?.dontShowAgainText }}</label>
-    </div>
+    @if (ref?.data?.showDontShowAgain) {
+      <div class="dont-show-again-container">
+        <input
+          type="checkbox"
+          id="dontShowAgainCheckbox"
+          [checked]="dontShowAgain"
+          (change)="onDontShowAgainChange($event)"
+        />
+        <label for="dontShowAgainCheckbox">{{ ref?.data?.dontShowAgainText }}</label>
+      </div>
+    }
     <div class="button-container">
-      <button
-        *ngIf="ref?.data?.secondaryButtonText"
-        (click)="closeDialog(false)"
-        class="btn btn-secondary modal-button"
-        id="modalCancel"
-        type="button"
-      >
-        {{ ref?.data?.secondaryButtonText }}
-      </button>
-      <button
-        #submitButton
-        *ngIf="ref?.data?.primaryButtonText"
-        (click)="closeDialog(true)"
-        class="btn btn-primary modal-button"
-        id="modalSubmit"
-        type="button"
-      >
-        {{ ref?.data?.primaryButtonText }}
-      </button>
+      @if (ref?.data?.secondaryButtonText) {
+        <button
+          (click)="closeDialog(false)"
+          class="btn btn-secondary modal-button"
+          id="modalCancel"
+          type="button"
+        >
+          {{ ref?.data?.secondaryButtonText }}
+        </button>
+      }
+      @if (ref?.data?.primaryButtonText) {
+        <button
+          #submitButton
+          (click)="closeDialog(true)"
+          class="btn btn-primary modal-button"
+          id="modalSubmit"
+          type="button"
+        >
+          {{ ref?.data?.primaryButtonText }}
+        </button>
+      }
     </div>
   </div>
 </div>
