@@ -23,16 +23,21 @@ export class ProjectWizardHomeComponent {
 
 	private readonly formBuilder = inject(FormBuilder);
 
-	readonly options: ReadonlyArray<{ value: IntegrationsPreference; label: string; description: string }> = [
+  readonly formLabel = 'How would you like to create your project?';
+  readonly formDescription = 'Choose whether to configure ProjectSight and Trimble Connect during this wizard or complete that setup later.';
+
+	readonly options: ReadonlyArray<{ value: IntegrationsPreference; label: string; description: string; features: string[] }> = [
 		{
 			value: 'include',
 			label: 'Connect to Existing Project',
 			description: 'Link to Project Sight or Trimble Connect.',
+      features: ['Link to Project Sight', 'Link to Trimble Connect', 'Sync existing data'],
 		},
 		{
 			value: 'skip',
 			label: 'New project from scratch',
 			description: 'Set up a new project with all the details you need.',
+      features: ['Optional integrations', 'Define project basics', 'Set location details'],
 		},
 	];
 

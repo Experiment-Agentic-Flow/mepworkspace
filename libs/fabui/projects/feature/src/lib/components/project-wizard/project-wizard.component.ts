@@ -9,7 +9,7 @@ import { ProjectWizardContactsComponent } from './project-wizard-contacts/projec
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations/project-wizard-integrations.component';
 import { ProjectWizardLocationComponent } from './project-wizard-location/project-wizard-location.component';
 import { ProjectWizardTagsComponent } from './project-wizard-tags/project-wizard-tags.component';
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcModal } from '@trimble-oss/moduswebcomponents-angular';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location' | 'contacts';
 interface WizardStep {
@@ -51,19 +51,23 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 	standalone: true,
 	imports: [
 		CommonModule,
-		ProjectWizardHomeComponent,
+    ProjectWizardHomeComponent,
 		ProjectWizardIntegrationsComponent,
 		ProjectWizardBasicsComponent,
 		ProjectWizardTagsComponent,
 		ProjectWizardLocationComponent,
 		ProjectWizardContactsComponent,
     ModusWcButton,
+    ModusWcModal,
 	],
 	templateUrl: './project-wizard.component.html',
 	styleUrls: ['./project-wizard.component.scss'],
 })
 export class ProjectWizardComponent {
 	readonly steps = WIZARD_STEPS;
+
+  readonly wizardTitle = 'Create New Project';
+  readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
 
 	private readonly projectsFacade = inject(ProjectsFacade);
 
@@ -236,4 +240,5 @@ export class ProjectWizardComponent {
 	private indexOf(stepId: WizardStepId): number {
 		return this.steps.findIndex((step) => step.id === stepId);
 	}
+
 }

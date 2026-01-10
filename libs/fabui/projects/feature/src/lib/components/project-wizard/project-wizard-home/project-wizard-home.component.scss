@@ -15,16 +15,16 @@
 	font-weight: 600;
 	font-size: 1.1rem;
   text-align: center;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  padding-top: 1.5rem;
+  padding-bottom: 0rem;
 }
 
 .wizard-home__description {
-	margin: 0;
-	color: #4b5563;
+	margin-bottom: 1.5rem;
+  padding: 0;
+	color: var(--modus-wc-color-gray-7, #585c65);
 	font-size: 0.95rem;
-
-  display: none;
+  text-align: center;
 }
 
 .wizard-home__options {
@@ -83,7 +83,7 @@
   text-align: center;
 }
 
-.card-icon-large {
+.wizard-home__card-icon-large {
   width: 64px;
   height: 64px;
   margin: 0 auto 1rem;
@@ -95,46 +95,33 @@
   transition: all 0.3s ease;
   
   i {
-    font-size: 2.5rem; // Reduced from 3rem
+    font-size: 2.5rem;
     color: var(--modus-wc-color-gray-6, #6a6e79);
     transition: color 0.3s ease;
   }
   
-  .selection-card:hover & {
-    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    
-    i {
-      color: var(--modus-wc-color-trimble-blue, #0063a3);
-    }
-  }
 }
 
-.card-features {
+.wizard-home__card-features {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem; // Reduced from 0.75rem
+  gap: 0.5rem;
   text-align: left;
 }
 
-.feature-item {
+.wizard-home__feature-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem; // Reduced from 0.625rem
-  font-size: 0.8125rem; // Reduced from 0.875rem
+  gap: 0.5rem;
+  font-size: 0.8125rem;
   color: var(--modus-wc-color-gray-8, #464b52);
   
-  .feature-icon {
-    font-size: 1rem; // Reduced from 1.125rem
+  .wizard-home__feature-icon {
+    font-size: 1rem;
     color: var(--modus-wc-color-success, #1e8a44);
     flex-shrink: 0;
   }
 }
-
-
-
-
-
-
 
 .wizard-home__option:hover {
 	border-color: #0063a3;
@@ -149,12 +136,13 @@
 	color: #004f83;
 }
 
-
-.wizard-home__option--selected .card-icon-large {
+.wizard-home__option:hover .wizard-home__card-icon-large,
+.wizard-home__option--selected .wizard-home__card-icon-large {
   background-color: #dcedf9;
 }
 
-.wizard-home__option--selected .card-icon-large i {
+.wizard-home__option:hover .wizard-home__card-icon-large i,
+.wizard-home__option--selected .wizard-home__card-icon-large i {
   color: var(--modus-wc-color-trimble-blue, #0063a3);
 }
 
