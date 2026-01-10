@@ -1,8 +1,8 @@
 <section class="wizard" aria-labelledby="project-wizard-title">
 	<header class="wizard__header">
 		<div class="wizard__headline">
-			<h1 class="wizard__title" id="project-wizard-title">Create Project</h1>
-			<p class="wizard__subtitle">Complete each step to configure the project before publishing.</p>
+			<h1 class="wizard__title" id="project-wizard-title">{{ wizardTitle }}</h1>
+			<p class="wizard__subtitle">{{ wizardDescription }}</p>
 		</div>
 		<div class="wizard__progress" aria-live="polite">
 			<div class="wizard__progress-bar" role="presentation">
@@ -38,6 +38,11 @@
 	@if (error(); as wizardError) {
 		<div class="wizard__alert" role="alert">{{ wizardError }}</div>
 	}
+
+  <!-- replace wizard__alert -->
+  <modus-wc-modal #WizardMessageModal
+    [modalId]="'WizardMessageModal'"
+  ></modus-wc-modal>
 
 	<section class="wizard__content" aria-live="polite">
 		@switch (currentStep().id) {
