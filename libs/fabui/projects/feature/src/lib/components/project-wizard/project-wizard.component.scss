@@ -215,8 +215,32 @@
   gap: 0.75rem;
 }
 
-.wizard__message-modal {
-  /*--- custom styles for the message modal */
+/*
+.wizard__message-modal {}
+*/
+
+.wizard__message-title {
+  font-weight: 600;
+}
+
+/*
+.wizard__message-group {}
+*/
+
+.wizard__message-group .wizard__message-group-name {
+  font-weight: 600;
+}
+
+.wizard__message-group .wizard__message-list {
+  list-style-type: disc;
+  margin: 0;
+  padding: 0.5rem;
+  padding-left: 1.5rem;
+}
+
+.wizard__message-group .wizard__message-list .wizard__message-item {
+  margin-bottom: 0.25rem;
+  color: #374151;
 }
 
 /*
