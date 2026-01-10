@@ -35,14 +35,30 @@
     </nav>
 	</header>
 
-	@if (error(); as wizardError) {
-		<div class="wizard__alert" role="alert">{{ wizardError }}</div>
-	}
-
-  <!-- replace wizard__alert -->
-  <modus-wc-modal #WizardMessageModal
-    [modalId]="'WizardMessageModal'"
-  ></modus-wc-modal>
+  <modus-wc-modal #wizardMessageModal
+    modal-id="WizardMessageModal"
+    backdrop="default"
+    fullscreen="false"
+    position="top"
+    show-close="false"
+    show-fullscreen-toggle="false"
+    custom-class="wizard__message-modal"
+  >
+    <div slot="header">Message</div>
+    <div slot="content">
+      <div>{{ error() }}</div>
+    </div>
+    <div slot="footer">
+      <modus-wc-button
+        color="primary"
+        size="md"
+        variant="fill"
+        (buttonClick)="wizardModal.close()"
+      >
+        Close
+      </modus-wc-button>
+    </div>
+  </modus-wc-modal>
 
 	<section class="wizard__content" aria-live="polite">
 		@switch (currentStep().id) {

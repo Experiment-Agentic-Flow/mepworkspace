@@ -74,20 +74,6 @@
 	color: #6a6e79;
 }
 
-.wizard__alert {
-  position: fixed;
-  top: 25vh;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  min-width: 50vw;
-  max-width: 90vw;
-	padding: 0.75rem 1rem;
-	border-radius: 0.5rem;
-	background-color: #fee2e2;
-	color: #991b1b;
-}
-
 .wizard__nav {
   margin: 0;
 	padding: 0;
@@ -227,6 +213,10 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
+}
+
+.wizard__message-modal {
+  /*--- custom styles for the message modal */
 }
 
 /*

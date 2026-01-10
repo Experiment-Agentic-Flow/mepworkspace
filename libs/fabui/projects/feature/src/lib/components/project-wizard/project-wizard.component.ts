@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, signal, WritableSignal, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
@@ -87,10 +87,31 @@ export class ProjectWizardComponent {
 	readonly canAdvance = computed(() => this.stepValidity()[this.currentStep().id] ?? false);
 	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
 
+  private wizardDialog = signal<HTMLDialogElement | null>(null);
+  protected wizardModal: { open: () => void; close: () => void } = {
+    open: () => {
+      if (this.wizardDialog() && !this.wizardDialog().open) {
+        this.wizardDialog().showModal();
+      }
+    },
+    close: () => {
+      if (this.wizardDialog() && this.wizardDialog().open) {
+        this.wizardDialog().close();
+      }
+    },
+  };
+
 	constructor() {
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
 		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((err) => this.error.set(err ? 'Unable to create project.' : null));
 		this.projectsFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => this.handleCreateSuccess());
+
+    effect(() => {
+      this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
+      if (this.error()) {
+        this.wizardModal.open();
+      }
+    });
 	}
 
 	onStepValueChange(stepId: WizardStepId, partial: Partial<Project>): void {
