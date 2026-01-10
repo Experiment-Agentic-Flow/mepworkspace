@@ -44,10 +44,24 @@
     show-fullscreen-toggle="false"
     custom-class="wizard__message-modal"
   >
-    <div slot="header">Message</div>
-    <div slot="content">
-      <div>{{ error() }}</div>
+    <div slot="header">
+      <h2 class="wizard__message-title">{{ wizardMessage()?.title }}</h2>
     </div>
+    <div slot="content">
+      @if (wizardMessage() && wizardMessage()?.messageGroups) {
+        @for (group of wizardMessage()?.messageGroups; track group.groupName) {
+          <div class="wizard__message-group">
+            <div class="wizard__message-group-name">{{ group.groupName }}</div>
+            <ul class="wizard__message-list">
+              @for (message of group.messageList; track message) {
+                <li class="wizard__message-item">{{ message }}</li>
+              }
+            </ul>
+          </div>
+        }
+      }
+    </div>
+    <!--
     <div slot="footer">
       <modus-wc-button
         color="primary"
@@ -58,6 +72,7 @@
         Close
       </modus-wc-button>
     </div>
+    -->
   </modus-wc-modal>
 
 	<section class="wizard__content" aria-live="polite">

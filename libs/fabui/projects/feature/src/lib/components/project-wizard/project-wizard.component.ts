@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal, WritableSignal, effect } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
@@ -16,6 +17,19 @@ interface WizardStep {
 	readonly id: WizardStepId;
 	readonly label: string;
 	readonly description: string;
+}
+
+type WizardMessageType = 'error' | 'info' | 'warning' | 'success';
+
+interface WizardMessageGroup {
+	readonly groupName: string;
+	readonly messageList: readonly string[];
+}
+
+interface WizardMessage {
+	readonly type: WizardMessageType;
+	readonly title: string;
+	readonly messageGroups: readonly WizardMessageGroup[];
 }
 
 const WIZARD_STEPS: readonly WizardStep[] = [
@@ -76,7 +90,7 @@ export class ProjectWizardComponent {
 	readonly currentStepIndex = signal(0);
 	readonly furthestEnabledIndex = signal(0);
 	readonly loading = signal(false);
-	readonly error = signal<string | null>(null);
+	readonly error = signal<HttpErrorResponse | null>(null);
 	readonly skipIntegrations = signal(false);
 
 	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
@@ -90,25 +104,31 @@ export class ProjectWizardComponent {
   private wizardDialog = signal<HTMLDialogElement | null>(null);
   protected wizardModal: { open: () => void; close: () => void } = {
     open: () => {
+      if (!this.wizardDialog()) {
+        this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
+      }
       if (this.wizardDialog() && !this.wizardDialog().open) {
         this.wizardDialog().showModal();
       }
     },
     close: () => {
+      if (!this.wizardDialog()) {
+        this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
+      }
       if (this.wizardDialog() && this.wizardDialog().open) {
         this.wizardDialog().close();
       }
     },
   };
+	protected wizardMessage = computed<WizardMessage | null>(() => this.resolveWizardMessage(this.error()));
 
 	constructor() {
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
-		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((err) => this.error.set(err ? 'Unable to create project.' : null));
+		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set(res ? res : null));
 		this.projectsFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => this.handleCreateSuccess());
 
     effect(() => {
-      this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
-      if (this.error()) {
+      if (this.wizardMessage()) {
         this.wizardModal.open();
       }
     });
@@ -260,6 +280,63 @@ export class ProjectWizardComponent {
 
 	private indexOf(stepId: WizardStepId): number {
 		return this.steps.findIndex((step) => step.id === stepId);
+	}
+
+	private resolveWizardMessage(error: HttpErrorResponse | null): WizardMessage | null {
+		if (!error) {
+			return null;
+		}
+		return {
+			type: 'error',
+			title: this.resolveErrorTitle(error),
+			messageGroups: this.resolveErrorGroups(error),
+		};
+	}
+
+	private resolveErrorTitle(error: HttpErrorResponse): string {
+		return this.normalizeString(error?.error?.title ?? 'Oops! Something went wrong.');
+	}
+
+	private resolveErrorGroups(error: HttpErrorResponse): readonly WizardMessageGroup[] {
+		const extractedGroups: WizardMessageGroup[] = [];
+    const errorData = error?.error?.errors ?? null;
+    if (errorData && typeof errorData === 'object') {
+      for (const [key, value] of Object.entries(errorData)) {
+        const normalizedKey = this.normalizeString(key) ?? 'Error';
+        const messages: string[] = [];
+        if (Array.isArray(value)) {
+          for (const item of value) {
+            const normalizedMessage = this.normalizeString(item);
+            if (normalizedMessage) {
+              messages.push(normalizedMessage);
+            }
+          }
+        }
+        if (messages.length > 0) {
+          extractedGroups.push({
+            groupName: normalizedKey,
+            messageList: messages,
+          });
+        }
+      }
+    }
+    if (extractedGroups.length > 0) {
+      return extractedGroups;
+    }
+		return [
+			{
+				groupName: 'Error',
+				messageList: ['An unexpected error occurred. Please try again later.'],
+			},
+		];
+	}
+
+	private normalizeString(value: unknown): string | null {
+		if (typeof value !== 'string') {
+			return null;
+		}
+		const trimmed = value.trim();
+		return trimmed.length > 0 ? trimmed : null;
 	}
 
 }
