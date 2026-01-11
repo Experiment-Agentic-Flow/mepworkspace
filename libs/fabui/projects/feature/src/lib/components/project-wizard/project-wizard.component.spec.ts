@@ -1,5 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ProjectWizardComponent } from './project-wizard.component';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
@@ -7,7 +8,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 
 class ProjectsFacadeMock {
   readonly loadingSubject = new BehaviorSubject<boolean>(false);
-  readonly errorSubject = new BehaviorSubject<string | null>(null);
+  readonly errorSubject = new BehaviorSubject<HttpErrorResponse | null>(null);
   readonly createProjectSuccessSubject = new Subject<void>();
 
   readonly loading$ = this.loadingSubject.asObservable();
@@ -40,7 +41,7 @@ describe('ProjectWizardComponent', () => {
     return fixture.componentInstance;
   }
 
-  it('should create with home step as the starting step', () => {
+  it('should create with home step as the starting step and allow advancing once valid', () => {
     const component = createComponent();
 
     expect(component.currentStep().id).toEqual('home');
@@ -67,6 +68,19 @@ describe('ProjectWizardComponent', () => {
     expect(component.skipIntegrations()).toBe(true);
     expect(component.currentStep().id).toEqual('basics');
     expect(component.stepValidity().integrations).toBe(true);
+  });
+
+  it('should require ProjectSight integrations step when not skipped', () => {
+    const component = createComponent();
+
+    component.onStepValidityChange('home', true);
+    component.next();
+
+    expect(component.currentStep().id).toEqual('integrations');
+    expect(component.canAdvance()).toBe(false);
+
+    component.onStepValidityChange('integrations', true);
+    expect(component.canAdvance()).toBe(true);
   });
 
   it('should dispatch project creation when submitting a valid wizard', () => {
@@ -115,7 +129,7 @@ describe('ProjectWizardComponent', () => {
     expect(component.currentStepIndex()).toBe(0);
     expect(component.skipIntegrations()).toBe(false);
     expect(component.stepValidity()).toEqual({
-      home: false,
+      home: true,
       integrations: false,
       basics: false,
       tags: false,
@@ -130,5 +144,19 @@ describe('ProjectWizardComponent', () => {
       projectSightMode: 'create',
       trimbleConnectMode: 'create',
     });
+  });
+
+  it('should surface API errors as wizard messages', () => {
+    const component = createComponent();
+    const error = new HttpErrorResponse({ status: 400, statusText: 'Bad Request' });
+
+    facade.errorSubject.next(error);
+
+    expect(component.wizardMessage()).toEqual(
+      expect.objectContaining({
+        type: 'error',
+        title: 'Oops! Something went wrong.',
+      })
+    );
   });
 });
