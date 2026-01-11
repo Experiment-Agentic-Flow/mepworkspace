@@ -58,4 +58,13 @@ describe('ProjectWizardHomeComponent', () => {
     expect(component.form.controls.preference.value).toBe('skip');
     expect(component.isSelected('skip')).toBe(true);
   });
+
+  it('emits validity updates on form changes', async () => {
+    const { component, validitySpy } = await setup();
+
+    component.form.controls.preference.setValue('skip');
+
+    expect(validitySpy).toHaveBeenCalledWith(true);
+    expect(validitySpy).toHaveBeenCalledTimes(2);
+  });
 });
