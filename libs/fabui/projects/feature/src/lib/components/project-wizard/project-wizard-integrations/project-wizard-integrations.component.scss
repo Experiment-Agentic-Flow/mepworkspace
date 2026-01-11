@@ -8,13 +8,18 @@
   margin: 0;
   padding: 1rem;
   border-radius: 0.75rem;
-  border: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  border: 0px solid #e5e7eb;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .wizard-step-form__legend {
   font-weight: 600;
   margin-bottom: 0.75rem;
+	font-size: 1.1rem;
+  width: auto;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
 }
 
 .wizard-step-form__grid {
