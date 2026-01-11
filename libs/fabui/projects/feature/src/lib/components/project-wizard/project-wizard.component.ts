@@ -124,7 +124,7 @@ export class ProjectWizardComponent {
 
 	constructor() {
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
-		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set(res ? res : null));
+		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
 		this.projectsFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => this.handleCreateSuccess());
 
     effect(() => {
