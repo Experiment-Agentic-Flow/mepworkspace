@@ -10,3 +10,4 @@ export * from './models/enums/sort-direction.enum';
 export * from './models/requests/text-filter-references.model';
 export * from './models/responses/civic-address.model'
 export * from './models/responses/phone.model';
+export * from './models/responses/user.model';

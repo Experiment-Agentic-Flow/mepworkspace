@@ -17,3 +17,13 @@
   font-size: 24px;
   line-height: 36px;
 }
+
+:host ::ng-deep {
+  modus-wc-dropdown-menu.modus-wc-dropdown-menu:hover {
+    background-color: transparent;
+  }
+
+  .modus-wc-btn-outline.modus-wc-btn-primary {
+    border-radius: 15px;
+  }
+}

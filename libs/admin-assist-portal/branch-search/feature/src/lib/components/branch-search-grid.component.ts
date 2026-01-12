@@ -47,6 +47,7 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.pager.visible = true;
+    this.gridOptions.editing.mode = 'cell';
   }
 
   setupDataSource() {
