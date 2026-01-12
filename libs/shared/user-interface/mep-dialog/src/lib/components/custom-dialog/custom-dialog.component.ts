@@ -1,10 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-
-export interface DialogResult {
-  confirmed: boolean;
-  dontShowAgain: boolean;
-}
+import { MEPDialogOptions } from './models/dialog-options';
 
 @Component({
   selector: 'mep-custom-dialog',
@@ -14,9 +10,11 @@ export interface DialogResult {
 })
 export class CustomDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('submitButton') submitButton!: ElementRef;
-  dontShowAgain = false;
+  dialogOptions: MEPDialogOptions;
 
-  constructor(public ref: DialogRef) {}
+  constructor(public ref: DialogRef) {
+    this.dialogOptions = this.ref.data;
+  }
 
   ngOnInit(): void {}
 
@@ -26,17 +24,6 @@ export class CustomDialogComponent implements OnInit, AfterViewInit {
 
   onDontShowAgainChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
-    this.dontShowAgain = checkbox.checked;
-  }
-
-  closeDialog(confirmed: boolean): void {
-    if (!this.ref?.data?.showDontShowAgain) {
-      return this.ref.close(confirmed);
-    }
-    const result: DialogResult = {
-      confirmed,
-      dontShowAgain: this.dontShowAgain,
-    };
-    this.ref.close(result);
+    localStorage.setItem(this.dialogOptions.doNotShowAgainOptions.key, checkbox.checked.toString());
   }
 }

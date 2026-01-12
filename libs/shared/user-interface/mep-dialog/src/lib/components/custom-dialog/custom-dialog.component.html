@@ -1,9 +1,9 @@
-<div *transloco="let t; read: 'mepDialog'" id="modalContainer" class="{{ ref?.data?.wrapperClass }}">
+<div *transloco="let t; read: 'mepDialog'" id="modalContainer" class="{{ dialogOptions.wrapperClass }}">
   <div id="modalHeader">
     <div id="title-div">
-      <h2 id="modalTitle">{{ ref?.data?.title }}</h2>
+      <h2 id="modalTitle">{{ dialogOptions.title }}</h2>
     </div>
-    @if (!ref?.data?.isCloseButtonDisabled) {
+    @if (!dialogOptions.isCloseButtonDisabled) {
       <div id="closePanelContainer">
         <button #closePanelBtn [dialogClose]="false" class="btn close-icon-holder" id="closePanelBtn">
           <i class="ticons ticons-content_close"></i>
@@ -24,22 +24,22 @@
   </div>
 
   <div id="modalBody">
-    @if (ref?.data?.icon) {
+    @if (dialogOptions.icon) {
       <div id="modalIcon" class="modal-icon">
-        <img [src]="ref?.data?.icon" id="modalIconImg" />
+        <img [src]="dialogOptions.icon" id="modalIconImg" />
       </div>
     }
     <div id="modalMessage" class="modal-message">
-      @if (ref?.data?.useInnerHTML) {
-        <div [innerHTML]="ref?.data?.message"></div>
+      @if (dialogOptions.useInnerHTML) {
+        <div [innerHTML]="dialogOptions.message"></div>
       } @else {
-        {{ ref?.data?.message }}
+        {{ dialogOptions.message }}
       }
     </div>
   </div>
 
-  <div id="modalFooter" [class.with-checkbox]="ref?.data?.showDontShowAgain">
-    @if (ref?.data?.showDontShowAgain) {
+  <div id="modalFooter" [class.with-checkbox]="dialogOptions.doNotShowAgainOptions">
+    @if (dialogOptions.doNotShowAgainOptions) {
       <div class="dont-show-again-container">
         <input
           type="checkbox"
@@ -47,29 +47,29 @@
           [checked]="dontShowAgain"
           (change)="onDontShowAgainChange($event)"
         />
-        <label for="dontShowAgainCheckbox">{{ ref?.data?.dontShowAgainText }}</label>
+        <label for="dontShowAgainCheckbox">{{dialogOptions.doNotShowAgainOptions?.text }}</label>
       </div>
     }
     <div class="button-container">
-      @if (ref?.data?.secondaryButtonText) {
+      @if (dialogOptions.secondaryButtonText) {
         <button
-          (click)="closeDialog(false)"
+           [dialogClose]="false"
           class="btn btn-secondary modal-button"
           id="modalCancel"
           type="button"
         >
-          {{ ref?.data?.secondaryButtonText }}
+          {{ dialogOptions.secondaryButtonText }}
         </button>
       }
-      @if (ref?.data?.primaryButtonText) {
+      @if (dialogOptions.primaryButtonText) {
         <button
           #submitButton
-          (click)="closeDialog(true)"
+           [dialogClose]="true"
           class="btn btn-primary modal-button"
           id="modalSubmit"
           type="button"
         >
-          {{ ref?.data?.primaryButtonText }}
+          {{ dialogOptions.primaryButtonText }}
         </button>
       }
     </div>
