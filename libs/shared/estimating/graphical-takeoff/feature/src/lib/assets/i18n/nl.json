@@ -134,6 +134,9 @@
     "setActiveStyle": "Actieve stijl instellen",
     "setActiveLayer": "Actieve laag instellen"
   },
+  "aiSchedules": {
+    "previewPanelTooltip": "Voorbeeld"
+  },
   "canvas": {
     "endRun": "Run eindigen",
     "cancelRun": "Run annuleren",
@@ -147,6 +150,8 @@
     "measurementSummary": "Hoeveelhedensamenvatting",
     "addImage": "Afbeelding toevoegen",
     "downloadActiveDrawing": "Actieve tekening downloaden",
+    "lassoNotInUseToolTip": "Rechthoekige selectie inschakelen om een tabel te selecteren",
+    "lassoActiveToolTip": "Er kan slechts één schema tegelijk worden geselecteerd",
     "selection": {
       "onlyPoints": "Alleen punten kunnen worden geselecteerd",
       "onlyPointsFromSameGroup": "Alleen punten uit dezelfde run of groep kunnen worden geselecteerd"
@@ -208,7 +213,8 @@
     "orthogonalRoutes": "Orthogonale routes",
     "snackbar": {
       "selectEndpoint": "Selecteer het eindpunt waarmee u verbinding wilt maken.",
-      "selectEndpointCancelButton": "Annuleren"
+      "cancelButton": "Annuleren",
+      "createEndpointOnDrawing": "Teken en geef een naam aan het nieuwe eindpunt waarmee u verbinding wilt maken."
     },
     "toast": {
       "validEndPoint": "Selecteer een geldig eindpunt. Het geselecteerde punt mag geen startpunt zijn."

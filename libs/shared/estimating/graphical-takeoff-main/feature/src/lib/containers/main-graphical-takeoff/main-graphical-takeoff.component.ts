@@ -27,7 +27,7 @@ import {
   DetachedMessage,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
@@ -130,7 +130,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,
     this.annotationsApi.filteredAnnotationGroups$,
     this.activeDrawing$,
-    this.autocountFacade.activeContextRequiresCanvas$,
+    this.autocountApi.activeContextRequiresCanvas$,
   ]).pipe(
     map(([areAnnotationsHidden, filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
       if (areAnnotationsHidden) {
@@ -207,7 +207,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
-    this.autocountFacade.activeContext$,
+    this.autocountApi.activeContext$,
   ]).pipe(
     map(([isDigitalDrawingLoaded, autocountContext]) => {
       return (
@@ -301,7 +301,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationsApi: AnnotationsApi,
     private annotationsFacade: AnnotationsFacade,
     private authenticateApi: AuthenticateApi,
-    private autocountFacade: AutocountFacade, // TODO: AutocountApi
+    private autocountApi: AutocountApi,
     private canvasManager: CanvasManager,
     private drawingsApi: DrawingsApi,
     private drawingViewsApi: DrawingViewsApi,
@@ -345,6 +345,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     effect(() => {
       this.snackbarService.toggleSelectEndpoint(this.sharedGraphicalTakeoffApi.isSelectingEndpointOnDrawing());
+    });
+
+    effect(() => {
+      this.snackbarService.toggleCreateEndpointOnDrawing(this.sharedGraphicalTakeoffApi.isCreatingEndpointOnDrawing());
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
@@ -690,5 +694,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCancelSelectEndpoint() {
     this.sharedGraphicalTakeoffApi.cancelSelectEndpointMode();
+  }
+
+  onCancelCreateEndpointOnDrawing() {
+    this.sharedGraphicalTakeoffApi.cancelCreateEndpointOnDrawing();
   }
 }
