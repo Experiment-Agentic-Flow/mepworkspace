@@ -69,9 +69,15 @@ export class Step2BasicsComponent implements OnInit {
 
   // Date picker config based on browser locale (navigator.language)
   // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
-  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-  readonly dateDisplayFormat = this.isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
-  readonly datePlaceholder = this.isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+  readonly dateDisplayFormat: string;
+  readonly datePlaceholder: string;
+
+  constructor() {
+    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+    console.log('Browser locale:', navigator.language, '| Date format:', this.dateDisplayFormat);
+  }
 
   // Reactive Form
   readonly form = this.fb.group({
