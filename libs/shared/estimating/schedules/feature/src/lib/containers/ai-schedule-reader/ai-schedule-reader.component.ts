@@ -43,7 +43,7 @@ import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-ta
 })
 export class AiScheduleReaderComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
-  @Output() processButtonClicked = new EventEmitter<AISchedule>();
+  @Output() processButtonClicked = new EventEmitter<AISchedule[]>();
   @Input() showInProgressSpinner: boolean = false;
   @Input() title: string = '';
   @Input() description: string = '';
@@ -76,14 +76,6 @@ export class AiScheduleReaderComponent {
   ) {
     //clear any schedules that were left over from the previous time the panel was opened
     this.resetReader();
-
-    effect(() => {
-      // Capture current schedule prior to processing the schedule
-      const currentSchedule = this.schedulesFacade.currentSchedule();
-      if (currentSchedule) {
-        this.currentSchedule = currentSchedule;
-      }
-    });
 
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
@@ -173,7 +165,7 @@ export class AiScheduleReaderComponent {
   }
 
   onProcessSchedulesButtonClicked(e) {
-   this.processButtonClicked.emit(this.currentSchedule);
+    this.processButtonClicked.emit(this.schedulesFacade.aiSchedules());
   }
 
   onClosePopUp() {

@@ -44,12 +44,14 @@ describe('AiDesignationsService ', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);
 
-      const createRequest = <any>{
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        description: 'Test Description',
-        categories: ['category1', 'category2'],
-      };
+      const createRequest = [
+        <any>{
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          description: 'Test Description',
+          categories: ['category1', 'category2'],
+        }
+      ];
 
       const result = [];
       aiDesignationsService.createAiDesignationsAndContentList(createRequest).subscribe((res) => result.push(res));

@@ -17,6 +17,10 @@ describe('ProjectsService', () => {
     materialType: 'steel',
     location: 'Test Location',
     locationRegion: 'Test Region',
+    shippingStreetAddress: '123 Test St',
+    shippingCity: 'Test City',
+    shippingProvinceState: 'TS',
+    shippingPostalCode: '12345',
   };
 
   const mockStats: ProjectAggregateStats = {
@@ -116,6 +120,11 @@ describe('ProjectsService', () => {
         status: ProjectStatus.Active,
         priority: ProjectPriority.Low,
         materialType: 'aluminum',
+        city: 'Test City',
+        addressLine1: '123 Test St',
+        state: 'TS',
+        postalCode: '12345',
+        locationRegion: 'Test Region',
       };
 
       service.createProject(projectData).subscribe((result) => {
@@ -124,7 +133,27 @@ describe('ProjectsService', () => {
 
       const req = httpMock.expectOne(`${environment.corsaURI}/project`);
       expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual(projectData);
+
+      // Check that the data was transformed correctly by validateProjectData
+      const expectedRequestBody = {
+        name: 'New Project',
+        description: 'New Description',
+        status: ProjectStatus.Active,
+        priority: ProjectPriority.Low,
+        materialType: 'aluminum',
+        // Original fields are preserved
+        city: 'Test City',
+        addressLine1: '123 Test St',
+        state: 'TS',
+        postalCode: '12345',
+        // Transformed shipping fields
+        shippingCity: 'Test City',
+        shippingStreetAddress: '123 Test St',
+        shippingProvinceState: 'TS',
+        shippingPostalCode: '12345',
+        location: 'Test Region',
+      };
+      expect(req.request.body).toEqual(expectedRequestBody);
       req.flush(mockProject);
     });
 
@@ -140,6 +169,10 @@ describe('ProjectsService', () => {
       expect(req.request.body.status).toBe(ProjectStatus.Planning);
       expect(req.request.body.priority).toBe(ProjectPriority.Medium);
       expect(req.request.body.materialType).toBe('mixed');
+      expect(req.request.body.shippingStreetAddress).toBe(''); // No addressLine1/2 provided
+      expect(req.request.body.shippingCity).toBeUndefined(); // No city provided
+      expect(req.request.body.shippingProvinceState).toBeUndefined(); // No state provided
+      expect(req.request.body.shippingPostalCode).toBeUndefined(); // No postalCode provided
       req.flush(mockProject);
     });
 
@@ -167,6 +200,7 @@ describe('ProjectsService', () => {
       service.createProject(projectData).subscribe();
 
       const req = httpMock.expectOne(`${environment.corsaURI}/project`);
+      // The service logic sets location = locationRegion, so locationRegion takes precedence
       expect(req.request.body.location).toBe('North Region');
       expect(req.request.body.locationRegion).toBeUndefined();
       req.flush(mockProject);
