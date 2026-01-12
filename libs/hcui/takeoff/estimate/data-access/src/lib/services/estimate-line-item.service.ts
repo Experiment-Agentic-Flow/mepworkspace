@@ -76,6 +76,17 @@ export class EstimateLineItemService {
     );
   }
 
+  replaceAssembly(request) {
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replaceAssembly`, request).pipe(
+      tap(() => {
+        // Notify when an assembly was replaced
+        if (request && request.assemblyToReplace) {
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+        }
+      })
+    );
+  }
+
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
     if (sizeString != null) {
       const encodedSize = encodeURIComponent(sizeString);

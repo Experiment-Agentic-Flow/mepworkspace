@@ -213,6 +213,38 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  replaceAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.replaceAssembly),
+      concatMap((action) => {
+        const selectedAssemblyUpdate = { ...action.selectedReplacementAssembly };
+        selectedAssemblyUpdate.id = null;
+
+        const requestData = {
+          estimateId: action.estimateId,
+          isReplaceAllEnabled: action.isReplaceAllEnabled,
+          assemblyToReplace: action.assemblyToReplace,
+          selectedReplacementAssembly: selectedAssemblyUpdate,
+        };
+
+        return this.estimateItemService.replaceAssembly(requestData).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.successReplace')
+            );
+            return EstimateTakeoffActions.replaceAssemblySuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.failedReplace')
+            );
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        );
+      })
+    )
+  );
+
   getItemsByAnnotationGroupIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIds),
