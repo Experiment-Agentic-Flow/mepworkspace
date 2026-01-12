@@ -1,0 +1,33 @@
+<div [id]="'typical' + typicalListSourceString + 'Header'" (click)="$event.stopPropagation()">
+  <span>{{ addToExistingTypicalTitle }}</span>
+</div>
+<div [id]="'typical' + typicalListSourceString + 'Content'">
+  <dx-list
+    id="listClass"
+    [dataSource]="dataSource"
+    [noDataText]="noDataText"
+    pageLoadMode="scrollBottom"
+    (onItemClick)="onListItemClick($event)"
+  >
+    <div *dxTemplate="let item of 'item'" class="{{ typicalListSourceString.toLocaleLowerCase() }}-context-menu-typical-{{ item.id }}">
+      <div class="typical-item">{{ item.itemDescription }}</div>
+      @if (showListTooltip) {
+        <dx-tooltip
+          [target]="'.' + typicalListSourceString.toLocaleLowerCase() + '-context-menu-typical-' + item.id"
+          showEvent="mouseenter"
+          hideEvent="mouseleave"
+          position="top"
+        >
+          <div *dxTemplate="let data = data of 'content'">
+            {{ item.itemDescription }}
+          </div>
+        </dx-tooltip>
+      }
+    </div>
+  </dx-list>
+</div>
+<div [id]="'typical' + typicalListSourceString + 'Footer'">
+  <button [id]="createButtonId" class="theme-button-ghost" type="button" (click)="onCreateTypicalClick()">
+    <span>{{ createButtonText }}</span>
+  </button>
+</div>

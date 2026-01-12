@@ -86,10 +86,10 @@
     overflow-y: auto;
     background-color: $col_white;
     border: 1px solid;
-    border-radius: $spacing-01;
+    border-radius: $spacing-02;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     z-index: 1000;
-    padding: $spacing-01 0;
+    padding: $spacing-01;
   }
 
   // Scope anchor elements to only those within menu (submenu only contains custom components)

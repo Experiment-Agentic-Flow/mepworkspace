@@ -1,84 +1,17 @@
-@use 'trimbleThemes/theme.scss' as *;
+@use '../styles/typical-list.shared' as shared;
 
 // Component-specific variables
 $typical-list-max-height: 152px; // ~4 items visible before scrolling
 
-#typicalContextMenuContent {
-  width: 220px;
-}
-
-#typicalContextMenuHeader {
-  height: auto;
-  padding: 15px 5px;
-  font-size: 13px;
-  font-weight: $tb_header_font_weight;
-}
-
-#contextMenuExistingTypicalList {
-  max-height: $typical-list-max-height;
-  overflow-y: hidden;
-  &:hover {
-    overflow-y: auto;
-  }
-
-  ::ng-deep .dx-scrollable-container {
+:host ::ng-deep {
+  #contextMenuExistingTypicalList {
+    height: $typical-list-max-height;
     max-height: $typical-list-max-height;
-    overflow: hidden !important;
+    box-sizing: border-box;
+    overflow: hidden;
 
-    .dx-scrollbar-vertical.dx-scrollbar-hoverable {
-      &.dx-scrollable-scrollbar-active,
-      &.dx-state-hover {
-        &,
-        & .dx-scrollable-scroll {
-          width: 8px !important;
-        }
-      }
-    }
-  }
-
-  &::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    width: 5px;
-    background-color: $col_gray_11;
-    border-radius: 3px;
-  }
-
-  ::ng-deep .dx-empty-message {
-    font-style: $font-style-italic;
-    padding-top: 0;
+    @include shared.typical-list-scrollbar;
   }
 }
 
-.typical-item {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-::ng-deep .dx-list-item {
-  border: none;
-}
-#typicalContextMenuFooter {
-  border-top: 1px solid #ccc;
-
-  #typicalContextMenuCreateButton {
-    width: 100%;
-    padding: 0 5px;
-    font-size: 13px;
-    font-weight: $font-weight-regular;
-    height: 40px;
-    color: $col_trimble_gray;
-    display: flex;
-    align-items: center;
-
-    &:hover {
-      font-weight: $font-weight-semi-bold;
-    }
-
-    &:active {
-      border: none;
-    }
-  }
-}

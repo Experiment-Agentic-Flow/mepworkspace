@@ -1,31 +1,13 @@
 <div *transloco="let t; read: 'typicals'" id="typicalContextMenuContent">
-  <div id="typicalContextMenuHeader" (click)="$event.stopPropagation()">
-    <span>{{ t('addToExistingTypical') }}</span>
-  </div>
-  <div class="typicaContextMenuBody">
-    <dx-list
-      #list
-      id="contextMenuExistingTypicalList"
-      [dataSource]="existingTypicalItems"
-      [noDataText]="t('noTypicalToDisplay')"
-      pageLoadMode="scrollBottom"
-      (onItemClick)="onItemClick($event)"
-    >
-      <div *dxTemplate="let item of 'item'" class="context-menu-typical-{{ item.id }}">
-        <div>
-          <div class="typical-item">{{ item.itemDescription }}</div>
-        </div>
-      </div>
-    </dx-list>
-  </div>
-  <div id="typicalContextMenuFooter">
-    <button
-      class="theme-button-ghost"
-      id="typicalContextMenuCreateButton"
-      type="button"
-      (click)="onCreateTypicalClick()"
-    >
-      <span>{{ t('createTypical') }}</span>
-    </button>
-  </div>
+  <mep-typical-list
+    [addToExistingTypicalTitle]="t('addToExistingTypical')"
+    [listClass]="'contextMenuExistingTypicalList typical-list-scrollable'"
+    [dataSource]="existingTypicalItems"
+    [noDataText]="t('noTypicalToDisplay')"
+    (listItemClick)="onItemClick($event)"
+    (createTypicalClick)="onCreateTypicalClick()"
+    [typicalListSourceString]="'ContextMenu'"
+    [createButtonText]="t('createTypical')"
+    [createButtonId]="'typicalContextMenuCreateButton'"
+  ></mep-typical-list>
 </div>
