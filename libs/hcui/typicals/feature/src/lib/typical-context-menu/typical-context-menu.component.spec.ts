@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TypicalContextMenuComponent } from './typical-context-menu.component';
 import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
@@ -24,13 +23,6 @@ describe('TypicalContextMenuComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TypicalContextMenuComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {}, typicals: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
       ],
       providers: [{ provide: TypicalsService, useValue: typicalsService }],
     }).compileComponents();
