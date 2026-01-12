@@ -1,13 +1,10 @@
-<div *transloco="let t; read: 'typicals'" id="typicalContextMenuContent">
+<div id="typicalContextMenuContent">
   <mep-typical-list
-    [addToExistingTypicalTitle]="t('addToExistingTypical')"
     [listClass]="'contextMenuExistingTypicalList typical-list-scrollable'"
     [dataSource]="existingTypicalItems"
-    [noDataText]="t('noTypicalToDisplay')"
     (listItemClick)="onItemClick($event)"
     (createTypicalClick)="onCreateTypicalClick()"
     [typicalListSourceString]="'ContextMenu'"
-    [createButtonText]="t('createTypical')"
     [createButtonId]="'typicalContextMenuCreateButton'"
   ></mep-typical-list>
 </div>
