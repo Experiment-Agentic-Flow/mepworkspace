@@ -1,87 +1,18 @@
 {
-  "helloWorld": "Hello, world!",
+  "home": {
+    "title": "Welcome to Corsa",
+    "subtitle": "Your fabrication management solution",
+    "welcomeMessage": "Get started by exploring the navigation menu or selecting a project."
+  },
   "menu": {
     "projects": "Projects",
     "settings": "Settings",
-    "home": "Dashboard",
-    "dashboard": "Dashboard"
-  },
-  "dashboard": {
-    "title": "Dashboard",
-    "thisWeek": "This Week",
-    "activeWorkPackages": "Active Work Packages",
-    "activeProjectsStatus": "Active Projects Status",
-    "fabricationProgress": "Fabrication Progress",
-    "workPackagesOnHold": "Work Packages on Hold",
-    "workPackageStatus": "Work Package Status",
-    "workshopPerformance": "Workshop Performance",
-    "shopFloorActivity": "Shop floor activity",
-    "alertsAndNotifications": "Alerts and Notifications",
-    "highPriority": "High Priority",
-    "fromLastWeek": "from last week",
-    "fromYesterday": "from yesterday",
-    "total": "Total",
-    "inProgress": "In Progress",
-    "notStarted": "Not Started",
-    "completed": "Completed",
-    "onHold": "On Hold",
-    "delayed": "Delayed",
-    "hoursSpent": "Hours Spent",
-    "workCompleted": "Work Completed",
-    "name": "Name",
-    "project": "Project",
-    "dueDate": "Due Date",
-    "status": "Status",
-    "workflowDepartment": "Workflow Department",
-    "hoursCompleted": "Hours Completed",
-    "personnel": "Personnel",
-    "assignedTo": "Assigned to"
-  },
-  "projects": {
-    "title": "Projects",
-    "subtitle": "Manage your fabrication projects and track progress",
-    "newProject": "New Project",
-    "createNewProject": "Create New Project",
-    "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
-    "quickCreate": "Quick Create",
-    "advanced": "Advanced",
-    "activeProjects": "Active Projects",
-    "totalAssemblies": "Total Assemblies",
-    "avgCompletion": "Avg. Completion"
-  },
-  "takeoff": {
-    "footer": {
-      "keyboardShortcuts": "Keyboard Shortcuts"
-    }
-  },
-  "sharedGraphicalTakeoffFeature": {
-    "takeoff": {
-      "keyboardShortcuts": "Keyboard Shortcuts"
-    }
-  },
-  "settingsMenu": {
-    "termsOfService": "Terms of Service",
-    "signOut": "Sign Out",
-    "signOutConfirm": "Are you sure you want to sign out?",
-    "signOutCancel": "Cancel",
-    "amp": "Account Management",
-    "myContent": "My Content",
-    "companySettings": "Company Settings",
-    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
-    "contacts": "Contacts",
-    "manageAccount": "Manage Account",
-    "setMcaaToken": "Set MCAA Token",
-    "updateMcaaToken": "Update MCAA Token",
-    "tooltip": {
-      "mainMenu": "Main menu",
-      "home": "Dashboard",
-      "help": "Help",
-      "profile": "Profile",
-      "mcaaTokenExpired": "MCAA token expired"
-    },
-    "userSettings": "User Settings"
+    "home": "Home"
   },
   "calendar": {
     "today": "Today"
+  },
+  "settingsMenu": {
+    "userSettings": "User Settings"
   }
 }
