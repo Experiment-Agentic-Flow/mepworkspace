@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
-import { FilterableItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -12,6 +12,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   standalone: false,
 })
 export class ManagePropertyRowComponent {
+  readonly FilterCategoryType = FilterCategoryType;
   quantityTypes = [
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
@@ -60,7 +61,7 @@ export class ManagePropertyRowComponent {
     this.columnVisibilityChanged.emit(property);
   }
 
-  handleSelectionApplied(models){
-    this.filterSelectionApplied.emit(models)
+  handleSelectionApplied(selectedItems){
+    this.filterSelectionApplied.emit(selectedItems)
   }
 }
