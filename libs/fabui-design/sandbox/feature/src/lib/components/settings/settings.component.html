@@ -153,6 +153,26 @@
                   style="min-width: 200px;">
                 </modus-wc-select>
               </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label class="setting-label">Project Data Source</label>
+                  <p class="setting-description">Toggle between mock data and database data for projects demo page</p>
+                </div>
+                <modus-wc-switch 
+                  [attr.checked]="useMockData()"
+                  (switchClick)="onMockDataToggle($event)">
+                </modus-wc-switch>
+              </div>
+              <div class="setting-details">
+                <p class="setting-helper-text">
+                  <i class="modus-icons">info</i>
+                  @if (useMockData()) {
+                    <span>Currently using <strong>mock data</strong> (simulated project data for testing)</span>
+                  } @else {
+                    <span>Currently using <strong>database data</strong> (real API endpoints)</span>
+                  }
+                </p>
+              </div>
             </div>
           </div>
           <div class="settings-actions">
@@ -3229,7 +3249,7 @@
           } @else {
             <!-- Full Color Picker (Custom Colors) -->
             <div class="form-field">
-              <modus-wc-input-label>Color</modus-wc-input-label>
+              <label class="form-label">Color</label>
               <div class="color-picker-wrapper">
                 <input 
                   type="color" 
@@ -3255,7 +3275,7 @@
 
         <!-- Scope Selection -->
         <div class="form-field">
-          <modus-wc-input-label>Scope</modus-wc-input-label>
+          <label class="form-label">Scope</label>
           <div class="scope-options">
             <label class="radio-option">
               <input 
@@ -3329,7 +3349,7 @@
 
         <!-- Applicability Section -->
         <div class="form-field">
-          <modus-wc-input-label>Applicable To</modus-wc-input-label>
+          <label class="form-label">Applicable To</label>
           <p class="field-helper-text">Select which entity types can use this tag</p>
           @if (tagValidationErrors().applicableTo) {
             <span class="field-error">{{ tagValidationErrors().applicableTo }}</span>
@@ -3363,7 +3383,7 @@
 
         <!-- Live Preview -->
         <div class="tag-preview-section">
-          <modus-wc-input-label>Preview</modus-wc-input-label>
+          <label class="form-label">Preview</label>
           <p class="field-helper-text">How your tag will appear</p>
           <div class="tag-preview-showcase">
             @if (getCurrentTagType() === TagType.UserDefined) {

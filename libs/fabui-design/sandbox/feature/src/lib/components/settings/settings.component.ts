@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { 
@@ -16,6 +16,7 @@ import { ModalComponent } from '../../../../../../shared/feature/src/lib/compone
 import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
 import { SettingsLayoutComponent, NavItem } from '../settings-layout';
 import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
@@ -341,18 +342,29 @@ interface TemplateField {
     CountBadgeComponent,
     SettingsLayoutComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent {
   // Inject services
   private themeService = inject(ThemeService);
+  private dataAccessFacade = inject(DataAccessFacade);
   
   constructor() {
     // Initialize theme from service
     this.theme.set(this.themeService.getThemePreference());
-    console.log('Settings initialized. Theme preference:', this.theme(), 'Current theme:', this.themeService.getCurrentTheme());
+    
+    // Initialize mock data mode from localStorage
+    const savedMockMode = localStorage.getItem('fabui-sandbox-mock-data-mode');
+    if (savedMockMode !== null) {
+      const mockDataEnabled = savedMockMode === 'true';
+      this.useMockData.set(mockDataEnabled);
+      this.dataAccessFacade.setMockDataMode(mockDataEnabled);
+    } else {
+      // Default to mock data mode if not set
+      this.useMockData.set(true);
+      this.dataAccessFacade.setMockDataMode(true);
+    }
   }
   
   // Expose enums to template
@@ -453,6 +465,7 @@ export class SettingsComponent {
   dateFormat = 'MM/DD/YYYY';
   autoSave = true;
   theme = signal<ThemePreference>('auto');
+  useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   
   // Preferences dropdown options
   languageOptions = [
@@ -1616,6 +1629,21 @@ export class SettingsComponent {
     this.theme.set(newTheme);
     this.themeService.setThemePreference(newTheme);
     console.log('Theme applied. Current theme:', this.themeService.getCurrentTheme());
+  }
+
+  onMockDataToggle(event: any): void {
+    const enabled = event.detail;
+    this.useMockData.set(enabled);
+    
+    // Persist to localStorage
+    localStorage.setItem('fabui-sandbox-mock-data-mode', String(enabled));
+    
+    // Update the facade
+    this.dataAccessFacade.setMockDataMode(enabled);
+    
+    // Force reload projects with new data source
+    // The projects-demo component will pick this up through the facade signal
+    window.location.reload();
   }
 
   onFullNameChange(event: any): void {
