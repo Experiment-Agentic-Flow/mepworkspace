@@ -4,11 +4,13 @@
   </div>
   <div [id]="'typical' + typicalListSourceString + 'Content'">
     <dx-list
-      id="listClass"
+      [id]="listClass"
       [dataSource]="dataSource"
       [noDataText]="t('noTypicalToDisplay')"
+      paginated="true"
       pageLoadMode="scrollBottom"
       (onItemClick)="onListItemClick($event)"
+      class="typical-list-scrollable"
     >
       <div
         *dxTemplate="let item of 'item'"
