@@ -151,12 +151,12 @@
     "QuoteRequest": "",
     "Length": "10.00",
     "Price": "1,279.62",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "1,279.62",
+    "DiscountMultiplier": "0.533",
+    "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "12.80",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112"
   },
   // 8
@@ -518,13 +518,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "64.00",
-    "Price": "38.35",
+    "Price": "41.40",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "38.35",
+    "NetPrice": "41.40",
     "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "24.55",
+    "TotalPrice": "26.49",
     "TotalLabor": "5.120"
   },
   // 28
@@ -537,13 +537,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "48.00",
-    "Price": "33.67",
+    "Price": "38.19",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.67",
+    "NetPrice": "38.19",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "1,616.16",
+    "TotalPrice": "1,833.12",
     "TotalLabor": "1.920"
   },
   // 29
@@ -556,13 +556,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "16.00",
-    "Price": "696.56",
+    "Price": "739.00",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "696.56",
+    "NetPrice": "739.00",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "11,144.96",
+    "TotalPrice": "11,824.00",
     "TotalLabor": "17.600"
   },
   // 30
@@ -726,15 +726,15 @@
   // Summary Group by Manufacturer - Count only assembly Graphical Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "1,616.16",
+    "TotalPrice": "1,833.12",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,785.67",
+    "TotalPriceInFooter": "$13,683.61",
     "TotalLaborInFooter": "24.640"
   },
   // 45
   {
     "Manufacturer": "GE",
-    "TotalPrice": "11,144.96",
+    "TotalPrice": "11,824.00",
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
@@ -742,7 +742,7 @@
   // 46
   {
     "Manufacturer": "Powers Fasteners",
-    "TotalPrice": "24.55",
+    "TotalPrice": "26.49",
     "TotalLabor": "5.120",
     "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
@@ -751,15 +751,15 @@
   // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "1,010.10",
+    "TotalPrice": "1,145.70",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,991.04",
+    "TotalPriceInFooter": "$8,552.26",
     "TotalLaborInFooter": "15.400"
   },
   // 48
   {
     "Manufacturer": "GE",
-    "TotalPrice": "6,965.60",
+    "TotalPrice": "7,390.00",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -767,7 +767,7 @@
   // 49
   {
     "Manufacturer": "Powers Fasteners",
-    "TotalPrice": "15.34",
+    "TotalPrice": "16.56",
     "TotalLabor": "3.200",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -776,15 +776,15 @@
   // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
     "ItemType": "Anchors",
-    "TotalPrice": "15.34",
+    "TotalPrice": "16.56",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,991.04",
+    "TotalPriceInFooter": "$8,552.26",
     "TotalLaborInFooter": "15.400"
   },
   // 51
   {
     "ItemType": "Fuses",
-    "TotalPrice": "1,010.10",
+    "TotalPrice": "1,145.70",
     "TotalLabor": "1.200",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -792,7 +792,7 @@
   // 52
   {
     "ItemType": "Safety Switches",
-    "TotalPrice": "6,965.60",
+    "TotalPrice": "7,390.00",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
