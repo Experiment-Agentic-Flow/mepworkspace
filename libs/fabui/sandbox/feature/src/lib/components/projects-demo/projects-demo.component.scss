@@ -696,6 +696,87 @@ $transition-easing: ease;
   }
 }
 
+// Filter Panel - Expandable section below toolbar
+.filter-panel {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  border-top: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
+  padding: 1.5rem 2rem;
+  margin: 0;
+  animation: slideDown 0.2s ease-out;
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.filter-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-select {
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
+  border-radius: 4px;
+  background-color: var(--modus-wc-color-fill-input, #fff);
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: var(--modus-wc-color-primary, #0063a3);
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, #cce7f5);
+  }
+}
+
+// Compact dropdown trigger for filter panel
+.filter-dropdown-trigger.compact {
+  height: 36px;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  
+  .trigger-label-compact {
+    font-size: 0.875rem;
+  }
+  
+  .expand-icon-compact {
+    font-size: 1.125rem;
+  }
+}
+
 .loading-container {
   display: flex;
   flex-direction: column;
