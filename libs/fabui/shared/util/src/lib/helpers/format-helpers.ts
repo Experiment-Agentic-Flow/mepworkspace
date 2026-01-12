@@ -1,6 +1,6 @@
 import { Project } from '@hcworkspace/fabui/projects/models';
 
-export function getProjectAddress(project: Project, locationOptions: { value: string; label: string }[]): string {
+export function getProjectAddress(project: Project): string {
   // Build address from shipping fields (excluding zip code and country)
   const parts: string[] = [];
 
@@ -13,11 +13,6 @@ export function getProjectAddress(project: Project, locationOptions: { value: st
     return parts.join(', ');
   }
 
-  // Fallback to location field if no address fields
-  if (project.location) {
-    const locationOption = locationOptions.find((opt) => opt.value === project.location);
-    if (locationOption) return locationOption.label;
-  }
   return 'No location specified';
 }
 
