@@ -13,12 +13,16 @@ export abstract class SchedulesApi {
  
   createAiDesignationsSuccess$: Observable<{drawingId: string}>;
 
+  createAiDesignationsFailed$: Observable<{ correlationId: string, description: string, errorMessage: string }>;
+
    /**
    * Currently selected thumbnail drawing for Schedules as an Observable.
    */
   aiSelectedDrawing: Signal<Drawing | undefined>;
 
   aiSchedules: Signal<AISchedule[]>;
+
+  aiSchedulesCreated: Signal<AISchedule[]>;
 
   /**
    * Currently selected thumbnail drawing for Schedules as a signal.
@@ -28,8 +32,16 @@ export abstract class SchedulesApi {
   abstract scheduleDrawingSelected(drawing: Drawing | null);
 
   abstract deleteAllSchedules();
-
-  abstract createAiDesignationsAndContentList(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string);
+  
+  abstract createAiDesignationsAndContentList(
+    estimateId: string,
+    listCategories: string,
+    schedules: Array<{
+      designations: any[];
+      contentList: ContentList;
+      drawingId: string;
+    }>
+  ): void;
 
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
  

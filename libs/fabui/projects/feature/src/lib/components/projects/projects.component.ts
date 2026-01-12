@@ -18,10 +18,11 @@ import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/proj
 import { DataAccessFacade, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
+import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectCreateModalComponent } from '../project-create-modal/project-create-modal.component';
 import { ProjectListFilterComponent } from '../project-list-filter/project-list-filter.component';
 import { ProjectListStatsComponent } from '../project-list-stats/project-list-stats.component';
@@ -45,7 +46,14 @@ interface SelectOption {
     ModusWcButton,
     DxDataGridModule,
   ],
-  providers: [ModusWcDateFormatPipe],
+  providers: [
+    ModusWcDateFormatPipe,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
@@ -877,7 +885,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               statusText: this.getStatusLabel(project.status),
               priorityColor: this.getPriorityColor(project.priority),
               priorityText: this.getPriorityLabel(project.priority),
-              location: getProjectAddress(project, this.locationOptions),
+              location: getProjectAddress(project as Project),
               teamSize: project.teamSize,
               materialType: project.materialType,
               estimatedCompletion: project.estimatedCompletion,
