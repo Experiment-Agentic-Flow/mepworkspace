@@ -36,8 +36,8 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import * as ExcelJS from 'exceljs';
+import { signal } from '@angular/core';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -2157,6 +2157,104 @@ describe('SummaryGridComponent', () => {
               }),
             ]
           );
+        });
+
+        it('should publish TopazComponent and ItemLibrary items with and without tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_SupplierPricing_CustomItems') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.UK);
+
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { tsi: 'tsi-1' } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', [
+            expect.objectContaining({
+              identifier: 'tsi-1',
+              source: IdentifierSource.LUCKINS,
+            }),
+            expect.objectContaining({
+              identifier: undefined,
+              source: IdentifierSource.LUCKINS,
+            }),
+            expect.objectContaining({
+              identifier: 'item-id4',
+              source: IdentifierSource.TOPAZID,
+            }),
+          ]);
+        });
+
+        it('should publish TopazComponent and ItemLibrary with and without upc code for supplier pricing when content type is NA and has FF for supplier price', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_SupplierPricing_CustomItems') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { upc: 'upc-1' } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', [
+            expect.objectContaining({
+              identifier: 'upc-1',
+              source: IdentifierSource.UPCCODE,
+            }),
+            expect.objectContaining({
+              identifier: undefined,
+              source: IdentifierSource.UPCCODE,
+            }),
+            expect.objectContaining({
+              identifier: 'item-id4',
+              source: IdentifierSource.TOPAZID,
+            }),
+          ]);
         });
 
         it(`should not publish the items for supplier pricing when unsupported supplier items dialog get cancelled`, () => {
