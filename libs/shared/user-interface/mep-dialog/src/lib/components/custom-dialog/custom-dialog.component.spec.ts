@@ -106,186 +106,103 @@ describe('CustomDialogComponent', () => {
   });
 
   describe('onDontShowAgainChange', () => {
-    it('should set dontShowAgain to true when checkbox is checked', () => {
-      const mockEvent = {
-        target: { checked: true } as HTMLInputElement,
-      } as unknown as Event;
+    let localStorageSetItemSpy: jest.SpyInstance;
 
-      component.onDontShowAgainChange(mockEvent);
-
-      expect(component.dontShowAgain).toBe(true);
-    });
-
-    it('should set dontShowAgain to false when checkbox is unchecked', () => {
-      component.dontShowAgain = true;
-      const mockEvent = {
-        target: { checked: false } as HTMLInputElement,
-      } as unknown as Event;
-
-      component.onDontShowAgainChange(mockEvent);
-
-      expect(component.dontShowAgain).toBe(false);
-    });
-
-    it('should handle multiple checkbox toggle events', () => {
-      const checkedEvent = {
-        target: { checked: true } as HTMLInputElement,
-      } as unknown as Event;
-      const uncheckedEvent = {
-        target: { checked: false } as HTMLInputElement,
-      } as unknown as Event;
-
-      component.onDontShowAgainChange(checkedEvent);
-      expect(component.dontShowAgain).toBe(true);
-
-      component.onDontShowAgainChange(uncheckedEvent);
-      expect(component.dontShowAgain).toBe(false);
-
-      component.onDontShowAgainChange(checkedEvent);
-      expect(component.dontShowAgain).toBe(true);
-    });
-  });
-
-  describe('closeDialog', () => {
     beforeEach(() => {
-      dialogRef.close = jest.fn();
+      localStorageSetItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+      localStorage.clear();
     });
 
-    describe('when showDontShowAgain is false or undefined', () => {
-      it('should call ref.close with true when confirmed is true', () => {
-        component.ref.data.showDontShowAgain = false;
-
-        component.closeDialog(true);
-
-        expect(component.ref.close).toHaveBeenCalledWith(true);
-      });
-
-      it('should call ref.close with false when confirmed is false', () => {
-        component.ref.data.showDontShowAgain = false;
-
-        component.closeDialog(false);
-
-        expect(component.ref.close).toHaveBeenCalledWith(false);
-      });
-
-      it('should call ref.close with boolean when showDontShowAgain is undefined', () => {
-        component.ref.data.showDontShowAgain = undefined;
-
-        component.closeDialog(true);
-
-        expect(component.ref.close).toHaveBeenCalledWith(true);
-      });
-
-      it('should not include dontShowAgain in result', () => {
-        component.ref.data.showDontShowAgain = undefined;
-        component.dontShowAgain = true;
-
-        component.closeDialog(true);
-
-        expect(component.ref.close).toHaveBeenCalledWith(true);
-        expect(component.ref.close).not.toHaveBeenCalledWith(expect.objectContaining({ dontShowAgain: true }));
-      });
+    afterEach(() => {
+      localStorageSetItemSpy.mockRestore();
+      localStorage.clear();
     });
 
-    describe('when showDontShowAgain is true', () => {
-      beforeEach(() => {
-        component.ref.data.showDontShowAgain = true;
-      });
+    it('should store "true" in localStorage when checkbox is checked', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = true;
 
-      it('should call ref.close with DialogResult when confirmed is true', () => {
-        component.dontShowAgain = false;
+      const mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key', text: 'Dont show again' };
 
-        component.closeDialog(true);
+      component.onDontShowAgainChange(mockEvent);
 
-        expect(component.ref.close).toHaveBeenCalledWith({
-          confirmed: true,
-          dontShowAgain: false,
-        });
-      });
-
-      it('should call ref.close with DialogResult when confirmed is false', () => {
-        component.dontShowAgain = false;
-
-        component.closeDialog(false);
-
-        expect(component.ref.close).toHaveBeenCalledWith({
-          confirmed: false,
-          dontShowAgain: false,
-        });
-      });
-
-      it('should include dontShowAgain as true in result when checkbox is checked', () => {
-        component.dontShowAgain = true;
-
-        component.closeDialog(true);
-
-        expect(component.ref.close).toHaveBeenCalledWith({
-          confirmed: true,
-          dontShowAgain: true,
-        });
-      });
-
-      it('should include dontShowAgain as false in result when checkbox is unchecked', () => {
-        component.dontShowAgain = false;
-
-        component.closeDialog(false);
-
-        expect(component.ref.close).toHaveBeenCalledWith({
-          confirmed: false,
-          dontShowAgain: false,
-        });
-      });
-
-      it('should handle confirmed=true with dontShowAgain=true', () => {
-        component.dontShowAgain = true;
-
-        component.closeDialog(true);
-
-        expect(component.ref.close).toHaveBeenCalledWith({
-          confirmed: true,
-          dontShowAgain: true,
-        });
-      });
-
-      it('should handle confirmed=false with dontShowAgain=true', () => {
-        component.dontShowAgain = true;
-
-        component.closeDialog(false);
-
-        expect(component.ref.close).toHaveBeenCalledWith({
-          confirmed: false,
-          dontShowAgain: true,
-        });
-      });
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith('test-dialog-key', 'true');
     });
 
-    describe('edge cases', () => {
-      it('should set dontShowAgain to undefined when showDontShowAgain is false even if dontShowAgain is true', () => {
-        component.ref.data.showDontShowAgain = false;
-        component.dontShowAgain = true;
+    it('should store "false" in localStorage when checkbox is unchecked', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = false;
 
-        component.closeDialog(true);
+      const mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key', text: 'Dont show again' };
 
-        expect(component.ref.close).toHaveBeenCalledWith(true);
-      });
+      component.onDontShowAgainChange(mockEvent);
 
-      it('should handle multiple close attempts', () => {
-        component.ref.data.showDontShowAgain = true;
-        component.dontShowAgain = true;
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith('test-dialog-key', 'false');
+    });
 
-        component.closeDialog(true);
-        component.closeDialog(false);
+    it('should use the correct key from dialog options when storing in localStorage', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = true;
 
-        expect(component.ref.close).toHaveBeenCalledTimes(2);
-        expect(component.ref.close).toHaveBeenNthCalledWith(1, {
-          confirmed: true,
-          dontShowAgain: true,
-        });
-        expect(component.ref.close).toHaveBeenNthCalledWith(2, {
-          confirmed: false,
-          dontShowAgain: true,
-        });
-      });
+      const mockEvent = { target: mockCheckbox } as unknown as Event;
+      const customKey = 'my-custom-dialog-key';
+      component.dialogOptions.doNotShowAgainOptions = { key: customKey, text: 'Dont show again' };
+
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(customKey, 'true');
+    });
+
+    it('should overwrite existing localStorage value when checkbox state changes', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      const key = 'test-dialog-key';
+      component.dialogOptions.doNotShowAgainOptions = { key, text: 'Dont show again' };
+
+      // First set to true
+      mockCheckbox.checked = true;
+      let mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key, 'true');
+      expect(localStorageSetItemSpy).toHaveBeenCalledTimes(1);
+
+      // Then set to false
+      mockCheckbox.checked = false;
+      mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key, 'false');
+      expect(localStorageSetItemSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle multiple different keys independently', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = true;
+
+      const key1 = 'dialog-key-1';
+      const key2 = 'dialog-key-2';
+
+      // First dialog key
+      component.dialogOptions.doNotShowAgainOptions = { key: key1, text: 'Dont show again' };
+      let mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key1, 'true');
+
+      // Second dialog key
+      component.dialogOptions.doNotShowAgainOptions = { key: key2, text: 'Dont show again' };
+      mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key2, 'true');
+      expect(localStorageSetItemSpy).toHaveBeenCalledTimes(2);
     });
   });
 });

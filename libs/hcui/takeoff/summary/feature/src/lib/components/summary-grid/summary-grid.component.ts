@@ -62,7 +62,7 @@ import saveAs from 'file-saver';
 import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
-import { DialogResult, MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -410,7 +410,7 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private showGroupEditConfirmationDialog() {
-    return this.dialogService.customDialogWithDontShowAgain(
+    return this.dialogService.customDialog(
       createDialogOptions({
         title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
         message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
@@ -418,8 +418,10 @@ export class SummaryGridComponent implements OnInit {
           `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
         ),
         secondaryButtonText: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.cancelButton`),
-        showDontShowAgain: true,
-        dontShowAgainText: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.checkboxLabel`),
+        doNotShowAgainOptions: {
+          key: summaryGrid_dontShowGroupEditWarning,
+          text: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.checkboxLabel`),
+        },
         dialogWidth: '500px',
         useInnerHTML: true,
         wrapperClass: 'summary-edit-confirm-dialog',
@@ -427,21 +429,11 @@ export class SummaryGridComponent implements OnInit {
     ).afterClosed$;
   }
 
-  private handleGroupEditDialogResult(
-    result: DialogResult,
-    event: any,
-    updatePropertyName: string,
-    newValue: any
-  ): void {
-    if (result !== null && result.confirmed) {
+  private handleGroupEditDialogResult(result: Boolean, event: any, updatePropertyName: string, newValue: any): void {
+    if (result) {
       this.applyConfirmedEdit(event, updatePropertyName, newValue);
     } else {
       this.cancelEdit();
-    }
-
-    // Store preference if checkbox was checked
-    if (result !== null && result.dontShowAgain) {
-      localStorage.setItem(summaryGrid_dontShowGroupEditWarning, 'true');
     }
   }
 
