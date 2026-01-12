@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, InputSignal, output, signal } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcButton,
   ModusWcCheckbox,
@@ -12,6 +12,7 @@ import {
   ModusWcSelect,
   ModusWcTextInput,
 } from '@trimble-oss/moduswebcomponents-angular';
+import { featureScopeFactory } from '../../transloco.scope';
 
 interface SelectOption {
   value: string;
@@ -32,7 +33,15 @@ interface SelectOption {
     ModusWcDate,
     ModusWcDateFormatPipe,
   ],
-  providers: [ModusWcDateFormatPipe],
+  providers: [
+    ModusWcDateFormatPipe,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-create-modal.component.html',
   styleUrls: ['./project-create-modal.component.scss'],
 })
