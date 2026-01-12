@@ -9,8 +9,7 @@
   "breakdownFactoring": "Facteurs de groupe",
   "indirectLabor": "Main d'œuvre indirecte",
   "costAllocation": "Allocation des coûts",
-  "quotesGrid":
-  {
+  "quotesGrid": {
     "columns": {
       "description": "Description",
       "cost": "Coût",
@@ -59,6 +58,8 @@
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"
-    }
+    },
+    "noDataTitle": "Aucun coût spécifié",
+    "noDataDescription": "Il n'y a pas de coûts à allouer aux répartitions de travail. Ajoutez des coûts dans <span class='link'>Citations</span>, <span class='link'>Sous-traitants</span>, <span class='link'>Matériel de location</span> ou <span class='link'>Dépenses générales</span>."
   }
 }

@@ -9,8 +9,7 @@
   "breakdownFactoring": "Breakdown Factoring",
   "indirectLabor": "Indirect Labour",
   "costAllocation": "Cost Allocation",
-  "quotesGrid":
-  {
+  "quotesGrid": {
     "columns": {
       "description": "Description",
       "cost": "Cost",
@@ -59,6 +58,8 @@
       "allocated": "Allocated",
       "partlyAllocated": "Partly allocated",
       "notAllocated": "Not allocated"
-    }
+    },
+    "noDataTitle": "No Cost Specified",
+    "noDataDescription": "There are no costs to allocate to Work Breakdowns. Add costs in <span class='link'>Quotes</span>, <span class='link'>Subcontractors</span>, <span class='link'>Rental equipment</span> or <span class='link'>General Expense</span>."
   }
 }
