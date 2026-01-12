@@ -25,7 +25,9 @@ import { getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
 import { LabelBadgeComponent } from '../tag-badge';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
+import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import {
+  ModusWcBadge,
   ModusWcButton,
   ModusWcCheckbox,
   ModusWcDate,
@@ -53,7 +55,9 @@ interface SelectOption {
     TranslocoModule,
     ModalComponent,
     CardComponent,
+    ProjectsFilterComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
+    ModusWcBadge,
     ModusWcButton,
     ModusWcTextInput,
     ModusWcTextarea,
@@ -85,14 +89,26 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
+  filteredCount = signal<number>(0);
   loading = signal(false);
-  selectedStatus = signal<string>('all');
-  selectedPriority = signal<string>('all');
-  sortBy = signal<string>('number');
-  searchTerm = signal<string>('');
   viewMode = signal<'grid' | 'list' | 'table'>(this.loadViewMode());
   showArchived = signal(false);
-  hideCompleted = signal(false);
+  
+  // Current filter state (managed by child component)
+  currentFilterState = signal<ProjectsFilterState>({
+    searchTerm: '',
+    selectedStatus: 'all',
+    selectedPriority: 'all',
+    selectedProjectType: 'all',
+    selectedDueDate: 'all',
+    selectedGeneralContractor: 'all',
+    selectedProjectManager: 'all',
+    selectedShopForeman: 'all',
+    selectedSiteSuperintendent: 'all',
+    selectedTags: [],
+    hideCompleted: false,
+    sortBy: 'number',
+  });
   
   // Quick View state
   quickViewProject = signal<Project | null>(null);
@@ -113,8 +129,8 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   cards = computed(() => {
     return this.mapProjectsToCards(this.filteredProjects());
   });
-
-  // Dropdown visibility signals for custom dropdowns
+  
+  // Dropdown visibility signals for custom dropdowns (if needed for modal)
   showStatusDropdown = signal(false);
   showPriorityDropdown = signal(false);
   showSortDropdown = signal(false);
@@ -230,28 +246,7 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     { value: 'shop-3', label: 'Shop 3' },
   ];
 
-  statusOptions: SelectOption[] = [
-    { value: 'all', label: 'All Status' },
-    { value: ProjectStatus.Planning, label: 'Planning' },
-    { value: ProjectStatus.Active, label: 'Active' },
-    { value: ProjectStatus.OnHold, label: 'On Hold' },
-    { value: ProjectStatus.Completed, label: 'Completed' },
-  ];
-
-  priorityOptions: SelectOption[] = [
-    { value: 'all', label: 'All Priority' },
-    { value: ProjectPriority.Low, label: 'Low' },
-    { value: ProjectPriority.Medium, label: 'Medium' },
-    { value: ProjectPriority.High, label: 'High' },
-    { value: ProjectPriority.Critical, label: 'Critical' },
-  ];
-
-  sortOptions: SelectOption[] = [
-    { value: 'number', label: 'Project Number' },
-    { value: 'name', label: 'Project Name' },
-    { value: 'dueDate', label: 'Due Date' },
-    { value: 'projectType', label: 'Project Type' },
-  ];
+  // Filter options moved to ProjectsFilterComponent
 
   buildingTypeOptions: SelectOption[] = [
     { value: '', label: 'Select type' },
@@ -308,10 +303,8 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     { value: 'cost-plus', label: 'Cost Plus' },
   ];
 
-  // Computed properties for counts
-  get filteredCount(): number {
-    return this.filteredProjects().length;
-  }
+  // Computed properties for counts - now using signal
+  // filteredCount is now a signal updated in applyFilters()
 
   // Stats computed properties
   get activeProjectsCount(): number {
@@ -478,78 +471,11 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
-  // Dropdown toggle methods
-  toggleStatusDropdown(): void {
-    this.showStatusDropdown.update((value) => !value);
-    this.showPriorityDropdown.set(false);
-    this.showSortDropdown.set(false);
-  }
-
-  togglePriorityDropdown(): void {
-    this.showPriorityDropdown.update((value) => !value);
-    this.showStatusDropdown.set(false);
-    this.showSortDropdown.set(false);
-  }
-
-  toggleSortDropdown(): void {
-    this.showSortDropdown.update((value) => !value);
-    this.showStatusDropdown.set(false);
-    this.showPriorityDropdown.set(false);
-  }
-
-  // Select value methods (single-select, closes dropdown)
-  selectStatus(value: string): void {
-    this.selectedStatus.set(value);
-    this.showStatusDropdown.set(false);
-    this.applyFilters();
-  }
-
-  selectPriority(value: string): void {
-    this.selectedPriority.set(value);
-    this.showPriorityDropdown.set(false);
-    this.applyFilters();
-  }
-
-  selectSort(value: string): void {
-    this.sortBy.set(value);
-    this.showSortDropdown.set(false);
-    this.applyFilters();
-  }
-
-  // Get label for dropdowns (no parameters - for dropdown trigger display)
-  getDropdownStatusLabel(): string {
-    const option = this.statusOptions.find((opt) => opt.value === this.selectedStatus());
-    return option?.label || 'All Status';
-  }
-
-  getDropdownPriorityLabel(): string {
-    const option = this.priorityOptions.find((opt) => opt.value === this.selectedPriority());
-    return option?.label || 'All Priority';
-  }
-
-  getDropdownSortLabel(): string {
-    const option = this.sortOptions.find((opt) => opt.value === this.sortBy());
-    return option?.label || 'Project Number';
-  }
-
-  // Close all dropdowns
-  closeAllDropdowns(): void {
-    this.showStatusDropdown.set(false);
-    this.showPriorityDropdown.set(false);
-    this.showSortDropdown.set(false);
-  }
-
-  // Handle mouse leave on filter toolbar
-  onFilterToolbarMouseLeave(): void {
-    this.closeAllDropdowns();
-  }
+  // Dropdown methods moved to ProjectsFilterComponent
 
   // Handle clicks outside dropdowns
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.filterToolbar?.nativeElement.contains(event.target as Node)) {
-      this.closeAllDropdowns();
-    }
     // Close tag suggestions if clicking outside the autocomplete
     const tagAutocomplete = document.querySelector('.tag-autocomplete');
     if (tagAutocomplete && !tagAutocomplete.contains(event.target as Node)) {
@@ -590,49 +516,10 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // Legacy methods for compatibility (if needed)
-  onStatusFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedStatus.set(value);
-    this.applyFilters();
-  }
-
-  onPriorityFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedPriority.set(value);
-    this.applyFilters();
-  }
-
-  onSortChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.sortBy.set(value);
-    this.applyFilters();
-  }
-
-  onSearchChange(event: Event): void {
-    const customEvent = event as CustomEvent;
-    const searchTerm = customEvent.detail?.toLowerCase() || '';
-    this.searchTerm.set(searchTerm);
-    this.applyFilters();
-  }
-
-  onSearchInputChange(event: any): void {
-    // Get value from the input element
-    const value = (event.target as HTMLInputElement)?.value || '';
-    const searchTerm = value.toLowerCase().trim();
-    this.searchTerm.set(searchTerm);
-    this.applyFilters();
-  }
-
-  onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
-    this.viewMode.set(mode);
-    this.saveViewMode(mode);
-  }
-
-  toggleHideCompleted(): void {
-    this.hideCompleted.update((value) => !value);
-    this.applyFilters();
-  }
+  // Filter methods moved to ProjectsFilterComponent
+  // onViewModeChange, onSortChange, and onFilterChange are the new handlers
+  
+  // Filter change methods moved to ProjectsFilterComponent
 
   onShowArchivedChange(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
@@ -642,78 +529,114 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Toggle methods removed - using native select elements now
 
+  // Apply filters based on filter state from child component
   private applyFilters(): void {
     let filtered = this.projects();
+    const filterState = this.currentFilterState();
 
-    // console.log('applyFilters - start, total projects:', filtered.length);
-    // console.log('applyFilters - hideCompleted:', this.hideCompleted());
-    // console.log('applyFilters - ProjectStatus.Completed:', ProjectStatus.Completed);
-    // Log all project statuses
-    // filtered.forEach((p) => {
-    //   console.log(`Project: ${p.name}, Status: "${p.status}", Type: ${typeof p.status}`);
-    // });
-
-    // Apply status filter first
-    const status = this.selectedStatus();
-    if (status !== 'all') {
-      filtered = filtered.filter((p) => p.status === status);
-      // console.log('applyFilters - after status filter:', filtered.length);
+    // Apply status filter
+    if (filterState.selectedStatus !== 'all') {
+      filtered = filtered.filter((p) => p.status === filterState.selectedStatus);
     }
 
-    // Apply hide completed filter (this will override status filter if needed)
-    if (this.hideCompleted()) {
-      // console.log('applyFilters - applying hide completed filter');
-      const beforeCount = filtered.length;
-      filtered = filtered.filter((p) => {
-        const isCompleted = p.status === ProjectStatus.Completed;
-        // console.log(`  Checking ${p.name}: status="${p.status}", isCompleted=${isCompleted}`);
-        return !isCompleted;
-      });
-      // console.log(`applyFilters - after hide completed: ${filtered.length} (removed ${beforeCount - filtered.length})`);
+    // Apply hide completed filter
+    if (filterState.hideCompleted) {
+      filtered = filtered.filter((p) => p.status !== ProjectStatus.Completed);
     }
 
     // Apply priority filter
-    const priority = this.selectedPriority();
-    if (priority !== 'all') {
-      filtered = filtered.filter((p) => p.priority === priority);
+    if (filterState.selectedPriority !== 'all') {
+      filtered = filtered.filter((p) => p.priority === filterState.selectedPriority);
+    }
+    
+    // Apply project type filter
+    if (filterState.selectedProjectType !== 'all') {
+      filtered = filtered.filter((p) => p.projectType === filterState.selectedProjectType);
+    }
+    
+    // Apply due date filter
+    if (filterState.selectedDueDate !== 'all') {
+      const now = new Date();
+      filtered = filtered.filter((p) => {
+        if (!p.estimatedCompletion) return false;
+        const dueDate = new Date(p.estimatedCompletion);
+        
+        switch (filterState.selectedDueDate) {
+          case 'overdue':
+            return dueDate < now;
+          case 'this-week':
+            const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            return dueDate >= now && dueDate <= weekFromNow;
+          case 'this-month':
+            const monthFromNow = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+            return dueDate >= now && dueDate <= monthFromNow;
+          case 'this-quarter':
+            const quarterFromNow = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
+            return dueDate >= now && dueDate <= quarterFromNow;
+          default:
+            return true;
+        }
+      });
+    }
+    
+    // Apply general contractor filter
+    if (filterState.selectedGeneralContractor !== 'all') {
+      filtered = filtered.filter((p) => p.generalContractor === filterState.selectedGeneralContractor);
+    }
+    
+    // Apply project manager filter
+    if (filterState.selectedProjectManager !== 'all') {
+      filtered = filtered.filter((p) => p.projectManager === filterState.selectedProjectManager);
+    }
+    
+    // Apply shop foreman filter
+    if (filterState.selectedShopForeman !== 'all') {
+      filtered = filtered.filter((p) => p.foreman === filterState.selectedShopForeman);
+    }
+    
+    // Apply site superintendent filter
+    if (filterState.selectedSiteSuperintendent !== 'all') {
+      filtered = filtered.filter((p) => p.superintendent === filterState.selectedSiteSuperintendent);
+    }
+    
+    // Apply tags filter
+    if (filterState.selectedTags.length > 0) {
+      filtered = filtered.filter((p) => {
+        if (!p.tags || !Array.isArray(p.tags)) return false;
+        return filterState.selectedTags.every(tag => p.tags!.includes(tag));
+      });
     }
 
-    // Apply search filter - searches across multiple project fields
-    const search = this.searchTerm();
-    if (search) {
+    // Apply search filter
+    if (filterState.searchTerm) {
       filtered = filtered.filter((p) => {
-        // Search in basic fields
+        const search = filterState.searchTerm.toLowerCase();
         const matchesBasic =
           p.name.toLowerCase().includes(search) ||
           p.location.toLowerCase().includes(search) ||
           p.description.toLowerCase().includes(search);
 
-        // Search in address fields
         const matchesAddress =
           (p.shippingStreetAddress && p.shippingStreetAddress.toLowerCase().includes(search)) ||
           (p.shippingCity && p.shippingCity.toLowerCase().includes(search)) ||
           (p.shippingProvinceState && p.shippingProvinceState.toLowerCase().includes(search)) ||
           (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
 
-        // Search in project details
         const matchesDetails =
           (p.materialType && p.materialType.toLowerCase().includes(search)) ||
           (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
           (p.company && p.company.toLowerCase().includes(search));
 
-        // Search in contact fields
         const matchesContacts =
           (p.foreman && p.foreman.toLowerCase().includes(search)) ||
           (p.projectManager && p.projectManager.toLowerCase().includes(search)) ||
           (p.architect && p.architect.toLowerCase().includes(search)) ||
           (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
 
-        // Search in status and priority
         const matchesStatusPriority =
           (p.status && p.status.toLowerCase().includes(search)) ||
           (p.priority && p.priority.toLowerCase().includes(search));
 
-        // Search in project number components
         const matchesProjectNumber =
           (p.prefix && p.prefix.toLowerCase().includes(search)) ||
           (p.sequence && p.sequence.toLowerCase().includes(search)) ||
@@ -731,9 +654,8 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Apply sorting
-    const sort = this.sortBy();
     filtered = [...filtered].sort((a, b) => {
-      switch (sort) {
+      switch (filterState.sortBy) {
         case 'number':
           return (a.number || '').localeCompare(b.number || '');
         case 'name':
@@ -749,6 +671,25 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.filteredProjects.set(filtered);
+    this.filteredCount.set(filtered.length);
+  }
+  
+  // Handler for filter changes from child component
+  onFilterChange(filterState: ProjectsFilterState): void {
+    this.currentFilterState.set(filterState);
+    this.applyFilters();
+  }
+  
+  // Handler for view mode changes from child component
+  onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
+    this.viewMode.set(mode);
+    this.saveViewMode(mode);
+  }
+  
+  // Handler for sort changes from child component
+  onSortChange(sortBy: string): void {
+    const currentState = this.currentFilterState();
+    this.onFilterChange({ ...currentState, sortBy });
   }
 
   getStatusBadgeColor(status: ProjectStatus): string {

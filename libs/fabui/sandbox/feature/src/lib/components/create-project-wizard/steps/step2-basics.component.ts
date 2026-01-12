@@ -5,10 +5,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ModusWcTextInput,
   ModusWcSelect,
-  ModusWcDate,
   ModusWcTextarea,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
+import { DxDateBoxModule } from 'devextreme-angular';
 
 export interface BasicsFormData {
   name: string;
@@ -37,11 +36,9 @@ interface SavedContact {
     ReactiveFormsModule,
     ModusWcTextInput,
     ModusWcSelect,
-    ModusWcDate,
     ModusWcTextarea,
-    ModusWcDateFormatPipe,
+    DxDateBoxModule,
   ],
-  providers: [ModusWcDateFormatPipe],
   templateUrl: './step2-basics.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +46,6 @@ interface SavedContact {
 export class Step2BasicsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
-  private modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
 
   // Inputs
   readonly initialData = input<Partial<BasicsFormData> | null>(null);
@@ -104,36 +100,11 @@ export class Step2BasicsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Initialize with data if provided
-    if (this.initialData()) {
-      const data = this.initialData()!;
-      this.form.patchValue({
-        name: data.name || '',
-        prefix: data.prefix || '',
-        sequence: data.sequence || '',
-        suffix: data.suffix || '',
-        startDate: data.startDate || '',
-        estimatedCompletion: data.estimatedCompletion || '',
-        projectType: data.projectType || '',
-        description: data.description || '',
-      });
-    }
-
     // Emit value changes to parent
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(values => {
-        const formData: BasicsFormData = {
-          name: values.name || '',
-          prefix: values.prefix,
-          sequence: values.sequence || '',
-          suffix: values.suffix,
-          startDate: values.startDate,
-          estimatedCompletion: values.estimatedCompletion,
-          projectType: values.projectType || '',
-          description: values.description,
-        };
-        this.valueChange.emit(formData);
+        this.emitFormData(values);
       });
 
     // Emit validity changes to parent
@@ -142,6 +113,41 @@ export class Step2BasicsComponent implements OnInit {
       .subscribe(() => {
         this.validityChange.emit(this.form.valid);
       });
+
+    // Initialize with data if provided
+    if (this.initialData()) {
+      const data = this.initialData()!;
+      // Don't use empty strings for dates - they should remain empty for validation
+      this.form.patchValue({
+        name: data.name || '',
+        prefix: data.prefix || '',
+        sequence: data.sequence || '',
+        suffix: data.suffix || '',
+        startDate: data.startDate || '', // Empty string is falsy for required validation
+        estimatedCompletion: data.estimatedCompletion || '',
+        projectType: data.projectType || '',
+        description: data.description || '',
+      }, { emitEvent: true }); // Ensure events are emitted
+    }
+    
+    // Always emit initial state (whether we have data or not)
+    // This ensures parent knows the current validity
+    this.emitFormData(this.form.value);
+    this.validityChange.emit(this.form.valid);
+  }
+
+  private emitFormData(values: typeof this.form.value): void {
+    const formData: BasicsFormData = {
+      name: values.name || '',
+      prefix: values.prefix ?? undefined,
+      sequence: values.sequence || '',
+      suffix: values.suffix ?? undefined,
+      startDate: values.startDate ?? undefined,
+      estimatedCompletion: values.estimatedCompletion ?? undefined,
+      projectType: values.projectType || '',
+      description: values.description ?? undefined,
+    };
+    this.valueChange.emit(formData);
   }
 
   // Methods
@@ -166,15 +172,19 @@ export class Step2BasicsComponent implements OnInit {
   }
 
   onStartDateChange(event: any): void {
-    // Modus date component returns value in YYYY-MM-DD format (ISO)
-    const value: string = event.detail?.target?.value ?? event.target?.value ?? '';
-    this.form.patchValue({ startDate: value || '' });
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.form.patchValue({ startDate: isoString });
   }
 
   onEndDateChange(event: any): void {
-    // Modus date component returns value in YYYY-MM-DD format (ISO)
-    const value: string = event.detail?.target?.value ?? event.target?.value ?? '';
-    this.form.patchValue({ estimatedCompletion: value || '' });
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.form.patchValue({ estimatedCompletion: isoString });
   }
 
   onProjectTypeChange(event: any): void {

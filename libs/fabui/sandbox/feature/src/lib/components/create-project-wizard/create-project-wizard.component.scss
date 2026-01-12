@@ -10,6 +10,150 @@
   overflow: visible;
 }
 
+// Error message styling
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  
+  i {
+    font-size: 1rem;
+  }
+}
+
+// Required asterisk styling
+.required-asterisk {
+  color: var(--modus-wc-color-danger, #da212c);
+  margin-left: 0.25rem;
+}
+
+// DX DateBox styling to match Modus
+::ng-deep {
+  .dx-datebox {
+    // Container styling
+    .dx-texteditor {
+      background-color: #ffffff;
+      border: 1px solid var(--modus-wc-color-base-border, #cbcdd6);
+      border-radius: 4px;
+      min-height: 40px;
+      height: auto;
+      font-family: 'Open Sans', sans-serif;
+      transition: border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      
+      &:hover:not(.dx-state-disabled) {
+        border-color: var(--modus-wc-color-primary, #0063a3);
+      }
+      
+      &.dx-state-focused {
+        border-color: var(--modus-wc-color-primary, #0063a3);
+        box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
+        outline: none;
+      }
+    }
+    
+    // Input container
+    .dx-texteditor-input-container {
+      display: flex;
+      align-items: center;
+      height: 38px;
+    }
+    
+    // Input text styling
+    .dx-texteditor-input {
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-base-content, #171c1e);
+      padding: 8px 12px;
+      height: 100%;
+      line-height: normal;
+      
+      &::placeholder {
+        color: var(--modus-wc-color-base-content-tertiary, #90939f);
+        opacity: 1;
+      }
+    }
+    
+    // Buttons container
+    .dx-texteditor-buttons-container {
+      display: flex;
+      align-items: center;
+      height: 38px;
+    }
+    
+    // Calendar button styling
+    .dx-dropdowneditor-button {
+      width: 40px;
+      height: 38px;
+      border-left: 1px solid var(--modus-wc-color-base-border, #cbcdd6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      
+      // Hide DX icon and replace with Modus icon
+      .dx-icon {
+        display: none;
+      }
+      
+      // Add Modus calendar icon
+      &::before {
+        content: 'calendar_today';
+        font-family: 'modus-icons';
+        font-size: 1.125rem;
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        line-height: 1;
+      }
+      
+      &:hover:not(.dx-state-disabled) {
+        background-color: var(--modus-wc-color-base-background-hover, #f1f1f6);
+      }
+    }
+    
+    // Clear button styling
+    .dx-clear-button-area {
+      width: 32px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .dx-icon-clear {
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        font-size: 0.875rem;
+      }
+      
+      &:hover {
+        background-color: var(--modus-wc-color-base-background-hover, #f1f1f6);
+      }
+    }
+  }
+  
+  // Invalid/error state
+  .dx-invalid {
+    .dx-texteditor {
+      border-color: var(--modus-wc-color-danger, #da212c) !important;
+      
+      &.dx-state-focused {
+        box-shadow: 0 0 0 2px rgba(218, 33, 44, 0.2) !important;
+      }
+    }
+  }
+  
+  // Disabled state
+  .dx-datebox {
+    .dx-texteditor.dx-state-disabled {
+      background-color: var(--modus-wc-color-base-background-disabled, #f1f1f6);
+      border-color: var(--modus-wc-color-base-border, #cbcdd6);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
 // Fixed Header Container
 .fixed-header-container {
   position: sticky;
@@ -100,7 +244,7 @@
     align-items: center;
     justify-content: center;
     background-color: var(--modus-wc-color-base-200, #b7b9c3);
-    color: var(--modus-wc-color-base-content, #fff);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79); // Inactive steps use secondary text color
     font-weight: 600;
     font-size: 0.75rem;
     transition: all 0.3s ease;
@@ -110,12 +254,12 @@
     flex-shrink: 0; // Prevent shrinking
 
     .step-number {
-      color: var(--modus-wc-color-base-content, #fff);
+      color: inherit; // Inherit from parent .step-circle
     }
 
     i {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content, #fff);
+      color: inherit; // Inherit from parent .step-circle
     }
   }
 
@@ -132,6 +276,7 @@
     .step-circle {
       background-color: var(--modus-wc-color-primary, #0063a3);
       border-color: var(--modus-wc-color-primary, #0063a3);
+      color: #fff; // White text on blue background
       transform: scale(1.1);
     }
 
@@ -145,6 +290,7 @@
     .step-circle {
       background-color: var(--modus-wc-color-success, #1e8a44);
       border-color: var(--modus-wc-color-success, #1e8a44);
+      color: #fff; // White text on green background
     }
 
     .step-label {

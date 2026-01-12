@@ -109,24 +109,56 @@
 
       <!-- Start Date - Column 1 -->
       <div class="form-field">
-        <modus-wc-date
-          label="Start Date"
+        <label class="field-label">
+          Start Date <span class="required-asterisk">*</span>
+        </label>
+        <dx-date-box
           [value]="form.get('startDate')?.value || ''"
-          [required]="true"
-          [feedback]="validationErrors()['startDate'] ? { level: 'error', message: validationErrors()['startDate'] } : undefined"
-          (inputChange)="onStartDateChange($event)">
-        </modus-wc-date>
+          type="date"
+          placeholder="MM/DD/YYYY"
+          displayFormat="MM/dd/yyyy"
+          [useMaskBehavior]="false"
+          [showClearButton]="false"
+          pickerType="calendar"
+          applyValueMode="useButtons"
+          openOnFieldClick="true"
+          (onValueChanged)="onStartDateChange($event)"
+          [class.dx-invalid]="validationErrors()['startDate']">
+          <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
+        </dx-date-box>
+        @if (validationErrors()['startDate']) {
+          <div class="error-message">
+            <i class="modus-icons">error</i>
+            {{ validationErrors()['startDate'] }}
+          </div>
+        }
       </div>
 
       <!-- End Date - Column 2 -->
       <div class="form-field">
-        <modus-wc-date
-          label="End Date"
+        <label class="field-label">
+          End Date <span class="required-asterisk">*</span>
+        </label>
+        <dx-date-box
           [value]="form.get('estimatedCompletion')?.value || ''"
-          [required]="true"
-          [feedback]="validationErrors()['estimatedCompletion'] ? { level: 'error', message: validationErrors()['estimatedCompletion'] } : undefined"
-          (inputChange)="onEndDateChange($event)">
-        </modus-wc-date>
+          type="date"
+          placeholder="MM/DD/YYYY"
+          displayFormat="MM/dd/yyyy"
+          [useMaskBehavior]="false"
+          [showClearButton]="false"
+          pickerType="calendar"
+          applyValueMode="useButtons"
+          openOnFieldClick="true"
+          (onValueChanged)="onEndDateChange($event)"
+          [class.dx-invalid]="validationErrors()['estimatedCompletion']">
+          <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
+        </dx-date-box>
+        @if (validationErrors()['estimatedCompletion']) {
+          <div class="error-message">
+            <i class="modus-icons">error</i>
+            {{ validationErrors()['estimatedCompletion'] }}
+          </div>
+        }
       </div>
 
       <!-- Project Type - Column 1 -->
