@@ -8,6 +8,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 describe('EstimateCloseoutCostAllocationComponent', () => {
   let component: EstimateCloseoutCostAllocationComponent;
   let fixture: ComponentFixture<EstimateCloseoutCostAllocationComponent>;
+  let localStorageService: LocalStorageService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -34,6 +35,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
     component = fixture.componentInstance;
+    localStorageService = TestBed.inject(LocalStorageService);
     fixture.detectChanges();
   });
 
@@ -70,105 +72,45 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     });
   });
 
-  describe('handleWindowResize', () => {
-    let localStorageService: LocalStorageService;
+  describe('localStorage persistence', () => {
+    it('should load saved bottom panel size from localStorage', () => {
+      const savedSize = 40;
+      (localStorageService.get as jest.Mock).mockReturnValue(savedSize);
 
-    beforeEach(() => {
-      localStorageService = TestBed.inject(LocalStorageService);
-      component.bottomContainerConfig = {
-        isContainerVisible: true,
-        size: 350
-      };
+      const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
+      const newComponent = newFixture.componentInstance;
+
+      expect(newComponent.bottomPanelSize).toBe(savedSize);
     });
 
-    it('should recalculate split sizes when window is resized', () => {
-      const originalHeight = window.innerHeight;
-      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
-
-      component['handleWindowResize']();
-
-      expect(component.gridSplitSize).toBe(1000 - 350);
-      expect(component.bottomPanelSplitSize).toBe(350);
-
-      Object.defineProperty(window, 'innerHeight', { value: originalHeight, writable: true });
-    });
-
-    it('should adjust bottom panel size if it exceeds max size after resize', () => {
-      component.bottomContainerConfig.size = 900;
-      Object.defineProperty(window, 'innerHeight', { value: 500, writable: true });
-
-      component['handleWindowResize']();
-
-      const maxSize = 500 - component.MIN_GRID_SIZE;
-      expect(component.bottomPanelSplitSize).toBe(maxSize);
-      expect(localStorageService.set).toHaveBeenCalled();
-    });
-
-    it('should use minimum size when bottom panel is not visible', () => {
-      component.bottomContainerConfig.isContainerVisible = false;
-      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-
-      component['handleWindowResize']();
-
-      expect(component.bottomPanelSplitSize).toBe(component.BOTTOM_PANEL_MIN_SIZE);
-      expect(component.gridSplitSize).toBe(800 - component.BOTTOM_PANEL_MIN_SIZE);
+    it('should use default size when no saved value exists', () => {
+      expect(component.bottomPanelSize).toBe(30);
     });
   });
 
   describe('onDragEnd', () => {
-    let localStorageService: LocalStorageService;
-
-    beforeEach(() => {
-      localStorageService = TestBed.inject(LocalStorageService);
-      component.bottomContainerConfig = {
-        isContainerVisible: true,
-        size: 350
-      };
-    });
-
-    it('should mark bottom panel as minimized when size equals BOTTOM_PANEL_MIN_SIZE', () => {
-      const event = { sizes: [500, component.BOTTOM_PANEL_MIN_SIZE] };
+    it('should update bottom panel size and save to localStorage', () => {
+      const event = { sizes: [70, 30] };
 
       component.onDragEnd(event);
 
-      expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
+      expect(component.bottomPanelSize).toBe(30);
       expect(localStorageService.set).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({ isContainerVisible: false })
+        expect.stringContaining('cost-allocation-containers-user-state'),
+        30
       );
     });
 
-    it('should update bottom panel size and mark as visible when not minimized', () => {
-      const event = { sizes: [500, 400] };
+    it('should handle different split sizes', () => {
+      const event = { sizes: [60, 40] };
 
       component.onDragEnd(event);
 
-      expect(component.bottomContainerConfig.isContainerVisible).toBe(true);
-      expect(component.bottomContainerConfig.size).toBe(400);
+      expect(component.bottomPanelSize).toBe(40);
       expect(localStorageService.set).toHaveBeenCalledWith(
         expect.any(String),
-        expect.objectContaining({ isContainerVisible: true, size: 400 })
+        40
       );
-    });
-
-    it('should respect max bottom panel size constraint', () => {
-      Object.defineProperty(window, 'innerHeight', { value: 500, writable: true });
-      const maxSize = component.maxBottomPanelSize;
-      const event = { sizes: [100, maxSize + 100] };
-
-      component.onDragEnd(event);
-
-      expect(component.bottomContainerConfig.size).toBe(maxSize);
-    });
-  });
-
-  describe('ngOnDestroy', () => {
-    it('should remove resize event listener', () => {
-      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
-
-      component.ngOnDestroy();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
     });
   });
 });
