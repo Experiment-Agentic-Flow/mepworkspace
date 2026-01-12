@@ -13,6 +13,23 @@ const GOOGLE_DOC_PATTERN = /https:\/\/docs\.google\.com\/document\/d\/([a-zA-Z0-
 const GOOGLE_PRESENTATION_PATTERN = /https:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9-_]+)/g;
 
 /**
+ * Helper function to find and map URLs from source text
+ * @param {string} sourceText - Text to search for URLs
+ * @param {string} sourceName - Name/description of the source
+ * @param {Map} urlSources - Map to populate with URLs and their sources
+ * @param {string} docType - Type suffix (e.g., 'Google Doc', 'Google Presentation')
+ */
+function findAndMapUrls(sourceText, sourceName, urlSources, pattern, docType) {
+  if (!sourceText) return;
+
+  const matches = sourceText.match(pattern) || [];
+  matches.forEach(url => {
+    if (!urlSources.has(url)) urlSources.set(url, []);
+    urlSources.get(url).push(`${sourceName} (${docType})`);
+  });
+}
+
+/**
  * Detect all Google Docs/Presentations URLs in Jira ticket data
  * @param {Object} jiraIssue - Jira issue object from mcp_atlassian tool
  * @returns {Object} { urls: Array, sources: Object } deduplicated URLs with their sources
@@ -21,37 +38,15 @@ function detectGoogleDocUrls(jiraIssue) {
   const urlSources = new Map(); // Track URL -> [sources]
 
   // 1. Search in description
-  if (jiraIssue.description) {
-    const docMatches = jiraIssue.description.match(GOOGLE_DOC_PATTERN) || [];
-    const presentationMatches = jiraIssue.description.match(GOOGLE_PRESENTATION_PATTERN) || [];
-
-    docMatches.forEach(url => {
-      if (!urlSources.has(url)) urlSources.set(url, []);
-      urlSources.get(url).push('Description (Google Doc)');
-    });
-
-    presentationMatches.forEach(url => {
-      if (!urlSources.has(url)) urlSources.set(url, []);
-      urlSources.get(url).push('Description (Google Presentation)');
-    });
-  }
+  findAndMapUrls(jiraIssue.description, 'Description', urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
+  findAndMapUrls(jiraIssue.description, 'Description', urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
 
   // 2. Search in comments
   if (jiraIssue.comments && Array.isArray(jiraIssue.comments)) {
     jiraIssue.comments.forEach((comment, index) => {
       const commentText = comment.body || '';
-      const docMatches = commentText.match(GOOGLE_DOC_PATTERN) || [];
-      const presentationMatches = commentText.match(GOOGLE_PRESENTATION_PATTERN) || [];
-
-      docMatches.forEach(url => {
-        if (!urlSources.has(url)) urlSources.set(url, []);
-        urlSources.get(url).push(`Comment #${index + 1} (Google Doc)`);
-      });
-
-      presentationMatches.forEach(url => {
-        if (!urlSources.has(url)) urlSources.set(url, []);
-        urlSources.get(url).push(`Comment #${index + 1} (Google Presentation)`);
-      });
+      findAndMapUrls(commentText, `Comment #${index + 1}`, urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
+      findAndMapUrls(commentText, `Comment #${index + 1}`, urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
     });
   }
 
@@ -60,18 +55,8 @@ function detectGoogleDocUrls(jiraIssue) {
     jiraIssue.fields.attachment.forEach((attachment) => {
       // Check attachment description/filename for embedded Google URLs
       const attachmentInfo = `${attachment.filename || ''} ${attachment.jiraContentType || ''}`;
-      const docMatches = attachmentInfo.match(GOOGLE_DOC_PATTERN) || [];
-      const presentationMatches = attachmentInfo.match(GOOGLE_PRESENTATION_PATTERN) || [];
-
-      docMatches.forEach(url => {
-        if (!urlSources.has(url)) urlSources.set(url, []);
-        urlSources.get(url).push(`Attachment: ${attachment.filename} (Google Doc)`);
-      });
-
-      presentationMatches.forEach(url => {
-        if (!urlSources.has(url)) urlSources.set(url, []);
-        urlSources.get(url).push(`Attachment: ${attachment.filename} (Google Presentation)`);
-      });
+      findAndMapUrls(attachmentInfo, `Attachment: ${attachment.filename}`, urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
+      findAndMapUrls(attachmentInfo, `Attachment: ${attachment.filename}`, urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
     });
   }
 
@@ -79,18 +64,8 @@ function detectGoogleDocUrls(jiraIssue) {
   if (jiraIssue.fields) {
     Object.entries(jiraIssue.fields).forEach(([fieldKey, fieldValue]) => {
       if (typeof fieldValue === 'string') {
-        const docMatches = fieldValue.match(GOOGLE_DOC_PATTERN) || [];
-        const presentationMatches = fieldValue.match(GOOGLE_PRESENTATION_PATTERN) || [];
-
-        docMatches.forEach(url => {
-          if (!urlSources.has(url)) urlSources.set(url, []);
-          urlSources.get(url).push(`Custom Field: ${fieldKey} (Google Doc)`);
-        });
-
-        presentationMatches.forEach(url => {
-          if (!urlSources.has(url)) urlSources.set(url, []);
-          urlSources.get(url).push(`Custom Field: ${fieldKey} (Google Presentation)`);
-        });
+        findAndMapUrls(fieldValue, `Custom Field: ${fieldKey}`, urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
+        findAndMapUrls(fieldValue, `Custom Field: ${fieldKey}`, urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
       }
     });
   }
@@ -136,8 +111,8 @@ async function extractAllDocuments(jiraIssue, env) {
     return result;
   }
 
-  // Extract each document
-  for (const url of urls) {
+  // Extract documents in parallel for better performance
+  await Promise.all(urls.map(async (url) => {
     try {
       const sourceList = sources[url] || [];
       const content = await extractDocument(url, env);
@@ -167,7 +142,7 @@ async function extractAllDocuments(jiraIssue, env) {
 
       result.summary.failed++;
     }
-  }
+  }));
 
   result.success = result.summary.failed === 0;
   return result;

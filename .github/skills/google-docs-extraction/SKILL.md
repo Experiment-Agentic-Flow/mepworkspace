@@ -7,6 +7,36 @@ description: Extract content from Google Docs and Presentations referenced in Ji
 
 This skill enables detection and extraction of content from Google Docs and Google Presentations referenced anywhere in a Jira ticket (description, comments, attachments, custom fields) via an n8n workflow, with automated OAuth bearer token management.
 
+## Configuration
+
+### Required Environment Variables
+
+| Variable | Description | Example |
+|----------|-------------|--------|
+| `TRIMBLE_CLIENT_ID` | OAuth 2.0 Client ID for Trimble authentication | `your-client-id` |
+| `TRIMBLE_CLIENT_SECRET` | OAuth 2.0 Client Secret for Trimble authentication | `your-client-secret` |
+| `TRIMBLE_OAUTH_SCOPE` | OAuth scope for n8n webhook access | `Agentic-N8N-Webhook` |
+
+### Optional Environment Variables
+
+| Variable | Description | Default (Stage) | Production Value |
+|----------|-------------|-----------------|------------------|
+| `TRIMBLE_OAUTH_ENDPOINT` | Trimble OAuth token endpoint | `https://stage.id.trimblecloud.com/oauth/token` | `https://id.trimblecloud.com/oauth/token` |
+| `N8N_WEBHOOK_URL` | n8n webhook base URL | `https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6` | Contact DevOps for production URL |
+
+### Environment Setup
+
+```bash
+# Stage environment (default)
+export TRIMBLE_CLIENT_ID="your-client-id"
+export TRIMBLE_CLIENT_SECRET="your-client-secret"
+export TRIMBLE_OAUTH_SCOPE="Agentic-N8N-Webhook"
+
+# Production environment (override endpoints)
+export TRIMBLE_OAUTH_ENDPOINT="https://id.trimblecloud.com/oauth/token"
+export N8N_WEBHOOK_URL="https://flows-webhook.trimble-ai.com/agentic/workflows/v1/webhook/{webhook-id}"
+```
+
 ## When to Use This Skill
 
 Use this skill when you need to:
@@ -15,14 +45,6 @@ Use this skill when you need to:
 - Extract content from Google Presentations attached to Jira tickets
 - Enrich requirement briefs with detailed document content
 - Automate document analysis in PRD workflows
-
-## Prerequisites
-
-- Node.js environment
-- Environment variables configured:
-  - `TRIMBLE_CLIENT_ID` - OAuth client ID
-  - `TRIMBLE_CLIENT_SECRET` - OAuth client secret
-  - `TRIMBLE_OAUTH_SCOPE` - OAuth scope (e.g., `Agentic-N8N-Webhook`)
 
 ## Core Capabilities
 
