@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TypicalDropdownComponent } from './typical-dropdown.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -24,13 +23,6 @@ describe('TypicalDropdownComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         MockComponent(TypicalDropdownComponent),
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
         MockModule(DevExtremeModule),
       ],
       providers: [
