@@ -24,6 +24,15 @@ export class MepDialogService {
   ) {}
 
   customDialog(options: MEPDialogOptions) {
+    const dontShowAgain = localStorage.getItem(options.doNotShowAgainOptions?.key) === 'true';
+    if (dontShowAgain) {
+      return {
+        afterClosed$: new Observable<boolean>((subscriber) => {
+          subscriber.next(true);
+          subscriber.complete();
+        }),
+      };
+    }
     return this.showDialog(options);
   }
 
