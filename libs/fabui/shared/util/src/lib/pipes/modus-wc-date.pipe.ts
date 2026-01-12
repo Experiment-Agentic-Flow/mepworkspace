@@ -23,6 +23,10 @@ export class ModusWcDateFormatPipe implements PipeTransform {
 				return `${day}-${month}-${year}`;
 			case 'dd/mm/yyyy':
 				return `${day}/${month}/${year}`;
+			case 'mm/dd/yyyy':
+				return `${month}/${day}/${year}`;
+			case 'mm-dd-yyyy':
+				return `${month}-${day}-${year}`;
 			case 'yyyy/mm/dd':
 				return `${year}/${month}/${day}`;
 			case 'yyyy-mm-dd':
@@ -44,6 +48,9 @@ export class ModusWcDateFormatPipe implements PipeTransform {
 		}
 		if (format === 'dd-mm-yyyy' || format === 'dd/mm/yyyy') {
 			[dayStr, monthStr, yearStr] = parts;
+		}
+		if (format === 'mm-dd-yyyy' || format === 'mm/dd/yyyy') {
+			[monthStr, dayStr, yearStr] = parts;
 		}
 		if (format === 'yyyy-mm-dd' || format === 'yyyy/mm/dd') {
 			[yearStr, monthStr, dayStr] = parts;
