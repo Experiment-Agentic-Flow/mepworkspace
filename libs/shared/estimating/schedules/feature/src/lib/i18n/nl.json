@@ -1,18 +1,19 @@
 {
   "scheduleReader": {
-    "description": "Description",
+    "description": "Beschrijving",
     "processSchedulesButton": "Create Designations",
-    "cancel": "Cancel",
+    "cancel": "Annuleren",
     "createDesignationsFromListTitle": "Create Designations from Schedules",
     "createDesignationsFromListDescription": "Navigate through the previously selected drawings and highlight the schedules to use for Designation creation.",
-    "selectDrawingMessage": "No Drawing Selected",
-    "selectDrawingDescription": "Select a drawing with schedules to automatically create designations from",
-    "listPreview": "List Preview",
-    "getAiDesignationsSuccess": "Designation entries successfully recognised.",
+    "selectDrawingMessage": "Geen tekening geselecteerd",
+    "selectDrawingDescription": "Selecteer een tekening met schema's om automatisch items te tellen",
+    "listPreview": "Lijstvoorbeeld",
+    "getAiDesignationsSuccess": "Schema-items succesvol herkend.",
     "getAiDesignationsNoResultsFound": "No results were returned, please try defining a different area",
     "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
     "page": "page",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "search": "Zoeken"
   },
   "scheduleCategories": {
    "communications": "Communicatie",

@@ -21,6 +21,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-assemblies',
@@ -73,6 +75,7 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
+    private toastService: MepToastService,
     private schedulesApi: SchedulesApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
@@ -96,8 +99,11 @@ export class AssembliesComponent {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
     schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.showInProgressSpinner = false;
-      this.closePopUp();
+      this.scheduleProcessing();
+    });
+
+    schedulesApi.createAiDesignationsFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.scheduleProcessing();
     });
   }
 
@@ -171,24 +177,42 @@ export class AssembliesComponent {
     this.showDesignationsAutoCreate = false;
   }
 
-  onProcessDesignations(currentSchedule) {
+  onProcessDesignations(schedules: AISchedule[]) {
     this.showInProgressSpinner = true;
     const listCategories = 'Estimating:Designations';
-    const contentList = {
-      description: currentSchedule?.name,
-      parentId: null,
-      entityId: this.estimatesApi.selectedEstimateId(),
-    } as ContentList;
+    const estimateId = this.estimatesApi.selectedEstimateId();
+
+    const batchSchedules = schedules.map(schedule => ({
+      designations: schedule.designations,
+      contentList: {
+        description: schedule.name,
+        parentId: null,
+        entityId: estimateId,
+      } as ContentList,
+      drawingId: schedule.drawingId,
+    }));
+
     this.schedulesApi.createAiDesignationsAndContentList(
-      this.estimatesApi.selectedEstimateId(),
-      currentSchedule?.designations,
-      contentList,
+      estimateId,
       listCategories,
-      currentSchedule?.drawingId
+      batchSchedules
     );
   }
 
   onCancelButtonClicked() {
     this.closePopUp();
+  }
+
+  scheduleProcessing() {
+    if (this.schedulesApi.aiSchedules().length === this.schedulesApi.aiSchedulesCreated().length) {
+      this.showInProgressSpinner = false;
+      this.closePopUp();
+      if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
+        this.toastService.error(
+          this.translocoService.translate('assemblies.designationsAutoCreate.createDesignationsFailed')
+        )
+      }
+      this.schedulesApi.deleteAllSchedules();
+    }
   }
 }

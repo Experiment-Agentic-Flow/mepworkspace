@@ -15,6 +15,8 @@ export class DrawingCanvasSnackbarService {
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
   manageSymbolPointsConfig: SnackbarConfig = null;
+  selectEndpointSnackbarConfig: SnackbarConfig = null;
+  createEndpointOnDrawingSnackbarConfig: SnackbarConfig = null;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -141,6 +143,40 @@ export class DrawingCanvasSnackbarService {
       };
     } else {
       this.manageSymbolPointsConfig = null;
+    }
+  }
+
+  toggleSelectEndpoint(isShown: boolean) {
+    if (isShown) {
+      this.selectEndpointSnackbarConfig = {
+        id: SnackbarNames.SelectEndpoint,
+        content: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.selectEndpoint'
+        ),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
+        ),
+      };
+    } else {
+      this.selectEndpointSnackbarConfig = null;
+    }
+  }
+
+  toggleCreateEndpointOnDrawing(isShown: boolean) {
+    if (isShown) {
+      this.createEndpointOnDrawingSnackbarConfig = {
+        id: SnackbarNames.CreateEndpointOnDrawing,
+        content: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.createEndpointOnDrawing'
+        ),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
+        ),
+      };
+    } else {
+      this.createEndpointOnDrawingSnackbarConfig = null;
     }
   }
 }
