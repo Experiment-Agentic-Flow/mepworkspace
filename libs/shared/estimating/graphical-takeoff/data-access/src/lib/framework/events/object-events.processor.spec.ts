@@ -24,10 +24,13 @@ import {
   MiscFabricGroupType,
   MiscFabricType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import { AutoBranchingManager } from '../auto-branching/auto-branching.manager';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
@@ -51,13 +54,16 @@ describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationOutlineManager: AnnotationOutlineManager;
+  let autoBranchingManager: AutoBranchingManager;
   let autocountApi: AutocountApi;
   let calculate: Calculate;
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let legendProcessor: LegendProcessor;
+  let mepToastService: MepToastService;
   let objectEventsProcessor: ObjectEventsProcessor;
   let pendingSelectionManager: PendingSelectionManager;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let selectionRectangleService: SelectionRectangleService;
@@ -95,6 +101,16 @@ describe('ObjectEventsProcessor', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    autoBranchingManager = MockService(AutoBranchingManager);
+    spyOnAllFunctions(autoBranchingManager);
+
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
+    translocoService = MockService(TranslocoService, {
+      translate: jest.fn().mockImplementation((key: string) => key),
+    });
+
     autocountApi = MockService(AutocountApi, {
       get activeContext() {
         return signal({ type: AutocountContextType.None } as AutocountContext);
@@ -113,6 +129,12 @@ describe('ObjectEventsProcessor', () => {
     spyOnAllFunctions(legendProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get isSelectingEndpointOnDrawing() {
+        return signal(false);
+      },
+      get startPointsForConnection() {
+        return signal([]);
+      },
       get canvasMode() {
         return signal(MODES.select);
       },
@@ -169,13 +191,16 @@ describe('ObjectEventsProcessor', () => {
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Calculate, useValue: calculate },
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
         { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: MepToastService, useValue: mepToastService },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
@@ -1525,6 +1550,66 @@ describe('ObjectEventsProcessor', () => {
         expect(countedReviewCircle.canvas.discardActiveObject).toHaveBeenCalledOnce();
         expect(countedReviewCircle.canvas.requestRenderAll).toHaveBeenCalledOnce();
       });
+    });
+  });
+
+  describe('handleEndpointSelection', () => {
+    beforeEach(() => {
+      jest.spyOn(ActiveCanvas.canvas, 'discardActiveObject').mockImplementation();
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isSelectingEndpointOnDrawing').mockReturnValue(true);
+    });
+    it('should show warning and discard active object if object does not have endPoint property', () => {
+      const objectWithoutEndpoint = { id: 'test-id' } as FabricObject;
+
+      objectEventsProcessor.onMouseDown({ target: objectWithoutEndpoint });
+
+      expect(mepToastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
+      );
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(autoBranchingManager.connectPointsToEndpoint).not.toHaveBeenCalled();
+    });
+    it('should show warning and discard active object when object has endPoint empty', () => {
+      const objectWithFalseEndpoint = { id: 'test-id' } as FabricObject;
+
+      Object.assign(objectWithFalseEndpoint, { endPoint: '' });
+
+      objectEventsProcessor.onMouseDown({ target: objectWithFalseEndpoint });
+
+      expect(mepToastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
+      );
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(autoBranchingManager.connectPointsToEndpoint).not.toHaveBeenCalled();
+    });
+
+    it('should show warning and discard active object when clicked endpoint is in start points list', () => {
+      const clickedEndpoint = { id: 'testId1' } as FabricObject;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(['testId1', 'testId1']);
+
+      Object.assign(clickedEndpoint, { endPoint: 'testEndpoint1' });
+
+      objectEventsProcessor.onMouseDown({ target: clickedEndpoint });
+
+      expect(mepToastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
+      );
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(autoBranchingManager.connectPointsToEndpoint).not.toHaveBeenCalled();
+    });
+
+    it('should connect points to endpoint, cancel select mode, and discard active object when valid endpoint is selected', () => {
+      const validEndpoint = { id: 'testId3' } as FabricObject;
+      Object.assign(validEndpoint, { endPoint: 'testEndpoint1' });
+      const startPointIds = ['start1', 'start2'];
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(startPointIds);
+
+      objectEventsProcessor.onMouseDown({ target: validEndpoint });
+
+      expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(startPointIds, 'testId3');
+      expect(sharedGraphicalTakeoffFacade.cancelSelectEndpointMode).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(mepToastService.warning).not.toHaveBeenCalled();
     });
   });
 });

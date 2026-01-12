@@ -23,9 +23,12 @@ import {
   MODES,
   SelectionInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
+import { AutoBranchingManager } from '../auto-branching/auto-branching.manager';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
@@ -53,13 +56,16 @@ export class ObjectEventsProcessor {
     private annotationOutlineManager: AnnotationOutlineManager,
     private annotationsApi: AnnotationsApi,
     private annotationSaveProcessor: AnnotationSaveProcessor,
+    private autoBranchingManager: AutoBranchingManager,
     private autocountApi: AutocountApi,
     private calculate: Calculate,
     private fabricAnnotationConverter: FabricAnnotationConverter,
     private legendProcessor: LegendProcessor,
+    private mepToastService: MepToastService,
     private pendingSelectionManager: PendingSelectionManager,
     private selectionRectangleService: SelectionRectangleService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {}
@@ -492,6 +498,11 @@ export class ObjectEventsProcessor {
       return;
     }
 
+    if (this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing()) {
+      this.handleEndpointSelection(object);
+      return;
+    }
+
     const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     if (!activeTool) {
       if (this.objectsToRemove.length === 0) {
@@ -731,5 +742,31 @@ export class ObjectEventsProcessor {
       polygon.left = calcDimensions.left - polygon.strokeWidth / 2;
       polygon.top = calcDimensions.top - polygon.strokeWidth / 2;
     }
+  }
+
+  private handleEndpointSelection(object: FabricObject) {
+    const showInvalidEndpointWarning = () => {
+      this.mepToastService.warning(
+        this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint')
+      );
+    };
+    if (!('endPoint' in object) || !object.endPoint) {
+      showInvalidEndpointWarning();
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
+    }
+
+    const clickedAnnotationId = object.id;
+
+    const startPointIds = this.sharedGraphicalTakeoffFacade.startPointsForConnection();
+    if (startPointIds.includes(clickedAnnotationId)) {
+      showInvalidEndpointWarning();
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
+    }
+
+    this.autoBranchingManager.connectPointsToEndpoint(startPointIds, clickedAnnotationId);
+    this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
+    ActiveCanvas.canvas.discardActiveObject();
   }
 }

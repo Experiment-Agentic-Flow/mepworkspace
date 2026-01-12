@@ -671,7 +671,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorEditsTypicalInSplitWindow()
     {
       _waitHelper.PowerNap("xlarge");
-      List<int> index1 = new List<int> {0, 1};
+      List<int> index1 = new List<int> {1, 2};
       _typicalsHelper.EditTypical(0, index1, typicalsDataList[31], "Area", wbsAreaTag);
     }
 
@@ -717,7 +717,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenAreaWorkbreakdownValuesAndTheTotalLaborHoursInFinalPricingShouldBeUpdated()
     {
       _breakdownFactoringHelper.VerifyUpdatedValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[7]);
-      //_navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _finalPricingPage.IsDownloadEstimateButtonVisible();
       _finalPricingHelper.LaborCalculations(finalPricing[12]);
