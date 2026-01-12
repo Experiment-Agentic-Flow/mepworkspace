@@ -742,11 +742,10 @@ export class SummaryGridComponent implements OnInit {
       source: undefined,
       componentInstanceIds: [...item.id],
     };
-    const itemSource = this.contentViewType == ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;    
+    const itemSource = this.contentViewType == ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;
     switch (item.catalog) {
       case Catalog.ItemLibrary:
       case Catalog.UpcCode:
-      case Catalog.Luckins: //TODO: check if this is the correct catalog
         pricingItem.source = itemSource;
         break;
       default:

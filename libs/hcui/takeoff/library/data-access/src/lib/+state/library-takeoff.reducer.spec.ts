@@ -138,6 +138,16 @@ describe('LibraryTakeoffReducer', () => {
       expect(result.upc).toEqual(upc);
     });
 
+    it('should set the tsi', () => {
+      const tsi = 'tsi';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { itemProps: { tsi: tsi } } } as any)
+      );
+
+      expect(result.tsi).toEqual(tsi);
+    });
+
     [0, 1, 0.5].forEach((discountMultiplier) => {
       it('should set discount multiplier', () => {
         const content = { discountMultiplier } as ContentItem;
