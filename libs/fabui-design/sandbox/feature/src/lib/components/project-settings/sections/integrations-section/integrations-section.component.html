@@ -1,0 +1,218 @@
+<!-- Trimble Connect Integration (Always Connected) -->
+<div class="integration-group">
+  <div class="integration-header">
+    <div class="integration-info">
+      <h4 class="integration-title">Trimble Connect</h4>
+      <p class="integration-description">Cloud-based collaboration and model coordination</p>
+    </div>
+    <div class="integration-toggle">
+      <span class="toggle-label">Connected</span>
+      <button
+        type="button"
+        class="fabui-toggle disabled"
+        role="switch"
+        [class.checked]="true"
+        [attr.aria-checked]="true"
+        disabled
+        title="Trimble Connect integration cannot be disabled">
+        <span class="toggle-thumb"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Show linked project info -->
+  <div class="integration-details">
+    <div class="form-field">
+      <label class="field-label">Connected Project</label>
+      <div class="linked-project-info">
+        <span class="linked-project-name">{{ integrationData().trimbleConnectProjectName || integrationData().trimbleConnectProjectId || 'N/A' }}</span>
+        <span class="linked-project-id">ID: {{ integrationData().trimbleConnectProjectId || 'TC-2024-001' }}</span>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <modus-wc-checkbox
+        label="Auto-sync access permissions from Trimble Connect"
+        [attr.checked]="integrationData().autoSyncAccess ? 'checked' : null"
+        (checkboxClick)="onAutoSyncChange($event)">
+      </modus-wc-checkbox>
+    </div>
+
+    <div class="integration-actions">
+      <modus-wc-button
+        variant="outlined"
+        color="secondary"
+        size="sm"
+        (buttonClick)="trimbleConnectProjectChange.emit()">
+        Change Trimble Connect Project
+      </modus-wc-button>
+    </div>
+
+    @if (showTrimbleConnectWarning()) {
+      <div class="integration-warning">
+        <i class="modus-icons">warning</i>
+        <div class="warning-content">
+          <strong>Warning:</strong> Changing the Trimble Connect project could delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.
+          <div class="warning-actions">
+            <modus-wc-button
+              variant="outlined"
+              color="secondary"
+              size="sm"
+              (buttonClick)="trimbleConnectChangeCancel.emit()">
+              Cancel
+            </modus-wc-button>
+            <modus-wc-button
+              variant="fill"
+              color="danger"
+              size="sm"
+              (buttonClick)="trimbleConnectChangeConfirm.emit()">
+              Yes, Change Project
+            </modus-wc-button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ProjectSight Integration (Toggleable) -->
+<div class="integration-group">
+  <div class="integration-header">
+    <div class="integration-info">
+      <h4 class="integration-title">ProjectSight</h4>
+      <p class="integration-description">Project management and collaboration platform</p>
+    </div>
+    <div class="integration-toggle">
+      <span class="toggle-label">{{ (integrationData().projectSightLinked || showProjectSightConnectOptions()) ? 'Connected' : 'Disconnected' }}</span>
+      <button
+        type="button"
+        class="fabui-toggle"
+        role="switch"
+        [class.checked]="integrationData().projectSightLinked || showProjectSightConnectOptions()"
+        [attr.aria-checked]="integrationData().projectSightLinked || showProjectSightConnectOptions()"
+        [disabled]="showProjectSightDisconnectWarning()"
+        (click)="projectSightToggle.emit()">
+        <span class="toggle-thumb"></span>
+      </button>
+    </div>
+  </div>
+
+  @if (integrationData().projectSightLinked) {
+    <!-- Show linked project info -->
+    <div class="integration-details">
+      @if (showProjectSightDisconnectWarning()) {
+        <div class="integration-warning">
+          <i class="modus-icons">warning</i>
+          <div class="warning-content">
+            <strong>Warning:</strong> Disconnecting from ProjectSight will delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.
+            <div class="warning-actions">
+              <modus-wc-button
+                variant="outlined"
+                color="secondary"
+                size="sm"
+                (buttonClick)="projectSightDisconnectCancel.emit()">
+                Cancel
+              </modus-wc-button>
+              <modus-wc-button
+                variant="fill"
+                color="danger"
+                size="sm"
+                (buttonClick)="projectSightDisconnectConfirm.emit()">
+                Yes, Disconnect
+              </modus-wc-button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="form-field">
+          <label class="field-label">Connected Project</label>
+          <div class="linked-project-info">
+            <span class="linked-project-name">{{ integrationData().projectSightProjectName || 'Downtown Office Complex' }}</span>
+            <span class="linked-project-id">ID: {{ integrationData().projectSightProjectId || 'PS-2024-001' }}</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <modus-wc-select
+            label="Portfolio"
+            placeholder="Select portfolio"
+            [options]="projectSightOptions()"
+            [value]="integrationData().projectSightPortfolio || 'portfolio-1'"
+            (inputChange)="onProjectSightSelectChange($event)">
+          </modus-wc-select>
+        </div>
+
+        <div class="integration-actions">
+          <modus-wc-button
+            variant="outlined"
+            color="secondary"
+            size="sm"
+            (buttonClick)="projectSightLinkChange.emit()">
+            Change ProjectSight Link
+          </modus-wc-button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Show connect options when toggled on but not yet configured -->
+  @if (showProjectSightConnectOptions() && !integrationData().projectSightLinked) {
+    <div class="integration-connect-options">
+      <p class="connect-message">Choose how to connect to ProjectSight:</p>
+
+      <div class="radio-group">
+        <label class="radio-label">
+          <input
+            type="radio"
+            name="projectSightConnectionMode"
+            value="create"
+            [checked]="projectSightConnectionMode() === 'create'"
+            (change)="projectSightModeChange.emit('create')" />
+          Create new ProjectSight project
+        </label>
+        <label class="radio-label">
+          <input
+            type="radio"
+            name="projectSightConnectionMode"
+            value="link"
+            [checked]="projectSightConnectionMode() === 'link'"
+            (change)="projectSightModeChange.emit('link')" />
+          Link to existing ProjectSight project
+        </label>
+      </div>
+
+      <!-- Show portfolio input when Create is selected -->
+      @if (projectSightConnectionMode() === 'create') {
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Portfolio"
+            placeholder="Select or enter portfolio name"
+            [value]="projectSightPortfolio()"
+            helper-text="Projects will be grouped in this portfolio for administration"
+            (valueChange)="onProjectSightPortfolioChange($event)">
+          </modus-wc-text-input>
+        </div>
+        <div class="connect-option-buttons">
+          <modus-wc-button
+            variant="fill"
+            color="primary"
+            size="sm"
+            (buttonClick)="projectSightCreateProject.emit()">
+            <i class="modus-icons button-icon">add</i>
+            Create Project
+          </modus-wc-button>
+        </div>
+      }
+
+      <!-- Show project selector when Link is selected -->
+      @if (projectSightConnectionMode() === 'link') {
+        <div class="form-field">
+          <label class="field-label">Select Project</label>
+          <div class="empty-state-box">
+            <p class="empty-state-text">No ProjectSight projects available</p>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

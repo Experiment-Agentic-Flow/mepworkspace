@@ -2,13 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui-design/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { BehaviorSubject } from 'rxjs';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProjectDetailsComponent } from './project-details.component';
 
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
   let fixture: ComponentFixture<ProjectDetailsComponent>;
   let mockProjectsFacade: Partial<ProjectsFacade>;
+  let mockDataAccessFacade: Partial<DataAccessFacade>;
   let mockRouter: Partial<Router>;
   let mockActivatedRoute: any;
   let projectsSubject: BehaviorSubject<Partial<Project>[]>;
@@ -50,6 +52,14 @@ describe('ProjectDetailsComponent', () => {
       getProjects: jest.fn(),
     };
 
+    // Create mock DataAccessFacade for ProjectDetailsSidebarComponent
+    mockDataAccessFacade = {
+      locationRegionPicklist$: of([
+        { key: 'US-CA', value: 'California' },
+        { key: 'US-NY', value: 'New York' },
+      ]),
+    };
+
     // Create mock Router
     mockRouter = {
       navigate: jest.fn(),
@@ -68,6 +78,7 @@ describe('ProjectDetailsComponent', () => {
       imports: [ProjectDetailsComponent],
       providers: [
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
+        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],

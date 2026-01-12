@@ -246,18 +246,10 @@
         filter: saturate(1);
       }
       
-      // Show quick view button on thumbnail hover
-      .card-quick-view-btn {
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
-      }
-      
-      // Show settings button on thumbnail hover
+      // Buttons are now always visible, just enhance on hover
+      .card-quick-view-btn,
       .card-settings-btn {
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
+        opacity: 1; // Fully opaque on card hover
       }
     }
   }
@@ -283,9 +275,9 @@
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-  opacity: 0;
-  transform: scale(0.9);
-  pointer-events: none;
+  opacity: 0.85; // Always visible with slight transparency
+  transform: scale(1);
+  pointer-events: auto; // Always clickable
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   z-index: 10; // Above thumbnail image
   
@@ -298,6 +290,7 @@
     background-color: var(--modus-wc-color-base-100, #fff);
     color: var(--modus-wc-color-primary, #0063a3);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    opacity: 1; // Fully opaque on hover
   }
   
   &:active {
@@ -327,9 +320,9 @@
   position: absolute;
   top: 0.5rem;
   right: 3rem; // To the left of settings button
-  opacity: 0;
-  transform: scale(0.9);
-  pointer-events: none;
+  opacity: 0.85; // Always visible with slight transparency
+  transform: scale(1);
+  pointer-events: auto; // Always clickable
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   z-index: 10; // Above thumbnail image
   
@@ -342,6 +335,7 @@
     background-color: var(--modus-wc-color-base-100, #fff);
     color: var(--modus-wc-color-primary, #0063a3);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    opacity: 1; // Fully opaque on hover
   }
   
   &:active {

@@ -336,6 +336,20 @@ const generateTestProjects = (): Project[] => {
   const cities = ['New York', 'Chicago', 'Boston', 'Los Angeles', 'Seattle', 'Austin', 'Denver', 'Miami', 'Portland', 'Phoenix'];
   const states = ['NY', 'IL', 'MA', 'CA', 'WA', 'TX', 'CO', 'FL', 'OR', 'AZ'];
   
+  // Pool of construction/building project photos from Unsplash
+  const projectPhotos = [
+    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80', // Office building
+    'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80', // Industrial facility
+    'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80', // Construction site
+    'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80', // Hospital/Medical
+    'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80', // University building
+    'https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=800&q=80', // Modern architecture
+    'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80', // Residential building
+    'https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=80', // Shopping center
+    'https://images.unsplash.com/photo-1529408632839-a54952c491e5?w=800&q=80', // Glass building
+    'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80', // High-rise construction
+  ];
+  
   for (let i = 7; i <= 200; i++) {
     const paddedNum = String(i).padStart(3, '0');
     const statusIndex = i % statuses.length;
@@ -343,6 +357,7 @@ const generateTestProjects = (): Project[] => {
     const typeIndex = i % projectTypes.length;
     const materialIndex = i % materialTypes.length;
     const cityIndex = i % cities.length;
+    const photoIndex = i % projectPhotos.length;
     
     testProjects.push({
       id: `PROJ-${paddedNum}`,
@@ -365,6 +380,7 @@ const generateTestProjects = (): Project[] => {
       projectManager: i % 2 === 0 ? 'Amanda Brown' : 'David Wilson',
       foreman: i % 3 === 0 ? 'John Smith' : 'Michael Chen',
       generalContractor: `Test Contractor ${i % 5}`,
+      projectPhoto: projectPhotos[photoIndex],
       color: `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`,
       tags: [`Project-${i}`, projectTypes[typeIndex], materialTypes[materialIndex]],
       buildingType: i % 3 === 0 ? 'commercial' : i % 3 === 1 ? 'industrial' : 'residential',

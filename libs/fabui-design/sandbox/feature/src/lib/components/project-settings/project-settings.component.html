@@ -1,26 +1,9 @@
 <div class="project-settings-container" [class.standalone-mode]="isStandalonePage()">
   <!-- Page Header (for standalone page) -->
-  @if (isStandalonePage()) {
-    <div class="settings-page-header">
-      <div class="header-content">
-        <div class="header-title-section">
-          <!-- Back Button -->
-          <button 
-            class="back-button"
-            aria-label="Back to Project"
-            (click)="onBackToProject()">
-            <i class="modus-icons">arrow_back</i>
-          </button>
-          
-          <!-- Title -->
-          <div>
-            <h1 class="page-title">Project Details</h1>
-            <p class="subtitle">Configure project information and preferences</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
+  <fabui-project-settings-header
+    [isStandalone]="isStandalonePage()"
+    (backClicked)="onBackToProject()">
+  </fabui-project-settings-header>
 
   <!-- Settings Layout with Side Navigation -->
   <fabui-settings-layout
@@ -35,186 +18,34 @@
           <h2 class="section-main-title">Basics</h2>
           <p class="section-main-description">Configure basic project information and settings</p>
           
-          <!-- General Information -->
-          <div class="settings-section">
-            <div class="section-content">
-              
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Project Name"
-                  placeholder="Enter project name"
-                  [value]="project().name"
-                  [required]="true"
-                  [feedback]="validationErrors().name ? { level: 'error', message: validationErrors().name } : undefined"
-                  (inputChange)="onModusInputChange('name', $event)"
-                ></modus-wc-text-input>
-              </div>
-
-              <!-- Project Number Components -->
-              <div class="form-row form-row-three">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Prefix"
-                    placeholder="Prefix"
-                    [value]="project().prefix || ''"
-                    (inputChange)="onModusInputChange('prefix', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Sequence"
-                    placeholder="Sequence"
-                    [value]="project().sequence || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().sequence ? { level: 'error', message: validationErrors().sequence } : undefined"
-                    (inputChange)="onModusInputChange('sequence', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Suffix"
-                    placeholder="Suffix"
-                    [value]="project().suffix || ''"
-                    (inputChange)="onModusInputChange('suffix', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-              
-              <div class="form-field">
-                <modus-wc-text-input
-                  class="project-number-field"
-                  label="Project Number"
-                  placeholder="Auto-generated from prefix-sequence-suffix"
-                  [value]="projectNumber()"
-                  [disabled]="true"
-                ></modus-wc-text-input>
-              </div>
-
-              <!-- Project Photo -->
-              <div class="form-field">
-                <label class="field-label">Project Photo</label>
-                <div class="photo-upload-container">
-                  <div class="photo-placeholder">
-                    @if (project().projectPhoto) {
-                      <img [src]="project().projectPhoto" alt="Project photo" class="photo-preview" />
-                    } @else {
-                      <svg class="photo-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19Z" fill="currentColor"/>
-                        <path d="M14.5 11L11 15.51L8.5 12.5L5 17H19L14.5 11Z" fill="currentColor"/>
-                      </svg>
-                    }
-                  </div>
-                  <input 
-                    #photoFileInput
-                    type="file" 
-                    accept="image/*" 
-                    style="display: none"
-                    (change)="onPhotoSelected($event)" />
-                  <button type="button" class="upload-button" (click)="photoFileInput.click()">Upload</button>
-                </div>
-                <p class="field-helper-text">A photo helps team members recognize the project</p>
-              </div>
-
-              <!-- Project Color -->
-              <div class="form-field">
-                <label class="field-label">Project Color</label>
-                <div class="color-swatches">
-                  @for (color of projectColors; track color) {
-                    <button
-                      type="button"
-                      class="color-swatch"
-                      [class.selected]="project().color === color"
-                      [style.background-color]="color"
-                      [title]="color"
-                      (click)="onProjectColorSelect(color)">
-                      @if (project().color === color) {
-                        <i class="modus-icons check-icon">check</i>
-                      }
-                    </button>
-                  }
-                </div>
-                <p class="field-helper-text">A color helps visually identify the project in lists and views</p>
-              </div>
-
-              <!-- Start Date & End Date -->
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-date
-                    label="Start Date"
-                    [value]="project().startDate"
-                    [required]="true"
-                    [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
-                    (inputChange)="onModusDateChange('startDate', $event)"
-                  ></modus-wc-date>
-                </div>
-                <div class="form-field">
-                  <modus-wc-date
-                    label="End Date"
-                    [value]="project().estimatedCompletion"
-                    [required]="true"
-                    [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
-                    (inputChange)="onModusDateChange('estimatedCompletion', $event)"
-                  ></modus-wc-date>
-                </div>
-              </div>
-
-              <!-- Project Type -->
-              <div class="form-field">
-                <modus-wc-select
-                  label="Project Type"
-                  placeholder="Please select"
-                  [options]="projectTypeSelectOptions"
-                  [value]="project().projectType || ''"
-                  [required]="true"
-                  [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : undefined"
-                  (inputChange)="onModusSelectChange('projectType', $event)"
-                ></modus-wc-select>
-              </div>
-
-              <!-- General Contractor -->
-              <div class="form-field">
-                <label class="field-label">General Contractor</label>
-                <div class="contact-input-wrapper">
-                  <modus-wc-text-input
-                    placeholder="Enter or select general contractor"
-                    [value]="project().generalContractor || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
-                    (inputChange)="onContactInputChange('gc', $event)"
-                    (blur)="onContactInputBlur('gc')"
-                    (focus)="toggleContactDropdown('gc')"
-                  ></modus-wc-text-input>
-                  
-                  @if (showGCDropdown() && getFilteredContacts('gc').length > 0) {
-                    <div class="contact-dropdown">
-                      @for (contact of getFilteredContacts('gc'); track contact.name) {
-                        <div class="contact-option" (click)="selectContact('gc', contact.name)">
-                          <div class="contact-avatar">{{ contact.initials }}</div>
-                          <div class="contact-info">
-                            <span class="contact-name">{{ contact.name }}</span>
-                            @if (contact.roles.includes('gc')) {
-                              <span class="contact-role-badge">Previously used as GC</span>
-                            }
-                          </div>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
-
-              <!-- Description -->
-              <div class="form-field">
-                <modus-wc-textarea
-                  label="Description"
-                  placeholder="Enter project description"
-                  [value]="project().description || ''"
-                  rows="4"
-                  (inputChange)="onModusInputChange('description', $event)"
-                ></modus-wc-textarea>
-              </div>
-            </div>
-          </div>
+          <fabui-general-section
+            [initialData]="{
+              name: project().name,
+              prefix: project().prefix,
+              sequence: project().sequence,
+              suffix: project().suffix,
+              startDate: project().startDate,
+              estimatedCompletion: project().estimatedCompletion,
+              projectType: project().projectType,
+              generalContractor: project().generalContractor,
+              description: project().description,
+              projectPhoto: project().projectPhoto,
+              color: project().color
+            }"
+            [projectColors]="projectColors"
+            [projectTypeOptions]="projectTypeSelectOptions"
+            [savedContacts]="savedContacts()"
+            [validationErrors]="validationErrors()"
+            [showGCDropdown]="showGCDropdown()"
+            (valueChange)="onGeneralSectionChange($event)"
+            (validityChange)="onGeneralSectionValidityChange($event)"
+            (photoSelected)="onPhotoSelectedFromSection($event)"
+            (colorSelected)="onProjectColorSelect($event)"
+            (gcFocus)="toggleContactDropdown('gc')"
+            (gcBlur)="onContactInputBlur('gc')"
+            (gcContactSelected)="selectContact('gc', $event)"
+            (gcInputChange)="onContactInputChange('gc', { detail: $event })">
+          </fabui-general-section>
 
           <!-- Action Buttons -->
           <div class="settings-actions">
@@ -237,79 +68,23 @@
       }
 
       <!-- Team & Access Section (Placeholder) -->
-      <!-- Location Section -->
+      <!-- Site Address Section -->
       @if (activeSection() === 'location') {
         <div class="content-section">
-          <h2 class="section-main-title">Location</h2>
-          <p class="section-main-description">Configure project location and address information</p>
+          <h2 class="section-main-title">Site Address</h2>
+          <p class="section-main-description">Configure project site address information</p>
           
-          <div class="settings-section">
-            <div class="section-content">
-              
-              <!-- Region / Location -->
-              <div class="form-field">
-                <modus-wc-select
-                  label="Region / Location"
-                  placeholder="Please select"
-                  [options]="locationOptions"
-                  [value]="project().locationRegion || ''"
-                  [required]="true"
-                  [feedback]="validationErrors().locationRegion ? { level: 'error', message: validationErrors().locationRegion } : undefined"
-                  (inputChange)="onModusSelectChange('locationRegion', $event)"
-                ></modus-wc-select>
-              </div>
-              
-              <!-- Address Line 1 -->
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Address Line 1"
-                  placeholder="Street address"
-                  [value]="project().addressLine1 || ''"
-                  (valueChange)="onModusTextInputChange('addressLine1', $event)"
-                ></modus-wc-text-input>
-              </div>
-
-              <!-- Address Line 2 -->
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Address Line 2"
-                  placeholder="Apartment, suite, unit, building, floor, etc."
-                  [value]="project().addressLine2 || ''"
-                  (valueChange)="onModusTextInputChange('addressLine2', $event)"
-                ></modus-wc-text-input>
-              </div>
-
-              <!-- City and State -->
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="City"
-                    placeholder="City"
-                    [value]="project().city || ''"
-                    (valueChange)="onModusTextInputChange('city', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="State / Province"
-                    placeholder="State or Province"
-                    [value]="project().state || ''"
-                    (valueChange)="onModusTextInputChange('state', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-
-              <!-- Postal Code -->
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Postal Code"
-                  placeholder="ZIP or postal code"
-                  [value]="project().postalCode || ''"
-                  (valueChange)="onModusTextInputChange('postalCode', $event)"
-                ></modus-wc-text-input>
-              </div>
-            </div>
-          </div>
+          <fabui-location-section
+            [initialData]="{
+              addressLine1: project().addressLine1,
+              addressLine2: project().addressLine2,
+              city: project().city,
+              state: project().state,
+              postalCode: project().postalCode
+            }"
+            (valueChange)="onLocationSectionChange($event)"
+            (validityChange)="onLocationSectionValidityChange($event)">
+          </fabui-location-section>
           
           <!-- Action Buttons -->
           <div class="settings-actions">
@@ -337,226 +112,35 @@
           <h2 class="section-main-title">Integrations</h2>
           <p class="section-main-description">Manage connections to external tools and services</p>
           
-          <!-- Trimble Connect Integration (Always Connected) -->
-          <div class="integration-group">
-            <div class="integration-header">
-              <div class="integration-info">
-                <h4 class="integration-title">Trimble Connect</h4>
-                <p class="integration-description">Cloud-based collaboration and model coordination</p>
-              </div>
-              <div class="integration-toggle">
-                <span class="toggle-label">Connected</span>
-                <button
-                  type="button"
-                  class="fabui-toggle disabled"
-                  role="switch"
-                  [class.checked]="true"
-                  [attr.aria-checked]="true"
-                  disabled
-                  title="Trimble Connect integration cannot be disabled">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-            </div>
-            
-            <!-- Show linked project info -->
-            <div class="integration-details">
-              <div class="form-field">
-                <label class="field-label">Connected Project</label>
-                <div class="linked-project-info">
-                  <span class="linked-project-name">{{ project().name }}</span>
-                  <span class="linked-project-id">ID: {{ project().trimbleConnectProjectId || 'TC-2024-001' }}</span>
-                </div>
-              </div>
-              
-              <div class="form-field">
-                <modus-wc-checkbox
-                  label="Auto-sync access permissions from Trimble Connect"
-                  [checked]="project().autoSyncAccess || false"
-                  (checkboxChange)="onModusCheckboxChange('autoSyncAccess', $event)"
-                ></modus-wc-checkbox>
-              </div>
-              
-              <div class="integration-actions">
-                <modus-wc-button
-                  variant="outlined"
-                  color="secondary"
-                  size="sm"
-                  (buttonClick)="onChangeTrimbleConnectProject()">
-                  Change Trimble Connect Project
-                </modus-wc-button>
-              </div>
-              
-              @if (showTrimbleConnectWarning()) {
-                <div class="integration-warning">
-                  <i class="modus-icons">warning</i>
-                  <div class="warning-content">
-                    <strong>Warning:</strong> Changing the Trimble Connect project could delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.
-                    <div class="warning-actions">
-                      <modus-wc-button
-                        variant="outlined"
-                        color="secondary"
-                        size="sm"
-                        (buttonClick)="onCancelTrimbleConnectChange()">
-                        Cancel
-                      </modus-wc-button>
-                      <modus-wc-button
-                        variant="fill"
-                        color="danger"
-                        size="sm"
-                        (buttonClick)="onConfirmTrimbleConnectChange()">
-                        Yes, Change Project
-                      </modus-wc-button>
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <!-- ProjectSight Integration (Toggleable) -->
-          <div class="integration-group">
-            <div class="integration-header">
-              <div class="integration-info">
-                <h4 class="integration-title">ProjectSight</h4>
-                <p class="integration-description">Project management and collaboration platform</p>
-              </div>
-              <div class="integration-toggle">
-                <span class="toggle-label">{{ (project().projectSightLinked || showProjectSightConnectOptions()) ? 'Connected' : 'Disconnected' }}</span>
-                <button
-                  type="button"
-                  class="fabui-toggle"
-                  role="switch"
-                  [class.checked]="project().projectSightLinked || showProjectSightConnectOptions()"
-                  [attr.aria-checked]="project().projectSightLinked || showProjectSightConnectOptions()"
-                  [disabled]="showProjectSightDisconnectWarning()"
-                  (click)="toggleProjectSightIntegration()">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-            </div>
-            
-            @if (project().projectSightLinked) {
-              <!-- Show linked project info -->
-              <div class="integration-details">
-                @if (showProjectSightDisconnectWarning()) {
-                  <div class="integration-warning">
-                    <i class="modus-icons">warning</i>
-                    <div class="warning-content">
-                      <strong>Warning:</strong> Disconnecting from ProjectSight will delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.
-                      <div class="warning-actions">
-                        <modus-wc-button
-                          variant="outlined"
-                          color="secondary"
-                          size="sm"
-                          (buttonClick)="onCancelProjectSightDisconnect()">
-                          Cancel
-                        </modus-wc-button>
-                        <modus-wc-button
-                          variant="fill"
-                          color="danger"
-                          size="sm"
-                          (buttonClick)="onConfirmProjectSightDisconnect()">
-                          Yes, Disconnect
-                        </modus-wc-button>
-                      </div>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="form-field">
-                    <label class="field-label">Connected Project</label>
-                    <div class="linked-project-info">
-                      <span class="linked-project-name">{{ project().projectSightProjectName || 'Downtown Office Complex' }}</span>
-                      <span class="linked-project-id">ID: {{ project().projectSightProjectId || 'PS-2024-001' }}</span>
-                    </div>
-                  </div>
-                  
-                  <div class="form-field">
-                    <modus-wc-select
-                      label="Portfolio"
-                      placeholder="Select portfolio"
-                      [options]="projectSightOptions"
-                      [value]="project().projectSightPortfolio || 'portfolio-1'"
-                      (inputChange)="onModusSelectChange('projectSightPortfolio', $event)"
-                    ></modus-wc-select>
-                  </div>
-                  
-                  <div class="integration-actions">
-                    <modus-wc-button
-                      variant="outlined"
-                      color="secondary"
-                      size="sm"
-                      (buttonClick)="onChangeProjectSightLink()">
-                      Change ProjectSight Link
-                    </modus-wc-button>
-                  </div>
-                }
-              </div>
-            }
-            
-            <!-- Show connect options when toggled on but not yet configured -->
-            @if (showProjectSightConnectOptions() && !project().projectSightLinked) {
-              <div class="integration-connect-options">
-                <p class="connect-message">Choose how to connect to ProjectSight:</p>
-                
-                <div class="radio-group">
-                  <label class="radio-label">
-                    <input
-                      type="radio"
-                      name="projectSightConnectionMode"
-                      value="create"
-                      [checked]="projectSightConnectionMode() === 'create'"
-                      (change)="onProjectSightModeChange('create')"
-                    />
-                    Create new ProjectSight project
-                  </label>
-                  <label class="radio-label">
-                    <input
-                      type="radio"
-                      name="projectSightConnectionMode"
-                      value="link"
-                      [checked]="projectSightConnectionMode() === 'link'"
-                      (change)="onProjectSightModeChange('link')"
-                    />
-                    Link to existing ProjectSight project
-                  </label>
-                </div>
-
-                <!-- Show portfolio input when Create is selected -->
-                @if (projectSightConnectionMode() === 'create') {
-                  <div class="form-field">
-                    <modus-wc-text-input
-                      label="Portfolio"
-                      placeholder="Select or enter portfolio name"
-                      [value]="projectSightPortfolio()"
-                      helper-text="Projects will be grouped in this portfolio for administration"
-                      (valueChange)="onProjectSightPortfolioChange($event)"
-                    ></modus-wc-text-input>
-                  </div>
-                  <div class="connect-option-buttons">
-                    <modus-wc-button
-                      variant="fill"
-                      color="primary"
-                      size="sm"
-                      (buttonClick)="onCreateNewProjectSightProject()">
-                      <i class="modus-icons button-icon">add</i>
-                      Create Project
-                    </modus-wc-button>
-                  </div>
-                }
-
-                <!-- Show project selector when Link is selected -->
-                @if (projectSightConnectionMode() === 'link') {
-                  <div class="form-field">
-                    <label class="field-label">Select Project</label>
-                    <div class="empty-state-box">
-                      <p class="empty-state-text">No ProjectSight projects available</p>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
+          <fabui-integrations-section
+            [integrationData]="{
+              trimbleConnectLinked: project().trimbleConnectLinked || true,
+              trimbleConnectProjectName: project().trimbleConnectProjectName || project().name,
+              trimbleConnectProjectId: project().trimbleConnectProjectId,
+              autoSyncAccess: project().autoSyncAccess,
+              projectSightLinked: project().projectSightLinked || false,
+              projectSightProjectName: project().projectSightProjectName,
+              projectSightProjectId: project().projectSightProjectId,
+              projectSightPortfolio: project().projectSightPortfolio
+            }"
+            [showTrimbleConnectWarning]="showTrimbleConnectWarning()"
+            [showProjectSightConnectOptions]="showProjectSightConnectOptions()"
+            [showProjectSightDisconnectWarning]="showProjectSightDisconnectWarning()"
+            [projectSightConnectionMode]="projectSightConnectionMode()"
+            [projectSightPortfolio]="projectSightPortfolio()"
+            [projectSightOptions]="projectSightOptions"
+            (trimbleConnectProjectChange)="onChangeTrimbleConnectProject()"
+            (trimbleConnectChangeCancel)="onCancelTrimbleConnectChange()"
+            (trimbleConnectChangeConfirm)="onConfirmTrimbleConnectChange()"
+            (autoSyncChange)="onModusCheckboxChange('autoSyncAccess', { detail: $event })"
+            (projectSightToggle)="toggleProjectSightIntegration()"
+            (projectSightModeChange)="onProjectSightModeChange($event)"
+            (projectSightPortfolioChange)="onProjectSightPortfolioChange($event)"
+            (projectSightDisconnectCancel)="onCancelProjectSightDisconnect()"
+            (projectSightDisconnectConfirm)="onConfirmProjectSightDisconnect()"
+            (projectSightLinkChange)="onChangeProjectSightLink()"
+            (projectSightCreateProject)="onCreateNewProjectSightProject()">
+          </fabui-integrations-section>
           
           <!-- Action Buttons -->
           <div class="settings-actions">
@@ -581,366 +165,27 @@
       <!-- Users Section -->
       @if (activeSection() === 'users') {
         <div class="content-section">
-          <div class="section-title">
-            <div>
-              <h2>Users</h2>
-              <p class="section-description">
-                {{ usersCount() }} users total
-                @if (conflictCount() > 0) {
-                  <span class="conflict-warning">
-                    • <i class="modus-icons">warning</i> {{ conflictCount() }} with permission conflicts
-                  </span>
-                }
-              </p>
-            </div>
-            <modus-wc-button color="primary" (buttonClick)="onInviteUser()">
-              <i class="modus-icons button-icon">person_add</i>
-              Add User
-            </modus-wc-button>
-          </div>
-
-          <!-- Sync Status Panel -->
-          <div class="sync-status-panel">
-            <div class="sync-panel-header">
-              <h3 class="sync-panel-title">
-                <i class="modus-icons">sync</i>
-                Permission Sync Status
-              </h3>
-              @if (conflictCount() > 0) {
-                <modus-wc-button
-                  variant="outlined"
-                  color="danger"
-                  size="sm"
-                  (buttonClick)="resolveAllConflicts('use-corsa')">
-                  <i class="modus-icons button-icon">warning</i>
-                  Resolve All Conflicts ({{ conflictCount() }})
-                </modus-wc-button>
-              }
-            </div>
-
-            <div class="sync-systems-grid">
-              @for (syncStatus of syncStatuses(); track syncStatus.system) {
-                <div class="sync-system-card" [class.has-conflicts]="syncStatus.conflictCount > 0">
-                  <div class="sync-system-header">
-                    <div class="sync-system-icon">
-                      <i class="modus-icons">{{ syncStatus.system === 'trimble_connect' ? 'cloud' : 'folder_project' }}</i>
-                    </div>
-                    <div class="sync-system-info">
-                      <h4 class="sync-system-name">{{ getSystemDisplayName(syncStatus.system) }}</h4>
-                      @if (syncStatus.isConnected) {
-                        <span class="sync-project-name">{{ syncStatus.projectName }}</span>
-                      }
-                    </div>
-                    <fabui-status-badge [isConnected]="syncStatus.isConnected"></fabui-status-badge>
-                  </div>
-
-                  @if (syncStatus.isConnected) {
-                    <div class="sync-system-stats">
-                      <div class="sync-stat">
-                        <span class="stat-value">{{ syncStatus.usersSynced }}</span>
-                        <span class="stat-label">users synced</span>
-                      </div>
-                      <div class="sync-stat" [class.conflict-stat]="syncStatus.conflictCount > 0">
-                        @if (syncStatus.conflictCount > 0) {
-                          <span class="stat-value conflict-value">
-                            <i class="modus-icons">warning</i>
-                            {{ syncStatus.conflictCount }}
-                          </span>
-                          <span class="stat-label">conflicts</span>
-                        } @else {
-                          <span class="stat-value success-value">
-                            <i class="modus-icons">check_circle</i>
-                          </span>
-                          <span class="stat-label">no conflicts</span>
-                        }
-                      </div>
-                      <div class="sync-stat">
-                        <span class="stat-value">{{ formatSyncTime(syncStatus.lastSyncedAt) }}</span>
-                        <span class="stat-label">last synced</span>
-                      </div>
-                    </div>
-
-                    <div class="sync-system-actions">
-                      <modus-wc-button
-                        variant="outlined"
-                        color="secondary"
-                        size="sm"
-                        (buttonClick)="syncNow(syncStatus.system)">
-                        <i class="modus-icons button-icon">refresh</i>
-                        Sync Now
-                      </modus-wc-button>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-
-          <div class="users-panel">
-            <!-- Filter Toolbar -->
-            <div class="users-filter-toolbar">
-              <div class="toolbar-main">
-                <!-- Filter Toggle Group -->
-                <div class="filter-toggle-group">
-                  <modus-wc-button
-                    [variant]="userFilterMode() === 'all' ? 'fill' : 'outlined'"
-                    color="tertiary"
-                    size="md"
-                    (buttonClick)="userFilterMode.set('all')">
-                    All
-                  </modus-wc-button>
-                  <modus-wc-button
-                    [variant]="userFilterMode() === 'conflicts' ? 'fill' : 'outlined'"
-                    [color]="userFilterMode() === 'conflicts' ? 'danger' : 'tertiary'"
-                    size="md"
-                    (buttonClick)="userFilterMode.set('conflicts')">
-                    <i class="modus-icons">warning</i>
-                    Conflicts
-                  </modus-wc-button>
-                  <modus-wc-button
-                    [variant]="userFilterMode() === 'synced' ? 'fill' : 'outlined'"
-                    [color]="userFilterMode() === 'synced' ? 'success' : 'tertiary'"
-                    size="md"
-                    (buttonClick)="userFilterMode.set('synced')">
-                    Synced
-                  </modus-wc-button>
-                  <modus-wc-button
-                    [variant]="userFilterMode() === 'corsa-only' ? 'fill' : 'outlined'"
-                    color="tertiary"
-                    size="md"
-                    (buttonClick)="userFilterMode.set('corsa-only')">
-                    Corsa Only
-                  </modus-wc-button>
-                </div>
-
-                <!-- Search Input -->
-                <div class="search-input-wrapper">
-                  <i class="modus-icons search-icon">search</i>
-                  <modus-wc-text-input
-                    [value]="userSearchQuery()"
-                    (valueChange)="userSearchQuery.set($event.detail)"
-                    placeholder="Search users..."
-                    size="medium">
-                  </modus-wc-text-input>
-                </div>
-
-                <!-- User Count -->
-                <div class="toolbar-section user-count">
-                  <span class="count-text">{{ filteredUsers().length }} of {{ usersCount() }} users</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Users List -->
-            <div class="users-list">
-              @for (user of filteredUsers(); track user.id) {
-                <div class="user-card" [class.has-conflict]="user.conflictStatus === 'conflict'">
-                  <div class="user-avatar-circle">
-                    <i class="modus-icons">person</i>
-                  </div>
-                  <div class="user-info">
-                    <div class="user-main-info">
-                      <h3 class="user-name">{{ user.name }}</h3>
-                      <modus-wc-badge [color]="getConflictStatusColor(user.conflictStatus)" size="md">
-                        {{ getConflictStatusLabel(user.conflictStatus) }}
-                      </modus-wc-badge>
-                    </div>
-                    <p class="user-email">{{ user.email }}</p>
-                    
-                    <!-- Corsa Role -->
-                    <div class="user-role-section">
-                      <div class="role-row corsa-role">
-                        <span class="role-system">Corsa:</span>
-                        <span class="role-value">{{ user.role }}</span>
-                      </div>
-                      
-                      <!-- External Roles -->
-                      @if (user.externalRoles && user.externalRoles.length > 0) {
-                        @for (extRole of user.externalRoles; track extRole.system) {
-                          <div class="role-row external-role" [class.conflict]="!extRole.isEquivalent">
-                            <span class="role-system">
-                              {{ extRole.system === 'trimble_connect' ? 'Connect' : 'ProjectSight' }}:
-                            </span>
-                            <span class="role-value">{{ extRole.role }}</span>
-                            @if (extRole.isEquivalent) {
-                              <i class="modus-icons role-status-icon success">check_circle</i>
-                            } @else {
-                              <i class="modus-icons role-status-icon warning">warning</i>
-                              <span class="expected-role">(expected: {{ extRole.expectedRole }})</span>
-                            }
-                          </div>
-                        }
-                      } @else {
-                        <div class="role-row no-external">
-                          <span class="no-external-text">Not linked to external systems</span>
-                        </div>
-                      }
-                    </div>
-                    
-                    <div class="user-meta">
-                      <span class="meta-item">
-                        <i class="modus-icons meta-icon">verified</i>
-                        {{ user.licenseType }}
-                      </span>
-                      <span class="meta-item">
-                        <i class="modus-icons meta-icon">schedule</i>
-                        Last active: {{ formatDate(user.lastActive) }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="user-actions">
-                    @if (user.conflictStatus === 'conflict') {
-                      <modus-wc-button
-                        variant="fill"
-                        color="danger"
-                        size="sm"
-                        (buttonClick)="openConflictResolution(user)">
-                        <i class="modus-icons button-icon">warning</i>
-                        Resolve
-                      </modus-wc-button>
-                    }
-                    <modus-wc-button
-                      variant="outlined"
-                      color="secondary"
-                      size="sm"
-                      (buttonClick)="onEditUser(user)">
-                      Edit
-                    </modus-wc-button>
-                    @if (user.status === 'active') {
-                      <modus-wc-button
-                        variant="outlined"
-                        color="danger"
-                        size="sm"
-                        (buttonClick)="onDeactivateUser(user)">
-                        Remove
-                      </modus-wc-button>
-                    }
-                  </div>
-                </div>
-              } @empty {
-                <div class="empty-state">
-                  <i class="modus-icons">people</i>
-                  <h3>No users found</h3>
-                  <p>Try adjusting your search or filter criteria</p>
-                </div>
-              }
-            </div>
-          </div>
+          <fabui-users-section
+            [users]="users()"
+            [syncStatuses]="syncStatuses()"
+            [usersCount]="usersCount()"
+            [conflictCount]="conflictCount()"
+            [userFilterMode]="userFilterMode()"
+            [userSearchQuery]="userSearchQuery()"
+            [showConflictModal]="showConflictModal()"
+            [selectedUserForResolution]="selectedUserForResolution()"
+            (inviteUser)="onInviteUser()"
+            (resolveAllConflicts)="resolveAllConflicts($event)"
+            (syncNow)="syncNow($event)"
+            (filterModeChange)="userFilterMode.set($event)"
+            (searchQueryChange)="userSearchQuery.set($event)"
+            (openConflictResolution)="openConflictResolution($event)"
+            (editUser)="onEditUser($event)"
+            (deactivateUser)="onDeactivateUser($event)"
+            (resolveConflict)="resolveConflict($event.user, $event.resolution)"
+            (closeConflictModal)="closeConflictModal()">
+          </fabui-users-section>
         </div>
-
-        <!-- Conflict Resolution Modal -->
-        @if (showConflictModal() && selectedUserForResolution()) {
-          <div class="modal-overlay" (click)="closeConflictModal()">
-            <div class="conflict-modal" (click)="$event.stopPropagation()">
-              <div class="modal-header">
-                <h2>
-                  <i class="modus-icons">warning</i>
-                  Resolve Permission Conflict
-                </h2>
-                <button class="modal-close" (click)="closeConflictModal()">
-                  <i class="modus-icons">close</i>
-                </button>
-              </div>
-
-              <div class="modal-body">
-                <div class="user-summary">
-                  <div class="user-avatar-circle">
-                    <i class="modus-icons">person</i>
-                  </div>
-                  <div>
-                    <h3>{{ selectedUserForResolution()?.name }}</h3>
-                    <p>{{ selectedUserForResolution()?.email }}</p>
-                  </div>
-                </div>
-
-                <div class="permission-comparison">
-                  <h4>Permission Comparison</h4>
-                  <table class="comparison-table">
-                    <thead>
-                      <tr>
-                        <th>System</th>
-                        <th>Current Role</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr class="corsa-row">
-                        <td><strong>Corsa</strong></td>
-                        <td>{{ selectedUserForResolution()?.role }}</td>
-                        <td>
-                          <span class="status-badge enforced">
-                            <i class="modus-icons">check_circle</i> Enforced
-                          </span>
-                        </td>
-                      </tr>
-                      @for (extRole of selectedUserForResolution()?.externalRoles; track extRole.system) {
-                        <tr [class.conflict-row]="!extRole.isEquivalent">
-                          <td>{{ getSystemDisplayName(extRole.system) }}</td>
-                          <td>{{ extRole.role }}</td>
-                          <td>
-                            @if (extRole.isEquivalent) {
-                              <span class="status-badge equivalent">
-                                <i class="modus-icons">check_circle</i> Equivalent
-                              </span>
-                            } @else {
-                              <span class="status-badge mismatched">
-                                <i class="modus-icons">warning</i> Mismatched
-                              </span>
-                            }
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-
-                <div class="resolution-options">
-                  <h4>How would you like to resolve this?</h4>
-                  
-                  <div class="resolution-option" (click)="resolveConflict(selectedUserForResolution()!, 'use-corsa')">
-                    <div class="option-radio">
-                      <i class="modus-icons">radio_button_unchecked</i>
-                    </div>
-                    <div class="option-content">
-                      <h5>Use Corsa role for all systems</h5>
-                      <p>Request external admins to update permissions to match Corsa</p>
-                    </div>
-                  </div>
-                  
-                  @for (extRole of selectedUserForResolution()?.externalRoles; track extRole.system) {
-                    @if (!extRole.isEquivalent) {
-                      <div class="resolution-option" (click)="resolveConflict(selectedUserForResolution()!, extRole.system === 'trimble_connect' ? 'use-connect' : 'use-projectsight')">
-                        <div class="option-radio">
-                          <i class="modus-icons">radio_button_unchecked</i>
-                        </div>
-                        <div class="option-content">
-                          <h5>Match to {{ getSystemDisplayName(extRole.system) }}</h5>
-                          <p>Update Corsa role to equivalent of "{{ extRole.role }}"</p>
-                        </div>
-                      </div>
-                    }
-                  }
-                  
-                  <div class="resolution-option acknowledge" (click)="resolveConflict(selectedUserForResolution()!, 'acknowledge')">
-                    <div class="option-radio">
-                      <i class="modus-icons">radio_button_unchecked</i>
-                    </div>
-                    <div class="option-content">
-                      <h5>Acknowledge conflict (keep as-is)</h5>
-                      <p>User will have different access in each system. Conflict badge remains visible.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="modal-footer">
-                <modus-wc-button variant="outlined" color="secondary" (buttonClick)="closeConflictModal()">
-                  Cancel
-                </modus-wc-button>
-              </div>
-            </div>
-          </div>
-        }
       }
 
       <!-- Notifications Section -->
@@ -949,178 +194,18 @@
           <h2 class="section-main-title">Notifications</h2>
           <p class="section-main-description">Configure notification preferences for this project</p>
           
-          <!-- Email Notifications -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Email Notifications</h3>
-              <p class="subsection-description">Configure which events trigger email notifications</p>
-              <div class="notification-events">
-                @for (event of notificationEvents(); track event.id) {
-                  <div class="notification-event-row">
-                    <div class="event-info">
-                      <div class="event-name">{{ event.name }}</div>
-                      <div class="event-description">{{ event.description }}</div>
-                    </div>
-                    <div class="event-control">
-                      <span class="toggle-label">{{ event.emailEnabled ? 'Enabled' : 'Disabled' }}</span>
-                      <button
-                        type="button"
-                        class="fabui-toggle"
-                        role="switch"
-                        [class.checked]="event.emailEnabled"
-                        [attr.aria-checked]="event.emailEnabled"
-                        (click)="toggleEmailNotification(event.id)">
-                        <span class="toggle-thumb"></span>
-                      </button>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-          
-          <!-- In-App Notifications -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">In-App Notifications</h3>
-              <p class="subsection-description">Configure which events show in-app notification alerts</p>
-              <div class="notification-events">
-                @for (event of notificationEvents(); track event.id) {
-                  <div class="notification-event-row">
-                    <div class="event-info">
-                      <div class="event-name">{{ event.name }}</div>
-                      <div class="event-description">{{ event.description }}</div>
-                    </div>
-                    <div class="event-control">
-                      <span class="toggle-label">{{ event.inAppEnabled ? 'Enabled' : 'Disabled' }}</span>
-                      <button
-                        type="button"
-                        class="fabui-toggle"
-                        role="switch"
-                        [class.checked]="event.inAppEnabled"
-                        [attr.aria-checked]="event.inAppEnabled"
-                        (click)="toggleInAppNotification(event.id)">
-                        <span class="toggle-thumb"></span>
-                      </button>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-          
-          <!-- Digest Settings -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Digest Settings</h3>
-              <p class="subsection-description">Configure notification digest delivery preferences</p>
-              <div class="form-field">
-                <label class="field-label">Digest Frequency</label>
-                <div class="custom-dropdown">
-                  <button
-                    type="button"
-                    class="filter-dropdown-trigger"
-                    (click)="toggleDigestFrequencyDropdown($event)">
-                    {{ getDigestFrequencyLabel() }}
-                    @if (showDigestFrequencyDropdown()) {
-                      <i class="modus-icons">expand_less</i>
-                    } @else {
-                      <i class="modus-icons">expand_more</i>
-                    }
-                  </button>
-                  @if (showDigestFrequencyDropdown()) {
-                    <div class="dropdown-menu">
-                      <div 
-                        class="dropdown-item"
-                        [class.selected]="digestSettings().frequency === 'never'"
-                        (click)="onDigestFrequencySelect('never')">
-                        Never
-                      </div>
-                      <div 
-                        class="dropdown-item"
-                        [class.selected]="digestSettings().frequency === 'daily'"
-                        (click)="onDigestFrequencySelect('daily')">
-                        Daily
-                      </div>
-                      <div 
-                        class="dropdown-item"
-                        [class.selected]="digestSettings().frequency === 'weekly'"
-                        (click)="onDigestFrequencySelect('weekly')">
-                        Weekly
-                      </div>
-                      <div 
-                        class="dropdown-item"
-                        [class.selected]="digestSettings().frequency === 'monthly'"
-                        (click)="onDigestFrequencySelect('monthly')">
-                        Monthly
-                      </div>
-                    </div>
-                  }
-                </div>
-              </div>
-              
-              @if (digestSettings().frequency !== 'never') {
-                <div class="form-field">
-                  <modus-wc-text-input
-                    type="time"
-                    label="Delivery Time"
-                    [value]="digestSettings().time">
-                  </modus-wc-text-input>
-                </div>
-              }
-              
-              @if (digestSettings().frequency === 'weekly') {
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Day of Week"
-                    placeholder="Select day">
-                    <modus-wc-select-option value="monday">Monday</modus-wc-select-option>
-                    <modus-wc-select-option value="tuesday">Tuesday</modus-wc-select-option>
-                    <modus-wc-select-option value="wednesday">Wednesday</modus-wc-select-option>
-                    <modus-wc-select-option value="thursday">Thursday</modus-wc-select-option>
-                    <modus-wc-select-option value="friday">Friday</modus-wc-select-option>
-                  </modus-wc-select>
-                </div>
-              }
-            </div>
-          </div>
-          
-          <!-- Per-User Preferences -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Per-User Preferences</h3>
-              <p class="subsection-description">Allow team members to customize their own notification settings</p>
-              <div class="form-field">
-                <modus-wc-checkbox
-                  label="Allow users to override project notification settings"
-                  [checked]="true">
-                </modus-wc-checkbox>
-                <p class="field-helper-text">
-                  When enabled, team members can customize which notifications they receive, overriding the project defaults.
-                </p>
-              </div>
-              
-              <div class="form-field">
-                <modus-wc-checkbox
-                  label="Require minimum notification level"
-                  [checked]="false">
-                </modus-wc-checkbox>
-                <p class="field-helper-text">
-                  Enforce that all users receive critical notifications regardless of their preferences.
-                </p>
-              </div>
-              
-              <div class="form-field">
-                <modus-wc-checkbox
-                  label="Allow users to mute all notifications"
-                  [checked]="false">
-                </modus-wc-checkbox>
-                <p class="field-helper-text">
-                  Let users completely disable notifications for this project (not recommended).
-                </p>
-              </div>
-            </div>
-          </div>
+          <fabui-notifications-section
+            [notificationEvents]="notificationEvents()"
+            [digestSettings]="digestSettings()"
+            [showDigestFrequencyDropdown]="showDigestFrequencyDropdown()"
+            [digestFrequencyLabel]="getDigestFrequencyLabel()"
+            (emailNotificationToggled)="toggleEmailNotification($event)"
+            (inAppNotificationToggled)="toggleInAppNotification($event)"
+            (digestFrequencyDropdownToggle)="toggleDigestFrequencyDropdown()"
+            (digestFrequencySelected)="onDigestFrequencySelect($event)"
+            (digestTimeChange)="onDigestTimeChange($event)"
+            (digestDayOfWeekChange)="onDigestDayOfWeekChange($event)">
+          </fabui-notifications-section>
           
           <!-- Action Buttons -->
           <div class="settings-actions">
@@ -1148,105 +233,24 @@
           <h2 class="section-main-title">Tags</h2>
           <p class="section-main-description">Add identifiers and labels for this project</p>
           
-          <div class="settings-section">
-            <div class="section-content">
-              <!-- Current Tags Display -->
-              <div class="form-field">
-                <label class="field-label">Project Tags</label>
-                <p class="field-helper-text">Add tags to help identify and categorize this project</p>
-                
-                <!-- Tags Display -->
-                <div class="project-tags-display">
-                  @if (project().tags && project().tags!.length > 0) {
-                    <div class="tags-list">
-                      @for (tag of project().tags; track tag) {
-                        <div class="tag-chip">
-                          <span>{{ tag }}</span>
-                          <button 
-                            type="button" 
-                            class="tag-remove-btn"
-                            aria-label="Remove tag"
-                            (click)="removeProjectTag(tag)">
-                            <i class="modus-icons">close</i>
-                          </button>
-                        </div>
-                      }
-                    </div>
-                  } @else {
-                    <div class="no-tags-message">
-                      <i class="modus-icons">label</i>
-                      <span>No tags added yet</span>
-                    </div>
-                  }
-                </div>
-                
-                <!-- Add New Tag - Autocomplete -->
-                <div class="tag-autocomplete">
-                  <div class="autocomplete-input-wrapper">
-                    <i class="modus-icons search-icon">search</i>
-                    <input
-                      type="text"
-                      class="tag-search-input"
-                      placeholder="Search or create a tag..."
-                      [value]="newTagInput()"
-                      (input)="onNewTagInputChange($event)"
-                      (focus)="showTagSuggestions.set(true)"
-                      (keydown.enter)="onTagInputEnter()"
-                      (keydown.escape)="showTagSuggestions.set(false)"
-                      (keydown.arrowdown)="onTagArrowDown()"
-                      (keydown.arrowup)="onTagArrowUp()" />
-                    @if (newTagInput()) {
-                      <button 
-                        type="button" 
-                        class="clear-input-btn"
-                        (click)="clearTagInput()">
-                        <i class="modus-icons">close</i>
-                      </button>
-                    }
-                  </div>
-                  
-                  <!-- Suggestions Dropdown -->
-                  @if (showTagSuggestions() && newTagInput().trim()) {
-                    <div class="tag-suggestions-dropdown">
-                      @if (filteredAvailableTags().length > 0) {
-                        <div class="suggestions-section">
-                          <div class="section-label">Available Tags</div>
-                          @for (tag of filteredAvailableTags(); track tag; let i = $index) {
-                            <div 
-                              class="suggestion-item"
-                              [class.highlighted]="highlightedSuggestionIndex() === i"
-                              (click)="selectTag(tag)"
-                              (mouseenter)="highlightedSuggestionIndex.set(i)">
-                              <i class="modus-icons">label</i>
-                              <span>{{ tag }}</span>
-                            </div>
-                          }
-                        </div>
-                      }
-                      
-                      @if (!tagExistsInAvailable()) {
-                        <div class="suggestions-section create-section">
-                          <div 
-                            class="suggestion-item create-new"
-                            [class.highlighted]="highlightedSuggestionIndex() === filteredAvailableTags().length"
-                            (click)="createAndAddTag()">
-                            <i class="modus-icons">add</i>
-                            <span>Create "<strong>{{ newTagInput().trim() }}</strong>"</span>
-                          </div>
-                        </div>
-                      }
-                      
-                      @if (filteredAvailableTags().length === 0 && tagExistsInAvailable()) {
-                        <div class="no-suggestions">
-                          <span>Tag already added to project</span>
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
+          <fabui-tags-section
+            [projectTags]="project().tags || []"
+            [availableTags]="availableTags()"
+            [showTagSuggestions]="showTagSuggestions()"
+            [highlightedSuggestionIndex]="highlightedSuggestionIndex()"
+            [newTagInput]="newTagInput()"
+            (tagInputChange)="onNewTagInputChange($event)"
+            (tagInputFocus)="showTagSuggestions.set(true)"
+            (tagInputEnter)="onTagInputEnter()"
+            (tagInputEscape)="showTagSuggestions.set(false)"
+            (tagInputArrowDown)="onTagArrowDown()"
+            (tagInputArrowUp)="onTagArrowUp()"
+            (tagInputClear)="clearTagInput()"
+            (tagSelected)="selectTag($event)"
+            (tagCreate)="createAndAddTag()"
+            (tagRemoved)="removeProjectTag($event)"
+            (tagHighlightIndex)="highlightedSuggestionIndex.set($event)">
+          </fabui-tags-section>
         </div>
       }
 
@@ -1256,196 +260,29 @@
           <h2 class="section-main-title">Key Contacts</h2>
           <p class="section-main-description">Manage key personnel and project stakeholders</p>
           
-          <div class="settings-section">
-            <div class="section-content">
-              
-              <div class="form-row form-row-two">
-                <!-- Foreman -->
-                <div class="form-field">
-                  <label class="field-label">Foreman</label>
-                  <div class="contact-input-wrapper">
-                    <modus-wc-text-input
-                      placeholder="Enter or select foreman"
-                      [value]="(typeof project().foreman === 'string' ? project().foreman : '') || ''"
-                      (inputChange)="onContactInputChange('foreman', $event)"
-                      (blur)="onContactInputBlur('foreman')"
-                      (focus)="toggleContactDropdown('foreman')"
-                    ></modus-wc-text-input>
-                    
-                    @if (showForemanDropdown() && getFilteredContacts('foreman').length > 0) {
-                      <div class="contact-dropdown">
-                        @for (contact of getFilteredContacts('foreman'); track contact.name) {
-                          <div class="contact-option" (click)="selectContact('foreman', contact.name)">
-                            <div class="contact-avatar">{{ contact.initials }}</div>
-                            <div class="contact-info">
-                              <span class="contact-name">{{ contact.name }}</span>
-                              @if (contact.roles.includes('foreman')) {
-                                <span class="contact-role-badge">Previously used as Foreman</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
-                
-                <!-- Project Manager -->
-                <div class="form-field">
-                  <label class="field-label">Project Manager</label>
-                  <div class="contact-input-wrapper">
-                    <modus-wc-text-input
-                      placeholder="Enter or select project manager"
-                      [value]="(typeof project().projectManager === 'string' ? project().projectManager : '') || ''"
-                      (inputChange)="onContactInputChange('pm', $event)"
-                      (blur)="onContactInputBlur('pm')"
-                      (focus)="toggleContactDropdown('pm')"
-                    ></modus-wc-text-input>
-                    
-                    @if (showPMDropdown() && getFilteredContacts('pm').length > 0) {
-                      <div class="contact-dropdown">
-                        @for (contact of getFilteredContacts('pm'); track contact.name) {
-                          <div class="contact-option" (click)="selectContact('pm', contact.name)">
-                            <div class="contact-avatar">{{ contact.initials }}</div>
-                            <div class="contact-info">
-                              <span class="contact-name">{{ contact.name }}</span>
-                              @if (contact.roles.includes('pm')) {
-                                <span class="contact-role-badge">Previously used as PM</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <!-- Architect -->
-                <div class="form-field">
-                  <label class="field-label">Architect</label>
-                  <div class="contact-input-wrapper">
-                    <modus-wc-text-input
-                      placeholder="Enter or select architect"
-                      [value]="(typeof project().architect === 'string' ? project().architect : '') || ''"
-                      (inputChange)="onContactInputChange('architect', $event)"
-                      (blur)="onContactInputBlur('architect')"
-                      (focus)="toggleContactDropdown('architect')"
-                    ></modus-wc-text-input>
-                    
-                    @if (showArchitectDropdown() && getFilteredContacts('architect').length > 0) {
-                      <div class="contact-dropdown">
-                        @for (contact of getFilteredContacts('architect'); track contact.name) {
-                          <div class="contact-option" (click)="selectContact('architect', contact.name)">
-                            <div class="contact-avatar">{{ contact.initials }}</div>
-                            <div class="contact-info">
-                              <span class="contact-name">{{ contact.name }}</span>
-                              @if (contact.roles.includes('architect')) {
-                                <span class="contact-role-badge">Previously used as Architect</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
-                
-                <!-- Construction Manager -->
-                <div class="form-field">
-                  <label class="field-label">Construction Manager</label>
-                  <div class="contact-input-wrapper">
-                    <modus-wc-text-input
-                      placeholder="Enter or select construction manager"
-                      [value]="(typeof project().constructionManager === 'string' ? project().constructionManager : '') || ''"
-                      (inputChange)="onContactInputChange('cm', $event)"
-                      (blur)="onContactInputBlur('cm')"
-                      (focus)="toggleContactDropdown('cm')"
-                    ></modus-wc-text-input>
-                    
-                    @if (showCMDropdown() && getFilteredContacts('cm').length > 0) {
-                      <div class="contact-dropdown">
-                        @for (contact of getFilteredContacts('cm'); track contact.name) {
-                          <div class="contact-option" (click)="selectContact('cm', contact.name)">
-                            <div class="contact-avatar">{{ contact.initials }}</div>
-                            <div class="contact-info">
-                              <span class="contact-name">{{ contact.name }}</span>
-                              @if (contact.roles.includes('cm')) {
-                                <span class="contact-role-badge">Previously used as CM</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <!-- Superintendent -->
-                <div class="form-field">
-                  <label class="field-label">Superintendent</label>
-                  <div class="contact-input-wrapper">
-                    <modus-wc-text-input
-                      placeholder="Enter or select superintendent"
-                      [value]="(typeof project().superintendent === 'string' ? project().superintendent : '') || ''"
-                      (inputChange)="onContactInputChange('superintendent', $event)"
-                      (blur)="onContactInputBlur('superintendent')"
-                      (focus)="toggleContactDropdown('superintendent')"
-                    ></modus-wc-text-input>
-                    
-                    @if (showSuperintendentDropdown() && getFilteredContacts('superintendent').length > 0) {
-                      <div class="contact-dropdown">
-                        @for (contact of getFilteredContacts('superintendent'); track contact.name) {
-                          <div class="contact-option" (click)="selectContact('superintendent', contact.name)">
-                            <div class="contact-avatar">{{ contact.initials }}</div>
-                            <div class="contact-info">
-                              <span class="contact-name">{{ contact.name }}</span>
-                              @if (contact.roles.includes('superintendent')) {
-                                <span class="contact-role-badge">Previously used as Superintendent</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
-                
-                <!-- Field Engineer -->
-                <div class="form-field">
-                  <label class="field-label">Field Engineer</label>
-                  <div class="contact-input-wrapper">
-                    <modus-wc-text-input
-                      placeholder="Enter or select field engineer"
-                      [value]="(typeof project().fieldEngineer === 'string' ? project().fieldEngineer : '') || ''"
-                      (inputChange)="onContactInputChange('engineer', $event)"
-                      (blur)="onContactInputBlur('engineer')"
-                      (focus)="toggleContactDropdown('engineer')"
-                    ></modus-wc-text-input>
-                    
-                    @if (showEngineerDropdown() && getFilteredContacts('engineer').length > 0) {
-                      <div class="contact-dropdown">
-                        @for (contact of getFilteredContacts('engineer'); track contact.name) {
-                          <div class="contact-option" (click)="selectContact('engineer', contact.name)">
-                            <div class="contact-avatar">{{ contact.initials }}</div>
-                            <div class="contact-info">
-                              <span class="contact-name">{{ contact.name }}</span>
-                              @if (contact.roles.includes('engineer')) {
-                                <span class="contact-role-badge">Previously used as Engineer</span>
-                              }
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <fabui-key-contacts-section
+            [initialData]="{
+              foreman: typeof project().foreman === 'string' ? project().foreman : '',
+              projectManager: typeof project().projectManager === 'string' ? project().projectManager : '',
+              architect: typeof project().architect === 'string' ? project().architect : '',
+              constructionManager: typeof project().constructionManager === 'string' ? project().constructionManager : '',
+              superintendent: typeof project().superintendent === 'string' ? project().superintendent : '',
+              fieldEngineer: typeof project().fieldEngineer === 'string' ? project().fieldEngineer : ''
+            }"
+            [savedContacts]="savedContacts()"
+            [showForemanDropdown]="showForemanDropdown()"
+            [showPMDropdown]="showPMDropdown()"
+            [showArchitectDropdown]="showArchitectDropdown()"
+            [showCMDropdown]="showCMDropdown()"
+            [showSuperintendentDropdown]="showSuperintendentDropdown()"
+            [showEngineerDropdown]="showEngineerDropdown()"
+            (valueChange)="onKeyContactsSectionChange($event)"
+            (validityChange)="onKeyContactsSectionValidityChange($event)"
+            (contactInputChange)="onContactInputChange($event.role, { detail: $event.value })"
+            (contactFocus)="toggleContactDropdown($event)"
+            (contactBlur)="onContactInputBlur($event)"
+            (contactSelected)="selectContact($event.role, $event.name)">
+          </fabui-key-contacts-section>
           
           <!-- Action Buttons -->
           <div class="settings-actions">
@@ -1473,255 +310,39 @@
           <h2 class="section-main-title">More Details</h2>
           <p class="section-main-description">Additional project settings and configuration</p>
           
-          <!-- Project Identification -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Project Identification</h3>
-              
-              <div class="form-field">
-                <modus-wc-textarea
-                  label="Description"
-                  placeholder="Enter project description"
-                  [value]="project().description"
-                  rows="3"
-                  (inputChange)="onModusInputChange('description', $event)"
-                ></modus-wc-textarea>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Status"
-                    placeholder="Select status"
-                    [options]="statusOptions"
-                    [value]="project().status || ''"
-                    (inputChange)="onModusSelectChange('status', $event)"
-                  ></modus-wc-select>
-                </div>
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Priority"
-                    placeholder="Select priority"
-                    [options]="priorityOptions"
-                    [value]="project().priority || ''"
-                    (inputChange)="onModusSelectChange('priority', $event)"
-                  ></modus-wc-select>
-                </div>
-              </div>
-              
-              <div class="form-field">
-                <modus-wc-select
-                  label="Building Type"
-                  placeholder="Select type"
-                  [options]="buildingTypeOptions"
-                  [value]="project().buildingType || ''"
-                  (inputChange)="onModusSelectChange('buildingType', $event)"
-                ></modus-wc-select>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Materials & Budget -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Materials & Budget</h3>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Primary Material"
-                    placeholder="Select material"
-                    [options]="primaryMaterialOptions"
-                    [value]="project().primaryMaterial || ''"
-                    (inputChange)="onModusSelectChange('primaryMaterial', $event)"
-                  ></modus-wc-select>
-                </div>
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Material Type"
-                    placeholder="Please select"
-                    [options]="materialTypeOptions"
-                    [value]="project().materialType || ''"
-                    (inputChange)="onModusSelectChange('materialType', $event)"
-                  ></modus-wc-select>
-                </div>
-              </div>
-
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-number-input
-                    label="Budget"
-                    placeholder="Enter budget amount"
-                    [value]="project().budget?.toString() || ''"
-                    (valueChange)="onModusNumberChange('budget', $event)"
-                  ></modus-wc-number-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-number-input
-                    label="Team Size"
-                    placeholder="Team members"
-                    [value]="project().teamSize?.toString() || ''"
-                    (valueChange)="onModusNumberChange('teamSize', $event)"
-                  ></modus-wc-number-input>
-                </div>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-date
-                    label="Estimated Completion"
-                    [value]="project().estimatedCompletion || ''"
-                    (valueChange)="onModusDateChange('estimatedCompletion', $event)"
-                  ></modus-wc-date>
-                </div>
-                <div class="form-field">
-                  <modus-wc-date
-                    label="Actual Completion"
-                    [value]="project().actualCompletion || ''"
-                    (valueChange)="onModusDateChange('actualCompletion', $event)"
-                  ></modus-wc-date>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Customer Information -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Customer Information</h3>
-              
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Contact Person"
-                  placeholder="Customer contact name"
-                  [value]="project().customerContactPerson || ''"
-                  (inputChange)="onModusInputChange('customerContactPerson', $event)"
-                ></modus-wc-text-input>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Email"
-                    type="email"
-                    placeholder="customer@example.com"
-                    [value]="project().customerEmail || ''"
-                    (inputChange)="onModusInputChange('customerEmail', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Phone"
-                    type="tel"
-                    placeholder="(555) 555-5555"
-                    [value]="project().customerPhone || ''"
-                    (inputChange)="onModusInputChange('customerPhone', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Shipping Details -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Shipping Details</h3>
-              
-              <div class="form-field">
-                <modus-wc-text-input
-                  label="Street Address"
-                  placeholder="123 Main St"
-                  [value]="project().shippingStreetAddress || ''"
-                  (inputChange)="onModusInputChange('shippingStreetAddress', $event)"
-                ></modus-wc-text-input>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="City"
-                    placeholder="City"
-                    [value]="project().shippingCity || ''"
-                    (inputChange)="onModusInputChange('shippingCity', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Province/State"
-                    placeholder="Province/State"
-                    [value]="project().shippingProvinceState || ''"
-                    (inputChange)="onModusInputChange('shippingProvinceState', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Postal Code"
-                    placeholder="12345"
-                    [value]="project().shippingPostalCode || ''"
-                    (inputChange)="onModusInputChange('shippingPostalCode', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-select
-                    label="Country"
-                    [options]="countryOptions"
-                    [value]="project().shippingCountry || 'Canada'"
-                    (inputChange)="onModusSelectChange('shippingCountry', $event)"
-                  ></modus-wc-select>
-                </div>
-              </div>
-              
-              <div class="form-row form-row-two">
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Contact Person"
-                    placeholder="Contact name"
-                    [value]="project().shippingContactPerson || ''"
-                    (inputChange)="onModusInputChange('shippingContactPerson', $event)"
-                  ></modus-wc-text-input>
-                </div>
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="Contact Phone"
-                    type="tel"
-                    placeholder="(555) 555-5555"
-                    [value]="project().shippingContactPhone || ''"
-                    (inputChange)="onModusInputChange('shippingContactPhone', $event)"
-                  ></modus-wc-text-input>
-                </div>
-              </div>
-              
-              <div class="form-field">
-                <modus-wc-textarea
-                  label="Special Instructions"
-                  placeholder="Enter special shipping instructions"
-                  rows="3"
-                  [value]="project().shippingSpecialInstructions || ''"
-                  (inputChange)="onModusInputChange('shippingSpecialInstructions', $event)"
-                ></modus-wc-textarea>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Additional Notes -->
-          <div class="settings-section">
-            <div class="section-content">
-              <h3 class="subsection-title">Additional Notes</h3>
-              
-              <div class="form-field">
-                <modus-wc-textarea
-                  label="Notes"
-                  placeholder="Enter any additional notes"
-                  rows="5"
-                  [value]="project().notes || ''"
-                  (inputChange)="onModusInputChange('notes', $event)"
-                ></modus-wc-textarea>
-              </div>
-            </div>
-          </div>
+          <fabui-more-details-section
+            [initialData]="{
+              description: project().description,
+              status: project().status,
+              priority: project().priority,
+              buildingType: project().buildingType,
+              primaryMaterial: project().primaryMaterial,
+              materialType: project().materialType,
+              budget: project().budget,
+              teamSize: project().teamSize,
+              estimatedCompletion: project().estimatedCompletion,
+              actualCompletion: project().actualCompletion,
+              customerContactPerson: project().customerContactPerson,
+              customerEmail: project().customerEmail,
+              customerPhone: project().customerPhone,
+              shippingStreetAddress: project().shippingStreetAddress,
+              shippingCity: project().shippingCity,
+              shippingProvinceState: project().shippingProvinceState,
+              shippingPostalCode: project().shippingPostalCode,
+              shippingCountry: project().shippingCountry,
+              shippingContactPerson: project().shippingContactPerson,
+              shippingContactPhone: project().shippingContactPhone,
+              shippingSpecialInstructions: project().shippingSpecialInstructions,
+              notes: project().notes
+            }"
+            [statusOptions]="statusOptions"
+            [priorityOptions]="priorityOptions"
+            [buildingTypeOptions]="buildingTypeOptions"
+            [primaryMaterialOptions]="primaryMaterialOptions"
+            [materialTypeOptions]="materialTypeOptions"
+            [countryOptions]="countryOptions"
+            (valueChange)="onMoreDetailsChange($event)">
+          </fabui-more-details-section>
           
           <!-- Action Buttons -->
           <div class="settings-actions">

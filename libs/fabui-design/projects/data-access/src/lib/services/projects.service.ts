@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { environment } from 'apps/fabui-design/src/environments/environment';
+import { environment } from 'apps/fabui/src/environments/environment';
 import { map, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -56,6 +56,10 @@ export class ProjectsService {
     projectData.status = projectData.status || ProjectStatus.Planning;
     projectData.priority = projectData.priority || ProjectPriority.Medium;
     projectData.materialType = projectData.materialType || 'mixed';
+    projectData.shippingCity = projectData.city;
+    projectData.shippingStreetAddress = [projectData.addressLine1, projectData.addressLine2].filter(Boolean).join(' ');
+    projectData.shippingProvinceState = projectData.state;
+    projectData.shippingPostalCode = projectData.postalCode;
 
     // Delete unneeded fields
     projectData.location = projectData.locationRegion;

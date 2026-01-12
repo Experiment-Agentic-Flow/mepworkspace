@@ -24,6 +24,15 @@ import {
 } from '../../services/tag-standards.service';
 import { TagBadgeComponent, UsageCountBadgeComponent, CountBadgeComponent, StatusBadgeComponent } from '../tag-badge';
 import { SettingsLayoutComponent, NavItem } from '../settings-layout';
+import { ProjectSettingsHeaderComponent } from './project-settings-header/project-settings-header.component';
+import { GeneralSectionComponent } from './sections/general-section/general-section.component';
+import { LocationSectionComponent } from './sections/location-section/location-section.component';
+import { KeyContactsSectionComponent } from './sections/key-contacts-section/key-contacts-section.component';
+import { IntegrationsSectionComponent } from './sections/integrations-section/integrations-section.component';
+import { TagsSectionComponent } from './sections/tags-section/tags-section.component';
+import { NotificationsSectionComponent } from './sections/notifications-section/notifications-section.component';
+import { MoreDetailsSectionComponent } from './sections/more-details-section/more-details-section.component';
+import { UsersSectionComponent } from './sections/users-section/users-section.component';
 
 // Use the standard TagCategory enum for consistency
 type TagCategory = StandardTagCategory;
@@ -235,6 +244,15 @@ interface Project {
     CountBadgeComponent,
     StatusBadgeComponent,
     SettingsLayoutComponent,
+    ProjectSettingsHeaderComponent,
+    GeneralSectionComponent,
+    LocationSectionComponent,
+    KeyContactsSectionComponent,
+    IntegrationsSectionComponent,
+    TagsSectionComponent,
+    NotificationsSectionComponent,
+    MoreDetailsSectionComponent,
+    UsersSectionComponent,
   ],
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
@@ -330,7 +348,7 @@ export class ProjectSettingsComponent implements OnInit {
       icon: 'folder_project',
       children: [
         { id: 'general', label: 'Basics', icon: '' },
-        { id: 'location', label: 'Location', icon: '' },
+        { id: 'location', label: 'Site Address', icon: '' },
         { id: 'key-contacts', label: 'Key Contacts', icon: '' },
         { id: 'integrations', label: 'Integrations', icon: '' },
         { id: 'tags', label: 'Tags', icon: '' },
@@ -1212,6 +1230,18 @@ export class ProjectSettingsComponent implements OnInit {
     this.showDigestFrequencyDropdown.set(false);
   }
 
+  onDigestTimeChange(time: string): void {
+    this.digestSettings.update(settings => ({ ...settings, time }));
+  }
+
+  onDigestDayOfWeekChange(dayOfWeek: string): void {
+    this.digestSettings.update(settings => ({ ...settings, dayOfWeek }));
+  }
+
+  onMoreDetailsChange(changes: Partial<any>): void {
+    this._projectState.update(p => ({ ...p, ...changes }));
+  }
+
   onCreateProjectTag(): void {
     this.showCreateTagModal.set(true);
     console.log('Create project tag');
@@ -1406,7 +1436,62 @@ export class ProjectSettingsComponent implements OnInit {
 
   onProjectColorSelect(color: string): void {
     this._projectState.update((proj) => ({ ...proj, color }));
-    console.log('Project color selected:', color);
+  }
+
+  // General Section handlers
+  onGeneralSectionChange(data: Partial<{
+    name: string;
+    prefix: string;
+    sequence: string;
+    suffix: string;
+    startDate: string;
+    estimatedCompletion: string;
+    projectType: string;
+    generalContractor: string;
+    description: string;
+    projectPhoto?: string;
+    color?: string;
+  }>): void {
+    this._projectState.update((proj) => ({ ...proj, ...data }));
+  }
+
+  onGeneralSectionValidityChange(valid: boolean): void {
+    // Track validity if needed
+  }
+
+  onPhotoSelectedFromSection(photoUrl: string): void {
+    this._projectState.update((proj) => ({ ...proj, projectPhoto: photoUrl }));
+  }
+
+  // Location Section handlers
+  onLocationSectionChange(data: Partial<{
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    state: string;
+    postalCode: string;
+  }>): void {
+    this._projectState.update((proj) => ({ ...proj, ...data }));
+  }
+
+  onLocationSectionValidityChange(valid: boolean): void {
+    // Track validity if needed
+  }
+
+  // Key Contacts Section handlers
+  onKeyContactsSectionChange(data: Partial<{
+    foreman: string;
+    projectManager: string;
+    architect: string;
+    constructionManager: string;
+    superintendent: string;
+    fieldEngineer: string;
+  }>): void {
+    this._projectState.update((proj) => ({ ...proj, ...data }));
+  }
+
+  onKeyContactsSectionValidityChange(valid: boolean): void {
+    // Track validity if needed
   }
 
   // Integration Actions

@@ -1,23 +1,30 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui-design/projects/data-access';
+import { ProjectsFacade, findProjectBySlug, projectNameToSlug } from '@hcworkspace/fabui-design/projects/data-access';
 import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui-design/projects/models';
 import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
+import { ProjectDetailsHeaderComponent } from './project-details-header/project-details-header.component';
+import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ProjectDetailsSidebarComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [
+    CommonModule,
+    ProjectDetailsSidebarComponent,
+    ProjectDetailsHeaderComponent,
+    ModusWcButton,
+    ModusWcProgress,
+  ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent implements OnInit {
   // Signals
-  projectId = signal<string>('');
+  projectSlug = signal<string>('');
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
@@ -68,10 +75,10 @@ export class ProjectDetailsComponent implements OnInit {
   private readonly projectsFacade = inject(ProjectsFacade);
 
   constructor() {
-    // Get projectId from route IMMEDIATELY in constructor
-    const id = this.route.snapshot.paramMap.get('projectId');
-    if (id) {
-      this.projectId.set(id);
+    // Get slug from route IMMEDIATELY in constructor
+    const slug = this.route.snapshot.paramMap.get('slug');
+    if (slug) {
+      this.projectSlug.set(slug);
     }
 
     // Subscribe to loading state
@@ -84,34 +91,51 @@ export class ProjectDetailsComponent implements OnInit {
       this.error.set(error ? 'Failed to load project data' : null);
     });
 
-    // Subscribe to projects to get project details by Id
+    // Subscribe to projects to get project details by slug
     this.projectsFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
-      const currentId = this.projectId();
-      if (currentId && projects.length > 0) {
-        // Find project by matching Id
-        const foundProject = findProjectById(projects, currentId);
+      const currentSlug = this.projectSlug();
+      if (currentSlug && projects.length > 0) {
+        // Find project by matching slug
+        const foundProject = findProjectBySlug(projects, currentSlug);
         this.project.set(foundProject || null);
 
         if (!foundProject) {
-          this.error.set(`Project "${currentId}" not found`);
+          this.error.set(`Project "${currentSlug}" not found`);
         }
       }
     });
   }
 
   ngOnInit(): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
-    if (!projectId) {
+    const slug = this.route.snapshot.paramMap.get('slug');
+    if (!slug) {
       this.error.set('No project specified');
       return;
     }
-    this.projectId.set(projectId);
+    this.projectSlug.set(slug);
     this.projectsFacade.getProjects();
   }
 
   // Navigate back to main Projects page
   onBackToProjects(): void {
     this.router.navigate(['/projects']);
+  }
+
+  // Navigate to project settings
+  onNavigateToSettings(): void {
+    const currentSlug = this.projectSlug();
+    const proj = this.project();
+    
+    // Determine the slug to use - prefer route slug, fallback to project name
+    let slugToUse = currentSlug;
+    if (!slugToUse && proj?.name) {
+      slugToUse = projectNameToSlug(proj.name);
+    }
+    
+    if (slugToUse) {
+      // Navigate to sandbox settings route (settings only exists in sandbox currently)
+      this.router.navigate(['/sandbox/projects', slugToUse, 'settings']);
+    }
   }
 
   formatDate(date: string | Date): string {

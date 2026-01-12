@@ -1,0 +1,1177 @@
+# Component Refactoring Guide
+## Lessons Learned from Developer Feedback (Mihai, Team)
+
+This document captures the key learnings from developer feedback on AI-generated code and provides a systematic checklist for refactoring any component to production-ready standards.
+
+---
+
+## Core Philosophy
+
+**"Teach Cursor how to produce production-ready, maintainable code"**
+
+The AI often generates code that *looks* right but lacks the technical structure needed for real-world applications. This guide ensures components follow established patterns and are maintainable by human developers.
+
+---
+
+## The 10-Step Refactoring Checklist
+
+Use this checklist for **ANY** component or feature you're building or refactoring:
+
+### ✅ Step 1: Analyze Current State
+
+**Questions to Ask:**
+- [ ] How many lines is the `.ts` file?
+- [ ] How many lines is the `.html` template?
+- [ ] Does it violate the 200-line rule?
+- [ ] Are there multiple logical sections (toolbar, sidebar, form steps, summary)?
+- [ ] What forms exist (simple vs complex)?
+- [ ] Is it using native HTML elements or Modus components?
+- [ ] Is it using NgRx Facade or direct service injection?
+- [ ] Does it have `CUSTOM_ELEMENTS_SCHEMA`?
+
+**Document findings before proceeding.**
+
+---
+
+### ✅ Step 2: Plan Component Decomposition
+
+**If component > 200 lines:**
+
+**For Multi-Step Wizards:**
+- [ ] Create one child component per step
+- [ ] Parent orchestrates navigation and aggregates data
+- [ ] Each child handles its own step UI and form logic
+
+**For Complex Forms:**
+- [ ] Create one child component per section
+- [ ] Each child owns its FormGroup
+- [ ] Children emit `valueChange` and `validityChange` to parent
+
+**For Components with Toolbars/Sidebars:**
+- [ ] Extract toolbar to separate child component
+- [ ] Extract sidebar to separate child component
+- [ ] Extract summary/footer to separate child component
+- [ ] Parent coordinates state between children
+
+**Draw the component tree:**
+```
+ParentComponent
+├── ChildSectionA (toolbar, step 1, etc.)
+├── ChildSectionB (form, step 2, etc.)
+└── ChildSectionC (summary, step 3, etc.)
+```
+
+**Define input/output contracts:**
+```typescript
+// Parent passes data down
+<child [data]="parentData()" (dataChanged)="handleChange($event)">
+
+// Child receives and emits
+readonly data = input<DataType>();
+readonly dataChanged = output<DataType>();
+```
+
+---
+
+### ✅ Step 3: Implement Structural Modularization
+
+**Create child components following this pattern:**
+
+```typescript
+// Child component
+import { Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'fabui-parent-child-section',
+  standalone: true,
+  imports: [/* Modus components, etc */],
+  templateUrl: './parent-child-section.component.html',
+  styleUrl: '../../parent.component.scss' // Shared stylesheet
+})
+export class ParentChildSectionComponent {
+  // Inputs from parent
+  readonly sectionData = input<DataType>();
+  readonly isReadOnly = input<boolean>(false);
+  
+  // Outputs to parent
+  readonly dataChanged = output<DataType>();
+  readonly actionRequested = output<string>();
+  
+  // Local UI state (signals)
+  readonly isExpanded = signal(true);
+  readonly isLoading = signal(false);
+  
+  // Event handlers
+  onFieldChange(value: string): void {
+    this.dataChanged.emit(value);
+  }
+}
+```
+
+**Update parent to use children:**
+
+```typescript
+// Parent component
+@Component({
+  imports: [
+    ChildSectionAComponent,
+    ChildSectionBComponent,
+    ChildSectionCComponent,
+  ]
+})
+export class ParentComponent {
+  // Aggregate state from children
+  readonly sectionAData = signal<DataType | null>(null);
+  readonly sectionBData = signal<DataType | null>(null);
+  
+  // Computed validity
+  readonly isValid = computed(() => 
+    this.sectionAData() !== null && 
+    this.sectionBData() !== null
+  );
+  
+  onSectionAChange(data: DataType): void {
+    this.sectionAData.set(data);
+  }
+  
+  onSectionBChange(data: DataType): void {
+    this.sectionBData.set(data);
+  }
+}
+```
+
+**Template:**
+```html
+<fabui-parent-child-section-a
+  [sectionData]="sectionAData()"
+  (dataChanged)="onSectionAChange($event)">
+</fabui-parent-child-section-a>
+
+<fabui-parent-child-section-b
+  [sectionData]="sectionBData()"
+  (dataChanged)="onSectionBChange($event)">
+</fabui-parent-child-section-b>
+```
+
+---
+
+### ✅ Step 4: Implement Reactive Forms (If Needed)
+
+**Decision Tree:**
+
+**Use Reactive Forms if:**
+- ✅ More than 2 form fields
+- ✅ Need validation
+- ✅ Complex field dependencies
+- ✅ Multi-step forms with data aggregation
+- ✅ Form sections in child components
+
+**Use Signals if:**
+- ✅ Simple UI state (toggles, flags)
+- ✅ Single field (search bar)
+- ✅ Display-only data
+- ✅ Loading/error states
+
+**Pattern: Reactive Forms in Child Component**
+
+```typescript
+import { Component, input, output, inject, DestroyRef, OnInit } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+@Component({
+  selector: 'fabui-form-section',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ModusWcTextInput,
+    ModusWcSelect,
+    // ... other Modus components
+  ],
+  template: `
+    <form [formGroup]="form">
+      <!-- Form fields here -->
+    </form>
+  `
+})
+export class FormSectionComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+  
+  // Inputs
+  readonly initialData = input<FormData | null>(null);
+  readonly availableOptions = input<Option[]>([]);
+  
+  // Outputs
+  readonly valueChange = output<FormData>();
+  readonly validityChange = output<boolean>();
+  
+  // Reactive Form
+  readonly form = this.fb.group({
+    field1: ['', Validators.required],
+    field2: ['', [Validators.required, Validators.email]],
+    field3: [0, [Validators.required, Validators.min(1)]],
+  });
+  
+  ngOnInit() {
+    // Initialize with data if provided
+    if (this.initialData()) {
+      this.form.patchValue(this.initialData()!);
+    }
+    
+    // Emit value changes to parent
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(values => {
+        this.valueChange.emit(values as FormData);
+      });
+    
+    // Emit validity changes to parent
+    this.form.statusChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.validityChange.emit(this.form.valid);
+      });
+  }
+}
+```
+
+**Parent aggregates validity:**
+
+```typescript
+export class ParentComponent {
+  readonly section1Valid = signal(false);
+  readonly section2Valid = signal(false);
+  
+  readonly canProceed = computed(() => 
+    this.section1Valid() && this.section2Valid()
+  );
+  
+  onSection1ValidityChange(valid: boolean): void {
+    this.section1Valid.set(valid);
+  }
+}
+```
+
+---
+
+### ✅ Step 5: Replace Native HTML with Modus Components
+
+**Critical Rule: NEVER create custom CSS for elements Modus already provides.**
+
+#### 5.1 Text Inputs
+
+```html
+<!-- ❌ WRONG -->
+<input type="text" 
+  placeholder="Search..." 
+  [(ngModel)]="searchTerm" 
+  class="custom-input" />
+
+<style>
+.custom-input {
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 4px;
+}
+</style>
+
+<!-- ✅ CORRECT -->
+<modus-wc-text-input
+  size="sm"
+  placeholder="Search..."
+  [value]="searchTerm()"
+  (valueChange)="onSearchChange($event)">
+</modus-wc-text-input>
+```
+
+**Import:**
+```typescript
+import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+
+@Component({
+  imports: [ModusWcTextInput]
+})
+```
+
+#### 5.2 Selects/Dropdowns
+
+```html
+<!-- ❌ WRONG -->
+<select [(ngModel)]="category" class="custom-select">
+  <option value="">Select Category</option>
+  <option value="pipe">Pipe</option>
+  <option value="fitting">Fitting</option>
+</select>
+
+<!-- ✅ CORRECT -->
+<modus-wc-select
+  size="sm"
+  [options]="categoryOptions"
+  [value]="category()"
+  (inputChange)="onCategoryChange($event)">
+</modus-wc-select>
+```
+
+**Options format (CRITICAL - must be array of {value, label}):**
+```typescript
+readonly categoryOptions = [
+  { value: '', label: 'Select Category' },
+  { value: 'pipe', label: 'Pipe' },
+  { value: 'fitting', label: 'Fitting' }
+];
+```
+
+**Event Handler Pattern (CRITICAL - Modus uses `inputChange`, not `valueChange`):**
+```typescript
+onCategoryChange(event: any): void {
+  // Modus select events wrap the value in event.detail.target.value
+  const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  this.category.set(value);
+}
+```
+
+**Import:**
+```typescript
+import { ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+```
+
+**⚠️ IMPORTANT:** `modus-wc-select` uses `(inputChange)` event, NOT `(valueChange)`. The event value must be extracted from the event object structure.
+
+#### 5.3 Checkboxes
+
+```html
+<!-- ❌ WRONG -->
+<input type="checkbox" id="agree" [(ngModel)]="agreed" />
+<label for="agree">I agree to terms</label>
+
+<!-- ✅ CORRECT -->
+<modus-wc-checkbox
+  label="I agree to terms"
+  [attr.checked]="agreed() ? 'checked' : null"
+  (checkboxClick)="onAgreedChange()">
+</modus-wc-checkbox>
+```
+
+**Key points:**
+- Use `label` attribute (not content projection)
+- Use `[attr.checked]` not `[checked]`
+- Value is `'checked'` or `null`
+
+**Import:**
+```typescript
+import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+```
+
+#### 5.4 Buttons
+
+**Standard buttons:**
+```html
+<!-- ❌ WRONG -->
+<button class="btn-primary" (click)="onSave()">
+  <i class="modus-icons">save</i>
+  Save Changes
+</button>
+
+<!-- ✅ CORRECT -->
+<modus-wc-button
+  color="primary"
+  size="sm"
+  (buttonClick)="onSave()">
+  <i class="modus-icons">save</i>
+  Save Changes
+</modus-wc-button>
+```
+
+**Icon-only buttons:**
+```html
+<!-- ✅ CORRECT -->
+<modus-wc-button
+  variant="icon"
+  size="sm"
+  color="tertiary"
+  attr.title="Close panel"
+  (buttonClick)="onClose()">
+  <i class="modus-icons">close</i>
+</modus-wc-button>
+```
+
+**Borderless icon buttons:**
+```html
+<!-- ✅ CORRECT -->
+<modus-wc-button
+  variant="icon"
+  button-style="borderless"
+  color="primary"
+  size="sm"
+  attr.title="Refresh"
+  (buttonClick)="onRefresh()">
+  <i class="modus-icons">refresh</i>
+</modus-wc-button>
+```
+
+**Key points:**
+- `variant="icon"` for icon-only buttons
+- Place `<i>` tag directly inside button (NO `slot="icon"`)
+- Use `button-style="borderless"` for borderless appearance
+- `size="sm"` not "small"
+
+**Import:**
+```typescript
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+```
+
+#### 5.5 Alerts
+
+```html
+<!-- ✅ CORRECT -->
+<modus-wc-alert 
+  type="info" 
+  message="Data loaded successfully">
+</modus-wc-alert>
+
+<modus-wc-alert 
+  type="warning" 
+  message="Some fields require attention">
+</modus-wc-alert>
+
+<modus-wc-alert 
+  type="danger" 
+  message="Failed to save changes">
+</modus-wc-alert>
+```
+
+**Import:**
+```typescript
+import { ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
+```
+
+#### 5.6 Badges
+
+```html
+<!-- ✅ CORRECT -->
+<modus-wc-badge color="success" size="md">Active</modus-wc-badge>
+<modus-wc-badge color="warning" size="md">Pending</modus-wc-badge>
+<modus-wc-badge color="tertiary" size="md">123</modus-wc-badge>
+```
+
+**Import:**
+```typescript
+import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+```
+
+---
+
+### ✅ Step 6: Implement Modus Bridge Pattern (Forms + Modus)
+
+**The Problem:** Modus web components emit custom events, but Reactive Forms need `FormControl` values.
+
+**The Solution: Modus Bridge Pattern**
+
+```typescript
+@Component({
+  template: `
+    <form [formGroup]="form">
+      <!-- Modus select bound to FormControl -->
+      <modus-wc-select
+        [options]="categoryOptions"
+        [value]="form.get('category')?.value || ''"
+        (valueChange)="form.get('category')?.setValue($event)">
+      </modus-wc-select>
+      
+      <!-- Modus text input bound to FormControl -->
+      <modus-wc-text-input
+        [value]="form.get('name')?.value || ''"
+        (valueChange)="form.get('name')?.setValue($event)">
+      </modus-wc-text-input>
+      
+      <!-- Modus checkbox bound to FormControl -->
+      <modus-wc-checkbox
+        label="Enable feature"
+        [attr.checked]="form.get('enabled')?.value ? 'checked' : null"
+        (checkboxClick)="form.get('enabled')?.setValue(!form.get('enabled')?.value)">
+      </modus-wc-checkbox>
+    </form>
+  `
+})
+export class FormComponent {
+  private fb = inject(FormBuilder);
+  
+  readonly form = this.fb.group({
+    category: ['', Validators.required],
+    name: ['', Validators.required],
+    enabled: [false],
+  });
+  
+  readonly categoryOptions = [
+    { value: 'a', label: 'Option A' },
+    { value: 'b', label: 'Option B' },
+  ];
+}
+```
+
+**Bridge Pattern Elements:**
+1. **Modus `[value]`** ← Read from FormControl
+2. **Modus `(valueChange)`** → Write to FormControl via `setValue()`
+3. **Form `valueChanges`** → Emit to parent via `output()`
+
+---
+
+### ✅ Step 7: Remove Custom CSS Conflicts
+
+**Rule: Let Modus handle ALL styling for its components.**
+
+**What to Remove:**
+```scss
+// ❌ DELETE ALL OF THIS
+.custom-select {
+  display: flex;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #e0e1e3;
+  border-radius: 4px;
+  background: white url('data:image/svg+xml...') no-repeat right; // Dropdown arrow
+  
+  &:hover {
+    border-color: #0063a3;
+  }
+  
+  &:focus {
+    outline: 2px solid #0063a3;
+  }
+}
+
+.custom-button {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #e0e1e3;
+  background: white;
+  
+  &:hover {
+    background: #f9fafb;
+  }
+}
+```
+
+**What to Keep (layout only):**
+```scss
+// ✅ KEEP ONLY LAYOUT PROPERTIES
+modus-wc-select.filter-select {
+  min-width: 100px;
+  
+  &.filter-category {
+    width: 140px;
+  }
+  
+  // NO borders, backgrounds, padding, hover states, arrows
+}
+
+modus-wc-button.action-btn {
+  // NO borders, backgrounds, padding, hover states
+  
+  // Only custom spacing if really needed
+  --modus-wc-button-gap: 4px;
+}
+```
+
+**For size control, use CSS custom properties:**
+```scss
+:host {
+  --modus-select-height: 28px;
+  --modus-text-input-height: 28px;
+  --modus-button-height: 28px;
+  --modus-checkbox-size: 16px;
+  
+  --modus-select-font-size: 12px;
+  --modus-text-input-font-size: 12px;
+  --modus-button-font-size: 12px;
+}
+```
+
+---
+
+### ✅ Step 8: Apply NgRx Facade Pattern (State Management)
+
+**Rule: NEVER inject services directly. ALWAYS use NgRx Facade.**
+
+```typescript
+// ❌ WRONG - Direct service injection
+@Component({ /* ... */ })
+export class ProjectsComponent {
+  private projectService = inject(ProjectService);
+  private userService = inject(UserService);
+  
+  ngOnInit() {
+    forkJoin({
+      projects: this.projectService.getProjects(),
+      users: this.userService.getUsers()
+    }).subscribe(({ projects, users }) => {
+      // Manual state management
+    });
+  }
+}
+
+// ✅ CORRECT - NgRx Facade pattern
+@Component({ /* ... */ })
+export class ProjectsComponent {
+  private dataAccessFacade = inject(DataAccessFacade);
+  
+  // Signals from facade observables
+  readonly projects = signal<Project[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  
+  constructor() {
+    // Subscribe to facade in constructor with takeUntilDestroyed
+    this.dataAccessFacade.projects$
+      .pipe(takeUntilDestroyed())
+      .subscribe(projects => this.projects.set(projects));
+      
+    this.dataAccessFacade.loading$
+      .pipe(takeUntilDestroyed())
+      .subscribe(loading => this.loading.set(loading));
+      
+    this.dataAccessFacade.error$
+      .pipe(takeUntilDestroyed())
+      .subscribe(error => this.error.set(error));
+  }
+  
+  ngOnInit() {
+    // Dispatch actions via facade
+    this.dataAccessFacade.getProjects();
+  }
+  
+  onCreateProject(project: Project): void {
+    this.dataAccessFacade.createProject(project);
+  }
+}
+```
+
+**Flow:**
+```
+Component → Facade → Actions → Effects → Services → Actions → Reducer → Selectors → Facade → Component
+```
+
+---
+
+### ✅ Step 9: Remove Anti-Patterns
+
+#### 9.1 Remove `CUSTOM_ELEMENTS_SCHEMA`
+
+```typescript
+// ❌ WRONG
+@Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
+export class MyComponent { }
+
+// ✅ CORRECT - Import Modus components properly
+import { ModusWcButton, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+
+@Component({
+  imports: [ModusWcButton, ModusWcSelect]
+  // NO schemas needed
+})
+export class MyComponent { }
+```
+
+#### 9.2 Ensure `defineCustomElements()` is called
+
+**Check `apps/fabui/src/main.ts`:**
+```typescript
+import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
+
+// Must be called before app bootstrap
+defineCustomElements();
+
+// Then bootstrap
+platformBrowserDynamic()
+  .bootstrapModule(AppModule)
+  .catch(err => console.error(err));
+```
+
+#### 9.3 Remove Signal-Based Form State (for complex forms)
+
+```typescript
+// ❌ WRONG - Signals for complex forms
+readonly field1 = signal('');
+readonly field2 = signal('');
+readonly field3 = signal(0);
+
+onField1Change(value: string): void {
+  this.field1.set(value);
+  // Manual validation logic...
+}
+
+// ✅ CORRECT - Reactive Forms
+readonly form = this.fb.group({
+  field1: ['', Validators.required],
+  field2: ['', Validators.required],
+  field3: [0, Validators.min(1)],
+});
+
+// Validation handled by Angular
+```
+
+---
+
+### ✅ Step 10: Validate & Test
+
+**Build validation:**
+```bash
+npx nx build fabui
+npx nx lint fabui
+```
+
+**Check for errors:**
+- [ ] No TypeScript compilation errors
+- [ ] No linter errors
+- [ ] No console errors in browser
+
+**Visual validation:**
+- [ ] All Modus components render correctly
+- [ ] No double dropdowns
+- [ ] No double borders on buttons
+- [ ] Forms validate correctly
+- [ ] Parent-child communication works
+- [ ] Loading states display
+- [ ] Error states display
+
+**Functionality validation:**
+- [ ] All user interactions work
+- [ ] Form submissions work
+- [ ] Navigation works
+- [ ] Data persists correctly
+
+---
+
+## Common Pitfalls & Quick Fixes
+
+### Pitfall 1: "Modus select shows no options"
+**Cause:** Using `<option>` elements instead of `[options]` binding
+
+**Fix:**
+```typescript
+// Add options array
+readonly options = [
+  { value: 'a', label: 'Option A' },
+  { value: 'b', label: 'Option B' }
+];
+```
+```html
+<modus-wc-select [options]="options"></modus-wc-select>
+```
+
+### Pitfall 2: "Checkbox not showing checked state"
+**Cause:** Using `[checked]` instead of `[attr.checked]`
+
+**Fix:**
+```html
+<modus-wc-checkbox 
+  [attr.checked]="isChecked() ? 'checked' : null">
+</modus-wc-checkbox>
+```
+
+### Pitfall 3: "Double dropdown arrows"
+**Cause:** Custom CSS adding background SVG arrow
+
+**Fix:** Remove all background styling from selects
+```scss
+// ❌ REMOVE
+.filter-select {
+  background: url(...);
+}
+
+// ✅ KEEP
+modus-wc-select.filter-select {
+  min-width: 100px; // Layout only
+}
+```
+
+### Pitfall 4: "Buttons look broken/double borders"
+**Cause:** Custom CSS adding borders, backgrounds
+
+**Fix:** Remove ALL custom button styling
+```scss
+// ❌ REMOVE ALL THIS
+.action-btn {
+  border: 1px solid #e0e1e3;
+  background: white;
+  padding: 6px 12px;
+  &:hover { ... }
+}
+
+// ✅ MINIMAL OVERRIDES
+modus-wc-button.action-btn {
+  // Only spacing if needed
+}
+```
+
+### Pitfall 5: "Icon buttons showing wrong variant"
+**Fix:** Use correct attributes
+```html
+<modus-wc-button
+  variant="icon"
+  button-style="borderless"
+  color="primary"
+  size="sm">
+  <i class="modus-icons">close</i>
+</modus-wc-button>
+```
+
+### Pitfall 6: "Component still > 200 lines"
+**Fix:** Extract more child components
+- Toolbars → separate component
+- Sidebars → separate component
+- Form sections → separate components
+- Summary/footer → separate component
+
+### Pitfall 7: "Dropdown events not firing"
+**Cause:** Using `(valueChange)` instead of `(inputChange)` for `modus-wc-select`
+
+**Fix:**
+```html
+<!-- ❌ WRONG -->
+<modus-wc-select
+  (valueChange)="onChange($event)">
+</modus-wc-select>
+
+<!-- ✅ CORRECT -->
+<modus-wc-select
+  (inputChange)="onChange($event)">
+</modus-wc-select>
+```
+
+```typescript
+onChange(event: any): void {
+  // Extract value from event structure
+  const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+  // Handle value...
+}
+```
+
+### Pitfall 8: "DevExtreme grid not updating when filters change"
+**Cause:** DevExtreme doesn't automatically detect signal/computed changes
+
+**Fix:**
+```typescript
+// Update grid explicitly when data changes
+private updateGridDataSource(): void {
+  const filteredData = this.filteredItems();
+  
+  if (this.dataGrid?.instance) {
+    // Update dataSource and refresh
+    this.dataGrid.instance.option('dataSource', [...filteredData]);
+    this.dataGrid.instance.refresh();
+    this.cdr.detectChanges();
+  }
+}
+
+// Call in filter change handlers
+onCategoryFilterChange(value: string): void {
+  this.filterCategory.set(value);
+  this.updateGridDataSource();
+}
+```
+
+### Pitfall 9: "Modus button styles not applying (double borders, wrong colors)"
+**Cause:** Shadow DOM requires CSS custom properties and `::ng-deep` for deep styling
+
+**Fix:**
+```scss
+// Use CSS custom properties for Modus components
+modus-wc-button.header-btn {
+  --modus-wc-button-height: 1.5rem;
+  --modus-wc-button-border-color: transparent !important;
+  --modus-wc-button-background-color: transparent !important;
+  --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3) !important;
+}
+
+// Use ::ng-deep to target shadow DOM elements
+:host ::ng-deep modus-wc-button.header-btn button {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+```
+
+---
+
+## File Organization Best Practices
+
+### Wizard Components
+```
+my-wizard/
+├── my-wizard.component.ts (parent)
+├── my-wizard.component.html
+├── my-wizard.component.scss (shared)
+├── steps/
+│   ├── step-one/
+│   │   ├── step-one.component.ts
+│   │   └── step-one.component.html
+│   ├── step-two/
+│   │   ├── step-two.component.ts
+│   │   └── step-two.component.html
+│   └── index.ts (barrel export)
+```
+
+All children use: `styleUrl: '../../my-wizard.component.scss'`
+
+### Complex Components with Toolbar/Summary
+```
+my-component/
+├── my-component.component.ts (parent)
+├── my-component.component.html
+├── my-component.component.scss (shared)
+├── my-component-toolbar/
+│   └── my-component-toolbar.component.ts
+├── my-component-summary/
+│   └── my-component-summary.component.ts
+```
+
+---
+
+## Quick Reference: When to Use What
+
+### State Management
+| Scenario | Use This |
+|----------|----------|
+| API calls, complex state | NgRx Facade |
+| Local UI toggles | Signals |
+| Loading/error states | Signals (from Facade observables) |
+
+### Forms
+| Scenario | Use This |
+|----------|----------|
+| > 2 fields, validation needed | Reactive Forms |
+| Single search bar | Signal |
+| Multi-step wizard | Reactive Forms in each step |
+| Form sections | Reactive Forms in each section |
+
+### Components
+| Scenario | Use This |
+|----------|----------|
+| Text input | `<modus-wc-text-input>` |
+| Dropdown/select | `<modus-wc-select>` with `[options]` |
+| Checkbox | `<modus-wc-checkbox>` with `[attr.checked]` |
+| Button | `<modus-wc-button>` |
+| Icon button | `<modus-wc-button variant="icon">` |
+| Borderless icon button | `<modus-wc-button variant="icon" button-style="borderless">` |
+| Alert | `<modus-wc-alert type="..." message="...">` |
+| Badge | `<modus-wc-badge color="...">` |
+
+### Sizing
+| Attribute | Valid Values |
+|-----------|--------------|
+| `size` | `"xs"`, `"sm"`, `"md"`, `"lg"` (NOT "small") |
+| CSS variables | `--modus-select-height`, `--modus-button-height`, etc. |
+
+### Event Handling
+| Component | Event Name | Event Structure |
+|-----------|------------|------------------|
+| `modus-wc-select` | `(inputChange)` | `event.detail?.target?.value ?? event.target?.value ?? event.detail` |
+| `modus-wc-text-input` | `(valueChange)` or `(inputChange)` | Direct value or `event.detail` |
+| `modus-wc-checkbox` | `(checkboxClick)` | Toggle state, use `[attr.checked]` for binding |
+| `modus-wc-button` | `(buttonClick)` | Direct event |
+
+---
+
+## Developer Feedback Integration Workflow
+
+**When implementing a new feature:**
+
+1. **Upfront Planning Session**
+   - Meet with developers (Mihai, etc.) before AI generation
+   - Decide on component structure
+   - Identify form complexity
+   - Plan child component breakdown
+
+2. **Generate with Specific Instructions**
+   - "Use Reactive Forms for this multi-step wizard"
+   - "Create separate child components for each step"
+   - "Use Modus components only, no custom inputs"
+   - "Apply NgRx Facade pattern for state"
+
+3. **Developer Review**
+   - Share generated code with developers
+   - Collect feedback on structure, patterns
+   - Identify deviations from standards
+
+4. **Update Rules/Memories**
+   - Document new patterns learned
+   - Update this guide with new pitfalls
+   - Refine prompting strategies
+
+5. **Iterate**
+   - Apply feedback to current feature
+   - Use learnings for next feature
+
+---
+
+## Success Metrics
+
+**Component is production-ready when:**
+- ✅ No file > 200 lines
+- ✅ Uses Reactive Forms for complex forms
+- ✅ Uses only Modus components (no native HTML + custom CSS)
+- ✅ Uses NgRx Facade (not direct service injection)
+- ✅ No `CUSTOM_ELEMENTS_SCHEMA`
+- ✅ Parent orchestrates, children implement
+- ✅ Clear input/output contracts
+- ✅ Builds without errors
+- ✅ Lints without errors
+- ✅ Renders correctly in browser
+- ✅ Developer can understand and modify it easily
+
+---
+
+## Additional Patterns & Best Practices
+
+### Shadow DOM Styling for Modus Components
+
+When you need to override Modus component styles (e.g., borderless buttons, custom colors):
+
+```scss
+// 1. Use CSS custom properties on the component
+modus-wc-button.header-btn {
+  --modus-wc-button-height: 1.5rem;
+  --modus-wc-button-border-color: transparent !important;
+  --modus-wc-button-background-color: transparent !important;
+  --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3) !important;
+}
+
+// 2. Use ::ng-deep to target shadow DOM elements
+:host ::ng-deep modus-wc-button.header-btn button {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  
+  &:hover {
+    background: var(--modus-wc-color-base-300, #e0e1e3) !important;
+  }
+}
+
+// 3. Target icons within shadow DOM
+:host ::ng-deep modus-wc-button.header-btn i.modus-icons {
+  color: var(--modus-wc-color-primary, #0063a3) !important;
+  font-size: 16px !important;
+}
+```
+
+### Responsive Design Patterns
+
+For components that need to adapt to smaller screens:
+
+```scss
+// Base styles
+.summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap; // Allow wrapping
+}
+
+// Responsive breakpoints
+@media (max-width: 768px) {
+  .summary-bar {
+    gap: 8px;
+    
+    // Hide less critical items
+    .summary-item:nth-child(3) {
+      display: none;
+    }
+    
+    // Make buttons smaller
+    modus-wc-button {
+      --modus-wc-button-height: 24px;
+      font-size: 11px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-bar {
+    // Hide button text, show only icons
+    modus-wc-button ::ng-deep button span:not(.modus-icons) {
+      display: none;
+    }
+  }
+}
+```
+
+### DevExtreme Grid Integration with Signals
+
+When using DevExtreme grids with Angular signals:
+
+```typescript
+export class GridComponent {
+  @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
+  
+  // Computed signal for filtered data
+  filteredItems = computed(() => {
+    // Filter logic...
+    return filtered;
+  });
+  
+  // Property for grid binding (not computed signal directly)
+  gridDataSource: Item[] = [];
+  
+  constructor(private cdr: ChangeDetectorRef) {
+    // Effect to update grid when filteredItems changes
+    effect(() => {
+      const items = this.filteredItems();
+      this.updateGridDataSource();
+    });
+  }
+  
+  private updateGridDataSource(): void {
+    const filteredData = this.filteredItems();
+    this.gridDataSource = [...filteredData]; // Update property
+    
+    if (this.dataGrid?.instance) {
+      // Explicitly update DevExtreme grid
+      this.dataGrid.instance.option('dataSource', this.gridDataSource);
+      this.dataGrid.instance.refresh();
+      this.cdr.detectChanges();
+    }
+  }
+  
+  onFilterChange(value: string): void {
+    this.filter.set(value);
+    this.updateGridDataSource(); // Also call explicitly in handlers
+  }
+}
+```
+
+```html
+<!-- Use property, not computed signal directly -->
+<dx-data-grid [dataSource]="gridDataSource">
+</dx-data-grid>
+```
+
+## Final Checklist Summary
+
+Before marking any component as "done":
+
+- [ ] **Modularization:** No component > 200 lines
+- [ ] **Forms:** Reactive Forms for complex forms, Bridge Pattern implemented
+- [ ] **Modus:** All native HTML replaced with Modus components
+- [ ] **Events:** Using correct event names (`inputChange` for selects, `valueChange` for text inputs)
+- [ ] **Event Handlers:** Properly extracting values from Modus event structures
+- [ ] **CSS:** No custom styling duplicating Modus functionality, using CSS custom properties and `::ng-deep` for overrides
+- [ ] **State:** NgRx Facade used (not direct service injection)
+- [ ] **Structure:** Parent orchestrates, children implement
+- [ ] **Grid Integration:** DevExtreme grids updated explicitly when data changes
+- [ ] **Responsive:** Components adapt to smaller screens appropriately
+- [ ] **Build:** No TypeScript or linter errors
+- [ ] **Visual:** All components render correctly in browser
+- [ ] **Functional:** All interactions work as expected (dropdowns fire events, grids update)
+- [ ] **Maintainable:** Code is readable and modifiable by developers
+
+---
+
+**Remember:** The goal is not just working code, but maintainable, production-ready code that follows team standards and can be easily updated by human developers in the future.
+
+Use this guide as your checklist for EVERY component you build or refactor.

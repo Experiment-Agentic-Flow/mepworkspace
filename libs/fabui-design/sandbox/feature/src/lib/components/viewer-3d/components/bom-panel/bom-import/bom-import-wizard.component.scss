@@ -141,6 +141,10 @@
 // ============================================================================
 
 .preview-step {
+  modus-wc-alert {
+    margin-bottom: 1.5rem;
+  }
+
   .data-preview {
     margin-top: 1.5rem;
 
@@ -157,6 +161,10 @@
 // ============================================================================
 
 .mapping-step {
+  modus-wc-alert {
+    margin-bottom: 1.5rem;
+  }
+
   .template-selector {
     display: flex;
     align-items: center;
@@ -208,10 +216,11 @@
 
   .mapping-grid {
     margin-top: 1.5rem;
+    overflow-x: auto;
 
     .mapping-header {
       display: grid;
-      grid-template-columns: 200px 1fr 220px;
+      grid-template-columns: minmax(150px, 1fr) minmax(200px, 2fr) minmax(180px, 1fr);
       gap: 1rem;
       padding: 0.75rem 1rem;
       background: var(--modus-background-secondary);
@@ -219,15 +228,17 @@
       font-weight: 600;
       font-size: 0.875rem;
       margin-bottom: 0.5rem;
+      min-width: 600px;
     }
 
     .mapping-row {
       display: grid;
-      grid-template-columns: 200px 1fr 220px;
+      grid-template-columns: minmax(150px, 1fr) minmax(200px, 2fr) minmax(180px, 1fr);
       gap: 1rem;
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--modus-border);
       align-items: center;
+      min-width: 600px;
 
       &:hover {
         background: var(--modus-background-hover);

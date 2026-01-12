@@ -1,0 +1,55 @@
+<div class="settings-section">
+  <div class="section-content">
+    <form [formGroup]="form">
+      <!-- Address Line 1 -->
+      <div class="form-field">
+        <modus-wc-text-input
+          label="Address Line 1"
+          placeholder="Street address"
+          [value]="form.get('addressLine1')?.value || ''"
+          (valueChange)="onAddressLine1Change($event)">
+        </modus-wc-text-input>
+      </div>
+
+      <!-- Address Line 2 -->
+      <div class="form-field">
+        <modus-wc-text-input
+          label="Address Line 2"
+          placeholder="Apartment, suite, unit, building, floor, etc."
+          [value]="form.get('addressLine2')?.value || ''"
+          (valueChange)="onAddressLine2Change($event)">
+        </modus-wc-text-input>
+      </div>
+
+      <!-- City and State -->
+      <div class="form-row form-row-two">
+        <div class="form-field">
+          <modus-wc-text-input
+            label="City"
+            placeholder="City"
+            [value]="form.get('city')?.value || ''"
+            (valueChange)="onCityChange($event)">
+          </modus-wc-text-input>
+        </div>
+        <div class="form-field">
+          <modus-wc-text-input
+            label="State / Province"
+            placeholder="State or Province"
+            [value]="form.get('state')?.value || ''"
+            (valueChange)="onStateChange($event)">
+          </modus-wc-text-input>
+        </div>
+      </div>
+
+      <!-- Postal Code -->
+      <div class="form-field">
+        <modus-wc-text-input
+          label="Postal Code"
+          placeholder="ZIP or postal code"
+          [value]="form.get('postalCode')?.value || ''"
+          (valueChange)="onPostalCodeChange($event)">
+        </modus-wc-text-input>
+      </div>
+    </form>
+  </div>
+</div>

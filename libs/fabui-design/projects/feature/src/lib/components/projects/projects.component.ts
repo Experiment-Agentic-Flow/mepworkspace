@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui-design/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
+import { DataAccessFacade, ICard } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui-design/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -53,6 +53,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
   public readonly projectsFacade = inject(ProjectsFacade);
+  public readonly sharedFacade = inject(DataAccessFacade);
   private scrollContainer: HTMLElement | null = null;
   private scrollHandler: (() => void) | null = null;
 
@@ -100,13 +101,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   showSortDropdown = signal(false);
 
   // Location options for dropdown
-  locationOptions = [
-    { value: '', label: 'Please select' },
-    { value: 'north-america', label: 'North America' },
-    { value: 'europe', label: 'Europe' },
-    { value: 'asia', label: 'Asia' },
-    { value: 'australia', label: 'Australia' },
-  ];
+  locationOptions: SelectOption[] = [];
 
   @ViewChild('filterToolbar', { read: ElementRef }) filterToolbar?: ElementRef;
   @ViewChild('scrollableContent', { read: ElementRef }) scrollableContent?: ElementRef;
@@ -114,10 +109,14 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Create project modal state
   showCreateModal = signal(false);
 
-  //--- handle this in settings/preferences later...
-  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses mm/dd/yyyy and Sunday start, others use dd/mm/yyyy and Monday start
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
+  );
   datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
-    'monday'
+    this.isUSLocale ? 'sunday' : 'monday'
   );
 
   newProject = signal<Partial<Project>>({
@@ -140,8 +139,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     startDate: undefined,
     estimatedCompletion: undefined,
     company: '',
-    shippingCountry: 'Canada',
-    additionalCountry: 'Canada',
+    shippingCountry: 'usa',
+    additionalCountry: '',
     projectSightMode: 'create',
     trimbleConnectMode: 'create',
     autoSyncAccess: true,
@@ -162,91 +161,12 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   ProjectStatus = ProjectStatus;
   ProjectPriority = ProjectPriority;
 
-  // Select options for dropdowns
-  shopOptions: SelectOption[] = [
-    { value: '', label: 'No shop assigned' },
-    { value: 'shop-1', label: 'Shop 1' },
-    { value: 'shop-2', label: 'Shop 2' },
-    { value: 'shop-3', label: 'Shop 3' },
-  ];
+  sortOptions: SelectOption[] = [];
 
-  statusOptions: SelectOption[] = [
-    { value: 'all', label: 'All Status' },
-    { value: ProjectStatus.Planning, label: 'Planning' },
-    { value: ProjectStatus.Active, label: 'Active' },
-    { value: ProjectStatus.OnHold, label: 'On Hold' },
-    { value: ProjectStatus.Completed, label: 'Completed' },
-  ];
-
-  priorityOptions: SelectOption[] = [
-    { value: 'all', label: 'All Priority' },
-    { value: ProjectPriority.Low, label: 'Low' },
-    { value: ProjectPriority.Medium, label: 'Medium' },
-    { value: ProjectPriority.High, label: 'High' },
-    { value: ProjectPriority.Critical, label: 'Critical' },
-  ];
-
-  sortOptions: SelectOption[] = [
-    { value: 'number', label: 'Project Number' },
-    { value: 'name', label: 'Project Name' },
-    { value: 'dueDate', label: 'Due Date' },
-    { value: 'projectType', label: 'Project Type' },
-  ];
-
-  buildingTypeOptions: SelectOption[] = [
-    { value: '', label: 'Select type' },
-    { value: 'commercial', label: 'Commercial' },
-    { value: 'industrial', label: 'Industrial' },
-    { value: 'residential', label: 'Residential' },
-    { value: 'infrastructure', label: 'Infrastructure' },
-  ];
+  buildingTypeOptions: SelectOption[] = [];
 
   // Project type options for select dropdown
-  projectTypeSelectOptions = [
-    { value: '', label: 'Please select' },
-    { value: 'pipe', label: 'Pipe' },
-    { value: 'mechanical', label: 'Mechanical' },
-    { value: 'fire-protection', label: 'Fire Protection' },
-    { value: 'hvac', label: 'HVAC' },
-    { value: 'plumbing', label: 'Plumbing' },
-    { value: 'electrical', label: 'Electrical' },
-    { value: 'structural', label: 'Structural' },
-    { value: 'sheet-metal', label: 'Sheet Metal' },
-    { value: 'ductwork', label: 'Ductwork' },
-    { value: 'sprinkler', label: 'Sprinkler' },
-    { value: 'commercial', label: 'Commercial' },
-    { value: 'industrial', label: 'Industrial' },
-    { value: 'residential', label: 'Residential' },
-    { value: 'infrastructure', label: 'Infrastructure' },
-  ];
-
-  materialOptions: SelectOption[] = [
-    { value: '', label: 'Select material' },
-    { value: 'steel', label: 'Steel' },
-    { value: 'concrete', label: 'Concrete' },
-    { value: 'aluminum', label: 'Aluminum' },
-    { value: 'composite', label: 'Composite' },
-  ];
-
-  materialTypeOptions: SelectOption[] = [
-    { value: 'steel', label: 'Steel' },
-    { value: 'piping', label: 'Piping' },
-    { value: 'mechanical', label: 'Mechanical' },
-    { value: 'mixed', label: 'Mixed' },
-  ];
-
-  countryOptions: SelectOption[] = [
-    { value: 'Canada', label: 'Canada' },
-    { value: 'USA', label: 'United States' },
-    { value: 'Mexico', label: 'Mexico' },
-  ];
-
-  contractTypeOptions: SelectOption[] = [
-    { value: '', label: 'Select type' },
-    { value: 'fixed-price', label: 'Fixed Price' },
-    { value: 'time-material', label: 'Time & Material' },
-    { value: 'cost-plus', label: 'Cost Plus' },
-  ];
+  projectTypeSelectOptions: SelectOption[] = [];
 
   // Computed properties for counts
   get filteredCount(): number {
@@ -270,6 +190,29 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   constructor() {
+    combineLatest({
+      locationRegionPicklist: this.sharedFacade.locationRegionPicklist$,
+      projectTypePicklist: this.sharedFacade.projectTypePicklist$,
+      projectSortPicklist: this.sharedFacade.projectSortPicklist$,
+      buildingTypePicklist: this.sharedFacade.buildingTypePicklist$,
+    })
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ locationRegionPicklist, projectTypePicklist, projectSortPicklist, buildingTypePicklist }) => {
+        this.locationOptions = [
+          { value: '', label: 'Please select' },
+          ...locationRegionPicklist.map((item) => ({ value: item.key, label: item.value })),
+        ];
+        this.projectTypeSelectOptions = [
+          { value: '', label: 'Please select' },
+          ...projectTypePicklist.map((item) => ({ value: item.key, label: item.value })),
+        ];
+        this.sortOptions = [...projectSortPicklist.map((item) => ({ value: item.key, label: item.value }))];
+        this.buildingTypeOptions = [
+          { value: '', label: 'Select type' },
+          ...buildingTypePicklist.map((item) => ({ value: item.key, label: item.value })),
+        ];
+      });
+
     // Use combineLatest to ensure all data is available together
     combineLatest({
       projects: this.projectsFacade.projects$,
@@ -313,6 +256,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (!this.sharedFacade.picklistsRead()) {
+      this.sharedFacade.getPicklists([
+        'LocationRegion',
+        'ProjectType',
+        'ProjectSortOption',
+        'BuildingType',
+        'MaterialOption',
+      ]);
+    }
+
     // Load first page of projects
     this.loadingMore.set(true);
     this.projectsFacade.getProjects(this.currentPage(), this.pageSize());
@@ -928,7 +881,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               statusText: this.getStatusLabel(project.status),
               priorityColor: this.getPriorityColor(project.priority),
               priorityText: this.getPriorityLabel(project.priority),
-              location: getProjectAddress(project),
+              location: getProjectAddress(project as Project),
               teamSize: project.teamSize,
               materialType: project.materialType,
               estimatedCompletion: project.estimatedCompletion,
