@@ -419,6 +419,31 @@
       padding-top: 0;
     }
   }
+  
+  .setting-details {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: var(--modus-wc-color-base-page, #f9fafb);
+    border-radius: 0.375rem;
+    
+    .setting-helper-text {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      margin: 0;
+      
+      i {
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+      }
+      
+      strong {
+        color: var(--modus-wc-color-base-content, #252a2e);
+      }
+    }
+  }
 }
 
 // Notification Items

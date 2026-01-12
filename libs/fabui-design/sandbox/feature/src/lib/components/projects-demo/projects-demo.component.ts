@@ -327,7 +327,9 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
     this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
-    this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
+    // Use the persisted mock data mode from localStorage (loaded by facade)
+    const mockDataEnabled = this.dataAccessFacade.mockDataMode();
+    this.dataAccessFacade.setMockDataMode(mockDataEnabled);
 
     // Use combineLatest to ensure all data is available together
     combineLatest({
@@ -356,12 +358,8 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // Update pagination state - only clear initialLoad when we have projects
         if (this.initialLoad() && projects.length > 0) {
-          // console.log('✅ Initial load complete');
-          // Use setTimeout to show skeleton for minimum time for better UX
-          setTimeout(() => {
-            this.initialLoad.set(false);
-            this.loading.set(false); // Clear loading state after skeleton display
-          }, 800); // 800ms minimum skeleton display time for better UX
+          this.initialLoad.set(false);
+          this.loading.set(false);
         }
         this.loadingMore.set(false);
 

@@ -37,7 +37,7 @@ export class DataAccessFacade {
   public readonly createProjectFailure$: Observable<void>;
 
   public readonly sandboxMode = signal<boolean>(false);
-  public readonly mockDataMode = signal<boolean>(false);
+  public readonly mockDataMode = signal<boolean>(this.loadMockDataMode());
 
   constructor(
     private store: Store,
@@ -66,6 +66,12 @@ export class DataAccessFacade {
 
     this.createProjectSuccess$ = this.actions$.pipe(ofType(DataAccessActions.createProjectSuccess));
     this.createProjectFailure$ = this.actions$.pipe(ofType(DataAccessActions.createProjectFailure));
+  }
+
+  // Load mock data mode from localStorage
+  private loadMockDataMode(): boolean {
+    const saved = localStorage.getItem('fabui-sandbox-mock-data-mode');
+    return saved !== null ? saved === 'true' : true; // Default to true (mock mode)
   }
 
   public getPicklists(listNames: string[]): void {
@@ -107,6 +113,7 @@ export class DataAccessFacade {
   // Enable mock data mode
   public setMockDataMode(enabled: boolean): void {
     this.mockDataMode.set(enabled);
+    localStorage.setItem('fabui-sandbox-mock-data-mode', String(enabled));
   }
 
   // Reset sandbox mode
