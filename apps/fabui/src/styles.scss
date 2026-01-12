@@ -273,19 +273,19 @@ body {
       }
     }
     
-    // Previous arrow - use Modus arrow_left icon
+    // Previous chevron - use Modus chevron_left icon
     .dx-button.dx-calendar-navigator-previous-month,
     .dx-button.dx-calendar-navigator-previous-view {
       &::before {
-        content: 'arrow_left' !important;
+        content: 'chevron_left' !important;
       }
     }
     
-    // Next arrow - use Modus arrow_right icon
+    // Next chevron - use Modus chevron_right icon
     .dx-button.dx-calendar-navigator-next-month,
     .dx-button.dx-calendar-navigator-next-view {
       &::before {
-        content: 'arrow_right' !important;
+        content: 'chevron_right' !important;
       }
     }
   }
