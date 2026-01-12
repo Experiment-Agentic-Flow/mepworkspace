@@ -143,7 +143,6 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       },
       customComponentOutputs: {
         // Handlers will be set by grid component in onContextMenuPreparing
-        typicalSelected: () => {},
         createNewTypical: () => {},
       },
     };
@@ -159,4 +158,3 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
     };
   }
 }
-

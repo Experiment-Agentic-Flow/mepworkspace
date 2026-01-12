@@ -344,7 +344,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
-    
+
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({
@@ -843,17 +843,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     // Force text selection for editable numeric columns (Net Price, DM, Labor)
-    if (e.parentType === 'dataRow' && 
-        (e.dataField === this.columnDefinitions.netPrice.dataField ||
-         e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
-         e.dataField === this.columnDefinitions.labor.dataField)) {
-      
+    if (
+      e.parentType === 'dataRow' &&
+      (e.dataField === this.columnDefinitions.netPrice.dataField ||
+        e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
+        e.dataField === this.columnDefinitions.labor.dataField)
+    ) {
       const originalOnInitialized = e.editorOptions.onInitialized;
       e.editorOptions.onInitialized = (args) => {
         if (originalOnInitialized) {
           originalOnInitialized(args);
         }
-        
+
         const component = args.component;
         if (component) {
           requestAnimationFrame(() => {
@@ -976,16 +977,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
         this.mepGrid.dxGrid.instance.getSelectedRowsData(),
         this.hasGraphicalTakeoff,
-        this.isTypicalsEnabled(),
+        this.isTypicalsEnabled()
       );
 
       // Wire up custom component outputs for nested/child items
-      menuDefinition.forEach(menuItem => {
+      menuDefinition.forEach((menuItem) => {
         if (menuItem.items && menuItem.items.length > 0) {
-          menuItem.items.forEach(subMenuItem => {
+          menuItem.items.forEach((subMenuItem) => {
             if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
               subMenuItem.customComponentOutputs = {
-                typicalSelected: (event) => this.typicalsApi.addItemsToTypical(event.typicalId, event.itemIds),
                 createNewTypical: () => this.openCreateTypicalsDialog(),
               };
             }

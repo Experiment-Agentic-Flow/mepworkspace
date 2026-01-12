@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
-import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { ChangeDetectorRef, Component, EventEmitter, inject, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
-import { DxListComponent, DxListModule, DxTooltipModule } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
+import { BaseTypicalComponent } from '../base/base-typical.component';
+import { TypicalListComponent } from '../typical-list/typical-list.component';
 import { featureScopeFactory } from '../transloco.scope';
 
 /**
@@ -16,7 +15,7 @@ import { featureScopeFactory } from '../transloco.scope';
   templateUrl: './typical-context-menu.component.html',
   styleUrls: ['./typical-context-menu.component.scss'],
   standalone: true,
-  imports: [CommonModule, DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
+  imports: [CommonModule, TypicalListComponent, TranslocoDirective, TranslocoModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -25,34 +24,11 @@ import { featureScopeFactory } from '../transloco.scope';
     },
   ],
 })
-export class TypicalContextMenuComponent {
-  @ViewChild(DxListComponent, { static: false }) list?: DxListComponent;
-
-  /**
-   * IDs of grid items to add to the selected typical
-   */
-  @Input() itemIdsToAdd: string[] = [];
-
-  /**
-   * Emitted when user selects an existing typical
-   */
-  @Output() typicalSelected = new EventEmitter<{
-    typicalId: string;
-    itemIds: string[];
-  }>();
-
-  /**
-   * Emitted when user clicks "Create Typical" button
-   */
-  @Output() createNewTypical = new EventEmitter<{ itemIds: string[] }>();
-
-  existingTypicalItems?: DataSource;
-
-  private typicalsService = inject(TypicalsService);
-  private cdr = inject(ChangeDetectorRef);
+export class TypicalContextMenuComponent extends BaseTypicalComponent {
+   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    this.existingTypicalItems = this.typicalsService.getDataSourceConfiguration(this.existingTypicalItems);
+    this.loadTypicals();
   }
 
   ngAfterViewInit(): void {
@@ -67,19 +43,14 @@ export class TypicalContextMenuComponent {
    * Handle typical item selection
    */
   onItemClick(e: any): void {
-    const typicalHeaderId = e.itemData.id.toString();
-    this.typicalSelected.emit({
-      typicalId: typicalHeaderId,
-      itemIds: this.itemIdsToAdd,
-    });
+    const result = this.handleItemClick(e.itemData);
+    this.onTypicalSelected(result.typicalId, result.itemIds);
   }
 
   /**
    * Handle "Create Typical" button click
    */
   onCreateTypicalClick(): void {
-    this.createNewTypical.emit({
-      itemIds: this.itemIdsToAdd,
-    });
+    this.createNewTypical.emit();
   }
 }

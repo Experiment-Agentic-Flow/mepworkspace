@@ -53,29 +53,6 @@
   text-overflow: ellipsis;
 }
 
-#dropDownFooter {
-  border-top: 1px solid #ccc;
-
-  #createTypicalButton {
-    width: 100%;
-    padding: 0 5px;
-    font-size: 13px;
-    font-weight: $font-weight-regular;
-    height: 40px;
-    color: $col_trimble_gray;
-    display: flex;
-    align-items: center;
-
-    &:hover {
-      font-weight: $font-weight-semi-bold;
-    }
-
-    &:active {
-      border: none;
-    }
-  }
-}
-
 .image-dropdownbutton {
   @include trimble-toolbar-icon-wrapper;
   --fill: #{$col_gray_8};

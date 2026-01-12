@@ -1,57 +1,49 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
-import { DxDropDownButtonComponent, DxDropDownButtonModule, DxListModule, DxTooltipModule } from 'devextreme-angular';
-import { featureScopeFactory } from '../transloco.scope';
+import { DxDropDownButtonComponent, DxDropDownButtonModule } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import DataSource from 'devextreme/data/data_source';
-import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { BaseTypicalComponent } from '../base/base-typical.component';
+import { TypicalListComponent } from '../typical-list/typical-list.component';
+import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
-    selector: 'mep-typical-dropdown',
-    templateUrl: './typical-dropdown.component.html',
-    styleUrl: './typical-dropdown.component.scss',
-    imports: [
-        CommonModule,
-        DxDropDownButtonModule,
-        DxListModule,
-        DxTooltipModule,
-        TranslocoDirective,
-        TranslocoModule
-    ],
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ]
+  selector: 'mep-typical-dropdown',
+  templateUrl: './typical-dropdown.component.html',
+  styleUrl: './typical-dropdown.component.scss',
+  imports: [
+    CommonModule,
+    DxDropDownButtonModule,
+    TypicalListComponent,
+    TranslocoDirective,
+    TranslocoModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
-export class TypicalDropdownComponent {
-  @ViewChild(DxDropDownButtonComponent, { static: false }) dropDownButton: DxDropDownButtonComponent;
+export class TypicalDropdownComponent extends BaseTypicalComponent {
+  @ViewChild(DxDropDownButtonComponent, { static: false })
+  dropDownButton: DxDropDownButtonComponent;
 
   @Input() disableButton$: Observable<boolean>;
-  @Input() itemIdsToAdd: string[];
-  @Output() isCreateNewTypical = new EventEmitter<boolean>();
-  existingTypicalItems: DataSource;
 
-  constructor(
-    private typicalsService: TypicalsService,
-    private typicalsFacade: TypicalsFacade,
-  ) {}
-  
   openTypicalsMenu() {
-    this.isCreateNewTypical.emit(true);
+    this.createNewTypical.emit();
     this.dropDownButton.instance.close();
   }
 
-  itemClick(e) {
-    const typicalHeaderId = e.itemData.id.toString();
-    this.typicalsFacade.addItemsToTypical(typicalHeaderId, this.itemIdsToAdd);
+  onItemClick(e: any) {
+    const result = this.handleItemClick(e.itemData);
+    this.onTypicalSelected(result.typicalId, result.itemIds);
     this.dropDownButton.instance.close();
   }
 
   dropdownButtonClick() {
-    this.existingTypicalItems = this.typicalsService.getDataSourceConfiguration(this.existingTypicalItems);
+    this.loadTypicals();
   }
 }
