@@ -63,4 +63,15 @@ describe('CustomerApiService ', () => {
       expect(service.customer()).toEqual({ accountId: '9999' });
     });
   });
+
+   describe('customerId$', () => {
+    ['org-id-1', 'org-id-2'].forEach((value) =>
+      it(`should provide value (${value}) in accessToken$`, () => {
+        const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
+        customerFacadeStub.customer$ = of(<any>{ accountId: value })
+        const subject = TestBed.inject(CustomerApiService);
+        subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
+      })
+    );
+  });
 });
