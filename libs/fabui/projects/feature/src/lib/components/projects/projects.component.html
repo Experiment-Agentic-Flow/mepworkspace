@@ -1,13 +1,13 @@
 <!-- Enhanced Projects UI with granular feature flags -->
-<div class="page-container">
+<div class="page-container" *transloco="let t; read: 'projects'">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header -->
     <div class="page-header">
       <div class="header-content">
         <div>
-          <h1>{{ 'projects.title' | transloco }}</h1>
-          <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
+          <h1>{{ t('title') }}</h1>
+          <p class="subtitle">{{ t('subtitle') }}</p>
         </div>
         <div class="header-actions">
           @if (showAdvancedModal) {
