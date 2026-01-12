@@ -12,7 +12,7 @@ This skill enables detection and extraction of content from Google Docs and Goog
 ### Required Environment Variables
 
 | Variable | Description | Example |
-|----------|-------------|--------|
+|- --------- | ------------- | -------- |
 | `TRIMBLE_CLIENT_ID` | OAuth 2.0 Client ID for Trimble authentication | `your-client-id` |
 | `TRIMBLE_CLIENT_SECRET` | OAuth 2.0 Client Secret for Trimble authentication | `your-client-secret` |
 | `TRIMBLE_OAUTH_SCOPE` | OAuth scope for n8n webhook access | `Agentic-N8N-Webhook` |
@@ -20,7 +20,7 @@ This skill enables detection and extraction of content from Google Docs and Goog
 ### Optional Environment Variables
 
 | Variable | Description | Default (Stage) | Production Value |
-|----------|-------------|-----------------|------------------|
+| ---------- | ------------- | ----------------- | ------------------ |
 | `TRIMBLE_OAUTH_ENDPOINT` | Trimble OAuth token endpoint | `https://stage.id.trimblecloud.com/oauth/token` | `https://id.trimblecloud.com/oauth/token` |
 | `N8N_WEBHOOK_URL` | n8n webhook base URL | `https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6` | Contact DevOps for production URL |
 
