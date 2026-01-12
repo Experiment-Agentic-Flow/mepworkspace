@@ -3226,7 +3226,7 @@ describe('SummaryGridComponent', () => {
         expect(result).toBe(mockAfterClosed$);
 
         const callArgs = dialogSpy.mock.calls[0][0];
-        expect(callArgs.dontShowAgainCheckBoxOptions).toBeDefined();
+        expect(callArgs.doNotShowAgainOptions).toBeDefined();
         expect(callArgs.dialogWidth).toBe('500px');
         expect(callArgs.wrapperClass).toBe('summary-edit-confirm-dialog');
       });
