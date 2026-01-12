@@ -4,55 +4,6 @@
   width: 220px;
 }
 
-#dropDownHeader {
-  height: auto;
-  padding: 15px 5px;
-  font-size: 13px;
-  font-weight: $tb_header_font_weight;
-}
-
-#existingTypicalList {
-  max-height: 152px;
-  overflow-y: hidden;
-  &:hover {
-    overflow-y: auto;
-  }
-
-  ::ng-deep .dx-scrollable-container {
-    max-height: 152px;
-
-    .dx-scrollbar-vertical.dx-scrollbar-hoverable {
-      &.dx-scrollable-scrollbar-active,
-      &.dx-state-hover {
-        &,
-        & .dx-scrollable-scroll {
-          width: 8px !important;
-        }
-      }
-    }
-  }
-
-  &::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    width: 5px;
-    background-color: $col_gray_11;
-    border-radius: 3px;
-  }
-
-  ::ng-deep .dx-empty-message {
-    font-style: $font-style-italic;
-    padding-top: 0;
-  }
-}
-
-.typicalItem {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .image-dropdownbutton {
   @include trimble-toolbar-icon-wrapper;
   --fill: #{$col_gray_8};

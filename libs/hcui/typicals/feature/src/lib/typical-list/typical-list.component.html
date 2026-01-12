@@ -3,11 +3,13 @@
 </div>
 <div [id]="'typical' + typicalListSourceString + 'Content'">
   <dx-list
-    id="listClass"
+    [id]="listClass"
     [dataSource]="dataSource"
     [noDataText]="noDataText"
+    paginate="true"
     pageLoadMode="scrollBottom"
     (onItemClick)="onListItemClick($event)"
+    class="typical-list-scrollable"
   >
     <div *dxTemplate="let item of 'item'" class="{{ typicalListSourceString.toLocaleLowerCase() }}-context-menu-typical-{{ item.id }}">
       <div class="typical-item">{{ item.itemDescription }}</div>

@@ -1,17 +1,2 @@
-@use '../styles/typical-list.shared' as shared;
-
-// Component-specific variables
-$typical-list-max-height: 152px; // ~4 items visible before scrolling
-
-:host ::ng-deep {
-  #contextMenuExistingTypicalList {
-    height: $typical-list-max-height;
-    max-height: $typical-list-max-height;
-    box-sizing: border-box;
-    overflow: hidden;
-
-    @include shared.typical-list-scrollbar;
-  }
-}
 
 
