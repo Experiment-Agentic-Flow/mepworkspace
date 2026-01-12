@@ -183,3 +183,30 @@ body {
   --fab-warning-text: #252a2e;
   --fab-warning-icon: #f5a623;
 }
+
+/* ========================================
+   📅 DEVEXTREME CALENDAR TEXT - TRIMBLE BLUE
+   ======================================== */
+
+// Calendar popup container - add Modus border radius
+.dx-popup-wrapper.dx-datebox-wrapper {
+  .dx-overlay-content {
+    border-radius: 0.375rem !important; // Match input border-radius (6px)
+    overflow: hidden !important; // Ensure content respects border radius
+  }
+}
+
+// Change only the text elements to Trimble blue
+.dx-calendar {
+  // Month/Year header text (e.g., "January 2026")
+  .dx-calendar-caption-button .dx-button-text {
+    color: var(--modus-wc-color-primary, #0063a3) !important;
+  }
+}
+
+// Calendar popup buttons text (TODAY, OK, CANCEL)
+.dx-popup-wrapper .dx-toolbar {
+  .dx-button-text {
+    color: var(--modus-wc-color-primary, #0063a3) !important;
+  }
+}
