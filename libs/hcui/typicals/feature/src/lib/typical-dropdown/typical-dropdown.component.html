@@ -9,17 +9,14 @@
   (onButtonClick)="dropdownButtonClick()"
 >
   <div *dxTemplate="let data of 'typicalDropDownMenuTemplate'">
-    <div *transloco="let t; read: 'typicals'" id="typicalDropDownMenu" class="typical-dropdown-content">
+    <div id="typicalDropDownMenu" class="typical-dropdown-content">
       <mep-typical-list
-        [addToExistingTypicalTitle]="t('addToExistingTypical')"
         [listClass]="'existingTypicalList'"
         [dataSource]="existingTypicalItems"
-        [noDataText]="t('noTypicalToDisplay')"
         [showListTooltip]="true"
         (listItemClick)="onItemClick($event)"
         (createTypicalClick)="openTypicalsMenu()"
         [typicalListSourceString]="'DropDownMenu'"
-        [createButtonText]="t('createTypical')"
         [createButtonId]="'createTypicalButton'"
       ></mep-typical-list>
     </div>

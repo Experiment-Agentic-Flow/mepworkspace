@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslocoModule, TranslocoDirective, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { DxListModule, DxTooltipModule } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
+import { featureScopeFactory } from '../transloco.scope';
 
 /**
  * Reusable typical list component.
@@ -12,19 +14,20 @@ import DataSource from 'devextreme/data/data_source';
   templateUrl: './typical-list.component.html',
   styleUrls: ['./typical-list.component.scss'],
   standalone: true,
-  imports: [CommonModule, DxListModule, DxTooltipModule],
+  imports: [CommonModule, DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class TypicalListComponent {
   /**
    * DataSource for the typical items
    */
   @Input() dataSource?: DataSource;
-
-  @Input() addToExistingTypicalTitle = 'Add to Existing Typical';
-  /**
-   * Text to display when no data is available
-   */
-  @Input() noDataText = 'No typicals to display';
 
   /**
    * Custom CSS class for the list container
@@ -37,10 +40,6 @@ export class TypicalListComponent {
   @Input() showListTooltip = false;
 
   @Input() typicalListSourceString = '';
-  /**
-   * Text for the create typical button
-   */
-  @Input() createButtonText = 'Create Typical';
 
   /**
    * ID for the create typical button
