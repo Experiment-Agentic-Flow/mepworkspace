@@ -1,6 +1,8 @@
 import { Component, OnInit, ViewChild, inject, TemplateRef, ViewContainerRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule } from '@jsverse/transloco';
+import { Router } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import * as $ from 'jquery';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -24,12 +26,13 @@ import { CostAllocationItem } from './models/cost-allocation.models';
 })
 export class CostAllocationGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
-  @ViewChild('noDataTextTemplate') noDataTextTemplate!: TemplateRef<any>;
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly router = inject(Router);
+  private readonly translocoService = inject(TranslocoService);
 
   gridOptions: MEPGridOptions;
   private dataSource: DataSource;
@@ -38,36 +41,14 @@ export class CostAllocationGridComponent implements OnInit {
     this.initializeDataSource();
     this.gridOptions = this.gridConfig.getGridOptions(this.dataSource);
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
-
-    // Set up onContentReady callback for no data template
-    this.gridOptions.onContentReady = (event) => {
-      // Using requestAnimationFrame to ensure DOM is stable after grid dimension updates
-      // This aligns with mep-grid's internal requestAnimationFrame for updateDimensions()
-      requestAnimationFrame(() => {
-        this.addNoDataText(event);
-      });
-    };
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
   }
 
   @HostListener('window:resize', ['$event'])
-  onResize(event: Event) {
+  onResize(event: Event): void {
     this.addNoDataText({
       component: this.mepGrid.dxGrid.instance,
     });
-  }
-
-  private addNoDataText(event: any) {
-    if (!this.dataSource || this.dataSource.items().length === 0) {
-      const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
-
-      this.viewContainerRef.clear();
-      const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
-
-      // Append the template content to the specified element
-      view.rootNodes.forEach((node) => {
-        noDataSpan.appendChild(node);
-      });
-    }
   }
 
   private initializeDataSource(): void {
@@ -132,5 +113,96 @@ export class CostAllocationGridComponent implements OnInit {
     }
 
     return [];
+  }
+
+  private onContentReady(event: any): void {
+    this.addNoDataText(event);
+  }
+
+  private addNoDataText(event: any): void {
+    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    if (noDataSpan.length > 0 && (!this.dataSource || this.dataSource.items().length === 0)) {
+      const replaceNoDataSpan = document.createElement('div');
+      replaceNoDataSpan.className = 'nodatatext-content';
+
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataTitle');
+      replaceNoDataSpan.append(title);
+
+      const description = document.createElement('p');
+      description.className = 'description';
+      description.append(
+        `${this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataDescriptionPrefix')} `
+      );
+
+      const indirectLaborLink = document.createElement('a');
+      indirectLaborLink.className = 'link';
+      indirectLaborLink.style.cursor = 'pointer';
+      indirectLaborLink.href = 'javascript:;';
+      indirectLaborLink.textContent = this.translocoService.translate(
+        'closeoutFeature.costAllocationGrid.links.indirectLabor'
+      );
+      indirectLaborLink.onclick = () => {
+        this.router.navigate(['/estimate-closeout/labor']);
+      };
+      description.append(indirectLaborLink);
+      description.append(', ');
+
+      const rentalEquipmentLink = document.createElement('a');
+      rentalEquipmentLink.className = 'link';
+      rentalEquipmentLink.style.cursor = 'pointer';
+      rentalEquipmentLink.href = 'javascript:;';
+      rentalEquipmentLink.textContent = this.translocoService.translate(
+        'closeoutFeature.costAllocationGrid.links.rentalEquipment'
+      );
+      rentalEquipmentLink.onclick = () => {
+        this.router.navigate(['/estimate-closeout/rental-equipment']);
+      };
+      description.append(rentalEquipmentLink);
+      description.append(', ');
+
+      const generalExpensesLink = document.createElement('a');
+      generalExpensesLink.className = 'link';
+      generalExpensesLink.style.cursor = 'pointer';
+      generalExpensesLink.href = 'javascript:;';
+      generalExpensesLink.textContent = this.translocoService.translate(
+        'closeoutFeature.costAllocationGrid.links.generalExpenses'
+      );
+      generalExpensesLink.onclick = () => {
+        this.router.navigate(['/estimate-closeout/general-expenses']);
+      };
+      description.append(generalExpensesLink);
+      description.append(', ');
+
+      const subContractorsLink = document.createElement('a');
+      subContractorsLink.className = 'link';
+      subContractorsLink.style.cursor = 'pointer';
+      subContractorsLink.href = 'javascript:;';
+      subContractorsLink.textContent = this.translocoService.translate(
+        'closeoutFeature.costAllocationGrid.links.subContractors'
+      );
+      subContractorsLink.onclick = () => {
+        this.router.navigate(['/estimate-closeout/sub-contractors']);
+      };
+      description.append(subContractorsLink);
+      description.append(
+        ` ${this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataDescriptionOr')} `
+      );
+
+      const quotesLink = document.createElement('a');
+      quotesLink.className = 'link';
+      quotesLink.style.cursor = 'pointer';
+      quotesLink.href = 'javascript:;';
+      quotesLink.textContent = this.translocoService.translate('closeoutFeature.costAllocationGrid.links.quotes');
+      quotesLink.onclick = () => {
+        this.router.navigate(['/estimate-closeout/quotes']);
+      };
+      description.append(quotesLink);
+      description.append('.');
+
+      replaceNoDataSpan.append(description);
+      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
+    }
   }
 }

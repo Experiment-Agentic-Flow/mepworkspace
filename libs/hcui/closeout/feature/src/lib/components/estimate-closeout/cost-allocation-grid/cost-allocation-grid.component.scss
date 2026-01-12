@@ -32,14 +32,19 @@
       margin-bottom: 12px;
     }
 
-    p {
+    .description {
       margin: 0;
       text-align: center;
       color: $col_gray_10;
 
-      ::ng-deep .link {
-        //color: $col_blue_1;
+      .link {
         font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
       }
     }
   }

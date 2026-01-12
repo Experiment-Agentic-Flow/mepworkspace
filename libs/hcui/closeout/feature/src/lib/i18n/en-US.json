@@ -60,6 +60,14 @@
       "notAllocated": "Not allocated"
     },
     "noDataTitle": "No Costs Specified",
-    "noDataDescription": "There are no costs to allocate to Work Breakdowns. Add costs in Indirect Labor, Rental Equipment or General Expense. Sub-contractors or Quotes."
+    "noDataDescriptionPrefix": "There are no costs to allocate to Work Breakdowns. Add costs in",
+    "noDataDescriptionOr": "or",
+    "links": {
+      "indirectLabor": "Indirect Labor",
+      "rentalEquipment": "Rental Equipment",
+      "generalExpenses": "General Expenses",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes"
+    }
   }
 }
