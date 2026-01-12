@@ -1,30 +1,23 @@
 <div class="cost-allocation-container">
-   <as-split
-      direction="vertical"
-      unit="pixel"
-      [useTransition]="true"
-      [disabled]="isSplitDisabled"
-      (dragEnd)="onDragEnd($event)"
-    >
+  <as-split
+    direction="vertical"
+    unit="percent"
+    [useTransition]="true"
+    (dragEnd)="onDragEnd($event)"
+  >
+    <as-split-area id="costAllocationGridSplitArea" [order]="1">
+      <mep-cost-allocation-grid (itemCountChanged)="gridItemCount.set($event)"></mep-cost-allocation-grid>
+    </as-split-area>
+    @if (showBottomPanel()) {
       <as-split-area
-        id="costAllocationGridSplitArea"
-        [size]="gridSplitSize"
-        [order]="1"
+        id="costAlocationBottomPanelSplit"
+        [size]="bottomPanelSize"
+        [order]="2"
       >
-        <mep-cost-allocation-grid (itemCountChanged)="gridItemCount.set($event)"></mep-cost-allocation-grid>
+        <div id="costAlocationBottom">
+          CostAlocationBottom
+        </div>
       </as-split-area>
-      @if (showBottomPanel()) {
-        <as-split-area
-          id="costAlocationBottomPanelSplit"
-          [size]="bottomPanelSplitSize"
-          [minSize]="BOTTOM_PANEL_MIN_SIZE"
-          [maxSize]="maxBottomPanelSize"
-          [order]="2"
-        >
-          <div id="costAlocationBottom" [class.bottom-open]="isBottomPanelOpen">
-            CostAlocationBottom
-          </div>
-        </as-split-area>
-      }
-    </as-split>
+    }
+  </as-split>
 </div>
