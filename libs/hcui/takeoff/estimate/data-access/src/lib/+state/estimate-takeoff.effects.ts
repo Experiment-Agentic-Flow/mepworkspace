@@ -10,6 +10,8 @@ import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { ReplaceAssemblyComponent, ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -21,7 +23,8 @@ export class EstimateTakeoffEffects {
     private assembliesTakeoffApi: AssembliesTakeoffApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
-    private typicalsApi: TypicalsApi
+    private typicalsApi: TypicalsApi,
+    private estimateLineItemMapper: EstimateLineItemMapper
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -218,16 +221,29 @@ export class EstimateTakeoffEffects {
       ofType(EstimateTakeoffActions.replaceAssembly),
       concatMap((action) => {
         const selectedAssemblyUpdate = { ...action.selectedReplacementAssembly };
-        selectedAssemblyUpdate.id = null;
+        const originalAssembly = action.assemblyToReplace;
 
-        const requestData = {
-          estimateId: action.estimateId,
-          isReplaceAllEnabled: action.isReplaceAllEnabled,
-          assemblyToReplace: action.assemblyToReplace,
-          selectedReplacementAssembly: selectedAssemblyUpdate,
+        const replaceAssemblyComponents: ReplaceAssemblyComponent[] = selectedAssemblyUpdate.children.map((item) =>
+          this.estimateLineItemMapper.mapEstimateLineItemToReplaceAssemblyComponent(item)
+        );
+
+        const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+          estimateId: originalAssembly.estimateId,
+
+          estimateLineItemId: originalAssembly.id, //only to replace the original assembly
+
+          newDescription: selectedAssemblyUpdate.itemDescription, //the new description of the assembly from the replacing assembly
+
+          newItemId: selectedAssemblyUpdate.itemId, //the new item line item id created from the replacing assembly
+
+          catalog: selectedAssemblyUpdate.catalog, //from the replacing assembly
+
+          replaceAll: action.isReplaceAllEnabled, //future use
+
+          components: replaceAssemblyComponents, // create a new model that is the same with AssemblyReplaceComponent from the ELI Service
         };
 
-        return this.estimateItemService.replaceAssembly(requestData).pipe(
+        return this.estimateItemService.replaceAssembly(replaceAssemblyRequest).pipe(
           map(() => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.successReplace')
