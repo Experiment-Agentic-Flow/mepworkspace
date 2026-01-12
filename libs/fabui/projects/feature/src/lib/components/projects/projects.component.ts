@@ -109,10 +109,14 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Create project modal state
   showCreateModal = signal(false);
 
-  //--- handle this in settings/preferences later...
-  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses mm/dd/yyyy and Sunday start, others use dd/mm/yyyy and Monday start
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
+  );
   datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
-    'monday'
+    this.isUSLocale ? 'sunday' : 'monday'
   );
 
   newProject = signal<Partial<Project>>({

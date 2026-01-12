@@ -165,10 +165,14 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Navigation guard subject - resolves when user confirms or cancels navigation
   private navigationDecision$ = new Subject<boolean>();
 
-  // Date picker configuration
-  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses mm/dd/yyyy and Sunday start, others use dd/mm/yyyy and Monday start
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
+  );
   datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
-    'monday'
+    this.isUSLocale ? 'sunday' : 'monday'
   );
 
   // Validation errors
