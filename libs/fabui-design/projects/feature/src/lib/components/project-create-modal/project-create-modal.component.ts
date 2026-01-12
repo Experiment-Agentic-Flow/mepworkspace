@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, InputSignal, output, signal } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/fabui-design/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
@@ -32,7 +32,6 @@ interface SelectOption {
     ModusWcDate,
     ModusWcDateFormatPipe,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './project-create-modal.component.html',
   styleUrls: ['./project-create-modal.component.scss'],
@@ -50,11 +49,7 @@ export class ProjectCreateModalComponent {
   // Select options
   projectTypeSelectOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
   locationOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  countryOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
   buildingTypeOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  materialOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  materialTypeOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  contractTypeOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
 
   // Internal state for tabs and accordions
   activeTab = signal<'quick' | 'advanced'>('quick');

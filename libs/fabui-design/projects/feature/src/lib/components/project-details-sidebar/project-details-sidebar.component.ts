@@ -1,13 +1,27 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Project } from '@hcworkspace/fabui-design/projects/models';
-import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui-design/shared/util';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  ProjectInfoBoxComponent,
+  ProjectStatsGridComponent,
+  ProjectDetailsSectionComponent,
+  ProjectTagsSectionComponent,
+  ProjectMetadataSectionComponent,
+} from './sections';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
   standalone: true,
-  imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent],
+  imports: [
+    CommonModule,
+    ProjectInfoBoxComponent,
+    ProjectStatsGridComponent,
+    ProjectDetailsSectionComponent,
+    ProjectTagsSectionComponent,
+    ProjectMetadataSectionComponent,
+  ],
   templateUrl: './project-details-sidebar.component.html',
   styleUrls: ['./project-details-sidebar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,26 +42,11 @@ export class ProjectDetailsSidebarComponent {
   createdDate = input.required<string>();
   lastModifiedDate = input.required<string>();
 
-  // Computed
-  showPriorityBadge = computed(() => this.priority() !== 'medium');
+  locationOptions: { value: string; label: string }[] = [];
 
-  // Methods
-  getPriorityColor(): 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary' {
-    const prio = this.priority();
-    if (prio === 'critical' || prio === 'high') {
-      return 'danger';
-    } else if (prio === 'low') {
-      return 'tertiary';
-    } else {
-      return 'warning';
-    }
-  }
-
-  formatDate(date: string | Date): string {
-    return formatDateShortMonth(date);
-  }
-
-  getProjectAddress(): string {
-    return getProjectAddress(this.project());
+  constructor(sharedFacade: DataAccessFacade) {
+    sharedFacade.locationRegionPicklist$.pipe(takeUntilDestroyed()).subscribe((regions) => {
+      this.locationOptions = [...regions.map((item) => ({ value: item.key, label: item.value }))];
+    });
   }
 }

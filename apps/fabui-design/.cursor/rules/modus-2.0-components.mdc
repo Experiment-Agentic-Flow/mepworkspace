@@ -95,10 +95,45 @@ import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 - `size`: `'sm' | 'md' | 'lg'`
 - `fill`: `'solid' | 'outline' | 'text'`
 - `disabled`: `boolean`
-- `icon-only`: `boolean`
+- `variant`: `'default' | 'icon'` - use `'icon'` for icon-only buttons
 
 **Events:**
 - `(buttonClick)`: Emitted when clicked
+
+**Icon Button Pattern:**
+
+For icon-only buttons, use `variant="icon"` and place the icon directly inside (NO `slot="icon"`):
+
+```html
+<!-- ✅ CORRECT: Icon button pattern -->
+<modus-wc-button 
+  variant="icon"
+  color="tertiary"
+  size="md"
+  [attr.aria-label]="'Edit project'">
+  <i class="modus-icons">edit</i>
+</modus-wc-button>
+
+<!-- ❌ WRONG: Do not use icon-only attribute -->
+<modus-wc-button icon-only>
+  <i class="modus-icons">edit</i>
+</modus-wc-button>
+
+<!-- ❌ WRONG: Do not use slot="icon" -->
+<modus-wc-button variant="icon">
+  <i class="modus-icons" slot="icon">edit</i>
+</modus-wc-button>
+```
+
+**Button with Icon and Text:**
+
+```html
+<!-- Icon + Text button -->
+<modus-wc-button color="primary" size="md">
+  <i class="modus-icons">save</i>
+  Save Changes
+</modus-wc-button>
+```
 
 ### Badges
 
@@ -191,21 +226,31 @@ getProgressColor(value: number): string {
 
 ```typescript
 import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
-import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [ModusWcTextInput, FormsModule]
+  imports: [ModusWcTextInput]
 })
 ```
 
 ```html
+<!-- Simple binding with signals -->
 <modus-wc-text-input
   label="Project Name"
   placeholder="Enter project name"
   [required]="true"
-  [(value)]="projectName"
-  (valueChange)="onNameChange($event)">
+  [value]="projectName()"
+  (inputChange)="onNameChange($event)">
 </modus-wc-text-input>
+```
+
+```typescript
+projectName = signal('');
+
+onNameChange(event: CustomEvent): void {
+  // Value is nested in event.detail.target.value for inputChange
+  const value = event.detail?.target?.value ?? '';
+  this.projectName.set(value);
+}
 ```
 
 **Properties:**
@@ -217,6 +262,10 @@ import { FormsModule } from '@angular/forms';
 - `type`: `'text' | 'email' | 'password' | 'number' | 'tel' | 'url'`
 - `errorText`: Validation error message
 - `helperText`: Help text below input
+
+**Events:**
+- `(inputChange)`: Fires on input - `event.detail.target.value`
+- `(valueChange)`: Fires on value change - `event.detail`
 
 ### Textareas
 
@@ -264,6 +313,30 @@ statusOptions = [
 
 onStatusChange(event: CustomEvent) {
   console.log('Selected:', event.detail);
+}
+```
+
+**⚠️ CRITICAL: Common Select Mistakes**
+
+```typescript
+// ❌ WRONG - Native <option> elements DO NOT WORK with modus-wc-select!
+<modus-wc-select [value]="myValue()">
+  <option value="1">Option 1</option>  <!-- This will not render! -->
+  <option value="2">Option 2</option>
+</modus-wc-select>
+
+// ✅ CORRECT - Always use [options] array
+<modus-wc-select
+  label="Select Label"
+  [options]="selectOptions"
+  [value]="selectedValue()"
+  (valueChange)="onValueChange($event)">
+</modus-wc-select>
+
+// Event handler receives direct value
+onValueChange(event: any): void {
+  const value = event.detail ?? event.target?.value;
+  this.selectedValue.set(value);
 }
 ```
 
@@ -323,6 +396,22 @@ import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
 </modus-wc-checkbox>
 ```
 
+**⚠️ CRITICAL: Checkbox Binding Pattern**
+
+```typescript
+// ✅ CORRECT - Use attribute binding for checked state
+<modus-wc-checkbox
+  label="Checkbox Label"
+  [attr.checked]="isChecked() ? '' : null"
+  (checkboxChange)="onCheckboxChange($event)">
+</modus-wc-checkbox>
+
+onCheckboxChange(event: any): void {
+  const checked = event.detail ?? event.target?.checked ?? false;
+  this.isChecked.set(checked);
+}
+```
+
 ### Radio Buttons
 
 ```typescript
@@ -378,6 +467,24 @@ import { ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
   [dismissible]="true"
   (dismissed)="onDismissed()">
 </modus-wc-alert>
+```
+
+**⚠️ CRITICAL: Alert Usage**
+
+```typescript
+// ✅ CORRECT - Use type and message
+<modus-wc-alert 
+  type="info"           <!-- Types: info, warning, error, success -->
+  [message]="'Your alert message here'">
+</modus-wc-alert>
+
+<modus-wc-alert 
+  type="warning"
+  [message]="warningMessage()">  <!-- Can bind to signal -->
+</modus-wc-alert>
+
+// Note: Icons should render automatically based on type
+// If icons show as text ("info", "warning"), the component may have rendering issues
 ```
 
 **Types:** `success`, `warning`, `error`, `info`
@@ -525,6 +632,146 @@ import {
 
 ---
 
+## 🔗 Reactive Forms Integration (IMPORTANT)
+
+### ⚠️ Modus WC Does NOT Support `formControlName`
+
+Modus Web Components don't implement Angular's `ControlValueAccessor`, so `formControlName` **will not work**. You must use the **Bridge Pattern**.
+
+### Bridge Pattern: Connecting Modus to Reactive Forms
+
+```typescript
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModusWcTextInput, ModusWcSelect, ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
+
+@Component({
+  selector: 'fabui-project-basics',
+  standalone: true,
+  imports: [ReactiveFormsModule, ModusWcTextInput, ModusWcSelect, ModusWcDate],
+  templateUrl: './project-basics.component.html',
+})
+export class ProjectBasicsComponent {
+  private readonly fb = inject(FormBuilder);
+  
+  // Reactive Form for validation
+  readonly form = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    status: ['planning', Validators.required],
+    startDate: [null as string | null, Validators.required],
+  });
+  
+  // Outputs to parent
+  readonly valueChange = output<Partial<ProjectData>>();
+  readonly validityChange = output<boolean>();
+  
+  constructor() {
+    // Emit validity changes
+    this.form.statusChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.validityChange.emit(this.form.valid);
+    });
+    
+    // Emit value changes
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(values => {
+      this.valueChange.emit(values);
+    });
+  }
+  
+  // Bridge methods: Modus events → Form controls
+  onNameChange(event: CustomEvent): void {
+    const value = event.detail?.target?.value ?? event.detail ?? '';
+    this.form.get('name')?.setValue(value);
+    this.form.get('name')?.markAsTouched();
+  }
+  
+  onStatusChange(event: CustomEvent): void {
+    this.form.get('status')?.setValue(event.detail);
+    this.form.get('status')?.markAsTouched();
+  }
+  
+  onDateChange(event: CustomEvent): void {
+    this.form.get('startDate')?.setValue(event.detail);
+    this.form.get('startDate')?.markAsTouched();
+  }
+  
+  // Helper for error display
+  getError(field: string): string {
+    const control = this.form.get(field);
+    if (control?.touched && control?.errors) {
+      if (control.errors['required']) return `${field} is required`;
+      if (control.errors['minlength']) return `${field} is too short`;
+    }
+    return '';
+  }
+}
+```
+
+### Bridge Pattern Template
+
+```html
+<form [formGroup]="form" class="form-section">
+  <!-- Text Input with validation -->
+  <modus-wc-text-input
+    label="Project Name"
+    [value]="form.get('name')?.value"
+    [required]="true"
+    [errorText]="getError('name')"
+    placeholder="Enter project name"
+    (inputChange)="onNameChange($event)">
+  </modus-wc-text-input>
+  
+  <!-- Select with validation -->
+  <modus-wc-select
+    label="Status"
+    [value]="form.get('status')?.value"
+    [options]="statusOptions"
+    [required]="true"
+    [errorText]="getError('status')"
+    (valueChange)="onStatusChange($event)">
+  </modus-wc-select>
+  
+  <!-- Date with validation -->
+  <modus-wc-date
+    label="Start Date"
+    [value]="form.get('startDate')?.value"
+    [required]="true"
+    [errorText]="getError('startDate')"
+    (valueChange)="onDateChange($event)">
+  </modus-wc-date>
+</form>
+```
+
+### ❌ Common Mistake: Using formControlName
+
+```html
+<!-- ❌ WRONG: formControlName doesn't work with Modus WC -->
+<modus-wc-text-input
+  label="Name"
+  formControlName="name">  <!-- THIS WILL NOT WORK! -->
+</modus-wc-text-input>
+
+<!-- ✅ CORRECT: Use Bridge Pattern -->
+<modus-wc-text-input
+  label="Name"
+  [value]="form.get('name')?.value"
+  (inputChange)="onNameChange($event)">
+</modus-wc-text-input>
+```
+
+### Quick Reference: Event Value Extraction
+
+| Component | Event | Value Location |
+|-----------|-------|----------------|
+| `modus-wc-text-input` | `inputChange` | `event.detail.target.value` |
+| `modus-wc-text-input` | `valueChange` | `event.detail` |
+| `modus-wc-select` | `valueChange` | `event.detail` |
+| `modus-wc-date` | `valueChange` | `event.detail` |
+| `modus-wc-checkbox` | `checkboxClick` | `!currentValue` (toggle) |
+| `modus-wc-number-input` | `valueChange` | `event.detail` |
+
+---
+
 ## 🎯 Best Practices
 
 ### 1. Always Import Components
@@ -577,9 +824,9 @@ getStatusColor(status: string): string {
 ```html
 <!-- Always provide aria-label for icon-only buttons -->
 <modus-wc-button
-  icon-only
-  ariaLabel="Edit project">
-  <svg slot="icon">...</svg>
+  variant="icon"
+  [attr.aria-label]="'Edit project'">
+  <i class="modus-icons">edit</i>
 </modus-wc-button>
 
 <!-- Provide descriptive labels -->

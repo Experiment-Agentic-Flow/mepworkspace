@@ -1,0 +1,324 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, input, output, signal } from '@angular/core';
+import {
+  Project,
+  ProjectPriority,
+  ProjectStatus,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  ModusWcBadge,
+  ModusWcButton,
+  ModusWcTextInput,
+  ModusWcSelect,
+  ModusWcCheckbox,
+} from '@trimble-oss/moduswebcomponents-angular';
+
+// Select options interface
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+// Filter state interface
+export interface ProjectsFilterState {
+  searchTerm: string;
+  selectedStatus: string;
+  selectedPriority: string;
+  selectedProjectType: string;
+  selectedDueDate: string;
+  selectedGeneralContractor: string;
+  selectedProjectManager: string;
+  selectedShopForeman: string;
+  selectedSiteSuperintendent: string;
+  selectedTags: string[];
+  hideCompleted: boolean;
+  sortBy: string;
+}
+
+@Component({
+  selector: 'fabui-projects-filter',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ModusWcButton,
+    ModusWcTextInput,
+    ModusWcBadge,
+    ModusWcSelect,
+    ModusWcCheckbox,
+  ],
+  templateUrl: './projects-filter.component.html',
+  styleUrl: './projects-filter.component.scss',
+})
+export class ProjectsFilterComponent {
+  // Inputs from parent
+  readonly projects = input.required<Project[]>();
+  readonly totalProjects = input.required<number>();
+  readonly filteredCount = input.required<number>();
+  readonly viewMode = input.required<'grid' | 'list' | 'table'>();
+  readonly showViewToggle = input<boolean>(true);
+  
+  // Outputs to parent
+  readonly filterChange = output<ProjectsFilterState>();
+  readonly viewModeChange = output<'grid' | 'list' | 'table'>();
+  readonly sortChange = output<string>();
+  
+  // Filter state signals
+  searchTerm = signal<string>('');
+  selectedStatus = signal<string>('all');
+  selectedPriority = signal<string>('all');
+  selectedProjectType = signal<string>('all');
+  selectedDueDate = signal<string>('all');
+  selectedGeneralContractor = signal<string>('all');
+  selectedProjectManager = signal<string>('all');
+  selectedShopForeman = signal<string>('all');
+  selectedSiteSuperintendent = signal<string>('all');
+  selectedTags = signal<string[]>([]);
+  hideCompleted = signal(false);
+  sortBy = signal<string>('number');
+  
+  // UI state signals
+  showFilterPanel = signal(false);
+  
+  // Computed signal for active filter count
+  activeFilterCount = computed(() => {
+    let count = 0;
+    if (this.searchTerm()) count++;
+    if (this.selectedStatus() !== 'all') count++;
+    if (this.selectedPriority() !== 'all') count++;
+    if (this.selectedProjectType() !== 'all') count++;
+    if (this.selectedDueDate() !== 'all') count++;
+    if (this.selectedGeneralContractor() !== 'all') count++;
+    if (this.selectedProjectManager() !== 'all') count++;
+    if (this.selectedShopForeman() !== 'all') count++;
+    if (this.selectedSiteSuperintendent() !== 'all') count++;
+    if (this.selectedTags().length > 0) count++;
+    if (this.hideCompleted()) count++;
+    return count;
+  });
+  
+  // Filter options
+  statusOptions: SelectOption[] = [
+    { value: 'all', label: 'All Status' },
+    { value: ProjectStatus.Planning, label: 'Planning' },
+    { value: ProjectStatus.Active, label: 'Active' },
+    { value: ProjectStatus.OnHold, label: 'On Hold' },
+    { value: ProjectStatus.Completed, label: 'Completed' },
+  ];
+
+  priorityOptions: SelectOption[] = [
+    { value: 'all', label: 'All Priority' },
+    { value: ProjectPriority.Low, label: 'Low' },
+    { value: ProjectPriority.Medium, label: 'Medium' },
+    { value: ProjectPriority.High, label: 'High' },
+    { value: ProjectPriority.Critical, label: 'Critical' },
+  ];
+
+  sortOptions: SelectOption[] = [
+    { value: 'number', label: 'Project Number' },
+    { value: 'name', label: 'Project Name' },
+    { value: 'dueDate', label: 'Due Date' },
+    { value: 'projectType', label: 'Project Type' },
+  ];
+  
+  dueDateOptions: SelectOption[] = [
+    { value: 'all', label: 'All Dates' },
+    { value: 'overdue', label: 'Overdue' },
+    { value: 'this-week', label: 'Due This Week' },
+    { value: 'this-month', label: 'Due This Month' },
+    { value: 'this-quarter', label: 'Due This Quarter' },
+  ];
+  
+  projectTypeOptions: SelectOption[] = [
+    { value: 'all', label: 'All Types' },
+    { value: 'pipe', label: 'Pipe' },
+    { value: 'mechanical', label: 'Mechanical' },
+    { value: 'fire-protection', label: 'Fire Protection' },
+    { value: 'hvac', label: 'HVAC' },
+    { value: 'plumbing', label: 'Plumbing' },
+    { value: 'electrical', label: 'Electrical' },
+    { value: 'structural', label: 'Structural' },
+    { value: 'sheet-metal', label: 'Sheet Metal' },
+    { value: 'ductwork', label: 'Ductwork' },
+    { value: 'sprinkler', label: 'Sprinkler' },
+    { value: 'commercial', label: 'Commercial' },
+    { value: 'industrial', label: 'Industrial' },
+    { value: 'residential', label: 'Residential' },
+    { value: 'infrastructure', label: 'Infrastructure' },
+  ];
+  
+  // Dynamic options - populated from project data
+  generalContractorOptions = computed<SelectOption[]>(() => {
+    const contractors = new Set<string>();
+    this.projects().forEach(p => {
+      if (p.generalContractor) contractors.add(p.generalContractor);
+    });
+    return [
+      { value: 'all', label: 'All Contractors' },
+      ...Array.from(contractors).sort().map(c => ({ value: c, label: c }))
+    ];
+  });
+  
+  projectManagerOptions = computed<SelectOption[]>(() => {
+    const managers = new Set<string>();
+    this.projects().forEach(p => {
+      if (p.projectManager) managers.add(p.projectManager);
+    });
+    return [
+      { value: 'all', label: 'All Project Managers' },
+      ...Array.from(managers).sort().map(m => ({ value: m, label: m }))
+    ];
+  });
+  
+  shopForemanOptions = computed<SelectOption[]>(() => {
+    const foremen = new Set<string>();
+    this.projects().forEach(p => {
+      if (p.foreman) foremen.add(p.foreman);
+    });
+    return [
+      { value: 'all', label: 'All Shop Foremen' },
+      ...Array.from(foremen).sort().map(f => ({ value: f, label: f }))
+    ];
+  });
+  
+  siteSuperintendentOptions = computed<SelectOption[]>(() => {
+    const superintendents = new Set<string>();
+    this.projects().forEach(p => {
+      if (p.superintendent) superintendents.add(p.superintendent);
+    });
+    return [
+      { value: 'all', label: 'All Site Superintendents' },
+      ...Array.from(superintendents).sort().map(s => ({ value: s, label: s }))
+    ];
+  });
+  
+  allTagsOptions = computed<string[]>(() => {
+    const tags = new Set<string>();
+    this.projects().forEach(p => {
+      if (p.tags && Array.isArray(p.tags)) {
+        p.tags.forEach(tag => tags.add(tag));
+      }
+    });
+    return Array.from(tags).sort();
+  });
+  
+  
+  // Filter panel toggle
+  toggleFilterPanel(): void {
+    this.showFilterPanel.update((value) => !value);
+  }
+  
+  // Clear all filters
+  clearAllFilters(): void {
+    this.searchTerm.set('');
+    this.selectedStatus.set('all');
+    this.selectedPriority.set('all');
+    this.selectedProjectType.set('all');
+    this.selectedDueDate.set('all');
+    this.selectedGeneralContractor.set('all');
+    this.selectedProjectManager.set('all');
+    this.selectedShopForeman.set('all');
+    this.selectedSiteSuperintendent.set('all');
+    this.selectedTags.set([]);
+    this.hideCompleted.set(false);
+    this.emitFilterChange();
+  }
+  
+  // Search input change
+  onSearchInputChange(event: any): void {
+    const value = (event.target as HTMLInputElement)?.value || '';
+    const searchTerm = value.toLowerCase().trim();
+    this.searchTerm.set(searchTerm);
+    this.emitFilterChange();
+  }
+  
+  // Filter change handlers for Modus components
+  // Note: modus-wc-select uses inputChange event, not valueChange
+  onStatusFilterChange(event: any): void {
+    // inputChange event wraps value in event.detail.target.value
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Status filter - value:', value);
+    this.selectedStatus.set(value);
+    this.emitFilterChange();
+  }
+
+  onPriorityFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Priority filter - value:', value);
+    this.selectedPriority.set(value);
+    this.emitFilterChange();
+  }
+
+  onSortChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Sort - value:', value);
+    this.sortBy.set(value);
+    this.sortChange.emit(value);
+    this.emitFilterChange();
+  }
+
+  onProjectTypeFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Project Type filter - value:', value);
+    this.selectedProjectType.set(value);
+    this.emitFilterChange();
+  }
+
+  onDueDateFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Due Date filter - value:', value);
+    this.selectedDueDate.set(value);
+    this.emitFilterChange();
+  }
+
+  onGeneralContractorFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('General Contractor filter - value:', value);
+    this.selectedGeneralContractor.set(value);
+    this.emitFilterChange();
+  }
+
+  onProjectManagerFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Project Manager filter - value:', value);
+    this.selectedProjectManager.set(value);
+    this.emitFilterChange();
+  }
+
+  onShopForemanFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Shop Foreman filter - value:', value);
+    this.selectedShopForeman.set(value);
+    this.emitFilterChange();
+  }
+
+  onSiteSuperintendentFilterChange(event: any): void {
+    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    console.log('Site Superintendent filter - value:', value);
+    this.selectedSiteSuperintendent.set(value);
+    this.emitFilterChange();
+  }
+  
+  // View mode change
+  onViewModeChange(mode: 'grid' | 'list' | 'table'): void {
+    this.viewModeChange.emit(mode);
+  }
+  
+  // Emit filter state to parent
+  private emitFilterChange(): void {
+    const filterState: ProjectsFilterState = {
+      searchTerm: this.searchTerm(),
+      selectedStatus: this.selectedStatus(),
+      selectedPriority: this.selectedPriority(),
+      selectedProjectType: this.selectedProjectType(),
+      selectedDueDate: this.selectedDueDate(),
+      selectedGeneralContractor: this.selectedGeneralContractor(),
+      selectedProjectManager: this.selectedProjectManager(),
+      selectedShopForeman: this.selectedShopForeman(),
+      selectedSiteSuperintendent: this.selectedSiteSuperintendent(),
+      selectedTags: this.selectedTags(),
+      hideCompleted: this.hideCompleted(),
+      sortBy: this.sortBy(),
+    };
+    this.filterChange.emit(filterState);
+  }
+}

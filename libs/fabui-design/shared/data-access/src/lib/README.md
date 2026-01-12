@@ -45,13 +45,13 @@ import {
   MOCK_WORKERS,
   Project,
   Worker 
-} from '@hcworkspace/fabui/shared/data-access';
+} from '@hcworkspace/fabui-design/shared/data-access';
 
 // Use mock data directly
 const projects = MOCK_PROJECTS;
 
 // Get a deep copy to prevent mutations
-import { getMockDatabaseCopy } from '@hcworkspace/fabui/shared/data-access';
+import { getMockDatabaseCopy } from '@hcworkspace/fabui-design/shared/data-access';
 const database = getMockDatabaseCopy();
 ```
 
@@ -167,7 +167,7 @@ The mock data will eventually be replaced with real API calls managed through Ng
 Components should use the **Facade pattern** to access data:
 
 ```typescript
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 constructor(private dataAccessFacade: DataAccessFacade) {
   // Subscribe to data

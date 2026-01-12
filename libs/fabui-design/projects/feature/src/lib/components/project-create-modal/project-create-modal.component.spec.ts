@@ -70,11 +70,7 @@ describe('ProjectCreateModalComponent', () => {
     fixture.componentRef.setInput('datePickerWeekStartDay', 'monday');
     fixture.componentRef.setInput('projectTypeSelectOptions', mockSelectOptions);
     fixture.componentRef.setInput('locationOptions', mockSelectOptions);
-    fixture.componentRef.setInput('countryOptions', mockSelectOptions);
     fixture.componentRef.setInput('buildingTypeOptions', mockSelectOptions);
-    fixture.componentRef.setInput('materialOptions', mockSelectOptions);
-    fixture.componentRef.setInput('materialTypeOptions', mockSelectOptions);
-    fixture.componentRef.setInput('contractTypeOptions', mockSelectOptions);
 
     fixture.detectChanges();
   });
@@ -107,11 +103,7 @@ describe('ProjectCreateModalComponent', () => {
     it('should accept all select option inputs', () => {
       expect(component.projectTypeSelectOptions()).toEqual(mockSelectOptions);
       expect(component.locationOptions()).toEqual(mockSelectOptions);
-      expect(component.countryOptions()).toEqual(mockSelectOptions);
       expect(component.buildingTypeOptions()).toEqual(mockSelectOptions);
-      expect(component.materialOptions()).toEqual(mockSelectOptions);
-      expect(component.materialTypeOptions()).toEqual(mockSelectOptions);
-      expect(component.contractTypeOptions()).toEqual(mockSelectOptions);
     });
   });
 

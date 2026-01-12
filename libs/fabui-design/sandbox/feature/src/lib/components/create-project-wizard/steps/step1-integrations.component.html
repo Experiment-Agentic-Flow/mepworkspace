@@ -1,0 +1,146 @@
+<div class="wizard-step-content">
+  <h3 class="section-title">Connect Your Tools</h3>
+  <p class="section-description">Choose which platforms to integrate with your project (optional)</p>
+
+  <div class="form-section">
+    <!-- Trimble Connect Integration (Always On, Disabled) -->
+    <div class="integration-group">
+      <div class="integration-header">
+        <div class="integration-info">
+          <h4 class="integration-title">Trimble Connect</h4>
+          <p class="integration-description">Cloud-based collaboration and model coordination</p>
+        </div>
+        <div class="integration-toggle">
+          <span class="toggle-label">Connected</span>
+          <button
+            type="button"
+            class="fabui-toggle disabled"
+            role="switch"
+            [class.checked]="true"
+            [attr.aria-checked]="true"
+            disabled
+            title="Trimble Connect integration cannot be disabled">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="integration-details">
+        <div class="radio-group">
+          <label class="radio-label">
+            <input
+              type="radio"
+              name="trimbleConnectMode"
+              value="create"
+              [checked]="form.get('trimbleConnectMode')?.value === 'create'"
+              (change)="onTrimbleConnectModeChange($event)"
+            />
+            <span class="radio-label-text">Create new Trimble Connect project</span>
+          </label>
+          <label class="radio-label">
+            <input
+              type="radio"
+              name="trimbleConnectMode"
+              value="link"
+              [checked]="form.get('trimbleConnectMode')?.value === 'link'"
+              (change)="onTrimbleConnectModeChange($event)"
+            />
+            <span class="radio-label-text">Link to existing Trimble Connect project</span>
+          </label>
+        </div>
+
+        @if (form.get('trimbleConnectMode')?.value === 'link') {
+          <div class="form-field">
+            <label class="field-label">Select Project</label>
+            <div class="empty-state-box">
+              <p class="empty-state-text">No Trimble Connect projects available</p>
+            </div>
+          </div>
+        }
+      
+        <!-- Auto-sync checkbox -->
+        <div class="form-field" style="margin-top: 1rem;">
+          <modus-wc-checkbox
+            label="Auto-sync access permissions from Trimble Connect"
+            [attr.checked]="form.get('autoSyncAccess')?.value ? 'checked' : null"
+            (checkboxClick)="onAutoSyncChange()">
+          </modus-wc-checkbox>
+        </div>
+      </div>
+    </div>
+
+    <!-- ProjectSight Integration -->
+    <div class="integration-group">
+      <div class="integration-header">
+        <div class="integration-info">
+          <h4 class="integration-title">ProjectSight</h4>
+          <p class="integration-description">Project management and collaboration platform</p>
+        </div>
+        <div class="integration-toggle">
+          <span class="toggle-label">{{ form.get('projectSightActive')?.value ? 'On' : 'Off' }}</span>
+          <button
+            type="button"
+            class="fabui-toggle"
+            role="switch"
+            [class.checked]="form.get('projectSightActive')?.value"
+            [attr.aria-checked]="form.get('projectSightActive')?.value"
+            [disabled]="isProjectSightDisabled()"
+            (click)="toggleProjectSight()">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+      </div>
+      
+      @if (form.get('projectSightActive')?.value) {
+        <div class="integration-details">
+          <div class="radio-group">
+            <label class="radio-label" [class.disabled]="isProjectSightDisabled()">
+              <input
+                type="radio"
+                name="projectSightMode"
+                value="create"
+                [disabled]="isProjectSightDisabled()"
+                [checked]="form.get('projectSightMode')?.value === 'create'"
+                (change)="onProjectSightModeChange($event)"
+              />
+              <span class="radio-label-text">Create new ProjectSight project</span>
+            </label>
+            <label class="radio-label" [class.disabled]="isProjectSightDisabled()">
+              <input
+                type="radio"
+                name="projectSightMode"
+                value="link"
+                [disabled]="isProjectSightDisabled()"
+                [checked]="form.get('projectSightMode')?.value === 'link'"
+                (change)="onProjectSightModeChange($event)"
+              />
+              <span class="radio-label-text">Link to existing ProjectSight project</span>
+            </label>
+          </div>
+
+          @if (form.get('projectSightMode')?.value === 'create') {
+            <div class="form-field">
+              <modus-wc-text-input
+                label="Portfolio"
+                placeholder="Select or enter portfolio name"
+                [value]="form.get('projectSightPortfolio')?.value || ''"
+                [required]="true"
+                helper-text="Projects will be grouped in this portfolio for administration"
+                (inputChange)="onPortfolioChange($event)">
+              </modus-wc-text-input>
+            </div>
+          }
+
+          @if (form.get('projectSightMode')?.value === 'link') {
+            <div class="form-field">
+              <label class="field-label">Select Project</label>
+              <div class="empty-state-box">
+                <p class="empty-state-text">No ProjectSight projects available</p>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -41,6 +41,9 @@ $transition-easing: ease;
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
   // NO padding-top needed - sticky doesn't take up layout space
+  // Create a stacking context below the header to prevent card buttons from appearing above header on scroll
+  position: relative;
+  z-index: 1; // Lower than fixed-header-container (z-index: 5)
 }
 
 // Page Header Styles - Matches page-layout-standards.mdc
@@ -690,6 +693,87 @@ $transition-easing: ease;
     color: var(--modus-wc-color-gray-7, #585c65);
     font-size: 0.875rem;
     white-space: nowrap;
+  }
+}
+
+// Filter Panel - Expandable section below toolbar
+.filter-panel {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  border-top: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
+  padding: 1.5rem 2rem;
+  margin: 0;
+  animation: slideDown 0.2s ease-out;
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.filter-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-select {
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
+  border-radius: 4px;
+  background-color: var(--modus-wc-color-fill-input, #fff);
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: var(--modus-wc-color-primary, #0063a3);
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, #cce7f5);
+  }
+}
+
+// Compact dropdown trigger for filter panel
+.filter-dropdown-trigger.compact {
+  height: 36px;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  
+  .trigger-label-compact {
+    font-size: 0.875rem;
+  }
+  
+  .expand-icon-compact {
+    font-size: 1.125rem;
   }
 }
 
@@ -2763,6 +2847,139 @@ $transition-easing: ease;
             flex: 1;
             min-width: 200px;
           }
+        }
+      }
+    }
+  }
+}
+
+// Quick View Sidebar Styles
+.quick-view-sidebar {
+  position: fixed;
+  background: var(--modus-white, white);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+  z-index: 20; // Above content, below modals
+  overflow: hidden;
+  
+  // Mobile: Bottom sheet
+  @media (max-width: 767px) {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70vh;
+    max-height: 70vh;
+    border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    border-radius: 1rem 1rem 0 0;
+    animation: slideInUp 0.3s ease-out;
+  }
+  
+  // Medium+ screens: Side panel
+  @media (min-width: 768px) {
+    top: 56px; // Below navbar
+    right: 0;
+    width: 320px;
+    height: calc(100vh - 56px);
+    border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    animation: slideInRight 0.3s ease-out;
+  }
+  
+  .close-sidebar-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--modus-wc-color-gray-7, #6a6e79);
+    z-index: 10; // Above sidebar content
+    
+    i {
+      font-size: 1.25rem;
+    }
+    
+    &:hover {
+      background: var(--modus-wc-color-gray-0, #e0e1e9);
+    }
+    
+    &:active {
+      background: var(--modus-wc-color-gray-1, #cbcdd6);
+    }
+  }
+}
+
+// Backdrop for mobile quick view
+.page-container.with-sidebar {
+  @media (max-width: 767px) {
+    .quick-view-sidebar::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: -1;
+      animation: fadeIn 0.3s ease-out;
+    }
+  }
+}
+
+// Animations
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Dark mode for quick view sidebar container
+::ng-deep {
+  [data-theme='modus-modern-dark'],
+  [data-theme='modus-classic-dark'] {
+    .quick-view-sidebar {
+      background: var(--modus-wc-color-base-100, #252a2e) !important;
+      border-left-color: var(--modus-wc-color-gray-7, #464b52) !important;
+      border-top-color: var(--modus-wc-color-gray-7, #464b52) !important;
+      
+      .close-sidebar-btn {
+        color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
+        
+        &:hover {
+          background: var(--modus-wc-color-gray-7, #464b52) !important;
+        }
+        
+        &:active {
+          background: var(--modus-wc-color-gray-6, #585c65) !important;
         }
       }
     }

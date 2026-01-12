@@ -1,0 +1,187 @@
+<div class="filter-toolbar">
+  <div class="filter-toolbar-main">
+    <!-- View Toggle -->
+    @if (showViewToggle()) {
+      <div class="view-toggle-group">
+        <modus-wc-button
+          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+          [color]="viewMode() === 'grid' ? 'primary' : 'tertiary'"
+          size="md"
+          ariaLabel="Grid view"
+          (buttonClick)="onViewModeChange('grid')">
+          <i class="modus-icons">view_grid</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+          [color]="viewMode() === 'list' ? 'primary' : 'tertiary'"
+          size="md"
+          ariaLabel="Compact list view"
+          (buttonClick)="onViewModeChange('list')">
+          <i class="modus-icons">view_list</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
+          [color]="viewMode() === 'table' ? 'primary' : 'tertiary'"
+          size="md"
+          ariaLabel="Table view"
+          (buttonClick)="onViewModeChange('table')">
+          <i class="modus-icons">table_chart</i>
+        </modus-wc-button>
+      </div>
+    }
+
+    <!-- Quick Search Input -->
+    <div class="search-input-wrapper">
+      <i class="modus-icons search-icon">search</i>
+      <modus-wc-text-input
+        placeholder="Search projects..."
+        [value]="searchTerm()"
+        (valueChange)="onSearchInputChange($event)"
+        (inputChange)="onSearchInputChange($event)">
+      </modus-wc-text-input>
+    </div>
+
+    <!-- Sort By - Hidden in table view as table has its own sorting -->
+    @if (viewMode() !== 'table') {
+      <modus-wc-select
+        [options]="sortOptions"
+        [value]="sortBy()"
+        (inputChange)="onSortChange($event)"
+        size="md"
+        class="sort-select">
+      </modus-wc-select>
+    }
+
+    <!-- More Filters Button -->
+    <modus-wc-button
+      class="filter-button"
+      [variant]="showFilterPanel() ? 'fill' : 'outlined'"
+      [color]="showFilterPanel() ? 'primary' : 'tertiary'"
+      size="md"
+      ariaLabel="More Filters"
+      (buttonClick)="toggleFilterPanel()">
+      <i class="modus-icons">filter</i>
+      @if (activeFilterCount() > 0) {
+        <modus-wc-badge color="primary" size="small" style="margin-left: 8px;">
+          {{ activeFilterCount() }}
+        </modus-wc-badge>
+      }
+    </modus-wc-button>
+
+    <!-- Clear All Filters Button -->
+    @if (activeFilterCount() > 0) {
+      <modus-wc-button
+        variant="text"
+        color="secondary"
+        size="md"
+        (buttonClick)="clearAllFilters()">
+        <i class="modus-icons">close</i>
+        <span style="margin-left: 4px;">Clear All</span>
+      </modus-wc-button>
+    }
+
+    <!-- Project Count -->
+    <span class="count-text">
+      @if (totalProjects() > 0) {
+        Showing {{ filteredCount() }} of {{ totalProjects() }} projects
+      } @else {
+        {{ filteredCount() }} projects
+      }
+    </span>
+  </div>
+  
+  <!-- Expandable Filter Panel -->
+  @if (showFilterPanel()) {
+    <div class="filter-panel">
+      <div class="filter-panel-grid">
+        <!-- Status Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Status</label>
+          <modus-wc-select
+            [options]="statusOptions"
+            [value]="selectedStatus()"
+            (inputChange)="onStatusFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- Priority Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Priority</label>
+          <modus-wc-select
+            [options]="priorityOptions"
+            [value]="selectedPriority()"
+            (inputChange)="onPriorityFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- Project Type Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Project Type</label>
+          <modus-wc-select
+            [options]="projectTypeOptions"
+            [value]="selectedProjectType()"
+            (inputChange)="onProjectTypeFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- Due Date Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Due Date</label>
+          <modus-wc-select
+            [options]="dueDateOptions"
+            [value]="selectedDueDate()"
+            (inputChange)="onDueDateFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- General Contractor Filter -->
+        <div class="filter-field">
+          <label class="filter-label">General Contractor</label>
+          <modus-wc-select
+            [options]="generalContractorOptions()"
+            [value]="selectedGeneralContractor()"
+            (inputChange)="onGeneralContractorFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- Project Manager Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Project Manager</label>
+          <modus-wc-select
+            [options]="projectManagerOptions()"
+            [value]="selectedProjectManager()"
+            (inputChange)="onProjectManagerFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- Shop Foreman Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Shop Foreman</label>
+          <modus-wc-select
+            [options]="shopForemanOptions()"
+            [value]="selectedShopForeman()"
+            (inputChange)="onShopForemanFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+
+        <!-- Site Superintendent Filter -->
+        <div class="filter-field">
+          <label class="filter-label">Site Superintendent</label>
+          <modus-wc-select
+            [options]="siteSuperintendentOptions()"
+            [value]="selectedSiteSuperintendent()"
+            (inputChange)="onSiteSuperintendentFilterChange($event)"
+            size="md">
+          </modus-wc-select>
+        </div>
+      </div>
+    </div>
+  }
+</div>

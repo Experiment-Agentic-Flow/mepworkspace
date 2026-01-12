@@ -1,0 +1,191 @@
+<div class="settings-section">
+  <div class="section-content">
+    <form [formGroup]="form">
+      <div class="form-row form-row-two">
+        <!-- Foreman -->
+        <div class="form-field">
+          <label class="field-label">Foreman</label>
+          <div class="contact-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Enter or select foreman"
+              [value]="form.get('foreman')?.value || ''"
+              (inputChange)="onContactChange('foreman', $event)"
+              (blur)="onContactBlur('foreman')"
+              (focus)="onContactFocus('foreman')">
+            </modus-wc-text-input>
+
+            @if (showForemanDropdown() && filteredForeman().length > 0) {
+              <div class="contact-dropdown">
+                @for (contact of filteredForeman(); track contact.name) {
+                  <div class="contact-option" (click)="onContactSelect('foreman', contact.name)">
+                    <div class="contact-avatar">{{ generateInitials(contact.name) }}</div>
+                    <div class="contact-info">
+                      <span class="contact-name">{{ contact.name }}</span>
+                      @if (contact.roles.includes('foreman')) {
+                        <span class="contact-role-badge">Previously used as Foreman</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Project Manager -->
+        <div class="form-field">
+          <label class="field-label">Project Manager</label>
+          <div class="contact-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Enter or select project manager"
+              [value]="form.get('projectManager')?.value || ''"
+              (inputChange)="onContactChange('pm', $event)"
+              (blur)="onContactBlur('pm')"
+              (focus)="onContactFocus('pm')">
+            </modus-wc-text-input>
+
+            @if (showPMDropdown() && filteredPM().length > 0) {
+              <div class="contact-dropdown">
+                @for (contact of filteredPM(); track contact.name) {
+                  <div class="contact-option" (click)="onContactSelect('pm', contact.name)">
+                    <div class="contact-avatar">{{ generateInitials(contact.name) }}</div>
+                    <div class="contact-info">
+                      <span class="contact-name">{{ contact.name }}</span>
+                      @if (contact.roles.includes('pm')) {
+                        <span class="contact-role-badge">Previously used as PM</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row form-row-two">
+        <!-- Architect -->
+        <div class="form-field">
+          <label class="field-label">Architect</label>
+          <div class="contact-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Enter or select architect"
+              [value]="form.get('architect')?.value || ''"
+              (inputChange)="onContactChange('architect', $event)"
+              (blur)="onContactBlur('architect')"
+              (focus)="onContactFocus('architect')">
+            </modus-wc-text-input>
+
+            @if (showArchitectDropdown() && filteredArchitect().length > 0) {
+              <div class="contact-dropdown">
+                @for (contact of filteredArchitect(); track contact.name) {
+                  <div class="contact-option" (click)="onContactSelect('architect', contact.name)">
+                    <div class="contact-avatar">{{ generateInitials(contact.name) }}</div>
+                    <div class="contact-info">
+                      <span class="contact-name">{{ contact.name }}</span>
+                      @if (contact.roles.includes('architect')) {
+                        <span class="contact-role-badge">Previously used as Architect</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Construction Manager -->
+        <div class="form-field">
+          <label class="field-label">Construction Manager</label>
+          <div class="contact-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Enter or select construction manager"
+              [value]="form.get('constructionManager')?.value || ''"
+              (inputChange)="onContactChange('cm', $event)"
+              (blur)="onContactBlur('cm')"
+              (focus)="onContactFocus('cm')">
+            </modus-wc-text-input>
+
+            @if (showCMDropdown() && filteredCM().length > 0) {
+              <div class="contact-dropdown">
+                @for (contact of filteredCM(); track contact.name) {
+                  <div class="contact-option" (click)="onContactSelect('cm', contact.name)">
+                    <div class="contact-avatar">{{ generateInitials(contact.name) }}</div>
+                    <div class="contact-info">
+                      <span class="contact-name">{{ contact.name }}</span>
+                      @if (contact.roles.includes('cm')) {
+                        <span class="contact-role-badge">Previously used as CM</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row form-row-two">
+        <!-- Superintendent -->
+        <div class="form-field">
+          <label class="field-label">Superintendent</label>
+          <div class="contact-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Enter or select superintendent"
+              [value]="form.get('superintendent')?.value || ''"
+              (inputChange)="onContactChange('superintendent', $event)"
+              (blur)="onContactBlur('superintendent')"
+              (focus)="onContactFocus('superintendent')">
+            </modus-wc-text-input>
+
+            @if (showSuperintendentDropdown() && filteredSuperintendent().length > 0) {
+              <div class="contact-dropdown">
+                @for (contact of filteredSuperintendent(); track contact.name) {
+                  <div class="contact-option" (click)="onContactSelect('superintendent', contact.name)">
+                    <div class="contact-avatar">{{ generateInitials(contact.name) }}</div>
+                    <div class="contact-info">
+                      <span class="contact-name">{{ contact.name }}</span>
+                      @if (contact.roles.includes('superintendent')) {
+                        <span class="contact-role-badge">Previously used as Superintendent</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Field Engineer -->
+        <div class="form-field">
+          <label class="field-label">Field Engineer</label>
+          <div class="contact-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Enter or select field engineer"
+              [value]="form.get('fieldEngineer')?.value || ''"
+              (inputChange)="onContactChange('engineer', $event)"
+              (blur)="onContactBlur('engineer')"
+              (focus)="onContactFocus('engineer')">
+            </modus-wc-text-input>
+
+            @if (showEngineerDropdown() && filteredEngineer().length > 0) {
+              <div class="contact-dropdown">
+                @for (contact of filteredEngineer(); track contact.name) {
+                  <div class="contact-option" (click)="onContactSelect('engineer', contact.name)">
+                    <div class="contact-avatar">{{ generateInitials(contact.name) }}</div>
+                    <div class="contact-info">
+                      <span class="contact-name">{{ contact.name }}</span>
+                      @if (contact.roles.includes('engineer')) {
+                        <span class="contact-role-badge">Previously used as Engineer</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

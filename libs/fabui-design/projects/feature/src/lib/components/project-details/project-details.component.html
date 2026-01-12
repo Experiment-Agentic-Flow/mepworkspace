@@ -2,7 +2,7 @@
   <!-- Loading Overlay (always in DOM, controlled by visibility) -->
  <!-- @if (loading()) {
     <div class="loading-container">
-      <modus-wc-loader color="primary" size="large"></modus-wc-loader>
+      <modus-wc-progress [indeterminate]="true"></modus-wc-progress>
       <p>Loading projects...</p>
     </div>
   } -->
@@ -24,46 +24,37 @@
       <div class="content-wrapper">
         <!-- Fixed Header Container -->
         <div class="fixed-header-container">
-          <!-- Page Header with Integrated Breadcrumb -->
-          <div class="page-header">
-            <div class="header-content">
-              <div class="header-title-section">
-                <!-- Back Button -->
-                <button
-                  class="back-button"
-                  aria-label="Back to Projects"
-                  (click)="onBackToProjects()">
-                  <i class="modus-icons">arrow_back</i>
-                </button>
+          <fabui-project-details-header
+            [projectName]="proj.name"
+            (backClicked)="onBackToProjects()"
+            (settingsClicked)="onNavigateToSettings()">
+          </fabui-project-details-header>
+        </div>
 
-                <!-- Title -->
-                <div>
-                  <h1 class="page-title">{{ proj.name }}</h1>
-                </div>
-              </div>
-            </div>
-          </div>
+        <!-- Scrollable Content Area -->
+        <div class="scrollable-content">
+          <!-- Project Details Main Content -->
+          <!-- Content will be added here as features are implemented -->
         </div>
       </div>
-    </div>
-      <!-- Project Details Main Content -->
 
       <!-- Right Sidebar -->
       <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
-    <fabui-project-details-sidebar
-      [project]="proj"
-      [totalModels]="totalModels()"
-      [totalWorkPackages]="totalWorkPackages()"
-      [completedWorkPackages]="completedWorkPackages()"
-      [activeWorkPackages]="activeWorkPackages()"
-      [progressPercentage]="progressPercentage()"
-      [teamMembers]="teamMembers()"
-      [projectManager]="projectManager()"
-      [foreman]="foreman()"
-      [priority]="priority()"
-      [projectTags]="projectTags()"
-      [createdDate]="createdDate()"
-      [lastModifiedDate]="lastModifiedDate()">
-    </fabui-project-details-sidebar>
+      <fabui-project-details-sidebar
+        [project]="proj"
+        [totalModels]="totalModels()"
+        [totalWorkPackages]="totalWorkPackages()"
+        [completedWorkPackages]="completedWorkPackages()"
+        [activeWorkPackages]="activeWorkPackages()"
+        [progressPercentage]="progressPercentage()"
+        [teamMembers]="teamMembers()"
+        [projectManager]="projectManager()"
+        [foreman]="foreman()"
+        [priority]="priority()"
+        [projectTags]="projectTags()"
+        [createdDate]="createdDate()"
+        [lastModifiedDate]="lastModifiedDate()">
+      </fabui-project-details-sidebar>
+    </div>
   }
 </div>
