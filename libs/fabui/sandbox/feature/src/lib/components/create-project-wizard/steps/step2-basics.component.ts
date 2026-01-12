@@ -67,6 +67,12 @@ export class Step2BasicsComponent implements OnInit {
   readonly showGCDropdown = signal(false);
   readonly generalContractor = signal<string>('');
 
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  readonly dateDisplayFormat = this.isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+  readonly datePlaceholder = this.isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+
   // Reactive Form
   readonly form = this.fb.group({
     name: ['', Validators.required],
