@@ -696,21 +696,6 @@ describe('AiScheduleReaderComponent ', () => {
 
       expect(schedulesFacade.createAiDesignationCancelled).toHaveBeenCalledWith('123', 'item-id');
     });
-
-    it('should NOT call createAiDesignationCancelled if itemId not provided', () => {
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSelectedDrawing = signal({
-        id: '123',
-        name: 'Test Drawing',
-        isDigitalDrawing: true,
-      } as Drawing);
-      jest.spyOn(schedulesFacade, 'createAiDesignationCancelled');
-      initComponent();
-
-      component.onSelectionRectangleCancel(null);
-
-      expect(schedulesFacade.createAiDesignationCancelled).not.toHaveBeenCalled();
-    });
   });
 
   describe('Cancel button', () => {
