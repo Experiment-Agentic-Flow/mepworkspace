@@ -1,1 +1,10 @@
 <mep-grid [gridOptions]="gridOptions"></mep-grid>
+
+<ng-template #noDataTextTemplate *transloco="let t; read: 'closeoutFeature.costAllocationGrid'">
+  <div class="nodatatext-content">
+    <span class="title">
+      {{ t('noDataTitle') }}
+    </span>
+    <p [innerHtml]="'closeoutFeature.costAllocationGrid.noDataDescription' | transloco"></p>
+  </div>
+</ng-template>
