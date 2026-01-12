@@ -49,6 +49,15 @@
           </fabui-models-tab>
         }
         
+        @case ('filters') {
+          <fabui-filters-tab
+            [elements]="viewerElements()"
+            [loading]="loadingViewerElements()"
+            (filtersApplied)="onFiltersApplied($event)"
+            (filtersCleared)="onFiltersCleared()">
+          </fabui-filters-tab>
+        }
+        
         @case ('assemblies') {
           <fabui-assemblies-tab
             [allAssemblies]="allAssemblies()"
