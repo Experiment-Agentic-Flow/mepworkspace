@@ -35,7 +35,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   hideFooter = false;
   selectedEstimateId: string;
-  selectedEstimate = this.estimatesApi.selectedEstimate();  
+  selectedEstimate = this.estimatesApi.selectedEstimate();
   supportedQuotationCategories: { wbsCategory: BreakdownType; productId: string }[];
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;

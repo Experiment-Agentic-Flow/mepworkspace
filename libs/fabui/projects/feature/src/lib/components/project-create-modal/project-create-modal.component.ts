@@ -50,11 +50,7 @@ export class ProjectCreateModalComponent {
   // Select options
   projectTypeSelectOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
   locationOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  countryOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
   buildingTypeOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  materialOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  materialTypeOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
-  contractTypeOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
 
   // Internal state for tabs and accordions
   activeTab = signal<'quick' | 'advanced'>('quick');

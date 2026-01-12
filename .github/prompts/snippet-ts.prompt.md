@@ -1,6 +1,6 @@
 ---
-mode: 'agent'
-tools: ['codebase', 'copilot']
+agent: 'agent'
+tools: ['search/codebase']
 description: 'Generate code snippets and templates for the MEP Workspace monorepo'
 ---
 

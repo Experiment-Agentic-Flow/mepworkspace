@@ -415,7 +415,7 @@
   {
     // Summary Edit Item details for NetPrice
     // USElec Trade Service
-    "ItemType": "Diecast Aluminum Device Box",
+    "ItemType": "",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -423,7 +423,7 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "0.001",
     "NetPrice": "2.54",
     "Labor": "0.500",
@@ -440,7 +440,7 @@
   {
     //Summary Edit Item details for DiscountMultiplier
     // USElec Trade Service
-    "ItemType": "Diecast Aluminum Device Box",
+    "ItemType": "",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -448,22 +448,22 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "0.001",
-    "NetPrice": "2.55",
+    "NetPrice": "2.71",
     "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "0.25",
+    "TotalPrice": "0.27",
     "TotalLabor": "5.000",
     "UpdatedDiscountMultiplier": "0.001",
-    "TotalPriceInFooter": "$0.25"
+    "TotalPriceInFooter": "$0.27"
   },
   // 23
   {
     // Summary Edit Item details for Labor
     // USElec Trade Service
-    "ItemType": "Diecast Aluminum Device Box",
+    "ItemType": "",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -471,15 +471,15 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "2,547.01",
+    "NetPrice": "2,712.57",
     "Labor": "5.000",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "254.70",
+    "TotalPrice": "271.26",
     "TotalLabor": "50.000",
-    "TotalPriceInFooter": "$254.70"
+    "TotalPriceInFooter": "$271.26"
   },
   // 24
   // Summary Group by Drawing - Count only assembly item under No drawing grouping
