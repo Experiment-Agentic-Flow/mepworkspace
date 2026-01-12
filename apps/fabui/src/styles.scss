@@ -203,8 +203,32 @@ body {
     color: var(--modus-wc-color-primary, #0063a3) !important;
   }
   
+  // Remove grid lines between dates
+  table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+  }
+  
+  td, th {
+    border: none !important;
+  }
+  
+  .dx-calendar-cell {
+    border: none !important;
+  }
+  
+  // Center and bold day names (Sun, Mon, Tue, etc.)
+  thead th {
+    text-align: center !important;
+    font-weight: 600 !important;
+    vertical-align: middle !important;
+  }
+  
   // Navigation arrows - show them and use Modus icons
   .dx-calendar-navigator {
+    display: flex !important;
+    align-items: center !important;
+    
     .dx-button.dx-calendar-navigator-previous-month,
     .dx-button.dx-calendar-navigator-next-month,
     .dx-button.dx-calendar-navigator-previous-view,
@@ -217,6 +241,8 @@ body {
       align-items: center !important;
       justify-content: center !important;
       padding: 0 !important;
+      margin: 0 !important;
+      position: relative !important;
       
       .dx-button-content {
         display: flex !important;
@@ -224,6 +250,8 @@ body {
         justify-content: center !important;
         width: 100% !important;
         height: 100% !important;
+        padding: 0 !important;
+        position: relative !important;
       }
       
       // Hide default DevExtreme icon
@@ -231,15 +259,17 @@ body {
         display: none !important;
       }
       
-      // Center the pseudo-element icon
+      // Center the pseudo-element icon using absolute positioning
       &::before {
         font-family: 'modus-icons' !important;
         font-size: 1.25rem !important;
         color: var(--modus-wc-color-primary, #0063a3) !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        position: absolute !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
         line-height: 1 !important;
+        display: block !important;
       }
     }
     
