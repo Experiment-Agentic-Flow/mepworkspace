@@ -202,6 +202,63 @@ body {
   .dx-calendar-caption-button .dx-button-text {
     color: var(--modus-wc-color-primary, #0063a3) !important;
   }
+  
+  // Navigation arrows - show them and use Modus icons
+  .dx-calendar-navigator {
+    .dx-button.dx-calendar-navigator-previous-month,
+    .dx-button.dx-calendar-navigator-next-month,
+    .dx-button.dx-calendar-navigator-previous-view,
+    .dx-button.dx-calendar-navigator-next-view {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      width: 32px !important;
+      height: 32px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      
+      .dx-button-content {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      
+      // Hide default DevExtreme icon
+      .dx-icon {
+        display: none !important;
+      }
+      
+      // Center the pseudo-element icon
+      &::before {
+        font-family: 'modus-icons' !important;
+        font-size: 1.25rem !important;
+        color: var(--modus-wc-color-primary, #0063a3) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+      }
+    }
+    
+    // Previous arrow - use Modus arrow_left icon
+    .dx-button.dx-calendar-navigator-previous-month,
+    .dx-button.dx-calendar-navigator-previous-view {
+      &::before {
+        content: 'arrow_left' !important;
+      }
+    }
+    
+    // Next arrow - use Modus arrow_right icon
+    .dx-button.dx-calendar-navigator-next-month,
+    .dx-button.dx-calendar-navigator-next-view {
+      &::before {
+        content: 'arrow_right' !important;
+      }
+    }
+  }
 }
 
 // Calendar popup buttons text (TODAY, OK, CANCEL)
