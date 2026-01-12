@@ -12,6 +12,7 @@ import {
 import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fabui/shared/feature';
 import { ModelPanelProjectSelectorComponent } from './model-panel-project-selector/model-panel-project-selector.component';
 import { ModelsTabComponent } from './models-tab/models-tab.component';
+import { FiltersTabComponent } from './filters-tab/filters-tab.component';
 import { AssembliesTabComponent } from './assemblies-tab/assemblies-tab.component';
 import { WorkPackagesTabComponent } from './work-packages-tab/work-packages-tab.component';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -32,7 +33,8 @@ import {
   DomainType,
   getNextAssemblyColor,
   getStatusColor,
-  ViewerIntegrationService
+  ViewerIntegrationService,
+  ViewerElementInfo
 } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
@@ -49,6 +51,7 @@ import {
     SidePanelHeaderComponent,
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,
+    FiltersTabComponent,
     AssembliesTabComponent,
     WorkPackagesTabComponent
   ],
@@ -60,11 +63,12 @@ export class ModelPanelComponent {
   isOpen = signal<boolean>(false);
   
   // Current active tab
-  activeTab = signal<'models' | 'assemblies' | 'workPackages'>('models');
+  activeTab = signal<'models' | 'filters' | 'assemblies' | 'workPackages'>('models');
   
   // Tab definitions for Modus tabs component
   tabs = signal([
     { id: 'models', label: 'Models', icon: 'view_in_ar' },
+    { id: 'filters', label: 'Filters', icon: 'filter_alt' },
     { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
     { id: 'workPackages', label: 'Work Pkg.', icon: 'work' }
   ]);
@@ -167,6 +171,11 @@ export class ModelPanelComponent {
   bomParts = signal<any[]>([]);
   bomLoading = signal(false);
   bomError = signal<string | null>(null);
+  
+  // Filters tab state
+  viewerElements = signal<ViewerElementInfo[]>([]);
+  loadingViewerElements = signal(false);
+  filteredElementIds = signal<string[]>([]);
   
   constructor(
     private elementRef: ElementRef,
@@ -382,12 +391,19 @@ export class ModelPanelComponent {
     const newIndex = event.detail.newTab;
     const tab = this.tabs()[newIndex];
     if (tab) {
-      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages');
+      this.switchTab(tab.id as 'models' | 'filters' | 'assemblies' | 'workPackages');
     }
   }
   
-  switchTab(tab: 'models' | 'assemblies' | 'workPackages'): void {
+  switchTab(tab: 'models' | 'filters' | 'assemblies' | 'workPackages'): void {
     this.activeTab.set(tab);
+    
+    // Load viewer elements when switching to filters tab
+    if (tab === 'filters') {
+      console.log('🔍 Switching to Filters tab - loading viewer elements...');
+      this.loadViewerElements();
+    }
+    
     if (tab === 'assemblies' && this.selectedElementCount() > 0) {
       // Auto-generate preview when switching to assemblies tab with selection
       this.generatePreview();
@@ -1544,6 +1560,237 @@ export class ModelPanelComponent {
       grouped.get(modelName)!.push(part);
     }
     return grouped;
+  }
+  
+  // ============================================================================
+  // FILTERS TAB METHODS
+  // ============================================================================
+  
+  /**
+   * Load viewer elements for filtering
+   */
+  async loadViewerElements(): Promise<void> {
+    console.log('🔍 [FILTERS] Starting loadViewerElements()...');
+    this.loadingViewerElements.set(true);
+    
+    try {
+      // Get viewer instance from ViewerIntegrationService
+      const viewer = this.viewerIntegration.getViewerInstance();
+      console.log('🔍 [FILTERS] Viewer instance:', viewer ? 'Found' : 'NOT FOUND');
+      
+      if (!viewer) {
+        console.warn('⚠️ [FILTERS] No viewer instance available for loading elements');
+        this.viewerElements.set([]);
+        return;
+      }
+      
+      // Get all loaded models
+      const models = viewer.getModels?.() || [];
+      console.log(`📊 [FILTERS] Found ${models?.length || 0} loaded model(s) for filtering`, models);
+      
+      if (!models || models.length === 0) {
+        console.warn('⚠️ [FILTERS] No models loaded in viewer');
+        this.viewerElements.set([]);
+        return;
+      }
+      
+      // Get all elements from all models
+      const allElements: ViewerElementInfo[] = [];
+      
+      for (const model of models) {
+        console.log(`🔍 [FILTERS] Loading elements from model: ${model.modelId || model.id}`);
+        console.log(`🔍 [FILTERS] Model object:`, model);
+        console.log(`🔍 [FILTERS] Model properties:`, Object.keys(model));
+        console.log(`🔍 [FILTERS] Model root:`, model.root);
+        
+        // Check for common Web3D viewer methods
+        console.log(`🔍 [FILTERS] Has getObjects:`, typeof viewer.getObjects);
+        console.log(`🔍 [FILTERS] Has getAllObjects:`, typeof viewer.getAllObjects);
+        console.log(`🔍 [FILTERS] Has queryObjects:`, typeof viewer.queryObjects);
+        console.log(`🔍 [FILTERS] Model has getObjects:`, typeof model.getObjects);
+        console.log(`🔍 [FILTERS] Model has getAllObjects:`, typeof model.getAllObjects);
+        console.log(`🔍 [FILTERS] Model has root.children:`, model.root?.children);
+        
+        try {
+          // For Web3D viewer, traverse the scene graph
+          let parts: any[] = [];
+          
+          if (model.root && model.root.children) {
+            console.log(`   🌳 [FILTERS] Traversing scene graph from root with ${model.root.children.length} children`);
+            parts = this.traverseSceneGraph(model.root);
+            console.log(`   ✅ [FILTERS] Scene graph traversal found ${parts.length} objects`);
+          } else {
+            console.log(`   ⚠️ [FILTERS] No root.children found on model`);
+          }
+          
+          console.log(`   📦 [FILTERS] Parts retrieved:`, parts.length);
+          if (parts.length > 0) {
+            console.log(`   📦 [FILTERS] Sample object:`, parts[0]);
+            console.log(`   📦 [FILTERS] Sample userData:`, parts[0].userData);
+          }
+          
+          // Convert parts to ViewerElementInfo
+          for (const part of parts) {
+            const elementInfo: ViewerElementInfo = {
+              id: part.uuid || part.id || part.objectId || part.elementId,
+              externalId: part.userData?.externalId || part.userData?.guid || part.externalId || part.guid || part.uuid,
+              modelId: model.modelId || model.id,
+              type: part.userData?.type || part.userData?.familyName || part.type || part.name || 'Unknown',
+              domain: this.inferDomainFromPart(part),
+              properties: this.extractPropertiesFromPart(part)
+            };
+            
+            allElements.push(elementInfo);
+          }
+          
+          console.log(`   ✅ [FILTERS] Processed ${parts.length} elements from model`);
+        } catch (error: any) {
+          console.error(`❌ Failed to load elements from model ${model.modelId}:`, error);
+        }
+      }
+      
+      this.viewerElements.set(allElements);
+      console.log(`📊 Loaded ${allElements.length} total elements for filtering`);
+    } catch (error) {
+      console.error('Failed to load viewer elements:', error);
+      this.viewerElements.set([]);
+    } finally {
+      this.loadingViewerElements.set(false);
+    }
+  }
+  
+  /**
+   * Traverse Three.js scene graph to find all mesh objects
+   */
+  private traverseSceneGraph(node: any, objects: any[] = []): any[] {
+    // Skip if not a valid node
+    if (!node) return objects;
+    
+    // Check if this node has useful data (mesh, userData, name, etc.)
+    if (node.type === 'Mesh' || node.isMesh || node.geometry || node.userData) {
+      // Only add if it has some identifying information
+      if (node.name || node.uuid || node.userData) {
+        objects.push(node);
+      }
+    }
+    
+    // Recursively traverse children
+    if (node.children && Array.isArray(node.children)) {
+      for (const child of node.children) {
+        this.traverseSceneGraph(child, objects);
+      }
+    }
+    
+    return objects;
+  }
+  
+  /**
+   * Infer domain from part properties
+   */
+  private inferDomainFromPart(part: any): DomainType | undefined {
+    const type = (part.type || part.familyName || part.category || '').toLowerCase();
+    
+    if (type.includes('pipe') || type.includes('piping')) {
+      return DomainType.Pipe;
+    } else if (type.includes('duct') || type.includes('hvac')) {
+      return DomainType.Duct;
+    } else if (type.includes('electrical') || type.includes('conduit') || type.includes('cable')) {
+      return DomainType.Electrical;
+    }
+    
+    return undefined;
+  }
+  
+  /**
+   * Extract properties from part for filtering
+   */
+  private extractPropertiesFromPart(part: any): Record<string, unknown> {
+    const props: Record<string, unknown> = {};
+    
+    // Extract common properties
+    if (part.familyName) props['familyName'] = part.familyName;
+    if (part.type) props['type'] = part.type;
+    if (part.category) props['category'] = part.category;
+    if (part.material) props['material'] = part.material;
+    if (part.size) props['size'] = part.size;
+    if (part.dimensions) props['dimensions'] = part.dimensions;
+    if (part.partNumber) props['partNumber'] = part.partNumber;
+    if (part.name) props['name'] = part.name;
+    
+    // Extract from userData (Three.js standard)
+    if (part.userData && typeof part.userData === 'object') {
+      Object.entries(part.userData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && typeof value !== 'object') {
+          props[key] = value;
+        }
+      });
+    }
+    
+    // Extract custom properties from properties object
+    if (part.properties && typeof part.properties === 'object') {
+      Object.entries(part.properties).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          props[key] = value;
+        }
+      });
+    }
+    
+    return props;
+  }
+  
+  /**
+   * Handle filters applied
+   */
+  onFiltersApplied(filteredElementIds: string[]): void {
+    this.filteredElementIds.set(filteredElementIds);
+    
+    console.log('🔍 Filters applied:', filteredElementIds.length, 'elements match');
+    
+    // Apply visibility to viewer using isolate
+    this.applyElementVisibility(filteredElementIds);
+  }
+  
+  /**
+   * Handle filters cleared
+   */
+  onFiltersCleared(): void {
+    this.filteredElementIds.set([]);
+    
+    console.log('🔍 Filters cleared - showing all elements');
+    
+    // Show all elements
+    this.showAllFilteredElements();
+  }
+  
+  /**
+   * Apply element visibility based on filtered IDs
+   */
+  private async applyElementVisibility(visibleElementIds: string[]): Promise<void> {
+    try {
+      if (visibleElementIds.length > 0) {
+        // Use isolate to show only filtered elements
+        await this.viewerIntegration.isolateElements(visibleElementIds);
+        console.log('✅ Isolated', visibleElementIds.length, 'elements in viewer');
+      } else {
+        // No elements match - show all
+        await this.viewerIntegration.showAllElements();
+        console.log('⚠️ No elements match filters - showing all');
+      }
+    } catch (error) {
+      console.error('Failed to apply element visibility:', error);
+    }
+  }
+  
+  /**
+   * Show all elements in viewer
+   */
+  private async showAllFilteredElements(): Promise<void> {
+    try {
+      await this.viewerIntegration.showAllElements();
+      console.log('✅ Showing all elements in viewer');
+    } catch (error) {
+      console.error('Failed to show all elements:', error);
+    }
   }
   
 }
