@@ -41,6 +41,9 @@ $transition-easing: ease;
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
   // NO padding-top needed - sticky doesn't take up layout space
+  // Create a stacking context below the header to prevent card buttons from appearing above header on scroll
+  position: relative;
+  z-index: 1; // Lower than fixed-header-container (z-index: 5)
 }
 
 // Page Header Styles - Matches page-layout-standards.mdc
