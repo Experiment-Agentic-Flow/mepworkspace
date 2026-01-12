@@ -10,9 +10,9 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <modus-wc-dropdown-menu button-color="tertiary" button-size="sm" button-variant="filled" menu-offset="1" menu-placement="bottom-start" menu-size="md">
+      <modus-wc-dropdown-menu button-color="tertiary" button-size="xs" button-variant="filled" menu-offset="1" menu-placement="bottom-start" menu-size="md">
         <div slot="button">
-          <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+          <modus-wc-icon name="more_vertical" size="xs"></modus-wc-icon>
         </div>
 
         <div slot="menu">

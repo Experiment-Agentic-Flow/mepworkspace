@@ -6,7 +6,7 @@ export class AddressFormatPipe implements PipeTransform {
   transform(address: CivicAddress): string {
     if (address) {
       const stateAndPostalCode = [address.stateProvince, address.postalCode].filter(Boolean).join(' ');
-      const fullAddress = [address.address1, address.address2, address.city, stateAndPostalCode];
+      const fullAddress = [address.address1, address.address2, address.city, stateAndPostalCode, address.country];
 
       return fullAddress.filter(Boolean).join(', ');
     }

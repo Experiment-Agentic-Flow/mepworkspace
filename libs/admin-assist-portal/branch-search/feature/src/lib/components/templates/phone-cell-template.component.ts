@@ -22,7 +22,7 @@ import { Component } from "@angular/core";
           >
           <div slot="button">
             <div class="label-container">
-              <span>{{ cell.data.phones.length - 1 }}</span>
+              <span class="margin-bottom-2">+{{ cell.data.phones.length - 1 }}</span>
               <modus-wc-icon name="expand_more" size="xs"></modus-wc-icon>
             </div>
           </div>
@@ -35,6 +35,10 @@ import { Component } from "@angular/core";
     </div>
   `,
   styles: [`
+    .margin-bottom-2 {
+      margin-bottom: 2px;
+    }
+
     .menu-item {
       padding: 10px;
     }

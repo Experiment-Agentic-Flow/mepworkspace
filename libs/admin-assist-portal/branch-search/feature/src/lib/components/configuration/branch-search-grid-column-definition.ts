@@ -6,6 +6,8 @@ import { StatusCellTemplateComponent } from "../templates/status-cell-template.c
 import { TooltipCellTemplateComponent } from "../templates/tooltip-cell-template.component";
 import { AddressCellTemplateComponent } from "../templates/address-cell-template.component";
 import { PhoneCellTemplateComponent } from "../templates/phone-cell-template.component";
+import { UserNameCellTemplateComponent } from "../templates/user-name-cell-template.component";
+import { EmailAddressCellTemplateComponent } from "../templates/email-address-cell-template.component";
 
 @Injectable()
 export class BranchSearchGridColumnDefinition {
@@ -135,6 +137,10 @@ export class BranchSearchGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
+      customCellTemplate: {
+        templateName: 'userNameTemplate',
+        component: UserNameCellTemplateComponent
+      },
       trueText: '1'
     });
   }
@@ -154,6 +160,10 @@ export class BranchSearchGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
+      customCellTemplate: {
+        templateName: 'emailAddressTemplate',
+        component: EmailAddressCellTemplateComponent
+      },
       trueText: '1'
     });
   }
