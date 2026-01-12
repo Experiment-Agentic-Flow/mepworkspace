@@ -47,7 +47,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **Document Content Extraction** (if Google Docs/Presentations present):
+3.5. **Document Content Extraction** (MANDATORY CHECK):
    - **Detect all Google Doc/Presentation URLs** from all sources:
      - Attachments: Filter attachments where URL contains `docs.google.com/document` or `docs.google.com/presentation`
      - Description: Use regex to extract `docs.google.com/document` or `docs.google.com/presentation` URLs from issue description
