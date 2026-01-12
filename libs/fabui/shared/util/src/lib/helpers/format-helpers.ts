@@ -1,13 +1,5 @@
 import { Project } from '@hcworkspace/fabui/projects/models';
 
-// TODO: Once projects component has been modularized, make it reference this list instead...
-const locationOptions = [
-  { value: 'north-america', label: 'North America' },
-  { value: 'europe', label: 'Europe' },
-  { value: 'asia', label: 'Asia' },
-  { value: 'australia', label: 'Australia' },
-];
-
 export function getProjectAddress(project: Project): string {
   // Build address from shipping fields (excluding zip code and country)
   const parts: string[] = [];
@@ -21,11 +13,6 @@ export function getProjectAddress(project: Project): string {
     return parts.join(', ');
   }
 
-  // Fallback to location field if no address fields
-  if (project.location) {
-    const locationOption = locationOptions.find((opt) => opt.value === project.location);
-    if (locationOption) return locationOption.label;
-  }
   return 'No location specified';
 }
 

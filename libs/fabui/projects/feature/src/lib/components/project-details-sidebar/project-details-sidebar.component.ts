@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 
@@ -30,6 +32,14 @@ export class ProjectDetailsSidebarComponent {
 
   // Computed
   showPriorityBadge = computed(() => this.priority() !== 'medium');
+
+  locationOptions: { value: string; label: string }[] = [];
+
+  constructor(sharedFacade: DataAccessFacade) {
+    sharedFacade.locationRegionPicklist$.pipe(takeUntilDestroyed()).subscribe((regions) => {
+      this.locationOptions = [...regions.map((item) => ({ value: item.key, label: item.value }))];
+    });
+  }
 
   // Methods
   getPriorityColor(): 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary' {

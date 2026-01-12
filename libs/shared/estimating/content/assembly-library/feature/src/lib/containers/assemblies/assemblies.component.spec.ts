@@ -20,6 +20,8 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -57,9 +59,12 @@ describe('AssembliesComponent', () => {
 
     schedulesApi = MockService(SchedulesApi, {
       createAiDesignationsSuccess$: EMPTY,
+      createAiDesignationsFailed$: EMPTY,
       scheduleDrawingSelected: jest.fn(),
       deleteAllSchedules: jest.fn(),
       createAiDesignationsAndContentList: jest.fn(),
+      aiSchedules: signal([]),
+      aiSchedulesCreated: signal([]),
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -113,6 +118,7 @@ describe('AssembliesComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SchedulesApi, useValue: schedulesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: MepToastService, useValue: MockService(MepToastService) },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -144,18 +150,36 @@ describe('AssembliesComponent', () => {
   });
 
   describe('createAiDesignationsSuccess$', () => {
-    it('should call closePopUp when createAiDesignationsSuccess$ emits', () => {
+    it('should call scheduleProcessing when createAiDesignationsSuccess$ emits', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       const createAiDesignationsSubject = new Subject<any>();
       schedulesApi.createAiDesignationsSuccess$ = createAiDesignationsSubject.asObservable();
       initComponent();
       jest.spyOn(component, 'closePopUp');
+      jest.spyOn(component, 'scheduleProcessing');
       component.showDesignationsAutoCreate = true;
 
       expect(component.closePopUp).not.toHaveBeenCalled();
       createAiDesignationsSubject.next({ drawingId: '123456' });
 
-      expect(component.closePopUp).toHaveBeenCalled();
+      expect(component.scheduleProcessing).toHaveBeenCalled();
+    });
+  });
+
+  describe('createAiDesignationsFailed$', () => {
+    it('should call scheduleProcessing when createAiDesignationsFailed$ emits', () => {
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+      const createAiDesignationsSubject = new Subject<any>();
+      schedulesApi.createAiDesignationsFailed$ = createAiDesignationsSubject.asObservable();
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      jest.spyOn(component, 'scheduleProcessing');
+      component.showDesignationsAutoCreate = true;
+
+      expect(component.closePopUp).not.toHaveBeenCalled();
+      createAiDesignationsSubject.next({ drawingId: '123456' });
+
+      expect(component.scheduleProcessing).toHaveBeenCalled();
     });
   });
 
@@ -386,26 +410,182 @@ describe('AssembliesComponent', () => {
 
   describe('onProcessDesignations', () => {
     it('should call createAiDesignationsAndContentList from schedulesApi with correct parameters', () => {
-      const currentSchedule = {
-        name: 'Test Schedule',
-        designations: [{ id: '1' }, { id: '2' }],
-        drawingId: 'drawing123',
-      };
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+
+      const aiSchedules = [
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [{id: 'id1'}],
+          name: 'Schedule 1',
+        },
+        { id: '2',
+          drawingId: 'drawing1',
+          designations: [{id: 'id2'}],
+          name: 'Schedule 2',
+        },
+      ];
+
       jest.spyOn(schedulesApi, 'createAiDesignationsAndContentList');
       initComponent();
 
-      component.onProcessDesignations(currentSchedule as any);  
+      component.onProcessDesignations(aiSchedules as any);  
       expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
         '123456',
-        currentSchedule.designations,
-        {
-          description: currentSchedule.name,
-          parentId: null,
-          entityId: '123456',
-        } as ContentList,
         'Estimating:Designations',
-        currentSchedule.drawingId
+        [
+          {
+            designations: [{id: 'id1'}],
+            contentList: {
+              description: 'Schedule 1',
+              parentId: null,
+              entityId: '123456',
+            } as ContentList,
+            drawingId: 'drawing1',
+          },
+          {
+            designations: [{id: 'id2'}],
+            contentList: {
+              description: 'Schedule 2',
+              parentId: null,
+              entityId: '123456',
+            } as ContentList,
+            drawingId: 'drawing1',
+          }
+        ]
       );
     }); 
    });
+
+  describe('scheduleProcessing', () => {
+    it('should close the pop up and show failure toast when all schedules are processed and some have failed', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(schedulesApi, 'deleteAllSchedules');
+      
+      schedulesApi.aiSchedules = signal([
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 1',
+        },
+        { id: '2',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 2',
+        },
+      ]);
+
+      schedulesApi.aiSchedulesCreated = signal([
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 1',
+          status: AIScheduleStatus.failure
+        },
+        { id: '2',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 2',
+          status: AIScheduleStatus.success
+        },
+      ]);
+
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      component.showInProgressSpinner = true;
+
+      component.scheduleProcessing();
+
+      expect(component.showInProgressSpinner).toBe(false);
+      expect(component.closePopUp).toHaveBeenCalled();
+      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('assemblies.designationsAutoCreate.createDesignationsFailed');
+    });
+
+    it('should close the pop up but not show failure toast when all schedules are processed successfully', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(schedulesApi, 'deleteAllSchedules');
+      schedulesApi.aiSchedules = signal([
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 1',
+        },
+        { id: '2',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 2',
+        },
+      ]);
+      
+      schedulesApi.aiSchedulesCreated = signal([
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 1',
+          status: AIScheduleStatus.success
+        },
+        { id: '2',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 2',
+          status: AIScheduleStatus.success
+        },
+      ]);
+
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      component.showInProgressSpinner = true;
+
+      component.scheduleProcessing();
+
+      expect(component.showInProgressSpinner).toBe(false);
+      expect(component.closePopUp).toHaveBeenCalled();
+      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('should not close the pop up or change spinner state when schedules are not done processing', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(schedulesApi, 'deleteAllSchedules');
+      
+      schedulesApi.aiSchedules = signal([
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 1',
+        },
+        { id: '2',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 2',
+        },
+      ]);
+      
+      schedulesApi.aiSchedulesCreated = signal([
+        { id: '1',
+          drawingId: 'drawing1',
+          designations: [],
+          name: 'Schedule 1',
+          status: AIScheduleStatus.success
+        }
+      ]);
+
+      initComponent();
+      jest.spyOn(component, 'closePopUp');
+      component.showInProgressSpinner = true;
+
+      component.scheduleProcessing();
+
+      expect(component.showInProgressSpinner).toBe(true);
+      expect(component.closePopUp).not.toHaveBeenCalled();
+      expect(schedulesApi.deleteAllSchedules).not.toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+  });
 });

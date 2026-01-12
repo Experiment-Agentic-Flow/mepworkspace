@@ -1,12 +1,16 @@
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
 import { ProjectDetailsSidebarComponent } from './project-details-sidebar.component';
 
 describe('ProjectDetailsSidebarComponent', () => {
   let component: ProjectDetailsSidebarComponent;
   let fixture: ComponentFixture<ProjectDetailsSidebarComponent>;
   let componentRef: ComponentRef<ProjectDetailsSidebarComponent>;
+  let mockDataAccessFacade: jest.Mocked<DataAccessFacade>;
 
   const mockProject: Project = {
     id: '1',
@@ -15,8 +19,19 @@ describe('ProjectDetailsSidebarComponent', () => {
   } as Project;
 
   beforeEach(async () => {
+    mockDataAccessFacade = {
+      locationRegionPicklist$: of([
+        { key: 'US-CA', value: 'California' },
+        { key: 'US-NY', value: 'New York' },
+      ]),
+    } as jest.Mocked<DataAccessFacade>;
+
     await TestBed.configureTestingModule({
       imports: [ProjectDetailsSidebarComponent],
+      providers: [
+        provideMockStore({ initialState: {} }),
+        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectDetailsSidebarComponent);
