@@ -113,15 +113,15 @@
           Start Date <span class="required-asterisk">*</span>
         </label>
         <dx-date-box
-          [value]="form.get('startDate')?.value || ''"
+          [value]="form.get('startDate')?.value || null"
           type="date"
-          placeholder="MM/DD/YYYY"
           displayFormat="MM/dd/yyyy"
           [useMaskBehavior]="false"
           [showClearButton]="false"
           pickerType="calendar"
           applyValueMode="useButtons"
           openOnFieldClick="true"
+          [inputAttr]="{ placeholder: 'MM/DD/YYYY' }"
           (onValueChanged)="onStartDateChange($event)"
           [class.dx-invalid]="validationErrors()['startDate']">
           <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
@@ -140,15 +140,15 @@
           End Date <span class="required-asterisk">*</span>
         </label>
         <dx-date-box
-          [value]="form.get('estimatedCompletion')?.value || ''"
+          [value]="form.get('estimatedCompletion')?.value || null"
           type="date"
-          placeholder="MM/DD/YYYY"
           displayFormat="MM/dd/yyyy"
           [useMaskBehavior]="false"
           [showClearButton]="false"
           pickerType="calendar"
           applyValueMode="useButtons"
           openOnFieldClick="true"
+          [inputAttr]="{ placeholder: 'MM/DD/YYYY' }"
           (onValueChanged)="onEndDateChange($event)"
           [class.dx-invalid]="validationErrors()['estimatedCompletion']">
           <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>

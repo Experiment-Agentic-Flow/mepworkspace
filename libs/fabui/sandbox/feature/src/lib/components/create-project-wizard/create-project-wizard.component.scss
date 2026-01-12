@@ -33,26 +33,378 @@
 // DX DateBox styling to match Modus
 ::ng-deep {
   .dx-datebox {
-    // Container styling
-    .dx-texteditor {
-      background-color: #ffffff;
-      border: 1px solid var(--modus-wc-color-base-border, #cbcdd6);
-      border-radius: 4px;
-      min-height: 40px;
-      height: auto;
-      font-family: 'Open Sans', sans-serif;
-      transition: border-color 0.2s ease;
-      display: flex;
-      align-items: center;
+    width: 100%;
+    display: block;
+    
+    // Remove any wrapper borders/styling
+    &.dx-widget {
+      border: none !important;
+      background: transparent !important;
+    }
+    
+    // Remove DevExtreme's underlined editor style (which adds black bottom border)
+    &.dx-editor-underlined,
+    .dx-editor-underlined,
+    &.dx-editor-filled.dx-editor-underlined {
+      border-bottom: none !important;
+      border-bottom-color: transparent !important;
       
-      &:hover:not(.dx-state-disabled) {
-        border-color: var(--modus-wc-color-primary, #0063a3);
+      .dx-texteditor {
+        border-bottom: none !important;
+        border-bottom-color: transparent !important;
       }
       
-      &.dx-state-focused {
-        border-color: var(--modus-wc-color-primary, #0063a3);
-        box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
-        outline: none;
+      &::after {
+        display: none !important;
+        border-bottom: none !important;
+        content: none !important;
+      }
+    }
+    
+    // Force remove bottom border from ALL nested elements EXCEPT the wrapper
+    .dx-texteditor,
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container,
+    .dx-texteditor-container,
+    .dx-texteditor-input,
+    input,
+    .dx-dropdowneditor-field,
+    .dx-dropdowneditor-field-wrapper {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+      border-bottom-color: transparent !important;
+      
+      &::before,
+      &::after {
+        border-bottom: none !important;
+        border-bottom-width: 0 !important;
+        border-bottom-style: none !important;
+        border-bottom-color: transparent !important;
+        display: none !important;
+        content: none !important;
+      }
+    }
+    
+    // Dropdown editor input wrapper - this is the main container
+    .dx-dropdowneditor-input-wrapper {
+      background-color: var(--modus-wc-color-fill-input, #ffffff) !important;
+      border-radius: 0.375rem !important; // Modus standard border radius (6px) - matches modus-wc-text-input
+      min-height: 40px !important;
+      height: 40px !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: visible !important; // Allow border to render properly
+      
+      // Remove all borders first
+      border: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      
+      // Use box-shadow to create a border effect (more reliable than border property)
+      box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+      
+      // Remove any pseudo-element borders or underlines
+      &::before,
+      &::after {
+        display: none !important;
+        border: none !important;
+        border-bottom: none !important;
+        content: none !important;
+      }
+      
+      // NUCLEAR: Remove ALL borders from ALL children
+      * {
+        border: none !important;
+        border-top: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        border-width: 0 !important;
+        border-style: none !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        
+        &::before,
+        &::after {
+          display: none !important;
+          border: none !important;
+          content: none !important;
+        }
+      }
+    }
+    
+    // Remove all borders from inner elements
+    .dx-texteditor-input-wrapper {
+      border: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-left: none !important;
+    }
+    
+    // Text editor container - inner container
+    .dx-texteditor-container {
+      background-color: transparent !important;
+      border: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      flex: 1;
+      padding: 0;
+      margin: 0;
+      
+      // Remove any pseudo-element borders
+      &::before,
+      &::after {
+        display: none !important;
+        border: none !important;
+      }
+    }
+    
+    // Container styling - Match Modus input styling exactly
+    .dx-texteditor {
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      min-height: 40px !important;
+      height: 40px !important;
+      font-family: 'Open Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100%;
+      flex: 1;
+      
+      // Remove any default DevExtreme styling and borders - especially bottom
+      border-bottom: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-left: none !important;
+      
+      // Remove any black borders specifically
+      border-bottom-color: transparent !important;
+      
+      &.dx-editor-outlined,
+      &.dx-editor-filled {
+        border: none !important;
+        border-radius: 0 !important;
+        background-color: transparent !important;
+        border-top: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        border-bottom-color: transparent !important;
+      }
+      
+      // Remove any underline or bottom border
+      &::after,
+      &::before {
+        display: none !important;
+        border: none !important;
+        border-bottom: none !important;
+        border-bottom-color: transparent !important;
+        content: none !important;
+      }
+      
+      // Remove bottom border from all states
+      &.dx-state-focused,
+      &.dx-state-hover,
+      &.dx-state-active,
+      &.dx-state-disabled {
+        border-bottom: none !important;
+        border-bottom-color: transparent !important;
+      }
+    }
+    
+    // Remove bottom border from texteditor wrapper - remove any black strokes
+    .dx-texteditor-input-wrapper {
+      border-bottom: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-left: none !important;
+      border-bottom-color: transparent !important;
+      
+      &::after,
+      &::before {
+        border-bottom: none !important;
+        border-bottom-color: transparent !important;
+        content: none !important;
+        display: none !important;
+      }
+    }
+    
+    // Remove bottom borders from input elements specifically - remove black strokes
+    .dx-texteditor-input-container,
+    .dx-texteditor-input {
+      border-bottom: none !important;
+      border-bottom-color: transparent !important;
+      
+      &::after,
+      &::before {
+        border-bottom: none !important;
+        border-bottom-color: transparent !important;
+        content: none !important;
+        display: none !important;
+      }
+    }
+    
+    // Remove any black borders from DevExtreme's default styling - AGGRESSIVE OVERRIDE
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container,
+    .dx-texteditor-input,
+    .dx-texteditor,
+    .dx-dropdowneditor-input-wrapper .dx-texteditor,
+    .dx-dropdowneditor-input-wrapper .dx-texteditor-input-wrapper,
+    .dx-dropdowneditor-input-wrapper .dx-texteditor-input-container,
+    .dx-dropdowneditor-input-wrapper .dx-texteditor-input,
+    .dx-dropdowneditor-input-wrapper input {
+      border-bottom: 0 !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+      border-bottom-color: transparent !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    
+    // Remove bottom border from the actual input element - ALL variations
+    input.dx-texteditor-input,
+    input[type="text"],
+    input[type="date"],
+    .dx-texteditor-input[type="text"],
+    .dx-texteditor-input[type="date"] {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+      border-bottom-color: transparent !important;
+      outline: none !important;
+      border: 1px solid transparent !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-left: none !important;
+    }
+    
+    // Remove any DevExtreme underline styles and pseudo-elements
+    .dx-texteditor.dx-editor-underlined,
+    .dx-texteditor.dx-editor-filled.dx-editor-underlined,
+    .dx-texteditor.dx-editor-filled,
+    .dx-texteditor.dx-editor-outlined {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-color: transparent !important;
+      
+      &::after,
+      &::before {
+        display: none !important;
+        content: none !important;
+        border-bottom: none !important;
+        border-bottom-width: 0 !important;
+        border-bottom-color: transparent !important;
+        height: 0 !important;
+        width: 0 !important;
+      }
+    }
+    
+    // Remove underline from input wrapper
+    .dx-texteditor-input-wrapper::after,
+    .dx-texteditor-input-wrapper::before,
+    .dx-texteditor-input-container::after,
+    .dx-texteditor-input-container::before {
+      display: none !important;
+      content: none !important;
+      border-bottom: none !important;
+      height: 0 !important;
+      width: 0 !important;
+    }
+    
+    // Remove bottom borders from specific nested elements that might have them
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container,
+    .dx-texteditor-input {
+      border-bottom: none !important;
+      
+      &::after {
+        border-bottom: none !important;
+        content: none !important;
+      }
+    }
+    
+    // Hover state for the entire datebox
+    &:hover:not(.dx-state-disabled) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #0063a3) !important;
+        background-color: var(--modus-wc-color-fill-input-hover, #f9fafb) !important;
+      }
+    }
+    
+    // Focus state for the entire datebox
+    &.dx-state-focused {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #0063a3), 0 0 0 2px var(--modus-wc-color-primary-light, #cce7f5) !important;
+        outline: none !important;
+        background-color: var(--modus-wc-color-fill-input, #ffffff) !important;
+      }
+    }
+    
+    // Override DevExtreme's invalid badge state styling
+    &.dx-show-invalid-badge {
+      // Remove any borders or pseudo-elements DevExtreme adds for invalid state
+      &::before,
+      &::after {
+        display: none !important;
+        border: none !important;
+        content: none !important;
+      }
+      
+      // Remove borders from all nested elements in invalid state
+      * {
+        border-bottom: none !important;
+        
+        &::before,
+        &::after {
+          display: none !important;
+          border: none !important;
+          content: none !important;
+        }
+      }
+    }
+    
+    // Ensure default state is ALWAYS gray, not red
+    // Override any DevExtreme default red borders
+    .dx-dropdowneditor-input-wrapper {
+      box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+    }
+    
+    // Error state - only apply red when explicitly invalid AND has error badge
+    &.dx-invalid.dx-show-invalid-badge,
+    &.dx-state-invalid.dx-show-invalid-badge {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #da212c) !important;
+      }
+      
+      &.dx-state-focused .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #da212c), 0 0 0 2px var(--modus-wc-color-danger-light, #fcd9db) !important;
+      }
+    }
+    
+    // Force gray border for invalid state without badge (DevExtreme default)
+    &.dx-invalid:not(.dx-show-invalid-badge),
+    &.dx-state-invalid:not(.dx-show-invalid-badge) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
       }
     }
     
@@ -60,74 +412,158 @@
     .dx-texteditor-input-container {
       display: flex;
       align-items: center;
-      height: 38px;
+      height: 100%;
+      flex: 1;
+      padding: 0;
+      margin: 0;
     }
     
-    // Input text styling
+    // Input text styling - Match Modus input - NO BORDERS on input itself
     .dx-texteditor-input {
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content, #171c1e);
-      padding: 8px 12px;
-      height: 100%;
-      line-height: normal;
+      font-size: 0.875rem !important;
+      font-weight: 400;
+      color: var(--modus-wc-color-base-content, #171c1e) !important;
+      padding: 0 12px !important;
+      height: 100% !important;
+      line-height: 40px !important;
+      background: transparent !important;
+      border: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      border-width: 0 !important;
+      border-style: none !important;
+      border-color: transparent !important;
+      outline: none !important;
+      width: 100%;
+      box-sizing: border-box;
+      
+      // Remove any pseudo-element borders or underlines
+      &::before,
+      &::after {
+        display: none !important;
+        border: none !important;
+        border-bottom: none !important;
+        border-width: 0 !important;
+        content: none !important;
+        height: 0 !important;
+        width: 0 !important;
+      }
       
       &::placeholder {
-        color: var(--modus-wc-color-base-content-tertiary, #90939f);
-        opacity: 1;
+        color: var(--modus-wc-color-base-content-secondary, #90939f) !important;
+        opacity: 1 !important;
+        font-weight: 400;
       }
+    }
+    
+    // Also target input element directly
+    input {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+      border-bottom-color: transparent !important;
+    }
+    
+    // Hide mask overlay that causes double text
+    .dx-texteditor-input-mask {
+      display: none !important;
+    }
+    
+    // Hide any mask-related elements
+    .dx-mask {
+      display: none !important;
+    }
+    
+    .dx-mask-wrapper {
+      display: none !important;
+    }
+    
+    // Hide DevExtreme's internal placeholder/mask
+    .dx-placeholder {
+      display: none !important;
     }
     
     // Buttons container
     .dx-texteditor-buttons-container {
       display: flex;
       align-items: center;
-      height: 38px;
+      height: 100%;
+      flex-shrink: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      position: absolute !important;
+      right: 0 !important;
     }
     
-    // Calendar button styling
+    // Field wrapper - reduce right padding to make room for absolute positioned button
+    .dx-dropdowneditor-field-wrapper {
+      padding-right: 36px !important; // Make room for the icon
+    }
+    
+    // Calendar button styling - Match Modus button styling
     .dx-dropdowneditor-button {
-      width: 40px;
-      height: 38px;
-      border-left: 1px solid var(--modus-wc-color-base-border, #cbcdd6);
+      width: 32px !important;
+      height: 40px !important;
+      min-width: 32px !important;
+      min-height: 40px !important;
+      border: none !important; // Remove all borders including vertical separator
+      border-radius: 0 0.375rem 0.375rem 0 !important; // Match Modus border-radius
       display: flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      cursor: pointer;
       
       // Hide DX icon and replace with Modus icon
-      .dx-icon {
-        display: none;
+      .dx-icon,
+      .dx-dropdowneditor-icon {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
       }
       
-      // Add Modus calendar icon
+      // Add Modus calendar icon - ensure it displays
       &::before {
-        content: 'calendar_today';
-        font-family: 'modus-icons';
-        font-size: 1.125rem;
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-        line-height: 1;
+        content: 'calendar_today' !important;
+        font-family: 'modus-icons' !important;
+        font-size: 1.125rem !important;
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        line-height: 1 !important;
+        display: block !important;
       }
       
       &:hover:not(.dx-state-disabled) {
-        background-color: var(--modus-wc-color-base-background-hover, #f1f1f6);
+        background-color: var(--modus-wc-color-fill-input-hover, #f6f6f7) !important;
+      }
+      
+      &:active:not(.dx-state-disabled) {
+        background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
       }
     }
     
     // Clear button styling
     .dx-clear-button-area {
-      width: 32px;
-      height: 38px;
+      width: 32px !important;
+      height: 40px !important;
+      min-width: 32px !important;
+      min-height: 40px !important;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 0 !important;
+      margin: 0 !important;
       
       .dx-icon-clear {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
         font-size: 0.875rem;
       }
       
       &:hover {
-        background-color: var(--modus-wc-color-base-background-hover, #f1f1f6);
+        background-color: var(--modus-wc-color-fill-input-hover, #f6f6f7) !important;
       }
     }
   }
