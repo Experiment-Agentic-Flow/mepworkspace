@@ -202,6 +202,23 @@ $transition-easing: ease;
     --modus-select-padding-right: 2.5rem;
   }
 
+  // Filter button - make it square like view toggle buttons
+  modus-wc-button.filter-button {
+    ::ng-deep {
+      button {
+        height: 2.5rem !important;
+        min-height: 2.5rem !important;
+        width: auto !important;
+        min-width: 2.5rem !important;
+        padding: 0 0.5rem !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+      }
+    }
+  }
+
   // Project count
   .count-text {
     margin-left: auto;
