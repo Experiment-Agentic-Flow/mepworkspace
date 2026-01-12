@@ -62,9 +62,9 @@ describe('MultiSelectDropdownComponent', () => {
   });
 
   describe('onApplyFields', () => {
-      it('should emit correct event structure with headerLabel and fields on onApplyFields', () => {
+      it('should emit correct event structure with filterCategory and fields on onApplyFields', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
-    component.headerLabel = 'models';
+    component.filterCategory = 'models';
     component.dataSource[0].selected = false;
     component.dataSource[1].selected = true;
     component.dropdownOpen = true;
@@ -78,9 +78,9 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component.dropdownOpen).toBe(false);
   });
 
-  it('should emit propertySet type when headerLabel is propertySets', () => {
+  it('should emit propertySet type when filterCategory is propertySets', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
-    component.headerLabel = 'propertySets';
+    component.filterCategory = 'propertySets';
     component.dataSource[0].selected = true;
     component.dataSource[1].selected = false;
 
