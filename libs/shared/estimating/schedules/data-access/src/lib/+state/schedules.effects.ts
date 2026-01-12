@@ -94,20 +94,22 @@ export class SchedulesEffects {
     this.actions$.pipe(
       ofType(SchedulesActions.createAiDesignationsAndContentList),
       switchMap((action) => {
+        const requests = action.schedules.map(schedule => ({
+          estimateId: action.estimateId,
+          entityId: action.estimateId,
+          designations: schedule.designations,
+          description: schedule.contentList.description,
+          categories: [action.listCategories],
+          correlationId: Guid.create().toString(),
+          parentId: schedule.contentList.parentId,
+          drawingId: schedule.drawingId
+        }));
+
         return this.schedulesService
-          .createAiDesignationsAndContentList({
-            estimateId: action.estimateId,
-            entityId: action.estimateId,
-            designations: action.designations,
-            description: action.contentList.description,
-            categories: [action.listCategories],
-            correlationId: Guid.create().toString(),
-            parentId: action.contentList.parentId,
-            drawingId: action.drawingId
-          })
+          .createAiDesignationsAndContentList(requests)
           .pipe(
             map(() => {
-               return SchedulesActions.createAiDesignationsAndContentListStarted();
+              return SchedulesActions.createAiDesignationsAndContentListStarted();
             })
           );
       })
@@ -172,7 +174,20 @@ export class SchedulesEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId})
+                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description})
+                ]
+          }));
+          
+        const onCreateAiDesignationsAndContentListFailed$ = hub
+          .on<{
+            correlationId,
+            description,
+            errorMessage
+          }>('CreateAiDesignationsAndContentListFailed')
+          .pipe(
+              switchMap((result) => {
+                return [
+                  SchedulesActions.createAiDesignationsFailed({correlationId: result.correlationId, description: result.description, errorMessage: result.errorMessage})
                 ]
           }));
 
@@ -205,6 +220,7 @@ export class SchedulesEffects {
         return merge(
           onGetAiDesignationsSuccess$,
           onCreateAiDesignationsAndContentListSuccess$,
+          onCreateAiDesignationsAndContentListFailed$,
           onGetAiDesignationsFailed$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );

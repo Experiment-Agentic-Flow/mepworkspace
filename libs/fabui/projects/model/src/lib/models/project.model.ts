@@ -20,7 +20,9 @@ export interface Project {
   // External System Integration
   projectSightMode?: 'create' | 'link';
   projectSightPortfolio?: string;
+  projectSightLinkedProjectId?: string;
   trimbleConnectMode?: 'create' | 'link';
+  trimbleConnectLinkedWorkspaceId?: string;
   autoSyncAccess?: boolean;
 
   // Project Identification
