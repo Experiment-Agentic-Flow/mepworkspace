@@ -7,6 +7,7 @@ import {
   inject,
   OnInit,
   Output,
+  signal,
   Signal,
   TemplateRef,
   ViewChild,
@@ -156,7 +157,7 @@ export class SummaryGridComponent implements OnInit {
   private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
   private isApplyingConfirmedEdit = false; // Flag to prevent recursive edit handling
-  private isGroupEditWarningDialogOpen = false; // Flag to prevent multiple dialogs
+  private isGroupEditWarningDialogOpen = signal(false); // Flag to prevent multiple dialogs
   private readonly unsupportedSupplierPricingCatalogs = this.isSupplierPricingEnabled()
     ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
@@ -369,14 +370,6 @@ export class SummaryGridComponent implements OnInit {
       this.updatePropertyName = updatePropertyName;
     }
 
-    // Skip dialog if we're programmatically applying a confirmed edit or if dialog is already open
-    if (this.isApplyingConfirmedEdit || this.isGroupEditWarningDialogOpen) {
-      if (this.isGroupEditWarningDialogOpen) {
-        event.cancel = true;
-      }
-      return;
-    }
-
     // Handle edit if grouping is applied
     if (this.isGroupingApplied()) {
       this.handleGroupedRowEdit(event, updatePropertyName, newValue);
@@ -392,20 +385,10 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private handleGroupedRowEdit(event: any, updatePropertyName: string, newValue: any): void {
-    const dontShowAgain = localStorage.getItem(summaryGrid_dontShowGroupEditWarning) === 'true';
-
-    if (dontShowAgain) {
-      return; // Allow edit to proceed
-    }
-
-    event.cancel = true;
-    this.isGroupEditWarningDialogOpen = true;
-
     this.showGroupEditConfirmationDialog()
       .pipe(take(1))
       .subscribe((result) => {
-        this.isGroupEditWarningDialogOpen = false;
-        this.handleGroupEditDialogResult(result, event, updatePropertyName, newValue);
+        event.cancel = !result;
       });
   }
 
@@ -427,38 +410,6 @@ export class SummaryGridComponent implements OnInit {
         wrapperClass: 'summary-edit-confirm-dialog',
       })
     ).afterClosed$;
-  }
-
-  private handleGroupEditDialogResult(result: Boolean, event: any, updatePropertyName: string, newValue: any): void {
-    if (result) {
-      this.applyConfirmedEdit(event, updatePropertyName, newValue);
-    } else {
-      this.cancelEdit();
-    }
-  }
-
-  private applyConfirmedEdit(event: any, updatePropertyName: string, newValue: any): void {
-    const gridInstance = this.mepGrid?.dxGrid?.instance;
-    if (!gridInstance) return;
-
-    this.isApplyingConfirmedEdit = true;
-    try {
-      gridInstance.cellValue(event.key, updatePropertyName, newValue);
-      gridInstance.saveEditData();
-    } finally {
-      //wait till the save succeeds to reset the flag to avoid recursive calls
-      requestAnimationFrame(() => {
-        this.isApplyingConfirmedEdit = false;
-      });
-    }
-  }
-
-  private cancelEdit(): void {
-    const gridInstance = this.mepGrid?.dxGrid?.instance;
-
-    if (gridInstance) {
-      gridInstance.cancelEditData();
-    }
   }
 
   private onRowUpdated = (event) => {
