@@ -221,11 +221,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup1);
       _assertHelper.CanvasAnnotationLinkStateHelper(group1LinkState);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _typeManualCount, _expectedTotalCount1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup2);
       _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _typeManualCount, _expectedTotalCount2);

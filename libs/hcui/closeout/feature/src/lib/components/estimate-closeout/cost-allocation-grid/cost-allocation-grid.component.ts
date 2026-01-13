@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import {
@@ -31,6 +31,7 @@ import { CostAllocationItem } from './models/cost-allocation.models';
 })
 export class CostAllocationGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
+  @Output() itemCountChanged = new EventEmitter<number>();
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -53,8 +54,14 @@ export class CostAllocationGridComponent implements OnInit {
       store: new ArrayStore({
         key: 'id',
         data: mockData
-      })
+      }),
+      onLoaded: (data) => {
+        const count = Array.isArray(data) ? data.length : (data as any)?.data?.length ?? 0;
+        this.itemCountChanged.emit(count);
+      }
     });
+
+    this.itemCountChanged.emit(mockData.length);
   }
 
   /* istanbul ignore next */

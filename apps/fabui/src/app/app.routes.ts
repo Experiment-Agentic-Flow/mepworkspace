@@ -135,6 +135,28 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'projects/edit/wizard',
+    loadComponent: () =>
+      import('libs/fabui/projects/feature/src/lib/components/project-wizard/project-wizard-page.component').then(
+        (m) => m.ProjectWizardPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+
+
+
+
+  {
     path: 'sandbox/projects',
     loadComponent: () =>
       import('libs/fabui/sandbox/feature/src/lib/components/projects-demo/projects-demo-page.component').then(

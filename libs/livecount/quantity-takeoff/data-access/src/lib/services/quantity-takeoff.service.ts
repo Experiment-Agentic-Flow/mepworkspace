@@ -74,13 +74,13 @@ export class QuantityTakeoffService {
 
   /**
    * Returns only architectural item types (for users without LC_3DQTO_ItemTypesMEP flag)
-   * Returns keys that component will translate reactively
+   *  Returns  keys  that  component  will  translate  reactively
    */
   getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeKeys.map((key) => ({
       id: key,
-      name: key, // Return key, component will translate
+      name : key , // Return key, component will translate
     }));
   }
 
