@@ -6,13 +6,13 @@ import DataSource from 'devextreme/data/data_source';
 import { featureScopeFactory } from '../transloco.scope';
 
 /**
- * Reusable typical list component.
+ * Reusable typical base component.
  * Displays a header title, a scrollable list of typicals with DevExtreme dx-list and a "Create Typical" button as a footer.
  */
 @Component({
-  selector: 'mep-typical-list',
-  templateUrl: './typical-list.component.html',
-  styleUrls: ['./typical-list.component.scss'],
+  selector: 'mep-typical-selection-base',
+  templateUrl: './typical-selection-base.component.html',
+  styleUrls: ['./typical-selection-base.component.scss'],
   standalone: true,
   imports: [CommonModule, DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
   providers: [
@@ -23,7 +23,7 @@ import { featureScopeFactory } from '../transloco.scope';
     },
   ],
 })
-export class TypicalListComponent {
+export class TypicalSelectionBaseComponent {
   @Input() dataSource?: DataSource;
   @Input() listClass = 'typical-list';
   @Input() showListTooltip = false;

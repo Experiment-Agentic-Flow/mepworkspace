@@ -1,10 +1,10 @@
 <div id="typicalContextMenuContent">
-  <mep-typical-list
+  <mep-typical-selection-base
     [listClass]="'contextMenuExistingTypicalList typical-list-scrollable'"
     [dataSource]="existingTypicalItems"
     (listItemClick)="onItemClick($event)"
     (createTypicalClick)="onCreateTypicalClick()"
     [typicalListSourceString]="'ContextMenu'"
     [createButtonId]="'typicalContextMenuCreateButton'"
-  ></mep-typical-list>
+  ></mep-typical-selection-base>
 </div>

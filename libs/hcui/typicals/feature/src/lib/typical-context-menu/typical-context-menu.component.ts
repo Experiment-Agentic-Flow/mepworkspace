@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, inject, Output } from '@angular/core';
-import { BaseTypicalComponent } from '../base/base-typical.component';
-import { TypicalListComponent } from '../typical-list/typical-list.component';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { TypicalSelectionBaseDirective } from '../base/typical-selection-base-directive.component';
+import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical-selection-base.component';
 
 /**
  * Typical selection component for context menus.
@@ -13,10 +13,10 @@ import { TypicalListComponent } from '../typical-list/typical-list.component';
   templateUrl: './typical-context-menu.component.html',
   styleUrls: ['./typical-context-menu.component.scss'],
   standalone: true,
-  imports: [CommonModule, TypicalListComponent],
+  imports: [CommonModule, TypicalSelectionBaseComponent],
 })
-export class TypicalContextMenuComponent extends BaseTypicalComponent {
-   private cdr = inject(ChangeDetectorRef);
+export class TypicalContextMenuComponent extends TypicalSelectionBaseDirective {
+  private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.loadTypicals();

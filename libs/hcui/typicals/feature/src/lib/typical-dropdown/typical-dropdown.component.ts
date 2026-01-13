@@ -2,16 +2,16 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, ViewChild } from '@angular/core';
 import { DxDropDownButtonComponent, DxDropDownButtonModule } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import { BaseTypicalComponent } from '../base/base-typical.component';
-import { TypicalListComponent } from '../typical-list/typical-list.component';
+import { TypicalSelectionBaseDirective } from '../base/typical-selection-base-directive.component';
+import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical-selection-base.component';
 
 @Component({
   selector: 'mep-typical-dropdown',
   templateUrl: './typical-dropdown.component.html',
   styleUrl: './typical-dropdown.component.scss',
-  imports: [CommonModule, DxDropDownButtonModule, TypicalListComponent],
+  imports: [CommonModule, DxDropDownButtonModule, TypicalSelectionBaseComponent],
 })
-export class TypicalDropdownComponent extends BaseTypicalComponent {
+export class TypicalDropdownComponent extends TypicalSelectionBaseDirective {
   @ViewChild(DxDropDownButtonComponent, { static: false })
   dropDownButton: DxDropDownButtonComponent;
 
