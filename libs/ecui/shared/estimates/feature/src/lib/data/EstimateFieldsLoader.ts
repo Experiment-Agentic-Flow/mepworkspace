@@ -82,12 +82,6 @@ export class EstimateFieldsLoader {
 
                 if (records) {
                     for (const record of records) {
-                        if (fieldTemplate.templateTableTypeId === TypeId.CostType) {
-                            const costType = record as CostType;
-                            if (costType && costType.costCategory === CostCategory.Labor) {
-                                continue;
-                            }
-                        }
                         let addField = EstimateFieldsLoader.getAddField(fieldTemplate, record);
 
                         if (addField) {
