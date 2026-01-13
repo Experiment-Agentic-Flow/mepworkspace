@@ -28,6 +28,7 @@ describe('AutoBranchingManager', () => {
 
     lengthTakeoffProcessor = MockService(LengthTakeoffProcessor, {
       createGroup: jest.fn(),
+      saveAnyPendingGroups: jest.fn(),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -409,6 +410,29 @@ describe('AutoBranchingManager', () => {
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(orthogonalPoints, 'pending');
+    });
+
+    describe('when pointer is not provided', () => {
+      it('should save pending groups immediately', () => {
+        const counts = [
+          { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
+          { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
+        ] as AnnotationGroup[];
+
+        const points = [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ];
+        const allRoutes = [[{ startPointCoords: { x: 0, y: 0 }, length: 100, pathwayId: 'pathway-1', points }]];
+
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue(allRoutes);
+
+        TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
+
+        expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).not.toHaveBeenCalled();
+      });
     });
   });
 });

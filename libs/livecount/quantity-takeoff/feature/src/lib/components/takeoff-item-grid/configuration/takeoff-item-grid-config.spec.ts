@@ -34,7 +34,11 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-    getItemTypes: () => <any>{},
+    getItemTypes: () => [
+      { id: 'door', name: 'Door' },
+      { id: 'window', name: 'Window' },
+      { id: 'wall', name: 'Wall' }
+    ],
     updateTakeoffItem: jest.fn(() => of(true)),
   });
 

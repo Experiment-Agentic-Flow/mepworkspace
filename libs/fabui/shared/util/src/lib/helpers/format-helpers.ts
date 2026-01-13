@@ -1,12 +1,4 @@
-import { Project } from '@hcworkspace/fabui/shared/data-access';
-
-// TODO: Once projects component has been modularized, make it reference this list instead...
-const locationOptions = [
-  { value: 'north-america', label: 'North America' },
-  { value: 'europe', label: 'Europe' },
-  { value: 'asia', label: 'Asia' },
-  { value: 'australia', label: 'Australia' },
-];
+import { Project } from '@hcworkspace/fabui/projects/models';
 
 export function getProjectAddress(project: Project): string {
   // Build address from shipping fields (excluding zip code and country)
@@ -21,10 +13,16 @@ export function getProjectAddress(project: Project): string {
     return parts.join(', ');
   }
 
-  // Fallback to location field if no address fields
-  if (project.location) {
-    const locationOption = locationOptions.find((opt) => opt.value === project.location);
-    if (locationOption) return locationOption.label;
-  }
   return 'No location specified';
+}
+
+// Format date using browser's locale settings
+export function formatDateShortMonth(date: string | Date | null | undefined): string {
+  return date
+    ? new Intl.DateTimeFormat(navigator.language, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }).format(new Date(date))
+    : 'N/A';
 }
