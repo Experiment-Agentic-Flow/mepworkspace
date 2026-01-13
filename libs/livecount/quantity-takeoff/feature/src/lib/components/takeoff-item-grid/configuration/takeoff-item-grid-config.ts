@@ -18,7 +18,7 @@ import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
   loadTakeoffManager,
-  QuantityTakeoffPartialState,
+  QuantityTakeoffManagerState,
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -60,7 +60,7 @@ export class TakeoffItemGridConfig {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private store: Store<QuantityTakeoffPartialState>,
+    private store: Store<QuantityTakeoffManagerState>,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
     private estimatesApi: EstimatesApi
@@ -76,7 +76,11 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    // Initialize item types with translated display names for dropdown
+    this.itemTypes = this.quantityTakeoffService.getItemTypes().map((item) => ({
+      id: item.id,
+      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${item.name}`),
+    }));
     this.quantityTakeoffItemDetailColumns = [
       this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,
