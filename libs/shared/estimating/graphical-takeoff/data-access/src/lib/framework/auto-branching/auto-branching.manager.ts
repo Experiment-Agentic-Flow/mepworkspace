@@ -16,6 +16,7 @@ export type AutoBranchingRoutesInfo = {
     points: Point[];
     length: number;
     startPointCoords: Point;
+    distanceToPathway: number;
   }[][];
   endpointCoords: Point;
   pointer: Point;
@@ -43,22 +44,12 @@ export class AutoBranchingManager {
       startPointIds
     );
 
-    const allRoutes = this.autoBranchingProcessor.generateRoutesPerStartPoints(
+    const { allRoutes, smallestDistanceRoutes } = this.autoBranchingProcessor.generateRoutesPerStartPoints(
       startPointsCoords,
       endpointCoords,
       pathways,
       avoidanceAreas
     );
-    const smallestDistanceRoutes = allRoutes.map((routesPerStartPoint) => {
-      return routesPerStartPoint.reduce((smallest, current) => {
-        // if the distance of the route from pathway and the direct orthogonal distance is almost the same, go with
-        // pathway route
-        const tolerance = 1;
-        const currentScore = current.length + (!current.pathwayId ? tolerance : 0);
-        const smallestScore = smallest.length + (!smallest.pathwayId ? tolerance : 0);
-        return currentScore < smallestScore ? current : smallest;
-      });
-    });
 
     smallestDistanceRoutes.forEach(({ points }) => {
       this.lengthTakeoffProcessor.createGroup(points, 'pending');
@@ -82,6 +73,7 @@ export class AutoBranchingManager {
       points: Point[];
       length: number;
       startPointCoords: Point;
+      distanceToPathway: number;
     }[]
   ): AutoBranchingRoutesInfo['defaultRouteType'] {
     const firstPathwayId = routes[0].pathwayId;

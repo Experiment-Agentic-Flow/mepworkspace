@@ -192,7 +192,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
 
-      subject.takeoffSuccess$.subscribe((emit) => emits.push(emit));
+      subject.takeoffCreated$.subscribe((emit) => emits.push(emit));
 
       actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
 
@@ -200,12 +200,12 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
-  describe('takeoffSaveSuccess$', () => {
+  describe('takeoffSaved$', () => {
     it('should emit when the takeoff commit was successful', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
 
-      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+      subject.takeoffSaved$.subscribe((emit) => emits.push(emit));
 
       actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
 
@@ -216,7 +216,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
 
-      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+      subject.takeoffSaved$.subscribe((emit) => emits.push(emit));
 
       actions$.next(CoreTakeoffAction.takeoffEditSuccess());
 

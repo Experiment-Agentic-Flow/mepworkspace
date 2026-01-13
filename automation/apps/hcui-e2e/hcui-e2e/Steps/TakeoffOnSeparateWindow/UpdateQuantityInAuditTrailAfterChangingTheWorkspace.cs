@@ -99,7 +99,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     public void WhenTheEstimatorChangesTheScaleOfTheWorkspaceWhereTheAnnotationIsPresent()
     {
       PointCoords[] selectWSCoords = { new(400, 400) };
-      PointCoords[] deSelectWSCoords = { new(85, 50) };
+      PointCoords[] deSelectWSCoords = { new(40, 40) };
 
       _workspaceHelper.ChangeWorkspaceScale(selectWSCoords, deSelectWSCoords);
     }
