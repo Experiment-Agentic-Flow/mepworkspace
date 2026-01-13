@@ -1,79 +1,95 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TypicalContextMenuComponent } from './typical-context-menu.component';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TypicalContextMenuComponent } from './typical-context-menu.component';
 
 describe('TypicalContextMenuComponent', () => {
   let component: TypicalContextMenuComponent;
   let fixture: ComponentFixture<TypicalContextMenuComponent>;
-  let typicalsService: TypicalsService;
+  let mockDataSource: jest.Mocked<DataSource>;
 
   beforeEach(async () => {
-    typicalsService = MockService(TypicalsService);
-    spyOnAllFunctions(typicalsService);
-
-    (typicalsService.getDataSourceConfiguration as jest.Mock).mockReturnValue({
-      load: jest.fn().mockResolvedValue([
-        { id: '1', itemDescription: 'Typical 1' },
-        { id: '2', itemDescription: 'Typical 2' },
-      ]),
-    });
+    const mockTypicalsService = MockService(TypicalsService);
+    const mockTypicalsApi = MockService(TypicalsApi);
 
     await TestBed.configureTestingModule({
-      imports: [
-        TypicalContextMenuComponent,
+      imports: [TypicalContextMenuComponent],
+      providers: [
+        { provide: TypicalsService, useValue: mockTypicalsService },
+        { provide: TypicalsApi, useValue: mockTypicalsApi },
       ],
-      providers: [{ provide: TypicalsService, useValue: typicalsService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TypicalContextMenuComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+
+    // Setup mock data source
+    mockDataSource = {
+      load: jest.fn().mockResolvedValue([]),
+    } as any;
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load typicals on init', async () => {
-    expect(typicalsService.getDataSourceConfiguration).toHaveBeenCalled();
-    expect(component.existingTypicalItems).toBeDefined();
+  describe('ngOnInit', () => {
+    it('should call loadTypicals from base class', () => {
+      component.ngOnInit();
 
-    // Verify load can be called and returns the mocked data
-    const data = await component.existingTypicalItems?.load();
-    expect(data).toEqual([
-      { id: '1', itemDescription: 'Typical 1' },
-      { id: '2', itemDescription: 'Typical 2' },
-    ]);
-  });
-  it('should emit typicalSelected event when item is clicked', () => {
-    const itemIds = ['item1', 'item2'];
-    component.itemIdsToAdd = itemIds;
-
-    const emitSpy = jest.spyOn(component.typicalSelected, 'emit');
-    const event = {
-      itemData: { id: '1' },
-    };
-
-    component.onItemClick(event);
-
-    expect(emitSpy).toHaveBeenCalledWith({
-      typicalId: '1',
-      itemIds: itemIds,
+      expect(component['loadTypicals']).toHaveBeenCalled();
     });
   });
 
-  it('should emit createNewTypical event when create button is clicked', () => {
-    const itemIds = ['item1', 'item2'];
-    component.itemIdsToAdd = itemIds;
+  describe('ngAfterViewInit', () => {
+    it('should load data and trigger change detection when existingTypicalItems is defined', fakeAsync(() => {
+      component.existingTypicalItems = mockDataSource;
 
-    const emitSpy = jest.spyOn(component.createNewTypical, 'emit');
+      // Spying directly on the component's internal property ensures we capture the call
+      // regardless of how or when the instance was injected, preventing reference mismatches.
+      const cdrSpy = jest.spyOn((component as any).cdr, 'detectChanges');
+      component.ngAfterViewInit();
+      expect(mockDataSource.load).toHaveBeenCalled();
+      tick();
 
-    component.onCreateTypicalClick();
+      expect(cdrSpy).toHaveBeenCalled();
+    }));
 
-    expect(emitSpy).toHaveBeenCalledWith({
-      itemIds: itemIds,
+    it('should not error when existingTypicalItems is undefined', async () => {
+      component.existingTypicalItems = undefined;
+
+      await expect(async () => {
+        await component.ngAfterViewInit();
+      }).not.toThrow();
+    });
+  });
+
+  describe('onItemClick', () => {
+    it('should delegate to base class methods handleItemClick and onTypicalSelected', () => {
+      const event = {
+        itemData: { id: '1', name: 'Test Typical' },
+      };
+
+      component.onItemClick(event);
+
+      expect(component['handleItemClick']).toHaveBeenCalledWith(event.itemData);
+      expect(component['onTypicalSelected']).toHaveBeenCalledWith('123', ['item1', 'item2']);
+    });
+  });
+
+  describe('onCreateTypicalClick', () => {
+    it('should emit createNewTypical event', () => {
+      const emitSpy = jest.spyOn(component.createNewTypical, 'emit');
+
+      component.onCreateTypicalClick();
+
+      expect(emitSpy).toHaveBeenCalledWith();
     });
   });
 });
