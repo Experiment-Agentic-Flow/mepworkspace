@@ -2335,6 +2335,7 @@ describe('SummaryGridComponent', () => {
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
+              { id: ['5'], itemId: 'item-id5', catalog: Catalog.UpcCode, componentProperties: { upc: 'upc-2' } },
             ],
           });
 
@@ -2353,6 +2354,10 @@ describe('SummaryGridComponent', () => {
             expect.objectContaining({
               identifier: 'item-id4',
               source: IdentifierSource.TOPAZID,
+            }),
+            expect.objectContaining({
+              identifier: 'item-id5',
+              source: IdentifierSource.UPCCODE,
             }),
           ]);
         });

@@ -732,32 +732,31 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private mapDistributorPricingItem(item): PricingItem {
-    const { identifier, source } = this.getPricingIdentifierInfo(item);
     const pricingItem: PricingItem = {
       itemDescription: item.itemDescription,
       quantity: item.quantityCount || item.quantityLength,
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: identifier,
-      source: source,
+      identifier:
+        item.catalog == Catalog.ItemLibrary
+          ? this.contentViewType == ContentViewType.UK
+            ? item.componentProperties.tsi
+            : item.componentProperties.upc
+          : item.itemId,
+      source: undefined,
       componentInstanceIds: [...item.id],
     };
-    return pricingItem;
-  }
-
-  private getPricingIdentifierInfo(item: EstimateLineItem): { identifier: string; source: IdentifierSource } {
-    if (item.catalog === Catalog.ItemLibrary) {
-      const isUk = this.contentViewType === ContentViewType.UK;
-      return {
-        identifier: isUk ? item.componentProperties.tsi : item.componentProperties.upc,
-        source: isUk ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE,
-      };
+    const itemSource = this.contentViewType == ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;
+    switch (item.catalog) {
+      case Catalog.ItemLibrary:
+      case Catalog.UpcCode:
+        pricingItem.source = itemSource;
+        break;
+      default:
+        pricingItem.source = IdentifierSource.TOPAZID;
     }
-    return {
-      identifier: item.itemId,
-      source: IdentifierSource.TOPAZID,
-    };
+    return pricingItem;
   }
 
   customizeExcelCell(options): any {
