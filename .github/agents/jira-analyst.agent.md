@@ -47,14 +47,14 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **Document Content Extraction** (MANDATORY CHECK - HARD STOP on critical failures):
+3.5. **Document Content Extraction** (MANDATORY CHECK - HARD STOP on critical failures  or epic issues):
    - **Detect all Google Doc/Presentation URLs** from all sources:
      - Attachments: Filter attachments where URL contains `docs.google.com/document` or `docs.google.com/presentation`
      - Description: Use regex to extract `docs.google.com/document` or `docs.google.com/presentation` URLs from issue description
      - Comments: Scan all comments (from payload) for Google Docs/Presentations URLs
      - Custom fields and labels: Check any other fields that might contain URLs
    - **Consolidate all URLs** into a single deduplicated list
-   - **CRITICAL**: If Google Docs/Presentations are found, extraction is MANDATORY
+   - **CRITICAL**: If Google Docs/Presentations are found, extraction is MANDATORY, NOT NEGOTIABLE.
    - For each Google document URL:
      - Use the `google-docs-extraction` skill's helper script
      - Load `document-extractor.js` and call `extractDocument(url, env)` where env contains:
