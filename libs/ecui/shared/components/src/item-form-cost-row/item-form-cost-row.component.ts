@@ -421,8 +421,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (fieldName === FieldPath.nameof<EstimateCostItem>("conversionUnit"))
                       recalcChanges.fieldName = FieldPath.nameof<EstimateCostItem>("flags");
                     
-                    if (this.isLabEqFieldName(fieldName))
+                    if (this.isLabEqFieldName(fieldName) && this.featureEnableRateTables) {
                       this.setUpLabEqRateTableAutoCompletes();
+                    }
 
                     this.fieldChanged.emit(recalcChanges);
                 }
@@ -747,28 +748,22 @@ export class ItemFormCostRowColumns {
       { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
   ];
 
-  static genericLaborColInfosEst = [
+  static genericColInfosEstLabor = [
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionUnit"), "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantity"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionAdjustedByUnit"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustmentMethod"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.ComboBox, valueToTextMap: ItemFormCostRowColumns.adjustmentMethodValueToTextMaps },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCostAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("totalAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      
       { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
   ];
 
@@ -809,10 +804,11 @@ export class ItemFormCostRowColumns {
               genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
               switch (costType.costCategory) {
                     case CostCategory.Labor:
+                        //If the feature flag is enabled, show rate table related fields for labor cost type
                         if(featureEnableRateTables) {
-                            genericColInfos = ItemFormCostRowColumns.genericLaborColInfosEst;
-                        } else {
                             genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
+                        } else {
+                            genericColInfos = ItemFormCostRowColumns.genericColInfosEstLabor;
                         }
                         break;
                     case CostCategory.Material:
