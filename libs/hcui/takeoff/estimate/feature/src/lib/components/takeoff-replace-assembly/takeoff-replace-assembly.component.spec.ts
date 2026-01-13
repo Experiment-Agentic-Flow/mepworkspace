@@ -101,6 +101,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     const estimateTakeoffFacadeMock = {
       setSelectedLineItem: jest.fn(),
       clearSelectedLineItem: jest.fn(),
+      replaceAssembly: jest.fn(),
       selectedLineItem$: of(null),
     };
 
@@ -201,6 +202,28 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       // This test verifies the initial state before the subscription completes
       expect(component.contentSearchOptions.providers).toEqual([]);
     });
+
+    it('should subscribe to selectedLineItem$ and update selectedReplacementAssembly', fakeAsync(() => {
+      const mockLineItem: EstimateLineItem = {
+        id: 'line-item-1',
+        itemId: 'item-123',
+        itemDescription: 'Test Assembly',
+        estimateId: 'test-estimate-id',
+      } as EstimateLineItem;
+
+      const selectedLineItemSubject = new BehaviorSubject<EstimateLineItem | null>(null);
+      estimateTakeoffFacade.selectedLineItem$ = selectedLineItemSubject.asObservable();
+
+      fixture.detectChanges();
+      flush();
+
+      expect(component.selectedReplacementAssembly).toBeNull();
+
+      selectedLineItemSubject.next(mockLineItem);
+      flush();
+
+      expect(component.selectedReplacementAssembly).toEqual(mockLineItem);
+    }));
   });
 
   describe('configureSearchProviders', () => {
@@ -350,16 +373,120 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       flush();
     }));
 
-    it('should close dialog when onReplaceAssembly is called', () => {
-      component.showReplaceAssemblyDialog = true;
+    it('should return early when selectedReplacementAssembly is null', () => {
+      component.selectedReplacementAssembly = null;
+      component.assemblyToReplace = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+      } as EstimateLineItem;
+      component.estimateId = 'test-estimate-id';
+
+      const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
+      const onCloseSpy = jest.spyOn(component, 'onClose');
+
       component.onReplaceAssembly();
-      expect(component.showReplaceAssemblyDialog).toBe(false);
+
+      expect(replaceAssemblySpy).not.toHaveBeenCalled();
+      expect(onCloseSpy).not.toHaveBeenCalled();
     });
 
-    it('should call onClose when onReplaceAssembly is executed', () => {
+    it('should return early when assemblyToReplace is undefined', () => {
+      component.selectedReplacementAssembly = {
+        id: 'replacement-1',
+        itemId: 'item-456',
+      } as EstimateLineItem;
+      component.assemblyToReplace = undefined;
+      component.estimateId = 'test-estimate-id';
+
+      const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
       const onCloseSpy = jest.spyOn(component, 'onClose');
+
       component.onReplaceAssembly();
-      expect(onCloseSpy).toHaveBeenCalled();
+
+      expect(replaceAssemblySpy).not.toHaveBeenCalled();
+      expect(onCloseSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call replaceAssembly with correct parameters', () => {
+      const mockAssemblyToReplace: EstimateLineItem = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+        itemDescription: 'Old Assembly',
+      } as EstimateLineItem;
+
+      const mockReplacementAssembly: EstimateLineItem = {
+        id: 'replacement-1',
+        itemId: 'item-456',
+        itemDescription: 'New Assembly',
+      } as EstimateLineItem;
+
+      component.assemblyToReplace = mockAssemblyToReplace;
+      component.selectedReplacementAssembly = mockReplacementAssembly;
+      component.estimateId = 'test-estimate-id';
+      component.isReplaceAllEnabled = false;
+
+      const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
+
+      component.onReplaceAssembly();
+
+      expect(replaceAssemblySpy).toHaveBeenCalledWith(
+        'test-estimate-id',
+        mockAssemblyToReplace,
+        mockReplacementAssembly,
+        false
+      );
+    });
+
+    it('should pass isReplaceAllEnabled as true when checkbox is enabled', () => {
+      const mockAssemblyToReplace: EstimateLineItem = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+      } as EstimateLineItem;
+
+      const mockReplacementAssembly: EstimateLineItem = {
+        id: 'replacement-1',
+        itemId: 'item-456',
+      } as EstimateLineItem;
+
+      component.assemblyToReplace = mockAssemblyToReplace;
+      component.selectedReplacementAssembly = mockReplacementAssembly;
+      component.estimateId = 'test-estimate-id';
+      component.isReplaceAllEnabled = true;
+
+      const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
+
+      component.onReplaceAssembly();
+
+      expect(replaceAssemblySpy).toHaveBeenCalledWith(
+        'test-estimate-id',
+        mockAssemblyToReplace,
+        mockReplacementAssembly,
+        true
+      );
+    });
+
+    it('should call onClose after calling replaceAssembly', () => {
+      const mockAssemblyToReplace: EstimateLineItem = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+      } as EstimateLineItem;
+
+      const mockReplacementAssembly: EstimateLineItem = {
+        id: 'replacement-1',
+        itemId: 'item-456',
+      } as EstimateLineItem;
+
+      component.assemblyToReplace = mockAssemblyToReplace;
+      component.selectedReplacementAssembly = mockReplacementAssembly;
+      component.estimateId = 'test-estimate-id';
+
+      const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
+      const onCloseSpy = jest.spyOn(component, 'onClose');
+
+      component.onReplaceAssembly();
+
+      expect(replaceAssemblySpy).toHaveBeenCalled();
+      expect(onCloseSpy).toHaveBeenCalledTimes(1);
     });
   });
 
