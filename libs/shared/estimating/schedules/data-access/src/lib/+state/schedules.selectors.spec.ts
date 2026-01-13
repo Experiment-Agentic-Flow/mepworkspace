@@ -32,6 +32,27 @@ describe('AiDesignations Selectors', () => {
     });
   });
 
+  describe('getAiSchedulesCreated()', () => {
+    it('should return the initial AI schedules array', () => {
+      const expected = [];
+
+      const result = schedulesQuery.getAiSchedulesCreated(storeState);
+      expect(result).toEqual(expected);
+    });
+
+    it('should return the AI schedules created array', () => {
+      const expected = [
+        { id: '1', scheduleName: 'Schedule 1' },
+        { id: '2', scheduleName: 'Schedule 2' },
+      ];
+      storeState[SCHEDULES_FEATURE_KEY].aiSchedulesCreated = <any>expected;
+
+      const result = schedulesQuery.getAiSchedulesCreated(storeState);
+
+      expect(result).toEqual(expected);
+    });
+  });
+
   describe('getAiSchedulesInProgress ()', () => {
     it('should return the drawings ids in progress', () => {
       const expected = ['test_1234', 'test_5678'];

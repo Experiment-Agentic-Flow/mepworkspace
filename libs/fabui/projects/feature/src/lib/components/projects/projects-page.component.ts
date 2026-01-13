@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ProjectsComponent } from './projects.component';
 
-/**
+  /**
  * Projects page wrapper component for routing
  */
 @Component({

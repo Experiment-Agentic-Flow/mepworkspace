@@ -1,13 +1,5 @@
-import { availableLanguages } from './config/transloco-scope.config';
+import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/transloco';
 
-export const translocoScopeLoader = availableLanguages.reduce((acc: any, lang) => {
-	acc[lang] = () =>
-		Promise.all([
-			import(`./assets/i18n/${lang}.json`), 
-		]).then(
-			([contextTranslations]) => ({
-				...contextTranslations.default,
-			})
-		);
-	return acc;
-}, {});
+export const featureScopeName = 'projects';
+export const featureTranslationImporter = (lang: any, root: any) => import(`./assets/${root}/${lang}.json`);
+export const featureScopeFactory = translocoScopeFactoryProvider(featureScopeName, featureTranslationImporter);

@@ -97,6 +97,22 @@ describe('TakeoffPanelReducer', () => {
     });
   });
 
+  describe('takeoffEditFailure', () => {
+    it('should unbusy the panel', () => {
+      state.isTakeoffPanelBusy = true;
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffEditFailure());
+
+      expect(result.isTakeoffPanelBusy).toEqual(false);
+    });
+
+    it('should keep the panel open', () => {
+      state.isTakeoffPanelOpen = true;
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffEditFailure());
+
+      expect(result.isTakeoffPanelOpen).toEqual(true);
+    });
+  });
+
   describe('takeoffDetailsLoaded', () => {
     it('should busy the panel', () => {
       state.isTakeoffPanelBusy = true;
