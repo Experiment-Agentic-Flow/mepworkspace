@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TypicalListComponent } from './typical-list.component';
+import { TypicalSelectionBaseComponent } from './typical-selection-base.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 // Unmock the component for this test file
 jest.unmock('./typical-list.component');
 
 describe('TypicalListComponent', () => {
-  let component: TypicalListComponent;
-  let fixture: ComponentFixture<TypicalListComponent>;
+  let component: TypicalSelectionBaseComponent;
+  let fixture: ComponentFixture<TypicalSelectionBaseComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -19,11 +19,11 @@ describe('TypicalListComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TypicalListComponent,
+        TypicalSelectionBaseComponent,
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TypicalListComponent);
+    fixture = TestBed.createComponent(TypicalSelectionBaseComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

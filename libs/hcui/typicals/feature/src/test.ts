@@ -2,15 +2,15 @@ import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 
 setupZoneTestEnv();
 
-jest.mock('./lib/typical-list/typical-list.component', () => {
+jest.mock('./lib/typical-selection-base/typical-selection-base.component', () => {
   const { Component, Input } = require('@angular/core');
 
   @Component({
-    selector: 'mep-typical-list',
+    selector: 'mep-typical-selection-base',
     template: '',
     standalone: true,
   })
-  class MockTypicalListComponent {
+  class MockTypicalSelectionBaseComponent {
     @Input() listClass: string;
     @Input() dataSource: any;
     @Input() typicalListSourceString: string;
@@ -18,15 +18,15 @@ jest.mock('./lib/typical-list/typical-list.component', () => {
   }
 
   return {
-    TypicalListComponent: MockTypicalListComponent,
+    TypicalSelectionBaseComponent: MockTypicalSelectionBaseComponent,
   };
 });
 
-jest.mock('./lib/base/base-typical.component', () => {
+jest.mock('./lib/base/typical-selection-base-directive.component', () => {
   const { Directive, Input, Output, EventEmitter } = require('@angular/core');
 
   @Directive()
-  class MockBaseTypicalComponent {
+  class MockTypicalSelectionBaseDirective {
     @Input() itemIdsToAdd: string[] = [];
     @Output() createNewTypical = new EventEmitter<void>();
     existingTypicalItems?: any;
@@ -40,6 +40,6 @@ jest.mock('./lib/base/base-typical.component', () => {
   }
 
   return {
-    BaseTypicalComponent: MockBaseTypicalComponent,
+    TypicalSelectionBaseDirective: MockTypicalSelectionBaseDirective,
   };
 });

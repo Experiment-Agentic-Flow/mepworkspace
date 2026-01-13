@@ -10,7 +10,7 @@
 >
   <div *dxTemplate="let data of 'typicalDropDownMenuTemplate'">
     <div id="typicalDropDownMenu" class="typical-dropdown-content">
-      <mep-typical-list
+      <mep-typical-selection-base
         [listClass]="'existingTypicalList'"
         [dataSource]="existingTypicalItems"
         [showListTooltip]="true"
@@ -18,7 +18,7 @@
         (createTypicalClick)="openTypicalsMenu()"
         [typicalListSourceString]="'DropDownMenu'"
         [createButtonId]="'createTypicalButton'"
-      ></mep-typical-list>
+      ></mep-typical-selection-base>
     </div>
   </div>
 </dx-drop-down-button>

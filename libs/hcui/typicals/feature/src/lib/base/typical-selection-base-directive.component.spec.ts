@@ -4,22 +4,19 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
-import { BaseTypicalComponent } from './base-typical.component';
+import { BaseTypicalComponent } from './typical-selection-base-directive.component';
 
 // Unmock to access actual implementation
-jest.unmock('./base-typical.component');
+jest.unmock('./typical-selection-base-directive.component');
 
-/**
- * Concrete test implementation of the abstract BaseTypicalComponent
- */
 @Component({
   selector: 'mep-test-typical',
   template: '',
   standalone: true,
 })
-class TestTypicalComponent extends BaseTypicalComponent {}
+class TestTypicalComponent extends TypicalSelectionBaseDirective {}
 
-describe('BaseTypicalComponent', () => {
+describe('TypicalSelectionBaseDirective', () => {
   let component: TestTypicalComponent;
   let mockTypicalsService: TypicalsService;
   let mockTypicalsApi: TypicalsApi;
@@ -44,7 +41,6 @@ describe('BaseTypicalComponent', () => {
     const fixture = TestBed.createComponent(TestTypicalComponent);
     component = fixture.componentInstance;
 
-    // Setup mock data source
     mockDataSource = {
       load: jest.fn().mockResolvedValue([]),
     } as any;
@@ -146,7 +142,9 @@ describe('BaseTypicalComponent', () => {
     it('should call typicalsApiService.addItemsToTypical with correct parameters', () => {
       const typicalId = '123';
       const itemIds = ['item1', 'item2'];
-      const addItemsToTypicalSpy = jest.spyOn(mockTypicalsApi, 'addItemsToTypical').mockImplementation(() => Promise.resolve());
+      const addItemsToTypicalSpy = jest
+        .spyOn(mockTypicalsApi, 'addItemsToTypical')
+        .mockImplementation(() => Promise.resolve());
 
       component['onTypicalSelected'](typicalId, itemIds);
 
@@ -157,7 +155,9 @@ describe('BaseTypicalComponent', () => {
     it('should handle empty itemIds array', () => {
       const typicalId = '456';
       const itemIds: string[] = [];
-      const addItemsToTypicalSpy = jest.spyOn(mockTypicalsApi, 'addItemsToTypical').mockImplementation(() => Promise.resolve());
+      const addItemsToTypicalSpy = jest
+        .spyOn(mockTypicalsApi, 'addItemsToTypical')
+        .mockImplementation(() => Promise.resolve());
 
       component['onTypicalSelected'](typicalId, itemIds);
 
@@ -167,7 +167,9 @@ describe('BaseTypicalComponent', () => {
     it('should handle multiple items', () => {
       const typicalId = '789';
       const itemIds = ['a', 'b', 'c', 'd', 'e'];
-      const addItemsToTypicalSpy = jest.spyOn(mockTypicalsApi, 'addItemsToTypical').mockImplementation(() => Promise.resolve());
+      const addItemsToTypicalSpy = jest
+        .spyOn(mockTypicalsApi, 'addItemsToTypical')
+        .mockImplementation(() => Promise.resolve());
 
       component['onTypicalSelected'](typicalId, itemIds);
 

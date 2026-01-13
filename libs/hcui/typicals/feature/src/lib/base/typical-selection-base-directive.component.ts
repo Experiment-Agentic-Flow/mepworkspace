@@ -8,7 +8,7 @@ import DataSource from 'devextreme/data/data_source';
  * Provides shared data loading and event handling logic.
  */
 @Directive()
-export abstract class BaseTypicalComponent {
+export abstract class TypicalSelectionBaseDirective {
   protected typicalsService = inject(TypicalsService);
   protected typicalsApiService = inject(TypicalsApi);
 
