@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { of, ReplaySubject, throwError } from 'rxjs';
 import { MaterialsGptUploadsEffects } from './uploads.effects';
 import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
@@ -11,6 +11,11 @@ import { UploadsService } from '../services/uploads/uploads.service';
 import { HttpResponse } from '@angular/common/http';
 import { PaginatedFileUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { CatalogSupplier, Paginated } from '@hcworkspace/materials-gpt/feedme/model';
+jest.mock('file-saver', () => ({
+  saveAs: jest.fn(),
+}));
+
+import * as FileSaver from 'file-saver';
 
 describe('UploadsEffects', () => {
   describe('uploadFiles$', () => {
@@ -373,59 +378,23 @@ describe('UploadsEffects', () => {
   });
 
   describe('downloadFile$', () => {
-    it('should call service, create CSV blob, trigger anchor click, revoke url, and dispatch success', (done) => {
-      const fileId = 1;
+    it('should save CSV via file-saver and dispatch success', (done) => {
+      const fileId = 1 as any;
       const fileName = 'export.csv';
       const csvText = 'a,b\n1,2\n';
 
       (uploadsService.getFileStream as jest.Mock).mockReturnValue(of(csvText));
 
-      // JSDOM doesn't implement these by default
-      if (!('createObjectURL' in URL)) {
-        Object.defineProperty(URL, 'createObjectURL', { value: jest.fn(), writable: true });
-      }
-      if (!('revokeObjectURL' in URL)) {
-        Object.defineProperty(URL, 'revokeObjectURL', { value: jest.fn(), writable: true });
-      }
-
-      const createObjectURLSpy = jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
-      const revokeObjectURLSpy = jest.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
-
-      const appendChildSpy = jest.spyOn(document.body, 'appendChild');
-      const removeChildSpy = jest.spyOn(document.body, 'removeChild');
-
-      const realCreateElement = document.createElement.bind(document);
-      const clickMock = jest.fn();
-
-      const createElementSpy = jest.spyOn(document, 'createElement').mockImplementation(((tagName: string) => {
-        const el = realCreateElement(tagName);
-        if (tagName.toLowerCase() === 'a') {
-          (el as HTMLAnchorElement).click = clickMock as any;
-        }
-        return el;
-      }) as any);
-
       effects.downloadFile$.subscribe((action) => {
         expect(action).toEqual(UploadsActions.downloadFileSuccess({ file: undefined }));
         expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
 
-        expect(createObjectURLSpy).toHaveBeenCalledTimes(1);
-        const blobArg = createObjectURLSpy.mock.calls[0][0] as Blob;
+        expect(FileSaver.saveAs).toHaveBeenCalledTimes(1);
+
+        const [blobArg, nameArg] = (FileSaver.saveAs as jest.Mock).mock.calls[0];
         expect(blobArg).toBeInstanceOf(Blob);
-        expect(blobArg.type).toBe('text/csv');
-
-        expect(createElementSpy).toHaveBeenCalledWith('a');
-        expect(clickMock).toHaveBeenCalledTimes(1);
-
-        expect(appendChildSpy).toHaveBeenCalledTimes(1);
-        expect(removeChildSpy).toHaveBeenCalledTimes(1);
-
-        const appendedNode = appendChildSpy.mock.calls[0][0] as HTMLAnchorElement;
-        expect(appendedNode.tagName.toLowerCase()).toBe('a');
-        expect(appendedNode.href).toBe('blob:mock-url');
-        expect(appendedNode.download).toBe(fileName);
-
-        expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
+        expect((blobArg as Blob).type).toBe('text/csv;charset=utf-8');
+        expect(nameArg).toBe(fileName);
 
         done();
       });

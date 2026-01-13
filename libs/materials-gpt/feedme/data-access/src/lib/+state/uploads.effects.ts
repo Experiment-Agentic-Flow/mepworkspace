@@ -9,6 +9,7 @@ import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
 import { from, Observable, of } from 'rxjs';
 import { CatalogSupplier, Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
+import { saveAs } from 'file-saver';
 
 const mockUploadsResponse = {
   items: [],
@@ -139,15 +140,8 @@ export class MaterialsGptUploadsEffects {
       switchMap((action) =>
         this.uploadsService.getFileStream(action.fileId).pipe(
           tap((csvText: string) => {
-            const blob = new Blob([csvText], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = action.fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
+            const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+            saveAs(blob, action.fileName);
           }),
           map(() => UploadsActions.downloadFileSuccess({ file: undefined })),
           catchError((error) => of(UploadsActions.downloadFileFailure({ errorMessage: error.message })))
