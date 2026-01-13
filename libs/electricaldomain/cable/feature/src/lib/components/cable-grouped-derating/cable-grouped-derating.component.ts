@@ -30,6 +30,9 @@ export class CableGroupedDeratingComponent implements OnInit {
   shouldOverrideCgOpts$: Observable<BooleanOptions | undefined>;
   calculatedCg$: Observable<number | null | undefined>;
 
+  overrideCg: number | null = null;
+  stateOverrideCg: number | null = null;
+
   isOverrideCgValid: boolean;
 
   isInputEnabledSignal: Signal<boolean>;
@@ -42,6 +45,12 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.shouldOverrideCgOpts$ = cableFacade.shouldOverrideCgOpts$;
     this.isOverrideCgValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+
+    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => {
+
+      this.stateOverrideCg = ocg ?? null;
+      this.overrideCg = this.stateOverrideCg;
+    });
   }
 
   ngOnInit() {
@@ -56,6 +65,8 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.cableFacade.updateShouldOverrideCg(shouldOverrideCg);
 
     if (!shouldOverrideCg) {
+      this.overrideCg = this.stateOverrideCg;
+
       this.cableFacade.updateGroupingValidationErrors(
         true,
         CableGroupedDeratingComponent.validationGroup,
