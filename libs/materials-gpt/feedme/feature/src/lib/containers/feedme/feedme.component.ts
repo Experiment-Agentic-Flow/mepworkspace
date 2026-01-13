@@ -10,7 +10,8 @@ import {
   getFailedUploadsFileNames,
   getIsDeleted,
   MaterialsGptUploadsFacade,
-  getDeleteFileName,
+  getSelectedFileName,
+  getIsDownloading,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
@@ -41,7 +42,7 @@ import { DxTooltipModule } from 'devextreme-angular';
     RefreshUploadsComponent,
     ToastComponent,
     SidebarComponent,
-    DxTooltipModule
+    DxTooltipModule,
   ],
 })
 export class FeedmeComponent implements OnInit {
@@ -55,7 +56,7 @@ export class FeedmeComponent implements OnInit {
   uploadingFileNames: string;
   successfulUploadsFileNames: string;
   failedUploadsFileNames: string;
-  deleteFileName: string;
+  selectedFileName: string;
   totalResultCount: number;
   loading: boolean;
   isMiniSidebar: boolean = false;
@@ -77,13 +78,14 @@ export class FeedmeComponent implements OnInit {
     this.subscribeToUploadingFileNames();
     this.subscribeToSuccessfulUploadsFileNames();
     this.subscribeToFailedUploadsFileNames();
-    this.subscribeToDeleteFileName();
+    this.subscribeToSelectedFileName();
     this.subscribeToFilesUploading();
     this.subscribeToFilesUploaded();
     this.subscribeToFailedToLoadUploads();
     this.subscribeToFailedToUploadFiles();
     this.subscribeToDelete();
     this.subscribeToToggleSidebar();
+    this.subscribeToDownload();
   }
 
   private subscribeToLastLoaded(): void {
@@ -143,13 +145,13 @@ export class FeedmeComponent implements OnInit {
       });
   }
 
-  private subscribeToDeleteFileName(): void {
+  private subscribeToSelectedFileName(): void {
     this.store
-      .select(getDeleteFileName)
+      .select(getSelectedFileName)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileName) => {
         if (fileName) {
-          this.deleteFileName = fileName;
+          this.selectedFileName = fileName;
         }
       });
   }
@@ -205,7 +207,7 @@ export class FeedmeComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isDeleted) => {
         if (isDeleted) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.deleteFileName);
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.selectedFileName);
           this.showToastNotification = true;
           this.reloadUploads();
         }
@@ -216,6 +218,18 @@ export class FeedmeComponent implements OnInit {
     this.sidebarFacade.toggleSidebar$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toggleSidebar) => {
       this.isMiniSidebar = toggleSidebar;
     });
+  }
+
+  private subscribeToDownload(): void {
+    this.store
+      .select(getIsDownloading)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDownloading) => {
+        if (isDownloading) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Downloading, this.selectedFileName);
+          this.showToastNotification = true;
+        }
+      });
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {
@@ -233,6 +247,6 @@ export class FeedmeComponent implements OnInit {
 
   toggleSearch(): void {
     this.searchEnabled = !this.searchEnabled;
-    this.uploadsFacade.toggleUploadsGridSearch(); 
+    this.uploadsFacade.toggleUploadsGridSearch();
   }
 }

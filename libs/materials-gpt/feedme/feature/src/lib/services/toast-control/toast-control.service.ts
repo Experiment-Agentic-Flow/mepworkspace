@@ -19,6 +19,8 @@ export class ToastControlService {
         return ToastMessage.FailedToUpload;
       case ActionType.Deleted:
         return ToastMessage.Deleted;
+      case ActionType.Downloading:
+        return ToastMessage.Downloading;
     }
   }
 

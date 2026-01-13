@@ -77,23 +77,25 @@ export class MaterialsGptUploadsEffects {
     this.actions$.pipe(
       ofType(UploadsActions.loadFileUploads),
       switchMap((action) => {
-        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });
-            }
-            return UploadsActions.loadFileUploadsSuccess({
-              uploads: response.body,
-            });
-          }),
-          catchError((error) => {
-            return of(
-              UploadsActions.loadFileUploadsFailure({
-                errorMessage: error,
-              })
-            );
-          })
-        );
+        return this.uploadsService
+          .getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText)
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });
+              }
+              return UploadsActions.loadFileUploadsSuccess({
+                uploads: response.body,
+              });
+            }),
+            catchError((error) => {
+              return of(
+                UploadsActions.loadFileUploadsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
       })
     )
   );
@@ -126,6 +128,41 @@ export class MaterialsGptUploadsEffects {
         this.fetchCatalogSuppliersRecursively(action.pageSize, 1).pipe(
           mergeMap((catalogSuppliers) => of(UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers }))),
           catchError((error) => of(UploadsActions.loadCatalogSuppliersFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
+
+  downloadFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.downloadFile),
+      switchMap((action) =>
+        this.uploadsService.getFileStream(action.fileId).pipe(
+          tap((csvText: string) => {
+            const blob = new Blob([csvText], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = action.fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+          }),
+          map(() => UploadsActions.downloadFileSuccess({ file: undefined })),
+          catchError((error) => of(UploadsActions.downloadFileFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
+
+  previewFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.previewFile),
+      switchMap((action) =>
+        this.uploadsService.getFileStream(action.fileId).pipe(
+          map((fileBytes) => UploadsActions.previewFileSuccess({ fileBytes: fileBytes as ArrayBuffer })),
+          catchError((error) => of(UploadsActions.previewFileFailure({ errorMessage: error.message })))
         )
       )
     )
