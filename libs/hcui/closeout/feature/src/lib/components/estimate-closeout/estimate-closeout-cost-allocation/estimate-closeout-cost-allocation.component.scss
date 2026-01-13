@@ -1,9 +1,12 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .cost-allocation-container {
-  padding: $spacing-03 0;
+  height: 100%;
+}
 
-  mep-grid {
-    width: 100%;
-  }
+mep-cost-allocation-grid
+{
+  display: flex;
+  height: 100%;
+  padding: $spacing-03;
 }
