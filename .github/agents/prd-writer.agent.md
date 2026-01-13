@@ -195,14 +195,70 @@ Specify file structure:
 #### 4.4 API Integration
 
 > **Reference**: Service patterns in `.github/prompts/snippet-ts.prompt.md`
+> **Backend Services**: Auto-discovered via backend-service-discovery skill (see Technical Context)
+
+**Backend Services Used**:
+
+> If backend services were discovered, include a table with service details from Technical Context:
+
+| Service | Environment | Base URL | Version | Auth |
+|---------|-------------|----------|---------|------|
+| {Service Name} | Dev | `{devUrl}` | {version} | {auth type} |
+
+**Key Endpoints** (from Swagger spec):
+
+1. **{METHOD} {path}** - {summary}
+   - Request: `{RequestType}` ({key fields})
+   - Response: `{ResponseType}` ({key fields})
+   - Auth: {Required/Optional}
 
 **Service Layer** (`data-access` lib):
 
 - Use `inject()` for HttpClient and dependencies
 - Implement proper error handling
 - Return typed Observables
+- Reference environment configuration for base URLs
+
+**Example Service Implementation**:
+
+```typescript
+@Injectable({ providedIn: 'root' })
+export class {ServiceName}Service {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.{propertyName}; // From environment.dev.ts
+  
+  {methodName}(request: {RequestType}): Observable<{ResponseType}> {
+    return this.http.{method}<{ResponseType}>(
+      `${this.apiUrl}{endpoint}`,
+      request
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+  
+  private handleError(error: HttpErrorResponse): Observable<never> {
+    // Proper error handling
+    return throwError(() => new Error(error.message));
+  }
+}
+```
 
 **API Contracts** (`api` lib):
+
+> Include TypeScript interfaces derived from Swagger schemas:
+
+```typescript
+// Generated from Swagger specification
+export interface {RequestType} {
+  {field}: {type}; // {description from Swagger}
+  // ... other fields
+}
+
+export interface {ResponseType} {
+  {field}: {type};
+  // ... other fields
+}
+```
 
 - Define interfaces for entities
 - Create DTOs for requests/responses
