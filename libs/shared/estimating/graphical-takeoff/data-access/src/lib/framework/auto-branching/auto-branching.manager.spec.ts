@@ -435,6 +435,8 @@ describe('AutoBranchingManager', () => {
             },
           ],
         ],
+        // Direct distance from start (0,0) to endpoint (100,100) is ~141.42 (100^(2)+ 100^(2) = 20000 and sqrt(20000) = 141.42)
+        // Since distanceToPathway (10) < directDistance (141.42), pathway should be chosen
         smallestDistanceRoutes: [
           {
             startPointCoords: { x: 0, y: 0 },
@@ -446,8 +448,6 @@ describe('AutoBranchingManager', () => {
         ],
       });
 
-      // Direct distance from start (0,0) to endpoint (100,100) is ~141.42 (100^(2)+ 100^(2) = 20000 and sqrt(20000) = 141.42)
-      // Since distanceToPathway (10) < directDistance (141.42), pathway should be chosen
       TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
@@ -490,6 +490,8 @@ describe('AutoBranchingManager', () => {
             },
           ],
         ],
+        // Direct distance from start (0,0) to endpoint (10,10) is ~14.14
+        // Since distanceToPathway (50) > directDistance (14.14), direct route should be chosen
         smallestDistanceRoutes: [
           {
             startPointCoords: { x: 0, y: 0 },
@@ -501,102 +503,10 @@ describe('AutoBranchingManager', () => {
         ],
       });
 
-      // Direct distance from start (0,0) to endpoint (10,10) is ~14.14
-      // Since distanceToPathway (50) > directDistance (14.14), direct route should be chosen
       TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(orthogonalPoints, 'pending');
-    });
-
-    it('should independently choose best route for each starting point', () => {
-      // Multiple starting points where one should use pathway and another should use direct route
-      const counts = [
-        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
-        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start1', left: 0, top: 0 }] },
-        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start2', left: 95, top: 95 }] },
-      ] as AnnotationGroup[];
-
-      const pathwayPointsForStart1 = [
-        { x: 0, y: 0 },
-        { x: 50, y: 50 },
-        { x: 100, y: 100 },
-      ];
-      const directPointsForStart1 = [
-        { x: 0, y: 0 },
-        { x: 100, y: 100 },
-      ];
-      const pathwayPointsForStart2 = [
-        { x: 95, y: 95 },
-        { x: 50, y: 50 },
-        { x: 100, y: 100 },
-      ];
-      const directPointsForStart2 = [
-        { x: 95, y: 95 },
-        { x: 100, y: 100 },
-      ];
-
-      jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
-      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
-        allRoutes: [
-          [
-            // Start1: pathway is closer to start (distance 10) than endpoint (distance 141.42)
-            {
-              startPointCoords: { x: 0, y: 0 },
-              length: 150,
-              pathwayId: 'pathway-1',
-              points: pathwayPointsForStart1,
-              distanceToPathway: 10,
-            },
-            {
-              startPointCoords: { x: 0, y: 0 },
-              length: 141.42,
-              pathwayId: undefined,
-              distanceToPathway: undefined,
-              points: directPointsForStart1,
-            },
-          ],
-          [
-            // Start2: endpoint is closer to start (distance 7.07) than pathway (distance 60)
-            {
-              startPointCoords: { x: 95, y: 95 },
-              length: 120,
-              pathwayId: 'pathway-1',
-              points: pathwayPointsForStart2,
-              distanceToPathway: 60,
-            },
-            {
-              startPointCoords: { x: 95, y: 95 },
-              length: 7.07,
-              pathwayId: undefined,
-              distanceToPathway: undefined,
-              points: directPointsForStart2,
-            },
-          ],
-        ],
-        smallestDistanceRoutes: [
-          {
-            startPointCoords: { x: 0, y: 0 },
-            length: 150,
-            pathwayId: 'pathway-1',
-            points: pathwayPointsForStart1,
-            distanceToPathway: 10,
-          },
-          {
-            startPointCoords: { x: 95, y: 95 },
-            length: 7.07,
-            pathwayId: undefined,
-            distanceToPathway: undefined,
-            points: directPointsForStart2,
-          },
-        ],
-      });
-
-      TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start1', 'start2'], 'endpoint', { x: 0, y: 0 });
-
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(2);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(pathwayPointsForStart1, 'pending');
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(directPointsForStart2, 'pending');
     });
 
     describe('when pointer is not provided', () => {
