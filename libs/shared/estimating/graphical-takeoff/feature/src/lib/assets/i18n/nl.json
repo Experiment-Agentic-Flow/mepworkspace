@@ -195,7 +195,7 @@
   "selectionRectangleButtons": {
     "cancel": "Annuleren",
     "confirm": "Bevestigen",
-    "removeAndClear": "Remove selection area and clear associated results"
+    "removeAndClear": "Verwijder het selectiegebied en verwijder de bijbehorende resultaten"
   },
   "endPoint": {
     "endPointName": "Eindpuntnaam",
