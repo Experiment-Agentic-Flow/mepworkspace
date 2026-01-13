@@ -23,7 +23,7 @@ export class MultiSelectDropdownComponent {
     if (selectedItemsCount === this.dataSource?.length) {
       return this.translocoService.translate('quantityTakeoffUi.filterDropdown.all');
     }
-    return ` ${selectedItemsCount} `;
+    return `${selectedItemsCount}`;
   }
 
   get isAnyModelSelected(): boolean {
@@ -34,6 +34,7 @@ export class MultiSelectDropdownComponent {
     if (!this.dropdownOpen) {
       // Store id and selected state for each field
       this.previousSelectedStates = this.dataSource.map((field) => ({ id: field.id, selected: field.selected }));
+      this.allSelected = this.dataSource.every((field) => field.selected);
     }
     this.toggleDropdown();
   }
