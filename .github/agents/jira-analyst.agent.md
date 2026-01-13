@@ -47,13 +47,14 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **Document Content Extraction** (MANDATORY CHECK):
+3.5. **Document Content Extraction** (MANDATORY CHECK - HARD STOP on critical failures):
    - **Detect all Google Doc/Presentation URLs** from all sources:
      - Attachments: Filter attachments where URL contains `docs.google.com/document` or `docs.google.com/presentation`
      - Description: Use regex to extract `docs.google.com/document` or `docs.google.com/presentation` URLs from issue description
      - Comments: Scan all comments (from payload) for Google Docs/Presentations URLs
      - Custom fields and labels: Check any other fields that might contain URLs
    - **Consolidate all URLs** into a single deduplicated list
+   - **CRITICAL**: If Google Docs/Presentations are found, extraction is MANDATORY
    - For each Google document URL:
      - Use the `google-docs-extraction` skill's helper script
      - Load `document-extractor.js` and call `extractDocument(url, env)` where env contains:
@@ -62,9 +63,47 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
        - `TRIMBLE_OAUTH_SCOPE`: OAuth scope from environment
      - Skill handles OAuth token lifecycle and n8n webhook GET request automatically
      - Parse returned content and append to `documentContents` map with source tracking (e.g., "From Description", "From Attachment: filename")
-   - If extraction fails, log in `Open Questions` with error message, document URL, and source for manual review
-   - If environment variables are missing, skip extraction and note in `Open Questions`
-   - **Append to Requirement Brief**: Add comprehensive "Attached Documents" section with extracted content from all sources
+   
+   **Google Docs Extraction Validation**:
+   - ✅ If Google Docs found → MUST attempt extraction for ALL documents
+   - ✅ Extraction succeeds → Include complete content in "Attached Documents" section
+   - ✅ Extraction fails for non-critical doc → Log in Open Questions with error details, but proceed
+   - ❌ Extraction fails for critical doc (referenced in description/acceptance criteria) → HARD STOP
+   - ❌ OAuth credentials missing but docs found → HARD STOP
+   - ❌ Extraction error prevents document analysis → HARD STOP
+   
+   **On Google Docs Extraction Failure (HARD STOP)**:
+   ```markdown
+   ## ⚠️ Requirement Brief Generation Blocked
+   
+   **Issue**: Google Document extraction failed - required specification cannot be processed
+   
+   **Failed Document**: {document URL}
+   **Source**: {Description / Attachment / Comment}
+   **Error**: {specific error message}
+   
+   ### Required Actions
+   
+   1. **Configure Google OAuth**: Ensure environment variables are set:
+      - `TRIMBLE_CLIENT_ID`
+      - `TRIMBLE_CLIENT_SECRET`
+      - `TRIMBLE_OAUTH_SCOPE`
+   
+   2. **Verify Document Access**: Check if document is accessible and not restricted
+   
+   3. **Manual Document Review**: If extraction cannot be automated, manually provide document content
+   
+   ### Next Steps
+   
+   - [ ] Contact admin to configure OAuth credentials
+   - [ ] Verify document sharing permissions
+   - [ ] Provide document content as text attachment to Jira ticket
+   - [ ] Re-run requirement extraction after resolution
+   
+   **Cannot proceed with Requirement Brief generation until documents are extracted.**
+   ```
+   
+   - **Append to Requirement Brief**: Add comprehensive "Attached Documents" section with extracted content from all sources (only if extraction successful)
 
 4. Identify personas and actors referenced in the ticket text.
 
@@ -89,7 +128,33 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
   - Do NOT attempt to fallback to raw HTTP/curl calls.
   - Log the tool error response for debugging.
 - If the API returns partial data or unexpected structure, return a partial brief and add `Open Questions` entries pointing out what data is missing.
+- **Google Docs Extraction Failures**:
+  - If Google Docs found but extraction fails (OAuth error, network issue, access denied):
+    - Check if document is critical (referenced in description/acceptance criteria)
+    - If critical: **HARD STOP** and return blocker message (see Step 3.5)
+    - If non-critical: Log in Open Questions and proceed with partial brief
+  - If OAuth credentials missing but docs detected:
+    - **HARD STOP** and request credential configuration
+  - Do NOT fabricate document content or assumptions from code context
 - Do NOT fabricate implementation details or add assumptions not supported by ticket text; instead add these as `Open Questions`.
+
+## Pre-Output Validation Gates
+
+Before returning Requirement Brief, verify:
+
+- ✅ Jira issue successfully fetched and parsed
+- ✅ All required metadata extracted (summary, description, acceptance criteria)
+- ✅ Issue type determined (Epic/Story/Task/Spike)
+- ✅ Google Docs extraction attempted for all detected documents
+  - ✅ All critical documents successfully extracted (referenced in description/criteria)
+  - ✅ Non-critical document failures logged in Open Questions
+  - ❌ HARD STOP if critical document extraction failed
+  - ❌ HARD STOP if OAuth credentials missing but docs found
+- ✅ Requirement Brief contains testable, non-assumed content
+- ✅ Open Questions clearly identify missing or unclear requirements
+
+**If any validation gate fails**: Return blocker message with specific remediation steps. Do NOT generate incomplete Requirement Brief.
 
 ## Output Format
 - Markdown requirement brief, summary, checklist.
+- If blocked: Error message with remediation steps and hard stop indicator.
