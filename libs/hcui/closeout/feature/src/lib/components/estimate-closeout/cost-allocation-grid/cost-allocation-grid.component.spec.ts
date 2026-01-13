@@ -22,7 +22,7 @@ class MockCostAllocationGridConfig implements Partial<CostAllocationGridConfig> 
     dataSource: {},
     keyExpr: 'id',
     columns: [],
-    stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' }
+    stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
   }));
 }
 
@@ -55,8 +55,8 @@ describe('CostAllocationGridComponent', () => {
         { provide: CostAllocationGridConfig, useClass: MockCostAllocationGridConfig },
         { provide: HcuiEstimatesApi, useClass: MockHcuiEstimatesApi },
         { provide: AuthenticateApi, useClass: MockAuthenticateApi },
-        { provide: TranslocoService, useClass: MockTranslocoService }
-      ]
+        { provide: TranslocoService, useClass: MockTranslocoService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CostAllocationGridComponent);
@@ -77,6 +77,170 @@ describe('CostAllocationGridComponent', () => {
     it('should set per-user storageKey', () => {
       component.ngOnInit();
       expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should call addNoDataText after view initialization', () => {
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+      component.ngAfterViewInit();
+      expect(addNoDataTextSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onResize', () => {
+    it('should call addNoDataText when window is resized', () => {
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+      component.onResize();
+      expect(addNoDataTextSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('addNoDataText', () => {
+    let mockMessageElement: HTMLElement;
+    let mockTranslocoService: MockTranslocoService;
+
+    beforeEach(() => {
+      mockMessageElement = document.createElement('div');
+      mockMessageElement.className = 'infographic-message';
+      mockMessageElement.innerHTML = '';
+
+      const infographicElement = document.createElement('div');
+      infographicElement.id = 'noDataInfographic';
+      infographicElement.appendChild(mockMessageElement);
+
+      document.body.appendChild(infographicElement);
+
+      mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
+      mockTranslocoService.translate.mockClear();
+      mockTranslocoService.translate.mockImplementation((key: string) => {
+        const translations: Record<string, string> = {
+          'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix': 'Add costs in',
+          'closeoutFeature.costAllocationGrid.noDataDescriptionOr': 'or',
+          'closeoutFeature.costAllocationGrid.links.indirectLabor': 'Indirect Labor',
+          'closeoutFeature.costAllocationGrid.links.rentalEquipment': 'Rental Equipment',
+          'closeoutFeature.costAllocationGrid.links.generalExpenses': 'General Expenses',
+          'closeoutFeature.costAllocationGrid.links.subContractors': 'Sub Contractors',
+          'closeoutFeature.costAllocationGrid.links.quotes': 'Quotes',
+        };
+        return translations[key] || key;
+      });
+    });
+
+    afterEach(() => {
+      const infographicElement = document.getElementById('noDataInfographic');
+      if (infographicElement) {
+        document.body.removeChild(infographicElement);
+      }
+    });
+
+    it('should not add text if message element does not exist', () => {
+      document.querySelector('#noDataInfographic')?.remove();
+      const addNoDataTextMethod = (component as any).addNoDataText.bind(component);
+      expect(() => addNoDataTextMethod()).not.toThrow();
+    });
+
+    it('should not modify message element if link already exists', () => {
+      const existingLink = document.createElement('a');
+      mockMessageElement.appendChild(existingLink);
+      const initialHTML = mockMessageElement.innerHTML;
+
+      (component as any).addNoDataText();
+
+      expect(mockMessageElement.innerHTML).toBe(initialHTML);
+    });
+
+    it('should create links with proper routes', () => {
+      (component as any).addNoDataText();
+
+      const links = mockMessageElement.querySelectorAll('a');
+      expect(links.length).toBe(5);
+
+      const expectedRoutes = [
+        '/estimate-closeout/labor',
+        '/estimate-closeout/rental-equipment',
+        '/estimate-closeout/general-expenses',
+        '/estimate-closeout/sub-contractors',
+        '/estimate-closeout/quotes',
+      ];
+
+      links.forEach((link, index) => {
+        expect(link.getAttribute('onclick')).toContain(expectedRoutes[index]);
+      });
+    });
+
+    it('should translate all text keys', () => {
+      (component as any).addNoDataText();
+
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.indirectLabor'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.rentalEquipment'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.generalExpenses'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.subContractors'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.links.quotes');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.noDataDescriptionOr'
+      );
+    });
+
+    it('should set correct link classes', () => {
+      (component as any).addNoDataText();
+
+      const links = mockMessageElement.querySelectorAll('a');
+      links.forEach((link) => {
+        expect(link.className).toBe('link');
+      });
+    });
+
+    it('should create JavaScript links with navigate event', () => {
+      (component as any).addNoDataText();
+
+      const links = mockMessageElement.querySelectorAll('a');
+      links.forEach((link) => {
+        expect(link.getAttribute('href')).toBe('javascript:;');
+        expect(link.getAttribute('onclick')).toContain("new CustomEvent('navigate'");
+        expect(link.getAttribute('onclick')).toContain('bubbles: true');
+      });
+    });
+
+    it('should add event listener for navigate events', () => {
+      const addEventListenerSpy = jest.spyOn(mockMessageElement, 'addEventListener');
+      (component as any).addNoDataText();
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
+    });
+
+    it('should navigate to correct route when navigate event is triggered', () => {
+      const routerNavigateSpy = jest.spyOn((component as any).router, 'navigate');
+      (component as any).addNoDataText();
+
+      const navigateEvent = new CustomEvent('navigate', { detail: '/test-route', bubbles: true });
+      mockMessageElement.dispatchEvent(navigateEvent);
+
+      expect(routerNavigateSpy).toHaveBeenCalledWith(['/test-route']);
+    });
+
+    it('should construct message with all required parts', () => {
+      (component as any).addNoDataText();
+
+      const innerHTML = mockMessageElement.innerHTML;
+      expect(innerHTML).toContain('Add costs in');
+      expect(innerHTML).toContain('Indirect Labor');
+      expect(innerHTML).toContain('Rental Equipment');
+      expect(innerHTML).toContain('General Expenses');
+      expect(innerHTML).toContain('Sub Contractors');
+      expect(innerHTML).toContain('Quotes');
+      expect(innerHTML).toContain('or');
     });
   });
 });
