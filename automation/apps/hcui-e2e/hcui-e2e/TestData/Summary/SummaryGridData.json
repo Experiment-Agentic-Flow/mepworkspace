@@ -1039,9 +1039,9 @@
     "Source": "Trade Service",
     "Labor": "12.000",
     "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "30.32",
-    "TotalLabor": "0.480",
+    "LaborUnit": "",
+    "TotalPrice": "",
+    "TotalLabor": "",
     "TotalPriceInFooter": "$30.32"
   },
   // 68 Amend labour then retakeoff trade service item with NECA labor
