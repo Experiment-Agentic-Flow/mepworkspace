@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, Origin, ReplaceAssemblyComponent } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -16,6 +16,7 @@ import { SelectedItemsSignalService } from '../services/selected-items-signal.se
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -88,6 +89,10 @@ describe('EstimateTakeoffEffects', () => {
       deleteSelectedItems: jest.fn(),
     });
 
+    const estimateLineItemMapperStub = MockService(EstimateLineItemMapper, {
+      mapEstimateLineItemToReplaceAssemblyComponent: jest.fn(),
+    });
+
     const router: Router = {
       navigate: () => {},
       get queryParams() {
@@ -113,6 +118,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: AssembliesTakeoffApi, useValue: assembliesTakeoffApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
         { provide: Router, useFactory: () => router },
+        { provide: EstimateLineItemMapper, useFactory: () => estimateLineItemMapperStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -734,6 +740,8 @@ describe('EstimateTakeoffEffects', () => {
         workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
         workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
         workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+        workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+        workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set }
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -763,6 +771,8 @@ describe('EstimateTakeoffEffects', () => {
         workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
         workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
         workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+        workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+        workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set }
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -780,6 +790,203 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(errorToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+   describe('replaceAssembly$', () => {
+    it('should call replaceAssembly() method and dispatch replaceAssemblySuccess() action when service result is valid', () => {
+      const estimateId = 'estimateId-123';
+      const assemblyToReplace: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'assembly-id-1',
+        estimateId: estimateId,
+        itemId: 'old-item-id',
+        itemDescription: 'Old Assembly',
+        catalog: Catalog.Custom,
+        isAssembly: true,
+      };
+      const childItem1: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'child-1',
+        itemId: 'child-item-1',
+        itemDescription: 'Child Component 1',
+      };
+      const childItem2: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'child-2',
+        itemId: 'child-item-2',
+        itemDescription: 'Child Component 2',
+      };
+      const selectedReplacementAssembly: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'new-assembly-id',
+        itemId: 'new-item-id',
+        itemDescription: 'New Assembly',
+        catalog: Catalog.Assemblies,
+        isAssembly: true,
+        children: [childItem1, childItem2],
+      };
+      const isReplaceAllEnabled = false;
+
+      const mappedComponent1: ReplaceAssemblyComponent = {
+        catalog: Catalog.Custom,
+        discountMultiplier: 1,
+        itemDescription: 'Child Component 1',
+        itemId: 'child-item-1',
+        labor: 1,
+        laborQuantity: 1,
+        measureType: ItemMeasureType.Count,
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceQuantity: 1,
+        unitPrice: 1,
+        calculationBaseType: CalculationBaseType.Count,
+        itemFrequency: 0,
+        itemQuantity: 0,
+      };
+      const mappedComponent2: ReplaceAssemblyComponent = {
+        catalog: Catalog.Custom,
+        discountMultiplier: 1,
+        itemDescription: 'Child Component 2',
+        itemId: 'child-item-2',
+        labor: 1,
+        laborQuantity: 1,
+        measureType: ItemMeasureType.Count,
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceQuantity: 1,
+        unitPrice: 1,
+        calculationBaseType: CalculationBaseType.Count,
+        itemFrequency: 0,
+        itemQuantity: 0,
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
+
+      const mapperSpy = jest
+        .spyOn(estimateLineItemMapper, 'mapEstimateLineItemToReplaceAssemblyComponent')
+        .mockReturnValueOnce(mappedComponent1)
+        .mockReturnValueOnce(mappedComponent2);
+
+      const serviceSpy = jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(of(true));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSuccessSpy = jest.spyOn(toastServiceStub, 'success');
+
+      actions$.next(
+        EstimateTakeoffActions.replaceAssembly({
+          estimateId,
+          assemblyToReplace,
+          selectedReplacementAssembly,
+          isReplaceAllEnabled,
+        })
+      );
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.replaceAssembly$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.replaceAssemblySuccess());
+
+      expect(mapperSpy).toHaveBeenCalledTimes(2);
+      expect(mapperSpy).toHaveBeenNthCalledWith(1, childItem1);
+      expect(mapperSpy).toHaveBeenNthCalledWith(2, childItem2);
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith({
+        estimateId: estimateId,
+        estimateLineItemId: 'assembly-id-1',
+        newDescription: 'New Assembly',
+        newItemId: 'new-item-id',
+        catalog: Catalog.Assemblies,
+        replaceAll: false,
+        components: [mappedComponent1, mappedComponent2],
+      });
+
+      expect(toastSuccessSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.replaceAssembly()', () => {
+      const estimateId = 'estimateId-789';
+      const assemblyToReplace: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'assembly-id-3',
+        estimateId: estimateId,
+        itemId: 'old-item-id-3',
+        itemDescription: 'Old Assembly 3',
+        isAssembly: true,
+      };
+      const childItem: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'child-1',
+        itemId: 'child-item-1',
+        itemDescription: 'Child Component',
+      };
+      const selectedReplacementAssembly: EstimateLineItem = {
+        ...mockLineItem,
+        id: 'new-assembly-id-3',
+        itemId: 'new-item-id-3',
+        itemDescription: 'New Assembly 3',
+        isAssembly: true,
+        children: [childItem],
+      };
+      const isReplaceAllEnabled = false;
+
+      const mappedComponent: ReplaceAssemblyComponent = {
+        catalog: Catalog.Custom,
+        discountMultiplier: 1,
+        itemDescription: 'Child Component',
+        itemId: 'child-item-1',
+        labor: 1,
+        laborQuantity: 1,
+        measureType: ItemMeasureType.Length,
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceQuantity: 1,
+        unitPrice: 1,
+        calculationBaseType: CalculationBaseType.Length,
+        itemFrequency: 0,
+        itemQuantity: 0,
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
+
+      jest
+        .spyOn(estimateLineItemMapper, 'mapEstimateLineItemToReplaceAssemblyComponent')
+        .mockReturnValue(mappedComponent);
+
+      const errorMessage = { message: '500 Server error', status: 500 };
+      jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(throwError(errorMessage));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((key) => 'estimateTakeoffFeature.replaceAssembly.failedReplace')
+        .mockReturnValue('Failed to replace assembly');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastErrorSpy = jest.spyOn(toastServiceStub, 'error');
+
+      actions$.next(
+        EstimateTakeoffActions.replaceAssembly({
+          estimateId,
+          assemblyToReplace,
+          selectedReplacementAssembly,
+          isReplaceAllEnabled,
+        })
+      );
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.replaceAssembly$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(toastErrorSpy).toHaveBeenCalledTimes(1);
+      expect(toastErrorSpy).toHaveBeenCalledWith('Failed to replace assembly');
     });
   });
 });
