@@ -18,7 +18,6 @@ import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { Estimate, EstimateDataSource, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';

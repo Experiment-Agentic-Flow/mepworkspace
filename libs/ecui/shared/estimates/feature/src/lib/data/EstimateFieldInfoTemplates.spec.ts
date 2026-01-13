@@ -34,4 +34,14 @@ describe('EstimateFieldInfoTemplates', () => {
         EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, trans, 'any');
         EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, undefined, 'any');
     })
+
+    it('getTemplateFieldsEstimateItems returns expected counts', () => {
+      const baseTemplateCount = EstimateFieldInfoTemplates.templateFieldsEstimateItems.length;
+
+      const defaultTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems();
+      expect(defaultTemplates.length).toBe(baseTemplateCount + 1);
+
+      const laborRateTableTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true);
+      expect(laborRateTableTemplates.length).toBe(baseTemplateCount + 5);
+    });
 })

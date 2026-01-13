@@ -1924,7 +1924,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(this.modifyCellsModalAdapter); 
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
-    if(this.featureEnableRateTables){
+    if(this.featureEnableRateTables) {
       this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent));    
     }
 
@@ -3190,7 +3190,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
-        if(this.featureEnableRateTables){
+        if(this.featureEnableRateTables) {
           if (costCategory == CostCategory.Labor) {
             obj.isChoosableColumn = true;
             obj.canOpenChooser = true;
