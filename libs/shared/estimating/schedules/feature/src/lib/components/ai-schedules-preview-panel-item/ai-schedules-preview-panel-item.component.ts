@@ -65,7 +65,6 @@ export class AiSchedulesPreviewPanelItemComponent {
           value: translations[categoryKey.toString()]
         };
       });
-      //this.translatedScheduleCategories.sort((a, b) => a.value.localeCompare(b.value));
     });
   }
 
