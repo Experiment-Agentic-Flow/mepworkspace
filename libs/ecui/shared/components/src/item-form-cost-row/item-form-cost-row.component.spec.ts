@@ -16,12 +16,12 @@ import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, I
 import { AdjustmentMethod, CostCategory, CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { Estimate, EstimateDataSource, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateItem, EstimateDataSource, CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
@@ -709,5 +709,42 @@ describe(ItemFormCostRowComponent.name, () => {
 
     expect(setUpLabEqRateTablesSpy).toHaveBeenCalledWith([laborRateTable]);
     expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
+  });
+
+  it('should refresh LabEq autocompletes when feature flag is enabled for LabEq field changes', () => {
+    component.featureEnableRateTables = true;
+    const estimate = new Estimate('', '');
+    EstimateDataSource.buildMockEstimate(estimate);
+    const estimateItem = estimate.estimateItems.getAll()[0];
+    const estimateCostItem = estimateItem.costItemsByCode[Object.keys(estimateItem.costItemsByCode)[0]];
+
+    component.item = estimateItem as any;
+    component.costItem = estimateCostItem as any;
+    component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
+
+    const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
+    const emitSpy = spyOn(component.fieldChanged, 'emit');
+    spyOn(FieldUtils, 'getFieldValue').and.returnValue('old-value');
+    spyOn(FieldUtils, 'setFieldValue').and.stub();
+    spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+
+    const fieldName = EstimateCostItem.nameof('labEqDatabaseName');
+    (component as any).valueChanged('test-id', fieldName, DataType.String, 'new-value');
+
+    expect(setupSpy).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should not refresh LabEq autocompletes when feature flag is disabled', () => {
+    component.featureEnableRateTables = false;
+    const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
+    spyOn(FieldUtils, 'getFieldValue').and.returnValue('current');
+    spyOn(FieldUtils, 'setFieldValue').and.stub();
+    spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+
+    const fieldName = EstimateCostItem.nameof('labEqDatabaseName');
+    (component as any).valueChanged('test-id', fieldName, DataType.String, 'updated');
+
+    expect(setupSpy).not.toHaveBeenCalled();
   });
 });
