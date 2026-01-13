@@ -238,7 +238,7 @@ export class EstimateTakeoffEffects {
 
           catalog: selectedAssemblyUpdate.catalog, //from the replacing assembly
 
-          replaceAll: action.isReplaceAllEnabled, //future use
+          replaceAll: action.isReplaceAllEnabled, 
 
           components: replaceAssemblyComponents, // create a new model that is the same with AssemblyReplaceComponent from the ELI Service
         };
