@@ -297,7 +297,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -547,7 +547,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -892,7 +892,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1040,7 +1040,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1233,7 +1233,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1283,7 +1283,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1330,7 +1330,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1392,7 +1392,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
