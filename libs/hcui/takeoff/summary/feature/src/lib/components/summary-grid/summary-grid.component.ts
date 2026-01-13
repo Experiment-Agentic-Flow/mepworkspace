@@ -35,7 +35,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, lastValueFrom, Observable } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -372,7 +372,12 @@ export class SummaryGridComponent implements OnInit {
 
     // Handle edit if grouping is applied
     if (this.isGroupingApplied()) {
-      this.handleGroupedRowEdit(event, updatePropertyName, newValue);
+      event.cancel = lastValueFrom(this.showGroupEditConfirmationDialog().pipe(take(1)));
+      event.cancel.then((isCancelled) => {
+        if (isCancelled) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+        }
+      });
     }
   };
 
@@ -384,32 +389,28 @@ export class SummaryGridComponent implements OnInit {
     );
   }
 
-  private handleGroupedRowEdit(event: any, updatePropertyName: string, newValue: any): void {
-    this.showGroupEditConfirmationDialog()
-      .pipe(take(1))
-      .subscribe((result) => {
-        event.cancel = !result;
-      });
-  }
-
   private showGroupEditConfirmationDialog() {
-    return this.dialogService.customDialog(
-      createDialogOptions({
-        title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
-        message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
-        primaryButtonText: this.translocoService.translate(
-          `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
-        ),
-        secondaryButtonText: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.cancelButton`),
-        doNotShowAgainOptions: {
-          key: summaryGrid_dontShowGroupEditWarning,
-          text: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.checkboxLabel`),
-        },
-        dialogWidth: '500px',
-        useInnerHTML: true,
-        wrapperClass: 'summary-edit-confirm-dialog',
-      })
-    ).afterClosed$;
+    return this.dialogService
+      .customDialog(
+        createDialogOptions({
+          title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
+          message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
+          primaryButtonText: this.translocoService.translate(
+            `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            `${featureScopeName}.grid.confirmEditDialog.cancelButton`
+          ),
+          doNotShowAgainOptions: {
+            key: summaryGrid_dontShowGroupEditWarning,
+            text: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.checkboxLabel`),
+          },
+          dialogWidth: '500px',
+          useInnerHTML: true,
+          wrapperClass: 'summary-edit-confirm-dialog',
+        })
+      )
+      .afterClosed$.pipe(map((confirmed) => !confirmed));
   }
 
   private onRowUpdated = (event) => {
