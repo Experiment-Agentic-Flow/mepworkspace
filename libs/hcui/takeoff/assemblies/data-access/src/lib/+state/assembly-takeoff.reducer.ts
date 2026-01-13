@@ -154,7 +154,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyItemHowManyChanged, (state, action) => {
-    const items: AssemblyItem[] = [...state.assemblyItems];
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (item.calculationBase === CalculationBaseType.Count) {
@@ -189,7 +189,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyItemHowOftenChanged, (state, action) => {
-    const items: AssemblyItem[] = [...state.assemblyItems];
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
     item.frequency = action.frequency;
     item.frequencyManuallyChanged = true;
@@ -220,7 +220,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyItemCalculationBaseChanged, (state, action) => {
-    const items: AssemblyItem[] = [...state.assemblyItems];
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     //Handle the case where the assembly only contains Absolute items ?
@@ -258,8 +258,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
-    const items: AssemblyItem[] = [...state.assemblyItems];
-
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     action.item.calculationBase = getCalculationBase(action.item);
     alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
 
@@ -292,7 +291,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
-    const items: AssemblyItem[] = [...state.assemblyItems];
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
 
     alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
