@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { DxDropDownButtonComponent, DxDropDownButtonModule } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import { BaseTypicalComponent } from '../base/base-typical.component';
