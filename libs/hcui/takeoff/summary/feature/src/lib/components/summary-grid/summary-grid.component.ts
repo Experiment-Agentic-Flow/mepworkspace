@@ -732,31 +732,30 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private mapDistributorPricingItem(item): PricingItem {
-    const pricingItem: PricingItem = {
+    return {
       itemDescription: item.itemDescription,
       quantity: item.quantityCount || item.quantityLength,
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier:
-        item.catalog == Catalog.ItemLibrary
-          ? this.contentViewType == ContentViewType.UK
-            ? item.componentProperties.tsi
-            : item.componentProperties.upc
-          : item.itemId,
-      source: undefined,
+      identifier: this.getItemIdentifier(item),
+      source: this.getIdentifierSource(item),
       componentInstanceIds: [...item.id],
     };
-    const itemSource = this.contentViewType == ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;
-    switch (item.catalog) {
-      case Catalog.ItemLibrary:
-      case Catalog.UpcCode:
-        pricingItem.source = itemSource;
-        break;
-      default:
-        pricingItem.source = IdentifierSource.TOPAZID;
+  }
+
+  private getItemIdentifier(item: EstimateLineItem): string {
+    if (item.catalog === Catalog.ItemLibrary) {
+      return this.contentViewType === ContentViewType.UK ? item.componentProperties.tsi : item.componentProperties.upc;
     }
-    return pricingItem;
+    return item.itemId;
+  }
+
+  private getIdentifierSource(item: EstimateLineItem): IdentifierSource {
+    if (item.catalog === Catalog.ItemLibrary || item.catalog === Catalog.UpcCode) {
+      return this.contentViewType === ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;
+    }
+    return IdentifierSource.TOPAZID;
   }
 
   customizeExcelCell(options): any {
