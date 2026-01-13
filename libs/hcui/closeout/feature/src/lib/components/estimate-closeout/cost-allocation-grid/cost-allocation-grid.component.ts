@@ -1,14 +1,11 @@
-import { Component, OnInit, AfterViewInit, ViewChild, inject, TemplateRef, ViewContainerRef, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import {
-  MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
@@ -24,12 +21,9 @@ import { CostAllocationItem } from './models/cost-allocation.models';
   providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
 })
 export class CostAllocationGridComponent implements OnInit, AfterViewInit {
-  @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
-
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
-  private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly router = inject(Router);
   private readonly translocoService = inject(TranslocoService);
 
@@ -46,8 +40,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     this.addNoDataText();
   }
 
-  @HostListener('window:resize', ['$event'])
-  onResize(event: Event): void {
+  @HostListener('window:resize')
+  onResize(): void {
     this.addNoDataText();
   }
 
