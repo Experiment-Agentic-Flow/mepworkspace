@@ -30,17 +30,11 @@ export class TypicalContextMenuComponent extends BaseTypicalComponent {
     }
   }
 
-  /**
-   * Handle typical item selection
-   */
   onItemClick(e: any): void {
     const result = this.handleItemClick(e.itemData);
     this.onTypicalSelected(result.typicalId, result.itemIds);
   }
 
-  /**
-   * Handle "Create Typical" button click
-   */
   onCreateTypicalClick(): void {
     this.createNewTypical.emit();
   }
