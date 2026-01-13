@@ -43,7 +43,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-   describe('updateScheduleCategory', () => {
+  describe('updateScheduleCategory', () => {
     it('should update the schedule category for the specifc schedule', () => {
      initialState.aiSchedules = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -57,10 +57,9 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedules.length).toBe(3);
       expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
       expect(result.aiSchedules[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
-      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork
+      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork });
     });
   });
-
 
   describe('drawingSelected', () => {
     it('should set the aiSelectedDrawing value to the selected drawing', () => {
@@ -347,7 +346,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('createAiDesignationsCancelled', () => {
+  describe('createAiDesignationCancelled', () => {
     it('should remove the schedule with the passed drawing id and the drawingId from the list of drawings in progress', () => {
       initialState.aiSchedules = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
@@ -356,7 +355,7 @@ describe('Assemblies Reducer', () => {
       initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
       initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
 
-      const action = SchedulesActions.createAiDesignationsCancelled({ drawingId: 'drawing-456' });
+      const action = SchedulesActions.createAiDesignationCancelled({ drawingId: 'drawing-456', itemId: '9' });
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedules.length).toBe(1);

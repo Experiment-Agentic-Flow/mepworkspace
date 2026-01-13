@@ -336,12 +336,13 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
   });
 
   describe('onSelectionRectangleCancel', () => {
-    it (`should remove the selected rectangle in progress from the button items list, set the selection rectangle in progress to null and emit on cancel`, () => {
+    it (`should remove the selected rectangle in progress from the button items list, set the selection rectangle in progress to null and emit on cancel (emit only if itemId provided)`, () => {
         const selectionRectangle1 = {
           id: 'rect1',
           text: 'Test Title 1',
           drawingId: 'drawing1',
           status: SelectionRectangleStatus.Success,
+          itemId: 'item1'
         } as any;
 
         const selectionRectangle2 = {
@@ -372,12 +373,13 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         initComponent();
         component.selectionRectangleInProgress = selectionRectangle1;
         component.buttonsItems.set([buttonItem1, buttonItem2] as any);
+        jest.spyOn(component.onCancel, 'emit');
         
         fixture.detectChanges();
         
-        component.onSelectionRectangleCancel();
-        
+        component.onSelectionRectangleCancel('item1');
 
+        expect(component.onCancel.emit).toHaveBeenCalledWith('item1');
         expect(component.buttonsItems()).toEqual([
           {...buttonItem2}, 
          ]);
