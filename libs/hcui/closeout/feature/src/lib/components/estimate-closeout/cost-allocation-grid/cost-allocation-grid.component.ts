@@ -1,7 +1,7 @@
-import { Component, OnInit, ViewChild, AfterViewInit, inject, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -37,43 +37,41 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
 
   gridOptions: MEPGridOptions;
-  private dataSource: DataSource;
 
   ngOnInit(): void {
-    this.initializeDataSource();
-    this.gridOptions = this.gridConfig.getGridOptions(this.dataSource);
-    this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
-  }
-
-  private initializeDataSource(): void {
-    // TODO: Replace with actual data service call
     const mockData: CostAllocationItem[] = this.generateMockData();
-
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: mockData
-      }),
-      onLoaded: (data) => {
-        const count = Array.isArray(data) ? data.length : (data as any)?.data?.length ?? 0;
-        this.itemCountChanged.emit(count);
-      }
-    });
-
+    this.gridOptions = this.gridConfig.getGridOptions(mockData);
+    this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
     this.itemCountChanged.emit(mockData.length);
   }
 
   ngAfterViewInit(): void {
-    // Add links after view is fully initialized
-    this.addNoDataText();
-  }
+    // Use MutationObserver to detect when infographic appears in DOM
+    const observer = new MutationObserver(() => {
+      const infographic = document.getElementById('noDataInfographic');
+      if (infographic) {
+        observer.disconnect();
+        setTimeout(() => this.addNoDataText(), 100);
+      }
+    });
 
-  @HostListener('window:resize')
-  onResize(): void {
-    this.addNoDataText();
+    // Observe the document for changes
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    // Fallback: try immediately in case it's already there
+    setTimeout(() => {
+      if (document.getElementById('noDataInfographic')) {
+        observer.disconnect();
+        this.addNoDataText();
+      }
+    }, 200);
   }
 
   /* istanbul ignore next */
@@ -126,9 +124,11 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       mockData.push(item);
     }
 
-    return [];
+    // Check if URL query parameter 'mode=empty' for testing empty state
+    const queryParams = this.route.snapshot.queryParams;
+    const isEmptyMode = queryParams['mode'] === 'empty';
 
-    return mockData;
+    return isEmptyMode ? [] : mockData;
   }
 
   private addNoDataText(): void {
