@@ -8,38 +8,6 @@
 :host ::ng-deep #noDataInfographic {
   .infographic-message {
     text-align: center;
-
-  .nodatatext-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 800px;
-    height: 100%;
-    background-color: $col_gray_light;
-    border-radius: 25px;
-    padding: 8px;
-
-    .title {
-      font-weight: bold;
-      font-size: 18px;
-      color: $col_gray_10;
-      margin-bottom: 12px;
-    }
-
-    .description {
-      margin: 0;
-      text-align: center;
-      color: $col_gray_10;
-
-      .link {
-        font-weight: 500;
-        cursor: pointer;
-        text-decoration: none;
-
-        &:hover {
-          text-decoration: underline;
-        }
-      }
-    }
+    margin: 10px;
   }
 }
