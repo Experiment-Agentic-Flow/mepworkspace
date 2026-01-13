@@ -7,4 +7,10 @@ export interface AISchedule {
   designations: Designation[];
   name: string;
   category?: ScheduleCategory;
+  status?: AIScheduleStatus;
+}
+
+export enum AIScheduleStatus {
+  success = 'success',
+  failure = 'failure'
 }

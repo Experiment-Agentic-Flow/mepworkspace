@@ -1,12 +1,12 @@
-import { createSelector } from '@ngrx/store';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
-import { QuantityTakeoffState, getQuantityTakeoffState } from '../quantity-takeoff.reducer';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
-export const getQuantityTakeoffManagerState = createSelector(
-  getQuantityTakeoffState,
-  (state: QuantityTakeoffState) => state.quantityTakeoffManager
+export const QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY = 'quantityTakeoffManager';
+
+export const getQuantityTakeoffManagerState = createFeatureSelector<QuantityTakeoffManagerState>(
+  QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY
 );
 
 export const getSelectedRowItem = createSelector(

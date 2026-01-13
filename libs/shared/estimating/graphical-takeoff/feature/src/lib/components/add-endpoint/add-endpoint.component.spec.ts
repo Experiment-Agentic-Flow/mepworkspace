@@ -2,7 +2,10 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, ManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  AutoBranchingManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -14,6 +17,7 @@ describe('AddEndpointComponent', () => {
   let component: AddEndpointComponent;
   let fixture: ComponentFixture<AddEndpointComponent>;
   let annotationsApi: AnnotationsApi;
+  let autoBranchingManager: AutoBranchingManager;
   let logger: Logger;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -24,6 +28,9 @@ describe('AddEndpointComponent', () => {
       selectedAnnotationIds: signal<string[]>([]),
     });
 
+    autoBranchingManager = MockService(AutoBranchingManager);
+    spyOnAllFunctions(autoBranchingManager);
+
     logger = MockService(Logger, {
       warn: jest.fn().mockName('warn').mockImplementation(),
     });
@@ -32,6 +39,7 @@ describe('AddEndpointComponent', () => {
       get showAddEndpointPopup() {
         return signal(false);
       },
+      startPointsForConnection: signal<string[]>([]),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -50,6 +58,7 @@ describe('AddEndpointComponent', () => {
       ],
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: Logger, useValue: logger },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
@@ -217,6 +226,62 @@ describe('AddEndpointComponent', () => {
       expect(annotationsApi.scheduleAnnotationGroupUpdate).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).not.toHaveBeenCalled();
     });
+
+    it('should connect start points to endpoint and reset start points when start points exist', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'endpoint-annotation-id', endPoint: { name: 'Old Endpoint name' } }],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['endpoint-annotation-id']));
+
+      const startPointIds = ['start-point-id-1', 'start-point-id-2'];
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(startPointIds);
+
+      createComponent();
+
+      jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
+      jest.spyOn(component.endPointForm, 'reset').mockImplementation();
+      jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
+
+      const newEndpointName = 'New endpoint name';
+      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+
+      component.onSubmit();
+
+      expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(
+        startPointIds,
+        'endpoint-annotation-id'
+      );
+      expect(sharedGraphicalTakeoffFacade.resetStartPointsForConnection).toHaveBeenCalled();
+    });
+
+    it('should not connect start points to endpoint when start points array is empty', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'endpoint-annotation-id', endPoint: { name: 'Old Endpoint name' } }],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['endpoint-annotation-id']));
+
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue([]);
+
+      createComponent();
+
+      jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
+      jest.spyOn(component.endPointForm, 'reset').mockImplementation();
+      jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
+
+      const newEndpointName = 'New endpoint name';
+      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+
+      component.onSubmit();
+
+      expect(autoBranchingManager.connectPointsToEndpoint).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.resetStartPointsForConnection).not.toHaveBeenCalled();
+    });
   });
 
   describe('onCancel', () => {
@@ -229,6 +294,16 @@ describe('AddEndpointComponent', () => {
       expect(component.endPointForm.reset).toHaveBeenCalled();
       expect(component.endPointForm.markAsUntouched).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalled();
+    });
+
+    it('should reset start points for connection', () => {
+      createComponent();
+      jest.spyOn(component.endPointForm, 'reset').mockImplementation();
+      jest.spyOn(component.endPointForm, 'markAsUntouched').mockImplementation();
+
+      component.onCancel();
+
+      expect(sharedGraphicalTakeoffFacade.resetStartPointsForConnection).toHaveBeenCalled();
     });
   });
 });
