@@ -8,6 +8,7 @@ import { ManagePropertyRowComponent } from '../manage-property-row/manage-proper
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { of } from 'rxjs';
+import { FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
@@ -264,28 +265,69 @@ describe('ManagePropertyContainerComponent', () => {
       expect(component.filteredInactiveColumnsList).toEqual([]);
     });
     })
+    describe('global filter tracking', () => {
+      beforeEach(() => {
+        component.inactiveColumnsList = [
+          { id: '1', name: 'Col 1', setName: 'SetA', modelId: '123' } as PropertyInfo,
+          { id: '2', name: 'Col 2', setName: 'SetB', modelId: '456' } as PropertyInfo,
+          { id: '3', name: 'Col 3', setName: 'SetA', modelId: '789' } as PropertyInfo,
+          { id: '4', name: 'Col 4', setName: 'SetC', modelId: '123' } as PropertyInfo,
+        ];
+        component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+        component['currentFilterSelection'] = new Set(); // Reset global state
+      });
+      describe('consecutive filter changes tracking', () => {
+        it('should persist filter selection across consecutive PropertySets filter calls', () => {
+          // First filter: Select SetA
+          const firstEvent: FilterableItemSelectionEvent = {
+            type: FilterCategoryType.PropertySets,
+            items: [{ id: 'SetA', name: 'SetA', selected: true }],
+          };
+          component.applyFilterSelection(firstEvent);
 
-    it('should filter by property sets when type is propertySets', () => {
-      component.inactiveColumnsList = [
-        { id: '1', name: 'Col 1', setName: 'SetA', modelId: '123' } as PropertyInfo,
-        { id: '2', name: 'Col 2', setName: 'SetB', modelId: '456' } as PropertyInfo,
-        { id: '3', name: 'Col 3', setName: 'SetC', modelId: '789' } as PropertyInfo,
-      ];
-      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+          expect(component['currentFilterSelection']).toEqual(new Set(['SetA']));
+          expect(component.filteredInactiveColumnsList.length).toBe(2);
+          expect(component.filteredInactiveColumnsList).toEqual([
+            { id: '1', name: 'Col 1', setName: 'SetA', modelId: '123' },
+            { id: '3', name: 'Col 3', setName: 'SetA', modelId: '789' },
+          ]);
 
-      const event = {
-        type: 'propertySets' as const,
-        items: [
-          { id: 'SetA', name: 'SetA', selected: true },
-          { id: 'SetB', name: 'SetB', selected: true },
-        ],
-      };
-      component.applyFilterSelection(event);
+          // Second filter: Change to SetB (should replace, not append)
+          const secondEvent: FilterableItemSelectionEvent = {
+            type: FilterCategoryType.PropertySets,
+            items: [{ id: 'SetB', name: 'SetB', selected: true }],
+          };
+          component.applyFilterSelection(secondEvent);
 
-      expect(component.filteredInactiveColumnsList).toEqual([
-        { id: '1', name: 'Col 1', setName: 'SetA', modelId: '123' },
-        { id: '2', name: 'Col 2', setName: 'SetB', modelId: '456' },
-      ]);
+          expect(component['currentFilterSelection']).toEqual(new Set(['SetB']));
+          expect(component.filteredInactiveColumnsList.length).toBe(1);
+          expect(component.filteredInactiveColumnsList).toEqual([
+            { id: '2', name: 'Col 2', setName: 'SetB', modelId: '456' },
+          ]);
+          expect(component.filteredInactiveColumnsList[0].setName).toBe('SetB');
+        });
+
+        it('should handle switching between PropertySets and Models filters', () => {
+          // First: Filter by PropertySets
+          const propertySetsEvent: FilterableItemSelectionEvent = {
+            type: FilterCategoryType.PropertySets,
+            items: [{ id: 'SetA', name: 'SetA', selected: true }],
+          };
+          component.applyFilterSelection(propertySetsEvent);
+
+          expect(component['currentFilterSelection']).toEqual(new Set(['SetA']));
+
+          // Then: Switch to Models filter (should replace PropertySets selection)
+          const modelsEvent: FilterableItemSelectionEvent = {
+            type: FilterCategoryType.Models,
+            items: [{ id: '123', name: 'Model 1', selected: true }],
+          };
+          component.applyFilterSelection(modelsEvent);
+
+          expect(component['currentFilterSelection']).toEqual(new Set(['123']));
+          expect(component.filteredInactiveColumnsList.length).toBe(2);
+        });
+      });
     });
 
     it('should rebuild property sets after filtering by models', () => {

@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
-import { FilterableItemSelectionEvent, FilterableItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItemSelectionEvent, FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -24,6 +24,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   modelIdNameList: FilterableItem[];
   filteredInactiveColumnsList: PropertyInfo[];
   propertySetsList: FilterableItem[] = [];
+
+  private currentFilterSelection: Set<string> = new Set();
 
   constructor(private modelsFacade: ModelsFacade) {}
 
@@ -128,17 +130,16 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   applyFilterSelection(event: FilterableItemSelectionEvent): void {
-    const selectedIds = new Set(event.items.map(item => item.id));
-
-    if (event.type === 'propertySets') {
-      this.filteredInactiveColumnsList = this.filteredInactiveColumnsList.filter(col => 
-        col.setName && selectedIds.has(col.setName)
-      );
+    this.currentFilterSelection = new Set(event.items.map(item => item.id));
+    if (event.type === FilterCategoryType.PropertySets) {
+      this.filteredInactiveColumnsList = this.inactiveColumnsList
+        .filter(col => col.setName && this.currentFilterSelection.has(col.setName))
+        .map(col => ({ ...col }));
     } else {
       // Filter by models
-      this.filteredInactiveColumnsList = this.inactiveColumnsList.filter(col => 
-        selectedIds.has(col.modelId)
-      );
+      this.filteredInactiveColumnsList = this.inactiveColumnsList
+        .filter(col => this.currentFilterSelection.has(col.modelId))
+        .map(col => ({ ...col })); 
 
       this.buildPropertySetOptions();
     }

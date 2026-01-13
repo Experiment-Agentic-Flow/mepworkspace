@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
 import { TranslocoService } from '@jsverse/transloco';
+import { FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('MultiSelectDropdownComponent', () => {
   let component: MultiSelectDropdownComponent;
@@ -28,43 +29,57 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should toggle dropdownOpen', () => {
-    component.dropdownOpen = false;
+  describe('onToggleDropdown', () => {
+    it('should toggle dropdownOpen', () => {
+      component.dropdownOpen = false;
 
-    component.toggleDropdown();
+      component.toggleDropdown();
 
-    expect(component.dropdownOpen).toBe(true);
+      expect(component.dropdownOpen).toBe(true);
 
-    component.toggleDropdown();
-    expect(component.dropdownOpen).toBe(false);
-  });
+      component.toggleDropdown();
+      expect(component.dropdownOpen).toBe(false);
+    });
 
-  it('should close dropdown onToggleDropdown', () => {
-    component.dropdownOpen = true;
-    component.onToggleDropdown();
-    expect(component.dropdownOpen).toBe(false);
-  });
+    it('should close dropdown onToggleDropdown', () => {
+      component.dropdownOpen = true;
+      component.onToggleDropdown();
+      expect(component.dropdownOpen).toBe(false);
+    });
 
-  it('should select all when onSelectAllToggled is called', () => {
-    const event = { target: { checked: true } };
+    it('should set allSelected to true when opening dropdown with all items selected', () => {
+      component.dataSource = [
+        { id: '1', name: 'Item 1', selected: true },
+        { id: '2', name: 'Item 2', selected: true },
+      ];
+      component.dropdownOpen = false;
+      component.allSelected = false;
 
-    component.onSelectAllToggled(event);
+      component.onToggleDropdown();
+      expect(component.allSelected).toBe(true);
+    });
 
-    expect(component.dataSource.every(f => f.selected)).toBe(true);
-    expect(component.allSelected).toBe(true);
-  });
+    it('should select all when onSelectAllToggled is called', () => {
+      const event = { target: { checked: true } };
 
-  it('should deselect all when onSelectAllToggled is called with false', () => {
-    const event = { target: { checked: false } };
-    component.onSelectAllToggled(event);
-    expect(component.dataSource.every(f => !f.selected)).toBe(true);
-    expect(component.allSelected).toBe(false);
+      component.onSelectAllToggled(event);
+
+      expect(component.dataSource.every((f) => f.selected)).toBe(true);
+      expect(component.allSelected).toBe(true);
+    });
+
+    it('should deselect all when onSelectAllToggled is called with false', () => {
+      const event = { target: { checked: false } };
+      component.onSelectAllToggled(event);
+      expect(component.dataSource.every((f) => !f.selected)).toBe(true);
+      expect(component.allSelected).toBe(false);
+    });
   });
 
   describe('onApplyFields', () => {
       it('should emit correct event structure with filterCategory and fields on onApplyFields', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
-    component.filterCategory = 'models';
+    component.filterCategory = FilterCategoryType.Models;
     component.dataSource[0].selected = false;
     component.dataSource[1].selected = true;
     component.dropdownOpen = true;
@@ -80,7 +95,7 @@ describe('MultiSelectDropdownComponent', () => {
 
   it('should emit propertySet type when filterCategory is propertySets', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
-    component.filterCategory = 'propertySets';
+    component.filterCategory = FilterCategoryType.PropertySets;
     component.dataSource[0].selected = true;
     component.dataSource[1].selected = false;
 
@@ -103,7 +118,7 @@ describe('MultiSelectDropdownComponent', () => {
     it('should return respective count value if not all models are selected', () => {
       component.dataSource[0].selected = true;
       component.dataSource[1].selected = false;
-      expect(component.selectedItemsCount).toBe(' 1 '); // Note: spaces are included in the title
+      expect(component.selectedItemsCount).toBe('1');
     });
   });
 
