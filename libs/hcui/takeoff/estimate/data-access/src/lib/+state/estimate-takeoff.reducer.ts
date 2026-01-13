@@ -43,7 +43,7 @@ export const initialState: EstimateTakeoffState = {
 
 export function estimatesTakeoffReducer(
   state: EstimateTakeoffState = initialState,
-  action: EstimateTakeoffActions.EstimateTakeoffActionsUnion
+  action: EstimateTakeoffActions.EstimateTakeoffActionsUnion | ReturnType<typeof CoreTakeoffAction.takeoffEditSuccess>
 ): EstimateTakeoffState {
   switch (action.type) {
     case EstimateTakeoffActions.setSelectedLineItem.type: {
@@ -83,21 +83,21 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.editAssemblySuccess.type: {
-      const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const index = auditTrailExpandedDetails.findIndex((item) => item.parentLineItemId === action.assembly.id);
+    case CoreTakeoffAction.takeoffEditSuccess.type: {
+      let auditTrailExpandedDetails = state.auditTrailExpandedRowDetails;
+
+      const index = state.auditTrailExpandedRowDetails.findIndex((item) => item.parentLineItemId === action.id);
       if (index > -1) {
+        auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
         auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
       }
+
       state = {
         ...state,
-        selectedEstimateLineItem: undefined,
-        availableLineItemSizes: [],
-        isEstimateItemCreated: true,
-        isLineItemDescriptionUniqueError: false,
         auditTrailExpandedRowDetails: auditTrailExpandedDetails,
-      };
+        selectedEstimateLineItem: undefined,
+      }
       break;
     }
     case EstimateTakeoffActions.duplicateEstimateLineItems.type: {

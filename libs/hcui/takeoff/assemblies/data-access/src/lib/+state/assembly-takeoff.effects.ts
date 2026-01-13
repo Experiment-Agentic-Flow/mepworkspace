@@ -181,8 +181,8 @@ export class AssemblyTakeoffEffects {
               this.translocoService.translate('assembliesTakeoffDataAccess.editAssembly.success')
             );
           }),
-          map(() => {
-            return CoreTakeoffAction.takeoffEditSuccess();
+          map((response: { id: string}) => {
+            return CoreTakeoffAction.takeoffEditSuccess({id: response.id});
           }),
           catchError((error) => {
             if (error.status !== 409) {
