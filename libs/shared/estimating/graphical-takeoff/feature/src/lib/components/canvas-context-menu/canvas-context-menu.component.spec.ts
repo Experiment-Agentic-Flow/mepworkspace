@@ -1158,12 +1158,62 @@ describe('CanvasContextMenuComponent', () => {
                 id: 'selectOnDrawing',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
                 iconClass: 'select-icon',
+                callback: expect.any(Function),
               });
               expect(submenuItems[4]).toEqual({
                 id: 'newEndpoint',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
                 iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
               });
+            });
+
+            it('should activate select endpoint mode when selectOnDrawing is clicked', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest
+                .spyOn(sharedGraphicalTakeoffFacade, 'endPoints')
+                .mockImplementation(signal([{ annotationId: 'endpointId', name: 'endpointName' }]));
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
+                { id: 'selectedObjectId2' } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const selectOnDrawingItem = item.items.find((subItem) => subItem.id === 'selectOnDrawing');
+              expect(selectOnDrawingItem).toBeDefined();
+
+              selectOnDrawingItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateSelectEndpointMode).toHaveBeenCalledWith([
+                'selectedObjectId1',
+                'selectedObjectId2',
+              ]);
+            });
+
+            it('should activate create new endpoint mode when newEndpoint is clicked', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest
+                .spyOn(sharedGraphicalTakeoffFacade, 'endPoints')
+                .mockImplementation(signal([{ annotationId: 'endpointId', name: 'endpointName' }]));
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
+                { id: 'selectedObjectId2' } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const newEndpointItem = item.items.find((subItem) => subItem.id === 'newEndpoint');
+              expect(newEndpointItem).toBeDefined();
+
+              newEndpointItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing).toHaveBeenCalledWith([
+                'selectedObjectId1',
+                'selectedObjectId2',
+              ]);
             });
 
             it('should exclude the selected endpoints from the submenu items', () => {

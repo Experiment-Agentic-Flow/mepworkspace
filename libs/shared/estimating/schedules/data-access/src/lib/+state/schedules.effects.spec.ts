@@ -176,13 +176,15 @@ describe('SchedulesEffects', () => {
       jest.spyOn(schedulesService, 'createAiDesignationsAndContentList').mockReturnValue(of(true));
       const action = AiDesignationsOrchestratorActions.createAiDesignationsAndContentList({
         estimateId: 'est-123',
-        designations: [
-          { id: 'd-1', description: 'test designation' },
-          { id: 'd-2', description: 'another designation' },
-        ],
         listCategories: 'cat-a',
-        contentList: <any>{ description: 'AI Generated List' },
-        drawingId: 'draw-456',
+        schedules: [{
+          designations: [
+            { id: 'd-1', description: 'test designation' },
+            { id: 'd-2', description: 'another designation' },
+          ],
+          contentList: <any>{ description: 'AI Generated List' },
+          drawingId: 'draw-456',
+        }],
       });
 
       actions$ = of(action);
@@ -192,7 +194,7 @@ describe('SchedulesEffects', () => {
       subject.createAiDesignationsAndContentList$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(AiDesignationsOrchestratorActions.createAiDesignationsAndContentListStarted());
-      expect(schedulesService.createAiDesignationsAndContentList).toHaveBeenCalledWith({
+      expect(schedulesService.createAiDesignationsAndContentList).toHaveBeenCalledWith([{
         estimateId: 'est-123',
         designations: [{ id: 'd-1', description: 'test designation' }, { id: 'd-2', description: 'another designation' }],
         categories: ['cat-a'],
@@ -201,7 +203,7 @@ describe('SchedulesEffects', () => {
         correlationId: guid.toString(),
         entityId: 'est-123',
         parentId: undefined
-      });
+      }]);
 
     });
   });
@@ -281,7 +283,8 @@ describe('SchedulesEffects', () => {
           parentId: null
         }}),
         AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
-         drawingId: 'Test_1234',
+          drawingId: 'Test_1234',
+          description: 'AI Generated List'
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -782,6 +785,58 @@ describe('SchedulesEffects', () => {
       expect(emits).toEqual([{ type: 'NO_ACTION' }, expect.objectContaining({ type: '@ngrx/signalr/startHub' })]);
       expect(translateSpy).not.toHaveBeenCalled();
       expect(toastSpy).not.toHaveBeenCalled();
+    });
+
+    it(`should start hub, handle "CreateAiDesignationsAndContentListFailed" event and dispatch createAiDesignationsFailed action`, () => {
+      const userId = 'userId';
+      const estimateId = '1098765';
+
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'CreateAiDesignationsAndContentListFailed') {
+            return of({
+              correlationId: 'corr-9999',
+              description: 'Failed Schedule',
+              errorMessage: 'Database connection failed'
+            });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: '@ngrx/signalr/startHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = signalrHubUnstarted({
+        hubName: aiDesignationsSagaHub.hubName,
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+
+      subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.createAiDesignationsFailed({
+          correlationId: 'corr-9999',
+          description: 'Failed Schedule',
+          errorMessage: 'Database connection failed'
+        }),
+        expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
+      ]);
     });
   });
 

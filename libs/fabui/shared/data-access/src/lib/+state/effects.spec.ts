@@ -60,6 +60,7 @@ describe('DataAccessEffects', () => {
 
   beforeEach(() => {
     const dataAccessServiceMock = {
+      getPicklists: jest.fn(),
       getSampleStrings: jest.fn(),
       getProjects: jest.fn(),
       getUsers: jest.fn(),
@@ -89,6 +90,57 @@ describe('DataAccessEffects', () => {
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
+  });
+
+  describe('getPicklists$', () => {
+    it('should return getPicklistsSuccess action on success', (done) => {
+      const mockListNames = ['status', 'priority'];
+      const mockLists = [
+        {
+          listName: 'status',
+          list: [
+            { key: '1', value: 'Active' },
+            { key: '2', value: 'Inactive' },
+          ],
+        },
+        {
+          listName: 'priority',
+          list: [
+            { key: 'high', value: 'High' },
+            { key: 'medium', value: 'Medium' },
+            { key: 'low', value: 'Low' },
+          ],
+        },
+      ];
+
+      dataAccessService.getPicklists.mockReturnValue(of(mockLists));
+      actions$ = of(DataAccessActions.getPicklists({ listNames: mockListNames }));
+
+      effects.getPicklists$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getPicklistsSuccess({ lists: mockLists }));
+        expect(dataAccessService.getPicklists).toHaveBeenCalledWith(mockListNames);
+        done();
+      });
+    });
+
+    it('should return getPicklistsFailure action and show error toast on error', (done) => {
+      const mockListNames = ['status', 'priority'];
+      const mockError = { message: 'Failed to fetch picklists' };
+
+      dataAccessService.getPicklists.mockReturnValue(throwError(() => mockError));
+      actions$ = of(DataAccessActions.getPicklists({ listNames: mockListNames }));
+
+      effects.getPicklists$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getPicklistsFailure({ error: mockError }));
+        expect(dataAccessService.getPicklists).toHaveBeenCalledWith(mockListNames);
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error retrieving picklists',
+          'toastError-getPicklists',
+          5000
+        );
+        done();
+      });
+    });
   });
 
   describe('getSampleStrings$', () => {
