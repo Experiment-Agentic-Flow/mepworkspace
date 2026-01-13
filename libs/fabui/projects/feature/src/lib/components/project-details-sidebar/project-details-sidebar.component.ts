@@ -5,11 +5,20 @@ import { Project } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
   standalone: true,
   imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './project-details-sidebar.component.html',
   styleUrls: ['./project-details-sidebar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +67,6 @@ export class ProjectDetailsSidebarComponent {
   }
 
   getProjectAddress(): string {
-    return getProjectAddress(this.project(), this.locationOptions);
+    return getProjectAddress(this.project());
   }
 }
