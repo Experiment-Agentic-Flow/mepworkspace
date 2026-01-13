@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { environment } from 'apps/fabui/src/environments/environment';
 import { of, throwError } from 'rxjs';
-import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
+import { MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { DataAccessFacade } from './facade';
 import { DataAccessService } from './service';
@@ -52,6 +52,131 @@ describe('DataAccessService', () => {
         expect(result).toEqual(['Alpha', 'Bravo', 'Charlie']);
         expect(result).toHaveLength(3);
         done();
+      });
+    });
+  });
+
+  describe('getPicklists', () => {
+    it('should construct correct URL with multiple list names', (done) => {
+      const mockApiResponse = {
+        picklistTypes: [
+          {
+            name: 'status',
+            items: [
+              { value: 'active', displayName: 'Active' },
+              { value: 'pending', displayName: 'Pending' },
+            ],
+          },
+          {
+            name: 'priority',
+            items: [
+              { value: 'high', displayName: 'High' },
+              { value: 'low', displayName: 'Low' },
+            ],
+          },
+        ],
+      };
+
+      httpClient.get.mockReturnValue(of(mockApiResponse));
+
+      service.getPicklists(['status', 'priority']).subscribe((result) => {
+        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=status&list=priority`);
+        done();
+      });
+    });
+
+    it('should map API response to correct format', (done) => {
+      const mockApiResponse = {
+        picklistTypes: [
+          {
+            name: 'status',
+            items: [
+              { value: 'active', displayName: 'Active' },
+              { value: 'pending', displayName: 'Pending' },
+            ],
+          },
+          {
+            name: 'priority',
+            items: [
+              { value: 'high', displayName: 'High' },
+              { value: 'low', displayName: 'Low' },
+            ],
+          },
+        ],
+      };
+
+      httpClient.get.mockReturnValue(of(mockApiResponse));
+
+      service.getPicklists(['status', 'priority']).subscribe((result) => {
+        expect(result).toEqual([
+          {
+            listName: 'status',
+            list: [
+              { key: 'active', value: 'Active' },
+              { key: 'pending', value: 'Pending' },
+            ],
+          },
+          {
+            listName: 'priority',
+            list: [
+              { key: 'high', value: 'High' },
+              { key: 'low', value: 'Low' },
+            ],
+          },
+        ]);
+        done();
+      });
+    });
+
+    it('should handle single list name', (done) => {
+      const mockApiResponse = {
+        picklistTypes: [
+          {
+            name: 'materialType',
+            items: [
+              { value: 'steel', displayName: 'Steel' },
+              { value: 'aluminum', displayName: 'Aluminum' },
+            ],
+          },
+        ],
+      };
+
+      httpClient.get.mockReturnValue(of(mockApiResponse));
+
+      service.getPicklists(['materialType']).subscribe((result) => {
+        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=materialType`);
+        expect(result).toHaveLength(1);
+        expect(result[0].listName).toBe('materialType');
+        expect(result[0].list).toHaveLength(2);
+        done();
+      });
+    });
+
+    it('should handle empty list names array', (done) => {
+      const mockApiResponse = {
+        picklistTypes: [],
+      };
+
+      httpClient.get.mockReturnValue(of(mockApiResponse));
+
+      service.getPicklists([]).subscribe((result) => {
+        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?`);
+        expect(result).toEqual([]);
+        done();
+      });
+    });
+
+    it('should handle API errors', (done) => {
+      const error = { status: 500, message: 'Internal Server Error' };
+      httpClient.get.mockReturnValue(throwError(() => error));
+
+      service.getPicklists(['status']).subscribe({
+        next: () => fail('Should have errored'),
+        error: (err) => {
+          expect(err).toEqual(error);
+          expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=status`);
+          done();
+        },
       });
     });
   });

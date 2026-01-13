@@ -1,7 +1,3 @@
-// *** IMPORTANT ***
-// shared/data-access is currently only used by the Sandbox projects-demo component.
-// The effects below will be dropped in the future.
-
 import { Injectable } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -11,6 +7,24 @@ import { DataAccessService } from './service';
 
 @Injectable()
 export class DataAccessEffects {
+  getPicklists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getPicklists),
+      mergeMap((action) =>
+        this.dataAccessService.getPicklists(action.listNames).pipe(
+          map((lists) => DataAccessActions.getPicklistsSuccess({ lists })),
+          catchError((error) => {
+            this.mepToastService.error('Error retrieving picklists', 'toastError-getPicklists', 5000);
+            return of(DataAccessActions.getPicklistsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+
   getSampleStrings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DataAccessActions.getSampleStrings),

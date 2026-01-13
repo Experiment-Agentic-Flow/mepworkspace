@@ -1,9 +1,19 @@
-<div id="canvasContainer" #canvasContainer (onResize)="handleResize()" (mousemove)="onMouseMove($event)">
+<div id="canvasContainer" #canvasContainer (onResize)="onCanvasContainerResize()" (mousemove)="onMouseMove($event)">
   <div id="background-canvas-container" class="logRocket-hide" style="position: absolute; left: 0; top: 0">
-    <canvas #backgroundCanvas id="backgroundCanvas"></canvas>
+    <canvas
+      #backgroundCanvas
+      id="backgroundCanvas"
+      (contextlost)="onCanvasContextLost($event)"
+      (contextrestored)="onCanvasContextRestored($event)"
+    ></canvas>
   </div>
   <div id="annotation-canvas-container" class="logRocket-hide" style="position: absolute; left: 0; top: 0">
-    <canvas #annotationCanvas id="annotationCanvas"></canvas>
+    <canvas
+      #annotationCanvas
+      id="annotationCanvas"
+      (contextlost)="onCanvasContextLost($event)"
+      (contextrestored)="onCanvasContextRestored($event)"
+    ></canvas>
   </div>
   <div
     id="foreground-canvas-container"
@@ -11,7 +21,12 @@
     style="position: absolute; left: 0; top: 0"
     [hidden]="!foregroundCanvasVisible()"
   >
-    <canvas #foregroundCanvas id="foregroundCanvas"></canvas>
+    <canvas
+      #foregroundCanvas
+      id="foregroundCanvas"
+      (contextlost)="onCanvasContextLost($event)"
+      (contextrestored)="onCanvasContextRestored($event)"
+    ></canvas>
   </div>
 </div>
 

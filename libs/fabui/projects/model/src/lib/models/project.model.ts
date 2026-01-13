@@ -1,4 +1,3 @@
-import { MaterialType } from './project-material-type.model';
 import { ProjectPriority } from './project-priority.model';
 import { ProjectSettings } from './project-settings.model';
 import { ProjectStatus } from './project-status.model';
@@ -21,7 +20,9 @@ export interface Project {
   // External System Integration
   projectSightMode?: 'create' | 'link';
   projectSightPortfolio?: string;
+  projectSightLinkedProjectId?: string;
   trimbleConnectMode?: 'create' | 'link';
+  trimbleConnectLinkedWorkspaceId?: string;
   autoSyncAccess?: boolean;
 
   // Project Identification
@@ -38,7 +39,7 @@ export interface Project {
 
   // Materials & Budget
   primaryMaterial?: string;
-  materialType: MaterialType;
+  materialType: string;
   budget: number;
   spent: number;
   estimatedCompletion: TDateISO; // ISO 8601 string

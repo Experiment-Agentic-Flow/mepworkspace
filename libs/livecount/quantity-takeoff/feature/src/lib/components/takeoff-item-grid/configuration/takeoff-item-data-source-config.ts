@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   QuantityTakeoffOPFSService,
   takeoffManagerLoadedSuccess,
-  QuantityTakeoffPartialState,
+  QuantityTakeoffManagerState,
   ConnectFileItem,
   ChangeSetUpdateRequest,
   PRIMITIVE_FIELDS,
@@ -56,7 +56,7 @@ export class TakeoffItemDataSourceConfig {
 
   constructor(
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private store: Store<QuantityTakeoffPartialState>,
+    private store: Store<QuantityTakeoffManagerState>,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private modelsApi: ModelsApi,
     private estimatesApi: EstimatesApi
