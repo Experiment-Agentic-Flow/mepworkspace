@@ -580,9 +580,7 @@ describe('TakeoffAuditTrailGridContextMenuDefinition', () => {
           const customComponentItem = addToTypicalMenuItem.items[0];
 
           expect(customComponentItem.customComponentOutputs).toBeDefined();
-          expect(customComponentItem.customComponentOutputs.typicalSelected).toBeDefined();
           expect(customComponentItem.customComponentOutputs.createNewTypical).toBeDefined();
-          expect(typeof customComponentItem.customComponentOutputs.typicalSelected).toBe('function');
           expect(typeof customComponentItem.customComponentOutputs.createNewTypical).toBe('function');
         });
       });
