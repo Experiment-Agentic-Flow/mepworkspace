@@ -8,12 +8,13 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-schedules-drawing-thumbnails-list',
   templateUrl: './schedules-drawing-thumbnails-list.component.html',
   styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],  
-  imports: [DxListModule, CommonModule],
+  imports: [DxListModule, CommonModule, TranslocoModule],
   providers: [],
   standalone: true
 })

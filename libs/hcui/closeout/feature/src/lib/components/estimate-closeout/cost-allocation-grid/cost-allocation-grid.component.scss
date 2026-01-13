@@ -1,8 +1,11 @@
-@use 'trimbleThemes/theme.scss' as *;
-
 :host {
   display: block;
   height: 100%;
+}
+
+mep-grid {
+  min-height: 0;
+  overflow: hidden;
 }
 
 :host ::ng-deep #costAllocationGrid {

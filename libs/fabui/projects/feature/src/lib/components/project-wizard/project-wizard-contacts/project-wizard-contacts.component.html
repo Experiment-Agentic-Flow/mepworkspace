@@ -1,0 +1,61 @@
+<form [formGroup]="form" class="wizard-step-form" novalidate>
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Project Team</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Foreman</span>
+        <input type="text" formControlName="foreman" placeholder="Foreman name" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Project Manager</span>
+        <input type="text" formControlName="projectManager" placeholder="Project manager" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Construction Manager</span>
+        <input type="text" formControlName="constructionManager" placeholder="Construction manager" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Superintendent</span>
+        <input type="text" formControlName="superintendent" placeholder="Superintendent" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Field Engineer</span>
+        <input type="text" formControlName="fieldEngineer" placeholder="Field engineer" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Architect</span>
+        <input type="text" formControlName="architect" placeholder="Architect" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">General Contractor</span>
+        <input type="text" formControlName="generalContractor" placeholder="Company name" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">Customer & Shipping Contacts</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Customer Contact</span>
+        <input type="text" formControlName="customerContactPerson" placeholder="Customer representative" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Customer Email</span>
+        <input type="email" formControlName="customerEmail" placeholder="contact@example.com" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Customer Phone</span>
+        <input type="tel" formControlName="customerPhone" placeholder="(555) 123-4567" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Shipping Contact</span>
+        <input type="text" formControlName="shippingContactPerson" placeholder="Dock supervisor" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">Shipping Phone</span>
+        <input type="tel" formControlName="shippingContactPhone" placeholder="(555) 777-8888" />
+      </label>
+    </div>
+  </fieldset>
+</form>

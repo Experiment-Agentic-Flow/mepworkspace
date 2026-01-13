@@ -5,6 +5,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DxListModule } from 'devextreme-angular';
+import { TranslocoModule, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
@@ -39,8 +40,21 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
 
     TestBed.configureTestingModule({      
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, DxListModule, SchedulesDrawingThumbnailsListComponent],
+      imports: [
+        CommonModule, 
+        DxListModule, 
+        SchedulesDrawingThumbnailsListComponent, 
+        TranslocoModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        })
+      ],
       providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'schedules' },
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
         { provide: SchedulesFacade, useValue: schedulesFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
