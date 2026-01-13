@@ -223,7 +223,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup1);
       _assertHelper.CanvasAnnotationLinkStateHelper(group1LinkState);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _typeManualCount, _expectedTotalCount1);
@@ -238,6 +238,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     {
       PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
       PointCoords[] firstManualCountPoint = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
 
       _expectedStyleData = _customStyleData;
       _expectedLinkState = _unlinkedState;
@@ -248,6 +249,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _typeManualCount, _basicDraw5Points);
     }
@@ -366,8 +369,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     public void ThenTheEstimatorUnlinksAFivePointManualCountAnnotationGroup()
     {
       PointCoords[] firstManualCountPoint = { new(85, 85) };
+      PointCoords[] deselectPoint = { new(300, 300) };
 
       _debugToolsSidePanelHelper.UnlinkAnnotaton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPoint);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _basicDraw5Points);
     }
