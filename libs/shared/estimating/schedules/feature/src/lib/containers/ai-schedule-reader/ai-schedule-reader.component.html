@@ -62,7 +62,7 @@
             <mep-selection-rectangle-buttons-manager
               [selectedDrawing]="selectedDrawing()"
               (onSubmit)="onSelectionRectangleSubmit($event)"
-              (onCancel)="onSelectionRectangleCancel()"
+              (onCancel)="onSelectionRectangleCancel($event)"
               [getAiSchedulesSuccess]="getAiSchedulesSuccess"
               [noResultsFound]="noResultsFound"
               [aiSchedules]="aiSchedules"

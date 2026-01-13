@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
+  AiDrawing,
+  AiScheduleItem,
   Count,
   Match,
   MatchSelection,
@@ -210,6 +212,10 @@ export class AutocountFacade {
 
   runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
     this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
+  }
+
+   runAIForSelectedDrawingsV2(estimateId: string, drawingsUrls: AiDrawing[], categories: string[], scheduleItems: AiScheduleItem[]) {
+    this.store.dispatch(AutocountActions.runAIForSelectedDrawingsV2({ estimateId, drawingsUrls, categories, scheduleItems }));
   }
 
   defineAISymbolRequest(area: PatternSearchArea) {
