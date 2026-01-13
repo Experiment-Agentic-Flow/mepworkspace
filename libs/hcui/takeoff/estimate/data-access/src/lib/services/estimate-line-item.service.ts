@@ -80,7 +80,7 @@ export class EstimateLineItemService {
     return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replaceAssembly`, request).pipe(
       tap(() => {
         // Notify when an assembly was replaced
-        if (request && request.assemblyToReplace) {
+        if (request && request.estimateLineItemId) {
           this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
         }
       })
