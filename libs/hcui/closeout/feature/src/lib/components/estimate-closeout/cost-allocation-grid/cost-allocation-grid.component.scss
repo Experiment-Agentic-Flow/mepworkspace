@@ -6,6 +6,9 @@
 }
 
 :host ::ng-deep #noDataInfographic {
+  .infographic-title {
+    margin-top: 10px;
+  }
   .infographic-message {
     text-align: center;
     margin: 10px;

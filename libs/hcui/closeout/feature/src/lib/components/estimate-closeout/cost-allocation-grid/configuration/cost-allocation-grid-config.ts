@@ -47,7 +47,7 @@ export class CostAllocationGridConfig {
         type: 'localStorage'
       },
       noDataInfoGraphic: {
-        imageSrc: 'assets/estimation/images/no-overlays.svg',
+        imageSrc: '',
         title: this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataTitle'),
         message: ' ', // Will be populated dynamically with links
         showOnlyOnInitialLoad: false,
