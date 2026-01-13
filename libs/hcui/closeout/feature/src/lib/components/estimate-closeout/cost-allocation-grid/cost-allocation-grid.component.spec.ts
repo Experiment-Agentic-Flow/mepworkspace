@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Injectable, signal } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -43,6 +44,18 @@ class MockTranslocoService implements Partial<TranslocoService> {
   langChanges$ = of('en');
 }
 
+@Injectable()
+class MockRouter implements Partial<Router> {
+  navigate = jest.fn();
+}
+
+@Injectable()
+class MockActivatedRoute implements Partial<ActivatedRoute> {
+  snapshot = {
+    queryParams: {}
+  } as any;
+}
+
 describe('CostAllocationGridComponent', () => {
   let component: CostAllocationGridComponent;
   let fixture: ComponentFixture<CostAllocationGridComponent>;
@@ -56,6 +69,8 @@ describe('CostAllocationGridComponent', () => {
         { provide: HcuiEstimatesApi, useClass: MockHcuiEstimatesApi },
         { provide: AuthenticateApi, useClass: MockAuthenticateApi },
         { provide: TranslocoService, useClass: MockTranslocoService },
+        { provide: Router, useClass: MockRouter },
+        { provide: ActivatedRoute, useClass: MockActivatedRoute },
       ],
     }).compileComponents();
 
@@ -78,21 +93,38 @@ describe('CostAllocationGridComponent', () => {
       component.ngOnInit();
       expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
     });
-  });
 
-  describe('ngAfterViewInit', () => {
-    it('should call addNoDataText after view initialization', () => {
-      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
-      component.ngAfterViewInit();
-      expect(addNoDataTextSpy).toHaveBeenCalled();
+    it('should emit itemCountChanged with data length', () => {
+      const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
+      component.ngOnInit();
+      expect(emitSpy).toHaveBeenCalledWith(expect.any(Number));
     });
   });
 
-  describe('onResize', () => {
-    it('should call addNoDataText when window is resized', () => {
-      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
-      component.onResize();
-      expect(addNoDataTextSpy).toHaveBeenCalled();
+  describe('ngAfterViewInit', () => {
+    it('should setup MutationObserver for noDataInfographic', (done) => {
+      jest.spyOn(component as any, 'addNoDataText');
+
+      // Create the infographic element before calling ngAfterViewInit
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      const messageElement = document.createElement('div');
+      messageElement.className = 'infographic-message';
+      infographic.appendChild(messageElement);
+
+      component.ngAfterViewInit();
+
+      // Add element to DOM after a short delay to trigger observer
+      setTimeout(() => {
+        document.body.appendChild(infographic);
+
+        // Give observer time to fire
+        setTimeout(() => {
+          expect((component as any).addNoDataText).toHaveBeenCalled();
+          document.body.removeChild(infographic);
+          done();
+        }, 150);
+      }, 50);
     });
   });
 
