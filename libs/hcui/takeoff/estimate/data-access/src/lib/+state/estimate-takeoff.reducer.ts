@@ -84,18 +84,17 @@ export function estimatesTakeoffReducer(
       break;
     }
     case CoreTakeoffAction.takeoffEditSuccess.type: {
-      let auditTrailExpandedDetails = state.auditTrailExpandedRowDetails;
-
-      const index = state.auditTrailExpandedRowDetails.findIndex((item) => item.parentLineItemId === action.id);
-      if (index > -1) {
-        auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
+      const expandedIndex = state.auditTrailExpandedRowDetails.findIndex((item) => item.parentLineItemId === action.id);
+      let updatedAuditTrailExpandedDetails;
+      if (expandedIndex > -1) {
+        updatedAuditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
+        const updatedAssemblyDetails = { ...updatedAuditTrailExpandedDetails[expandedIndex], rowUpdated: true };
+        updatedAuditTrailExpandedDetails.splice(expandedIndex, 1, updatedAssemblyDetails);
       }
 
       state = {
         ...state,
-        auditTrailExpandedRowDetails: auditTrailExpandedDetails,
+        auditTrailExpandedRowDetails: updatedAuditTrailExpandedDetails || state.auditTrailExpandedRowDetails,
         selectedEstimateLineItem: undefined,
       }
       break;
