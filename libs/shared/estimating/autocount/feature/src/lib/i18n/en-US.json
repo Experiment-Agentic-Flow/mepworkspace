@@ -27,7 +27,7 @@
     "repeatSearch": "Repeat Search",
     "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted",
     "AISymbolRecognition": "AI Symbol Recognition",
-    "customAutoCounts": "Other Auto Counts",
+    "customAutoCounts": "Uncategorized",
     "beta": "Beta",
     "suggestSymbolForAIRecognition": "Suggest a symbol for AI recognition",
     "suggestSymbolForAIRecognitionTooltip": "Is a symbol missing from the AI results? Suggest a new symbol to be detected for AI recognition."
