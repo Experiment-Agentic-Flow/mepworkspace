@@ -25,7 +25,6 @@ describe('TypicalContextMenuComponent', () => {
     fixture = TestBed.createComponent(TypicalContextMenuComponent);
     component = fixture.componentInstance;
 
-    // Setup mock data source
     mockDataSource = {
       load: jest.fn().mockResolvedValue([]),
     } as any;
