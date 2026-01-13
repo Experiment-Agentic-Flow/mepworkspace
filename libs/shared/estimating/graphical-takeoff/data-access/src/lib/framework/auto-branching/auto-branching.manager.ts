@@ -31,7 +31,13 @@ export class AutoBranchingManager {
   readonly lengthTakeoffProcessor = inject(LengthTakeoffProcessor);
   readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
 
-  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer: Point) {
+  /*
+   * Connect multiple start points to a single endpoint using auto-branching logic
+   * @param startPointIds - Array of IDs for the start point annotations
+   * @param endpointId - ID of the endpoint annotation
+   * @param pointer - Optional pointer coordinates for UI auto routing branching display, if the pointer is not set then the connection is finalized immediately.
+   */
+  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
     const { startPointsCoords, endpointCoords, pathways, avoidanceAreas } = this.getGeometryDataFromAnnotations(
       endpointId,
       startPointIds
@@ -58,12 +64,16 @@ export class AutoBranchingManager {
       this.lengthTakeoffProcessor.createGroup(points, 'pending');
     });
 
-    this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
-      allRoutes,
-      endpointCoords,
-      pointer,
-      defaultRouteType: this.readRouteType(smallestDistanceRoutes),
-    });
+    if (pointer) {
+      this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
+        allRoutes,
+        endpointCoords,
+        pointer,
+        defaultRouteType: this.readRouteType(smallestDistanceRoutes),
+      });
+    } else {
+      this.lengthTakeoffProcessor.saveAnyPendingGroups();
+    }
   }
 
   private readRouteType(

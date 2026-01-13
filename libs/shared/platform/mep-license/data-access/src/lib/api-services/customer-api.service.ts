@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { CustomerFacade } from '../+state/customer/customer.facade';
 
@@ -17,6 +18,11 @@ export class CustomerApiService implements CustomerApi {
   readonly customer = toSignal(this.customerFacade.customer$);
   readonly customerSelected = this.customerFacade.customerSelected;
   readonly selectedCustomerId = toSignal(this.customerFacade.selectedCustomerId$);
+  readonly customerId$ = this.customerFacade.customer$.pipe(
+    map((customer) => {
+      return customer?.accountId;
+    })
+  );
   readonly sku$ = this.customerFacade.sku$;
 
   constructor(private customerFacade: CustomerFacade) {}

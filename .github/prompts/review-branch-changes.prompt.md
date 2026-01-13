@@ -1,5 +1,6 @@
-mode: 'agent'
-tools: ['codebase']
+---
+agent: 'agent'
+tools: ['search/codebase']
 description: 'Guide for reviewing current branch changes versus develop'
 ---
 

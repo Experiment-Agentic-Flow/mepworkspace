@@ -17,11 +17,12 @@ import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { NodeResponse } from 'trimble-connect-sdk';
-import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersFacade } from './layers.facade';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class LayersEffects implements OnInitEffects {
@@ -34,9 +35,10 @@ export class LayersEffects implements OnInitEffects {
     private actions$: Actions<LayersActions.layersActionsUnion>,
     private organizerService: LayersOrganizerService,
     private layersFacade: LayersFacade,
-    private stateService: LayersStateService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private customerApi: CustomerApi,
+    private estimatesApi: EstimatesApi,
     @Inject(LayersConfig) private layersConfig: LayersConfig
   ) {}
 
@@ -47,7 +49,7 @@ export class LayersEffects implements OnInitEffects {
   initializeLayersForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.initializeLayersForest),
-      withLatestFrom(this.stateService.customerId$),
+      withLatestFrom(this.customerApi.customerId$),
       fetch({
         run: (action, customerId) => {
           const customerLayersForestId = `${this.LAYERS_FOREST_KEY}_${customerId}_${this.layersConfig.environmentType}`;
@@ -64,7 +66,7 @@ export class LayersEffects implements OnInitEffects {
   initializeEstimateTree$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.initializeEstimateTree),
-      withLatestFrom(this.stateService.estimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       fetch({
         run: (action, estimateId) => {
           const estimateTreeId = `${this.LAYERS_TREE_KEY}_${estimateId}`;
@@ -91,7 +93,7 @@ export class LayersEffects implements OnInitEffects {
   checkAndCreateLayersTree$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.checkAndCreateLayersTree),
-      withLatestFrom(this.stateService.customerId$),
+      withLatestFrom(this.customerApi.customerId$),
       switchMap(([action, customerId]) => {
         return this.organizerService.getTree(action.forestId, action.treeId).pipe(
           map((result) => {
@@ -404,7 +406,7 @@ export class LayersEffects implements OnInitEffects {
   initializeLayerTemplatesForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.initializeLayerTemplatesForest),
-      withLatestFrom(this.stateService.customerId$),
+      withLatestFrom(this.customerApi.customerId$),
       map(([action, customerId]) => {
         const customerLayerTemplatesForestId = `${this.LAYER_TEMPLATES_FOREST_KEY}_${customerId}_${this.layersConfig.environmentType}`;
         return LayersActions.initializeLayerTemplatesForestSuccess({ forestId: customerLayerTemplatesForestId });
@@ -455,7 +457,7 @@ export class LayersEffects implements OnInitEffects {
   createLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.createLayerTemplate),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.stateService.customerId$),
+      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.customerApi.customerId$),
       mergeMap(([action, forestId, customerId]) => {
         const treeToCreate: LayerTemplateTreeToCreate = {
           forestId,
@@ -498,7 +500,7 @@ export class LayersEffects implements OnInitEffects {
   updateLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.updateLayerTemplate),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.stateService.customerId$),
+      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.customerApi.customerId$),
       switchMap(([action, forestId, customerId]) => {
         const treeToUpdate: LayerTemplateTreeToUpdate = {
           treeId: action.layerTemplateToUpdate.id,

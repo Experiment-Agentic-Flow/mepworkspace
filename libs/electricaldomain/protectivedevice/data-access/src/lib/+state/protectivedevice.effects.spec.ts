@@ -554,6 +554,56 @@ describe('ProtectivedeviceEffects', () => {
 
       expect(effects.changeDeviceUpdateCombinationOptions$).toBeObservable(expected);
     });
+
+    it('changeDeviceUpdateCombinationOptions -> should handle null currentState and dispatch updateCombinationOptions', () => {
+      const action = ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
+        projectId,
+        ownerId,
+        locationId,
+        currentState: null as any
+      });
+
+      const outcome = ProtectivedeviceActions.updateCombinationOptions({
+        projectId,
+        ownerId,
+        locationId,
+        currentState: null as any
+      });
+
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.changeDeviceUpdateCombinationOptions$).toBeObservable(expected);
+    });
+
+    it('changeDeviceUpdateCombinationOptions -> should handle empty device combination and dispatch updateCombinationOptions', () => {
+      const emptyDeviceCombination: DeviceCombination = {
+        ocpd: null,
+        rcd: null,
+        afdd: null
+      };
+
+      const action = ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
+        projectId,
+        ownerId,
+        locationId,
+        currentState: emptyDeviceCombination
+      });
+
+      const outcome = ProtectivedeviceActions.updateCombinationOptions({
+        projectId,
+        ownerId,
+        locationId,
+        currentState: emptyDeviceCombination
+      });
+
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.changeDeviceUpdateCombinationOptions$).toBeObservable(expected);
+    });
   });
 
   describe('addDevice effect', () => {

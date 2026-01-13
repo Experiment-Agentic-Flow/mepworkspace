@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectListFilterComponent } from './project-list-filter.component';
+import { TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 
 describe('ProjectListFilterComponent', () => {
   let component: ProjectListFilterComponent;
@@ -12,9 +13,21 @@ describe('ProjectListFilterComponent', () => {
     { value: 'date', label: 'Date Created' },
   ];
 
+  const mockTranslocoService = {
+    translate: jest.fn().mockReturnValue('Project Number'),
+    selectTranslate: jest.fn(),
+    getActiveLang: jest.fn().mockReturnValue('en'),
+    setActiveLang: jest.fn(),
+    getLangChanges$: jest.fn(),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectListFilterComponent],
+      providers: [
+        { provide: TranslocoService, useValue: mockTranslocoService },
+        { provide: TRANSLOCO_SCOPE, useValue: null },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectListFilterComponent);
@@ -37,6 +50,10 @@ describe('ProjectListFilterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should inject TranslocoService properly', () => {
+    expect(component['translocoService']).toBeDefined();
   });
 
   describe('Input Signals', () => {
@@ -357,6 +374,11 @@ describe('ProjectListFilterComponent', () => {
     it('should accept MouseEvent in onDocumentClick', () => {
       const mockEvent = new MouseEvent('click');
       expect(() => component.onDocumentClick(mockEvent)).not.toThrow();
+    });
+
+    it('should handle document click without throwing errors', () => {
+      const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+      expect(() => component.onDocumentClick(clickEvent)).not.toThrow();
     });
   });
 

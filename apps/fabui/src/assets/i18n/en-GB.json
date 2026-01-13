@@ -1,55 +1,18 @@
 {
-  "helloWorld": "Hello, world!",
+  "home": {
+    "title": "Welcome to Corsa",
+    "subtitle": "Your fabrication management solution",
+    "welcomeMessage": "Get started by exploring the navigation menu or selecting a project."
+  },
   "menu": {
     "projects": "Projects",
     "settings": "Settings",
     "home": "Home"
   },
-  "projects": {
-    "title": "Projects",
-    "subtitle": "Manage your fabrication projects and track progress",
-    "newProject": "New Project",
-    "createNewProject": "Create New Project",
-    "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
-    "quickCreate": "Quick Create",
-    "advanced": "Advanced",
-    "activeProjects": "Active Projects",
-    "totalAssemblies": "Total Assemblies",
-    "avgCompletion": "Avg. Completion"
-  },
-  "takeoff": {
-    "footer": {
-      "keyboardShortcuts": "Keyboard Shortcuts"
-    }
-  },
-  "sharedGraphicalTakeoffFeature": {
-    "takeoff": {
-      "keyboardShortcuts": "Keyboard Shortcuts"
-    }
-  },
-  "settingsMenu": {
-    "termsOfService": "Terms of Service",
-    "signOut": "Sign Out",
-    "signOutConfirm": "Are you sure you want to sign out?",
-    "signOutCancel": "Cancel",
-    "amp": "Account Management",
-    "myContent": "My Content",
-    "companySettings": "Company Settings",
-    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
-    "contacts": "Contacts",
-    "manageAccount": "Manage Account",
-    "setMcaaToken": "Set MCAA Token",
-    "updateMcaaToken": "Update MCAA Token",
-    "tooltip": {
-      "mainMenu": "Main menu",
-      "home": "Home",
-      "help": "Help",
-      "profile": "Profile",
-      "mcaaTokenExpired": "MCAA token expired"
-    },
-    "userSettings": "User Settings"
-  },
   "calendar": {
     "today": "Today"
+  },
+  "settingsMenu": {
+    "userSettings": "User Settings"
   }
 }
