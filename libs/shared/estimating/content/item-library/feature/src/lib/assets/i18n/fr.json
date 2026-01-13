@@ -79,7 +79,8 @@
     "catalogNumber": "Référence catalogue",
     "priceQuantity": "Unité de prix",
     "laborQuantity": "Unité de travail",
-    "priceCode": "Code de prix"
+    "priceCode": "Code de prix",
+    "priceCodeMaxLengthError": "La valeur ne peut pas dépasser 14 caractères."
   },
   "itemLibraryToolbar": {
     "trimbleLibrary": "Bibliothèque Trimble",
