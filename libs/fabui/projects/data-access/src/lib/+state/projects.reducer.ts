@@ -1,8 +1,8 @@
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { createReducer, on } from '@ngrx/store';
-import { Project } from './../../../../model/src/lib/models/project.model'; //add path to tsconfig
 import * as ProjectsActions from './projects.actions';
 
-export const PROJECTS_FEATURE_KEY = 'projectsDataAccess';
+export const PROJECTS_FEATURE_KEY = 'fabProjects';
 
 export interface ProjectsState {
   projects: Project[];
@@ -31,15 +31,18 @@ export const projectsReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(ProjectsActions.getProjectsSuccess, (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
-    ...state,
-    projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
-    totalProjectCount: totalCount,
-    totalActiveProjects: totalActiveProjects,
-    totalAvgCompletion: totalAvgCompletion,
-    loading: false,
-    error: null,
-  })),
+  on(
+    ProjectsActions.getProjectsSuccess,
+    (state, { projects, totalCount, totalActiveProjects, totalAvgCompletion, append }) => ({
+      ...state,
+      projects: append ? [...state.projects, ...projects] : projects, // Append if loading more pages
+      totalProjectCount: totalCount,
+      totalActiveProjects: totalActiveProjects,
+      totalAvgCompletion: totalAvgCompletion,
+      loading: false,
+      error: null,
+    })
+  ),
   on(ProjectsActions.getProjectsFailure, (state, { error }) => ({
     ...state,
     loading: false,
@@ -55,6 +58,7 @@ export const projectsReducer = createReducer(
   on(ProjectsActions.createProjectSuccess, (state, { project }) => ({
     ...state,
     projects: [...state.projects, project],
+    totalProjectCount: state.totalProjectCount + 1,
     loading: false,
     error: null,
   })),

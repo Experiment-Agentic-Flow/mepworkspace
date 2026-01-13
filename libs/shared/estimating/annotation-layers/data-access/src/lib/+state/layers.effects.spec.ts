@@ -19,19 +19,21 @@ import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
-import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersEffects } from './layers.effects';
 import { LayersFacade } from './layers.facade';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('LayersEffects', () => {
   let actions: Observable<any>;
   let effects: LayersEffects;
   let layersFacade: LayersFacade;
   let layersOrganizerService: LayersOrganizerService;
-  let stateService: LayersStateService;
+  let customerApi: CustomerApi;
+  let estimatesApi: EstimatesApi;
   let toastService: MepToastService;
 
   const LAYERS_MOCK: LayerNode[] = [
@@ -52,10 +54,13 @@ describe('LayersEffects', () => {
   ];
 
   beforeEach(() => {
-    stateService = MockService(LayersStateService, {
-      accessToken$: of('token'),
+
+    customerApi = MockService(CustomerApi, {
       customerId$: of('customerId'),
-      estimateId$: of('estimateId'),
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of('estimateId'),
     });
 
     const layersConfig: LayersConfig = <any>{
@@ -89,7 +94,8 @@ describe('LayersEffects', () => {
       ],
       providers: [
         LayersEffects,
-        { provide: LayersStateService, useFactory: () => stateService },
+        { provide: CustomerApi, useFactory: () => customerApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: LayersOrganizerService, useValue: layersOrganizerService },
         { provide: LayersFacade, useFactory: () => layersFacade },

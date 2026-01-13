@@ -6,6 +6,8 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromDistributorManagement from './+state/distributor-management.reducer';
 import { DistributorManagementEffects } from './+state/distributor-management.effects';
 import { DistributorManagementFacade } from './+state/distributor-management.facade';
+import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
+import { DistributorManagementApiService } from './api-services/distributor-management-api.service';
 
 @NgModule({
   imports: [
@@ -17,7 +19,8 @@ import { DistributorManagementFacade } from './+state/distributor-management.fac
     EffectsModule.forFeature([DistributorManagementEffects])
   ],
   providers: [
-    DistributorManagementFacade
+    DistributorManagementFacade,
+    { provide: DistributorManagementApi, useExisting: DistributorManagementApiService }
   ],
 })
 export class SharedContentDistributorManagementDataAccessModule { }

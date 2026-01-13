@@ -28,7 +28,7 @@
           "error",
           {
             "type": "element",
-            "prefix": "mep",
+            "prefix": "fabui",
             "style": "kebab-case"
           }
         ],
@@ -36,7 +36,7 @@
           "error",
           {
             "type": "attribute",
-            "prefix": "mep",
+            "prefix": "fabui",
             "style": "camelCase"
           }
         ],

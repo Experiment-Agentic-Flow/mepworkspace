@@ -1,5 +1,15 @@
 {
-	"projects":{
-		"title": "Projects (en-US.json)"
-	}
+  "title": "Projects",
+  "subtitle": "Manage your fabrication projects and track progress",
+  "newProject": "New Project",
+  "createNewProject": "Create New Project",
+  "createNewProjectSubtitle": "Add a new fabrication project to your workspace",
+  "quickCreate": "Quick Create",
+  "advanced": "Advanced",
+  "activeProjects": "Active Projects",
+  "totalAssemblies": "Total Assemblies",
+  "avgCompletion": "Avg. Completion",
+  "filter": {
+    "projectNumber": "Project Number"
+  }
 }

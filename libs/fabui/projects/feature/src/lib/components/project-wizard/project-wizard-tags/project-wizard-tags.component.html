@@ -1,0 +1,29 @@
+<form [formGroup]="form" class="wizard-step-form" novalidate>
+  <div class="wizard-step-form__input-row">
+    <label class="wizard-step-form__field">
+      <span class="wizard-step-form__label">Add Tag</span>
+      <input
+        type="text"
+        formControlName="tag"
+        placeholder="Example: healthcare, prefabrication, east-region"
+        (keydown)="onTagInputKeydown($event)"
+      />
+    </label>
+    <button type="button" class="wizard-step-form__add" (click)="addTag()">Add</button>
+  </div>
+
+  @if (tags().length === 0) {
+    <p class="wizard-step-form__empty">No tags yet. Add tags to improve searchability and filtering.</p>
+  }
+
+  @if (tags().length > 0) {
+    <ul class="wizard-step-form__chip-list">
+      @for (tag of tags(); track tag) {
+        <li class="wizard-step-form__chip">
+          <span>{{ tag }}</span>
+          <button type="button" aria-label="Remove tag {{ tag }}" (click)="removeTag(tag)">×</button>
+        </li>
+      }
+    </ul>
+  }
+</form>
