@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
-import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import {
+  getIsDownloading,
+  getReloadFileUploadsGrid,
+  MaterialsGptUploadsFacade,
+} from '@hcworkspace/materials-gpt/feedme/data-access';
+import { UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -14,6 +18,8 @@ import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
 import CustomStore from 'devextreme/data/custom_store';
 import { UploadsGridSearchComponent } from '../uploads-grid-search/uploads-grid-search.component';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { PdfPreviewPopupComponent } from '../pdf-preview-popup/pdf-preview-popup.component';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -30,6 +36,7 @@ import { UploadsGridSearchComponent } from '../uploads-grid-search/uploads-grid-
     UploadStatusTooltipPipe,
     DocumentTypeIconPipe,
     UploadsGridSearchComponent,
+    PdfPreviewPopupComponent,
   ],
 })
 export class UploadsGridComponent implements OnInit {
@@ -44,6 +51,11 @@ export class UploadsGridComponent implements OnInit {
   deleteFileId: number;
   searchEnabled: boolean = false;
   searchText: string = '';
+  DocumentType = DocumentType;
+  showPdfPreviewPopup: boolean = false;
+  pdfBytes: ArrayBuffer | null = null;
+  isDownloading: boolean = false;
+  previewFileName: string | null = null;
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
@@ -54,6 +66,8 @@ export class UploadsGridComponent implements OnInit {
   ngOnInit(): void {
     this.subscribeToReloadUploads();
     this.subscribeToToggleSearch();
+    this.subscribeToDownload();
+    this.subscribeToFilePreview();
     this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
       this.totalResultCount = count;
       this.totalResultCountChange.emit(count);
@@ -88,6 +102,16 @@ export class UploadsGridComponent implements OnInit {
     this.dataSource = this.uploadsFacade.getGridDataSource(undefined, searchText);
   }
 
+  preview(event: RowClickEvent): void {
+    this.showPdfPreviewPopup = true;
+    this.uploadsFacade.previewFile(event.data.id);
+    this.previewFileName = event.data.fileName;
+  }
+
+  download(event: RowClickEvent): void {
+    this.uploadsFacade.downloadFile(event.data.id, event.data.fileName);
+  }
+
   private subscribeToReloadUploads(): void {
     this.store
       .select(getReloadFileUploadsGrid)
@@ -110,5 +134,28 @@ export class UploadsGridComponent implements OnInit {
       .subscribe((toggleUploadsGridSearch) => {
         this.searchEnabled = toggleUploadsGridSearch;
       });
+  }
+
+  private subscribeToDownload(): void {
+    this.store
+      .select(getIsDownloading)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDownloading) => {
+        this.isDownloading = isDownloading;
+      });
+  }
+
+  private subscribeToFilePreview(): void {
+    this.uploadsFacade.previewFile$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((previewFile) => {
+      if (previewFile.fileBytes) {
+        this.pdfBytes = previewFile.fileBytes;
+      }
+    });
+  }
+
+  closePdfPreviewPopup(): void {
+    this.showPdfPreviewPopup = false;
+    this.pdfBytes = null;
+    this.previewFileName = null;
   }
 }

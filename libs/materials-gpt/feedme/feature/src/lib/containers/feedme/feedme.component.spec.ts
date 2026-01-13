@@ -48,6 +48,7 @@ describe('FeedmeComponent', () => {
       resetUploadsGridSearch: jest.fn(),
       toggleUploadsGridSearch$: of(false),
       toggleUploadsGridSearch: jest.fn(),
+      previewFile$: of(null),
     };
 
     uploadsService = {

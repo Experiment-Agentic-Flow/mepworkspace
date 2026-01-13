@@ -10,10 +10,11 @@ export enum ToastMessage {
   FailedToUpload = 'was failed to upload.',
   FailedToLoad = 'Unable to load uploads. Please try again later.',
   Deleted = 'was deleted.',
+  Downloading = 'is downloading. Do not close the window.',
 }
 
 export enum ActionType {
-  Downloaded = 'Downloaded',
+  Downloading = 'Downloading',
   Uploaded = 'Uploaded',
   Uploading = 'Uploading',
   Loading = 'Loading',

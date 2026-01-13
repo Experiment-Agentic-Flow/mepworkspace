@@ -17,7 +17,13 @@ export class UploadsService {
     return this.httpClient.post<FormData>(`${this.baseUri}/fileUploads`, formData);
   }
 
-  getFileUploads(pageSize: number, pageNumber: number, sortBy: string, sortDirection: string, searchText?: string): Observable<HttpResponse<Paginated<UploadFile>>> {
+  getFileUploads(
+    pageSize: number,
+    pageNumber: number,
+    sortBy: string,
+    sortDirection: string,
+    searchText?: string
+  ): Observable<HttpResponse<Paginated<UploadFile>>> {
     const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}&sortBy=${sortBy}&sortDirection=${sortDirection}${searchText ? `&searchText=${searchText}` : ''}`;
     return this.httpClient.get<Paginated<UploadFile>>(url, {
       observe: 'response',
@@ -31,5 +37,11 @@ export class UploadsService {
   getCatalogSuppliers(pageSize: number, pageNumber: number): Observable<Paginated<CatalogSupplier>> {
     const url = `${this.baseUri}/catalogSuppliers?pageSize=${pageSize}&pageNumber=${pageNumber}`;
     return this.httpClient.get<Paginated<CatalogSupplier>>(url);
+  }
+
+  getFileStream(fileUploadId: number): Observable<string | ArrayBuffer> {
+    return this.httpClient.get(`${this.baseUri}/fileUploads/${fileUploadId}/content`, {
+      responseType: 'arraybuffer',
+    });
   }
 }

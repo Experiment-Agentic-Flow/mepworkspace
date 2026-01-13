@@ -130,4 +130,17 @@ describe('MaterialsGptUploadsFacade', () => {
     facade.resetUploadsGridSearch();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetUploadsGridSearch());
   });
+
+  it('should dispatch downloadFile action', () => {
+    const fileId = 1;
+    const fileName = 'test.txt';
+    facade.downloadFile(fileId, fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.downloadFile({ fileId, fileName }));
+  });
+
+  it('should dispatch previewFile action', () => {
+    const fileId = 1;
+    facade.previewFile(fileId);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.previewFile({ fileId }));
+  });
 });

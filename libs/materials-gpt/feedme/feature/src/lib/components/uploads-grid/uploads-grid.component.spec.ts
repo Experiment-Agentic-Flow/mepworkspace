@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadsGridComponent } from './uploads-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { DxiColumnModule } from 'devextreme-angular/ui/nested';
@@ -39,6 +39,9 @@ describe('UploadsGridComponent', () => {
       getGridDataSource: jest.fn(),
       resetUploadsGridSearch: jest.fn(),
       toggleUploadsGridSearch$: of(false),
+      previewFile$: of(null),
+      previewFile: jest.fn(),
+      downloadFile: jest.fn(),
     };
 
     storeStub = {
@@ -170,5 +173,52 @@ describe('UploadsGridComponent', () => {
     component.searchTextChange('testsearch');
     expect(uploadsFacade.getGridDataSource).toHaveBeenCalledWith(undefined, 'testsearch');
     expect(component.dataSource).toBe('mockDataSource');
+  });
+
+  it('should set showPdfPreviewPopup, call uploadsFacade.previewFile, and set previewFileName on preview()', () => {
+    const event = { data: { id: 123, fileName: 'test.pdf' } } as any;
+    const previewFileSpy = jest.spyOn(uploadsFacade, 'previewFile');
+    component.showPdfPreviewPopup = false;
+    component.previewFileName = null;
+    component.preview(event);
+    expect(component.showPdfPreviewPopup).toBe(true);
+    expect(previewFileSpy).toHaveBeenCalledWith(123);
+    expect(component.previewFileName).toBe('test.pdf');
+  });
+
+  it('should call uploadsFacade.downloadFile with correct arguments on download()', () => {
+    const event = { data: { id: 456, fileName: 'file.csv' } } as any;
+    const downloadFileSpy = jest.spyOn(uploadsFacade, 'downloadFile');
+    component.download(event);
+    expect(downloadFileSpy).toHaveBeenCalledWith(456, 'file.csv');
+  });
+
+  it('should reset showPdfPreviewPopup, pdfBytes, and previewFileName on closePdfPreviewPopup()', () => {
+    component.showPdfPreviewPopup = true;
+    component.pdfBytes = new ArrayBuffer(8);
+    component.previewFileName = 'test.pdf';
+    component.closePdfPreviewPopup();
+    expect(component.showPdfPreviewPopup).toBe(false);
+    expect(component.pdfBytes).toBeNull();
+    expect(component.previewFileName).toBeNull();
+  });
+
+  it('should set pdfBytes when previewFile$ emits an object with fileBytes', () => {
+    const testBytes = new Uint8Array([1, 2, 3]).buffer;
+    uploadsFacade.previewFile$ = of({ fileBytes: testBytes });
+    fixture = TestBed.createComponent(UploadsGridComponent);
+    component = fixture.componentInstance;
+    component.dataGrid = {
+      instance: {
+        pageIndex: jest.fn(),
+        refresh: jest.fn(),
+        updateDimensions: jest.fn(),
+        clearSorting: jest.fn(),
+        columnOption: jest.fn(),
+      },
+    } as unknown as DxDataGridComponent;
+    fixture.detectChanges();
+    // Assert
+    expect(component.pdfBytes).toBe(testBytes);
   });
 });

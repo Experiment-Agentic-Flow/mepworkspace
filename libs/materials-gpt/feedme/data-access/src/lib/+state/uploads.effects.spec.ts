@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { MaterialsGptUploadsEffects } from './uploads.effects';
 import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
@@ -136,6 +136,7 @@ describe('UploadsEffects', () => {
       uploadFiles: jest.fn().mockReturnValue(of({})),
       deleteFile: jest.fn().mockReturnValue(of({})),
       getCatalogSuppliers: jest.fn().mockReturnValue(of({})),
+      getFileStream: jest.fn().mockReturnValue(of({})),
     };
 
     TestBed.configureTestingModule({
@@ -206,7 +207,13 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: 'test' })
+        UploadsActions.loadFileUploads({
+          pageSize: 15,
+          pageNumber: 1,
+          sortBy: 'dateUploaded',
+          sortDirection: 'asc',
+          searchText: 'test',
+        })
       );
       expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc', 'test');
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
@@ -227,7 +234,13 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: undefined })
+        UploadsActions.loadFileUploads({
+          pageSize: 15,
+          pageNumber: 1,
+          sortBy: 'dateUploaded',
+          sortDirection: 'asc',
+          searchText: undefined,
+        })
       );
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse }));
     });
@@ -237,7 +250,13 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: undefined })
+        UploadsActions.loadFileUploads({
+          pageSize: 15,
+          pageNumber: 1,
+          sortBy: 'dateUploaded',
+          sortDirection: 'asc',
+          searchText: undefined,
+        })
       );
       expect(result).toEqual(UploadsActions.loadFileUploadsFailure({ errorMessage: error }));
     });
@@ -336,6 +355,7 @@ describe('UploadsEffects', () => {
       done();
     });
   });
+
   it('should NOT append CatalogSupplierId for non-Catalog type', (done) => {
     const files = [new File(['a'], 'a.txt')];
     const documentType = 'Invoice';
@@ -349,6 +369,119 @@ describe('UploadsEffects', () => {
       expect(uploadSpy).toHaveBeenCalled();
       expect(action).toEqual(UploadsActions.uploadFilesComplete({ results: [{ fileName: 'a.txt', success: true }] }));
       done();
+    });
+  });
+
+  describe('downloadFile$', () => {
+    it('should call service, create CSV blob, trigger anchor click, revoke url, and dispatch success', (done) => {
+      const fileId = 1;
+      const fileName = 'export.csv';
+      const csvText = 'a,b\n1,2\n';
+
+      (uploadsService.getFileStream as jest.Mock).mockReturnValue(of(csvText));
+
+      // JSDOM doesn't implement these by default
+      if (!('createObjectURL' in URL)) {
+        Object.defineProperty(URL, 'createObjectURL', { value: jest.fn(), writable: true });
+      }
+      if (!('revokeObjectURL' in URL)) {
+        Object.defineProperty(URL, 'revokeObjectURL', { value: jest.fn(), writable: true });
+      }
+
+      const createObjectURLSpy = jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+      const revokeObjectURLSpy = jest.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+      const appendChildSpy = jest.spyOn(document.body, 'appendChild');
+      const removeChildSpy = jest.spyOn(document.body, 'removeChild');
+
+      const realCreateElement = document.createElement.bind(document);
+      const clickMock = jest.fn();
+
+      const createElementSpy = jest.spyOn(document, 'createElement').mockImplementation(((tagName: string) => {
+        const el = realCreateElement(tagName);
+        if (tagName.toLowerCase() === 'a') {
+          (el as HTMLAnchorElement).click = clickMock as any;
+        }
+        return el;
+      }) as any);
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.downloadFileSuccess({ file: undefined }));
+        expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
+
+        expect(createObjectURLSpy).toHaveBeenCalledTimes(1);
+        const blobArg = createObjectURLSpy.mock.calls[0][0] as Blob;
+        expect(blobArg).toBeInstanceOf(Blob);
+        expect(blobArg.type).toBe('text/csv');
+
+        expect(createElementSpy).toHaveBeenCalledWith('a');
+        expect(clickMock).toHaveBeenCalledTimes(1);
+
+        expect(appendChildSpy).toHaveBeenCalledTimes(1);
+        expect(removeChildSpy).toHaveBeenCalledTimes(1);
+
+        const appendedNode = appendChildSpy.mock.calls[0][0] as HTMLAnchorElement;
+        expect(appendedNode.tagName.toLowerCase()).toBe('a');
+        expect(appendedNode.href).toBe('blob:mock-url');
+        expect(appendedNode.download).toBe(fileName);
+
+        expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
+
+        done();
+      });
+
+      actions$.next(UploadsActions.downloadFile({ fileId, fileName }));
+      actions$.complete();
+    });
+
+    it('should dispatch failure when service errors', (done) => {
+      const fileId = 1;
+      const fileName = 'export.csv';
+      const error = { message: 'error' };
+
+      jest.spyOn(uploadsService, 'getFileStream').mockReturnValue(throwError(() => error));
+
+      actions$.next(UploadsActions.downloadFile({ fileId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.downloadFileFailure({ errorMessage: error.message }));
+        expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
+        done();
+      });
+    });
+  });
+
+  describe('previewFile$', () => {
+    it('should dispatch success with ArrayBuffer when service returns bytes', (done) => {
+      const fileId = 1;
+      const buffer = new ArrayBuffer(8);
+
+      jest.spyOn(uploadsService, 'getFileStream').mockReturnValue(of(buffer));
+
+      actions$.next(UploadsActions.previewFile({ fileId }));
+
+      effects.previewFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.previewFileSuccess({ fileBytes: buffer }));
+        expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
+        done();
+      });
+    });
+
+    it('should dispatch failure when service errors', (done) => {
+      const error = { message: 'error' };
+
+      jest.spyOn(uploadsService, 'getFileStream').mockReturnValue(throwError(() => error));
+
+      effects.previewFile$.subscribe((action) => {
+        expect(action).toEqual(
+          UploadsActions.previewFileFailure({
+            errorMessage: error.message,
+          })
+        );
+        done();
+      });
+
+      actions$.next(UploadsActions.previewFile({ fileId: 1 }));
     });
   });
 });
