@@ -136,7 +136,25 @@ describe('SummaryGridComponent', () => {
     const dialogServiceStub = MockService(MepDialogService);
 
     const distributorManagementApiStub = MockService(DistributorManagementApi, {
-      loadedRelationships$: of({ items: [{ id: '1', distributorName: 'Test Distributor' }], totalCount: 1 }),
+      loadedRelationships$: of({
+        items: [
+          {
+            id: '1',
+            distributorName: 'Test Distributor',
+            distributor: {} as any,
+            contractor: {} as any,
+            status: 'Approved' as any,
+            statusUtc: new Date().toISOString(),
+            erpVendorCode: 'TEST001',
+          },
+        ],
+        totalCount: 1,
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 100,
+      }),
       loadRelationships: jest.fn(),
     });
 
@@ -1963,7 +1981,7 @@ describe('SummaryGridComponent', () => {
       // The implementation treats null as "no relationships"
       expect(tooltipEmissions.length).toEqual(0);
       expect(disableEmissions.length).toBeGreaterThan(0);
-      
+
       // Should show "no approved distributors" message when relationships is null
       expect(translocoService.translate).not.toHaveBeenCalledWith('newSummary.pricing.noApprovedDistributors');
       expect(disableEmissions[disableEmissions.length - 1]).toBe(true); // Button should be disabled
