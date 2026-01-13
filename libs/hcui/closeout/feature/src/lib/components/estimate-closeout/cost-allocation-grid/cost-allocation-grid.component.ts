@@ -2,7 +2,6 @@ import { Component, OnInit, AfterViewInit, ViewChild, inject, TemplateRef, ViewC
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import * as $ from 'jquery';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -105,66 +104,20 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   }
 
   private addNoDataText(): void {
-    const dataSource = this.gridOptions?.dataSource;
-    const isEmpty = Array.isArray(dataSource) ? dataSource.length === 0 : true;
+    const messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!messageElement || messageElement.querySelector('a')) return;
 
-    if (isEmpty) {
-      // Retry mechanism to ensure mep-infographic is fully rendered
-      let retryCount = 0;
-      const maxRetries = 10;
+    const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
+    const createLink = (textKey: string, route: string) =>
+      `<a class="link" href="javascript:;" onclick="this.dispatchEvent(new CustomEvent('navigate', {detail: '${route}', bubbles: true}))">${t(textKey)}</a>`;
 
-      const tryAddLinks = () => {
-        const infographic = document.getElementById('noDataInfographic');
-        const messageElement = infographic?.querySelector('.infographic-message');
+    const message = `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
+      `${createLink('links.rentalEquipment', '/estimate-closeout/rental-equipment')}, ` +
+      `${createLink('links.generalExpenses', '/estimate-closeout/general-expenses')}, ` +
+      `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
+      `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-        if (messageElement) {
-          // Check if links are already added
-          if (messageElement.querySelector('a')) {
-            return;
-          }
-
-          const links = [
-            { text: this.translocoService.translate('closeoutFeature.costAllocationGrid.links.indirectLabor'), route: '/estimate-closeout/labor' },
-            { text: this.translocoService.translate('closeoutFeature.costAllocationGrid.links.rentalEquipment'), route: '/estimate-closeout/rental-equipment' },
-            { text: this.translocoService.translate('closeoutFeature.costAllocationGrid.links.generalExpenses'), route: '/estimate-closeout/general-expenses' },
-            { text: this.translocoService.translate('closeoutFeature.costAllocationGrid.links.subContractors'), route: '/estimate-closeout/sub-contractors' },
-          ];
-
-          const fragment = document.createDocumentFragment();
-          fragment.append(this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataDescriptionPrefix') + ' ');
-
-          links.forEach((link, index) => {
-            const anchor = document.createElement('a');
-            anchor.className = 'link';
-            anchor.href = 'javascript:;';
-            anchor.textContent = link.text;
-            anchor.onclick = () => this.router.navigate([link.route]);
-            fragment.append(anchor);
-
-            if (index < links.length - 1) {
-              fragment.append(', ');
-            }
-          });
-
-          fragment.append(' ' + this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataDescriptionOr') + ' ');
-
-          const quotesLink = document.createElement('a');
-          quotesLink.className = 'link';
-          quotesLink.href = 'javascript:;';
-          quotesLink.textContent = this.translocoService.translate('closeoutFeature.costAllocationGrid.links.quotes');
-          quotesLink.onclick = () => this.router.navigate(['/estimate-closeout/quotes']);
-          fragment.append(quotesLink);
-          fragment.append('.');
-
-          messageElement.innerHTML = '';
-          messageElement.appendChild(fragment);
-        } else if (retryCount < maxRetries) {
-          retryCount++;
-          setTimeout(tryAddLinks, 50);
-        }
-      };
-
-      setTimeout(tryAddLinks, 50);
-    }
+    messageElement.innerHTML = message;
+    messageElement.addEventListener('navigate', (e: any) => this.router.navigate([e.detail]));
   }
 }
