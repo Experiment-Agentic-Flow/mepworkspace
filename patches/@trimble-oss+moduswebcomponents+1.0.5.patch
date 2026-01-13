@@ -1,0 +1,45 @@
+diff --git a/node_modules/@trimble-oss/moduswebcomponents/components/p-X1tirp06.js b/node_modules/@trimble-oss/moduswebcomponents/components/p-X1tirp06.js
+index 89f9cd9..eac89d7 100644
+--- a/node_modules/@trimble-oss/moduswebcomponents/components/p-X1tirp06.js
++++ b/node_modules/@trimble-oss/moduswebcomponents/components/p-X1tirp06.js
+@@ -511,9 +511,19 @@ var addStyle = (styleContainerNode, cmpMeta, mode) => {
+               );
+             } else if ("host" in styleContainerNode) {
+               if (supportsConstructableStylesheets) {
+-                const stylesheet = new CSSStyleSheet();
+-                stylesheet.replaceSync(style);
+-                styleContainerNode.adoptedStyleSheets = [stylesheet, ...styleContainerNode.adoptedStyleSheets];
++                try {
++                  const stylesheet = new CSSStyleSheet();
++                  stylesheet.replaceSync(style);
++                  styleContainerNode.adoptedStyleSheets = [stylesheet, ...styleContainerNode.adoptedStyleSheets];
++                } catch (e) {
++                  // Fallback if adoptedStyleSheets fails (e.g., in Vite dev mode)
++                  const existingStyleContainer = styleContainerNode.querySelector("style");
++                  if (existingStyleContainer) {
++                    existingStyleContainer.innerHTML = style + existingStyleContainer.innerHTML;
++                  } else {
++                    styleContainerNode.prepend(styleElm);
++                  }
++                }
+               } else {
+                 const existingStyleContainer = styleContainerNode.querySelector("style");
+                 if (existingStyleContainer) {
+@@ -537,8 +547,15 @@ var addStyle = (styleContainerNode, cmpMeta, mode) => {
+           appliedStyles.add(scopeId2);
+         }
+       }
+-    } else if (!styleContainerNode.adoptedStyleSheets.includes(style)) {
+-      styleContainerNode.adoptedStyleSheets = [...styleContainerNode.adoptedStyleSheets, style];
++    } else {
++      try {
++        if (!styleContainerNode.adoptedStyleSheets.includes(style)) {
++          styleContainerNode.adoptedStyleSheets = [...styleContainerNode.adoptedStyleSheets, style];
++        }
++      } catch (e) {
++        // Fallback if adoptedStyleSheets fails (e.g., in Vite dev mode)
++        // Style already applied in first pass, so we can safely ignore
++      }
+     }
+   }
+   return scopeId2;
