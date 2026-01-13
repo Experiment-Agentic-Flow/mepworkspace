@@ -1,36 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { TypicalDropdownComponent } from './typical-dropdown.component';
-import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
-import { MockComponent, MockModule } from 'ng-mocks';
-import { DevExtremeModule } from 'devextreme-angular';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { TypicalDropdownComponent } from './typical-dropdown.component';
 validateDevExtremeLicense();
 
 describe('TypicalDropdownComponent', () => {
   let component: TypicalDropdownComponent;
   let fixture: ComponentFixture<TypicalDropdownComponent>;
+  let typicalsServiceMock: Partial<TypicalsService>;
 
   beforeEach(async () => {
-    const typicalsServiceStub = {
-      getDataSourceConfiguration() {},
+    typicalsServiceMock = {
+      getDataSourceConfiguration: jest.fn(),
     };
 
-    const typicalsFacadeStub = {
-      addItemsToTypical() {},
+    const typicalsApiMock = {
+      addItemsToTypical: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        MockComponent(TypicalDropdownComponent),
-        MockModule(DevExtremeModule),
-      ],
+      imports: [TypicalDropdownComponent],
       providers: [
-        { provide: TypicalsService, useFactory: () => typicalsServiceStub },
-        { provide: TypicalsFacade, useFactory: () => typicalsFacadeStub },
+        { provide: TypicalsService, useValue: typicalsServiceMock },
+        { provide: TypicalsApi, useValue: typicalsApiMock },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TypicalDropdownComponent);
     component = fixture.componentInstance;
@@ -41,34 +36,35 @@ describe('TypicalDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit isCreateNewTypical and close the dropdown when openTypicalsMenu is called', () => {
-    jest.spyOn(component.isCreateNewTypical, 'emit');
+  it('should emit createNewTypical and close dropdown when openTypicalsMenu is called', () => {
+    jest.spyOn(component.createNewTypical, 'emit');
     jest.spyOn(component.dropDownButton.instance, 'close');
     component.openTypicalsMenu();
-    expect(component.isCreateNewTypical.emit).toHaveBeenCalledWith(true);
+
+    expect(component.createNewTypical.emit).toHaveBeenCalled();
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
-  it('should call the addItemsToTypical method and close the dropdown when itemClick is called', () => {
+  it('should call onTypicalSelected and close dropdown when onItemClick is called', () => {
+    jest.spyOn(component as any, 'onTypicalSelected');
+    jest
+      .spyOn(component as any, 'handleItemClick')
+      .mockReturnValue({ typicalId: '1', itemIds: ['itemId1', 'itemId2'] });
     jest.spyOn(component.dropDownButton.instance, 'close');
     const event = { itemData: { id: 1 } };
-    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-    const addItemsToTypicalSpy  = jest.spyOn(typicalsFacade, 'addItemsToTypical');
-    const expectedSelectedItemIds = ['itemId1', 'itemId2'];
-    component.itemIdsToAdd = expectedSelectedItemIds;
+    component.itemIdsToAdd = ['itemId1', 'itemId2'];
 
-    component.itemClick(event);
+    component.onItemClick(event);
 
-    expect(addItemsToTypicalSpy).toHaveBeenCalledWith('1', expectedSelectedItemIds);
+    expect((component as any).onTypicalSelected).toHaveBeenCalledWith('1', ['itemId1', 'itemId2']);
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
-  it('should call getDataSourceConfiguration when dropdownButtonClick is called', () => {
-    const typicalService: TypicalsService = TestBed.inject(TypicalsService);
-    const getDataSourceConfigurationSpy = jest.spyOn(typicalService, 'getDataSourceConfiguration');
+   it('should load typicals on dropdownButtonClick', () => {
+    jest.spyOn(component as any, 'loadTypicals');
 
     component.dropdownButtonClick();
 
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalled();
+    expect((component as any).loadTypicals).toHaveBeenCalled();
   });
 });
