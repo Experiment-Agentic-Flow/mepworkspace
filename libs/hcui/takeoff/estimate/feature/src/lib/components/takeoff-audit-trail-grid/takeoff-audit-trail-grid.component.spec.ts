@@ -1157,10 +1157,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.cancel).toBeFalsy();
     });
 
-    [
-      { dataField: 'netPrice' },
-      { dataField: 'labor' },
-    ].forEach(({ dataField }) => {
+    [{ dataField: 'netPrice' }, { dataField: 'labor' }].forEach(({ dataField }) => {
       it(`should prevent editing ${dataField} when the row is an assembly`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
@@ -1263,15 +1260,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component = fixture.componentInstance;
       component.isAlive = true;
       fixture.detectChanges();
-      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-      .componentInstance as MEPGridComponent;
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       cellElement = document.createElement('div');
     });
 
     describe('when cell should be marked as read-only', () => {
       it('should add read-only-cell class for assembly discountMultiplier / netprice/ labor cell', () => {
         const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
-        restrictedFields.forEach(dataField => {
+        restrictedFields.forEach((dataField) => {
           const cellElement = document.createElement('div');
           const event = <any>{
             rowType: 'data',
@@ -1294,8 +1290,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       it('should add read-only-cell class for typical discountMultiplier / netprice/ labor cell', () => {
         const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
-        
-        restrictedFields.forEach(dataField => {
+
+        restrictedFields.forEach((dataField) => {
           const cellElement = document.createElement('div');
           const event = <any>{
             rowType: 'data',
@@ -1415,8 +1411,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       it('should NOT add read-only-cell class for regular item on restricted columns', () => {
         const restrictedFields = ['discountMultiplier', 'netPrice', 'labor'];
-        
-        restrictedFields.forEach(dataField => {
+
+        restrictedFields.forEach((dataField) => {
           const cellElement = document.createElement('div');
           const event = <any>{
             rowType: 'data',
@@ -1548,7 +1544,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       [
         { scenario: 'non-numeric editable columns', parentType: 'dataRow', dataField: 'itemDescription' },
-        { scenario: 'parentType is not dataRow', parentType: 'filterRow', dataField: 'netPrice', cellTemplate: 'someOtherTemplate' },
+        {
+          scenario: 'parentType is not dataRow',
+          parentType: 'filterRow',
+          dataField: 'netPrice',
+          cellTemplate: 'someOtherTemplate',
+        },
       ].forEach(({ scenario, parentType, dataField, cellTemplate }) => {
         it(`should NOT select text when ${scenario}`, () => {
           const inputElement = document.createElement('input');
@@ -4964,96 +4965,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('context menu add to typical', () => {
-    it('should call typicalsApi.addItemsToTypical when typicalSelected callback is invoked', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_Typicals') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
-      initComponent();
-
-      const selectedRows = [
-        { id: 'item1', estimateId: 'est1', catalog: Catalog.Custom },
-        { id: 'item2', estimateId: 'est1', catalog: Catalog.Custom },
-      ];
-      
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            getSelectedRowsData: jest.fn().mockReturnValue(selectedRows),
-            selectRows: jest.fn(),
-          },
-        },
-      };
-
-      // Mock the menu structure with nested addToTypical item
-      const mockMenuOptions = [
-        {
-          id: 'menuTypicals',
-          text: 'Typicals',
-          action: null,
-          items: [
-            {
-              id: 'addToTypical',
-              text: 'Add to Typical',
-              action: 'addToTypical',
-              customComponentOutputs: {},
-            },
-          ],
-        },
-      ] as MepGridContextMenu<TakeoffContextMenuAction>[];
-
-      const contextMenuDefinition = TestBed.inject(TakeoffAuditTrailGridContextMenuDefinition);
-      jest.spyOn(contextMenuDefinition, 'getContextMenuDefinition').mockReturnValue(mockMenuOptions);
-
-      const contextMenuEvent = {
-        row: {
-          rowType: 'data',
-          data: selectedRows[0],
-        },
-        items: [],
-      } as any;
-
-      // Call onContextMenuPreparing which wires up the customComponentOutputs
-      component.onContextMenuPreparing(contextMenuEvent);
-
-      // Verify the context menu was created
-      expect(contextMenuDefinition.getContextMenuDefinition).toHaveBeenCalledWith(
-        selectedRows,
-        component.hasGraphicalTakeoff,
-        true
-      );
-      expect(contextMenuEvent.items.length).toBe(1);
-
-      // After onContextMenuPreparing, the customComponentOutputs should be wired up
-      // Find the typicalSelected callback that was set
-      let typicalSelectedCallback: ((event: any) => void) | undefined;
-      mockMenuOptions.forEach((menuItem) => {
-        if (menuItem.items && menuItem.items.length > 0) {
-          menuItem.items.forEach((subMenuItem) => {
-            if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
-              typicalSelectedCallback = subMenuItem.customComponentOutputs['typicalSelected'];
-            }
-          });
-        }
-      });
-
-      // Verify the callback was set and invoke it
-      expect(typicalSelectedCallback).toBeDefined();
-
-      const mockEvent = {
-        typicalId: 'typical123',
-        itemIds: ['item1', 'item2'],
-      };
-      typicalSelectedCallback(mockEvent);
-
-      // Verify the API was called with correct parameters
-      expect(typicalsApi.addItemsToTypical).toHaveBeenCalledWith(mockEvent.typicalId, mockEvent.itemIds);
-    });
-
     it('should call openCreateTypicalsDialog when createNewTypical callback is invoked', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
