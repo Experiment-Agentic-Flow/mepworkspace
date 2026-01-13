@@ -9,7 +9,7 @@
   "breakdownFactoring": "Facteurs de groupe",
   "indirectLabor": "Main d'œuvre indirecte",
   "costAllocation": "Allocation des coûts",
-  "quotesGrid": 
+  "quotesGrid":
   {
     "columns": {
       "description": "Description",
@@ -40,5 +40,25 @@
     "deleteQuoteDisabled": "Une citation doit être sélectionnée pour être supprimée",
     "quoteGridTotal": "Totale",
     "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer"
+  },
+  "costAllocationGrid": {
+    "columns": {
+      "description": "Description",
+      "costCategory": "Catégorie de coût",
+      "cost": "Coût"
+    },
+    "costCategories": {
+      "indirectLabor": "Main d'œuvre indirecte",
+      "overhead": "Frais généraux",
+      "prelims": "Matériel de location",
+      "quotes": "Citations",
+      "subContractors": "Sous-traitants"
+    },
+    "filters": {
+      "all": "Tout",
+      "allocated": "Alloué",
+      "partlyAllocated": "Partiellement alloué",
+      "notAllocated": "Non alloué"
+    }
   }
 }

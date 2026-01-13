@@ -81,7 +81,7 @@ describe('SchedulesFacade', () => {
   });
 
   describe('createAiDesignationsSuccess$', () => {
-    it('should emit the drawingId when designations were created successfully', () => {
+    it('should emit when designations were created successfully', () => {
       const subject = TestBed.inject(SchedulesFacade);
       const emits = [];
 
@@ -90,10 +90,35 @@ describe('SchedulesFacade', () => {
       actions$.next(
         AiDesignationsActions.createAiDesignationsSuccess({
           drawingId: 'drawing-123',
+          description: 'Test Description',
         })
       );
 
-      expect(emits[0]).toEqual({ drawingId: 'drawing-123', type: '[AI Designations] Create AI Designations Success' });
+      expect(emits[0]).toEqual({ drawingId: 'drawing-123', description: 'Test Description', type: '[AI Designations] Create AI Designations Success' });
+    });
+  });
+
+  describe('createAiDesignationsFailed$', () => {
+    it('should emit when designations were NOT created successfully', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.createAiDesignationsFailed$.subscribe((success) => emits.push(success));
+
+      actions$.next(
+        AiDesignationsActions.createAiDesignationsFailed({
+          correlationId: 'correlationId-123',
+          description: 'Test Description',
+          errorMessage: 'Error occurred',
+        })
+      );
+
+      expect(emits[0]).toEqual({ 
+        correlationId: 'correlationId-123', 
+        description: 'Test Description', 
+        errorMessage: 'Error occurred', 
+        type: '[AI Designations] Create AI Designations Failed' 
+      });
     });
   });
 
@@ -118,6 +143,16 @@ describe('SchedulesFacade', () => {
     const subject = TestBed.inject(SchedulesFacade);
 
     expect(subject.aiSchedules()).toEqual(expectedValue);
+  });
+
+  it('aiSchedulesCreated should return a list of schedules created', () => {
+    const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getAiSchedulesCreated, expectedValue);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    expect(subject.aiSchedulesCreated()).toEqual(expectedValue);
   });
 
   it('aiSchedulesInProgress should return a list of drawing ids of get ai schedules in progress', () => {
@@ -212,19 +247,23 @@ describe('SchedulesFacade', () => {
 
     subject.createAiDesignationsAndContentList(
       'est_1234',
-      [{ id: 'des_567' }],
-      <any>{ name: 'List 1' },
       'Estimating:Designations_est_1234',
-      'drawing_890'
+      [{
+          designations: [{ id: 'des_567' }],
+          contentList: <any>{ name: 'List 1' },
+          drawingId: 'drawing_890',
+      }]
     );
 
     expect(store.dispatch).toHaveBeenCalledWith(
       AiDesignationsActions.createAiDesignationsAndContentList({
         estimateId: 'est_1234',
-        designations: [<any>{ id: 'des_567' }],
-        contentList: <any>{ name: 'List 1' },
         listCategories: 'Estimating:Designations_est_1234',
-        drawingId: 'drawing_890',
+        schedules: [{
+          designations: [<any>{ id: 'des_567' }],
+          contentList: <any>{ name: 'List 1' },
+          drawingId: 'drawing_890',
+        }]
       })
     );
   });

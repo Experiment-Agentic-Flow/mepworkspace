@@ -6,13 +6,14 @@
     "createDesignationsFromListTitle": "Créer des désignations à partir de calendriers",
     "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en évidence les nomenclatures à utiliser pour la création des désignations.",
     "selectDrawingMessage": "Aucun dessin sélectionné",
-    "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de",
+    "selectDrawingDescription": "Sélectionnez un dessin avec des tableaux pour compter automatiquement les éléments à partir de",
     "listPreview": "Aperçu de la liste",
-    "getAiDesignationsSuccess": "Désignations reconnues avec succès.",
+    "getAiDesignationsSuccess": "Les entrées du calendrier ont été correctement reconnues.",
     "getAiDesignationsNoResultsFound": "Aucun résultat n'a été renvoyé, veuillez essayer de définir une zone différente",
     "getAiDesignationsFailed": "Un problème est survenu lors de la tentative de création des désignations, veuillez réessayer",
     "page": "page",
-    "schedule": "Calendrier"
+    "schedule": "Calendrier",
+    "search": "Recherche"
   },
   "scheduleCategories": {
     "Communications": "Communications",

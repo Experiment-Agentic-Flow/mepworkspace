@@ -9,7 +9,7 @@
   "breakdownFactoring": "Breakdown Factoring",
   "indirectLabor": "Indirect Labour",
   "costAllocation": "Cost Allocation",
-  "quotesGrid": 
+  "quotesGrid":
   {
     "columns": {
       "description": "Description",
@@ -40,5 +40,25 @@
     "deleteQuoteDisabled": "A Quote must be selected to delete it",
     "quoteGridTotal": "Total",
     "quoteSaveFailureToast": "Failed to save data, please try again"
+  },
+  "costAllocationGrid": {
+    "columns": {
+      "description": "Description",
+      "costCategory": "Cost Category",
+      "cost": "Cost"
+    },
+    "costCategories": {
+      "indirectLabor": "Indirect labour",
+      "overhead": "Overheads",
+      "prelims": "Prelims",
+      "quotes": "Quotes",
+      "subContractors": "Sub-contractors"
+    },
+    "filters": {
+      "all": "All",
+      "allocated": "Allocated",
+      "partlyAllocated": "Partly allocated",
+      "notAllocated": "Not allocated"
+    }
   }
 }

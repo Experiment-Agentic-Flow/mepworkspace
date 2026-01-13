@@ -16,7 +16,7 @@ export class SchedulesService {
     return this.httpClient.post<any>(`${this.schedulesBaseURI}/aiDesignationsOrchestrator/getAiDesignations`, request);
   }
 
-   createAiDesignationsAndContentList(request: CreateAiDesignationsAndContentListRequest) {
+   createAiDesignationsAndContentList(request: CreateAiDesignationsAndContentListRequest[]) {
     return this.httpClient.post<any>(
       `${this.schedulesBaseURI}/aiDesignationsOrchestrator/CreateAiDesignationsAndContentList`,
       request
