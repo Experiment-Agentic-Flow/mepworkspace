@@ -12,6 +12,8 @@ import {
   MaterialsGptUploadsFacade,
   getSelectedFileName,
   getIsDownloading,
+  getFailedToDownloadFile,
+  getFailedToPreviewFile,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
@@ -86,6 +88,8 @@ export class FeedmeComponent implements OnInit {
     this.subscribeToDelete();
     this.subscribeToToggleSidebar();
     this.subscribeToDownload();
+    this.subscribeToFailedToDownload();
+    this.subscribeToFailedToPreview();
   }
 
   private subscribeToLastLoaded(): void {
@@ -227,6 +231,36 @@ export class FeedmeComponent implements OnInit {
       .subscribe((isDownloading) => {
         if (isDownloading) {
           this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Downloading, this.selectedFileName);
+          this.showToastNotification = true;
+        }
+      });
+  }
+
+  private subscribeToFailedToDownload(): void {
+    this.store
+      .select(getFailedToDownloadFile)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((failedToDownloadFile) => {
+        if (failedToDownloadFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.DownloadingFailed,
+            this.selectedFileName
+          );
+          this.showToastNotification = true;
+        }
+      });
+  }
+
+  private subscribeToFailedToPreview(): void {
+    this.store
+      .select(getFailedToPreviewFile)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((failedToPreviewFile) => {
+        if (failedToPreviewFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.PreviewFailed,
+            this.selectedFileName
+          );
           this.showToastNotification = true;
         }
       });

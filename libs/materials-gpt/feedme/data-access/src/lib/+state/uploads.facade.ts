@@ -109,4 +109,8 @@ export class MaterialsGptUploadsFacade {
   previewFile(fileId: number): void {
     this.store.dispatch(UploadsActions.previewFile({ fileId }));
   }
+
+  clearPreviewFile(): void {
+    this.store.dispatch(UploadsActions.clearPreviewFile());
+  }
 }

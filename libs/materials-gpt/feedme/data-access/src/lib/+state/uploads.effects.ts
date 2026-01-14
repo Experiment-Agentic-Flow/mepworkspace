@@ -139,11 +139,11 @@ export class MaterialsGptUploadsEffects {
       ofType(UploadsActions.downloadFile),
       switchMap((action) =>
         this.uploadsService.getFileStream(action.fileId).pipe(
-          tap((csvText: string) => {
+          tap((csvText: ArrayBuffer) => {
             const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
             saveAs(blob, action.fileName);
           }),
-          map(() => UploadsActions.downloadFileSuccess({ file: undefined })),
+          map(() => UploadsActions.downloadFileSuccess()),
           catchError((error) => of(UploadsActions.downloadFileFailure({ errorMessage: error.message })))
         )
       )

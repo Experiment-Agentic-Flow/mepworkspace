@@ -20,10 +20,9 @@ export interface UploadsState {
   catalogSuppliers?: Paginated<CatalogSupplier>;
   toggleUploadsGridSearch: boolean;
   isDownloading: boolean;
-  previewFile: {
-    loading: boolean;
-    fileBytes: ArrayBuffer | null;
-  };
+  previewFile: ArrayBuffer | null;
+  failedToDownloadFile: boolean;
+  failedToPreviewFile: boolean;
 }
 
 export interface UploadsPartialState {
@@ -61,10 +60,9 @@ export const initialState: UploadsState = {
   },
   toggleUploadsGridSearch: false,
   isDownloading: false,
-  previewFile: {
-    loading: false,
-    fileBytes: null,
-  },
+  previewFile: null,
+  failedToDownloadFile: false,
+  failedToPreviewFile: false,
 };
 
 const emptyStateCopy: UploadsState = {
@@ -98,10 +96,9 @@ const emptyStateCopy: UploadsState = {
   },
   toggleUploadsGridSearch: false,
   isDownloading: false,
-  previewFile: {
-    loading: false,
-    fileBytes: null,
-  },
+  previewFile: null,
+  failedToDownloadFile: false,
+  failedToPreviewFile: false,
 };
 
 const emptyPaginatedState = {
@@ -265,12 +262,14 @@ export const uploadsReducer = createReducer(
       ...state,
       isDownloading: true,
       selectedFileName: action.fileName,
+      failedToDownloadFile: false,
     };
   }),
   on(UploadsActions.downloadFileFailure, (state, action) => {
     return {
       ...state,
       isDownloading: false,
+      failedToDownloadFile: true,
     };
   }),
   on(UploadsActions.downloadFileSuccess, (state, action) => {
@@ -279,16 +278,28 @@ export const uploadsReducer = createReducer(
       isDownloading: false,
     };
   }),
+  on(UploadsActions.previewFile, (state, action) => {
+    return {
+      ...state,
+      failedToPreviewFile: false,
+    };
+  }),
   on(UploadsActions.previewFileSuccess, (state, action) => {
     return {
       ...state,
-      previewFile: {
-        ...state.previewFile,
-        loading: false,
-        fileBytes: action.fileBytes,
-      },
+      previewFile: action.fileBytes,
     };
   }),
+  on(UploadsActions.previewFileFailure, (state) => {
+    return {
+      ...state,
+      failedToPreviewFile: true,
+    };
+  }),
+  on(UploadsActions.clearPreviewFile, (state) => ({
+    ...state,
+    previewFile: null,
+  })),
   on(UploadsActions.resetState, () => {
     return emptyStateCopy;
   })

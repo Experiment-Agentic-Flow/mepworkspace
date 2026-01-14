@@ -386,7 +386,7 @@ describe('UploadsEffects', () => {
       (uploadsService.getFileStream as jest.Mock).mockReturnValue(of(csvText));
 
       effects.downloadFile$.subscribe((action) => {
-        expect(action).toEqual(UploadsActions.downloadFileSuccess({ file: undefined }));
+        expect(action).toEqual(UploadsActions.downloadFileSuccess());
         expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
 
         expect(FileSaver.saveAs).toHaveBeenCalledTimes(1);
