@@ -177,6 +177,6 @@ The output must be a structured Markdown document. Include a "Plan Agent Output"
 - Do not write production code — the Tech Researcher provides the plan and references only.
 
 ## Workspace Policy References
-- See `.github/instructions/create-prd.instructions.md` for PRD workflow and standards.
+- See `.github/prompts/create-prd.prompt.md` for PRD workflow and standards.
 - See `.github/instructions/nx.instructions.md` for Nx architecture and layering.
 - See `.github/instructions/security.instructions.md` for security requirements.

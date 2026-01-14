@@ -29,7 +29,7 @@ This directory contains:
 │   ├── git-operator.agent.md             # Manage branches, commits, and pushes
 │   └── angular-reviewer.agent.md         # Automated PR review & quality checks
 ├── instructions/                          # Documented workflows & standards
-│   ├── create-prd.instructions.md        # AI-powered PRD generation workflow
+│   ├── create-prd.prompt.md              # AI-powered PRD generation workflow
 │   ├── nx.instructions.md                # Nx architecture, layering, conventions
 │   ├── security.instructions.md          # Security practices & threat patterns
 │   └── workspace-context.instructions.md # Workspace structure & naming conventions
@@ -124,7 +124,7 @@ Returns structured review with:
 
 ### For Automation
 
-- **[instructions/create-prd.instructions.md](instructions/create-prd.instructions.md)** — Complete PRD workflow, agent interactions, validation gates
+- **[prompts/create-prd.prompt.md](prompts/create-prd.prompt.md)** — Complete PRD workflow, agent interactions, validation gates
 - **[agents/jira-analyst.agent.md](agents/jira-analyst.agent.md)** — Requirement analysis, Jira integration
 - **[agents/tech-researcher.agent.md](agents/tech-researcher.agent.md)** — Technical planning, codebase analysis
 
@@ -190,7 +190,7 @@ npx nx lint <project>            # Validate code quality
 | Daily Workflow | [AGENTS.md](../AGENTS.md) |
 | Nx Conventions | [instructions/nx.instructions.md](instructions/nx.instructions.md) |
 | Security Practices | [instructions/security.instructions.md](instructions/security.instructions.md) |
-| PRD Workflow | [instructions/create-prd.instructions.md](instructions/create-prd.instructions.md) |
+| PRD Workflow | [prompts/create-prd.prompt.md](prompts/create-prd.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Agent Personas | `agents/*.agent.md` |
 

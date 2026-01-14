@@ -137,7 +137,7 @@ Next Steps:
 - Score 60-79: ⚠️ Iterate (apply improvements, max 2 cycles)
 - Score <60: ❌ Abort (requires human review, may need ticket clarification)
 
-**Configuration**: See detailed workflow in [`instructions/create-prd.instructions.md`](instructions/create-prd.instructions.md)
+**Configuration**: See [`prompts/create-prd.prompt.md`](prompts/create-prd.prompt.md)
 
 #### Pull Request Reviews (Bitbucket)
 
