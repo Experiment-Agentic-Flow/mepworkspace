@@ -87,7 +87,7 @@ export class LabEqDbTableDefinition {
     this.emptyStateData = new EmptyStateData();
     this.emptyStateData.icon = "empty-variable-member.svg";
     this.emptyStateData.title = this.translation.translate(prefix + ".emptyStateNoRowsTitle");
-    this.emptyStateData.innerHtml = this.translation.translate(prefix + ".emptyStateNoRowsText");
+    this.emptyStateData.innerText = this.translation.translate(prefix + ".emptyStateNoRowsText");
   }
 
   initializeTitles() {

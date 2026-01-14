@@ -259,7 +259,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     this.emptyStateData.title = key ? this.translation.translate(key) : "";
-    this.emptyStateData.innerHtml = keyGuide ? this.translation.translate(keyGuide) : "";
+    this.emptyStateData.innerText = keyGuide ? this.translation.translate(keyGuide) : "";
     this.emptyStateData.icon = icon;      
 
     this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.isLoading);   
