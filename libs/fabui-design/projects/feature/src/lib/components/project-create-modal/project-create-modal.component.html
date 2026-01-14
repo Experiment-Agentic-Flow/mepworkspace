@@ -41,7 +41,7 @@
                     [value]="newProject().name"
                     [required]="true"
                     [feedback]="validationErrors()['name'] ? { level: 'error', message: validationErrors()['name'] } : undefined"
-                    (inputChange)="onModusInputChange('name', $event)"
+                    (valueChange)="onModusInputChange('name', $event)"
                   ></modus-wc-text-input>
                 </div>
 
@@ -52,7 +52,7 @@
                       label="Prefix"
                       placeholder="Prefix"
                       [value]="newProject().prefix || ''"
-                      (inputChange)="onModusInputChange('prefix', $event)"
+                      (valueChange)="onModusInputChange('prefix', $event)"
                     ></modus-wc-text-input>
                   </div>
                   <div class="form-field">
@@ -62,7 +62,7 @@
                       [value]="newProject().sequence || ''"
                       [required]="true"
                       [feedback]="validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : undefined"
-                      (inputChange)="onModusInputChange('sequence', $event)"
+                      (valueChange)="onModusInputChange('sequence', $event)"
                     ></modus-wc-text-input>
                   </div>
                   <div class="form-field">
@@ -70,7 +70,7 @@
                       label="Suffix"
                       placeholder="Suffix"
                       [value]="newProject().suffix || ''"
-                      (inputChange)="onModusInputChange('suffix', $event)"
+                      (valueChange)="onModusInputChange('suffix', $event)"
                     ></modus-wc-text-input>
                   </div>
                 </div>
@@ -174,7 +174,7 @@
                     [value]="newProject().projectType || ''"
                     [required]="true"
                     [feedback]="validationErrors()['projectType'] ? { level: 'error', message: validationErrors()['projectType'] } : undefined"
-                    (inputChange)="onModusSelectChange('projectType', $event)"
+                    (valueChange)="onModusSelectChange('projectType', $event)"
                   ></modus-wc-select>
                 </div>
               </div>
@@ -192,7 +192,7 @@
                     [value]="newProject().locationRegion || ''"
                     [required]="true"
                     [feedback]="validationErrors()['locationRegion'] ? { level: 'error', message: validationErrors()['locationRegion'] } : undefined"
-                    (inputChange)="onModusSelectChange('locationRegion', $event)"
+                    (valueChange)="onModusSelectChange('locationRegion', $event)"
                   ></modus-wc-select>
                 </div>
 
@@ -202,7 +202,7 @@
                     label="Address Line 1"
                     placeholder="Street address"
                     [value]="newProject().addressLine1 || ''"
-                    (inputChange)="onModusInputChange('addressLine1', $event)"
+                    (valueChange)="onModusInputChange('addressLine1', $event)"
                   ></modus-wc-text-input>
                 </div>
 
@@ -212,7 +212,7 @@
                     label="Address Line 2"
                     placeholder="Apartment, suite, unit, building, floor, etc."
                     [value]="newProject().addressLine2 || ''"
-                    (inputChange)="onModusInputChange('addressLine2', $event)"
+                    (valueChange)="onModusInputChange('addressLine2', $event)"
                   ></modus-wc-text-input>
                 </div>
 
@@ -223,7 +223,7 @@
                       label="City"
                       placeholder="City"
                       [value]="newProject().city || ''"
-                      (inputChange)="onModusInputChange('city', $event)"
+                      (valueChange)="onModusInputChange('city', $event)"
                     ></modus-wc-text-input>
                   </div>
                   <div class="form-field">
@@ -231,7 +231,7 @@
                       label="State / Province"
                       placeholder="State or Province"
                       [value]="newProject().state || ''"
-                      (inputChange)="onModusInputChange('state', $event)"
+                      (valueChange)="onModusInputChange('state', $event)"
                     ></modus-wc-text-input>
                   </div>
                 </div>
@@ -242,7 +242,7 @@
                     label="ZIP / Postal Code"
                     placeholder="ZIP or Postal Code"
                     [value]="newProject().postalCode || ''"
-                    (inputChange)="onModusInputChange('postalCode', $event)"
+                    (valueChange)="onModusInputChange('postalCode', $event)"
                   ></modus-wc-text-input>
                 </div>
               </div>
@@ -294,7 +294,7 @@
                           [value]="newProject().projectSightPortfolio || ''"
                           [required]="true"
                           helper-text="Projects will be grouped in this portfolio for administration"
-                          (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
+                          (valueChange)="onModusInputChange('projectSightPortfolio', $event)"
                         ></modus-wc-text-input>
                       </div>
                     }

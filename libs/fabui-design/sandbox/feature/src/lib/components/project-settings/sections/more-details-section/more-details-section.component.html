@@ -10,7 +10,7 @@
           placeholder="Enter project description"
           [value]="form.get('description')?.value || ''"
           rows="3"
-          (inputChange)="onDescriptionChange($event)">
+          (valueChange)="onDescriptionChange($event)">
         </modus-wc-textarea>
       </div>
 
@@ -21,7 +21,7 @@
             placeholder="Select status"
             [options]="statusOptions()"
             [value]="form.get('status')?.value || ''"
-            (inputChange)="onStatusChange($event)">
+            (valueChange)="onStatusChange($event)">
           </modus-wc-select>
         </div>
         <div class="form-field">
@@ -30,7 +30,7 @@
             placeholder="Select priority"
             [options]="priorityOptions()"
             [value]="form.get('priority')?.value || ''"
-            (inputChange)="onPriorityChange($event)">
+            (valueChange)="onPriorityChange($event)">
           </modus-wc-select>
         </div>
       </div>
@@ -41,7 +41,7 @@
           placeholder="Select type"
           [options]="buildingTypeOptions()"
           [value]="form.get('buildingType')?.value || ''"
-          (inputChange)="onBuildingTypeChange($event)">
+          (valueChange)="onBuildingTypeChange($event)">
         </modus-wc-select>
       </div>
     </div>
@@ -59,7 +59,7 @@
             placeholder="Select material"
             [options]="primaryMaterialOptions()"
             [value]="form.get('primaryMaterial')?.value || ''"
-            (inputChange)="onPrimaryMaterialChange($event)">
+            (valueChange)="onPrimaryMaterialChange($event)">
           </modus-wc-select>
         </div>
         <div class="form-field">
@@ -68,7 +68,7 @@
             placeholder="Please select"
             [options]="materialTypeOptions()"
             [value]="form.get('materialType')?.value || ''"
-            (inputChange)="onMaterialTypeChange($event)">
+            (valueChange)="onMaterialTypeChange($event)">
           </modus-wc-select>
         </div>
       </div>
@@ -139,7 +139,7 @@
           label="Contact Person"
           placeholder="Customer contact name"
           [value]="form.get('customerContactPerson')?.value || ''"
-          (inputChange)="onCustomerContactPersonChange($event)">
+          (valueChange)="onCustomerContactPersonChange($event)">
         </modus-wc-text-input>
       </div>
 
@@ -150,7 +150,7 @@
             type="email"
             placeholder="customer@example.com"
             [value]="form.get('customerEmail')?.value || ''"
-            (inputChange)="onCustomerEmailChange($event)">
+            (valueChange)="onCustomerEmailChange($event)">
           </modus-wc-text-input>
         </div>
         <div class="form-field">
@@ -159,7 +159,7 @@
             type="tel"
             placeholder="(555) 555-5555"
             [value]="form.get('customerPhone')?.value || ''"
-            (inputChange)="onCustomerPhoneChange($event)">
+            (valueChange)="onCustomerPhoneChange($event)">
           </modus-wc-text-input>
         </div>
       </div>
@@ -176,7 +176,7 @@
           label="Street Address"
           placeholder="123 Main St"
           [value]="form.get('shippingStreetAddress')?.value || ''"
-          (inputChange)="onShippingStreetAddressChange($event)">
+          (valueChange)="onShippingStreetAddressChange($event)">
         </modus-wc-text-input>
       </div>
 
@@ -186,7 +186,7 @@
             label="City"
             placeholder="City"
             [value]="form.get('shippingCity')?.value || ''"
-            (inputChange)="onShippingCityChange($event)">
+            (valueChange)="onShippingCityChange($event)">
           </modus-wc-text-input>
         </div>
         <div class="form-field">
@@ -194,7 +194,7 @@
             label="Province/State"
             placeholder="Province/State"
             [value]="form.get('shippingProvinceState')?.value || ''"
-            (inputChange)="onShippingProvinceStateChange($event)">
+            (valueChange)="onShippingProvinceStateChange($event)">
           </modus-wc-text-input>
         </div>
       </div>
@@ -205,7 +205,7 @@
             label="Postal Code"
             placeholder="12345"
             [value]="form.get('shippingPostalCode')?.value || ''"
-            (inputChange)="onShippingPostalCodeChange($event)">
+            (valueChange)="onShippingPostalCodeChange($event)">
           </modus-wc-text-input>
         </div>
         <div class="form-field">
@@ -213,7 +213,7 @@
             label="Country"
             [options]="countryOptions()"
             [value]="form.get('shippingCountry')?.value || 'Canada'"
-            (inputChange)="onShippingCountryChange($event)">
+            (valueChange)="onShippingCountryChange($event)">
           </modus-wc-select>
         </div>
       </div>
@@ -224,7 +224,7 @@
             label="Contact Person"
             placeholder="Contact name"
             [value]="form.get('shippingContactPerson')?.value || ''"
-            (inputChange)="onShippingContactPersonChange($event)">
+            (valueChange)="onShippingContactPersonChange($event)">
           </modus-wc-text-input>
         </div>
         <div class="form-field">
@@ -233,7 +233,7 @@
             type="tel"
             placeholder="(555) 555-5555"
             [value]="form.get('shippingContactPhone')?.value || ''"
-            (inputChange)="onShippingContactPhoneChange($event)">
+            (valueChange)="onShippingContactPhoneChange($event)">
           </modus-wc-text-input>
         </div>
       </div>
@@ -244,7 +244,7 @@
           placeholder="Enter special shipping instructions"
           rows="3"
           [value]="form.get('shippingSpecialInstructions')?.value || ''"
-          (inputChange)="onShippingSpecialInstructionsChange($event)">
+          (valueChange)="onShippingSpecialInstructionsChange($event)">
         </modus-wc-textarea>
       </div>
     </div>
@@ -261,7 +261,7 @@
           placeholder="Enter any additional notes"
           rows="5"
           [value]="form.get('notes')?.value || ''"
-          (inputChange)="onNotesChange($event)">
+          (valueChange)="onNotesChange($event)">
         </modus-wc-textarea>
       </div>
     </div>

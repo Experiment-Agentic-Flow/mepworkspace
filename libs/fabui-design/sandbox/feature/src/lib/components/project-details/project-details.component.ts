@@ -1,6 +1,6 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
@@ -129,7 +129,6 @@ interface FilterOption {
   selector: 'fabui-project-details',
   standalone: true,
   imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [

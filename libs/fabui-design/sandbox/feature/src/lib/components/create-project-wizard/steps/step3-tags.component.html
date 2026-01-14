@@ -10,7 +10,7 @@
           <modus-wc-text-input
             placeholder="Type a tag and press Enter"
             [value]="currentTagInput()"
-            (inputChange)="onTagInputChange($event)"
+            (valueChange)="onTagInputChange($event)"
             (keydown.enter)="onTagInputEnter($event)"
             (blur)="onTagInputBlur()">
           </modus-wc-text-input>

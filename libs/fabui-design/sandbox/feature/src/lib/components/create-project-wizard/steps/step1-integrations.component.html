@@ -115,7 +115,7 @@
                 [value]="form.get('projectSightPortfolio')?.value || ''"
                 [required]="true"
                 helper-text="Projects will be grouped in this portfolio for administration"
-                (inputChange)="onPortfolioChange($event)">
+                (valueChange)="onPortfolioChange($event)">
               </modus-wc-text-input>
             </div>
           }

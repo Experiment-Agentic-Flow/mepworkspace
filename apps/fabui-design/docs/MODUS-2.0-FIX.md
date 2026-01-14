@@ -1,5 +1,7 @@
 # Modus 2.0 Web Components - Permanent Fix
 
+**Note:** This document applies to fabui-design app, which uses Modus 2.0 Angular wrappers exclusively. Other apps (ecui, hcui, sxui) use Modus 1.0 web components.
+
 ## Problem Statement
 
 Modus Web Components (inputs, buttons) were failing to render with repeated `[object DOMException] [object HTMLElement]` in the console. The root cause was conflicting or missing registration of the Modus custom elements.

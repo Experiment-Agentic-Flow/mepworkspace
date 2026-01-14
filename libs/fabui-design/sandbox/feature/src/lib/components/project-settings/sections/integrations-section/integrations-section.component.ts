@@ -1,4 +1,4 @@
-import { Component, input, output, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButton,
@@ -35,7 +35,6 @@ interface IntegrationData {
     ModusWcCheckbox,
     ModusWcSwitch,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './integrations-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
 })

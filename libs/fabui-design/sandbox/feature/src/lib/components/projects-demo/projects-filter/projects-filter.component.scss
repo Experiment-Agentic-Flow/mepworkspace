@@ -140,7 +140,7 @@ $transition-easing: ease;
 
         label.modus-wc-text-input,
         label.modus-wc-input-bordered,
-        .modus-text-input,
+        .modus-wc-text-input,
         .input-container {
           height: $input-height !important;
           min-height: $input-height !important;
@@ -196,10 +196,10 @@ $transition-easing: ease;
   // Modus Select styling for sort dropdown
   modus-wc-select.sort-select {
     width: 180px;
-    --modus-select-height: #{$input-height};
-    --modus-select-font-size: #{$input-font-size};
-    --modus-select-padding-left: 0.75rem;
-    --modus-select-padding-right: 2.5rem;
+    --modus-wc-select-height: #{$input-height};
+    --modus-wc-select-font-size: #{$input-font-size};
+    --modus-wc-select-padding-left: 0.75rem;
+    --modus-wc-select-padding-right: 2.5rem;
   }
 
   // Filter button - make it square like view toggle buttons
@@ -266,10 +266,10 @@ $transition-easing: ease;
 
   modus-wc-select {
     width: 100%;
-    --modus-select-height: 36px;
-    --modus-select-font-size: 0.875rem;
-    --modus-select-padding-left: 0.75rem;
-    --modus-select-padding-right: 2.5rem;
+    --modus-wc-select-height: 36px;
+    --modus-wc-select-font-size: 0.875rem;
+    --modus-wc-select-padding-left: 0.75rem;
+    --modus-wc-select-padding-right: 2.5rem;
   }
 }
 

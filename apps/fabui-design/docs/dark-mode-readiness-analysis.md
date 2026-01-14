@@ -706,7 +706,7 @@ grep -r "background:\s*#" libs/fabui/sandbox/feature/src --include="*.scss"
 ## 📚 Resources
 
 ### Modus Documentation
-- [Modus Theme System](https://modus-web-components.trimble.com/) - Official docs
+- [Modus Theme System](https://modus-web-components.trimble.com/) - Official docs (Note: fabui-design uses Modus 2.0 Angular wrappers, not Modus 1.0 web components)
 - [Theme Usage MCP Tool](mcp_modus-docs_get_theme_usage) - Query theme patterns
 - [Design Rules MCP Tool](mcp_modus-docs_get_design_rules) - Query color rules
 

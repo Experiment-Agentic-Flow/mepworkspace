@@ -38,7 +38,7 @@
         placeholder="Search projects..."
         [value]="searchTerm()"
         (valueChange)="onSearchInputChange($event)"
-        (inputChange)="onSearchInputChange($event)">
+        (valueChange)="onSearchInputChange($event)">
       </modus-wc-text-input>
     </div>
 
@@ -79,7 +79,7 @@
       <modus-wc-checkbox
         label="Hide Completed"
         [value]="hideCompleted()"
-        (inputChange)="toggleHideCompleted()">
+        (valueChange)="toggleHideCompleted()">
       </modus-wc-checkbox>
     </div>
 

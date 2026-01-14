@@ -9,7 +9,7 @@
             <modus-wc-text-input
               placeholder="Enter or select foreman"
               [value]="form.get('foreman')?.value || ''"
-              (inputChange)="onContactChange('foreman', $event)"
+              (valueChange)="onContactChange('foreman', $event)"
               (blur)="onContactBlur('foreman')"
               (focus)="onContactFocus('foreman')">
             </modus-wc-text-input>
@@ -39,7 +39,7 @@
             <modus-wc-text-input
               placeholder="Enter or select project manager"
               [value]="form.get('projectManager')?.value || ''"
-              (inputChange)="onContactChange('pm', $event)"
+              (valueChange)="onContactChange('pm', $event)"
               (blur)="onContactBlur('pm')"
               (focus)="onContactFocus('pm')">
             </modus-wc-text-input>
@@ -71,7 +71,7 @@
             <modus-wc-text-input
               placeholder="Enter or select architect"
               [value]="form.get('architect')?.value || ''"
-              (inputChange)="onContactChange('architect', $event)"
+              (valueChange)="onContactChange('architect', $event)"
               (blur)="onContactBlur('architect')"
               (focus)="onContactFocus('architect')">
             </modus-wc-text-input>
@@ -101,7 +101,7 @@
             <modus-wc-text-input
               placeholder="Enter or select construction manager"
               [value]="form.get('constructionManager')?.value || ''"
-              (inputChange)="onContactChange('cm', $event)"
+              (valueChange)="onContactChange('cm', $event)"
               (blur)="onContactBlur('cm')"
               (focus)="onContactFocus('cm')">
             </modus-wc-text-input>
@@ -133,7 +133,7 @@
             <modus-wc-text-input
               placeholder="Enter or select superintendent"
               [value]="form.get('superintendent')?.value || ''"
-              (inputChange)="onContactChange('superintendent', $event)"
+              (valueChange)="onContactChange('superintendent', $event)"
               (blur)="onContactBlur('superintendent')"
               (focus)="onContactFocus('superintendent')">
             </modus-wc-text-input>
@@ -163,7 +163,7 @@
             <modus-wc-text-input
               placeholder="Enter or select field engineer"
               [value]="form.get('fieldEngineer')?.value || ''"
-              (inputChange)="onContactChange('engineer', $event)"
+              (valueChange)="onContactChange('engineer', $event)"
               (blur)="onContactBlur('engineer')"
               (focus)="onContactFocus('engineer')">
             </modus-wc-text-input>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, input, output, OnInit, inject, DestroyRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, input, output, OnInit, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -16,7 +16,6 @@ export interface IntegrationsFormData {
   selector: 'fabui-wizard-step1-integrations',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, ModusWcCheckbox, ModusWcTextInput, ModusWcSwitch],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './step1-integrations.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

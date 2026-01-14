@@ -36,8 +36,7 @@
       <modus-wc-text-input
         placeholder="Search projects..."
         [value]="searchTerm()"
-        (valueChange)="onSearchInputChange($event)"
-        (inputChange)="onSearchInputChange($event)">
+        (valueChange)="onSearchInputChange($event)">
       </modus-wc-text-input>
     </div>
 
@@ -46,7 +45,7 @@
       <modus-wc-select
         [options]="sortOptions"
         [value]="sortBy()"
-        (inputChange)="onSortChange($event)"
+        (valueChange)="onSortChange($event)"
         size="md"
         class="sort-select">
       </modus-wc-select>
@@ -100,7 +99,7 @@
           <modus-wc-select
             [options]="statusOptions"
             [value]="selectedStatus()"
-            (inputChange)="onStatusFilterChange($event)"
+            (valueChange)="onStatusFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -111,7 +110,7 @@
           <modus-wc-select
             [options]="priorityOptions"
             [value]="selectedPriority()"
-            (inputChange)="onPriorityFilterChange($event)"
+            (valueChange)="onPriorityFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -122,7 +121,7 @@
           <modus-wc-select
             [options]="projectTypeOptions"
             [value]="selectedProjectType()"
-            (inputChange)="onProjectTypeFilterChange($event)"
+            (valueChange)="onProjectTypeFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -133,7 +132,7 @@
           <modus-wc-select
             [options]="dueDateOptions"
             [value]="selectedDueDate()"
-            (inputChange)="onDueDateFilterChange($event)"
+            (valueChange)="onDueDateFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -144,7 +143,7 @@
           <modus-wc-select
             [options]="generalContractorOptions()"
             [value]="selectedGeneralContractor()"
-            (inputChange)="onGeneralContractorFilterChange($event)"
+            (valueChange)="onGeneralContractorFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -155,7 +154,7 @@
           <modus-wc-select
             [options]="projectManagerOptions()"
             [value]="selectedProjectManager()"
-            (inputChange)="onProjectManagerFilterChange($event)"
+            (valueChange)="onProjectManagerFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -166,7 +165,7 @@
           <modus-wc-select
             [options]="shopForemanOptions()"
             [value]="selectedShopForeman()"
-            (inputChange)="onShopForemanFilterChange($event)"
+            (valueChange)="onShopForemanFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>
@@ -177,7 +176,7 @@
           <modus-wc-select
             [options]="siteSuperintendentOptions()"
             [value]="selectedSiteSuperintendent()"
-            (inputChange)="onSiteSuperintendentFilterChange($event)"
+            (valueChange)="onSiteSuperintendentFilterChange($event)"
             size="md">
           </modus-wc-select>
         </div>

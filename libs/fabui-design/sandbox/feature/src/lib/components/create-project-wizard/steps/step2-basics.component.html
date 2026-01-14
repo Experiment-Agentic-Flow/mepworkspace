@@ -59,7 +59,7 @@
           [value]="form.get('name')?.value || ''"
           [required]="true"
           [feedback]="validationErrors()['name'] ? { level: 'error', message: validationErrors()['name'] } : undefined"
-          (inputChange)="onNameChange($event)">
+          (valueChange)="onNameChange($event)">
         </modus-wc-text-input>
       </div>
 
@@ -71,7 +71,7 @@
               label="Prefix"
               placeholder="Prefix"
               [value]="form.get('prefix')?.value || ''"
-              (inputChange)="onPrefixChange($event)">
+              (valueChange)="onPrefixChange($event)">
             </modus-wc-text-input>
           </div>
           <div class="form-field">
@@ -81,7 +81,7 @@
               [value]="form.get('sequence')?.value || ''"
               [required]="true"
               [feedback]="validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : undefined"
-              (inputChange)="onSequenceChange($event)">
+              (valueChange)="onSequenceChange($event)">
             </modus-wc-text-input>
           </div>
           <div class="form-field">
@@ -89,7 +89,7 @@
               label="Suffix"
               placeholder="Suffix"
               [value]="form.get('suffix')?.value || ''"
-              (inputChange)="onSuffixChange($event)">
+              (valueChange)="onSuffixChange($event)">
             </modus-wc-text-input>
           </div>
         </div>
@@ -170,7 +170,7 @@
           [value]="form.get('projectType')?.value || ''"
           [required]="true"
           [feedback]="validationErrors()['projectType'] ? { level: 'error', message: validationErrors()['projectType'] } : undefined"
-          (inputChange)="onProjectTypeChange($event)">
+          (valueChange)="onProjectTypeChange($event)">
         </modus-wc-select>
       </div>
 
@@ -181,7 +181,7 @@
           <modus-wc-text-input
             placeholder="Enter or select general contractor"
             [value]="generalContractor()"
-            (inputChange)="onGeneralContractorInput($event)"
+            (valueChange)="onGeneralContractorInput($event)"
             (blur)="onGeneralContractorBlur()"
             (focus)="onGeneralContractorFocus()">
           </modus-wc-text-input>
@@ -211,7 +211,7 @@
           placeholder="Enter project description"
           [value]="form.get('description')?.value || ''"
           [rows]="3"
-          (inputChange)="onDescriptionChange($event)">
+          (valueChange)="onDescriptionChange($event)">
         </modus-wc-textarea>
       </div>
     </div>
