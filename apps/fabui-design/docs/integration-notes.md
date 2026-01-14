@@ -418,7 +418,58 @@ These components were previously renamed to `home.component.ts` and `home-page.c
 
 This cleanup removes redundant code and reduces confusion by eliminating files that are no longer referenced by the application.
 
-## 15. Fixed Logout Functionality
+## 15. BOM Panel Detached Window Route Configuration
+
+### Issue Fixed
+Fixed an issue where clicking the "Open in new window" button (window_dock_undock icon) in the BOM panel would redirect to the home page instead of opening the detached BOM panel window.
+
+### Root Cause
+The `/bom-detached` route was missing from the `fabui-design` app's routing configuration (`apps/fabui-design/src/app/app.routes.ts`). When the detach button tried to open `/bom-detached?detached=true&panel=bom`, Angular couldn't find the route and redirected to the default route (home).
+
+### Fix Applied
+Added the `/bom-detached` route to `apps/fabui-design/src/app/app.routes.ts`:
+
+```typescript
+{
+  path: 'bom-detached',
+  loadComponent: () =>
+    import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component').then(
+      (m) => m.BomDetachedPageComponent
+    ),
+  canActivate: [canActivateWithValidAuthentication],
+  data: {
+    topBarElements: {
+      isToggleAndTitleHidden: true,
+      isApplicationIconInteractive: false,
+      isGainsightHidden: true,
+      isUserSettingsHidden: true,
+    },
+    isSidebarShown: false,
+  },
+}
+```
+
+### Important Configuration Requirements
+
+1. **Route Path**: Must be exactly `/bom-detached` to match the URL generated in `bom-panel.component.ts` `detachPanel()` method
+2. **Component Path**: For `fabui-design` app, the component is located at:
+   - `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component`
+3. **Authentication**: Route requires `canActivateWithValidAuthentication` guard
+4. **Layout Configuration**: Route data hides top bar and sidebar for clean detached window experience
+5. **App Component**: `app.component.ts` must exclude `/bom-detached` from showing the main layout (already configured)
+6. **Auth Redirect Effects**: `AuthRedirectEffects` must include `/bom-detached` in `noRedirectRoutes` array (already configured)
+
+### Related Files
+- Route configuration: `apps/fabui-design/src/app/app.routes.ts`
+- Component: `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component.ts`
+- BOM Panel: `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-panel/bom-panel.component.ts`
+- Auth redirect: `apps/fabui-design/src/app/+state/auth-redirect.effects.ts`
+- Documentation: `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-panel/README.md`
+
+### Note for Future Development
+When adding the BOM panel feature to other apps (like `fabui`), ensure the `/bom-detached` route is configured with the correct component import path for that app. The `fabui` app already has this route configured pointing to `libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component`.
+
+## 16. Fixed Logout Functionality
 
 ### Issue Fixed
 Fixed an issue with the logout functionality where the logout process was hanging instead of properly redirecting to the login screen.

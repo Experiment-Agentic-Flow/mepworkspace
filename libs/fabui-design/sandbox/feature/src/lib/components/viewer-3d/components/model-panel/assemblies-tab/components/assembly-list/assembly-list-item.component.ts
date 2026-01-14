@@ -30,7 +30,7 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
           </span>
           <modus-wc-badge 
             [color]="getStatusBadgeColor()" 
-            size="small">
+            size="sm">
             {{ getStatusLabel() }}
           </modus-wc-badge>
         </div>

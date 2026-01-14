@@ -1,13 +1,12 @@
-import { Component, inject, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcTooltip } from '@hcworkspace/fabui-design/ui-components';
 import { ThemeService } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-theme-toggle',
   standalone: true,
-  imports: [CommonModule, ModusWcButton],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, ModusWcButton, ModusWcTooltip],
   template: `
     <modus-wc-tooltip [text]="tooltipText()">
       <modus-wc-button

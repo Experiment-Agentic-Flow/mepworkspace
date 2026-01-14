@@ -1,0 +1,27 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+.modus-accordion {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0.5rem;
+  
+  // Ensure collapse items are properly spaced
+  ::ng-deep modus-wc-collapse {
+    display: block;
+    
+    &:not(:last-child) {
+      margin-bottom: 0.5rem;
+    }
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-accordion {
+    // Dark mode styles handled by collapse component
+  }
+}

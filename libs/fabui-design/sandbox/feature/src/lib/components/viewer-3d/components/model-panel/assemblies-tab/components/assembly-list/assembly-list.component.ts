@@ -15,7 +15,7 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
         <div class="header-left">
           <h4>Assemblies</h4>
           @if (assemblies().length > 0) {
-            <modus-wc-badge color="tertiary" size="small">
+            <modus-wc-badge color="tertiary" size="sm">
               {{ assemblies().length }}
             </modus-wc-badge>
           }

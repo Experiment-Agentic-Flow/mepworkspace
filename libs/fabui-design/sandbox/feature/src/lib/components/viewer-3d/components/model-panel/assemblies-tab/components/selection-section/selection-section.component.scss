@@ -1,40 +1,31 @@
-.selection-section {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
+// Modusy collapse wrapper
+:host {
+  display: block;
   margin: 12px;
-  overflow: hidden;
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  transition: all 0.2s ease;
+}
 
-  &.expanded {
-    border-color: var(--modus-primary, #0063a3);
-    box-shadow: 0 2px 8px rgba(0, 99, 163, 0.1);
+// Override collapse header content to match selection-section style
+::ng-deep modus-wc-collapse {
+  .modus-collapse-header-content {
+    width: 100%;
   }
 }
 
-.selection-header {
+.selection-header-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-  background: var(--modus-wc-color-base-100, #fff);
-
-  &:hover {
-    background: var(--modus-wc-color-base-page, #f9fafb);
-  }
+  width: 100%;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
 
   .header-left {
     display: flex;
     align-items: center;
     gap: 8px;
-
-    .expand-icon {
-      font-size: 20px;
-      color: #6a6e79;
-      transition: transform 0.2s ease;
-    }
+    flex: 1;
+    min-width: 0;
 
     .selection-icon {
       font-size: 18px;
@@ -51,6 +42,7 @@
   .header-actions {
     display: flex;
     gap: 4px;
+    flex-shrink: 0;
   }
 }
 
@@ -241,23 +233,6 @@
 
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
-  .selection-section {
-    background: var(--modus-wc-color-base-100, #1a1a1a);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-
-    &.expanded {
-      border-color: var(--modus-primary, #4da6ff);
-    }
-  }
-
-  .selection-header {
-    background: var(--modus-wc-color-base-100, #1a1a1a);
-
-    &:hover {
-      background: var(--modus-wc-color-base-200, #2a2a2a);
-    }
-  }
-
   .empty-selection {
     .modus-icons {
       color: #6a6e79;

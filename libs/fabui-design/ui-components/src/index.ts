@@ -23,3 +23,5 @@ export * from './lib/components/tabs/tabs.component';
 export * from './lib/components/chip/chip.component';
 export * from './lib/components/tooltip/tooltip.component';
 export * from './lib/components/modal/modal.component';
+export * from './lib/components/collapse/collapse.component';
+export * from './lib/components/accordion/accordion.component';

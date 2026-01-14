@@ -21,6 +21,8 @@ import {
   ModusWcChipComponent,
   ModusWcTooltipComponent,
   ModusWcModalComponent,
+  ModusWcAccordionComponent,
+  ModusWcCollapseComponent,
   SelectOption,
   Tab,
 } from '@hcworkspace/fabui-design/ui-components';
@@ -50,6 +52,8 @@ import {
     ModusWcChipComponent,
     ModusWcTooltipComponent,
     ModusWcModalComponent,
+    ModusWcAccordionComponent,
+    ModusWcCollapseComponent,
   ],
   templateUrl: './ui-components-demo.component.html',
   styleUrls: ['./ui-components-demo.component.scss'],

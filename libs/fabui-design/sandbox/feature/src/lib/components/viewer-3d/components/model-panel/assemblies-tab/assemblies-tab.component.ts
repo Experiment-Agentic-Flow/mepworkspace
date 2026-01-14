@@ -85,7 +85,7 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
             (buttonClick)="onShowCreateForm()">
             <i class="modus-icons">add</i>
             Create Assembly
-            <modus-wc-badge color="primary" size="small" style="margin-left: 8px;">
+            <modus-wc-badge color="primary" size="sm" style="margin-left: 8px;">
               {{ selectedElementIds().length }}
             </modus-wc-badge>
           </modus-wc-button>

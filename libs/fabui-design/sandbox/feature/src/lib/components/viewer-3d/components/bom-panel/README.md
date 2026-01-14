@@ -185,6 +185,70 @@ Potential improvements:
 - [ ] Save/load BOM configurations
 - [ ] Integration with project estimation system
 
+## Routing Configuration
+
+### Required Route Setup
+
+The detached BOM panel feature requires a route to be configured in the app's routing module. **This is critical** - without this route, clicking the detach button will redirect to the home page instead of opening the detached window.
+
+#### For `fabui-design` App
+
+Add the following route to `apps/fabui-design/src/app/app.routes.ts`:
+
+```typescript
+{
+  path: 'bom-detached',
+  loadComponent: () =>
+    import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component').then(
+      (m) => m.BomDetachedPageComponent
+    ),
+  canActivate: [canActivateWithValidAuthentication],
+  data: {
+    topBarElements: {
+      isToggleAndTitleHidden: true,
+      isApplicationIconInteractive: false,
+      isGainsightHidden: true,
+      isUserSettingsHidden: true,
+    },
+    isSidebarShown: false,
+  },
+}
+```
+
+#### For `fabui` App
+
+The route should already be configured in `apps/fabui/src/app/app.routes.ts` pointing to:
+- `libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component`
+
+#### Important Notes
+
+1. **Route Path**: Must be exactly `/bom-detached` (matches the URL generated in `detachPanel()`)
+2. **Authentication**: The route requires `canActivateWithValidAuthentication` guard
+3. **Layout**: The route data hides the top bar and sidebar for a clean detached window experience
+4. **Component Location**: The component path differs between `fabui` and `fabui-design` apps
+
+#### App Component Configuration
+
+The `app.component.ts` should also exclude `/bom-detached` from showing the main layout:
+
+```typescript
+const initialShowLayout = 
+  !this.router.url.includes('/login') && 
+  !this.router.url.includes('/logout') && 
+  !this.router.url.includes('/externalRedirect') &&
+  !this.router.url.includes('/bom-detached'); // Important!
+```
+
+#### Auth Redirect Effects
+
+The `AuthRedirectEffects` should include `/bom-detached` in the `noRedirectRoutes` array to prevent post-login redirects:
+
+```typescript
+private readonly noRedirectRoutes = [
+  '/bom-detached'  // Prevents redirect after authentication
+];
+```
+
 ## Troubleshooting
 
 ### Panel won't open
@@ -192,10 +256,19 @@ Potential improvements:
 - Verify BOM button is visible in toolbar
 - Check browser console for errors
 
+### Detached window redirects to home/login instead of opening BOM panel
+- **CRITICAL**: Verify the `/bom-detached` route is configured in `app.routes.ts`
+- Check that the route path matches exactly: `path: 'bom-detached'`
+- Verify the component import path is correct for your app (`fabui` vs `fabui-design`)
+- Ensure `canActivateWithValidAuthentication` guard is applied
+- Check that `app.component.ts` excludes `/bom-detached` from showing layout
+- Verify `AuthRedirectEffects` includes `/bom-detached` in `noRedirectRoutes`
+
 ### Detached window blank
 - Ensure route is configured: `/bom-detached`
 - Check pop-up blocker settings
 - Verify authentication is valid
+- Check browser console for routing errors
 
 ### Highlight not working
 - Implementation required: Connect `highlightElementsIn3D()` to actual viewer API
