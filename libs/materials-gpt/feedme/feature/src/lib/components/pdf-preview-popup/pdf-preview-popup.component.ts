@@ -9,7 +9,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   templateUrl: './pdf-preview-popup.component.html',
   styleUrls: ['./pdf-preview-popup.component.scss'],
   standalone: true,
-  imports: [DxPopupModule, CommonModule, NgxExtendedPdfViewerModule, DxButtonModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [
+    DxPopupModule,
+    CommonModule,
+    NgxExtendedPdfViewerModule,
+    DxButtonModule,
+    SharedUserInterfaceMepSpinnerModule,
+  ],
 })
 export class PdfPreviewPopupComponent implements OnChanges {
   @Input() visible: boolean;
@@ -28,6 +34,9 @@ export class PdfPreviewPopupComponent implements OnChanges {
   }
 
   close(): void {
+    if (this.pdfSrc) {
+      URL.revokeObjectURL(this.pdfSrc);
+    }
     this.closePopup.emit();
   }
 }
