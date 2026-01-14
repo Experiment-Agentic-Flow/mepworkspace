@@ -1433,7 +1433,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
-    this.userAppSettingManager.setSettingByKeys(this.itemsOrAssembliesSelections, FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
+    this.userAppSettingManager.setSettingByKeys(cloneDeep(this.itemsOrAssembliesSelections), FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
   }
   
   onKeyUpRadioButtonSelection(event: KeyboardEvent, radio: ItemsOrAssembliesRadio) {
