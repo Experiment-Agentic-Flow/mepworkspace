@@ -1,0 +1,16 @@
+<div class="wbs-tabs-container">
+  <modus-tabs
+    [tabs]="translatedTabs()"
+    size="small"
+    (tabChange)="onTabChange($event)"
+  ></modus-tabs>
+
+  <div class="tab-content">
+    @if (activeTabId()) {
+      <div class="tab-panel">
+        <p>Content for {{ activeTabId() }} tab will be displayed here</p>
+        <!-- TODO: Add actual WBS content based on active tab -->
+      </div>
+    }
+  </div>
+</div>
