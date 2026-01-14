@@ -2824,7 +2824,7 @@ describe('MEPGridComponent', () => {
 
       component.ngAfterViewInit();
 
-      expect(component.isGroupingApplied).toBeTrue();
+      expect(component.isGroupingApplied()).toBeTrue();
       expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
     });
 
@@ -2847,7 +2847,7 @@ describe('MEPGridComponent', () => {
       });
 
       requestAnimationFrame(() => {
-        expect(component.isGroupingApplied).toBeTrue();
+        expect(component.isGroupingApplied()).toBeTrue();
         expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
         done();
       });
