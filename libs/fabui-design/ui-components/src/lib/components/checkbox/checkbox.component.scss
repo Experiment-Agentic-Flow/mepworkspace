@@ -115,4 +115,9 @@
   .modus-checkbox-label {
     color: var(--modus-wc-color-base-content, #f1f1f6);
   }
+  
+  // Error messages - lighter red for better contrast on dark backgrounds
+  .modus-checkbox-error {
+    color: #ff6b6b; // Lighter, more vibrant red for dark mode
+  }
 }

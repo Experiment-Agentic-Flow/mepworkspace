@@ -1,19 +1,16 @@
 <div [class]="collapseClasses()">
   <!-- Header - either from options or custom slot -->
-  <button
-    type="button"
-    [id]="headerId()"
-    [class]="headerClasses()"
-    [attr.aria-expanded]="internalExpanded()"
-    [attr.aria-controls]="contentId()"
-    (click)="toggle()">
-    
-    @if (options()) {
-      <!-- Header from options -->
+  @if (options()) {
+    <!-- Standard button header from options -->
+    <button
+      type="button"
+      [id]="headerId()"
+      [class]="headerClasses()"
+      [attr.aria-expanded]="internalExpanded()"
+      [attr.aria-controls]="contentId()"
+      (click)="toggle()">
+      
       <div class="modus-collapse-header-content">
-        <i class="modus-icons modus-collapse-chevron">
-          {{ internalExpanded() ? 'expand_less' : 'expand_more' }}
-        </i>
         @if (options()!.icon) {
           <i class="modus-icons" [attr.aria-label]="options()!.iconAriaLabel || null">
             {{ options()!.icon }}
@@ -25,17 +22,33 @@
             <span class="modus-collapse-description">{{ options()!.description }}</span>
           }
         </div>
-      </div>
-    } @else {
-      <!-- Custom header slot (projected content) -->
-      <div class="modus-collapse-header-content">
         <i class="modus-icons modus-collapse-chevron">
           {{ internalExpanded() ? 'expand_less' : 'expand_more' }}
         </i>
-        <ng-content select="[slot=header]"></ng-content>
       </div>
-    }
-  </button>
+    </button>
+  } @else {
+    <!-- Custom header slot for interactive content (not wrapped in button) -->
+    <div
+      [id]="headerId()"
+      [class]="headerClasses() + ' modus-collapse-header--custom'"
+      [attr.aria-expanded]="internalExpanded()"
+      [attr.aria-controls]="contentId()">
+      
+      <div class="modus-collapse-header-content">
+        <ng-content select="[slot=header]"></ng-content>
+        <button 
+          type="button"
+          class="modus-collapse-toggle-btn"
+          [attr.aria-label]="internalExpanded() ? 'Collapse' : 'Expand'"
+          (click)="toggle()">
+          <i class="modus-icons modus-collapse-chevron">
+            {{ internalExpanded() ? 'expand_less' : 'expand_more' }}
+          </i>
+        </button>
+      </div>
+    </div>
+  }
   
   <!-- Content -->
   <div

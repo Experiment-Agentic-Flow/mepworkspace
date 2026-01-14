@@ -90,4 +90,9 @@
   .modus-date-input--readonly {
     background-color: var(--modus-wc-color-base-200, #353a40);
   }
+  
+  // Error messages - lighter red for better contrast on dark backgrounds
+  .modus-date-input-error {
+    color: #ff6b6b; // Lighter, more vibrant red for dark mode
+  }
 }

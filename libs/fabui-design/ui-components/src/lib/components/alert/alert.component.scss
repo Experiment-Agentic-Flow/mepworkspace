@@ -125,14 +125,26 @@
     
     &--warning {
       background-color: rgba(232, 119, 34, 0.15);
+      
+      .modus-alert-icon {
+        color: #ffa94d; // Lighter orange for dark mode
+      }
     }
     
     &--error {
       background-color: rgba(218, 33, 44, 0.15);
+      
+      .modus-alert-icon {
+        color: #ff6b6b; // Lighter red for dark mode
+      }
     }
     
     &--success {
       background-color: rgba(30, 138, 68, 0.15);
+      
+      .modus-alert-icon {
+        color: #51cf66; // Lighter green for dark mode
+      }
     }
   }
   

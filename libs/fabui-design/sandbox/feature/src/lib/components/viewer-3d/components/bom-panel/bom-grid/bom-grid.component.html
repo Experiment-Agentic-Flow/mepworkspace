@@ -1,140 +1,136 @@
 <!-- BOM Grid Component -->
 <div class="bom-grid-container">
   <!-- Toolbar -->
-  <div class="bom-toolbar" [class.collapsed]="toolbarCollapsed()">
-    <!-- Search -->
-    <div class="toolbar-section search-section">
-      <modus-wc-text-input
-        placeholder="Search by part #, name, material..."
-        [value]="searchTerm()"
-        (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
-        [includeSearchIcon]="true"
-        size="md">
-      </modus-wc-text-input>
-    </div>
-    
-    <!-- Collapse Toggle Button -->
-    <modus-wc-button
-      variant="icon"
-      button-style="borderless"
-      size="sm"
-      [attr.aria-label]="toolbarCollapsed() ? 'Expand filters' : 'Collapse filters'"
-      (buttonClick)="toggleToolbarCollapse()">
-      <i class="modus-icons">{{ toolbarCollapsed() ? 'expand_more' : 'expand_less' }}</i>
-    </modus-wc-button>
-    
-    <!-- Collapsible Sections -->
-    @if (!toolbarCollapsed()) {
-      <!-- Filters -->
-      <div class="toolbar-section filters-section">
-      <!-- Category Filter -->
-      <modus-wc-select
-        [options]="categoryOptions"
-        [value]="filterCategory()"
-        (valueChange)="onCategoryFilterChange($event)"
-        size="sm">
-      </modus-wc-select>
-      
-      <!-- Work Package Filter -->
-      <modus-wc-select
-        [options]="workPackageOptions()"
-        [value]="filterWorkPackage()"
-        (valueChange)="onWorkPackageFilterChange($event)"
-        size="sm">
-      </modus-wc-select>
-      
-      <!-- Assembly Filter -->
-      <modus-wc-select
-        [options]="spoolOptions()"
-        [value]="filterSpool()"
-        (valueChange)="onSpoolFilterChange($event)"
-        size="sm">
-      </modus-wc-select>
-      
-      <!-- Status Filter -->
-      <modus-wc-select
-        [options]="statusOptions"
-        [value]="filterStatus()"
-        (valueChange)="onStatusFilterChange($event)"
-        size="sm">
-      </modus-wc-select>
-    </div>
-    
-    <!-- Group By -->
-    <div class="toolbar-section group-section">
-      <label class="group-label">Group by:</label>
-      <modus-wc-select
-        [options]="groupOptions"
-        [value]="groupBy()"
-        (valueChange)="onGroupByChange($event)"
-        size="sm">
-      </modus-wc-select>
-    </div>
-    
-    <!-- Data Load Size Selector -->
-    <div class="toolbar-section load-size-section">
-      <label class="load-size-label">Load:</label>
-      <modus-wc-select
-        [options]="loadSizeOptions"
-        [value]="itemCount.toString()"
-        (valueChange)="onDataLoadCountChange($event)"
-        size="sm">
-      </modus-wc-select>
-    </div>
-    
-    <!-- Actions -->
-    <div class="toolbar-section actions-section">
-      <!-- Auto-Select Toggle -->
-      <div class="auto-select-wrapper">
-        <label class="auto-select-label">Auto-select</label>
-        <modus-wc-switch
-          size="sm"
-          [checked]="autoSelectEnabled"
-          (switchClick)="onAutoSelectToggle($event)">
-        </modus-wc-switch>
-      </div>
-      
-      <div class="action-buttons">
-        <modus-wc-button
-          color="primary"
-          variant="borderless"
-          size="xs"
-          [attr.aria-label]="'Import from CSV/Excel'"
-          (buttonClick)="openImport()">
-          <i class="modus-icons">upload</i>
-          <span>Import</span>
-        </modus-wc-button>
+  <div class="bom-toolbar">
+    <!-- Search & Filters Accordion -->
+    <modus-wc-accordion>
+      <modus-wc-collapse>
+        <!-- Custom header with search input -->
+        <div slot="header" class="search-header">
+          <modus-wc-text-input
+            placeholder="Search by part #, name, material..."
+            [value]="searchTerm()"
+            (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
+            [includeSearchIcon]="true"
+            size="md">
+          </modus-wc-text-input>
+        </div>
         
-        <modus-wc-button
-          variant="icon"
-          color="tertiary"
-          size="xs"
-          [attr.aria-label]="'Show/Hide Columns'"
-          (buttonClick)="toggleColumnChooser()">
-          <i class="modus-icons">columns</i>
-        </modus-wc-button>
-        
-        <modus-wc-button
-          variant="borderless"
-          color="tertiary"
-          size="xs"
-          [attr.aria-label]="'Export to CSV'"
-          (buttonClick)="exportToCSV()">
-          <i class="modus-icons">download</i>
-          <span>Export</span>
-        </modus-wc-button>
-        
-        <modus-wc-button
-          variant="icon"
-          color="tertiary"
-          size="xs"
-          [attr.aria-label]="'Clear Filters'"
-          (buttonClick)="clearFilters()">
-          <i class="modus-icons">filter_off</i>
-        </modus-wc-button>
-      </div>
-    </div>
-    }
+        <!-- Collapsible content -->
+        <div slot="content">
+          <!-- Filters -->
+          <div class="toolbar-section filters-section">
+            <!-- Category Filter -->
+            <modus-wc-select
+              [options]="categoryOptions"
+              [value]="filterCategory()"
+              (valueChange)="onCategoryFilterChange($event)"
+              size="md">
+            </modus-wc-select>
+            
+            <!-- Work Package Filter -->
+            <modus-wc-select
+              [options]="workPackageOptions()"
+              [value]="filterWorkPackage()"
+              (valueChange)="onWorkPackageFilterChange($event)"
+              size="md">
+            </modus-wc-select>
+            
+            <!-- Assembly Filter -->
+            <modus-wc-select
+              [options]="spoolOptions()"
+              [value]="filterSpool()"
+              (valueChange)="onSpoolFilterChange($event)"
+              size="md">
+            </modus-wc-select>
+            
+            <!-- Status Filter -->
+            <modus-wc-select
+              [options]="statusOptions"
+              [value]="filterStatus()"
+              (valueChange)="onStatusFilterChange($event)"
+              size="md">
+            </modus-wc-select>
+          </div>
+          
+          <!-- Options -->
+          <div class="toolbar-section options-section">
+            <!-- Group By -->
+            <div class="option-group">
+              <label class="option-label">Group by:</label>
+              <modus-wc-select
+                [options]="groupOptions"
+                [value]="groupBy()"
+                (valueChange)="onGroupByChange($event)"
+                size="md">
+              </modus-wc-select>
+            </div>
+            
+            <!-- Data Load Size Selector -->
+            <div class="option-group">
+              <label class="option-label">Load:</label>
+              <modus-wc-select
+                [options]="loadSizeOptions"
+                [value]="itemCount.toString()"
+                (valueChange)="onDataLoadCountChange($event)"
+                size="md">
+              </modus-wc-select>
+            </div>
+            
+            <!-- Auto-Select Toggle -->
+            <div class="option-group">
+              <label class="option-label">Auto-select</label>
+              <modus-wc-switch
+                size="sm"
+                [checked]="autoSelectEnabled"
+                (switchClick)="onAutoSelectToggle($event)">
+              </modus-wc-switch>
+            </div>
+          </div>
+          
+          <!-- Actions -->
+          <div class="toolbar-section actions-section">
+            <modus-wc-button
+              color="dark"
+              variant="borderless"
+              size="xs"
+              [attr.aria-label]="'Import from CSV/Excel'"
+              (buttonClick)="openImport()">
+              <i class="modus-icons">upload</i>
+              <span>Import</span>
+            </modus-wc-button>
+            
+            <modus-wc-button
+              variant="icon"
+              color="tertiary"
+              size="xs"
+              [attr.aria-label]="'Show/Hide Columns'"
+              (buttonClick)="toggleColumnChooser()">
+              <i class="modus-icons">columns</i>
+            </modus-wc-button>
+            
+            <modus-wc-button
+              variant="borderless"
+              color="dark"
+              size="xs"
+              [attr.aria-label]="'Export to CSV'"
+              (buttonClick)="exportToCSV()">
+              <i class="modus-icons">download</i>
+              <span>Export</span>
+            </modus-wc-button>
+            
+            <modus-wc-button
+              variant="icon"
+              color="tertiary"
+              size="xs"
+              [attr.aria-label]="'Clear Filters'"
+              (buttonClick)="clearFilters()">
+              <i class="modus-icons">filter_off</i>
+            </modus-wc-button>
+          </div>
+        </div>
+      </modus-wc-collapse>
+    </modus-wc-accordion>
   </div>
   
   <!-- Summary Bar -->

@@ -28,12 +28,37 @@ $danger-color: #da212c;
 .bom-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start; // Changed to flex-start for accordion
   gap: 8px;
   padding: 8px 12px;
   background: var(--modus-wc-color-base-200, #f9fafb);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  // Accordion needs to be full width
+  modus-wc-accordion {
+    width: 100%;
+    flex: 1;
+    min-width: 0;
+  }
+  
+  // Search header in accordion
+  .search-header {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  // Section title styling within accordion
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px 0;
+    padding: 8px 0 4px 0;
+    border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+  }
   
   // Collapsed state - minimal height
   &.collapsed {
@@ -63,6 +88,40 @@ $danger-color: #da212c;
     modus-wc-text-input {
       width: 100%;
     }
+  }
+  
+  // Options section in accordion
+  .options-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+  }
+  
+  .option-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .option-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    white-space: nowrap;
+  }
+  
+  // Actions section in accordion
+  .actions-section {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
   }
   
   // Collapse toggle button
@@ -139,23 +198,16 @@ $danger-color: #da212c;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px; // Reduced from 8px for tighter spacing
+    width: 100%;
     
-    // Make select components fit content and wrap when needed
+    // Make select components responsive
     modus-wc-select {
-      flex: 0 0 auto; // Changed from 0 1 auto to prevent flex shrinking
-      width: fit-content !important; // Force fit-content to wrap button
-      margin: 0; // Ensure no default margins
-      padding: 0; // Ensure no default padding
-      vertical-align: top; // Align to top for consistent spacing
-      
-      // Remove fixed widths - let content determine width
-      &:nth-child(1),
-      &:nth-child(2),
-      &:nth-child(3),
-      &:nth-child(4) {
-        width: fit-content !important;
-        min-width: 120px;
-      }
+      flex: 1 1 auto;
+      min-width: 120px;
+      max-width: 200px;
+      margin: 0;
+      padding: 0;
+      vertical-align: top;
     }
   }
   
