@@ -73,8 +73,7 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly signalRHubDisconnectedMessage = computed(() => {
     return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
-
-  //private readonly isLC_SupportAssistant: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_SupportAssistant');
+  
   private readonly isLC_SupportAssistant = computed(() => {
     return (
       this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE)() ||
