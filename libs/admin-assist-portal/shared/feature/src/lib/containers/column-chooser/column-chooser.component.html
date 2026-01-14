@@ -34,7 +34,7 @@
               <span class="item-text">{{ t('selectAll') }}</span>
             </div>
           
-            <div cdkDropList [cdkDropListData]="section.columns" [cdkDropListDisabled]="!section.dragAndDropEnabled" (cdkDropListDropped)="drop($event)">
+            <div [ngClass]="{'padding-left-20': !section.hideSelectAllOption}" cdkDropList [cdkDropListData]="section.columns" [cdkDropListDisabled]="!section.dragAndDropEnabled" (cdkDropListDropped)="drop($event)">
               <div *ngFor="let column of section.columns" cdkDrag>
                 <div class="section-item-container">
                   <ng-container *ngIf="showToolTip && section.id === '0'; else plainCheckbox">
@@ -52,7 +52,7 @@
                   <i *ngIf="section.dragAndDropEnabled" class="modus-icons margin-left-auto" aria-hidden="true" cdkDragHandle>drag_indicator</i>
 
                   <ng-template #checkbox>
-                    <input type="checkbox" [checked]="column.visible" (change)="selectItem($event, section.id, column.dataField)">
+                    <input type="checkbox" [checked]="column.visible" (change)="selectItem($event, section.id, column.name)">
                   </ng-template>
                 </div>
               </div>
@@ -68,3 +68,5 @@
     </ng-template>
   </mep-slider-panel>  
 </ng-container>
+
+<mep-info-modal [title]="'title'" [subtitle]="'subtitle'" [openModalEvent]="openInfoModalEvent" (submitEvent)="onSubmitEvent()" (cancelEvent)="onCancelEvent()"></mep-info-modal>

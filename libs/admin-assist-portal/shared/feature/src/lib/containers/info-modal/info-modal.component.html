@@ -1,0 +1,9 @@
+<modus-wc-modal modal-id="info-modal" layout="vertical" padding="normal" fullscreen="false" backdrop="false" position="center" show-close="true" show-fullscreen-toggle="false">
+  <span slot="header" class="title">{{ title }}</span>
+  <span slot="content">{{ subtitle }}</span>
+  
+  <div slot="footer" class="modus-wc-justify-end">
+    <modus-wc-button *ngIf="primaryBtnText" (click)="primaryBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{ primaryBtnText }}</modus-wc-button>
+    <modus-wc-button *ngIf="secondaryBtnText" (click)="secondaryBtnClick()" color="tertiary" shape="rectangle" size="md" variant="filled">{{ secondaryBtnText }}</modus-wc-button>
+  </div>
+</modus-wc-modal>

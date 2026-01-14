@@ -5,7 +5,7 @@ import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcwork
 import { filter, Subject, takeUntil } from 'rxjs';
 import { BranchSearchTranslocoLoadService } from '../services/branch-search-transloco-load.service';
 import { StateService } from '../application-services/state.service';
-import { SectionModel } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { ColumnChooserConfigModel, SectionModel } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 @Component({
@@ -17,7 +17,7 @@ import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 })
 export class BranchSearchGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  openColumnChooserEvent: EventEmitter<{ sections: Array<SectionModel>, columns: Array<dxDataGridColumn> }> = new EventEmitter();
+  openColumnChooserEvent: EventEmitter<{ columnChooserConfig: ColumnChooserConfigModel }> = new EventEmitter();
 
   private unsubscribe$ = new Subject<void>();
 
@@ -60,11 +60,11 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   }
 
   openColumnChooser() {
-    let customStoreKey = this.gridOptions.stateStoring.storageKey;
-    const stateStore = JSON.parse(localStorage.getItem(customStoreKey));
+    let storeKey = this.gridOptions.stateStoring.storageKey;
+    const stateStore = JSON.parse(localStorage.getItem(storeKey));
 
     const columns = this.mepGrid.gridOptions.columns.map((gridColumn: dxDataGridColumn) => {
-      const stateColumn = stateStore.columns?.find((stateColumn: dxDataGridColumn) => stateColumn.dataField === gridColumn.dataField && !stateColumn.fixed);
+      const stateColumn = stateStore.columns?.find((stateColumn: dxDataGridColumn) => stateColumn.name === gridColumn.name && !stateColumn.fixed);
       
         return {
           ...gridColumn, 
@@ -77,7 +77,13 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
       { id: '1', title: 'Branch Details' }
     ] as SectionModel[];
 
-    this.openColumnChooserEvent.emit({ sections: sections, columns: columns });
+    const columnChooserConfig = {
+      mepGrid: this.mepGrid,
+      sections: sections,
+      columns: columns,
+    } as ColumnChooserConfigModel;
+
+    this.openColumnChooserEvent.emit({ columnChooserConfig: columnChooserConfig });
   }
 
   ngOnDestroy(): void {

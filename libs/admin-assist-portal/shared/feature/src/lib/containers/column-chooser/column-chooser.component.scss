@@ -42,6 +42,10 @@
   margin-left: auto;
 }
 
+.padding-left-20 {
+  padding-left: 20px;
+}
+
 .cdk-drag-preview {
   padding-top: 6px;
   padding-left: 8px;
@@ -86,7 +90,7 @@
 
 :host ::ng-deep #columnChooserPanel {
   .side-panel {
-    z-index: 1;
+    z-index: 100;
     border: none;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.30);
   }

@@ -4,9 +4,10 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ColumnChooserComponent } from './containers/column-chooser/column-chooser.modal';
+import { ColumnChooserComponent } from './containers/column-chooser/column-chooser.component';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { InfoModalComponent } from './containers/info-modal/info-modal.component';
 
 @NgModule({
   imports: [
@@ -18,9 +19,11 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
+    InfoModalComponent,
     ColumnChooserComponent
   ],
   exports: [
+    InfoModalComponent,
     ColumnChooserComponent 
   ],
   providers: [

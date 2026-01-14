@@ -2,41 +2,46 @@ import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { SectionModel } from "../../models/section.model";
 import { dxDataGridColumn } from "devextreme/ui/data_grid";
 import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
+import { ColumnChooserConfigModel } from "../../models/column-chooser-config.model";
+import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
 
 @Component({
   selector: 'mep-column-chooser',
-  templateUrl: './column-chooser.modal.html',
-  styleUrls: ['./column-chooser.modal.scss'],
+  templateUrl: './column-chooser.component.html',
+  styleUrls: ['./column-chooser.component.scss'],
   standalone: false
 })
 export class ColumnChooserComponent implements OnInit {
+  
   readonly translationBaseSelector = 'shared.columnChooser';
-
-  @Input() openModalEvent:EventEmitter<{ sections: Array<SectionModel>; columns: Array<dxDataGridColumn> }> = new EventEmitter();
-  @Output() resetEvent = new EventEmitter();
-  @Output() submitEvent:EventEmitter<{ columns: Array<dxDataGridColumn> }> = new EventEmitter();
+  @Input() openModalEvent:EventEmitter<{ columnChooserConfig: ColumnChooserConfigModel }> = new EventEmitter();
+  openInfoModalEvent: EventEmitter<void> = new EventEmitter();
 
   isOpen: boolean = false;
   showToolTip: boolean = false;
   sections: Array<SectionModel> = new Array<SectionModel>();
+  mepGrid: MEPGridComponent
 
   ngOnInit(): void {
     this.openModalEvent.subscribe((event) => {
       this.isOpen = true;
+      let columns = event.columnChooserConfig.columns;
+      let sections = event.columnChooserConfig.sections;
+      this.mepGrid = event.columnChooserConfig.mepGrid;
 
-      const visibleColumns = event.columns.filter((column) => column.visible === true).sort((first, second) => first.visibleIndex - second.visibleIndex);
+      const visibleColumns = columns.filter((column) => column.visible === true).sort((first, second) => first.visibleIndex - second.visibleIndex);
       this.showToolTip = visibleColumns.length <= 1 ? true : false;
       
       //default section
       this.sections.push({ id: "0", title: "Selected Items to Display", columns: visibleColumns, dragAndDropEnabled: true, hideSelectAllOption: true } as SectionModel); 
   
-      event.sections.forEach((section) => { 
+      sections.forEach((section) => { 
         section = {
           ...section,
-          columns: event.columns
+          columns: columns
             .filter((column) => column.trueText === section.id)
             .sort((first, second) => first.caption.localeCompare(second.caption)),
-          numberOfVisibleColumns: event.columns.filter((column) => column.trueText === section.id && column.visible).length
+          numberOfVisibleColumns: columns.filter((column) => column.trueText === section.id && column.visible).length
         };
 
         this.sections.push(section);
@@ -75,10 +80,10 @@ export class ColumnChooserComponent implements OnInit {
     }
   }
 
-  selectItem(event: any, sectionId: string, columnDataField: string) {
+  selectItem(event: any, sectionId: string, name: string) {
     const selectedItemsSection = this.sections[0];
     const currentSection = this.sections.find((section) => section.id === sectionId);
-    const currentColumn = currentSection.columns.find((column) => column.dataField === columnDataField) as any;
+    const currentColumn = currentSection.columns.find((column) => column.name === name) as any;
 
     currentColumn.visible = event.target.checked;
     currentSection.numberOfVisibleColumns = currentSection.columns.filter((column) => column.visible).length;
@@ -91,7 +96,7 @@ export class ColumnChooserComponent implements OnInit {
 
       if (selectedItemsSection.numberOfVisibleColumns === 0) {
         event.target.checked = true;
-        currentSection.columns.filter((column) => column.dataField === columnDataField).map((column) => column.visible = true);
+        currentSection.columns.filter((column) => column.name === name).map((column) => column.visible = true);
       } else {
         selectedItemsSection.columns = selectedItemsSection.columns.filter((column) => column.visible === true);
       }
@@ -108,7 +113,17 @@ export class ColumnChooserComponent implements OnInit {
 
   onResetClick() {
     this.isOpen = false;
-    this.resetEvent.emit();
+    this.openInfoModalEvent.emit();
+  }
+
+  onSubmitEvent() {
+    localStorage.removeItem(this.mepGrid.gridOptions.stateStoring.storageKey);
+    this.mepGrid.dxGrid.instance.state(null);
+    this.mepGrid.dxGrid.instance.refresh();
+  }
+
+  onCancelEvent() {
+    this.isOpen = true;
   }
 
   onSubmitClick() {
@@ -119,9 +134,24 @@ export class ColumnChooserComponent implements OnInit {
 
       return cleanedColumn;
     });
-      
+
+    const storeKey = this.mepGrid.gridOptions.stateStoring.storageKey;
+    const fixedColumns = this.mepGrid.dxGrid.columns.filter((column) => column.fixed === true);
+    const newColumns = [...fixedColumns, ...distinctColumns] as any;
+
+    this.mepGrid.dxGrid.instance.beginUpdate();
+    newColumns.forEach((column, index) => {
+      this.mepGrid.dxGrid.instance.columnOption(column.name, 'visible', column.visible);
+      this.mepGrid.dxGrid.instance.columnOption(column.name, 'visibleIndex', index);
+    });
+    this.mepGrid.dxGrid.instance.endUpdate();
+
+    let state: any = JSON.parse(localStorage.getItem(storeKey));
+    state.columns = newColumns;
+    localStorage.setItem(storeKey, JSON.stringify(state));
+
     this.isOpen = false;
-    this.submitEvent.emit({ columns: distinctColumns });
+    this.sections = new Array<SectionModel>();
   }
 
   onPanelCloseClicked() {
