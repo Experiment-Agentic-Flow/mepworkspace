@@ -42,6 +42,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
     autocountApi = MockService(AutocountApi, {
       runAIForSelectedDrawings: () => {},
+      runAIForSelectedDrawingsV2: () => {},
     });
     spyOnAllFunctions(autocountApi);
 
@@ -628,6 +629,353 @@ describe('AutomateSearchCategoryComponent', () => {
       fixture.detectChanges();
       expect(getTextContent('.schedules-title')).toContain('runAIOnDrawings.schedulesForAutoCount');
       expect(getTextContent('.receptacles-title')).toContain('runAIOnDrawings.symbolRecognition');
+    });
+  });
+
+  describe('runAIForSelectedDrawingsV2', () => {
+    beforeEach(() => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+      createComponent();
+    });
+
+    it('should emit onClose if no selected drawings', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([]);
+      component.selectedDrawingIds = [];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+      expect(autocountApi.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
+    });
+
+    it('should emit onClose if no categories and no schedule items selected', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path.png', pdfPath: 'path.pdf' } as Drawing]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories = [{ id: '1', name: 'Cat 1', checked: false }];
+      component.selectedScheduleItems = [];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+      expect(autocountApi.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
+    });
+
+    it('should call runAIForSelectedDrawingsV2 with selected drawings and categories', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+        { id: '2', estimateId: 'estimate-1', pngPath: 'drawing2.png', pdfPath: 'drawing2.pdf' } as Drawing,
+      ]);
+      component.selectedDrawingIds = ['1', '2'];
+      component.AICategories = [
+        { id: AutocountAICategory.OutletsAndReceptacles, name: 'Outlets', checked: true },
+        { id: AutocountAICategory.SwitchesAndSensors, name: 'Switches', checked: false },
+      ];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'estimate-1',
+        [
+          { pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' },
+          { pngDrawingUrl: 'drawing2.png', pdfDrawingUrl: 'drawing2.pdf' },
+        ],
+        [AutocountAICategory.OutletsAndReceptacles],
+        []
+      );
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call runAIForSelectedDrawingsV2 with schedule items', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+      ]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories = [{ id: AutocountAICategory.OutletsAndReceptacles, name: 'Outlets', checked: true }];
+      component.selectedScheduleItems = [
+        { key: 'schedule-1', category: 'communications' },
+        { key: 'schedule-2', category: 'fireAlarm' },
+      ];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'estimate-1',
+        [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
+        [AutocountAICategory.OutletsAndReceptacles],
+        [
+          { key: 'schedule-1', category: 'communications' },
+          { key: 'schedule-2', category: 'fireAlarm' },
+        ]
+      );
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set category to "uncategorized" for schedule items without category', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+      ]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories = [{ id: AutocountAICategory.OutletsAndReceptacles, name: 'Outlets', checked: true }];
+      component.selectedScheduleItems = [
+        { key: 'schedule-1', category: null },
+        { key: 'schedule-2', category: undefined },
+        { key: 'schedule-3', category: '' },
+      ];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'estimate-1',
+        [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
+        [AutocountAICategory.OutletsAndReceptacles],
+        [
+          { key: 'schedule-1', category: 'Uncategorized' },
+          { key: 'schedule-2', category: 'Uncategorized' },
+          { key: 'schedule-3', category: 'Uncategorized' },
+        ]
+      );
+    });
+
+    it('should proceed with only schedule items when no categories are checked', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+      ]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories = [{ id: AutocountAICategory.OutletsAndReceptacles, name: 'Outlets', checked: false }];
+      component.selectedScheduleItems = [{ key: 'schedule-1', category: 'communications' }];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'estimate-1',
+        [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
+        [],
+        [{ key: 'schedule-1', category: 'communications' }]
+      );
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should filter out drawings without png paths', () => {
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+        { id: '2', estimateId: 'estimate-1', pngPath: null, pdfPath: 'drawing2.pdf' } as Drawing,
+        { id: '3', estimateId: 'estimate-1', pngPath: undefined, pdfPath: 'drawing3.pdf' } as Drawing,
+      ]);
+      component.selectedDrawingIds = ['1', '2', '3'];
+      component.AICategories = [{ id: AutocountAICategory.OutletsAndReceptacles, name: 'Outlets', checked: true }];
+
+      component.runAIForSelectedDrawingsV2();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'estimate-1',
+        [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
+        [AutocountAICategory.OutletsAndReceptacles],
+        []
+      );
+    });
+
+    it('should call runAIForSelectedDrawingsV2 when aiTakeoffSchedules is enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+      const runV2Spy = jest.spyOn(component, 'runAIForSelectedDrawingsV2');
+      
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+      ]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories[0].checked = true;
+
+      component.runAIForSelectedDrawings();
+
+      expect(runV2Spy).toHaveBeenCalled();
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalled();
+      expect(autocountApi.runAIForSelectedDrawings).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onScheduleSelectionChanged', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should populate selectedScheduleItems from selected schedules', () => {
+      const mockSchedules: AISchedule[] = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: 'Communications',
+          designations: [
+            { id: 'des-1', name: 'Designation 1' } as any,
+            { id: 'des-2', name: 'Designation 2' } as any,
+          ],
+        } as AISchedule,
+        {
+          id: 'schedule-2',
+          name: 'Schedule B',
+          category: 'FireAlarm',
+          designations: [{ id: 'des-3', name: 'Designation 3' } as any],
+        } as AISchedule,
+      ];
+
+      component.onScheduleSelectionChanged(mockSchedules);
+
+      expect(component.selectedScheduleItems).toEqual([
+        { key: 'des-1', category: 'Communications' },
+        { key: 'des-2', category: 'Communications' },
+        { key: 'des-3', category: 'FireAlarm' },
+      ]);
+    });
+
+    it('should clear selectedScheduleItems before populating', () => {
+      component.selectedScheduleItems = [
+        { key: 'old-1', category: 'old-category' },
+      ];
+
+      const mockSchedules: AISchedule[] = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: 'Communications',
+          designations: [{ id: 'des-1', name: 'Designation 1' } as any],
+        } as AISchedule,
+      ];
+
+      component.onScheduleSelectionChanged(mockSchedules);
+
+      expect(component.selectedScheduleItems).toEqual([
+        { key: 'des-1', category: 'Communications' },
+      ]);
+      expect(component.selectedScheduleItems).not.toContainEqual({ key: 'old-1', category: 'old-category' });
+    });
+
+    it('should handle empty schedules array', () => {
+      component.selectedScheduleItems = [{ key: 'old-1', category: 'old-category' }];
+
+      component.onScheduleSelectionChanged([]);
+
+      expect(component.selectedScheduleItems).toEqual([]);
+    });
+
+    it('should handle schedules without designations', () => {
+      const mockSchedules: AISchedule[] = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: 'Communications',
+          designations: [],
+        } as AISchedule,
+      ];
+
+      component.onScheduleSelectionChanged(mockSchedules);
+
+      expect(component.selectedScheduleItems).toEqual([]);
+    });
+
+    it('should call setCheckedCategories after updating selectedScheduleItems', () => {
+      const setCheckedSpy = jest.spyOn<any>(component, 'setCheckedCategories');
+      const mockSchedules: AISchedule[] = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: 'Communications',
+          designations: [{ id: 'des-1', name: 'Designation 1' } as any],
+        } as AISchedule,
+      ];
+
+      component.onScheduleSelectionChanged(mockSchedules);
+
+      expect(setCheckedSpy).toHaveBeenCalled();
+    });
+
+    it('should set areCheckedCategories to true when schedules are selected', () => {
+      component.AICategories = [{ id: '1', name: 'Cat', checked: false }];
+      component.areCheckedCategories = false;
+
+      const mockSchedules: AISchedule[] = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: 'Communications',
+          designations: [{ id: 'des-1', name: 'Designation 1' } as any],
+        } as AISchedule,
+      ];
+
+      component.onScheduleSelectionChanged(mockSchedules);
+
+      expect(component.areCheckedCategories).toBe(true);
+    });
+
+    it('should preserve category information for each designation', () => {
+      const mockSchedules: AISchedule[] = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: 'Communications',
+          designations: [
+            { id: 'des-1', name: 'Designation 1' } as any,
+            { id: 'des-2', name: 'Designation 2' } as any,
+          ],
+        } as AISchedule,
+      ];
+
+      component.onScheduleSelectionChanged(mockSchedules);
+
+      expect(component.selectedScheduleItems[0].category).toBe('Communications');
+      expect(component.selectedScheduleItems[1].category).toBe('Communications');
+    });
+  });
+
+  describe('setCheckedCategories', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should set areCheckedCategories to true when at least one category is checked', () => {
+      component.AICategories = [
+        { id: '1', name: 'Cat1', checked: false },
+        { id: '2', name: 'Cat2', checked: true },
+      ];
+      component.selectedScheduleItems = [];
+
+      component['setCheckedCategories']();
+
+      expect(component.areCheckedCategories).toBe(true);
+    });
+
+    it('should set areCheckedCategories to true when schedule items are selected', () => {
+      component.AICategories = [{ id: '1', name: 'Cat1', checked: false }];
+      component.selectedScheduleItems = [{ key: 'schedule-1', category: 'communications' }];
+
+      component['setCheckedCategories']();
+
+      expect(component.areCheckedCategories).toBe(true);
+    });
+
+    it('should set areCheckedCategories to true when both categories and schedules are selected', () => {
+      component.AICategories = [{ id: '1', name: 'Cat1', checked: true }];
+      component.selectedScheduleItems = [{ key: 'schedule-1', category: 'communications' }];
+
+      component['setCheckedCategories']();
+
+      expect(component.areCheckedCategories).toBe(true);
+    });
+
+    it('should set areCheckedCategories to false when no categories or schedules are selected', () => {
+      component.AICategories = [
+        { id: '1', name: 'Cat1', checked: false },
+        { id: '2', name: 'Cat2', checked: false },
+      ];
+      component.selectedScheduleItems = [];
+
+      component['setCheckedCategories']();
+
+      expect(component.areCheckedCategories).toBe(false);
     });
   });
 });

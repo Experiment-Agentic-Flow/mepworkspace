@@ -25,7 +25,9 @@ export const contentLoadingForEdit = createAction('[Core Takeoff] Content Loadin
 
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
-export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Success');
+export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Success', props<{ id: string }>());
+
+export const takeoffEditFailure = createAction('[Core Takeoff] Takeoff Edit Failure');
 
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
@@ -94,4 +96,4 @@ export const manufacturerUpdated = createAction(
   props<{ manufacturer: string }>()
 );
 
-export const generateNewItemId = createAction('[Core Takeoff] Generate New Id');
+export const generateNewItemId = createAction('[Core Takeoff] Generate New Item Id');
