@@ -376,6 +376,8 @@ export class FlexGridUpdatableWrapper {
     const oldNum = this.numberOfPaddingRows;
     this.numberOfPaddingRows = this.calcDynamicRows();
 
+    this._flexGrid.rows.beginUpdate();
+
     if (oldNum < this.numberOfPaddingRows) {
       for (let i = 0; i < this.numberOfPaddingRows - oldNum; i++) {
         const row = ViewRow.createPaddingRow();
@@ -391,6 +393,8 @@ export class FlexGridUpdatableWrapper {
         }
       }
     }
+
+    this._flexGrid.rows.endUpdate();
   }
 
   resetPaddingRowOnToggleCollapse(row: ViewGroupRow): void {
