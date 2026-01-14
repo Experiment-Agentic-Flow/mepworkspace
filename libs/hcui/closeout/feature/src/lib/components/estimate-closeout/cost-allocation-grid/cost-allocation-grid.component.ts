@@ -5,10 +5,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
-  SharedUserInterfaceMepGridModule
+  SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
@@ -20,19 +18,13 @@ import { CostAllocationItem } from './models/cost-allocation.models';
   templateUrl: './cost-allocation-grid.component.html',
   styleUrls: ['./cost-allocation-grid.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    SharedUserInterfaceMepGridModule
-  ],
-  providers: [
-    CostAllocationGridConfig,
-    CostAllocationGridColumnDefinition
-  ]
+  imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule],
+  providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
 })
 export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
+  @Output() selectionChanged = new EventEmitter<number>();
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -46,6 +38,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
+
+    // Add selection changed handler
+    this.gridOptions.onSelectionChanged = (e) => {
+      const selectedRows = e.selectedRowsData || [];
+      this.selectionChanged.emit(selectedRows.length);
+    };
+
     this.itemCountChanged.emit(mockData.length);
   }
 
@@ -62,7 +61,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     // Observe the document for changes
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
 
     // Fallback: try immediately in case it's already there
@@ -99,7 +98,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       'Quality control',
       'Testing services',
       'Inspection fees',
-      'Permits and licenses'
+      'Permits and licenses',
     ];
 
     // Get WBS trees to generate appropriate columns
@@ -110,14 +109,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
         id: `cost-${i + 1}`,
         description: descriptions[i % descriptions.length] + ` - Item ${i + 1}`,
         costCategory: costCategories[i % costCategories.length],
-        cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
+        cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100,
       };
 
       // Add allocation status for each WBS column
       wbsTrees.forEach((tree) => {
-        const dataField = tree.name === 'Work Breakdown'
-          ? 'workBreakdown1'
-          : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+        const dataField =
+          tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
         item[dataField] = allocationStatuses[i % allocationStatuses.length];
       });
 
@@ -139,7 +137,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     const createLink = (textKey: string, route: string) =>
       `<a class="link" href="javascript:;" onclick="this.dispatchEvent(new CustomEvent('navigate', {detail: '${route}', bubbles: true}))">${t(textKey)}</a>`;
 
-    const message = `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
+    const message =
+      `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
       `${createLink('links.rentalEquipment', '/estimate-closeout/rental-equipment')}, ` +
       `${createLink('links.generalExpenses', '/estimate-closeout/general-expenses')}, ` +
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
