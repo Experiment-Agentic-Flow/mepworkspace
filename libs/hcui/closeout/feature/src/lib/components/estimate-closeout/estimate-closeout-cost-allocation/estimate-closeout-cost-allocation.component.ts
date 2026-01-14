@@ -13,22 +13,18 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
   templateUrl: './estimate-closeout-cost-allocation.component.html',
   styleUrls: ['./estimate-closeout-cost-allocation.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    CostAllocationGridComponent,
-    AngularSplitModule
-  ]
+  imports: [CommonModule, TranslocoModule, CostAllocationGridComponent, AngularSplitModule],
 })
 export class EstimateCloseoutCostAllocationComponent {
   private localStorageService = inject(LocalStorageService);
-  private mepAuthenticationApi = inject(AuthenticateApi);
 
   private readonly DEFAULT_BOTTOM_PANEL_SIZE = 30;
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
-  gridItemCount = signal<number>(0);
-  showBottomPanel = computed(() => this.gridItemCount() > 0);
+  totalItems = signal<number>(0);
+  selectedItems = signal<number>(0);
+  hasItems = computed(() => this.totalItems() > 0);
+  hasSelection = computed(() => this.selectedItems() > 0);
 
   bottomPanelSize: number;
 
