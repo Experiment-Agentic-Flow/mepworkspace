@@ -30,62 +30,38 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 1. Input Analysis: Read the Requirement Brief produced by the Jira Analyst and confirm any missing context (tickets, links).
 2. Codebase & Architecture Analysis:
-   - MANDATORY: Use `nx_mcp` tools (e.g., `nx_workspace` / `mcp_nx_mcp_server_nx_project_details`, `nx graph`) to map affected projects and dependency boundaries.
+   - **REQUIRED**: Use `nx_mcp` tools (e.g., `nx_workspace` / `mcp_nx_mcp_server_nx_project_details`, `nx graph`) to map affected projects and dependency boundaries.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
    - For Epic-level features, assess scope across multiple stories and identify common infrastructure/shared services needed.
-2.5. Backend Service Discovery (MANDATORY):
-   - **CRITICAL**: This step is REQUIRED for ALL Epic-level features that involve backend APIs across any milestone (data read/write, DTO changes, new models, schema updates).
-   - **Invoke the Backend Service Discovery Agent** using `runSubagent`:
-     ```typescript
-     runSubagent({
-       description: "Backend Service Discovery for Epic",
-       prompt: `Discover backend services required for Epic: {feature description from Requirement Brief}.
-                Affected libraries and milestones: {list from step 2}.
-                Return complete "Backend Service Dependencies" section with real Swagger data covering all Epic milestones.`
-     })
-     ```
-   - **Embed Agent Output**: Include the complete "Backend Service Dependencies" section returned by the agent in the Technical Context.
-   - **If Agent Cannot Run**: Document the limitation and flag for manual API documentation review.
-   - **Reference**: Backend discovery agent located at `.github/agents/backend-service-discovery.agent.md`
+2.5. Backend Service Discovery (Conditional - REQUIRED for data layer features):
+   - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
+   - Apply Epic variant instructions (include services across ALL milestone phases)
+   - Embed complete "Backend Service Dependencies" section in Technical Context
+   - On unavailability: Document limitation and flag for manual API review
+   - **Reference**: `.github/instructions/backend-discovery-invocation.instructions.md`
 3. Impact Analysis:
    - Enumerate existing files to modify (exact file paths) across all potential child stories.
    - List new files/components to create and their intended locations.
    - List external dependencies and NPM packages to add (if any).
-   - **NEW**: List backend service endpoints required (from step 2.5).
-4. Invoke Plan Agent (required):
-   - Use `runSubagent` to call the "Plan Agent" with a clear prompt: include requirement brief, list of impacted projects, Epic scope, and ask for a step-by-step roadmap with milestones, estimated effort (T-shirt sizes), and suggested child story breakdown.
-   - Example `runSubagent` call payload: `{"description":"Epic Roadmap Plan","prompt":"Given the Epic Requirement Brief: <brief>, analyze repo and output an ordered roadmap of milestones with estimated effort (XS/S/M/L/XL) and suggested child stories with acceptance criteria."}`
-   - Embed the Plan Agent's output verbatim in the Technical Context under a subsection titled "Plan Agent Output".
-   - If `runSubagent` cannot run, document why and include a minimal manual roadmap (3–5 milestones) instead.
+   - List backend service endpoints required (from step 2.5, if applicable).
+4. Invoke Plan Agent (REQUIRED):
+   - Use `runSubagent` to call planning with clear prompt including Requirement Brief and Epic scope
+   - Follow invocation pattern in `.github/agents/_shared/subagent-invocation-guide.md`
+   - Request roadmap with milestones, estimated effort (T-shirt sizes), and suggested child story breakdown
+   - Embed output verbatim in Technical Context under "Plan Agent Output" section
+   - On unavailability: Include minimal manual roadmap (3-5 milestones) with error documentation
 5. Technical Design (Strategic):
    - For Epic-level, propose high-level API changes, shared DTOs, component hierarchy patterns across milestones, and state management approach (NgRx vs signals) with file path suggestions.
    - Identify shared infrastructure (services, state, utilities) that child stories will depend on.
 6. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
    - Identify dependencies between milestones and potential blockers.
-7. **VALIDATION GATE** (Mandatory Pre-PRD Check):
-   - **Purpose**: Ensure no assumptions were made about backend services before proceeding to PRD generation
-   - **Execute this check**: Review the Technical Context document produced in steps 1-6
-   - **Validation Criteria**:
-     - ✅ If Epic requires backend services (reads/writes data, modifies DTOs, adds models, changes schemas across milestones):
-       - ✅ "Backend Service Dependencies" section MUST be present in Technical Context
-       - ✅ Section MUST contain real Swagger data (service URLs, endpoints, schemas, authentication)
-       - ✅ Schemas MUST show actual field names and types from Swagger spec (not placeholders like `{field}: {type}`)
-       - ✅ If Swagger fetch failed: MUST be documented as blocker with error details and manual review flag
-     - ✅ If Epic is UI-only (no backend service integration across all milestones):
-       - ✅ No backend validation required, proceed to PRD
-   - **Validation Failures** (ABORT if any occur):
-     - ❌ Backend service required but "Backend Service Dependencies" section missing
-     - ❌ Section contains templated/assumed data instead of real Swagger output
-     - ❌ Endpoint paths or schemas appear fabricated (generic names, no Swagger reference)
-     - ❌ Swagger fetch failed but NOT documented as blocker
-   - **On Validation Failure**:
-     1. **STOP**: Do NOT proceed to PRD Writer (Epic)
-     2. **Report**: Output validation failure report with specific issues
-     3. **Escalate**: Indicate that backend API documentation must be obtained before PRD can be generated
-     4. **Exit**: Return control to user with remediation steps
-   - **On Validation Success**: Proceed to handoff to PRD Writer (Epic)
+7. **Validation Gate** (REQUIRED - Pre-PRD Check):
+   - Use template from `.github/agents/_shared/validation-gate.template.md`
+   - Verify backend service documentation is accurate and complete (not templated/assumed)
+   - On validation failure: STOP, report specific issues, exit with remediation steps
+   - On validation success: Proceed to PRD Writer (Epic)
 
 **Hard Stop Example Output**:
 ```markdown
@@ -107,8 +83,9 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 ```
 
 ## User Interaction Policy
-- No user confirmation required for automated analysis steps.
-- Confirmation may be required for external tool usage (e.g., updating Jira, git operations) if policy mandates.
+
+- **Automated Steps**: No user confirmation required for analysis/generation
+- **External Operations**: Confirmation may be required for external tool usage if policy mandates
 ## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
@@ -129,9 +106,10 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 ## Error Handling & Rules
 
-- If Requirement Brief or nx_mcp tools are unavailable, do NOT abort. Instead, use semantic search, workspace structure, and instruction files to provide a best-effort Technical Context. Clearly annotate which sections are based on fallback/manual mapping.
-- If expected file path referenced in Plan Agent output does not exist, annotate as "to be created" and justify.
-- Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed. If context is insufficient, reference relevant instruction files and workspace conventions.
+- **Requirement Brief unavailable**: Do NOT abort. Use semantic search and workspace structure for fallback. Annotate sections based on fallback mapping.
+- **Missing tools**: Use `nx_mcp` alternatives or manual instruction file references. Document fallback approach.
+- **Missing file paths**: Annotate as "to be created" with justification.
+- **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patterns.
 
 ## Failure Handling & Rules
 

@@ -16,29 +16,25 @@ Create a Spike research file PRD-{JIRA_KEY}-Spike.md focusing on objective, time
 
 **IMPORTANT**: If the Technical Context (produced by tech-researcher-spike) includes Backend Service Dependencies, include them in the Spike PRD under the experiment setup. This ensures engineers can properly configure authentication, test endpoints, and validate data models during the spike timebox.
 
-## Template Highlights
+## Spike PRD Structure
 
-- Objective & Background
-- Timebox & Experiment Plan
-- **Backend Service Dependencies** (if applicable, from Technical Context):
-  - Service name, version, base URL
-  - Endpoints required for experiments
-  - Data models/DTOs from Swagger for testing
-  - Authentication setup
-  - Sample request/response examples for validation
-- Success/Failure Criteria
-- Minimal Repro Steps / Prototype Guidance
-- Recommended Follow-up Stories (titles + acceptance criteria)
+The Spike PRD MUST follow this exact structure and be saved as `PRD-{JIRA_KEY}-Spike.md`.
 
-Note: The Spike PRD must capture the deeper technical research conducted by the Tech Researcher (experiments, minimal prototype steps, exact commands to run, data samples, DTOs/interfaces, and validation checks). The PRD should allow an engineer to reproduce the spike experiments and evaluate success within the timebox.
+**Template sections**:
 
-## Output Rules
+- **Sections 1-6 (Objective, Timebox, Backend Dependencies, Success/Failure, Repro Steps, Follow-up)**: See `.github/templates/prd-section-spike-details.template.md`
 
-- Filename: PRD-{JIRA_KEY}-Spike.md
-- The Spike PRD must include a timebox (days/hours) and measurable success criteria.
+**Output Rules**:
 
-## Quality Gates
+- Filename: `PRD-{JIRA_KEY}-Spike.md`
+- The Spike PRD must include timebox (days/hours) and measurable success criteria
+- Include Backend Service Dependencies if applicable (from Technical Context)
+- Provide minimal repro steps to allow engineers to validate spike results
 
-- Timebox specified
-- Success/failure criteria present
+**Quality Gates**:
+
+- Timebox explicitly specified
+- Success/failure criteria present and measurable
+- Experiment plan clear with time allocations
+- Backend setup documented (if applicable)
 
