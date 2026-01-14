@@ -51,7 +51,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     private drawingsApi: DrawingsApi,
     private translocoService: TranslocoService
   ) {
-    this.drawingsApi.allActiveDrawings$
+    this.drawingsApi.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
