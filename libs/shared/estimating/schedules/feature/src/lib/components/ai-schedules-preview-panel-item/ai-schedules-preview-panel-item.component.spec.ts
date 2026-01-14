@@ -26,7 +26,7 @@ class MockAiSchedulesPreviewGridComponent {
 const mockSchedule: AISchedule = {
   id: 'schedule-123',
   name: 'Test Schedule',
-  category: ScheduleCategory.communications,
+  category: ScheduleCategory.Communications,
 } as any;
 
 describe('AiSchedulesPreviewPanelItemComponent', () => {
@@ -51,38 +51,38 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
     };
 
     mockTranslations = {
-      "communications": "Communications",
-      "conduitsAndRaceways": "Conduits and Raceways",
-      "controlsAndSensors": "Controls and Sensors",
-      "fittings": "Fittings",
-      "grillesAndDiffusers": "Grilles and Diffusers",
-      "pumps": "Pumps",
-      "security": "Security",
-      "switchesAndSensors": "Switches and Sensors",
-      "tanksAndStorage": "Tanks and Storage",
-      "terminalUnits": "Terminal Units",
-      "trapsAndDrains": "Traps and Drains",
-      "valves": "Valves",
-      "ventsAndLouvers": "Vents and Louvers",
-      "heatExchangers": "Heat Exchangers",
-      "hvacSystems": "HVAC Systems",
-      "dampers": "Dampers",
-      "ductwork": "Ductwork",
-      "expansionTanks": "Expansion Tanks",
-      "fansAndBlowers": "Fans and Blowers",
-      "filters": "Filters",
-      "fireAlarm": "Fire Alarm",
-      "fireProtectionSystems": "Fire Protection Systems",
-      "insulation": "Insulation",
-      "lightingFixtures": "Lighting Fixtures",
-      "mechanicalEquipment": "Mechanical Equipment",
-      "meters": "Meters",
-      "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
-      "motorsAndControls": "Motors and Controls",
-      "outletsAndReceptacles": "Outlets and Receptacles",
-      "pipingSystems": "Piping Systems",
-      "plumbingFixtures": "Plumbing Fixtures",
-      "powerDistributionEquipment": "Power Distribution Equipment",
+      "Communications": "Communications",
+      "ConduitsAndRaceways": "Conduits and Raceways",
+      "ControlsAndSensors": "Controls and Sensors",
+      "Fittings": "Fittings",
+      "GrillesAndDiffusers": "Grilles and Diffusers",
+      "Pumps": "Pumps",
+      "Security": "Security",
+      "SwitchesAndSensors": "Switches and Sensors",
+      "TanksAndStorage": "Tanks and Storage",
+      "TerminalUnits": "Terminal Units",
+      "TrapsAndDrains": "Traps and Drains",
+      "Valves": "Valves",
+      "VentsAndLouvers": "Vents and Louvers",
+      "HeatExchangers": "Heat Exchangers",
+      "HvacSystems": "HVAC Systems",
+      "Dampers": "Dampers",
+      "Ductwork": "Ductwork",
+      "ExpansionTanks": "Expansion Tanks",
+      "FansAndBlowers": "Fans and Blowers",
+      "Filters": "Filters",
+      "FireAlarm": "Fire Alarm",
+      "FireProtectionSystems": "Fire Protection Systems",
+      "Insulation": "Insulation",
+      "ScheduleLightingFixtures": "Lighting Fixtures",
+      "MechanicalEquipment": "Mechanical Equipment",
+      "Meters": "Meters",
+      "MotorizedAndHVACEquipment": "Motorized and HVAC Equipment",
+      "MotorsAndControls": "Motors and Controls",
+      "OutletsAndReceptacles": "Outlets and Receptacles",
+      "PipingSystems": "Piping Systems",
+      "PlumbingFixtures": "Plumbing Fixtures",
+      "PowerDistributionEquipment": "Power Distribution Equipment",
     };
 
     mockSchedulesFacade = {
@@ -143,16 +143,16 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       
       expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
       expect(component.translatedScheduleCategories).toEqual([
-        { key: 'communications', value: 'Communications' },
-        { key: 'conduitsAndRaceways', value: 'Conduits and Raceways' },
-        { key: 'fireAlarm', value: 'Fire Alarm' },
-        { key: 'lightingFixtures', value: 'Lighting Fixtures' },
-        { key: 'motorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
-        { key: 'motorsAndControls', value: 'Motors and Controls' },
-        { key: 'outletsAndReceptacles', value: 'Outlets and Receptacles' },
-        { key: 'powerDistributionEquipment', value: 'Power Distribution Equipment' },
-        { key: 'security', value: 'Security' }, 
-        { key: 'switchesAndSensors', value: 'Switches and Sensors' },
+        { key: 'Communications', value: 'Communications' },
+        { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
+        { key: 'FireAlarm', value: 'Fire Alarm' },
+        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
+        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
+        { key: 'MotorsAndControls', value: 'Motors and Controls' },
+        { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
+        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
+        { key: 'Security', value: 'Security' }, 
+        { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
       ]);
     });
   });
@@ -185,7 +185,7 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       fixture.componentRef.setInput('currentSchedule', mockSchedule);
       fixture.detectChanges();
 
-      const selectedCategory = { key: ScheduleCategory.ductwork, value: 'Ductwork' };
+      const selectedCategory = { key: ScheduleCategory.Ductwork, value: 'Ductwork' };
       
       // Trigger the method bound to (change)
       component.onCategoryChange(selectedCategory as any);

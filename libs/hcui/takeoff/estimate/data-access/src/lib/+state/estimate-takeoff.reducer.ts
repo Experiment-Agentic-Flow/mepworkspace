@@ -2,6 +2,7 @@ import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AuditTrailExpandedRowDetails } from '../models/audit-trail-expanded-row-details';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -42,7 +43,7 @@ export const initialState: EstimateTakeoffState = {
 
 export function estimatesTakeoffReducer(
   state: EstimateTakeoffState = initialState,
-  action: EstimateTakeoffActions.EstimateTakeoffActionsUnion
+  action: EstimateTakeoffActions.EstimateTakeoffActionsUnion | ReturnType<typeof CoreTakeoffAction.takeoffEditSuccess>
 ): EstimateTakeoffState {
   switch (action.type) {
     case EstimateTakeoffActions.setSelectedLineItem.type: {
@@ -82,21 +83,20 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.editAssemblySuccess.type: {
-      const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const index = auditTrailExpandedDetails.findIndex((item) => item.parentLineItemId === action.assembly.id);
-      if (index > -1) {
-        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
+    case CoreTakeoffAction.takeoffEditSuccess.type: {
+      const expandedIndex = state.auditTrailExpandedRowDetails.findIndex((item) => item.parentLineItemId === action.id);
+      let updatedAuditTrailExpandedDetails;
+      if (expandedIndex > -1) {
+        updatedAuditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
+        const updatedAssemblyDetails = { ...updatedAuditTrailExpandedDetails[expandedIndex], rowUpdated: true };
+        updatedAuditTrailExpandedDetails.splice(expandedIndex, 1, updatedAssemblyDetails);
       }
+
       state = {
         ...state,
+        auditTrailExpandedRowDetails: updatedAuditTrailExpandedDetails || state.auditTrailExpandedRowDetails,
         selectedEstimateLineItem: undefined,
-        availableLineItemSizes: [],
-        isEstimateItemCreated: true,
-        isLineItemDescriptionUniqueError: false,
-        auditTrailExpandedRowDetails: auditTrailExpandedDetails,
-      };
+      }
       break;
     }
     case EstimateTakeoffActions.duplicateEstimateLineItems.type: {

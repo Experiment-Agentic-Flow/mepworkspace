@@ -99,7 +99,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnUomValue(int rowIndex) => ActionsHelper.ReturnText(_byUom(rowIndex));
 
-    public string ReturnUserNameValue(int rowIndex) => ActionsHelper.ReturnText(_byUserName(rowIndex));
+    public string ReturnUserNameValue(int rowIndex) => ActionsHelper.ReturnAttributeValue(_byUserName(rowIndex), "title");
 
     public string ReturnWorkspaceValue(int rowIndex) => ActionsHelper.ReturnText(_byWorkspace(rowIndex));
 

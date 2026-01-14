@@ -534,10 +534,14 @@ const reducer = createReducer(
         (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
       );
 
+      const scheduleKeys = drawing.scheduleItems?.map(item => item.key) || [];
+      const categories = [...drawing.categories, ...scheduleKeys];
+      drawing.categories = categories;
+
       if (!existPendingAIDetection) {
         newPendingAIDetections.push(drawing);
       } else {
-        const newCategories = [...new Set([...existPendingAIDetection.categories, ...drawing.categories])];
+        const newCategories = [...new Set([...existPendingAIDetection.categories, ...categories])];
         const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
         newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
       }
