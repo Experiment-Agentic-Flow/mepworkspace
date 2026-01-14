@@ -23,7 +23,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
           br: { x: 300, y: 300 }
-        }
+        },
+        itemId: 'item-id'
       },
     aiScheduleSuccess: false,
     noResultsFound: false,
@@ -214,7 +215,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith('test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
     });
 
     it('should reset the Selection Rectangle Color and cancel loading on Cancel button click if loading is in progress', () => {
@@ -230,7 +231,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE, 'test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
       expect(component.isLoading).toBe(false);
     });
   });
