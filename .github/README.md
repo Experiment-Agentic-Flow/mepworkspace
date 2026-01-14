@@ -8,36 +8,51 @@ This directory contains:
 
 - **Configuration files** for GitHub Copilot and AI-assisted development
 - **Instruction files** documenting workspace patterns, security practices, and automation workflows
-- **Agent configurations** for specialized AI tasks (PRD generation, code review, requirement analysis)
-- **Code templates and snippets** for consistent Angular/Nx patterns
+- **Agent configurations** for specialized AI tasks (PRD generation, code review, requirement analysis, backend discovery)
+- **Prompts and templates** for PRDs, reviews, and Angular/Nx code snippets
 
 ## Directory Structure
 
 ```text
 .github/
-├── README.md                              # This file
-├── copilot-instructions.md                # Main Copilot config & command mappings
-├── AGENTS.md                              # Daily workflow reference
-├── agents/                                # Specialized AI agent definitions
-│   ├── jira-analyst.agent.md             # Extract requirements from Jira tickets
-│   ├── tech-researcher.agent.md          # Analyze codebase & plan implementation
-│   ├── tech-researcher-epic.agent.md     # Epic-specific technical research
-│   ├── tech-researcher-spike.agent.md    # Spike-specific research agent
-│   ├── prd-writer.agent.md               # Generate Story/Task PRDs
-│   ├── prd-writer-epic.agent.md          # Generate Epic PRDs with milestones
-│   ├── prd-writer-spike.agent.md         # Generate Spike research documents
-│   ├── git-operator.agent.md             # Manage branches, commits, and pushes
-│   └── angular-reviewer.agent.md         # Automated PR review & quality checks
-├── instructions/                          # Documented workflows & standards
-│   ├── create-prd.prompt.md              # AI-powered PRD generation workflow
-│   ├── nx.instructions.md                # Nx architecture, layering, conventions
-│   ├── security.instructions.md          # Security practices & threat patterns
-│   └── workspace-context.instructions.md # Workspace structure & naming conventions
-├── prompts/                               # Code templates & snippets
-│   └── snippet-ts.prompt.md              # Angular/TypeScript templates
-└── skills/                                # Domain-specific knowledge modules
-    ├── backend-service-discovery/        # Auto-discover backend APIs
-    └── google-docs-extraction/           # Extract content from Google Docs
+├── README.md                                         # This file
+├── copilot-instructions.md                           # Main Copilot config & command mappings
+├── agents/                                           # Specialized AI agent definitions
+│   ├── _shared/                                      # Reusable sub-agent invocation guides
+│   ├── angular-reviewer.agent.md                     # Automated PR review & quality checks
+│   ├── backend-service-discovery.agent.md            # Automates Swagger/OpenAPI extraction
+│   ├── git-operator.agent.md                         # Manage branches, commits, and pushes
+│   ├── jira-analyst.agent.md                         # Extract requirements from Jira tickets
+│   ├── prd-writer.agent.md                           # Generate Story/Task PRDs
+│   ├── prd-writer-epic.agent.md                      # Generate Epic PRDs with milestones
+│   ├── prd-writer-spike.agent.md                     # Generate Spike research documents
+│   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation
+│   ├── tech-researcher-epic.agent.md                 # Epic-specific technical research
+│   └── tech-researcher-spike.agent.md                # Spike-specific research agent
+├── instructions/                                     # Documented workflows & standards
+│   ├── nx.instructions.md                            # Nx architecture, layering, conventions
+│   ├── security.instructions.md                      # Security practices & threat patterns
+│   ├── backend-discovery-invocation.instructions.md  # Standardized Backend Service Discovery
+│   └── workspace-context.instructions.md             # Workspace structure & naming conventions
+├── prompts/                                          # Code templates & snippets
+│   ├── create-prd.prompt.md                          # AI-powered PRD generation workflow
+│   ├── review-branch-changes.prompt.md               # Branch-level review workflow
+│   └── snippet-ts.prompt.md                          # Angular/TypeScript templates
+├── skills/                                           # Domain-specific knowledge modules
+│   ├── backend-service-discovery/                    # Auto-discover backend APIs
+│   └── google-docs-extraction/                       # Extract content from Google Docs
+└── templates/                                        # PRD section building blocks
+    ├── prd-section-architecture.template.md          # PRD architecture section
+    ├── prd-section-background.template.md            # PRD background section
+    ├── prd-section-epic-children.template.md         # Epic child ticket section
+    ├── prd-section-epic-overview.template.md         # Epic overview/milestones section
+    ├── prd-section-implementation.template.md        # Implementation section
+    ├── prd-section-overview.template.md              # PRD overview section
+    ├── prd-section-requirements.template.md          # Requirements section
+    ├── prd-section-risk.template.md                  # Risk section
+    ├── prd-section-security.template.md              # Security section
+    ├── prd-section-spike-details.template.md         # Spike structure section
+    └── prd-section-testing.template.md               # Testing/acceptance section
 ```
 
 ## Key Features
@@ -48,6 +63,7 @@ This directory contains:
 | --------- | --------- | --------- |
 | **PRD Generation** | `/create-prd <JIRA-KEY>` | Convert Jira ticket → implementation-ready PRD |
 | **Code Review** | `/review pr <ID>` | Comprehensive PR review (architecture, security, testing) |
+| **Branch Review** | `/review branch` | Compare current branch vs develop using branch review prompt |
 | **Code Snippets** | `/snippet component` | Generate Angular component template |
 | **Snippets** | `/snippet service` | Generate service/facade template |
 | **Snippets** | `/snippet test` | Generate test boilerplate |
@@ -57,6 +73,7 @@ This directory contains:
 - **Jira Analyst**: Extracts requirements from Jira tickets, handles linked issues, processes Google Docs attachments
 - **Tech Researcher**: Analyzes codebase, identifies impacts, leverages backend service discovery, invokes Plan Agent
 - **PRD Writers** (Standard/Epic/Spike): Generate formal PRDs using requirement briefs and technical context
+- **Backend Service Discovery Agent**: Automates Swagger/OpenAPI extraction for backend dependencies
 - **Git Operator**: Manages feature branch creation, commits, and pushes with safety checks
 - **Angular Reviewer**: Validates PRD quality, audits architecture, checks Angular patterns, computes risk scores
 
@@ -121,12 +138,15 @@ Returns structured review with:
 
 - **[instructions/workspace-context.instructions.md](instructions/workspace-context.instructions.md)** — Workspace structure, naming conventions
 - **[prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)** — Code templates for components, services, tests
+- **[templates/prd-section-overview.template.md](templates/prd-section-overview.template.md)** — PRD section building blocks
 
 ### For Automation
 
 - **[prompts/create-prd.prompt.md](prompts/create-prd.prompt.md)** — Complete PRD workflow, agent interactions, validation gates
 - **[agents/jira-analyst.agent.md](agents/jira-analyst.agent.md)** — Requirement analysis, Jira integration
 - **[agents/tech-researcher.agent.md](agents/tech-researcher.agent.md)** — Technical planning, codebase analysis
+- **[prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md)** — Branch review workflow
+- **[agents/backend-service-discovery.agent.md](agents/backend-service-discovery.agent.md)** — Automated backend API discovery and extraction
 
 ## Workspace Standards
 
@@ -192,7 +212,9 @@ npx nx lint <project>            # Validate code quality
 | Security Practices | [instructions/security.instructions.md](instructions/security.instructions.md) |
 | PRD Workflow | [prompts/create-prd.prompt.md](prompts/create-prd.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
-| Agent Personas | `agents/*.agent.md` |
+| Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
+| PRD Section Templates | [templates/prd-section-overview.template.md](templates/prd-section-overview.template.md) |
+| Agent Personas | [agents/](agents) |
 
 ## Version Information
 
