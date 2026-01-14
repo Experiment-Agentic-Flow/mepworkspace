@@ -16,6 +16,7 @@
                     [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
                     [isInputEnabledValue]= "isInputEnabledSignal()"
                     [calculatedNominalRating]="deviceCombinationEntity?.options?.rcdOptions?.calculatedNominalRating"
+                    [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available"
                     [showSwitch]="v('addOnRcd.switch').visible"
                     (addDevice)="onAddDevice($event)" 
                     (removeDevice)="onRemoveDevice($event)">

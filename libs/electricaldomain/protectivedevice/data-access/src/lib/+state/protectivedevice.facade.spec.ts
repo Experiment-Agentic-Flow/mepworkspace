@@ -251,5 +251,20 @@ describe('ProtectivedeviceFacade', () => {
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
+
+    it('should updateIsExemptFromEarthFaultSelectivityChecks', () => {
+      const isExempt = true;
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.updateIsExemptFromEarthFaultSelectivityChecks(isExempt, deviceType);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({
+          isExemptFromEarthFaultSelectivityChecks: isExempt,
+          deviceType
+        })
+      );
+    });
   });
 });

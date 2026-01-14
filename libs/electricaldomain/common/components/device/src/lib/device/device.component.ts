@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output, WritableSignal, effect, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { timer } from 'rxjs';
+import { ProtectivedeviceFacade } from '../../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { getDeviceName, provideUiConfig } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -13,7 +16,9 @@ import { componentSpecificLoader, providerUiConfig } from '../../../../transloco
     selector: 'mep-electricaldomain-device',
     imports: [CommonModule,
         FormsModule,
-        TranslocoDirective
+        TranslocoDirective,
+        MatIconModule,
+        MatTooltipModule
     ],
     templateUrl: './device.component.html',
     styleUrl: './device.component.scss',
@@ -43,8 +48,9 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
   @Input({ required: false }) regulation: Regulation | undefined;
   @Input() isInputEnabledValue: boolean | undefined;
-  @Input() calculatedNominalRating?: number;
-  @Input( {required: false}) showSwitch: boolean = true;
+  @Input() calculatedNominalRating?: number | null;
+  @Input({ required: false }) selectivityChecksOptsAvailable?: boolean;
+  @Input({ required: false }) showSwitch: boolean = true;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
@@ -58,7 +64,8 @@ export class DeviceComponent implements OnInit {
   showSpinner: boolean = false;
 
   constructor(private router: Router, private translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private protectivedeviceFacade: ProtectivedeviceFacade) {
 
     effect(() => {
       this.isDeviceAdded();
@@ -161,5 +168,13 @@ export class DeviceComponent implements OnInit {
 
   get isInputEnabled(): boolean {
     return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
+  }
+
+  get isExemptFromEarthFaultSelectivityChecks(): boolean {
+    return this.deviceValue?.isExemptFromEarthFaultSelectivityChecks ?? false;
+  }
+
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(isChecked: boolean): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(isChecked, this.deviceType);
   }
 }

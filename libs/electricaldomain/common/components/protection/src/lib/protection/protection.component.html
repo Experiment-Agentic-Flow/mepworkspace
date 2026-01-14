@@ -6,6 +6,7 @@
         [device]=deviceCombinationEntity.currentState.ocpd [useCase]="lvOcpdUseCase"
         [regulation]="deviceCombinationEntity.options.regulation"
         [calculatedNominalRating]="deviceCombinationEntity.options?.ocpd?.calculatedNominalRating"
+        [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available"
         (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.residualCurrentDevice')}}"
@@ -15,6 +16,7 @@
         [regulation]="deviceCombinationEntity.options.regulation"
         [isInputEnabledValue]="isInputEnabledValue"
         [calculatedNominalRating]="deviceCombinationEntity.options?.rcdOptions?.calculatedNominalRating"
+        [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available"
         (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.arcFaultDetectionDevice')}}"
