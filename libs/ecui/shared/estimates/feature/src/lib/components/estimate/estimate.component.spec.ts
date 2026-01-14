@@ -836,8 +836,10 @@ describe('EstimateComponent', () => {
     component.viewState.noWaitForGrid = true;
     (component as any).setEstimateMetadata(mepEstimateDto);
 
+    component.spreadsheet.initializeGrid();
     component.loadEstimateData(mepEstimateDto.id, mepEstimateDto.projectId);
     tick(1000);
+    expect(component.viewState.grid.numberOfPaddingRows).toBeGreaterThan(0);
     expect(getAllCostTypesSpy).toHaveBeenCalled();
     expect(getWbsHierarchiesSpy).toHaveBeenCalled();
     expect(getByEstimateIdSpy).toHaveBeenCalled();
@@ -875,8 +877,11 @@ describe('EstimateComponent', () => {
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
     (component as any).setEstimateMetadata(meDto);
+    component.spreadsheet.initializeGrid();
     component.loadEstimateData('1', meDto.projectId);
 
+    expect(component.viewState.grid.numberOfPaddingRows).toBeGreaterThan(0);
+    
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
     component.doProcessAddedEstimateItems(estimateItems);

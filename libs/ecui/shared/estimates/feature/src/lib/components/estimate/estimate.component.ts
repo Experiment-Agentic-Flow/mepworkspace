@@ -1406,6 +1406,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
         CostType.cleanupCostTypes(ct);
         this.gotEstimateData(ct, kqt, wh, wei, ei, projectViews, et, le);
+        if (this.viewState?.grid) {
+          this.viewState.grid.numberOfPaddingRows = 0;
+          this.viewState.grid.resetNumberOfPaddingRows();
+        }
 
         setTimeout(() => {
           this.estimateIsLoading.set(false);
