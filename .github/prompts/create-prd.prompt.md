@@ -1,6 +1,6 @@
 ---
 agent: 'agent'
-tools: ['execute', 'search', 'azure-mcp/search', 'nx-mcp-server/*', 'mcp-atlassian/jira_get_issue', 'agent']
+tools: ['execute', 'read/readFile', 'search', 'azure-mcp/search', 'nx-mcp-server/*', 'bitbucket/search', 'mcp-atlassian/jira_add_comment', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_update_issue', 'agent']
 description: 'AI-powered workflow for generating implementation-ready PRDs using a multi-agent approach'
 ---
 
@@ -125,7 +125,7 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 
 ### Step 5: Jira Update (External Tool)
 
-**Agent**: [Jira Operator](../agents/jira-operator.agent.md) (optional, if Jira permissions available)
+**Agent**: [Jira Operator](../agents/jira-analyst.agent.md) (optional, if Jira permissions available)
 
 **Action**:
 
