@@ -80,7 +80,7 @@
     "priceQuantity": "Unité de prix",
     "laborQuantity": "Unité de travail",
     "priceCode": "Code de prix",
-    "priceCodeMaxLengthError": "La valeur ne peut pas dépasser 14 caractères."
+    "priceCodeMaxLengthError": "La valeur ne peut pas dépasser 20 caractères."
   },
   "itemLibraryToolbar": {
     "trimbleLibrary": "Bibliothèque Trimble",
