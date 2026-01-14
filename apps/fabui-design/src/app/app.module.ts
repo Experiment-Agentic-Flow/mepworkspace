@@ -4,7 +4,6 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -80,8 +79,7 @@ import {
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
     TranslocoLocaleModule,
-    ModusAngularComponentsModule,
-    FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
+    FabuiLayoutComponent, // FAB UI-specific layout
     ConnectionInterruptedComponent, // Network connection status
   ],
   providers: [

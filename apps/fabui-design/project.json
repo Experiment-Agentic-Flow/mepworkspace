@@ -75,10 +75,9 @@
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
-          // Note: dx.light.css and dx.dark.css are loaded dynamically by DevExtremeThemeService
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
+          "node_modules/@trimble-oss/modus-web-components/dist/modus-web-components/modus-web-components.css",
           "apps/fabui-design/src/styles.scss"
         ],
         "scripts": [
