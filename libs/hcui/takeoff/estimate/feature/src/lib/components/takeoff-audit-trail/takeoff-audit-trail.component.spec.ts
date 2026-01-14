@@ -77,6 +77,7 @@ describe('TakeoffAuditTrailComponent', () => {
   });
   coreTakeoffFacade = MockService(CoreTakeoffFacade, {
     takeoffFinished$: EMPTY,
+    takeoffSaved$: EMPTY,
   });
   beforeEach(() => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
@@ -527,10 +528,10 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     component = fixture.componentInstance;
 
-    component.isEditTakeoffPanelOpen = true;
+    component.isEditAssemblyTakeoffPanelOpen.set(true);
 
     takeoffFinishedSubject.next();
     fixture.detectChanges();
-    expect(component.isEditTakeoffPanelOpen).toBeFalsy();
+    expect(component.isEditAssemblyTakeoffPanelOpen()).toBeFalsy();
   });
 });

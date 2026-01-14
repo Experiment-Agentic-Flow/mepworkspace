@@ -2,7 +2,7 @@
   id="assemblyTakeoffPanel"
   data-test="assemblyTakeoffPanel"
   [title]="
-    (editItem.assemblyCategory === 'Designation'
+    (assembly.assemblyCategory === 'Designation'
       ? 'assembliesTakeoffFeature.editAssemblyPanel.editDesignation'
       : 'assembliesTakeoffFeature.editAssemblyPanel.editAssembly'
     ) | transloco
@@ -13,7 +13,7 @@
   <div *mepFormTemplate="let form of 'details'">
     <mep-assembly-takeoff-detail
       [takeoffForm]="form"
-      [assemblyCategory]="editItem.assemblyCategory"
+      [assemblyCategory]="assembly.assemblyCategory"
     ></mep-assembly-takeoff-detail>
 
     <div class="panel-bottom-spacing"></div>
@@ -28,14 +28,14 @@
           <div class="assembly-items-container">
             <mep-assembly-items
               (addItemClicked)="onAddAssemblyItemClicked()"
-              [assemblyCategory]="editItem.assemblyCategory"
+              [assemblyCategory]="assembly.assemblyCategory"
             ></mep-assembly-items>
           </div>
         </ng-template>
       </mep-accordion>
     </div>
 
-    @if (editItem.assemblyCategory !== 'Designation') {
+    @if (assembly.assemblyCategory !== 'Designation') {
       <div class="panel-bottom-spacing"></div>
       <mep-takeoff-pricing-and-labor
         [currency]="currency()"

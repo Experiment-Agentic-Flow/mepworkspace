@@ -4,7 +4,7 @@
         @if (isDesignationCreated) {
           <span class="schedule-title" title="{{buttonItem().aiScheduleTitle}}">{{buttonItem().aiScheduleTitle}}</span>
         }
-        <i class="ticons ticons-trash_outline delete-icon" title="{{ t('cancel') }}" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
+        <i class="ticons ticons-trash_outline delete-icon" title="{{ isDesignationCreated ? t('removeAndClear') : t('cancel') }}" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
         @if (!isDesignationCreated) {
           @if (isLoading) {
             <div class="spinner-container" [mepSpinner]="isLoading" [mepSpinnerSize]="'small'"></div>
