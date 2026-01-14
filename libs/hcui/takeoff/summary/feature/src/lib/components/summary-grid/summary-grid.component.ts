@@ -159,8 +159,6 @@ export class SummaryGridComponent implements OnInit {
   private isColumnFilterActive = false;
   private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-  private isApplyingConfirmedEdit = false; // Flag to prevent recursive edit handling
-  private isGroupEditWarningDialogOpen = signal(false); // Flag to prevent multiple dialogs
   private readonly unsupportedSupplierPricingCatalogs = this.isSupplierPricingEnabled()
     ? [Catalog.Custom, Catalog.BuildingData, Catalog.Luckins, Catalog.LuckinsIGH]
     : [Catalog.Custom, Catalog.BuildingData, Catalog.ItemLibrary, Catalog.Luckins, Catalog.LuckinsIGH];
