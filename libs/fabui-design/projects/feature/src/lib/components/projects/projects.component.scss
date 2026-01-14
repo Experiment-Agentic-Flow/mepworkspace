@@ -386,7 +386,7 @@ $transition-easing: ease;
 
         label.modus-wc-text-input,
         label.modus-wc-input-bordered,
-        .modus-text-input,
+        .modus-wc-text-input,
         .input-container {
           height: $input-height !important;
           min-height: $input-height !important;
@@ -666,7 +666,7 @@ $transition-easing: ease;
       align-items: center !important;
       gap: 0.5rem;
 
-      .modus-checkbox-container {
+      .modus-wc-checkbox-container {
         display: flex;
         align-items: center;
         gap: 0.5rem;
@@ -1477,7 +1477,7 @@ $transition-easing: ease;
       // Target all wrappers and containers
       label.modus-wc-text-input,
       label.modus-wc-input,
-      .modus-text-input,
+      .modus-wc-text-input,
       .input-container,
       .modus-wc-input-container {
         background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background

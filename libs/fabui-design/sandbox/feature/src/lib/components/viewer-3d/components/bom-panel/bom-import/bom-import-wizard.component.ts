@@ -1,6 +1,6 @@
-import { Component, Output, EventEmitter, signal, computed, inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter, signal, computed, inject, ViewChild, ElementRef, AfterViewInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcModal, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { BomImportService } from './bom-import.service';
 import {
   ImportStep,
@@ -27,10 +27,10 @@ import {
 @Component({
   selector: 'fabui-bom-import-wizard',
   standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     ModusWcButton,
-    ModusWcModal,
     ModusWcProgress,
     BomImportUploadComponent,
     BomImportPreviewComponent,

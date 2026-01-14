@@ -351,6 +351,12 @@ export class SettingsComponent {
   private dataAccessFacade = inject(DataAccessFacade);
   
   constructor() {
+    // #region agent log
+    const log7 = {location:'settings.component.ts:353',message:'SettingsComponent constructor called',data:{customElementsAvailable:typeof customElements !== 'undefined',modusWcButtonDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-button') !== undefined,modusWcTextInputDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-text-input') !== undefined,modusWcSelectDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-select') !== undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'};
+    console.log('[DEBUG]', log7);
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(log7)}).catch(()=>{});
+    // #endregion
+    
     // Initialize theme from service
     this.theme.set(this.themeService.getThemePreference());
     
@@ -365,6 +371,15 @@ export class SettingsComponent {
       this.useMockData.set(true);
       this.dataAccessFacade.setMockDataMode(true);
     }
+    
+    // #region agent log
+    // Check again after a short delay to see if elements get registered
+    setTimeout(() => {
+      const log8 = {location:'settings.component.ts:370',message:'SettingsComponent: delayed check after 100ms',data:{modusWcButtonDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-button') !== undefined,modusWcTextInputDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-text-input') !== undefined,modusWcSelectDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-select') !== undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'};
+      console.log('[DEBUG]', log8);
+      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(log8)}).catch(()=>{});
+    }, 100);
+    // #endregion
   }
   
   // Expose enums to template

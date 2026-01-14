@@ -346,7 +346,7 @@
                     [value]="newProject().name"
                     [required]="true"
                     [feedback]="validationErrors().name ? { level: 'error', message: validationErrors().name } : undefined"
-                    (inputChange)="onModusInputChange('name', $event)"
+                    (valueChange)="onModusInputChange('name', $event)"
                   ></modus-wc-text-input>
                 </div>
 
@@ -357,7 +357,7 @@
                       label="Prefix"
                       placeholder="Prefix"
                       [value]="newProject().prefix || ''"
-                      (inputChange)="onModusInputChange('prefix', $event)"
+                      (valueChange)="onModusInputChange('prefix', $event)"
                     ></modus-wc-text-input>
                   </div>
                   <div class="form-field">
@@ -367,7 +367,7 @@
                       [value]="newProject().sequence || ''"
                       [required]="true"
                       [feedback]="validationErrors().sequence ? { level: 'error', message: validationErrors().sequence } : undefined"
-                      (inputChange)="onModusInputChange('sequence', $event)"
+                      (valueChange)="onModusInputChange('sequence', $event)"
                     ></modus-wc-text-input>
                   </div>
                   <div class="form-field">
@@ -375,7 +375,7 @@
                       label="Suffix"
                       placeholder="Suffix"
                       [value]="newProject().suffix || ''"
-                      (inputChange)="onModusInputChange('suffix', $event)"
+                      (valueChange)="onModusInputChange('suffix', $event)"
                     ></modus-wc-text-input>
                   </div>
                 </div>
@@ -426,7 +426,7 @@
                       [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
-                      (inputChange)="onModusDateChange('startDate', $event)"
+                      (valueChange)="onModusDateChange('startDate', $event)"
                     ></modus-wc-date>
                   </div>
                   <div class="form-field">
@@ -437,7 +437,7 @@
                       [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
                       [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
-                      (inputChange)="onModusDateChange('estimatedCompletion', $event)"
+                      (valueChange)="onModusDateChange('estimatedCompletion', $event)"
                     ></modus-wc-date>
                   </div>
                 </div>
@@ -451,7 +451,7 @@
                     [value]="newProject().projectType || ''"
                     [required]="true"
                     [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : undefined"
-                    (inputChange)="onModusSelectChange('projectType', $event)"
+                    (valueChange)="onModusSelectChange('projectType', $event)"
                   ></modus-wc-select>
                 </div>
                 
@@ -463,7 +463,7 @@
                     [value]="newProject().generalContractor || ''"
                     [required]="true"
                     [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
-                    (inputChange)="onModusInputChange('generalContractor', $event)"
+                    (valueChange)="onModusInputChange('generalContractor', $event)"
                   ></modus-wc-text-input>
                 </div>
               </div>
@@ -481,7 +481,7 @@
                     [value]="newProject().locationRegion || ''"
                     [required]="true"
                     [feedback]="validationErrors().locationRegion ? { level: 'error', message: validationErrors().locationRegion } : undefined"
-                    (inputChange)="onModusSelectChange('locationRegion', $event)"
+                    (valueChange)="onModusSelectChange('locationRegion', $event)"
                   ></modus-wc-select>
                 </div>
 
@@ -583,7 +583,7 @@
                           [value]="newProject().projectSightPortfolio || ''"
                           [required]="true"
                           helper-text="Projects will be grouped in this portfolio for administration"
-                          (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
+                          (valueChange)="onModusInputChange('projectSightPortfolio', $event)"
                         ></modus-wc-text-input>
                       </div>
                     }
@@ -681,7 +681,7 @@
                         placeholder="Enter project description"
                         [value]="newProject().description"
                         rows="3"
-                        (inputChange)="onModusInputChange('description', $event)"
+                        (valueChange)="onModusInputChange('description', $event)"
                       ></modus-wc-textarea>
                     </div>
                     <div class="form-row">
@@ -894,14 +894,14 @@
                         <modus-wc-date
                           label="Estimated Completion"
                           [value]="newProject().estimatedCompletion"
-                          (inputChange)="onModusDateChange('estimatedCompletion', $event)"
+                          (valueChange)="onModusDateChange('estimatedCompletion', $event)"
                         ></modus-wc-date>
                       </div>
                       <div class="form-field">
                         <modus-wc-date
                           label="Actual Completion"
                           [value]="newProject().actualCompletion || ''"
-                          (inputChange)="onModusDateChange('actualCompletion', $event)"
+                          (valueChange)="onModusDateChange('actualCompletion', $event)"
                         ></modus-wc-date>
                       </div>
                     </div>
@@ -926,7 +926,7 @@
                           label="Foreman"
                           placeholder="Foreman name"
                           [value]="newProject().foreman || ''"
-                          (inputChange)="onModusInputChange('foreman', $event)"
+                          (valueChange)="onModusInputChange('foreman', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -934,7 +934,7 @@
                           label="Project Manager"
                           placeholder="PM name"
                           [value]="newProject().projectManager || ''"
-                          (inputChange)="onModusInputChange('projectManager', $event)"
+                          (valueChange)="onModusInputChange('projectManager', $event)"
                         ></modus-wc-text-input>
                       </div>
                     </div>
@@ -944,7 +944,7 @@
                           label="Architect"
                           placeholder="Architect name"
                           [value]="newProject().architect || ''"
-                          (inputChange)="onModusInputChange('architect', $event)"
+                          (valueChange)="onModusInputChange('architect', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -952,7 +952,7 @@
                           label="Construction Manager"
                           placeholder="CM name"
                           [value]="newProject().constructionManager || ''"
-                          (inputChange)="onModusInputChange('constructionManager', $event)"
+                          (valueChange)="onModusInputChange('constructionManager', $event)"
                         ></modus-wc-text-input>
                       </div>
                     </div>
@@ -962,7 +962,7 @@
                           label="Superintendent"
                           placeholder="Superintendent name"
                           [value]="newProject().superintendent || ''"
-                          (inputChange)="onModusInputChange('superintendent', $event)"
+                          (valueChange)="onModusInputChange('superintendent', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -970,7 +970,7 @@
                           label="Field Engineer"
                           placeholder="Engineer name"
                           [value]="newProject().fieldEngineer || ''"
-                          (inputChange)="onModusInputChange('fieldEngineer', $event)"
+                          (valueChange)="onModusInputChange('fieldEngineer', $event)"
                         ></modus-wc-text-input>
                       </div>
                     </div>
@@ -994,7 +994,7 @@
                         label="Contact Person"
                         placeholder="Customer contact name"
                         [value]="newProject().customerContactPerson || ''"
-                        (inputChange)="onModusInputChange('customerContactPerson', $event)"
+                        (valueChange)="onModusInputChange('customerContactPerson', $event)"
                       ></modus-wc-text-input>
                     </div>
                     <div class="form-row">
@@ -1004,7 +1004,7 @@
                           type="email"
                           placeholder="customer@example.com"
                           [value]="newProject().customerEmail || ''"
-                          (inputChange)="onModusInputChange('customerEmail', $event)"
+                          (valueChange)="onModusInputChange('customerEmail', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -1013,7 +1013,7 @@
                           type="tel"
                           placeholder="(555) 555-5555"
                           [value]="newProject().customerPhone || ''"
-                          (inputChange)="onModusInputChange('customerPhone', $event)"
+                          (valueChange)="onModusInputChange('customerPhone', $event)"
                         ></modus-wc-text-input>
                       </div>
                     </div>
@@ -1037,7 +1037,7 @@
                         label="Street Address"
                         placeholder="123 Main St"
                         [value]="newProject().shippingStreetAddress || ''"
-                        (inputChange)="onModusInputChange('shippingStreetAddress', $event)"
+                        (valueChange)="onModusInputChange('shippingStreetAddress', $event)"
                       ></modus-wc-text-input>
                     </div>
                     <div class="form-row">
@@ -1046,7 +1046,7 @@
                           label="City"
                           placeholder="City"
                           [value]="newProject().shippingCity || ''"
-                          (inputChange)="onModusInputChange('shippingCity', $event)"
+                          (valueChange)="onModusInputChange('shippingCity', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -1054,7 +1054,7 @@
                           label="Province/State"
                           placeholder="Province/State"
                           [value]="newProject().shippingProvinceState || ''"
-                          (inputChange)="onModusInputChange('shippingProvinceState', $event)"
+                          (valueChange)="onModusInputChange('shippingProvinceState', $event)"
                         ></modus-wc-text-input>
                       </div>
                     </div>
@@ -1064,7 +1064,7 @@
                           label="Postal Code"
                           placeholder="12345"
                           [value]="newProject().shippingPostalCode || ''"
-                          (inputChange)="onModusInputChange('shippingPostalCode', $event)"
+                          (valueChange)="onModusInputChange('shippingPostalCode', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -1085,7 +1085,7 @@
                           label="Contact Person"
                           placeholder="Contact name"
                           [value]="newProject().shippingContactPerson || ''"
-                          (inputChange)="onModusInputChange('shippingContactPerson', $event)"
+                          (valueChange)="onModusInputChange('shippingContactPerson', $event)"
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
@@ -1094,7 +1094,7 @@
                           type="tel"
                           placeholder="(555) 555-5555"
                           [value]="newProject().shippingContactPhone || ''"
-                          (inputChange)="onModusInputChange('shippingContactPhone', $event)"
+                          (valueChange)="onModusInputChange('shippingContactPhone', $event)"
                         ></modus-wc-text-input>
                       </div>
                     </div>
@@ -1104,7 +1104,7 @@
                         placeholder="Enter special shipping instructions"
                         rows="3"
                         [value]="newProject().shippingSpecialInstructions || ''"
-                        (inputChange)="onModusInputChange('shippingSpecialInstructions', $event)"
+                        (valueChange)="onModusInputChange('shippingSpecialInstructions', $event)"
                       ></modus-wc-textarea>
                     </div>
                   </div>
@@ -1127,14 +1127,14 @@
                         <modus-wc-date
                           label="Contract Start Date"
                           [value]="newProject().contractStartDate || ''"
-                          (inputChange)="onModusDateChange('contractStartDate', $event)"
+                          (valueChange)="onModusDateChange('contractStartDate', $event)"
                         ></modus-wc-date>
                       </div>
                       <div class="form-field">
                         <modus-wc-date
                           label="Contract End Date"
                           [value]="newProject().contractEndDate || ''"
-                          (inputChange)="onModusDateChange('contractEndDate', $event)"
+                          (valueChange)="onModusDateChange('contractEndDate', $event)"
                         ></modus-wc-date>
                       </div>
                     </div>
@@ -1168,7 +1168,7 @@
                         placeholder="Enter contract details"
                         rows="3"
                         [value]="newProject().contractDetails || ''"
-                        (inputChange)="onModusInputChange('contractDetails', $event)"
+                        (valueChange)="onModusInputChange('contractDetails', $event)"
                       ></modus-wc-textarea>
                     </div>
                   </div>

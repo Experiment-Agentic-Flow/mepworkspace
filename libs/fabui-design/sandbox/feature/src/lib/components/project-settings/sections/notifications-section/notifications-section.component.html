@@ -132,7 +132,7 @@
             { value: 'friday', label: 'Friday' }
           ]"
           [value]="digestSettings().dayOfWeek || ''"
-          (inputChange)="onDigestDayOfWeekChange($event)">
+          (valueChange)="onDigestDayOfWeekChange($event)">
         </modus-wc-select>
       </div>
     }

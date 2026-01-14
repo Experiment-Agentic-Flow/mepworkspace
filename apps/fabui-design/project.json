@@ -77,7 +77,7 @@
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "node_modules/@trimble-oss/modus-web-components/dist/modus-web-components/modus-web-components.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
           "apps/fabui-design/src/styles.scss"
         ],
         "scripts": [

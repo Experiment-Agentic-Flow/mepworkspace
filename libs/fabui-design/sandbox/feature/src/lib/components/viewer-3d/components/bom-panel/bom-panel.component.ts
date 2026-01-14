@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, CUSTOM_ELEMENTS_SCHEMA, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { ViewerIntegrationService } from '@hcworkspace/fabui-design/shared/data-access';
@@ -26,7 +26,6 @@ interface WindowMessage {
     BomGridComponent,
     BomImportWizardComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './bom-panel.component.html',
   styleUrls: ['./bom-panel.component.scss']
 })

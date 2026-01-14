@@ -19,7 +19,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
         size="sm"
         [options]="projectOptions()"
         [value]="selectedProjectId()"
-        (inputChange)="onProjectChange($event)"
+        (valueChange)="onProjectChange($event)"
         [disabled]="loadingProjects()">
       </modus-wc-select>
       

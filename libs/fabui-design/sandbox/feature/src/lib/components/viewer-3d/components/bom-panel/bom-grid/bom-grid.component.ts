@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { ModusWcButton, ModusWcBadge, ModusWcCheckbox, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
@@ -15,7 +15,6 @@ import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPa
     ModusWcCheckbox,
     ModusWcSelect,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
 })

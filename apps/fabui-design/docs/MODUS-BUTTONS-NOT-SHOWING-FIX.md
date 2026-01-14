@@ -58,21 +58,7 @@ Should return a constructor function. If `undefined`, the component isn't regist
 
 ### Solution 1: Ensure Modus Styles Are Loaded
 
-**Check `apps/fabui/src/styles.scss`:**
-```scss
-// Modus Web Components global styles
-@import '@trimble-oss/modus-web-components/dist/modus-web-components/modus-web-components.css';
-```
-
-**Or in `apps/fabui/project.json`:**
-```json
-{
-  "styles": [
-    "node_modules/@trimble-oss/modus-web-components/dist/modus-web-components/modus-web-components.css",
-    "apps/fabui/src/styles.scss"
-  ]
-}
-```
+**Note:** fabui-design uses Modus 2.0 Angular wrappers (`@trimble-oss/moduswebcomponents-angular`), not Modus 1.0 web components. The CSS is automatically included via the Angular wrapper package.
 
 ### Solution 2: Define CSS Custom Properties Globally
 
@@ -119,13 +105,11 @@ modus-wc-button {
 
 ### Solution 4: Verify Component Registration
 
-**In `apps/fabui/src/main.ts`:**
+**Note:** fabui-design uses Modus 2.0 Angular wrappers. Components are registered automatically via `ModusAngularComponentsModule` in `app.module.ts`. Do **not** call `defineCustomElements()` in `main.ts`.
+
+**In `apps/fabui-design/src/main.ts`:**
 ```typescript
-import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
-
-// Register Modus Web Components
-defineCustomElements(window);
-
+// Do NOT call defineCustomElements() - Modus 2.0 handles registration automatically
 // Then bootstrap Angular
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
