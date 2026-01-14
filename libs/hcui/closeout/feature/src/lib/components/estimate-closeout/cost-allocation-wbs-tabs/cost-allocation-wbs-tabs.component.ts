@@ -10,12 +10,6 @@ interface WbsTab {
   active: boolean;
 }
 
-enum EstimateType {
-  Base = 'Base',
-  Pro = 'Pro',
-  Current = 'Current'
-}
-
 @Component({
   selector: 'mep-cost-allocation-wbs-tabs',
   templateUrl: './cost-allocation-wbs-tabs.component.html',
@@ -40,7 +34,7 @@ export class CostAllocationWbsTabsComponent implements OnInit {
     const currentTabs = this.tabs();
     return currentTabs.map(tab => ({
       ...tab,
-      label: this.translocoService.translate(tab.labelKey, {}, 'closeoutFeature')
+      label: this.translocoService.translate(tab.labelKey)
     }));
   });
 
@@ -59,13 +53,14 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   }
 
   private loadTabs(): void {
-    // TODO: Replace with actual API call to determine estimate type
-    // For now, we'll simulate with Current estimate type (5 tabs)
-    const estimateType = this.determineEstimateType();
-    const tabsList = this.getTabsForEstimateType(estimateType);
+    const tabsList = this.getTabsFromEstimateWbs();
 
-    // Sort tabs alphabetically by ID (will be translated in template)
-    tabsList.sort((a, b) => a.id.localeCompare(b.id));
+    // Sort tabs alphabetically by translated name
+    tabsList.sort((a, b) => {
+      const labelA = this.translocoService.translate(a.labelKey);
+      const labelB = this.translocoService.translate(b.labelKey);
+      return labelA.localeCompare(labelB);
+    });
 
     // Restore active tab from localStorage or use first tab
     const savedActiveTabId = localStorage.getItem('cost-allocation-active-tab');
@@ -81,50 +76,26 @@ export class CostAllocationWbsTabsComponent implements OnInit {
     this.activeTabId.set(activeTabId);
   }
 
-  private determineEstimateType(): EstimateType {
-    // TODO: Replace with actual estimate data from API
-    // This should check:
-    // - Old Base estimate created before May 2024 -> EstimateType.Base
-    // - Pro estimate created before Nov 2025 -> EstimateType.Pro
-    // - Estimates created now -> EstimateType.Current
+  private getTabsFromEstimateWbs(): WbsTab[] {
+    // Get WBS trees from estimate
+    const estimateWbsTrees = this.estimatesApi.estimateWbsTreeList() || [];
 
-    // For now, returning Current type (5 tabs)
-    return EstimateType.Current;
+    // Create tabs from WBS trees
+    return estimateWbsTrees.map((tree) => ({
+      id: this.getWbsDataFieldName(tree.name),
+      labelKey: this.getTranslationKey(tree.name),
+      active: false
+    }));
   }
 
-  private getTabsForEstimateType(estimateType: EstimateType): WbsTab[] {
-    const translationKey = 'costAllocationGrid.tabs';
+  private getTranslationKey(wbsTreeName: string): string {
+    return 'workBreakdownStructure.treeNames.' + wbsTreeName;
+  }
 
-    switch (estimateType) {
-      case EstimateType.Base:
-        // Old Base estimate: only "Work Breakdown" tab
-        return [
-          {
-            id: 'workBreakdown',
-            labelKey: `${translationKey}.workBreakdown`,
-            active: false
-          }
-        ];
-
-      case EstimateType.Pro:
-        // Pro estimate: Area, Phase, System
-        return [
-          { id: 'area', labelKey: `${translationKey}.area`, active: false },
-          { id: 'phase', labelKey: `${translationKey}.phase`, active: false },
-          { id: 'system', labelKey: `${translationKey}.system`, active: false }
-        ];
-
-      case EstimateType.Current:
-      default:
-        // Current estimates: Area, Phase, System, WBS 1, WBS 2
-        return [
-          { id: 'area', labelKey: `${translationKey}.area`, active: false },
-          { id: 'phase', labelKey: `${translationKey}.phase`, active: false },
-          { id: 'system', labelKey: `${translationKey}.system`, active: false },
-          { id: 'wbs1', labelKey: `${translationKey}.wbs1`, active: false },
-          { id: 'wbs2', labelKey: `${translationKey}.wbs2`, active: false }
-        ];
-    }
+  private getWbsDataFieldName(defaultTreeName: string): string {
+    return defaultTreeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
   onTabChange(event: Event): void {
