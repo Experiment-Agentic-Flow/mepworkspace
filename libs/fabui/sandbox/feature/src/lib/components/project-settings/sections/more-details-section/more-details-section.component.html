@@ -94,18 +94,36 @@
 
       <div class="form-row form-row-two">
         <div class="form-field">
-          <modus-wc-date
-            label="Estimated Completion"
-            [value]="form.get('estimatedCompletion')?.value || ''"
-            (valueChange)="onEstimatedCompletionChange($event)">
-          </modus-wc-date>
+          <label class="field-label">Estimated Completion</label>
+          <dx-date-box
+            [value]="form.get('estimatedCompletion')?.value || null"
+            type="date"
+            [displayFormat]="dateDisplayFormat"
+            [useMaskBehavior]="false"
+            [showClearButton]="false"
+            pickerType="calendar"
+            applyValueMode="instantly"
+            openOnFieldClick="true"
+            [inputAttr]="{ placeholder: datePlaceholder }"
+            (onValueChanged)="onEstimatedCompletionChange($event)">
+            <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
+          </dx-date-box>
         </div>
         <div class="form-field">
-          <modus-wc-date
-            label="Actual Completion"
-            [value]="form.get('actualCompletion')?.value || ''"
-            (valueChange)="onActualCompletionChange($event)">
-          </modus-wc-date>
+          <label class="field-label">Actual Completion</label>
+          <dx-date-box
+            [value]="form.get('actualCompletion')?.value || null"
+            type="date"
+            [displayFormat]="dateDisplayFormat"
+            [useMaskBehavior]="false"
+            [showClearButton]="false"
+            pickerType="calendar"
+            applyValueMode="instantly"
+            openOnFieldClick="true"
+            [inputAttr]="{ placeholder: datePlaceholder }"
+            (onValueChanged)="onActualCompletionChange($event)">
+            <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
+          </dx-date-box>
         </div>
       </div>
     </div>

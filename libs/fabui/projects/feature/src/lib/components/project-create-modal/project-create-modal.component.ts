@@ -8,10 +8,10 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcButton,
   ModusWcCheckbox,
-  ModusWcDate,
   ModusWcSelect,
   ModusWcTextInput,
 } from '@trimble-oss/moduswebcomponents-angular';
+import { DxDateBoxModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
 
 interface SelectOption {
@@ -30,7 +30,7 @@ interface SelectOption {
     ModusWcTextInput,
     ModusWcSelect,
     ModusWcCheckbox,
-    ModusWcDate,
+    DxDateBoxModule,
     ModusWcDateFormatPipe,
   ],
   providers: [
@@ -54,6 +54,17 @@ export class ProjectCreateModalComponent {
   datePickerWeekStartDay: InputSignal<
     'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
   > = input.required();
+
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
+  readonly dateDisplayFormat: string;
+  readonly datePlaceholder: string;
+
+  constructor() {
+    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+  }
 
   // Select options
   projectTypeSelectOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
@@ -153,6 +164,22 @@ export class ProjectCreateModalComponent {
     let dateInputValue: string = event.detail.target.value;
     let dateISO: string = this.modusWcDateFormatPipe.transform(dateInputValue, this.datePickerFormat(), 'iso8601');
     this.updateProjectField(field, dateISO);
+  }
+
+  onStartDateChange(event: any): void {
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.updateProjectField('startDate', isoString);
+  }
+
+  onEndDateChange(event: any): void {
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.updateProjectField('estimatedCompletion', isoString);
   }
 
   onSelectChange(field: string, event: Event): void {

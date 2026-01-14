@@ -7,8 +7,8 @@ import {
   ModusWcTextarea,
   ModusWcSelect,
   ModusWcNumberInput,
-  ModusWcDate,
 } from '@trimble-oss/moduswebcomponents-angular';
+import { DxDateBoxModule } from 'devextreme-angular';
 
 interface SelectOption {
   value: string;
@@ -50,7 +50,7 @@ interface MoreDetailsFormData {
     ModusWcTextarea,
     ModusWcSelect,
     ModusWcNumberInput,
-    ModusWcDate,
+    DxDateBoxModule,
   ],
   templateUrl: './more-details-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
@@ -58,6 +58,11 @@ interface MoreDetailsFormData {
 export class MoreDetailsSectionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
+
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
+  readonly dateDisplayFormat: string;
+  readonly datePlaceholder: string;
 
   // Inputs from parent
   readonly initialData = input<Partial<MoreDetailsFormData> | null>(null);
@@ -99,6 +104,10 @@ export class MoreDetailsSectionComponent implements OnInit {
   });
 
   constructor() {
+    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+
     // Initialize with data if provided
     effect(() => {
       const data = this.initialData();
@@ -215,13 +224,19 @@ export class MoreDetailsSectionComponent implements OnInit {
   }
 
   onEstimatedCompletionChange(event: any): void {
-    const value = event.detail ?? '';
-    this.form.get('estimatedCompletion')?.setValue(value);
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.form.get('estimatedCompletion')?.setValue(isoString);
   }
 
   onActualCompletionChange(event: any): void {
-    const value = event.detail ?? '';
-    this.form.get('actualCompletion')?.setValue(value);
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.form.get('actualCompletion')?.setValue(isoString);
   }
 
   onCustomerContactPersonChange(event: any): void {
