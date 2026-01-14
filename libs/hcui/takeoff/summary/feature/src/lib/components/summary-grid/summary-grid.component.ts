@@ -21,6 +21,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createScrollOptions,
+  MepGridApi,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -93,6 +94,8 @@ export const summaryGrid_dontShowGroupEditWarning = 'summaryGrid_dontShowGroupEd
   standalone: false,
 })
 export class SummaryGridComponent implements OnInit {
+  private mepGridApi: MepGridApi;
+
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() quoteContactFormChanged = new EventEmitter();
   @Output() emptyGridStatus = new EventEmitter<boolean>();
@@ -268,6 +271,11 @@ export class SummaryGridComponent implements OnInit {
       });
   }
 
+  onGridApiReady(gridApi) {
+    console.log('Grid API is ready', gridApi);
+    this.mepGridApi = gridApi;
+  }
+
   loadCellLookupData = (cell) => {
     const wbsColumn = this.summaryGridColumnDefinition.workBreakdownExtendedColumns.find(
       (wbsColumn) => wbsColumn.dataField === cell.column.dataField
@@ -371,7 +379,7 @@ export class SummaryGridComponent implements OnInit {
     }
 
     // Handle edit if grouping is applied
-    if (this.isGroupingApplied()) {
+    if (this.mepGridApi.isGroupingApplied()) {
       event.cancel = lastValueFrom(this.showGroupEditConfirmationDialog().pipe(take(1)));
       event.cancel.then((isCancelled) => {
         if (isCancelled) {
@@ -380,14 +388,6 @@ export class SummaryGridComponent implements OnInit {
       });
     }
   };
-
-  private isGroupingApplied(): boolean {
-    return (
-      this.mepGrid?.dxGrid?.instance
-        ?.getVisibleColumns()
-        ?.some((col) => col.groupIndex !== undefined && col.groupIndex >= 0) ?? false
-    );
-  }
 
   private showGroupEditConfirmationDialog() {
     return this.dialogService
@@ -403,7 +403,6 @@ export class SummaryGridComponent implements OnInit {
           ),
           doNotShowAgainOptions: {
             key: summaryGrid_dontShowGroupEditWarning,
-            text: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.checkboxLabel`),
           },
           dialogWidth: '500px',
           useInnerHTML: true,

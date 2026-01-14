@@ -796,6 +796,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         )
         .sort((column1: Column, column2: Column) => column1.groupIndex - column2.groupIndex)
         .map((column: Column) => column.name);
+      this.isGroupingApplied.set(this.groupByColumns.length > 0);
       this.setCustomComponentsGroupingApplied();
 
       if (this.isGroupingApplied()) {

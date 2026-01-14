@@ -124,7 +124,7 @@ describe('CustomDialogComponent', () => {
       mockCheckbox.checked = true;
 
       const mockEvent = { target: mockCheckbox } as unknown as Event;
-      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key', text: 'Dont show again' };
+      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key'};
 
       component.onDontShowAgainChange(mockEvent);
 
@@ -137,7 +137,7 @@ describe('CustomDialogComponent', () => {
       mockCheckbox.checked = false;
 
       const mockEvent = { target: mockCheckbox } as unknown as Event;
-      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key', text: 'Dont show again' };
+      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key'};
 
       component.onDontShowAgainChange(mockEvent);
 
@@ -151,7 +151,7 @@ describe('CustomDialogComponent', () => {
 
       const mockEvent = { target: mockCheckbox } as unknown as Event;
       const customKey = 'my-custom-dialog-key';
-      component.dialogOptions.doNotShowAgainOptions = { key: customKey, text: 'Dont show again' };
+      component.dialogOptions.doNotShowAgainOptions = { key: customKey};
 
       component.onDontShowAgainChange(mockEvent);
 
@@ -162,7 +162,7 @@ describe('CustomDialogComponent', () => {
       const mockCheckbox = document.createElement('input');
       mockCheckbox.type = 'checkbox';
       const key = 'test-dialog-key';
-      component.dialogOptions.doNotShowAgainOptions = { key, text: 'Dont show again' };
+      component.dialogOptions.doNotShowAgainOptions = { key};
 
       // First set to true
       mockCheckbox.checked = true;
@@ -190,14 +190,14 @@ describe('CustomDialogComponent', () => {
       const key2 = 'dialog-key-2';
 
       // First dialog key
-      component.dialogOptions.doNotShowAgainOptions = { key: key1, text: 'Dont show again' };
+      component.dialogOptions.doNotShowAgainOptions = { key: key1};
       let mockEvent = { target: mockCheckbox } as unknown as Event;
       component.onDontShowAgainChange(mockEvent);
 
       expect(localStorageSetItemSpy).toHaveBeenCalledWith(key1, 'true');
 
       // Second dialog key
-      component.dialogOptions.doNotShowAgainOptions = { key: key2, text: 'Dont show again' };
+      component.dialogOptions.doNotShowAgainOptions = { key: key2};
       mockEvent = { target: mockCheckbox } as unknown as Event;
       component.onDontShowAgainChange(mockEvent);
 
