@@ -1,6 +1,6 @@
 ---
 agent: 'agent'
-tools: ['search/codebase']
+tools: ['search/codebase', 'nx-mcp-server/*']
 description: 'Generate code snippets and templates for the MEP Workspace monorepo'
 ---
 
