@@ -176,11 +176,9 @@ export class EstimateFieldInfoTemplates {
     static getTemplateFieldsEstimateItems(enableLaborRateTables: boolean = false): TemplateFieldInfo[] {
         const fieldTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
         if (enableLaborRateTables) {
-            const laborRateTableFields = [...fieldTemplates, ...EstimateFieldInfoTemplates.getLaborRateTableFields()];
-            return laborRateTableFields;
+            return [...fieldTemplates, ...EstimateFieldInfoTemplates.getLaborRateTableFields()];
         } else {
-            const laborRateTableFields = [...fieldTemplates, ...EstimateFieldInfoTemplates.getLaborRateField()];
-            return laborRateTableFields;
+            return [...fieldTemplates, ...EstimateFieldInfoTemplates.getLaborRateField()];
         }
     }
 
