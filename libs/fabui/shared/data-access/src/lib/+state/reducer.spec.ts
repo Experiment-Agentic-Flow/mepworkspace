@@ -1,8 +1,8 @@
-import { dataAccessReducer, initialState, DataAccessState } from './reducer';
-import * as DataAccessActions from './actions';
-import { Project, ProjectStatus, ProjectPriority } from '../models/project.model';
-import { User } from '../models/user.model';
+import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
+import * as DataAccessActions from './actions';
+import { dataAccessReducer, DataAccessState, initialState } from './reducer';
 
 describe('DataAccessReducer', () => {
   const mockStrings = ['Alpha', 'Bravo', 'Charlie'];
@@ -28,9 +28,7 @@ describe('DataAccessReducer', () => {
       lastModifiedBy: 'user1',
     },
   ];
-  const mockUsers: User[] = [
-    { id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' },
-  ];
+  const mockUsers: User[] = [{ id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' }];
   const mockTasks: Task[] = [
     {
       id: '1',
@@ -54,6 +52,91 @@ describe('DataAccessReducer', () => {
       const action = { type: 'Unknown' };
       const result = dataAccessReducer(initialState, action);
       expect(result).toBe(initialState);
+    });
+  });
+
+  describe('getPicklists actions', () => {
+    const mockPicklists = [
+      { listName: 'LocationRegion', list: [{ key: 'NA', value: 'North America' }] },
+      { listName: 'ProjectType', list: [{ key: 'RES', value: 'Residential' }] },
+      { listName: 'ProjectSortOption', list: [{ key: 'NAME', value: 'Name' }] },
+      { listName: 'BuildingType', list: [{ key: 'COMM', value: 'Commercial' }] },
+      { listName: 'MaterialOption', list: [{ key: 'STEEL', value: 'Steel' }] },
+      { listName: 'MaterialType', list: [{ key: 'PIPE', value: 'Pipe' }] },
+      { listName: 'Country', list: [{ key: 'US', value: 'United States' }] },
+      { listName: 'ContractType', list: [{ key: 'FIXED', value: 'Fixed Price' }] },
+    ];
+
+    it('should set loading to true on getPicklists', () => {
+      const action = DataAccessActions.getPicklists();
+      const result = dataAccessReducer(initialState, action);
+
+      expect(result.loading).toBe(true);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle getPicklistsSuccess and populate all picklists', () => {
+      const loadingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+      };
+      const action = DataAccessActions.getPicklistsSuccess({ lists: mockPicklists });
+      const result = dataAccessReducer(loadingState, action);
+
+      expect(result.locationRegionPicklist).toEqual(mockPicklists[0].list);
+      expect(result.projectTypePicklist).toEqual(mockPicklists[1].list);
+      expect(result.projectSortPicklist).toEqual(mockPicklists[2].list);
+      expect(result.buildingTypePicklist).toEqual(mockPicklists[3].list);
+      expect(result.materialOptionPicklist).toEqual(mockPicklists[4].list);
+      expect(result.materialTypePicklist).toEqual(mockPicklists[5].list);
+      expect(result.countryPicklist).toEqual(mockPicklists[6].list);
+      expect(result.contractTypePicklist).toEqual(mockPicklists[7].list);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle getPicklistsSuccess with partial lists', () => {
+      const partialPicklists = [
+        { listName: 'LocationRegion', list: [{ key: 'NA', value: 'North America' }] },
+        { listName: 'Country', list: [{ key: 'US', value: 'United States' }] },
+      ];
+      const action = DataAccessActions.getPicklistsSuccess({ lists: partialPicklists });
+      const result = dataAccessReducer(initialState, action);
+
+      expect(result.locationRegionPicklist).toEqual(partialPicklists[0].list);
+      expect(result.countryPicklist).toEqual(partialPicklists[1].list);
+      expect(result.projectTypePicklist).toEqual([]);
+      expect(result.buildingTypePicklist).toEqual([]);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle getPicklistsSuccess with empty lists array', () => {
+      const action = DataAccessActions.getPicklistsSuccess({ lists: [] });
+      const result = dataAccessReducer(initialState, action);
+
+      expect(result.locationRegionPicklist).toEqual([]);
+      expect(result.projectTypePicklist).toEqual([]);
+      expect(result.projectSortPicklist).toEqual([]);
+      expect(result.buildingTypePicklist).toEqual([]);
+      expect(result.materialOptionPicklist).toEqual([]);
+      expect(result.materialTypePicklist).toEqual([]);
+      expect(result.countryPicklist).toEqual([]);
+      expect(result.contractTypePicklist).toEqual([]);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle getPicklistsFailure', () => {
+      const loadingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+      };
+      const action = DataAccessActions.getPicklistsFailure({ error: mockError });
+      const result = dataAccessReducer(loadingState, action);
+
+      expect(result.loading).toBe(false);
+      expect(result.error).toEqual(mockError);
     });
   });
 
@@ -220,6 +303,101 @@ describe('DataAccessReducer', () => {
 
       expect(result.loading).toBe(false);
       expect(result.error).toEqual(mockError);
+    });
+  });
+
+  describe('deleteProject actions', () => {
+    it('should set loading to true on deleteProject', () => {
+      const action = DataAccessActions.deleteProject({ project: mockProjects[0] });
+      const result = dataAccessReducer(initialState, action);
+
+      expect(result.loading).toBe(true);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectSuccess and remove project from state', () => {
+      const projectToDelete = mockProjects[0];
+      const secondProject: Project = {
+        ...mockProjects[0],
+        id: 'PROJ-002',
+        name: 'Second Project',
+      };
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: [projectToDelete, secondProject],
+      };
+      const action = DataAccessActions.deleteProjectSuccess({ project: projectToDelete });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).toHaveLength(1);
+      expect(result.projects).not.toContain(projectToDelete);
+      expect(result.projects).toContain(secondProject);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectSuccess when deleting last project', () => {
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const action = DataAccessActions.deleteProjectSuccess({ project: mockProjects[0] });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).toHaveLength(0);
+      expect(result.projects).toEqual([]);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectSuccess when project does not exist in state', () => {
+      const nonExistentProject: Project = {
+        ...mockProjects[0],
+        id: 'PROJ-999',
+        name: 'Non-existent Project',
+      };
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const action = DataAccessActions.deleteProjectSuccess({ project: nonExistentProject });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).toHaveLength(1);
+      expect(result.projects).toEqual(mockProjects);
+      expect(result.loading).toBe(false);
+      expect(result.error).toBeNull();
+    });
+
+    it('should handle deleteProjectFailure', () => {
+      const loadingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const action = DataAccessActions.deleteProjectFailure({ error: mockError });
+      const result = dataAccessReducer(loadingState, action);
+
+      expect(result.projects).toEqual(mockProjects);
+      expect(result.loading).toBe(false);
+      expect(result.error).toEqual(mockError);
+    });
+
+    it('should not mutate existing projects array on deleteProjectSuccess', () => {
+      const existingState: DataAccessState = {
+        ...initialState,
+        loading: true,
+        projects: mockProjects,
+      };
+      const originalProjects = existingState.projects;
+      const action = DataAccessActions.deleteProjectSuccess({ project: mockProjects[0] });
+      const result = dataAccessReducer(existingState, action);
+
+      expect(result.projects).not.toBe(originalProjects);
+      expect(existingState.projects).toEqual(mockProjects);
     });
   });
 

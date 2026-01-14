@@ -1,8 +1,6 @@
 import { createAction } from '@ngrx/store';
 import { AnnotationGroupSaveObject } from '../../model/src';
 
-export const annotationGroupDeleted = createAction('[Annotations API] Annotation Group Deleted');
-
 export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
   '[Annotations API] Delete Annotation Groups By Item Ids From Typical Success',
   (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
@@ -21,7 +19,6 @@ export const saveAnnotationGroupsSuccess = createAction(
 );
 
 export const AnnotationEvents = {
-  annotationGroupDeleted,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   saveAnnotationGroupsSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,

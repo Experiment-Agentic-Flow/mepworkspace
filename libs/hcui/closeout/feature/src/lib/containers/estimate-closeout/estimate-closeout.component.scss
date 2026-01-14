@@ -5,16 +5,22 @@
     0 1px 1px 0 rgba(54, 53, 69, 0.26),
     0 1px 1px 0 rgba(54, 53, 69, 0.16);
   height: calc(100% - 72px);
-  overflow-y: scroll;
-  overflow-x: hidden;
+  overflow: hidden;
   &.no-footer {
-    height: 100%
+    height: 100%;
   }
 }
 
 .closeout-wrapper {
   position: relative;
   margin: 0;
+
+  #estimateCloseout {
+    .col{
+      padding: 0;
+      height: 100%;
+    }
+  }
 }
 
 .footer-title {

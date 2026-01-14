@@ -45,14 +45,10 @@ export const environment: IEnvironment = {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    settings: true,
     subJobs: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
-    supportAssistant: true,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

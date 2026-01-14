@@ -1,72 +1,25 @@
 import { Injectable } from '@angular/core';
-import {
-  AnnotationGroupType,
-  CountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
-import { sortBy } from 'lodash';
-
-type AnnotationValidForLegend = UngroupedAnnotation<LengthTakeoffAnnotation | CountTakeoffAnnotation>;
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LegendAnnotationProcessor {
-  /**
-   * Groups annotations based on column identifiers
-   */
-  groupAnnotations(annotations: UngroupedAnnotation[]) {
-    if (!annotations || annotations.length <= 0) {
+  filterValidAnnotationGroups(annotationGroups: AnnotationGroup[]): AnnotationGroup[] {
+    if (!annotationGroups || annotationGroups.length <= 0) {
       return [];
     }
 
-    const annotationGroups: UngroupedAnnotation[][] = [];
-
-    let validAnnotations = annotations.filter((obj): obj is AnnotationValidForLegend => {
+    return annotationGroups.filter((group) => {
+      const firstAnnotation = group.annotations[0];
       const isGroupTypeOk =
-        obj.groupType === AnnotationGroupType.lengthTakeoff ||
-        obj.groupType === AnnotationGroupType.manualCountTakeoff ||
-        obj.groupType === AnnotationGroupType.autoCountTakeoff;
+        firstAnnotation?.groupType === AnnotationGroupType.lengthTakeoff ||
+        firstAnnotation?.groupType === AnnotationGroupType.manualCountTakeoff ||
+        firstAnnotation?.groupType === AnnotationGroupType.autoCountTakeoff;
 
-      return isGroupTypeOk && obj.groupId && !obj.hidden;
+      const hasValidAnnotations = group.annotations.some((annotation) => !annotation.hidden);
+
+      return isGroupTypeOk && hasValidAnnotations;
     });
-
-    if (validAnnotations.length <= 0) {
-      return [];
-    }
-
-    validAnnotations = sortBy(validAnnotations, ['groupId', 'userName']);
-
-    const firstAnnotation = validAnnotations[0];
-
-    let annotationGroup = [firstAnnotation];
-
-    let lastGroup = firstAnnotation.groupId;
-    let lastUser = firstAnnotation.userName;
-
-    const groupChangeDetected = (annotation: AnnotationValidForLegend) => {
-      return lastGroup != annotation.groupId || lastUser != annotation.userName;
-    };
-
-    for (let i = 1; i < validAnnotations.length; i++) {
-      const annotation = validAnnotations[i];
-
-      //new group type or user name detected
-      if (groupChangeDetected(annotation)) {
-        //add current group to annotation groups, and reset it afterwards
-        annotationGroups.push(annotationGroup);
-
-        lastGroup = annotation.groupId;
-        lastUser = annotation.userName;
-
-        annotationGroup = [];
-      }
-
-      annotationGroup.push(annotation);
-    }
-    annotationGroups.push(annotationGroup);
-
-    return annotationGroups;
   }
 }

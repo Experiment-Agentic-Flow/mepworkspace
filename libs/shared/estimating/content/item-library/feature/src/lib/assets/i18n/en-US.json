@@ -78,7 +78,9 @@
     },
     "catalogNumber": "Catalog Number",
     "priceQuantity": "Price Unit",
-    "laborQuantity": "Labor Unit"
+    "laborQuantity": "Labor Unit",
+    "priceCode": "Price Code",
+    "priceCodeMaxLengthError": "Value must be less than 20 characters."
   },
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",

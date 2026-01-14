@@ -36,18 +36,22 @@ describe('SchedulesApiService', () => {
 
     service.createAiDesignationsAndContentList(
       'estimateId',
-      [{ id: '123' }],
-      <any>{ id: 'contentListId' },
       'listCategories',
-      'drawingId'
+      [{
+        designations: [{ id: '123' }],
+        contentList: <any>{ id: 'contentListId' },
+        drawingId: 'drawingId'
+      }]
     );
 
     expect(schedulesFacade.createAiDesignationsAndContentList).toHaveBeenCalledWith(
       'estimateId',
-      [{ id: '123' }],
-      <any>{ id: 'contentListId' },
       'listCategories',
-      'drawingId'
+      [{
+        designations: [{ id: '123' }],
+        contentList: <any>{ id: 'contentListId' },
+        drawingId: 'drawingId'
+      }]
     );
   });
 

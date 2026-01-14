@@ -20,23 +20,28 @@ describe('formula', () => {
     formula.formulaDefinition = 'Length * Width + support1()';
   });
 
+  it('should FormulaMetaData.fromDto', () => {
+    let formulaMetaData = FormulaMetaData.fromDto(undefined);
+    expect(formulaMetaData.variablesUsed.length).toBe(0);
+  });
+
   it('should generateMetaData', () => {
     //console.log("FormulaTools generateMetaData");
     FormulaMetaData.generateMetaData(formula, undefined, []);
-    let formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+    let formulaMetaData = FormulaMetaData.fromDto(formula.formulaMetaData);
     expect(formulaMetaData.variablesUsed.indexOf('Length') >= 0).toBeTruthy();
 
     const formulaParent = new FormulaDto();
     formulaParent.formulaMetaData = formula.formulaMetaData;
 
-    formula.formulaMetaData = '';
+    formula.formulaMetaData = new FormulaMetaData();
     FormulaMetaData.generateMetaData(formula, formulaParent, []);
-    formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+    formulaMetaData = FormulaMetaData.fromDto(formula.formulaMetaData);
     expect(formulaMetaData.variablesUsed.indexOf('Length') >= 0).toBeTruthy();
 
-    formula.formulaMetaData = '';
+    formula.formulaMetaData = new FormulaMetaData();
     FormulaMetaData.generateMetaData(formula, formulaParent, ["support1","support2"]);
-    formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+    formulaMetaData = FormulaMetaData.fromDto(formula.formulaMetaData);
     expect(formulaMetaData.formulasUsed).toContain("support1");
   });
 
@@ -50,59 +55,41 @@ describe('formula', () => {
     let formulaMetaData = new FormulaMetaData();
     expect(formulaMetaData).toBeTruthy();
     expect(formulaMetaData.hasDefinitionError).toBeFalsy();
-
-    formulaMetaData = new FormulaMetaData('{ }');
-    expect(formulaMetaData).toBeTruthy();
-    expect(formulaMetaData.hasDefinitionError).toBeFalsy();
-
-    formulaMetaData = new FormulaMetaData(' { "variablesUsed": [] }');
+    expect(formulaMetaData.isProcedure).toBeFalsy();
     expect(formulaMetaData.variablesUsed.length).toBe(0);
-
-    formulaMetaData = new FormulaMetaData(' { "formulasUsed": [] }');
     expect(formulaMetaData.formulasUsed.length).toBe(0);
-
-    formulaMetaData = new FormulaMetaData(' { "errors": [] }');
     expect(formulaMetaData.errors.length).toBe(0);
 
-    formulaMetaData = new FormulaMetaData(' { "isProcedure": true }');
-    expect(formulaMetaData.isProcedure).toBe(true);
-
-    formulaMetaData = new FormulaMetaData(' { "hasDefinitionError": true }');
-    expect(formulaMetaData.hasDefinitionError).toBe(true);
+    formulaMetaData.hasDefinitionError = true;
+    formulaMetaData.isProcedure = true;
+    formulaMetaData.variablesUsed = ["one"];
+    formulaMetaData.formulasUsed = ["two"];
+    formulaMetaData.errors = ["three"];
 
     formulaMetaData = new FormulaMetaData(formulaMetaData);
-    expect(formulaMetaData.hasDefinitionError).toBe(true);
+    expect(formulaMetaData.hasDefinitionError).toBeTruthy();
+    expect(formulaMetaData.isProcedure).toBeTruthy();
+    expect(formulaMetaData.variablesUsed.length).toBe(1);
+    expect(formulaMetaData.formulasUsed.length).toBe(1);
+    expect(formulaMetaData.errors.length).toBe(1);
   });
 
   it('should create fromDto toDto', () => {
     let formulaDto = new FormulaDto();
     formulaDto.name = 'hello';
+    formulaDto.variables = [];
 
-    const formula = Formula.fromDto(formulaDto);
-
+    let formula = Formula.fromDto(formulaDto);
     expect(formula.name).toBe('hello');
+
+    formulaDto.unit = undefined;
+    formula = Formula.fromDto(formulaDto);
+    expect(formula.unit).toBe('');
 
     formula.name = 'goodbye';
     formulaDto = Formula.toDto(formula);
 
     expect(formulaDto.name).toBe('goodbye');
-  });
-
-  it('should check cleanup code in fromDto', () => {
-    let formulaDto = new FormulaDto();
-    let variable = new Variable();
-    formulaDto.variables = [variable];
-    
-    variable["default"] = 1;
-    variable["updateVariable"] = 1;
-    variable["variableType"] = 1;
-
-    Formula.fromDto(formulaDto);
-
-    expect(variable.initialValue).toBe(1);
-    expect(variable["default"]).toBeUndefined();
-    expect(variable["updateVariable"]).toBeUndefined();
-    expect(variable["variableType"]).toBeUndefined();
   });
 
   it('should create formulResult', () => {
@@ -114,23 +101,37 @@ describe('formula', () => {
     expect(formulaResult.unit).toBe("");
   });
 
+  it('should FormulaMetaData.toDto', () => {
+    let formulaMetaDataDto = FormulaMetaData.toDto(undefined);
+
+    expect(Array.isArray(formulaMetaDataDto.variablesUsed)).toBe(true);
+
+    let formulaMetaDataDto2 = FormulaMetaData.toDto(new FormulaMetaData());
+
+    expect(Array.isArray(formulaMetaDataDto2.variablesUsed)).toBe(true);
+    expect(formulaMetaDataDto === formulaMetaDataDto2).toBe(false);
+  });
+
   it('should getIconInfo', () => {
-    let info = FormulaMetaData.getIconInfo('', '');
+    let info = FormulaMetaData.getIconInfo('', new FormulaMetaData());
 
     expect(info.iconName).toBe('');
     expect(info.iconColor).toBe('');
 
-    info = FormulaMetaData.getIconInfo('Wall Length', '');
+    info = FormulaMetaData.getIconInfo('Wall Length', undefined);
 
     expect(info.iconName).toBe('');
     expect(info.iconColor).toBe('');
 
-    info = FormulaMetaData.getIconInfo('Wall Length', '{ "hasDefinitionError": true }');
+    let formulaMetaDataDefError = new FormulaMetaData();
+    formulaMetaDataDefError.hasDefinitionError = true;
+    info = FormulaMetaData.getIconInfo('Wall Length', formulaMetaDataDefError);
 
     expect(info.iconName).toBe('error');
     expect(info.iconColor).toBe('#CE3C44');
 
-    info = FormulaMetaData.getIconInfo('Wall Length', '{ "hasDefinitionError": false }');
+    formulaMetaDataDefError.hasDefinitionError = false;
+    info = FormulaMetaData.getIconInfo('Wall Length', formulaMetaDataDefError);
     
     const formulaMetaData = new FormulaMetaData();
     formulaMetaData.hasDefinitionError = true;

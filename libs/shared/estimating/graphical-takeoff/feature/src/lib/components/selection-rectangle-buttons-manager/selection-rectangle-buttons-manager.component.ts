@@ -21,7 +21,6 @@ export class SelectionRectangleButtonsManagerComponent {
   getAiSchedulesSuccess = input<boolean>(false);
   noResultsFound = input<boolean>(false);
   aiSchedules = input<AISchedule[]>([]);
-  currentSchedule = input<AISchedule>(null);
   selectionRectangleInProgress: SelectionRectangle = null;
   currentDrawingId = null;
   
@@ -97,13 +96,11 @@ export class SelectionRectangleButtonsManagerComponent {
     });
 
     this.actions$.pipe(
-      ofType(getAiDesignationsSuccess),
+      ofType(getAiDesignationsSuccess), //Todo: change this to a more generic action see tech debt https://jira.trimble.tools/browse/HON-35344
       filter(() => this.selectionRectangleInProgress !== null),
       takeUntilDestroyed()
     ).subscribe((action) => {
-      const schedule = this.currentSchedule();
       const scheduleTitle = action.listName;
-      const scheduleId = schedule?.id;
 
       this.updateItem({
         selectionRectangle: {...this.selectionRectangleInProgress},
@@ -117,7 +114,8 @@ export class SelectionRectangleButtonsManagerComponent {
       this.selectionRectangleService.updateSelectionRectangleStatus(
         SelectionRectangleStatus.Success,
         this.selectionRectangleInProgress.id,
-        scheduleTitle
+        scheduleTitle,
+        action.scheduleId //Todo: change this to item id see tech debt https://jira.trimble.tools/browse/HON-35344
       );
     });
 
@@ -164,10 +162,10 @@ export class SelectionRectangleButtonsManagerComponent {
     this.onSubmit.emit(event);
   }
 
-  onSelectionRectangleCancel() {
+  onSelectionRectangleCancel(itemId: string) {
     this.buttonsItems.update(items => items.filter((i) => i.selectionRectangle.id !== this.selectionRectangleInProgress?.id));
     this.selectionRectangleInProgress = null;
-    this.onCancel.emit();
+    this.onCancel.emit(itemId);
   }
 
   clearAllButtons() {

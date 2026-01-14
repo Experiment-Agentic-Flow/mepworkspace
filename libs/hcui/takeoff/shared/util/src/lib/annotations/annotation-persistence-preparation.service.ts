@@ -41,7 +41,7 @@ export class AnnotationPersistencePreparationService {
 
     allData.groupsToSave.forEach((groupToSave) => {
       if (groupToSave.estimateLineItemId) {
-        const qty = this.annotationQuantityProcessor.getGroupQuantities(groupToSave);
+        const qty = this.annotationQuantityProcessor.getMeasurementQuantities(groupToSave);
         linkedPersistenceData.push({
           annotationDetails: {
             annotationGroup: groupToSave,
@@ -73,7 +73,7 @@ export class AnnotationPersistencePreparationService {
         crudOperation: CrudOperation.save,
       });
       if (groupToSave.estimateLineItemId) {
-        const qty = this.annotationQuantityProcessor.getGroupQuantities(groupToSave);
+        const qty = this.annotationQuantityProcessor.getMeasurementQuantities(groupToSave);
         updateTakeoffInformation.estimateLineItemQuantityUpdates.push({
           estimateLineItemId: groupToSave.estimateLineItemId,
           length: qty.countedLength,

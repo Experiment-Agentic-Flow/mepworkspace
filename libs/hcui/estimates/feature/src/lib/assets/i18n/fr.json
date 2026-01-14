@@ -7,6 +7,13 @@
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer l'offre",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "Tout",
+      "duplicateDrawings": "Dessins",
+      "duplicateEstimateWorkBreakdowns": "Estimation des subdivisions",
+      "duplicateTakeoffs": "Saisie",
+      "duplicateCloseout": "Finalisation"
+    },
     "delete": "Supprimer",
     "edit": "Modifier",
     "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
@@ -91,7 +98,9 @@
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated",
       "lastOpenedDate": "Dernière ouverture par moi",
-      "projectName": "Projet"
+      "projectName": "Projet",
+      "deleteConfirmation": "Supprimer l'offre",
+      "deleteConfirmationMessage": "Lorsque vous supprimez cette estimation, vous ne pourrez plus accéder aux dessins et aux relevés associés.<br><br>Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
@@ -102,13 +111,16 @@
     "createFromEstimate": "Copie d'une offre",
     "invalidCharactersInEstimateName": "Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom.",
     "copyEstimateSuccess": "Offre dupliquée avec succès",
-    "newEstimateNameLabel":"Nom de la nouvelle offre"
+    "newEstimateNameLabel": "Nom de la nouvelle offre"
   },
   "status": {
+    "cancelled": "Annulé",
+    "budget": "Budget",
+    "onhold": "En attente",
     "draft": "En traitement",
+    "won": "Gagné",
     "lost": "Perdu",
-    "pending": "En attente",
-    "won": "Gagné"
+    "pending": "Soumis"    
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

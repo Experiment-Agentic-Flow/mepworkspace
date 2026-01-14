@@ -278,6 +278,21 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(finalPath);
     }
 
+    public void UploadImage(IEnumerable<(string fileName, FileExtension fileExtension)> images)
+    {
+
+      var paths = images.Select(image =>
+      {
+        var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var s = Path.DirectorySeparatorChar;
+        var imagePath = $"{currentPath}{s}Images{s}{image.fileName}.{image.fileExtension.ToString().ToLower()}";
+        return imagePath;
+      });
+      var finalPath = string.Join("\n", paths);
+
+      UploadDrawingInputField.SendKeys(finalPath);
+    }
+
     public void UploadDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
     {
       WaitHelper.WaitUntilUrlContains("attachments", Times.MINUTE);

@@ -16,11 +16,11 @@ export class LoginComponent implements OnInit {
   tradeServiceLink: string;
 
   constructor(
-    private router: Router, 
+    private router: Router,
     private stateService: StateService
   ) {}
 
-  ngOnInit() { 
+  ngOnInit() {
     combineLatest([
       this.stateService.isAuthenticated$,
       this.stateService.validAuthentication$
@@ -30,7 +30,7 @@ export class LoginComponent implements OnInit {
       }
     });
 
-    this.tradeServiceLink = `<a href="${this.stateService.tradeServiceUrl}" target="_blank">Trade Service</a>`;
+    this.tradeServiceLink = this.stateService.tradeServiceUrl;
     window.addEventListener('load', () => this.showErrorModal());
   }
 

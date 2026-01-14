@@ -57,6 +57,16 @@ const reducer = createReducer(
   })),
   on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
+   on(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions, (state, { currentState }) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null,
+    deviceCombinationEntity: state.deviceCombinationEntity ? {
+      ...state.deviceCombinationEntity,
+      currentState: currentState
+    } : undefined
+  })),
+
   on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({
      ...state, 
      loaded: false,
