@@ -29,7 +29,7 @@ export interface BatchAssemblyGroup {
           <span class="header-title">Batch Mode</span>
         </div>
         @if (batchModeEnabled()) {
-          <modus-wc-badge color="primary" size="small">
+          <modus-wc-badge color="primary" size="sm">
             {{ groups().length }} groups
           </modus-wc-badge>
         }

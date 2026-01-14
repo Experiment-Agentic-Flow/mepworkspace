@@ -138,12 +138,33 @@ FAB UI is fully responsive and supports three device categories:
 
 - **Framework:** Angular 18+ (Standalone Components)
 - **State Management:** NgRx with Facades
-- **UI Components:** Modus 2.0 Web Components
+- **UI Components:** Modusy (Custom Angular Components Library)
 - **Styling:** SCSS with Trimble themes
 - **Grid Library:** DevExtreme Data Grid
 - **Internationalization:** Transloco
 - **Testing:** Jest (unit), Karma (legacy support)
 - **Build Tool:** Nx with Webpack
+
+#### About Modusy Components
+
+FAB UI Design uses **Modusy** - a custom Angular component library (`@hcworkspace/fabui-design/ui-components`) that provides pure Angular replacements for Modus 2.0 Web Components. Modusy offers the same API as Modus WC but with better Angular integration:
+
+**Key Advantages:**
+- ✅ Native `formControlName` support (no bridge pattern needed)
+- ✅ Pure Angular components (no Web Components overhead)
+- ✅ Full TypeScript IntelliSense
+- ✅ Same API as Modus WC (drop-in replacement)
+- ✅ No setup required (no `defineCustomElements()` call)
+
+**Available Components:**
+Accordion, Alert, Badge, Button, Checkbox, Chip, Collapse, Date, Icon, Loader, Modal, NumberInput, Progress, Radio, Select, Skeleton, Switch, Tabs, TextInput, Textarea, Tooltip
+
+**Usage:**
+```typescript
+import { ModusWcButton, ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
+```
+
+**Documentation:** See [`libs/fabui-design/ui-components/README.md`](../../libs/fabui-design/ui-components/README.md) for full API reference.
 
 ### Key Patterns
 
@@ -336,19 +357,40 @@ constructor(private navigationFacade: NavigationFacade) {
 
 ## Styling & Theming
 
-### Modus 2.0 Components
+### Modusy Components
 
-FAB UI uses Modus 2.0 web components:
+FAB UI Design uses Modusy components (pure Angular implementation):
 
-```html
-<modus-wc-button 
-  color="primary" 
-  size="md"
-  variant="fill"
-  (buttonClick)="handleClick()">
-  <i class="modus-icons">add</i>
-  <span>Create New</span>
-</modus-wc-button>
+```typescript
+import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcButton],
+  template: `
+    <modus-wc-button 
+      color="primary" 
+      size="md"
+      variant="fill"
+      (buttonClick)="handleClick()">
+      <i class="modus-icons">add</i>
+      <span>Create New</span>
+    </modus-wc-button>
+  `
+})
+```
+
+**Reactive Forms Integration:**
+```typescript
+import { ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
+
+// Direct formControlName support - no bridge pattern needed
+<form [formGroup]="form">
+  <modus-wc-text-input 
+    formControlName="email"
+    label="Email"
+    [required]="true">
+  </modus-wc-text-input>
+</form>
 ```
 
 ### Global Styles

@@ -261,4 +261,21 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: 'bom-detached',
+    loadComponent: () =>
+      import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component').then(
+        (m) => m.BomDetachedPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
 ];

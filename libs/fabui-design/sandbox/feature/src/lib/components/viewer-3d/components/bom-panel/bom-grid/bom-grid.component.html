@@ -8,7 +8,8 @@
         placeholder="Search by part #, name, material..."
         [value]="searchTerm()"
         (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
-        size="sm">
+        [includeSearchIcon]="true"
+        size="md">
       </modus-wc-text-input>
     </div>
     

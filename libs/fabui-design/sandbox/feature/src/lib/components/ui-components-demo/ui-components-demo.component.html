@@ -562,6 +562,67 @@
   </div>
 
   <div class="demo-section">
+    <h2>Accordion</h2>
+    <div class="demo-group">
+      <h3>Basic Accordion</h3>
+      <modus-wc-accordion>
+        <modus-wc-collapse 
+          collapseId="item1"
+          [options]="{ title: 'Item One', description: 'First accordion item', icon: 'star' }">
+          <div>Content for item one. This can contain any HTML content.</div>
+        </modus-wc-collapse>
+        <modus-wc-collapse 
+          collapseId="item2"
+          [options]="{ title: 'Item Two', description: 'Second accordion item', icon: 'settings' }">
+          <div>Content for item two. When you expand this, item one will collapse automatically.</div>
+        </modus-wc-collapse>
+        <modus-wc-collapse 
+          collapseId="item3"
+          [options]="{ title: 'Item Three', description: 'Third accordion item', icon: 'help' }">
+          <div>Content for item three. This demonstrates the accordion behavior where only one item can be open at a time.</div>
+        </modus-wc-collapse>
+      </modus-wc-accordion>
+    </div>
+
+    <div class="demo-group">
+      <h3>Bordered Collapse</h3>
+      <modus-wc-collapse 
+        collapseId="bordered1"
+        [bordered]="true"
+        [expanded]="true"
+        [options]="{ title: 'Bordered Collapse', description: 'This collapse has a border', icon: 'info' }">
+        <div>This is a standalone collapse with a border. It can be used independently or inside an accordion.</div>
+      </modus-wc-collapse>
+    </div>
+
+    <div class="demo-group">
+      <h3>Size Variants</h3>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <modus-wc-collapse 
+          collapseId="size-xs"
+          [options]="{ title: 'Extra Small', size: 'xs' }">
+          <div>Extra small size collapse</div>
+        </modus-wc-collapse>
+        <modus-wc-collapse 
+          collapseId="size-sm"
+          [options]="{ title: 'Small', size: 'sm' }">
+          <div>Small size collapse</div>
+        </modus-wc-collapse>
+        <modus-wc-collapse 
+          collapseId="size-md"
+          [options]="{ title: 'Medium (Default)', size: 'md' }">
+          <div>Medium size collapse (default)</div>
+        </modus-wc-collapse>
+        <modus-wc-collapse 
+          collapseId="size-lg"
+          [options]="{ title: 'Large', size: 'lg' }">
+          <div>Large size collapse</div>
+        </modus-wc-collapse>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
     <h2>Tabs</h2>
     <div class="demo-group">
       <h3>With Icons</h3>

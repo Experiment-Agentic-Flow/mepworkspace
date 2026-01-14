@@ -271,6 +271,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component').then(
         (m) => m.DetachedBomPageComponent
       ),
+    canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

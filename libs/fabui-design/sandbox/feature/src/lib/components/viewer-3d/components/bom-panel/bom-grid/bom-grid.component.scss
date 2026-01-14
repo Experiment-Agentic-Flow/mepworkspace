@@ -59,7 +59,10 @@ $danger-color: #da212c;
   .search-section {
     flex: 1;
     min-width: 180px;
-    max-width: 300px;
+    
+    modus-wc-text-input {
+      width: 100%;
+    }
   }
   
   // Collapse toggle button

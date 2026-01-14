@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcCollapseComponent } from '@hcworkspace/fabui-design/ui-components';
 import { AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
 
 /**
@@ -17,17 +17,20 @@ export interface SelectedElement {
 @Component({
   selector: 'fabui-selection-section',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcCheckboxComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcCheckboxComponent, ModusWcCollapseComponent],
   template: `
-    <div class="selection-section" [class.expanded]="isExpanded()">
-      <!-- Collapsed Header -->
-      <div class="selection-header" (click)="toggleExpand()">
+    <modus-wc-collapse
+      [expanded]="isExpanded()"
+      [bordered]="true"
+      collapseId="selection-section"
+      (expandedChange)="onCollapseExpandedChange($event)">
+      <!-- Custom Header -->
+      <div slot="header" class="selection-header-content">
         <div class="header-left">
-          <i class="modus-icons expand-icon">{{ isExpanded() ? 'expand_less' : 'expand_more' }}</i>
           <i class="modus-icons selection-icon">touch_app</i>
           <span class="selection-title">Selection</span>
           @if (selectedCount() > 0) {
-            <modus-wc-badge color="primary" size="small">
+            <modus-wc-badge color="primary" size="sm">
               {{ selectedCount() }}
             </modus-wc-badge>
           }
@@ -54,9 +57,8 @@ export interface SelectedElement {
         </div>
       </div>
 
-      <!-- Expanded Content -->
-      @if (isExpanded()) {
-        <div class="selection-content">
+      <!-- Content -->
+      <div class="selection-content">
           @if (selectedCount() === 0) {
             <div class="empty-selection">
               <i class="modus-icons">ads_click</i>
@@ -148,8 +150,7 @@ export interface SelectedElement {
             </div>
           }
         </div>
-      }
-    </div>
+    </modus-wc-collapse>
   `,
   styleUrl: './selection-section.component.scss'
 })
@@ -186,6 +187,11 @@ export class SelectionSectionComponent {
 
   toggleExpand(): void {
     this.isExpanded.update(v => !v);
+  }
+
+  // Handle collapse expandedChange event
+  onCollapseExpandedChange(event: CustomEvent<{ expanded: boolean }>): void {
+    this.isExpanded.set(event.detail.expanded);
   }
 
   onElementToggle(element: SelectedElement): void {

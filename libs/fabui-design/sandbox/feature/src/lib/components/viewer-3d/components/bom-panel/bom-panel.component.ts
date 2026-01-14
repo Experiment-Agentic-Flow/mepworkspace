@@ -306,39 +306,90 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
   
+  // Handle detach button click
+  onDetachClick(event: CustomEvent): void {
+    // Prevent any default behavior
+    if (event && event.detail && event.detail.originalEvent) {
+      event.detail.originalEvent.preventDefault();
+      event.detail.originalEvent.stopPropagation();
+    }
+    event.stopPropagation();
+    event.preventDefault();
+    
+    // Call detach panel immediately (must be synchronous for popup blockers)
+    this.detachPanel();
+  }
+
   // Detach BOM panel to a new window
   detachPanel(): void {
     if (this.isDetached()) return;
     
-    const width = 1200;
-    const height = 800;
-    const left = window.screenX + window.outerWidth;
-    const top = window.screenY;
+    // Emit panelDetached event BEFORE opening the window so the side panel closes immediately
+    this.panelDetached.emit();
     
+    const width = Math.min(1400, window.screen.availWidth * 0.7);
+    const height = Math.min(900, window.screen.availHeight * 0.8);
+    const left = Math.max(0, (window.screen.availWidth - width) / 2);
+    const top = Math.max(0, (window.screen.availHeight - height) / 2);
+    
+    // Use absolute URL with query params that the detached page component expects
+    const baseUrl = window.location.origin;
+    const detachedUrl = `${baseUrl}/bom-detached?detached=true&panel=bom`;
+    
+    console.log('🚀 Opening detached window:', detachedUrl);
+    
+    const features = [
+      `width=${width}`,
+      `height=${height}`,
+      `left=${left}`,
+      `top=${top}`,
+      'menubar=no',
+      'toolbar=no',
+      'location=no',
+      'status=yes',
+      'resizable=yes',
+      'scrollbars=yes'
+    ].join(',');
+    
+    // Open window synchronously (must be called directly from user interaction)
     this.detachedWindow = window.open(
-      '/bom-detached',
-      'BOM Panel',
-      `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      detachedUrl,
+      'BOM_Panel',
+      features
     );
     
-    if (this.detachedWindow) {
-      this.detachedWindow.addEventListener('load', () => {
-        this.sendMessage('BOM_DATA', { 
-          items: this.bomItems(),
-          workPackages: this.workPackages(),
-          assemblies: this.assemblies(),
-          spools: this.spools()
-        });
-      });
-      
-      // Notify parent to close the side panel AFTER window is opened
-      // Use setTimeout to ensure the window is fully initialized before closing parent
-      if (!this.isDetached()) {
-        setTimeout(() => {
-          this.panelDetached.emit();
-        }, 100);
-      }
+    if (!this.detachedWindow || this.detachedWindow.closed || typeof this.detachedWindow.closed === 'undefined') {
+      // Popup was blocked - show error
+      console.error('❌ Failed to open detached window (popup blocked?)');
+      alert('Failed to open detached window. Please allow popups for this site.');
+      return;
     }
+    
+    console.log('✅ Detached window opened successfully');
+    
+    // Focus the new window
+    this.detachedWindow.focus();
+    
+    // Send initial data once window loads
+    this.detachedWindow.addEventListener('load', () => {
+      console.log('📦 Sending BOM data to detached window');
+      this.sendMessage('BOM_DATA', { 
+        items: this.bomItems(),
+        workPackages: this.workPackages(),
+        assemblies: this.assemblies(),
+        spools: this.spools()
+      });
+    });
+    
+    // Set up a listener for when the window closes
+    const checkClosed = setInterval(() => {
+      if (this.detachedWindow?.closed) {
+        console.log('🔴 Detached window was closed');
+        this.detachedWindow = null;
+        this.isDetached.set(false);
+        clearInterval(checkClosed);
+      }
+    }, 1000);
   }
   
   // Attach BOM panel back to main viewer

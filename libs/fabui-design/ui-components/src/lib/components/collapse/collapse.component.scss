@@ -1,0 +1,213 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+@import '../../styles/dark-mode';
+
+.modus-collapse {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  transition: all 0.2s ease;
+  
+  &--bordered {
+    // Bordered is now the default style
+  }
+  
+  &--expanded {
+    border-color: var(--modus-primary, #0063a3);
+    box-shadow: 0 2px 8px rgba(0, 99, 163, 0.1);
+    
+    .modus-collapse-content {
+      max-height: 1000px; // Large enough for most content
+      opacity: 1;
+    }
+  }
+}
+
+.modus-collapse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+  outline: none !important;
+  
+  &:focus {
+    outline: none !important;
+  }
+  
+  &:focus-visible {
+    outline: none !important;
+  }
+  
+  &:hover {
+    background: var(--modus-wc-color-base-page, #f9fafb);
+  }
+  
+  &:active {
+    background: var(--modus-wc-color-base-page, #f9fafb);
+  }
+  
+  // Size variants
+  &--xs {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+  
+  &--sm {
+    padding: 9px 11px;
+    font-size: 0.8125rem;
+  }
+  
+  &--md {
+    padding: 10px 12px;
+    font-size: 0.875rem;
+  }
+  
+  &--lg {
+    padding: 12px 14px;
+    font-size: 1rem;
+  }
+}
+
+.modus-collapse-header-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.modus-collapse-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.modus-collapse-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #474655);
+  line-height: 1.4;
+}
+
+.modus-collapse-description {
+  font-size: 0.8125rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  line-height: 1.4;
+}
+
+.modus-collapse-chevron {
+  color: #6a6e79;
+  font-size: 20px;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-right: 0;
+  
+  .modus-collapse--expanded & {
+    transform: rotate(0deg);
+  }
+  
+  .modus-collapse:not(.modus-collapse--expanded) & {
+    transform: rotate(-90deg);
+  }
+}
+
+// Icon in header content (when using options with icon)
+.modus-collapse-header-content .modus-icons:not(.modus-collapse-chevron) {
+  font-size: 18px;
+  color: var(--modus-primary, #0063a3);
+}
+
+.modus-icons {
+  font-family: 'modus-icons';
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  speak: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.modus-collapse-content {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.2s ease,
+              opacity 0.2s ease,
+              padding 0.2s ease;
+  padding: 0 12px 12px 12px;
+  background: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #252a2e);
+  animation: fadeIn 0.2s ease;
+  
+  .modus-collapse--expanded & {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-collapse {
+    background: var(--modus-wc-color-base-100, #1a1a1a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    
+    &.modus-collapse--expanded {
+      border-color: var(--modus-primary, #4da6ff);
+    }
+  }
+  
+  .modus-collapse-header {
+    background: var(--modus-wc-color-base-100, #1a1a1a);
+    
+    &:hover {
+      background: var(--modus-wc-color-base-200, #2a2a2a);
+    }
+    
+    &:active {
+      background: var(--modus-wc-color-base-200, #2a2a2a);
+    }
+  }
+  
+  .modus-collapse-title {
+    color: var(--modus-wc-color-base-content, #e0e0e0);
+  }
+  
+  .modus-collapse-description {
+    color: var(--modus-wc-color-base-content-secondary, #b7b9c3);
+  }
+  
+  .modus-collapse-content {
+    background: var(--modus-wc-color-base-100, #1a1a1a);
+    color: var(--modus-wc-color-base-content, #e0e0e0);
+  }
+  
+  .modus-collapse-header-content .modus-icons {
+    color: var(--modus-primary, #4da6ff);
+  }
+}
