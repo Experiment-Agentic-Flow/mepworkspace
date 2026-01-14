@@ -4,7 +4,7 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
-import { BaseTypicalComponent } from './typical-selection-base-directive.component';
+import { TypicalSelectionBaseDirective } from './typical-selection-base-directive.component';
 
 // Unmock to access actual implementation
 jest.unmock('./typical-selection-base-directive.component');

@@ -29,9 +29,6 @@ export class TypicalSelectionBaseComponent {
   @Input() showListTooltip = false;
   @Input() typicalListSourceString = '';
   @Input() createButtonId = 'createTypicalButton';
-  @Input() createButtonText = '';
-  @Input() addToExistingTypicalTitle = '';
-  @Input() maxListHeight = 152;
   @Output() listItemClick = new EventEmitter<any>();
   @Output() createTypicalClick = new EventEmitter<void>();
 

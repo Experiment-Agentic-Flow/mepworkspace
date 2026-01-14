@@ -15,6 +15,7 @@ jest.mock('./lib/typical-selection-base/typical-selection-base.component', () =>
     @Input() dataSource: any;
     @Input() typicalListSourceString: string;
     @Input() createButtonId: string;
+    @Input() showListTooltip: boolean;
   }
 
   return {
