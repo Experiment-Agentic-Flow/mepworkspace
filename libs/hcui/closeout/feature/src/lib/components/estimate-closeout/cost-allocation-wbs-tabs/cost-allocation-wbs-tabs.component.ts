@@ -2,12 +2,17 @@ import { Component, OnInit, signal, computed, inject, effect } from '@angular/co
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 interface WbsTab {
   id: string;
   labelKey: string;
   active: boolean;
+}
+
+interface TabChangeEvent extends CustomEvent {
+  detail: string;
 }
 
 @Component({
@@ -18,12 +23,13 @@ interface WbsTab {
   imports: [
     CommonModule,
     TranslocoModule
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  ]
 })
 export class CostAllocationWbsTabsComponent implements OnInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
+  private readonly localStorageService = inject(LocalStorageService);
+  private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
 
   tabs = signal<WbsTab[]>([]);
   activeTabId = signal<string | null>(null);
@@ -37,10 +43,12 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   });
 
   constructor() {
+    defineCustomElements(window);
+
     effect(() => {
       const activeId = this.activeTabId();
       if (activeId) {
-        localStorage.setItem('cost-allocation-active-tab', activeId);
+        this.localStorageService.set(this.ACTIVE_TAB_STORAGE_KEY, activeId);
       }
     });
   }
@@ -58,7 +66,7 @@ export class CostAllocationWbsTabsComponent implements OnInit {
       return labelA.localeCompare(labelB);
     });
 
-    const savedActiveTabId = localStorage.getItem('cost-allocation-active-tab');
+    const savedActiveTabId = this.localStorageService.get<string>(this.ACTIVE_TAB_STORAGE_KEY);
     const activeTabId = savedActiveTabId && tabsList.find(t => t.id === savedActiveTabId)
       ? savedActiveTabId
       : tabsList[0]?.id;
@@ -86,14 +94,16 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   }
 
   private getWbsDataFieldName(defaultTreeName: string): string {
-    return defaultTreeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+    const fieldNameMap: Record<string, string> = {
+      'Work Breakdown': 'workBreakdown1'
+    };
+
+    return fieldNameMap[defaultTreeName]
+      ?? defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
-  onTabChange(event: Event): void {
-    const customEvent = event as CustomEvent;
-    const newActiveTabId = customEvent.detail;
+  onTabChange(event: TabChangeEvent): void {
+    const newActiveTabId = event.detail;
 
     const updatedTabs = this.tabs().map(tab => ({
       ...tab,
