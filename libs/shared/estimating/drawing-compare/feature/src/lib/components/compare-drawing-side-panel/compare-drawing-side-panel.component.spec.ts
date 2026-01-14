@@ -38,7 +38,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       drawingOverlays$: of([]),
       selectedDrawing$: of({ id: '1234' } as Drawing),
       deleteDrawingOverlay: jest.fn(),
-      allActiveDrawings$: of([]),
+      allActiveAndInactiveDrawings$: of([]),
     });
 
     jest.spyOn(drawingsApiStub, 'deleteDrawingOverlay');
@@ -287,7 +287,7 @@ describe('DrawingCompareSidePanelComponent', () => {
   describe('getDrawingName', () => {
     it('should set the overlay drawingname to deleted drawing if the overlay drawing has been deleted', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.allActiveDrawings$ = of(<any>[{ id: 'initial_1234', name: 'active-drawing' }]);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[{ id: 'initial_1234', name: 'active-drawing' }]);
 
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
@@ -325,7 +325,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       describe('if the active drawing is NOT the revised in the overlay', () => {
         it('should set the overlay on the canvas using revised data', () => {
           const drawingsApi = TestBed.inject(DrawingsApi);
-          drawingsApi.allActiveDrawings$ = of(<any>[
+          drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
             { id: 'initial_1234', name: 'active-drawing' },
             { id: 'test-revised-drawing-id', name: 'overlay-drawing' },
           ]);
@@ -379,7 +379,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       describe('if the active drawing is the revised in the overlay', () => {
         it('if the active drawing does NOT have a transform matrix, should set the overlay on the canvas using initial data and inverted revised transform matrix', () => {
           const drawingsApi = TestBed.inject(DrawingsApi);
-          drawingsApi.allActiveDrawings$ = of(<any>[
+          drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
             { id: 'test-initial-drawing-id', name: 'initial-drawing' },
             { id: 'test-revised-drawing-id', name: 'overlay-drawing' },
           ]);
