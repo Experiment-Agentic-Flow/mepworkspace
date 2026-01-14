@@ -710,6 +710,19 @@ describe('ItemLibraryGridColumnDefinition', () => {
           upcColumn.setCellValue(newData, null, {});
           expect(newData.itemProps.upc).toBeNull();
         });
+
+        it('should display a validation message when the value for upc code is to long', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+
+          expect(upcColumn).toEqual(
+            expect.objectContaining({
+              validationRules: [
+                { type: 'stringLength', max:20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+              ],
+            })
+          );
+        });
       });
     });
 
@@ -785,6 +798,19 @@ describe('ItemLibraryGridColumnDefinition', () => {
           const newData = {} as any;
           tsiColumn.setCellValue(newData, null, {});
           expect(newData.itemProps.tsi).toBeNull();
+        });
+
+        it('should display a validation message when the value for tsi code is to long', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+
+          expect(tsiColumn).toEqual(
+            expect.objectContaining({
+              validationRules: [
+                { type: 'stringLength', max: 20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+              ],
+            })
+          );
         });
       });
     });
