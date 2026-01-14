@@ -213,7 +213,7 @@ export class TakeoffQuantityChange {
 
       let value = formulaResult.value;
       let unit = formulaResult.unit;
-      let formulaId = estimateItem.isAssemblyHeader ? "" : takeoffCalculatorResult.formulaId;
+      let formulaId = estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember ? "" : takeoffCalculatorResult.formulaId;
       
       this.updateItemTakeoffQty(estimateItem, value, unit, takeoffCalculatorResult.values, takeoffCalculatorResult.passRemark, formulaId, takeoffCalculatorResult.passNumber, changeMethod);
 

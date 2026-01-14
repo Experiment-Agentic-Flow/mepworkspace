@@ -1094,6 +1094,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       if (formulaId) {
         // Recreate the autoformula if needed
         result = this.getFormulaById(formulaId);
+      } else if (estimateItem.isAssemblyMember) {
+        result = this.assemblyFormulaRepository.getAssemblyMemberFormulaById(
+          estimateItem.assemblyHeaderId,
+          estimateItem.assemblyMemberId
+        );
+      } else if (estimateItem.isAssemblyHeader) {
+        result = this.assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
       } else {
         const formula = this.createAutoFormulaFromUnit(this.passTable.currentPass.result.unit);
         result = of(formula);        
@@ -1209,7 +1216,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
               if (lastPass.type === PassType.New) {
                 lastPass.values = this.takeoffCalculatorValues ?? [];
                 lastPass.result = new PassValue("", this.resultUnit, 0);
-                lastPass.formulaId = formula.id;
+                lastPass.formulaId = estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember ? '' : formula.id;
               }
 
               this.takeoffCalculatorState.assemblyMemberCalculationResults = [];
