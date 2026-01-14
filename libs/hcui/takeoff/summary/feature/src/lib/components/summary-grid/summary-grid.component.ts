@@ -272,7 +272,6 @@ export class SummaryGridComponent implements OnInit {
   }
 
   onGridApiReady(gridApi) {
-    console.log('Grid API is ready', gridApi);
     this.mepGridApi = gridApi;
   }
 
