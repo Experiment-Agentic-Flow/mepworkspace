@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, effect, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -24,12 +24,10 @@ interface WbsTab {
 export class CostAllocationWbsTabsComponent implements OnInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
-  private readonly destroyRef = inject(DestroyRef);
 
   tabs = signal<WbsTab[]>([]);
   activeTabId = signal<string | null>(null);
 
-  // Computed signal that translates tabs in real-time
   translatedTabs = computed(() => {
     const currentTabs = this.tabs();
     return currentTabs.map(tab => ({
@@ -39,7 +37,6 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   });
 
   constructor() {
-    // Effect to persist active tab when it changes
     effect(() => {
       const activeId = this.activeTabId();
       if (activeId) {
@@ -55,14 +52,12 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   private loadTabs(): void {
     const tabsList = this.getTabsFromEstimateWbs();
 
-    // Sort tabs alphabetically by translated name
     tabsList.sort((a, b) => {
       const labelA = this.translocoService.translate(a.labelKey);
       const labelB = this.translocoService.translate(b.labelKey);
       return labelA.localeCompare(labelB);
     });
 
-    // Restore active tab from localStorage or use first tab
     const savedActiveTabId = localStorage.getItem('cost-allocation-active-tab');
     const activeTabId = savedActiveTabId && tabsList.find(t => t.id === savedActiveTabId)
       ? savedActiveTabId
@@ -77,10 +72,8 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   }
 
   private getTabsFromEstimateWbs(): WbsTab[] {
-    // Get WBS trees from estimate
     const estimateWbsTrees = this.estimatesApi.estimateWbsTreeList() || [];
 
-    // Create tabs from WBS trees
     return estimateWbsTrees.map((tree) => ({
       id: this.getWbsDataFieldName(tree.name),
       labelKey: this.getTranslationKey(tree.name),
@@ -102,7 +95,6 @@ export class CostAllocationWbsTabsComponent implements OnInit {
     const customEvent = event as CustomEvent;
     const newActiveTabId = customEvent.detail;
 
-    // Update tabs
     const updatedTabs = this.tabs().map(tab => ({
       ...tab,
       active: tab.id === newActiveTabId
