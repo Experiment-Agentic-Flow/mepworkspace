@@ -1,0 +1,28 @@
+import { Project } from '@hcworkspace/fabui/projects/models';
+
+export function getProjectAddress(project: Project): string {
+  // Build address from shipping fields (excluding zip code and country)
+  const parts: string[] = [];
+
+  if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
+  if (project.shippingCity) parts.push(project.shippingCity);
+  if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
+
+  // If we have address fields, return formatted address
+  if (parts.length > 0) {
+    return parts.join(', ');
+  }
+
+  return 'No location specified';
+}
+
+// Format date using browser's locale settings
+export function formatDateShortMonth(date: string | Date | null | undefined): string {
+  return date
+    ? new Intl.DateTimeFormat(navigator.language, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }).format(new Date(date))
+    : 'N/A';
+}

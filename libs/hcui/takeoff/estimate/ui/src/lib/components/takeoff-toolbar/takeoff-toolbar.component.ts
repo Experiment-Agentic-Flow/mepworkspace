@@ -31,6 +31,8 @@ export class TakeoffToolbarComponent {
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
+  @Input() showSearchTemplate = true;
+  @Input() showCustomItemTemplate = true;
 
   isChevronDown = model<boolean>();
   chevronImageName = computed(() => {

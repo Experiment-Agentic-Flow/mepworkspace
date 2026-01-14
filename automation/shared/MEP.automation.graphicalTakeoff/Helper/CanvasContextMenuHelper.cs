@@ -105,6 +105,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
           _canvasContextMenuPage.ClickLinkToEstimatingContextMenu();
           break;
 
+        case "setAsEndPoint":
+          _canvasContextMenuPage.ClickSetAsEndPointContextMenu();
+          break;
+
+        case "connectToEndPoint":
+          _canvasContextMenuPage.ClickConnectToEndPointContextMenu();
+          break;
+
         default:
           break;
       }

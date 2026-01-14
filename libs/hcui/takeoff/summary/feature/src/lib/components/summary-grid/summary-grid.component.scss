@@ -56,3 +56,8 @@
 ::ng-deep .select-project-dialog .ngneat-dialog-backdrop .ngneat-dialog-content {
   overflow: visible !important;
 }
+
+::ng-deep .ngneat-dialog-content:has(.summary-edit-confirm-dialog) {
+  border-radius: 8px !important;
+  overflow: hidden;
+}

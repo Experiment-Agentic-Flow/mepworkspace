@@ -34,7 +34,7 @@ describe('EstimateAssembliesGridComponent', () => {
     };
 
     const coreTakeoffFacade = {
-      takeoffSaveSuccess$: new Subject(),
+      takeoffSaved$: new Subject(),
     };
 
     const estimateAssemblyValidationServiceStub = {
@@ -99,12 +99,12 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
     });
 
-    it('should refresh grid when the takeoffSaveSuccess$ emits a value', () => {
+    it('should refresh grid when the takeoffSaved$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CoreTakeoffFacade);
-      let takeoffSaveSuccessSubject = new Subject<any>();
-      facade.takeoffSaveSuccess$ = takeoffSaveSuccessSubject.asObservable();
+      let takeoffSavedSubject = new Subject<any>();
+      facade.takeoffSaved$ = takeoffSavedSubject.asObservable();
 
       TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
@@ -115,7 +115,7 @@ describe('EstimateAssembliesGridComponent', () => {
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      takeoffSaveSuccessSubject.next({});
+      takeoffSavedSubject.next({});
 
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });

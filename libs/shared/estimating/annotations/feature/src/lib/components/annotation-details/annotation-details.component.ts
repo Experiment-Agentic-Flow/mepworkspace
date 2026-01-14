@@ -152,7 +152,7 @@ export class AnnotationDetailsComponent {
     );
 
     return followingGroups.map((group) => {
-      const quantities = this.annotationQuantityProcessor.getGroupQuantities(group);
+      const quantities = this.annotationQuantityProcessor.getMeasurementQuantities(group);
 
       return {
         id: group.id,
@@ -214,6 +214,8 @@ export class AnnotationDetailsComponent {
 
     return firstAnnotation.endPoint?.name;
   });
+
+  hoverMeasurementId = null;
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -356,11 +358,21 @@ export class AnnotationDetailsComponent {
   }
 
   onMeasurementHover(measurementId: string): void {
+    this.hoverMeasurementId = measurementId;
     this.sharedGraphicalTakeoffApi.highlightMeasurementOnHover(measurementId);
   }
 
   onMeasurementLeave(): void {
+    this.hoverMeasurementId = null;
     this.sharedGraphicalTakeoffApi.clearMeasurementHighlight();
+  }
+
+  onSelectAnnotationGroup(measurementId: string) {
+    this.sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing(
+      [measurementId],
+      this.drawingsApi.selectedDrawing().id,
+      false
+    );
   }
 
   private saveAnnotationEndpoint(endpoint?: EndPoint) {

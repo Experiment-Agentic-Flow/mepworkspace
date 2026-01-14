@@ -1,0 +1,26 @@
+<dx-popup [(visible)]="visible" [width]="'90vw'" [height]="'90vh'" [showCloseButton]="true" (onHidden)="close()">
+    <div class="title" *dxTemplate="let data of 'title'">
+    <div>{{ previewFileName }}</div>
+    <dx-button
+      icon="/assets/images/icons/close-icon.svg"
+      class="btn"
+      text=""
+      type="outline"
+      (click)="close()"
+    ></dx-button>
+  </div>
+  <div *dxTemplate="let data of 'content'" style="height: 100%">
+    <div [mepSpinner]="loading" mepSpinnerSize="large"></div>
+    <ngx-extended-pdf-viewer
+      *ngIf="pdfSrc"
+      [src]="pdfSrc"
+      [useBrowserLocale]="true"
+      [showDownloadButton]="false"
+      [showPrintButton]="false"
+      [showOpenFileButton]="false"
+      [showSecondaryToolbarButton]="false"
+      [showRotateButton]="false"
+      height="100%"
+    ></ngx-extended-pdf-viewer>
+  </div>
+</dx-popup>

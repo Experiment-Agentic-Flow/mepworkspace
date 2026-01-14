@@ -25,9 +25,11 @@ export class SchedulesFacade {
   aiSelectedDrawing = this.store.selectSignal(schedulesQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
   aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
+  aiSchedulesCreated = this.store.selectSignal(schedulesQuery.getAiSchedulesCreated);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
   currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
+  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsFailed));
   forceUniqueScheduleNames = this.store.selectSignal(schedulesQuery.getForceUniqueScheduleNames);
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames: boolean) {
@@ -73,19 +75,21 @@ export class SchedulesFacade {
     this.store.dispatch(stopSignalRHub(hub));
   }
 
-  createAiDesignationsCancelled(drawingId) {
-    this.store.dispatch(SchedulessActions.createAiDesignationsCancelled({ drawingId }));
+  createAiDesignationCancelled(drawingId: string, itemId: string) {
+    this.store.dispatch(SchedulessActions.createAiDesignationCancelled({ drawingId, itemId }));
   }
 
   createAiDesignationsAndContentList(
     estimateId: string,
-    designations: any[],
-    contentList: ContentList,
     listCategories: string,
-    drawingId: string
+    schedules: Array<{
+      designations: any[];
+      contentList: ContentList;
+      drawingId: string;
+    }>,
   ) {
     this.store.dispatch(
-      SchedulessActions.createAiDesignationsAndContentList({ estimateId, designations, contentList, listCategories, drawingId })
+      SchedulessActions.createAiDesignationsAndContentList({ estimateId, listCategories, schedules })
     );
   }
 

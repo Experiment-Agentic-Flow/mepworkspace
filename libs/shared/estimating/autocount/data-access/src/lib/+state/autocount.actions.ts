@@ -1,5 +1,7 @@
 import {
   AIDetectionStatus,
+  AiDrawing,
+  AiScheduleItem,
   Count,
   MatchSelection,
   PatternSearchArea,
@@ -230,6 +232,11 @@ export const drawResults = createAction(
 export const runAIForSelectedDrawings = createAction(
   '[AutoCount] Run AI For Selected Drawings',
   (payload: { estimateId: string; drawingsUrl: string[]; categories: string[] }) => payload
+);
+
+export const runAIForSelectedDrawingsV2 = createAction(
+  '[AutoCount] Run AI For Selected Drawings v2',
+  (payload: { estimateId: string; drawingsUrls: AiDrawing[]; categories: string[], scheduleItems: AiScheduleItem[] }) => payload
 );
 
 export const runAIForSelectedDrawingsSuccess = createAction(

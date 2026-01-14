@@ -5,8 +5,9 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'dx-context-menu', template: '',
-  standalone: false
+  selector: 'dx-context-menu',
+  template: '',
+  standalone: false,
 })
 export class DxContextMenuDoubleComponent {
   @Output() onShowing = new EventEmitter<any>();
@@ -15,6 +16,7 @@ export class DxContextMenuDoubleComponent {
   @Input() dataSource: any;
   @Input() width: any;
   @Input() dxTemplateOf: any;
+  @Input() position: any;
   @Input() target: any;
   @Input() focusStateEnabled?: boolean;
 }

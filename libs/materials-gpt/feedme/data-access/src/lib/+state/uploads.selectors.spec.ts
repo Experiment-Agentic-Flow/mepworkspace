@@ -9,7 +9,7 @@ describe('uploads selectors', () => {
     uploadingFileNames: 'file1.csv',
     successfulUploadsFileNames: 'file1.csv',
     failedUploadsFileNames: 'file2.csv',
-    deleteFileName: 'file2.csv',
+    selectedFileName: 'file2.csv',
     reloadFileUploadsGrid: false,
     fileUploads: {
       items: [],
@@ -32,6 +32,11 @@ describe('uploads selectors', () => {
     failedToLoadUploads: false,
     failedToUploadFiles: false,
     isDeleted: false,
+    toggleUploadsGridSearch: false,
+    previewFile: null,
+    failedToDownloadFile: false,
+    isDownloading: false,
+    failedToPreviewFile: false,
   };
 
   it('should select areFilesUploading', () => {
@@ -78,11 +83,31 @@ describe('uploads selectors', () => {
     expect(selectors.getIsDeleted.projector(baseState)).toBe(false);
   });
 
-  it('should select deleteFileName', () => {
-    expect(selectors.getDeleteFileName.projector(baseState)).toBe('file2.csv');
+  it('should select selectedFileName', () => {
+    expect(selectors.getSelectedFileName.projector(baseState)).toBe('file2.csv');
   });
 
   it('should select catalogSuppliers', () => {
     expect(selectors.getCatalogSuppliers.projector(baseState)).toBe(baseState.catalogSuppliers);
+  });
+
+  it('should select toggleUploadsGridSearch', () => {
+    expect(selectors.getToggleUploadsGridSearch.projector(baseState)).toBe(false);
+  });
+
+  it('should select previewFile', () => {
+    expect(selectors.getPreviewFile.projector(baseState)).toBe(null);
+  });
+
+  it('should select isDownloading', () => {
+    expect(selectors.getIsDownloading.projector(baseState)).toBe(false);
+  });
+
+  it('should select failedToDownloadFile', () => {
+    expect(selectors.getFailedToDownloadFile.projector(baseState)).toBe(false);
+  });
+
+  it('should select failedToPreviewFile', () => {
+    expect(selectors.getFailedToPreviewFile.projector(baseState)).toBe(false);
   });
 });

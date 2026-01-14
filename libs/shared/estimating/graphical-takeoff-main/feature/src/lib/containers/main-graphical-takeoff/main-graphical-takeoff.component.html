@@ -96,6 +96,8 @@
     >
     </mep-canvas>
 
+    <mep-auto-branching-route-selector />
+
     <mep-measurement-summary bottomCanvasPanel *ngIf="isMeasurementSummaryOpen()"></mep-measurement-summary>
 
     <mep-infographic
@@ -213,9 +215,26 @@
     [config]="snackbarService.linkedViewSecondConfig"
   ></mep-snackbar>
 
-  <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
-    <mep-snackbar [config]="config"></mep-snackbar>
-  </ng-container>
+  @if (snackbarService.createEndpointOnDrawingSnackbarConfig) {
+    <mep-snackbar
+      (snackbarCancel)="onCancelCreateEndpointOnDrawing()"
+      [config]="snackbarService.createEndpointOnDrawingSnackbarConfig"
+    ></mep-snackbar>
+  }
+  @if (snackbarService.selectEndpointSnackbarConfig) {
+    <mep-snackbar
+      (snackbarCancel)="onCancelSelectEndpoint()"
+      [config]="snackbarService.selectEndpointSnackbarConfig"
+    ></mep-snackbar>
+  }
+
+  @if (
+    !snackbarService.selectEndpointSnackbarConfig &&
+    !snackbarService.createEndpointOnDrawingSnackbarConfig &&
+    (multipleAnnotationGroupsSelectedConfig$ | async)
+  ) {
+    <mep-snackbar [config]="multipleAnnotationGroupsSelectedConfig$ | async"></mep-snackbar>
+  }
 
   <mep-snackbar
     *ngIf="snackbarService.manageSymbolPointsConfig"

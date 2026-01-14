@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Output, ViewChild } from '@angular/core';
-import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
-import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  getIsDownloading,
+  getReloadFileUploadsGrid,
+  MaterialsGptUploadsFacade,
+} from '@hcworkspace/materials-gpt/feedme/data-access';
+import { UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -13,6 +17,9 @@ import { UploadStatusTooltipPipe } from '../../pipes/upload-status-tooltip.pipe'
 import { UploadStatusClassPipe } from '../../pipes/upload-status-class.pipe';
 import { UploadStatusIconPipe } from '../../pipes/upload-status-icon.pipe';
 import CustomStore from 'devextreme/data/custom_store';
+import { UploadsGridSearchComponent } from '../uploads-grid-search/uploads-grid-search.component';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { PdfPreviewPopupComponent } from '../pdf-preview-popup/pdf-preview-popup.component';
 
 @Component({
   selector: 'mep-uploads-grid',
@@ -28,9 +35,11 @@ import CustomStore from 'devextreme/data/custom_store';
     UploadStatusClassPipe,
     UploadStatusTooltipPipe,
     DocumentTypeIconPipe,
+    UploadsGridSearchComponent,
+    PdfPreviewPopupComponent,
   ],
 })
-export class UploadsGridComponent {
+export class UploadsGridComponent implements OnInit {
   @Output() totalResultCountChange = new EventEmitter<number>();
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
 
@@ -38,8 +47,15 @@ export class UploadsGridComponent {
   dataSource: CustomStore;
   totalResultCount: number;
   showConfirmationPopup = false;
-  deleteFileName: string;
-  deleteFileId: number;
+  selectedFileName: string;
+  selectedFileId: number;
+  searchEnabled: boolean = false;
+  searchText: string = '';
+  DocumentType = DocumentType;
+  showPdfPreviewPopup: boolean = false;
+  pdfBytes: ArrayBuffer | null = null;
+  isDownloading: boolean = false;
+  previewFileName: string | null = null;
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
@@ -49,6 +65,9 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
+    this.subscribeToToggleSearch();
+    this.subscribeToDownload();
+    this.subscribeToFilePreview();
     this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
       this.totalResultCount = count;
       this.totalResultCountChange.emit(count);
@@ -65,8 +84,8 @@ export class UploadsGridComponent {
 
   delete(event: RowClickEvent): void {
     this.showConfirmationPopup = true;
-    this.deleteFileId = event.data.id;
-    this.deleteFileName = event.data.fileName;
+    this.selectedFileId = event.data.id;
+    this.selectedFileName = event.data.fileName;
   }
 
   closeConfirmationPopup(): void {
@@ -74,8 +93,23 @@ export class UploadsGridComponent {
   }
 
   deleteFile(): void {
-    this.uploadsFacade.deleteFile(this.deleteFileId, this.deleteFileName);
+    this.uploadsFacade.deleteFile(this.selectedFileId, this.selectedFileName);
     this.showConfirmationPopup = false;
+  }
+
+  searchTextChange(searchText: string): void {
+    this.searchText = searchText;
+    this.dataSource = this.uploadsFacade.getGridDataSource(undefined, searchText);
+  }
+
+  preview(event: RowClickEvent): void {
+    this.showPdfPreviewPopup = true;
+    this.uploadsFacade.previewFile(event.data.id);
+    this.previewFileName = event.data.fileName;
+  }
+
+  download(event: RowClickEvent): void {
+    this.uploadsFacade.downloadFile(event.data.id, event.data.fileName);
   }
 
   private subscribeToReloadUploads(): void {
@@ -92,5 +126,37 @@ export class UploadsGridComponent {
           this.uploadsFacade.resetReloadFileUploads();
         }
       });
+  }
+
+  private subscribeToToggleSearch(): void {
+    this.uploadsFacade.toggleUploadsGridSearch$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((toggleUploadsGridSearch) => {
+        this.searchEnabled = toggleUploadsGridSearch;
+      });
+  }
+
+  private subscribeToDownload(): void {
+    this.store
+      .select(getIsDownloading)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDownloading) => {
+        this.isDownloading = isDownloading;
+      });
+  }
+
+  private subscribeToFilePreview(): void {
+    this.uploadsFacade.previewFile$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((previewFile) => {
+      if (previewFile) {
+        this.pdfBytes = previewFile;
+      }
+    });
+  }
+
+  closePdfPreviewPopup(): void {
+    this.showPdfPreviewPopup = false;
+    this.pdfBytes = null;
+    this.previewFileName = null;
+    this.uploadsFacade.clearPreviewFile();
   }
 }

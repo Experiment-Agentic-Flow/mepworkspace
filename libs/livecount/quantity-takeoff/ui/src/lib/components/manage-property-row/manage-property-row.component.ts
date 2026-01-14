@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -11,7 +11,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   styleUrls: ['./manage-property-row.component.scss'],
   standalone: false,
 })
-export class ManagePropertyRowComponent implements OnInit {
+export class ManagePropertyRowComponent {
   quantityTypes = [
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
@@ -29,9 +29,6 @@ export class ManagePropertyRowComponent implements OnInit {
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
   @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
-  constructor() {}
-
-  ngOnInit() {}
 
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
