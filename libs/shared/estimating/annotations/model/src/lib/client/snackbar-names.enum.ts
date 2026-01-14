@@ -13,4 +13,6 @@ export enum SnackbarNames {
   MultiPageRunNoScale = 'multiPageRunNoScale',
   ManageSymbolPoints = 'manageSymbolPoints',
   DrawingVersioningSuccess = 'drawingVersioningSuccess',
+  SelectEndpoint = 'selectEndpoint',
+  CreateEndpointOnDrawing = 'createEndpointOnDrawing',
 }

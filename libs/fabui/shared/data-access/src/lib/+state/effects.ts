@@ -7,6 +7,24 @@ import { DataAccessService } from './service';
 
 @Injectable()
 export class DataAccessEffects {
+  getPicklists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.getPicklists),
+      mergeMap((action) =>
+        this.dataAccessService.getPicklists(action.listNames).pipe(
+          map((lists) => DataAccessActions.getPicklistsSuccess({ lists })),
+          catchError((error) => {
+            this.mepToastService.error('Error retrieving picklists', 'toastError-getPicklists', 5000);
+            return of(DataAccessActions.getPicklistsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  // *** IMPORTANT ***
+  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+
   getSampleStrings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DataAccessActions.getSampleStrings),
@@ -22,11 +40,16 @@ export class DataAccessEffects {
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DataAccessActions.getProjects),
-      mergeMap(() =>
-        this.dataAccessService.getProjects().pipe(
-          map((projects) => {
-            console.log('projects =', projects);
-            return DataAccessActions.getProjectsSuccess({ projects });
+      mergeMap((action) =>
+        this.dataAccessService.getProjects(action.page, action.pageSize).pipe(
+          map((response) => {
+            return DataAccessActions.getProjectsSuccess({
+              projects: response.projects,
+              totalCount: response.totalCount,
+              totalActiveProjects: response.stats.totalActiveProjects,
+              totalAvgCompletion: response.stats.totalAvgCompletion,
+              append: (action.page || 1) > 1, // Append if not first page
+            });
           }),
           catchError((error) => {
             const userMsg = 'Error retrieving projects - ' + error.error?.title;
@@ -78,6 +101,26 @@ export class DataAccessEffects {
           })
         )
       )
+    )
+  );
+
+  deleteProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DataAccessActions.deleteProject),
+      mergeMap((action) => {
+        const projectClone = { ...action.project };
+        return this.dataAccessService.deleteProject(action.project).pipe(
+          map((_) => {
+            this.mepToastService.success('Project deleted successfully');
+            return DataAccessActions.deleteProjectSuccess({ project: projectClone });
+          }),
+          catchError((error) => {
+            const userMsg = 'Error deleting project - ' + error.error?.title;
+            this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
+            return of(DataAccessActions.deleteProjectFailure({ error }));
+          })
+        );
+      })
     )
   );
 

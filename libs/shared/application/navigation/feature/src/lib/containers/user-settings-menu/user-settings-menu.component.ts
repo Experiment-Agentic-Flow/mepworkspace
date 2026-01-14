@@ -25,6 +25,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   userName$ = this.stateService.userName$;
   companyName$ = this.stateService.companyName$;
   isTrimbleAssistantIconsVisible = this.navigationFacade.isTrimbleAssistantVisible;
+  applicationName = this.navigationFacade.applicationName;
 
   clickedInside = false;
   isUserSettingsPopoverVisible = false;

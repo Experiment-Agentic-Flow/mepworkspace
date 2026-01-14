@@ -15,7 +15,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
@@ -37,14 +36,12 @@ import {
   DxTemplateModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
 import { DefineTakeoffItemsComponent } from './components/define-takeoff-items/define-takeoff-items.component';
 import { TakeoffElementGridComponent } from './components/takeoff-item-grid/quantity-takeoff-element-grid/quantity-takeoff-element-grid.component';
 import { TakeoffItemGridComponent } from './components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
 import { CustomCellTemplateComponent } from './components/takeoff-item-grid/templates/custom-cell-template/custom-cell-template.component';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
-import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffContainerComponent } from './containers/takeoff-container/quantity-takeoff-container.component';
 import { TakeoffManagerOverviewComponent } from './containers/takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -74,7 +71,6 @@ export const takeoffRoutes: Route[] = [
     DxTemplateModule,
     DxTooltipModule,
     SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepSliderPanelModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
@@ -105,8 +101,6 @@ export const takeoffRoutes: Route[] = [
     TakeoffItemGridComponent,
     ItemTypeCellTemplateComponent,
     TakeoffContainerComponent,
-    TakeoffPanelComponent,
-    AddTakeoffItemDetailsComponent,
     CellValidationComponent,
     TakeoffElementGridComponent,
     DefineTakeoffItemsComponent,

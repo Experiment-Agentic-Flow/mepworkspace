@@ -31,7 +31,7 @@ import { AppState, Storage } from './+state/app.reducer';
 import { Store } from '@ngrx/store';
 
 validateDevExtremeLicense();
-validateWijmoLicense(environment);
+validateWijmoLicense();
 
 class FeatureMenuItem {
   text: string;

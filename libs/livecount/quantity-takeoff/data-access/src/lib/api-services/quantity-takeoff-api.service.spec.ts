@@ -6,7 +6,7 @@ import * as quantityTakeoffManagerQuery from '../+state/quantity-takeoff-manager
 describe('QuantityTakeoffApiService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [QuantityTakeoffApiService, provideMockStore({})],
+      providers: [QuantityTakeoffApiService, provideMockStore({}),],
     });
   });
 

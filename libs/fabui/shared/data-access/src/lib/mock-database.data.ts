@@ -125,8 +125,8 @@ export const MOCK_PROJECTS: Project[] = [
     location: 'Downtown, District 1',
     status: ProjectStatus.Active,
     priority: ProjectPriority.High,
-    startDate: '2024-01-15T00:00:00Z',
-    estimatedCompletion: '2024-12-31T00:00:00Z',
+    startDate: new Date('2024-01-15T00:00:00Z'),
+    estimatedCompletion: new Date('2024-12-31T00:00:00Z'),
     materialType: 'mixed',
     budget: 2500000,
     spent: 1200000,
@@ -140,8 +140,8 @@ export const MOCK_PROJECTS: Project[] = [
     tags: ['Commercial', 'High Priority', 'Electrical', 'HVAC'],
     buildingType: 'commercial',
     projectType: 'Mechanical', // Office building with mechanical systems
-    createdAt: '2023-12-01T10:00:00Z',
-    lastModifiedAt: '2024-11-10T15:30:00Z',
+    createdAt: new Date('2023-12-01T10:00:00Z'),
+    lastModifiedAt: new Date('2024-11-10T15:30:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '1250 Financial Plaza Drive',
     shippingCity: 'New York',
@@ -160,8 +160,8 @@ export const MOCK_PROJECTS: Project[] = [
     location: 'Industrial Park, Sector 7',
     status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
-    startDate: '2024-03-01T00:00:00Z',
-    estimatedCompletion: '2024-08-31T00:00:00Z',
+    startDate: new Date('2024-03-01T00:00:00Z'),
+    estimatedCompletion: new Date('2024-08-31T00:00:00Z'),
     materialType: 'steel',
     budget: 1800000,
     spent: 950000,
@@ -175,8 +175,8 @@ export const MOCK_PROJECTS: Project[] = [
     tags: ['Industrial', 'Plumbing', 'Electrical', 'Steel Frame'],
     buildingType: 'industrial',
     projectType: 'HVAC', // Warehouse with specialized cooling - HVAC focused
-    createdAt: '2024-02-15T11:00:00Z',
-    lastModifiedAt: '2024-11-11T10:00:00Z',
+    createdAt: new Date('2024-02-15T11:00:00Z'),
+    lastModifiedAt: new Date('2024-11-11T10:00:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '8450 Industrial Boulevard',
     shippingCity: 'Chicago',
@@ -195,8 +195,8 @@ export const MOCK_PROJECTS: Project[] = [
     location: 'Medical District, Building C',
     status: ProjectStatus.Planning,
     priority: ProjectPriority.Critical,
-    startDate: '2024-12-01T00:00:00Z',
-    estimatedCompletion: '2025-09-30T00:00:00Z',
+    startDate: new Date('2024-12-01T00:00:00Z'),
+    estimatedCompletion: new Date('2025-09-30T00:00:00Z'),
     materialType: 'mechanical',
     budget: 3200000,
     spent: 250000,
@@ -210,8 +210,8 @@ export const MOCK_PROJECTS: Project[] = [
     tags: ['Healthcare', 'Critical', 'Emergency Power', 'Medical Gas'],
     buildingType: 'infrastructure',
     projectType: 'Fire Protection',
-    createdAt: '2024-10-01T09:00:00Z',
-    lastModifiedAt: '2024-11-08T14:20:00Z',
+    createdAt: new Date('2024-10-01T09:00:00Z'),
+    lastModifiedAt: new Date('2024-11-08T14:20:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '2750 Medical Center Parkway',
     shippingCity: 'Boston',
@@ -230,8 +230,8 @@ export const MOCK_PROJECTS: Project[] = [
     location: 'Shopping District, Zone 5',
     status: ProjectStatus.OnHold,
     priority: ProjectPriority.Low,
-    startDate: '2024-05-01T00:00:00Z',
-    estimatedCompletion: '2024-11-30T00:00:00Z',
+    startDate: new Date('2024-05-01T00:00:00Z'),
+    estimatedCompletion: new Date('2024-11-30T00:00:00Z'),
     materialType: 'mixed',
     budget: 1450000,
     spent: 580000,
@@ -244,8 +244,8 @@ export const MOCK_PROJECTS: Project[] = [
     tags: ['Retail', 'Renovation', 'On Hold', 'HVAC Upgrade'],
     buildingType: 'commercial',
     projectType: 'HVAC', // Shopping center HVAC upgrade - another HVAC project
-    createdAt: '2024-04-01T10:30:00Z',
-    lastModifiedAt: '2024-07-15T16:45:00Z',
+    createdAt: new Date('2024-04-01T10:30:00Z'),
+    lastModifiedAt: new Date('2024-07-15T16:45:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '5500 Commerce Plaza',
     shippingCity: 'Los Angeles',
@@ -264,8 +264,8 @@ export const MOCK_PROJECTS: Project[] = [
     location: 'Riverside District, Tower A',
     status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
-    startDate: '2024-02-15T00:00:00Z',
-    estimatedCompletion: '2025-01-31T00:00:00Z',
+    startDate: new Date('2024-02-15T00:00:00Z'),
+    estimatedCompletion: new Date('2025-01-31T00:00:00Z'),
     materialType: 'piping',
     budget: 2100000,
     spent: 1450000,
@@ -279,8 +279,8 @@ export const MOCK_PROJECTS: Project[] = [
     tags: ['Residential', 'High-Rise', 'Plumbing', 'Pool Systems'],
     buildingType: 'residential',
     projectType: 'Plumbing', // Apartment complex with extensive plumbing
-    createdAt: '2024-01-10T08:00:00Z',
-    lastModifiedAt: '2024-11-12T09:15:00Z',
+    createdAt: new Date('2024-01-10T08:00:00Z'),
+    lastModifiedAt: new Date('2024-11-12T09:15:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '1800 Riverfront Drive',
     shippingCity: 'Seattle',
@@ -299,9 +299,9 @@ export const MOCK_PROJECTS: Project[] = [
     location: 'University Campus, Building 7',
     status: ProjectStatus.Completed,
     priority: ProjectPriority.High,
-    startDate: '2023-09-01T00:00:00Z',
-    estimatedCompletion: '2024-06-30T00:00:00Z',
-    actualCompletion: '2024-06-15T00:00:00Z',
+    startDate: new Date('2023-09-01T00:00:00Z'),
+    estimatedCompletion: new Date('2024-06-30T00:00:00Z'),
+    actualCompletion: new Date('2024-06-15T00:00:00Z'),
     materialType: 'mechanical',
     budget: 2800000,
     spent: 2750000,
@@ -315,8 +315,8 @@ export const MOCK_PROJECTS: Project[] = [
     tags: ['Education', 'Laboratory', 'Specialized Systems', 'Completed'],
     buildingType: 'infrastructure',
     projectType: 'Mechanical',
-    createdAt: '2023-08-01T10:00:00Z',
-    lastModifiedAt: '2024-06-15T17:00:00Z',
+    createdAt: new Date('2023-08-01T10:00:00Z'),
+    lastModifiedAt: new Date('2024-06-15T17:00:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '3400 University Avenue',
     shippingCity: 'Austin',
@@ -325,6 +325,65 @@ export const MOCK_PROJECTS: Project[] = [
     shippingCountry: 'United States',
   },
 ];
+
+// Generate additional test projects for pagination testing (194 more projects = 200 total)
+const generateTestProjects = (): Project[] => {
+  const testProjects: Project[] = [];
+  const statuses = [ProjectStatus.Active, ProjectStatus.Planning, ProjectStatus.OnHold, ProjectStatus.Completed];
+  const priorities = [ProjectPriority.Low, ProjectPriority.Medium, ProjectPriority.High, ProjectPriority.Critical];
+  const projectTypes = ['Mechanical', 'HVAC', 'Plumbing', 'Electrical', 'Fire Protection'];
+  const materialTypes = ['steel', 'piping', 'mechanical', 'mixed'];
+  const cities = ['New York', 'Chicago', 'Boston', 'Los Angeles', 'Seattle', 'Austin', 'Denver', 'Miami', 'Portland', 'Phoenix'];
+  const states = ['NY', 'IL', 'MA', 'CA', 'WA', 'TX', 'CO', 'FL', 'OR', 'AZ'];
+  
+  for (let i = 7; i <= 200; i++) {
+    const paddedNum = String(i).padStart(3, '0');
+    const statusIndex = i % statuses.length;
+    const priorityIndex = i % priorities.length;
+    const typeIndex = i % projectTypes.length;
+    const materialIndex = i % materialTypes.length;
+    const cityIndex = i % cities.length;
+    
+    testProjects.push({
+      id: `PROJ-${paddedNum}`,
+      name: `Test Project ${i}`,
+      number: `TEST-2024-${paddedNum}`,
+      prefix: 'TEST',
+      sequence: '2024',
+      suffix: paddedNum,
+      description: `This is a test project ${i} for pagination testing. Contains standard MEP work.`,
+      location: `${cities[cityIndex]}, District ${i % 10}`,
+      status: statuses[statusIndex],
+      priority: priorities[priorityIndex],
+      startDate: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T00:00:00Z`),
+      estimatedCompletion: new Date(`2025-${String((i % 12) + 1).padStart(2, '0')}-15T00:00:00Z`),
+      materialType: materialTypes[materialIndex] as 'steel' | 'piping' | 'mechanical' | 'mixed',
+      budget: 500000 + (i * 10000),
+      spent: (500000 + (i * 10000)) * (0.2 + (i % 8) * 0.1),
+      completion: (i * 7) % 100,
+      teamSize: 5 + (i % 15),
+      projectManager: i % 2 === 0 ? 'Amanda Brown' : 'David Wilson',
+      foreman: i % 3 === 0 ? 'John Smith' : 'Michael Chen',
+      generalContractor: `Test Contractor ${i % 5}`,
+      color: `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`,
+      tags: [`Project-${i}`, projectTypes[typeIndex], materialTypes[materialIndex]],
+      buildingType: i % 3 === 0 ? 'commercial' : i % 3 === 1 ? 'industrial' : 'residential',
+      projectType: projectTypes[typeIndex],
+      createdAt: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T10:00:00Z`),
+      lastModifiedAt: new Date(`2024-11-${String((i % 28) + 1).padStart(2, '0')}T14:00:00Z`),
+      shippingStreetAddress: `${1000 + i} Test Street`,
+      shippingCity: cities[cityIndex],
+      shippingProvinceState: states[cityIndex],
+      shippingPostalCode: String(10000 + i),
+      shippingCountry: 'United States',
+    });
+  }
+  
+  return testProjects;
+};
+
+// Combine original projects with generated test projects
+MOCK_PROJECTS.push(...generateTestProjects());
 
 // ==================== WORK PACKAGES ====================
 // TODO: Fix WorkPackage mock data to match model

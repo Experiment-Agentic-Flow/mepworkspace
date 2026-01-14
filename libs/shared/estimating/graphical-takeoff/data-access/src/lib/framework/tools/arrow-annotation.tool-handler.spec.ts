@@ -200,9 +200,6 @@ describe('ArrowLineTool', () => {
 
         expect(_objectsToSave).toEqual(objectsToSave);
         expect(args).toEqual({
-          isNew: true,
-          notify: false,
-          context: null,
           actionType: ActionType.createGroup,
         });
         done();
@@ -225,9 +222,6 @@ describe('ArrowLineTool', () => {
 
         expect(_objectsToSave).toEqual(objectsToSave);
         expect(args).toEqual({
-          isNew: true,
-          notify: false,
-          context: null,
           actionType: ActionType.createGroup,
         });
         done();

@@ -49,6 +49,7 @@
   "no": "nl - No",
   "emptyArray": "nl - (None)",
   "noneItem": "nl - (None)",
+  "codeAndDescriptionSeparator": " - ",  
   "copyOf": "nl - Copy of [[name]]",
   "copyCountOf": "nl - Copy [[count]] of [[name]]",
   "loadingProgressText": "nl - Loading...",
@@ -880,7 +881,9 @@
     "rowNumberPrefix": "nl - Row [[value]] - ",
     "to": "nl - to",
     "missingWBS": "nl - Missing WBS",
-    "totalsPage": "nl - Totals"
+    "totalsPage": "nl - Totals",
+    "selectedItemsExceedsMax": "nl - More than the maximum of ({{itemCountLimit}}) items were selected. Please refine your selection to see the change history.",
+    "historyServiceLoadRequestFailed": "nl - Failed to load change history."
   },
   "changeHistoryChangeType": {
     "add": "nl - Added",
@@ -952,6 +955,7 @@
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",
+    "autoUpdateCheckboxLabel": "nl - Auto-Update Linked Items",    
     "autoLinkCountVariablePlaceholder": "nl - Auto-Link Count... ",
     "autoLinkLengthVariablePlaceholder": "nl - Auto-Link Length... ",
     "autoLinkAreaVariablePlaceholder": "nl - Auto-Link Area... ",
@@ -993,6 +997,7 @@
     "noItemsWithLinkedMeasurements": "nl - None of the selected items have linked measurements.",
     "exceptionEncounteredWhileRetrievingMeasurements": "nl - Error encountered while retrieving the linked measurements:",
     "operationSuccessful": "nl - Successfully updated {{successfullyUpdatedPasesCount}} of {{passesWithOutOfSyncMeasurementsCount}} passes for {{estimateItemsWithOutOfSyncMeasurementsCount}} items with out-of-sync measurements.",
+    "exceptionEncounteredWhileUpdatingFromLinkedMeasurement": "nl - Error encountered while updating from linked measurements:",
     "confirmLongRunningOperationTitle": "nl - Confirm long running operation",
     "confirmLongRunningOperationMessage": "nl - This operation will update up to {{selectedItemsSize}} estimate items with linked measurements. This may take a few minutes. Do you want to proceed?"
   },

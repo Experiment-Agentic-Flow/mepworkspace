@@ -56,7 +56,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     const coreTakeoffFacade = {
-      takeoffSuccess$: EMPTY,
+      takeoffCreated$: EMPTY,
     };
 
     customItemGridFacade = MockService(CustomItemGridFacade);
@@ -122,7 +122,7 @@ describe('CustomItemGridComponent', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
       jest.spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CoreTakeoffFacade);
-      facade.takeoffSuccess$ = new BehaviorSubject(undefined);
+      facade.takeoffCreated$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

@@ -6,6 +6,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
@@ -33,7 +34,6 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingNameAndNumber,
-  editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
@@ -43,6 +43,7 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
+  patchDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -287,6 +288,15 @@ export class DrawingsFacade {
     this.store.dispatch(selectNextSelectedDrawing());
   }
 
+  patchDrawing(drawingId: string, patch: DrawingPatch) {
+    this.store.dispatch(
+      patchDrawing({
+        drawingId,
+        patch,
+      })
+    );
+  }
+
   editDrawingMatrix(drawingId: string, matrix: TransformMatrix) {
     this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
   }
@@ -303,10 +313,6 @@ export class DrawingsFacade {
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
     this.store.dispatch(editDrawingVersionText({ drawingId, newVersionText, oldVersionText }));
-  }
-
-  editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
-    this.store.dispatch(editDrawingOrder({ id: drawingId, newValue: newOrder, oldValue: oldOrder }));
   }
 
   editDrawingRotation(drawingId: string, newRotation: any, oldRotation: any) {

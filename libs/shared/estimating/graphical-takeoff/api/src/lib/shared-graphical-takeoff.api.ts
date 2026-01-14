@@ -63,9 +63,9 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly loadedDrawingId$: Observable<string>;
   /**
-   * Emits when annotations are loaded on the canvas.
+   * Emits when annotation groups are loaded on the canvas.
    */
-  abstract readonly annotationsLoaded$: Observable<void>;
+  abstract readonly annotationGroupsLoaded$: Observable<void>;
 
   /**
    * The value indicating if the vertical length is enabled.
@@ -158,6 +158,10 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly rightCanvasPanelData: Signal<RightCanvasPanelData>;
 
   abstract readonly showAddEndpointPopup: Signal<boolean>;
+
+  abstract readonly isSelectingEndpointOnDrawing: Signal<boolean>;
+
+  abstract readonly isCreatingEndpointOnDrawing: Signal<boolean>;
 
   /**
    * Sets the active canvas tool.
@@ -287,7 +291,12 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
-  abstract updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string): void;
+  abstract updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void;
 
   abstract setShowAddEndpointPopup(show: boolean): void;
 
@@ -303,6 +312,13 @@ export abstract class SharedGraphicalTakeoffApi {
    * Clears any measurement highlight that was drawn on the canvas.
    */
   abstract clearMeasurementHighlight(): void;
+
+  /**
+   * Cancels the canvas mode in which the user can select an endpoint on the drawing.
+   */
+  abstract cancelSelectEndpointMode(): void;
+
+  abstract cancelCreateEndpointOnDrawing(): void;
 }
 
 /**
@@ -362,4 +378,5 @@ export interface WorkspaceToCreate {
 export interface ExportDrawingOptions {
   includeHorizontalLengths?: boolean;
   includeVerticalLengths?: boolean;
+  includeLegend?: boolean;
 }

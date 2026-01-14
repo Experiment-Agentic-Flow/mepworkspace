@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   Drawing,
@@ -14,9 +14,11 @@ import {
   FabricLegend,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { cloneDeep, isArray, orderBy } from 'lodash';
+import Config from '../config/config';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 
@@ -54,37 +56,44 @@ export class LegendProcessor {
     private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private imageService: ImageService
   ) {}
 
   /**
    * Generates a legend on the given canvas if active for the given drawing.
+   * @param forceGenerate If true, generates the legend regardless of whether it's active on the drawing.
    * @returns legend canvas object
    */
-  async generateActiveLegendOnCanvas(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.Canvas) {
+  async generateActiveLegendOnCanvas(
+    drawing: Drawing,
+    annotationGroups: AnnotationGroup[],
+    canvas: fabric.Canvas,
+    forceGenerate = false
+  ) {
     if (!drawing?.id) {
       return;
     }
 
     const isActive = this.isLegendActive(drawing);
-    if (!isActive) {
+    if (!isActive && !forceGenerate) {
       return;
     }
 
-    this.readLegendOptions(drawing);
-    return await this.generateLegend(drawing, annotations, canvas as fabric.MepCanvas);
+    await this.readLegendOptions(drawing);
+    return await this.generateLegend(drawing, annotationGroups, canvas as fabric.MepCanvas);
   }
 
   /**
-   * Generates canvas legend from provided annotations
+   * Generates canvas legend from provided annotation groups
    */
-  private async generateLegend(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
-    if (!annotations || annotations.length <= 0) {
+  private async generateLegend(drawing: Drawing, annotationGroups: AnnotationGroup[], canvas: fabric.MepCanvas) {
+    if (!annotationGroups || annotationGroups.length <= 0) {
       return;
     }
 
-    const groups = this.legendAnnotationProcessor.groupAnnotations(annotations);
-    let items = this.legendItemProcessor.generateLegendItems(groups);
+    const validGroups = this.legendAnnotationProcessor.filterValidAnnotationGroups(annotationGroups);
+    let items = this.legendItemProcessor.generateLegendItems(validGroups);
 
     items = this.sortItems(items, this.options.sortItem);
     const legendSvg = this.buildSvgLegend(items);
@@ -416,7 +425,7 @@ export class LegendProcessor {
   async toggleLegend(
     active: boolean,
     drawing: Drawing,
-    annotations: UngroupedAnnotation[],
+    annotationGroups: AnnotationGroup[],
     canvas: fabric.MepCanvas,
     getBackgroundTopLeft: () => { top: number; left: number }
   ) {
@@ -425,8 +434,8 @@ export class LegendProcessor {
     }
 
     if (active) {
-      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition(getBackgroundTopLeft));
-      await this.generateLegend(drawing, annotations, canvas);
+      await this.readLegendOptions(drawing);
+      await this.generateLegend(drawing, annotationGroups, canvas);
     } else {
       this.removeCanvasLegend(canvas);
       this.updateDrawingLegendOptions({ active }, drawing);
@@ -436,13 +445,13 @@ export class LegendProcessor {
   /**
    * Refreshes legend drawn on canvas.
    */
-  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
+  refreshLegend(activeDrawing: Drawing, annotationGroups: AnnotationGroup[], canvas: fabric.MepCanvas) {
     if (!activeDrawing?.legend) {
       return;
     }
 
     const isActive = this.isLegendActive(activeDrawing);
-    return this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
+    return this.toggleLegend(isActive, activeDrawing, annotationGroups, canvas, undefined);
   }
 
   /**
@@ -638,8 +647,9 @@ export class LegendProcessor {
   /**
    * Updates the options variable with annotationManager or annotationManager properties.
    */
-  private readLegendOptions(drawing: Drawing, getDefaultLegendPositionCallback?: () => LegendPosition) {
-    this.options.legendPosition = cloneDeep(drawing.legend?.position) || getDefaultLegendPositionCallback?.();
+  private async readLegendOptions(drawing: Drawing) {
+    this.options.legendPosition =
+      cloneDeep(drawing.legend?.position) || (await this.getDefaultLegendPosition(drawing.pngPath));
     this.options.sortItem = cloneDeep(drawing.legend?.sortItem) || this.getDefaultSortingItem();
 
     if (drawing.scale && drawing.scale.drawingUoM) {
@@ -651,13 +661,10 @@ export class LegendProcessor {
     }
   }
 
-  private getDefaultLegendPosition(getBackgroundTopLeft: () => { top: number; left: number }): LegendPosition {
-    const defaultLegendPositionCopy = { ...this.options.defaultLegendPosition };
-
-    const backgroundCanvasTopAndLeft = getBackgroundTopLeft();
-    defaultLegendPositionCopy.left -= backgroundCanvasTopAndLeft.left;
-    defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
-
-    return defaultLegendPositionCopy;
+  private async getDefaultLegendPosition(pngUrl: string) {
+    const { width, height } = await this.imageService.loadImage(pngUrl);
+    const top = -(height / 2) + Config.DEFAULT_CENTER_TOP;
+    const left = -(width / 2) + Config.DEFAULT_CENTER_LEFT;
+    return { ...this.options.defaultLegendPosition, top, left };
   }
 }

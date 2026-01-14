@@ -1,4 +1,4 @@
-<div id="manage-property-container" class="h-100" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
+<div class="manage-property-container" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
   <div class="description-container">
     <label class="description">{{ t('description') }}</label>
     <img class="question-mark-icon" src="assets/shared/images/question-mark.svg" alt="" id="question-mark-icon" />
@@ -16,28 +16,30 @@
       </div>
     </dx-tooltip>
   </div>
-  <div class="row col-12">
-    <as-split class="inactive-active-section-container" [disabled]="true">
+  <div class="inactive-active-container">
+    <as-split class="inactive-active-split-container" [disabled]="true">
       <as-split-area id="inactivePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
-        <div class="h-100">
-          <h4 id="inactiveSectionHeader">{{ t('inactiveSectionHeader') }}</h4>
-          <mep-manage-property-row
-            [id]="'inactiveColumnSection'"
-            [dataSource]="filteredInactiveColumnsList"
-            [modelList]="modelIdNameList"
-            [isActiveList]="false"
-            (itemStateChanged)="activateColumn($event)"
-            (modelsSelectionApplied) = "filterInactiveColumnsBySelectedModels($event)"
-            [allowItemReordering]="false"
-            [showHideColumnCheckbox]="false"
-          ></mep-manage-property-row>
+        <div class="inactive-container">
+          <h4 id="inactiveHeader">{{ t('inactiveSectionHeader') }}</h4>
+          <div class="inactive-columns-list">
+            <mep-manage-property-row
+              [id]="'inactiveColumnSection'"
+              [dataSource]="filteredInactiveColumnsList"
+              [modelList]="modelIdNameList"
+              [isActiveList]="false"
+              (itemStateChanged)="activateColumn($event)"
+              (modelsSelectionApplied)="filterInactiveColumnsBySelectedModels($event)"
+              [allowItemReordering]="false"
+              [showHideColumnCheckbox]="false"
+            ></mep-manage-property-row>
+          </div>
         </div>
       </as-split-area>
       <as-split-area id="activePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
-        <div class="h-100">
+        <div class="active-container">
           <h4 id="activeSectionHeader">{{ t('activeSectionHeader') }}</h4>
           <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
-          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+          <div class="fixed-active-columns-list">
             <mep-manage-property-row
               class="fixed-active-column"
               [dataSource]="fixedActiveColumnsList"
@@ -47,6 +49,8 @@
               [allowItemReordering]="false"
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
+          </div>
+          <div class="draggable-active-columns-list">
             <mep-manage-property-row
               [dataSource]="draggableActiveColumnsList"
               [isActiveList]="true"
@@ -56,7 +60,7 @@
               [allowItemReordering]="true"
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
-          </dx-scroll-view>
+          </div>
         </div>
       </as-split-area>
     </as-split>

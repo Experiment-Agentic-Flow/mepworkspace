@@ -11,18 +11,36 @@ export class AutoBranchingProcessor {
     pathways: { id: string; points: Point[] }[],
     avoidanceAreas: Point[][]
   ) {
-    const routesPerStartPoint: { pathwayId: string; points: Point[]; length: number }[][] = [];
+    const routesPerStartPoint: {
+      pathwayId: string;
+      points: Point[];
+      length: number;
+      startPointCoords: Point;
+      distanceToPathway: number;
+    }[][] = [];
 
     startPointsCoords.forEach((startPointCoords) => {
-      const pathwayRoutes: { pathwayId: string; points: Point[]; length: number }[] = [];
+      const pathwayRoutes: {
+        pathwayId: string;
+        points: Point[];
+        length: number;
+        startPointCoords: Point;
+        distanceToPathway: number;
+      }[] = [];
       pathways.forEach((pathway) => {
-        const { path, distance } = this.getPathwayRoutesAndDistances(
+        const { path, distance, distanceToPathway } = this.getPathwayRoutesAndDistances(
           startPointCoords,
           pathway.points,
           endpointCoords,
           avoidanceAreas
         );
-        pathwayRoutes.push({ pathwayId: pathway.id, points: path, length: distance });
+        pathwayRoutes.push({
+          pathwayId: pathway.id,
+          points: path,
+          length: distance,
+          startPointCoords,
+          distanceToPathway,
+        });
       });
 
       const orthogonalFromStartToEnd = this.findOrthogonalPath(startPointCoords, endpointCoords, avoidanceAreas);
@@ -33,11 +51,50 @@ export class AutoBranchingProcessor {
           pathwayId: undefined,
           points: orthogonalFromStartToEnd,
           length: this.getPathDistance(orthogonalFromStartToEnd),
+          startPointCoords,
+          distanceToPathway: undefined,
         },
       ]);
     });
 
-    return routesPerStartPoint;
+    return {
+      allRoutes: routesPerStartPoint,
+      smallestDistanceRoutes: this.getSmallestDistanceRoutes(routesPerStartPoint, endpointCoords),
+    };
+  }
+
+  private getSmallestDistanceRoutes(
+    allRoutes: {
+      pathwayId: string;
+      points: Point[];
+      length: number;
+      startPointCoords: Point;
+      distanceToPathway: number;
+    }[][],
+    endpointCoords: Point
+  ) {
+    return allRoutes.map((routesPerStartPoint) => {
+      const orthogonalRoute = routesPerStartPoint.find((route) => !route.pathwayId);
+      const startPoint = routesPerStartPoint[0].startPointCoords;
+      const distance = this.getDistanceBetweenPoints(startPoint, endpointCoords);
+
+      const bestPathwayRoute = routesPerStartPoint
+        .filter((route) => route.pathwayId)
+        .reduce((best, current) => {
+          if (!best || current.distanceToPathway < best.distanceToPathway) {
+            return current;
+          }
+          return best;
+        }, null);
+
+      // If a pathway is closer to the start than the endpoint, use the pathway
+      if (bestPathwayRoute && bestPathwayRoute.distanceToPathway < distance) {
+        return bestPathwayRoute;
+      }
+
+      // Otherwise, use the direct route
+      return orthogonalRoute;
+    });
   }
 
   private getPathwayRoutesAndDistances(
@@ -57,7 +114,11 @@ export class AutoBranchingProcessor {
     const pathwayRoute = [...fromStartToClosestPoint, ...pointsInPathway, ...fromClosestPointToEnd];
     const pathwayRouteDistance = this.getPathDistance(pathwayRoute);
 
-    return { path: pathwayRoute, distance: pathwayRouteDistance };
+    return {
+      path: pathwayRoute,
+      distance: pathwayRouteDistance,
+      distanceToPathway: this.getPathDistance(fromStartToClosestPoint),
+    };
   }
 
   private getPathDistance(path: Point[]): number {
@@ -65,9 +126,13 @@ export class AutoBranchingProcessor {
     for (let i = 0; i < path.length - 1; i++) {
       const p1 = path[i];
       const p2 = path[i + 1];
-      distance += Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      distance += this.getDistanceBetweenPoints(p1, p2);
     }
     return distance;
+  }
+
+  private getDistanceBetweenPoints(p1: Point, p2: Point): number {
+    return Math.hypot(p2.x - p1.x, p2.y - p1.y);
   }
 
   /**

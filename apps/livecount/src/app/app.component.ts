@@ -23,15 +23,21 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { locale } from 'devextreme/localization';
 import jwt_decode from 'jwt-decode';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 validateDevExtremeLicense();
 
 export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 16_000;
+
+const LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE = 'LC_SupportAssistant_AccubidAnywhere';
+const LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC = 'LC_SupportAssistant_AccubidClassic';
+const LC_SUPPORT_ASSISTANT_CONTRACT_MASTER = 'LC_SupportAssistant_ContractMaster';
+const LC_SUPPORT_ASSISTANT_STANDALONE = 'LC_SupportAssistant_StandAlone';
 
 @Component({
   selector: 'mep-root',
@@ -67,8 +73,15 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly signalRHubDisconnectedMessage = computed(() => {
     return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
-
-  private readonly isLC_SupportAssistant: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_SupportAssistant');
+  
+  private readonly isLC_SupportAssistant = computed(() => {
+    return (
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE)() ||
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC)() ||
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_CONTRACT_MASTER)() ||
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_STANDALONE)()
+    );
+  });
 
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
@@ -223,16 +236,40 @@ export class AppComponent implements OnInit, OnDestroy {
         locale(language);
         this.translocoLocaleService.setLocale(language);
 
-        if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
+        if (this.isLC_SupportAssistant()) {
           this.navigationFacade.setTrimbleAssistantVisible(true);
         }
+      });
+
+    this.featureFlagsApi.flagsByGroupLoaded$
+      .pipe(
+        withLatestFrom(this.featureFlagsApi.featureFlagData$),
+        filter(([loaded, featureFlagData]) => loaded && !!featureFlagData),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([_, featureFlagData]) => {
+        let applicationName = this.getApplicationName(featureFlagData);
+
+        this.navigationFacade.setApplicationName(applicationName);
       });
   }
 
   private navigateAuxRoute(routePath: string) {
     const outlets = {};
     outlets[AUX_OUTLET_NAME] = routePath;
-    this.router.navigate([{ outlets: outlets }]);
+    this.router.navigate([{ outlets: outlets }], { replaceUrl: true });
+  }
+
+  private getApplicationName(featureFlagData: FeatureToggleData): string {
+    const featureFlagToAppNameMap: Record<string, string> = {
+      [LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE]: 'AccubidAnywhere',
+      [LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC]: 'AccubidClassic',
+      [LC_SUPPORT_ASSISTANT_CONTRACT_MASTER]: 'ContractMaster',
+      [LC_SUPPORT_ASSISTANT_STANDALONE]: 'LiveCount',
+    };
+
+    const matchedFlag = Object.keys(featureFlagToAppNameMap).find((flag) => featureFlagData[flag] === true);
+    return matchedFlag ? featureFlagToAppNameMap[matchedFlag] : '';
   }
 
   ngOnDestroy(): void {

@@ -22,6 +22,7 @@ describe('Assemblies Reducer', () => {
     initialState = {
       showAISchedulesPreviewPanel: false,
       aiSchedules: [],
+      aiSchedulesCreated: [],
       aiSelectedDrawing: null,
       aiSchedulesInProgress: [],
       currentSchedule: null,
@@ -42,7 +43,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-   describe('updateScheduleCategory', () => {
+  describe('updateScheduleCategory', () => {
     it('should update the schedule category for the specifc schedule', () => {
      initialState.aiSchedules = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -56,10 +57,9 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedules.length).toBe(3);
       expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
       expect(result.aiSchedules[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
-      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork
+      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork });
     });
   });
-
 
   describe('drawingSelected', () => {
     it('should set the aiSelectedDrawing value to the selected drawing', () => {
@@ -346,7 +346,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('createAiDesignationsCancelled', () => {
+  describe('createAiDesignationCancelled', () => {
     it('should remove the schedule with the passed drawing id and the drawingId from the list of drawings in progress', () => {
       initialState.aiSchedules = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
@@ -355,7 +355,7 @@ describe('Assemblies Reducer', () => {
       initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
       initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
 
-      const action = SchedulesActions.createAiDesignationsCancelled({ drawingId: 'drawing-456' });
+      const action = SchedulesActions.createAiDesignationCancelled({ drawingId: 'drawing-456', itemId: '9' });
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedules.length).toBe(1);
@@ -367,17 +367,68 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('createAiDesignationsSuccess', () => {
-    it('should remove the schedule with the returned drawing id', () => {
+    it('should add schedule to aiSchedulesCreated with success status', () => {
       initialState.aiSchedules = <any>[
-        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
-        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
 
-      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456' });
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 9' });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(1);
-      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.aiSchedulesCreated.length).toBe(1);
+      expect(result.aiSchedulesCreated).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+
+    it('should NOT add schedule to aiSchedulesCreated with success status if schedule name not found', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 10' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedulesCreated.length).toBe(0);
+      expect(result.aiSchedulesCreated).toEqual([]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+  
+  describe('createAiDesignationsFailed', () => {
+    it('should add schedule to aiSchedulesCreated with failure status', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      initialState.aiSchedulesCreated = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123', status: 'success' },
+      ];
+
+      const action = SchedulesActions.createAiDesignationsFailed({ correlationId: 'corr-123', description: 'Schedule 9', errorMessage: 'Error occurred' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedulesCreated.length).toBe(2);
+      expect(result.aiSchedulesCreated).toEqual([
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123', status: 'success' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'failure' }
+      ]);
+      expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+
+    it('should NOT add schedule to aiSchedulesCreated with failure status if schedule name not found', () => {
+      initialState.aiSchedules = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const action = SchedulesActions.createAiDesignationsFailed({ correlationId: 'corr-123', description: 'Schedule 10', errorMessage: 'Error occurred' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.aiSchedulesCreated.length).toBe(0);
+      expect(result.aiSchedulesCreated).toEqual([]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
     });
   });
@@ -396,6 +447,7 @@ describe('Assemblies Reducer', () => {
         ...initialState,
         showAISchedulesPreviewPanel: false,
         aiSchedules: [],
+        aiSchedulesCreated: [],
       });
     });
   });

@@ -32,6 +32,11 @@ export interface MepGridApi {
   isRowEditing: Signal<boolean>;
 
   /**
+   * Flag to indicate whether grouping is currently applied on the grid
+   */
+  isGroupingApplied: Signal<boolean>;
+
+  /**
    * Focuses the last cell that has been edited
    */
   focusLastEditedCell: () => void;

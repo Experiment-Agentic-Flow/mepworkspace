@@ -80,3 +80,18 @@ export interface TransformMatrix {
  * This value is set as the `detectedScaleName` for drawings where scale detection ran, but a scale could not be found.
  */
 export const DETECTED_SCALE_NAME_NOT_FOUND = 'DETECTED_SCALE_NAME_NOT_FOUND';
+
+export type DrawingPatch = Partial<
+  Pick<
+    Drawing,
+    | 'connectFileId'
+    | 'isScaleDetectionVerified'
+    | 'legend'
+    | 'name'
+    | 'numberText'
+    | 'rotation'
+    | 'status'
+    | 'transformMatrix'
+    | 'versionText'
+  >
+>;

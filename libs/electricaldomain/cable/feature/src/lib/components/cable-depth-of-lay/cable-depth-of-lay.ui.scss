@@ -1,3 +1,8 @@
 @use '../../../../../../common/styles/common.correctionfactor.scss' as *;
 
 @use '../cable-details/cable-details.component.scss' as *;
+
+.cable-depth-sub-container {
+    display: flex;
+    align-items: flex-start;
+}

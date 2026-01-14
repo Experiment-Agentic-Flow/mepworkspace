@@ -1,3 +1,4 @@
+import { FormulaMetaDataDto } from '@hcworkspace/ecui/shared/formulas/model';
 import { AssemblyMemberItemDto } from './dto/assembly/assembly-member-item';
 
 export enum AssemblyMemberType {
@@ -16,7 +17,7 @@ export class AssemblyMemberDto {
   memberType: AssemblyMemberType; // The type of this assembly member
   lookupVariables: string[]; // The variables (names) to be used for specifications if this is a lookup, or to control whether a pick item or pick list is needed
   formulaDefinition: string; // Overrides regular item formulas. Uses the assembly variables.
-  formulaMetaData: string;
+  formulaMetaData: FormulaMetaDataDto;
   items: AssemblyMemberItemDto[]; // Similar to cells of a lookup table in WinEst, or a list of items to pick from, or also stores a single, regular item
   updateMember: boolean;
 }
