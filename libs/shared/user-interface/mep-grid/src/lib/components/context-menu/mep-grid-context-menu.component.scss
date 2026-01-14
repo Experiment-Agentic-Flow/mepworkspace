@@ -4,7 +4,6 @@
   min-width: 150px;
   cursor: default;
 
-  // Scope ul elements to menu and submenu within this component
   ul.menu,
   ul.submenu {
     list-style-type: none;
@@ -16,7 +15,6 @@
     width: 100%;
   }
 
-  // Scope li elements to only those within menu or submenu
   ul.menu > li,
   ul.submenu > li {
     font-size: $font-size-14;
@@ -58,7 +56,6 @@
     }
   }
 
-  // Submenu support - scope to menu items only
   ul.menu > li.has-submenu {
     > a {
       display: flex;
@@ -92,7 +89,6 @@
     padding: $spacing-01;
   }
 
-  // Scope anchor elements to only those within menu (submenu only contains custom components)
   ul.menu > li > a {
     display: block;
     width: 100%;
