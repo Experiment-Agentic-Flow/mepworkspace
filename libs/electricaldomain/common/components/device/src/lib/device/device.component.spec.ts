@@ -1,6 +1,7 @@
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -10,8 +11,13 @@ describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
 
   beforeEach(async () => {
+    protectivedeviceFacadeStub = {
+      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn()
+    };
+
     await TestBed.configureTestingModule({
       imports: [DeviceComponent,
         RouterModule.forRoot([]),
@@ -19,7 +25,10 @@ describe('DeviceComponent', () => {
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),
       ],
-      providers: [ProtectivedeviceSelectorNavigationService]
+      providers: [
+        ProtectivedeviceSelectorNavigationService,
+        { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeviceComponent);
@@ -369,6 +378,41 @@ describe('DeviceComponent', () => {
 
       component.device = null;
       expect(component.device).toBeNull();
+    });
+  });
+
+  describe('isExemptFromEarthFaultSelectivityChecks getter', () => {
+    it('should return false if deviceValue is null', () => {
+      component.device = null;
+      expect(component.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+    });
+
+    it('should return false if deviceValue.isExemptFromEarthFaultSelectivityChecks is undefined', () => {
+      component.device = {} as ProtectiveDevice;
+      expect(component.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+    });
+
+    it('should return true if deviceValue.isExemptFromEarthFaultSelectivityChecks is true', () => {
+      component.device = { isExemptFromEarthFaultSelectivityChecks: true } as ProtectiveDevice;
+      expect(component.isExemptFromEarthFaultSelectivityChecks).toBe(true);
+    });
+
+    it('should return false if deviceValue.isExemptFromEarthFaultSelectivityChecks is false', () => {
+      component.device = { isExemptFromEarthFaultSelectivityChecks: false } as ProtectiveDevice;
+      expect(component.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+    });
+  });
+
+  describe('onUpdateIsExemptFromEarthFaultSelectivityChecks', () => {
+    it('should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+      const spy = jest.spyOn(protectivedeviceFacadeStub, 'updateIsExemptFromEarthFaultSelectivityChecks');
+      component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
+
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(true);
+      expect(spy).toHaveBeenCalledWith(true, CircuitProtectionDeviceType.AddOnRcd);
+
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(false);
+      expect(spy).toHaveBeenCalledWith(false, CircuitProtectionDeviceType.AddOnRcd);
     });
   });
 });
