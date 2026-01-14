@@ -1,0 +1,21 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.wbs-tabs-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  modus-tabs {
+    padding: $spacing-03 $spacing-03 0 $spacing-03;
+  }
+
+  .tab-content {
+    flex: 1;
+    overflow: auto;
+    padding: $spacing-03;
+  }
+
+  .tab-panel {
+    height: 100%;
+  }
+}
