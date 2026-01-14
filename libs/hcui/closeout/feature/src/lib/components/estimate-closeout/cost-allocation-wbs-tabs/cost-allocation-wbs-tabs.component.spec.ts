@@ -8,9 +8,15 @@ describe('CostAllocationWbsTabsComponent', () => {
   let fixture: ComponentFixture<CostAllocationWbsTabsComponent>;
   let mockEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
 
+  const mockWbsTrees = [
+    { name: 'Area', id: 1 },
+    { name: 'Phase', id: 2 },
+    { name: 'System', id: 3 }
+  ];
+
   beforeEach(async () => {
     mockEstimatesApi = {
-      // Add mock methods as needed
+      estimateWbsTreeList: jest.fn().mockReturnValue(mockWbsTrees)
     } as any;
 
     await TestBed.configureTestingModule({
@@ -19,19 +25,21 @@ describe('CostAllocationWbsTabsComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: {
             en: {
-              'closeout.costAllocation.tabs': {
-                area: 'Area',
-                phase: 'Phase',
-                system: 'System',
-                wbs1: 'WBS 1',
-                wbs2: 'WBS 2',
-                workBreakdown: 'Work Breakdown'
+              workBreakdownStructure: {
+                treeNames: {
+                  'Area': 'Area',
+                  'Phase': 'Phase',
+                  'System': 'System',
+                  'Work Breakdown': 'Work Breakdown'
+                }
               }
             }
           },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en'
+            defaultLang: 'en',
+            reRenderOnLangChange: true,
+            prodMode: true
           }
         })
       ],
@@ -48,9 +56,14 @@ describe('CostAllocationWbsTabsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call estimateWbsTreeList on init', () => {
+    component.ngOnInit();
+    expect(mockEstimatesApi.estimateWbsTreeList).toHaveBeenCalled();
+  });
+
   it('should load tabs on init', () => {
     component.ngOnInit();
-    expect(component.tabs().length).toBeGreaterThan(0);
+    expect(component.tabs().length).toBe(mockWbsTrees.length);
   });
 
   it('should have first tab active by default', () => {
@@ -75,8 +88,8 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   it('should sort tabs alphabetically', () => {
     component.ngOnInit();
-    const tabs = component.tabs();
-    const labels = tabs.map(t => t.label);
+    const translatedTabs = component.translatedTabs();
+    const labels = translatedTabs.map(t => t.label);
     const sortedLabels = [...labels].sort((a, b) => a.localeCompare(b));
     expect(labels).toEqual(sortedLabels);
   });
