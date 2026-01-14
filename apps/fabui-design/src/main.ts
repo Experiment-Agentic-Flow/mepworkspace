@@ -1,6 +1,6 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 import { defineFabViewer3D } from '@trimble/fab-3d-viewer';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 
@@ -30,15 +30,16 @@ document.head.appendChild(dxThemeLink);
 // Register FAB 3D Viewer web component from npm package
 defineFabViewer3D();
 
+// Register Modus 1.0 web components (standard pattern used in HCUI, ECUI, SXUI)
+defineCustomElements(window);
+
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 
-// Register Modus Web Components BEFORE Angular bootstrap
-// This ensures modus-wc-* custom elements are defined when Angular renders
-defineCustomElements();
-
+// Bootstrap Angular application
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => {
+    console.error('[BOOTSTRAP] Failed:', err);
     throw new Error(`Bootstrap failed: ${err}`);
   });
