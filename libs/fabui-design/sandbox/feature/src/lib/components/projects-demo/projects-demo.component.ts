@@ -26,16 +26,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { LabelBadgeComponent } from '../tag-badge';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
-import {
-  ModusWcBadge,
-  ModusWcButton,
-  ModusWcCheckbox,
-  ModusWcDate,
-  ModusWcNumberInput,
-  ModusWcSelect,
-  ModusWcTextInput,
-  ModusWcTextarea,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
@@ -57,14 +48,15 @@ interface SelectOption {
     CardComponent,
     ProjectsFilterComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
-    ModusWcBadge,
-    ModusWcButton,
-    ModusWcTextInput,
-    ModusWcTextarea,
-    ModusWcSelect,
-    ModusWcCheckbox,
-    ModusWcDate,
-    ModusWcNumberInput,
+    ModusWcBadgeComponent,
+    ModusWcButtonComponent,
+    ModusWcTextInputComponent,
+    ModusWcTextareaComponent,
+    ModusWcSelectComponent,
+    ModusWcCheckboxComponent,
+    ModusWcDateComponent,
+    ModusWcNumberInputComponent,
+    ModusWcSkeletonComponent,
     DxDataGridModule,
     LabelBadgeComponent,
     ModusWcDateFormatPipe,

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabelBadgeComponent } from './label-badge.component';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ComponentRef } from '@angular/core';
 
 describe('LabelBadgeComponent', () => {
@@ -10,7 +10,7 @@ describe('LabelBadgeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LabelBadgeComponent, ModusWcBadge],
+      imports: [LabelBadgeComponent, ModusWcBadgeComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LabelBadgeComponent);

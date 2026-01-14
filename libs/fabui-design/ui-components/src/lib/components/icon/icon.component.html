@@ -1,0 +1,8 @@
+<i 
+  class="modus-icons"
+  [class]="sizeClass()"
+  [style]="sizeStyle()"
+  [attr.aria-hidden]="decorative() ? 'true' : null"
+  [attr.aria-label]="decorative() ? null : (name() || 'Icon')">
+  {{ name() }}
+</i>

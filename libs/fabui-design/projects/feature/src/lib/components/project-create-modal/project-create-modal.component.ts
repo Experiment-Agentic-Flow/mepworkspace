@@ -5,12 +5,7 @@ import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-desi
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
-import {
-  ModusWcButton,
-  ModusWcCheckbox,
-  ModusWcSelect,
-  ModusWcTextInput,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDateBoxModule } from 'devextreme-angular';
 
 interface SelectOption {
@@ -25,10 +20,10 @@ interface SelectOption {
     CommonModule,
     TranslocoModule,
     ModalComponent,
-    ModusWcButton,
-    ModusWcTextInput,
-    ModusWcSelect,
-    ModusWcCheckbox,
+    ModusWcButtonComponent,
+    ModusWcTextInputComponent,
+    ModusWcSelectComponent,
+    ModusWcCheckboxComponent,
     DxDateBoxModule,
     ModusWcDateFormatPipe,
   ],

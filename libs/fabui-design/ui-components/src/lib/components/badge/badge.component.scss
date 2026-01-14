@@ -1,0 +1,205 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+.modus-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+  
+  // Size variants - Modus 2.0 specs: sm=16px, md=20px, lg=24px height
+  &--sm {
+    font-size: 0.625rem; // 10px
+    padding: 0.1875rem 0.375rem; // 3px 6px
+    line-height: 1;
+    min-height: 1rem; // 16px
+  }
+  
+  &--md {
+    font-size: 0.75rem; // 12px
+    padding: 0.25rem 0.5rem; // 4px 8px
+    line-height: 1;
+    min-height: 1.25rem; // 20px
+  }
+  
+  &--lg {
+    font-size: 0.875rem; // 14px
+    padding: 0.3125rem 0.75rem; // 5px 12px
+    line-height: 1;
+    min-height: 1.5rem; // 24px
+  }
+  
+  // Variant: Filled (default)
+  &--filled {
+    // Colors will be applied via color classes
+  }
+  
+  // Variant: Counter (circular/pill shape, typically for numbers)
+  &--counter {
+    border-radius: 9999px; // Fully rounded
+    
+    // Counter size adjustments - maintain circular shape and respect size classes
+    &.modus-badge--sm {
+      min-width: 1rem; // 16px
+      padding: 0.1875rem 0.375rem; // Match sm size padding
+    }
+    
+    &.modus-badge--md {
+      min-width: 1.25rem; // 20px
+      padding: 0.25rem 0.5rem; // Match md size padding
+    }
+    
+    &.modus-badge--lg {
+      min-width: 1.5rem; // 24px
+      padding: 0.3125rem 0.75rem; // Match lg size padding
+    }
+  }
+  
+  // Variant: Text (transparent background, colored text, no border)
+  &--text {
+    background-color: transparent !important;
+    border: none;
+  }
+  
+  // Variant: Outlined (transparent background, colored border and text)
+  &--outlined {
+    background-color: transparent !important;
+    border: 1px solid currentColor;
+  }
+  
+  // Color variants - Filled
+  &--primary {
+    background-color: var(--modus-wc-color-primary, #0063a3);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-primary, #0063a3) !important;
+      font-weight: 600;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-primary, #0063a3) !important;
+      border-color: var(--modus-wc-color-primary, #0063a3) !important;
+    }
+  }
+  
+  &--secondary {
+    background-color: var(--modus-wc-color-secondary, #fbad26);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-secondary, #fbad26) !important;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-secondary, #fbad26) !important;
+      border-color: var(--modus-wc-color-secondary, #fbad26) !important;
+    }
+  }
+  
+  &--tertiary {
+    background-color: var(--modus-wc-color-tertiary, #6a6e79);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-tertiary, #6a6e79) !important;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-tertiary, #6a6e79) !important;
+      border-color: var(--modus-wc-color-tertiary, #6a6e79) !important;
+    }
+  }
+  
+  &--success {
+    background-color: var(--modus-wc-color-success, #1e8a44);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-success, #1e8a44) !important;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-success, #1e8a44) !important;
+      border-color: var(--modus-wc-color-success, #1e8a44) !important;
+    }
+  }
+  
+  &--warning {
+    background-color: var(--modus-wc-color-warning, #e87722);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-warning, #e87722) !important;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-warning, #e87722) !important;
+      border-color: var(--modus-wc-color-warning, #e87722) !important;
+    }
+  }
+  
+  &--danger {
+    background-color: var(--modus-wc-color-danger, #da212c);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-danger, #da212c) !important;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-danger, #da212c) !important;
+      border-color: var(--modus-wc-color-danger, #da212c) !important;
+    }
+  }
+  
+  &--high-contrast {
+    background-color: var(--modus-wc-color-base-content, #252a2e);
+    color: #fff;
+    
+    &.modus-badge--text {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+    }
+    
+    &.modus-badge--outlined {
+      background-color: transparent !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+      border-color: var(--modus-wc-color-base-content, #252a2e) !important;
+    }
+  }
+}
+
+// Dark mode overrides
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-badge {
+    &--text {
+      // Text badges maintain their color in dark mode
+    }
+    
+    &--high-contrast {
+      background-color: var(--modus-wc-color-base-100, #fff);
+      color: var(--modus-wc-color-base-content, #252a2e);
+      
+      &.modus-badge--text {
+        color: var(--modus-wc-color-base-100, #fff);
+      }
+    }
+  }
+}

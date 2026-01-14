@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ImportResult } from '../../bom-import.models';
 
 /**
@@ -10,7 +10,7 @@ import { ImportResult } from '../../bom-import.models';
 @Component({
   selector: 'fabui-bom-import-complete',
   standalone: true,
-  imports: [CommonModule, ModusWcAlert],
+  imports: [CommonModule, ModusWcAlertComponent],
   template: `
     @if (importResult(); as result) {
       <div class="complete-step">

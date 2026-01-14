@@ -4,7 +4,7 @@ import { Component, computed, HostListener, OnInit, signal } from '@angular/core
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcBadge, ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
 
@@ -128,7 +128,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [
@@ -1801,7 +1801,9 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   onWpSearchInputChange(event: CustomEvent | string): void {
-    const value = typeof event === 'string' ? event : (event.detail as string);
+    const value = typeof event === 'string' 
+      ? event 
+      : (event.detail?.value ?? event.detail ?? '');
     this.wpSearchTerm.set(value || '');
   }
 

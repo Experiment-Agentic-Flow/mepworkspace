@@ -1,6 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcCheckbox, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcSelectComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
 
 /**
  * Step 1: Upload file step for BOM import wizard.
@@ -9,7 +9,7 @@ import { ModusWcCheckbox, ModusWcSelect } from '@trimble-oss/moduswebcomponents-
 @Component({
   selector: 'fabui-bom-import-upload',
   standalone: true,
-  imports: [CommonModule, ModusWcCheckbox, ModusWcSelect],
+  imports: [CommonModule, ModusWcCheckboxComponent, ModusWcSelectComponent],
   template: `
     <div class="upload-step">
       <div class="upload-area" 

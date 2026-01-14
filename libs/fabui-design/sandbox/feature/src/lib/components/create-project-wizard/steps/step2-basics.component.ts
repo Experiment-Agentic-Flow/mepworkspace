@@ -2,11 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, Dest
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  ModusWcTextInput,
-  ModusWcSelect,
-  ModusWcTextarea,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDateBoxModule } from 'devextreme-angular';
 
 export interface BasicsFormData {
@@ -34,9 +30,9 @@ interface SavedContact {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ModusWcTextInput,
-    ModusWcSelect,
-    ModusWcTextarea,
+    ModusWcTextInputComponent,
+    ModusWcSelectComponent,
+    ModusWcTextareaComponent,
     DxDateBoxModule,
   ],
   templateUrl: './step2-basics.component.html',

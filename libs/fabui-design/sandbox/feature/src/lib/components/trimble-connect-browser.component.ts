@@ -6,12 +6,12 @@ import { TrimbleConnectFile, TrimbleConnectService } from '@hcworkspace/fabui-de
 import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ModusWcAlert, ModusWcButton, ModusWcLoader, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcAlertComponent, ModusWcLoaderComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-trimble-connect-browser',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcLoader, ModusWcAlert, ModusWcTextInput],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcLoaderComponent, ModusWcAlertComponent, ModusWcTextInputComponent],
   template: `
     <div class="trimble-connect-section">
       <!-- Section Header -->

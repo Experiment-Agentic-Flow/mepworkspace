@@ -1,0 +1,93 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.modus-date-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; // Keep default gap for helper text spacing
+  width: 100%;
+}
+
+.modus-date-input-label {
+  font-size: 0.8125rem; // Reduced from 0.875rem (14px to 13px)
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0; // Use wrapper gap for spacing (8px)
+}
+
+.modus-date-input-required {
+  color: var(--modus-wc-color-danger, #da212c);
+}
+
+.modus-date-input-container {
+  width: 100%;
+}
+
+.modus-date-input {
+  @include input-base();
+  width: 100%;
+  box-sizing: border-box;
+
+  &--sm {
+    height: var(--modus-wc-input-height-sm, 1.75rem);
+  }
+
+  &--md {
+    height: var(--modus-wc-input-height-md, 2.5rem);
+  }
+
+  &--lg {
+    height: var(--modus-wc-input-height-lg, 3rem);
+  }
+
+  &--error {
+    @include error-state();
+  }
+
+  &--readonly {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    cursor: default;
+  }
+}
+
+.modus-date-input-helper {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  margin-top: -0.25rem;
+}
+
+.modus-date-input-error {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  margin-top: -0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  &::before {
+    content: 'error';
+    font-family: 'modus-icons';
+    font-size: 1rem;
+  }
+}
+
+// Dark mode overrides
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-date-input-label {
+    color: var(--modus-wc-color-base-content, #f1f1f6);
+  }
+
+  .modus-date-input--readonly {
+    background-color: var(--modus-wc-color-base-200, #353a40);
+  }
+}

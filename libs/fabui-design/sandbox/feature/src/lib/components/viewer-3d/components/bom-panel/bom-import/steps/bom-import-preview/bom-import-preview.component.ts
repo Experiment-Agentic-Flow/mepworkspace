@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ParsedFileData } from '../../bom-import.models';
 
 /**
@@ -10,7 +10,7 @@ import { ParsedFileData } from '../../bom-import.models';
 @Component({
   selector: 'fabui-bom-import-preview',
   standalone: true,
-  imports: [CommonModule, ModusWcAlert],
+  imports: [CommonModule, ModusWcAlertComponent],
   template: `
     @if (parsedData(); as data) {
       <div class="preview-step">

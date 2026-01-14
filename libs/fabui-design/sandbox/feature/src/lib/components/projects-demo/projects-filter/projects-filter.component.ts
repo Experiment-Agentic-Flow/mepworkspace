@@ -5,13 +5,7 @@ import {
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import {
-  ModusWcBadge,
-  ModusWcButton,
-  ModusWcTextInput,
-  ModusWcSelect,
-  ModusWcCheckbox,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 
 // Select options interface
 interface SelectOption {
@@ -40,11 +34,11 @@ export interface ProjectsFilterState {
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButton,
-    ModusWcTextInput,
-    ModusWcBadge,
-    ModusWcSelect,
-    ModusWcCheckbox,
+    ModusWcButtonComponent,
+    ModusWcTextInputComponent,
+    ModusWcBadgeComponent,
+    ModusWcSelectComponent,
+    ModusWcCheckboxComponent,
   ],
   templateUrl: './projects-filter.component.html',
   styleUrl: './projects-filter.component.scss',
@@ -225,75 +219,66 @@ export class ProjectsFilterComponent {
   
   // Search input change
   onSearchInputChange(event: any): void {
-    const value = (event.target as HTMLInputElement)?.value || '';
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
     const searchTerm = value.toLowerCase().trim();
     this.searchTerm.set(searchTerm);
     this.emitFilterChange();
   }
   
   // Filter change handlers for Modus components
-  // Note: modus-wc-select uses inputChange event, not valueChange
+  // modus-wc-select emits CustomEvent with detail: { value: string }
   onStatusFilterChange(event: any): void {
-    // inputChange event wraps value in event.detail.target.value
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Status filter - value:', value);
+    // Extract value from CustomEvent.detail.value
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedStatus.set(value);
     this.emitFilterChange();
   }
 
   onPriorityFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Priority filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedPriority.set(value);
     this.emitFilterChange();
   }
 
   onSortChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Sort - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.sortBy.set(value);
     this.sortChange.emit(value);
     this.emitFilterChange();
   }
 
   onProjectTypeFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Project Type filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedProjectType.set(value);
     this.emitFilterChange();
   }
 
   onDueDateFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Due Date filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedDueDate.set(value);
     this.emitFilterChange();
   }
 
   onGeneralContractorFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('General Contractor filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedGeneralContractor.set(value);
     this.emitFilterChange();
   }
 
   onProjectManagerFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Project Manager filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedProjectManager.set(value);
     this.emitFilterChange();
   }
 
   onShopForemanFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Shop Foreman filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedShopForeman.set(value);
     this.emitFilterChange();
   }
 
   onSiteSuperintendentFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
-    console.log('Site Superintendent filter - value:', value);
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     this.selectedSiteSuperintendent.set(value);
     this.emitFilterChange();
   }

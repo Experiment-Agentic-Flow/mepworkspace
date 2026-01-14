@@ -1,10 +1,6 @@
 import { Component, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ModusWcTextInput,
-  ModusWcSelect,
-  ModusWcCheckbox,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface NotificationEvent {
   id: string;
@@ -25,9 +21,9 @@ interface DigestSettings {
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcTextInput,
-    ModusWcSelect,
-    ModusWcCheckbox,
+    ModusWcTextInputComponent,
+    ModusWcSelectComponent,
+    ModusWcCheckboxComponent,
   ],
   templateUrl: './notifications-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet

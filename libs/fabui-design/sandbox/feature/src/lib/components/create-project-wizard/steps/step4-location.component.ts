@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, Dest
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface LocationFormData {
   addressLine1?: string;
@@ -15,7 +15,7 @@ export interface LocationFormData {
 @Component({
   selector: 'fabui-wizard-step4-location',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcTextInput],
+  imports: [CommonModule, ReactiveFormsModule, ModusWcTextInputComponent],
   templateUrl: './step4-location.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

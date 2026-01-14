@@ -1,0 +1,10 @@
+<div [class]="tooltipClasses()">
+  <div #tooltipTrigger class="modus-tooltip-trigger">
+    <ng-content></ng-content>
+  </div>
+  @if (isVisible() && text()) {
+    <div #tooltipContent [class]="getTooltipContentClasses()" role="tooltip">
+      {{ text() }}
+    </div>
+  }
+</div>

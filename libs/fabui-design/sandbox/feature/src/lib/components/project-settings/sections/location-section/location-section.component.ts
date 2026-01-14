@@ -2,7 +2,7 @@ import { Component, DestroyRef, effect, inject, input, OnInit, output } from '@a
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface LocationFormData {
   addressLine1: string;
@@ -15,7 +15,7 @@ interface LocationFormData {
 @Component({
   selector: 'fabui-location-section',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcTextInput],
+  imports: [CommonModule, ReactiveFormsModule, ModusWcTextInputComponent],
   templateUrl: './location-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
 })

@@ -160,24 +160,30 @@ $transition-easing: ease;
     display: inline-block;
 
     // Input-style dropdown trigger button
-    .filter-dropdown-trigger {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    modus-wc-button.filter-dropdown-trigger {
+      display: inline-block;
       width: 100%;
       min-width: $filter-select-min-width;
-      height: $input-height;
-      padding: $input-padding-vertical 0.75rem;
-      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
-      border-radius: $input-border-radius;
-      font-size: $input-font-size;
-      color: var(--modus-wc-color-base-content, #353a40);
-      background: var(--modus-wc-color-base-100, #fff);
-      cursor: pointer;
-      transition: all $transition-speed $transition-easing;
-      font-weight: 500;
-      text-align: left;
-      outline: none;
+
+      ::ng-deep button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        height: $input-height;
+        padding: $input-padding-vertical 0.75rem;
+        border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+        border-radius: $input-border-radius;
+        font-size: $input-font-size;
+        color: var(--modus-wc-color-base-content, #353a40);
+        background: var(--modus-wc-color-base-100, #fff);
+        cursor: pointer;
+        transition: all $transition-speed $transition-easing;
+        font-weight: 500;
+        text-align: left;
+        outline: none;
+        justify-content: flex-start;
+      }
 
       .trigger-icon {
         font-size: $icon-size-medium;
@@ -199,12 +205,12 @@ $transition-easing: ease;
         transition: transform $transition-speed $transition-easing;
       }
 
-      &:hover {
+      ::ng-deep button:hover {
         border-color: var(--modus-wc-color-trimble-blue, #0063a3);
         background-color: var(--modus-wc-color-base-page, #f9fafb);
       }
 
-      &:focus {
+      ::ng-deep button:focus {
         outline: none;
         border-color: var(--modus-wc-color-trimble-blue, #0063a3);
         box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);

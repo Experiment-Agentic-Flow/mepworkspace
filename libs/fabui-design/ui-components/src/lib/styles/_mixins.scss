@@ -1,0 +1,79 @@
+// Reusable SCSS Mixins for Components
+
+// Focus State Mixin
+@mixin focus-outline($color: var(--modus-wc-color-primary, #0063a3)) {
+  outline: 2px solid $color;
+  outline-offset: 2px;
+}
+
+// Focus Visible (for keyboard navigation)
+@mixin focus-visible($color: var(--modus-wc-color-primary, #0063a3)) {
+  &:focus-visible {
+    @include focus-outline($color);
+  }
+}
+
+// Transition Mixin
+@mixin transition($properties: all, $duration: var(--modus-wc-transition-duration, 0.2s), $timing: var(--modus-wc-transition-timing, ease)) {
+  transition: $properties $duration $timing;
+}
+
+// Disabled State Mixin
+@mixin disabled-state {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+// Button Variant Mixin
+@mixin button-variant($bg-color, $text-color, $border-color: $bg-color, $hover-bg: null, $active-bg: null) {
+  background-color: $bg-color;
+  color: $text-color;
+  border-color: $border-color;
+  
+  &:hover:not(:disabled) {
+    background-color: $hover-bg or darken($bg-color, 10%);
+    border-color: $hover-bg or darken($border-color, 10%);
+  }
+  
+  &:active:not(:disabled) {
+    background-color: $active-bg or darken($bg-color, 15%);
+    border-color: $active-bg or darken($border-color, 15%);
+  }
+}
+
+// Input Base Styles
+@mixin input-base {
+  width: 100%;
+  padding: var(--modus-wc-input-padding, 0.5rem 0.75rem);
+  font-size: var(--modus-wc-input-font-size, 0.875rem);
+  border: var(--modus-wc-input-border-width, 1px) solid var(--modus-wc-input-border-color, var(--modus-wc-color-base-300));
+  border-radius: var(--modus-wc-input-border-radius, 0.375rem);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #252a2e);
+  @include transition();
+  
+  &:focus {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+    @include focus-outline();
+  }
+  
+  &:disabled {
+    @include disabled-state();
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+  
+  &::placeholder {
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  }
+}
+
+// Error State
+@mixin error-state {
+  border-color: var(--modus-wc-color-danger, #da212c);
+  
+  &:focus {
+    border-color: var(--modus-wc-color-danger, #da212c);
+    outline-color: var(--modus-wc-color-danger, #da212c);
+  }
+}

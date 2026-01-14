@@ -1,0 +1,91 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+:host {
+  display: inline-block;
+}
+
+.modus-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  position: relative; // Prevent layout shifts
+  
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+    outline-offset: 2px;
+    border-radius: 0.25rem; // Slight rounding for focus ring
+  }
+  
+  &--disabled {
+    @include disabled-state();
+  }
+}
+
+.modus-radio-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.modus-radio-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 50%;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  box-sizing: border-box; // Prevent layout shift when border changes
+  @include transition();
+  flex-shrink: 0;
+  position: relative; // Ensure consistent positioning
+  
+  .modus-radio--checked & {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+    // Keep border width consistent to prevent jump
+    border-width: 2px;
+  }
+  
+  .modus-radio:hover:not(.modus-radio--disabled) & {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  .modus-radio--disabled & {
+    opacity: 0.6;
+  }
+}
+
+.modus-radio-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background-color: var(--modus-wc-color-primary, #0063a3);
+  position: absolute; // Position absolutely to prevent layout shift
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); // Center the dot
+}
+
+.modus-radio-label {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+// Dark mode
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-radio-circle {
+    border-color: var(--modus-wc-color-base-300, #464b52);
+    background-color: var(--modus-wc-color-base-100, #252a2e);
+  }
+  
+  .modus-radio-label {
+    color: var(--modus-wc-color-base-content, #f1f1f6);
+  }
+}

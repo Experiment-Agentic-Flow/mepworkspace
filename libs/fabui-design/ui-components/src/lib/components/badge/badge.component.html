@@ -1,0 +1,18 @@
+<span 
+  class="modus-badge"
+  [class.modus-badge--sm]="size() === 'sm'"
+  [class.modus-badge--md]="size() === 'md'"
+  [class.modus-badge--lg]="size() === 'lg'"
+  [class.modus-badge--filled]="variant() === 'filled'"
+  [class.modus-badge--counter]="variant() === 'counter'"
+  [class.modus-badge--text]="variant() === 'text'"
+  [class.modus-badge--outlined]="variant() === 'outlined'"
+  [class.modus-badge--primary]="color() === 'primary'"
+  [class.modus-badge--secondary]="color() === 'secondary'"
+  [class.modus-badge--tertiary]="color() === 'tertiary'"
+  [class.modus-badge--success]="color() === 'success'"
+  [class.modus-badge--warning]="color() === 'warning'"
+  [class.modus-badge--danger]="color() === 'danger'"
+  [class.modus-badge--high-contrast]="color() === 'high-contrast'">
+  <ng-content></ng-content>
+</span>

@@ -12,8 +12,8 @@
         </div>
         <div class="integration-toggle">
           <modus-wc-switch
-            [attr.checked]="true ? '' : null"
-            [attr.disabled]="true ? '' : null"
+            [checked]="true"
+            [disabled]="true"
             aria-label="Trimble Connect integration (always enabled)">
           </modus-wc-switch>
         </div>
@@ -72,9 +72,9 @@
         </div>
         <div class="integration-toggle">
           <modus-wc-switch
-            [attr.checked]="form.get('projectSightActive')?.value ? '' : null"
-            [attr.disabled]="isProjectSightDisabled() ? '' : null"
-            (click)="toggleProjectSight()"
+            [checked]="form.get('projectSightActive')?.value ?? false"
+            [disabled]="isProjectSightDisabled()"
+            (switchClick)="onProjectSightToggle($event)"
             aria-label="ProjectSight integration">
           </modus-wc-switch>
         </div>

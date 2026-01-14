@@ -84,6 +84,7 @@ export class NavigationStateService implements StateService {
             },
             this.viewer3d(),
             this.settings(),
+            this.uiComponentsDemo(),
             // this.mikeTest1(),
             // this.mikeTest2(),
             // this.mikeTest3(),
@@ -115,6 +116,17 @@ export class NavigationStateService implements StateService {
       icon: 'cube',
       items: [],
       dataProductId: 'viewer3d',
+    };
+  }
+
+  private uiComponentsDemo(): Menu {
+    return {
+      id: 'uiComponentsDemo',
+      text: 'UI Components',
+      link: '/sandbox/ui-components',
+      icon: 'widgets',
+      items: [],
+      dataProductId: 'uiComponentsDemo',
     };
   }
 

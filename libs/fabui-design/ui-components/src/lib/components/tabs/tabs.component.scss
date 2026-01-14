@@ -1,0 +1,100 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+@import '../../styles/dark-mode';
+
+.modus-tabs {
+  display: flex;
+  border-bottom: 2px solid var(--modus-wc-color-base-300);
+  gap: 0;
+  width: 100%;
+  
+  &--sm {
+    .modus-tab {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+    }
+  }
+  
+  &--md {
+    .modus-tab {
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+    }
+  }
+  
+  &--lg {
+    .modus-tab {
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+    }
+  }
+}
+
+.modus-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--modus-wc-color-base-content-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--modus-wc-transition-duration) var(--modus-wc-transition-timing);
+  position: relative;
+  margin-bottom: -2px; // Overlap border
+  text-align: center;
+  flex: 1; // Distribute tabs evenly across container
+  
+  &:hover:not(.modus-tab--disabled) {
+    color: var(--modus-wc-color-primary);
+    background-color: var(--modus-wc-color-primary-pale);
+  }
+  
+  &--active {
+    color: var(--modus-wc-color-primary);
+    border-bottom-color: var(--modus-wc-color-primary);
+    font-weight: 600;
+  }
+  
+  &--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  
+  .modus-icons {
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  
+  .modus-tab-label {
+    white-space: nowrap;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .modus-tabs {
+    border-bottom-color: var(--modus-wc-color-gray-8);
+  }
+  
+  .modus-tab {
+    color: var(--modus-wc-color-gray-4);
+    
+    &:hover:not(.modus-tab--disabled) {
+      color: var(--modus-wc-color-primary);
+      background-color: rgba(0, 99, 163, 0.15);
+    }
+    
+    &--active {
+      color: var(--modus-wc-color-primary);
+      border-bottom-color: var(--modus-wc-color-primary);
+    }
+  }
+}

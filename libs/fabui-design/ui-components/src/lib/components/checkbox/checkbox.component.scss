@@ -1,0 +1,118 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+:host {
+  display: inline-flex;
+  align-items: flex-start;
+  vertical-align: middle;
+  flex-direction: column;
+}
+
+.modus-checkbox-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.modus-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  
+  &--disabled {
+    @include disabled-state();
+  }
+}
+
+.modus-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.modus-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.25rem;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  @include transition();
+  flex-shrink: 0;
+  
+  .modus-checkbox--checked &,
+  .modus-checkbox--indeterminate & {
+    background-color: var(--modus-wc-color-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  .modus-checkbox:hover:not(.modus-checkbox--disabled) & {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  .modus-checkbox--disabled & {
+    opacity: 0.6;
+  }
+}
+
+.modus-checkbox-checkmark,
+.modus-checkbox-indeterminate {
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.modus-checkbox-label {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  
+  .modus-checkbox--sm & {
+    font-size: 0.75rem;
+  }
+}
+
+.modus-checkbox--sm {
+  .modus-checkbox-box {
+    width: 1rem;
+    height: 1rem;
+  }
+  
+  .modus-checkbox-checkmark,
+  .modus-checkbox-indeterminate {
+    font-size: 0.875rem;
+  }
+}
+
+.modus-checkbox-error {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  margin-top: -0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  
+  &::before {
+    content: 'error';
+    font-family: 'modus-icons';
+    font-size: 1rem;
+  }
+}
+
+// Dark mode
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-checkbox-box {
+    border-color: var(--modus-wc-color-base-300, #464b52);
+    background-color: var(--modus-wc-color-base-100, #252a2e);
+  }
+  
+  .modus-checkbox-label {
+    color: var(--modus-wc-color-base-content, #f1f1f6);
+  }
+}

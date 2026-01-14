@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ModusWcBadge, ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent, ModusWcButtonComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 import { CardComponent } from './card.component';
 
 describe('CardComponent', () => {
@@ -47,7 +47,7 @@ describe('CardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CardComponent, ModusWcButton, ModusWcBadge, ModusWcProgress],
+      imports: [CardComponent, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent],
       providers: [provideMockStore({ initialState: {} })],
     }).compileComponents();
 

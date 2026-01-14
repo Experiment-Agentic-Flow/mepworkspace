@@ -1,0 +1,15 @@
+<div [class]="chipClasses()" [attr.aria-label]="displayText() || 'Chip'">
+  <ng-content></ng-content>
+  @if (displayText()) {
+    <span class="modus-chip-label">{{ displayText() }}</span>
+  }
+  @if (showRemove()) {
+    <button
+      type="button"
+      class="modus-chip-remove"
+      [attr.aria-label]="'Remove ' + displayText()"
+      (click)="onRemoveClick($event)">
+      <i class="modus-icons">close</i>
+    </button>
+  }
+</div>

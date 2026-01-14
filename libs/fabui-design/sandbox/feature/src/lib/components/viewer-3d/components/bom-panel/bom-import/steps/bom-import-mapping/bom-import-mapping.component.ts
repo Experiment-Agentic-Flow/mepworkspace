@@ -1,7 +1,8 @@
 import { Component, input, output, signal, effect, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ModusWcAlert, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   ParsedFileData, 
   ColumnMapping, 
@@ -17,7 +18,7 @@ import {
 @Component({
   selector: 'fabui-bom-import-mapping',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcAlert, ModusWcSelect],
+  imports: [CommonModule, ReactiveFormsModule, ModusWcAlertComponent, ModusWcSelectComponent],
   template: `
     @if (parsedData(); as data) {
       <div class="mapping-step">

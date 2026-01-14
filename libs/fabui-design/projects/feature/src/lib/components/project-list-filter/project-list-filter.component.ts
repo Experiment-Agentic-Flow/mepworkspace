@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, input, InputSignal, output, ViewChild } from '@angular/core';
-import { ModusWcButton, ModusWcCheckbox, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface SelectOption {
   value: string;
@@ -10,7 +10,7 @@ interface SelectOption {
 @Component({
   selector: 'fabui-project-list-filter',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcCheckbox, ModusWcTextInput],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcTextInputComponent],
   templateUrl: './project-list-filter.component.html',
   styleUrls: ['./project-list-filter.component.scss'],
 })

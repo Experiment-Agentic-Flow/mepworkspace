@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButton, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   IFabItem, 
   AssemblyPreview, 
@@ -30,8 +30,8 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
   imports: [
     CommonModule, 
     DecimalPipe, 
-    ModusWcButton, 
-    ModusWcBadge,
+    ModusWcButtonComponent, 
+    ModusWcBadgeComponent,
     SelectionSectionComponent,
     AssemblyFormComponent,
     AssemblyListComponent,

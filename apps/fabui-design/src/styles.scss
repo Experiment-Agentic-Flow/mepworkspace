@@ -146,6 +146,9 @@ body {
   --modus-wc-button-display: inline-flex;
   --modus-wc-button-align-items: center;
   --modus-wc-button-justify-content: center;
+  
+  // Input height variables (ensure md is 40px)
+  --modus-wc-input-height-md: 2.5rem; // 40px
 }
 
 // Dark mode uses standard Modus colors (no overrides needed)

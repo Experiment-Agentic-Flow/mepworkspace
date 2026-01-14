@@ -1,19 +1,19 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-work-packages-tab',
   standalone: true,
-  imports: [CommonModule, DatePipe, ModusWcButton, ModusWcBadge, ModusWcProgress],
+  imports: [CommonModule, DatePipe, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent],
   template: `
     <div class="tab-content">
       <div class="content-header">
         <h4>Work Packages</h4>
         <div class="content-actions">
           <modus-wc-button
-            variant="outlined"
+            variant="fill"
             color="primary"
             size="sm"
             (buttonClick)="createRequested.emit()">

@@ -1,0 +1,39 @@
+<div class="modus-date-input-wrapper">
+  @if (label()) {
+    <label class="modus-date-input-label">
+      {{ label() }}
+      @if (required()) {
+        <span class="modus-date-input-required">*</span>
+      }
+    </label>
+  }
+
+  <div class="modus-date-input-container">
+    <input
+      type="text"
+      [class]="inputClasses()"
+      [value]="internalValue()"
+      (input)="onInput($event)"
+      [placeholder]="placeholder() || format()"
+      [disabled]="isDisabled()"
+      [readonly]="readonly()"
+      [required]="required()"
+      [attr.min]="min() || null"
+      [attr.max]="max() || null"
+      [attr.aria-label]="label() || placeholder() || null"
+      [attr.aria-required]="required() ? 'true' : null"
+      [attr.aria-invalid]="hasError() ? 'true' : null"
+      (blur)="onBlur()"
+    />
+  </div>
+
+  @if (errorText()) {
+    <div class="modus-date-input-error">
+      {{ errorText() }}
+    </div>
+  } @else if (helperText()) {
+    <div class="modus-date-input-helper">
+      {{ helperText() }}
+    </div>
+  }
+</div>

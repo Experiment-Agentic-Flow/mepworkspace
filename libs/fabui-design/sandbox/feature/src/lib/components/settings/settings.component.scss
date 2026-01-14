@@ -206,7 +206,7 @@
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   border-radius: 0.5rem;
   margin-bottom: 1.5rem;
-  overflow: hidden;
+  overflow: hidden; // Keep hidden for border-radius clipping - dropdown positioning handled by component
   color: var(--modus-wc-color-base-content, #252a2e); // Default text color for section content
   
   .section-content {
@@ -221,6 +221,29 @@
   align-items: center;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  
+  // Ensure select components align to the right and wrap properly
+  modus-wc-select {
+    margin-left: auto;
+    flex-shrink: 1; // Allow select to shrink and wrap
+    min-width: 0; // Allow select to shrink below content size
+    width: 100%; // Take available width, but allow wrapping
+    max-width: 100%; // Respect container constraints
+    
+    ::ng-deep {
+      .modus-select-wrapper,
+      .modus-select-container {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      
+      .modus-select-button {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  }
   
   &:last-child {
     border-bottom: none;
@@ -326,6 +349,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0; // Allow flex item to shrink below content size
     
     &.form-group-half {
       grid-column: span 1;
@@ -333,11 +357,18 @@
   }
   
   .form-label {
-    font-size: 0.875rem;
+    font-size: 0.8125rem; // Reduced from 0.875rem (14px to 13px) - match Modus input labels
     font-weight: 600;
     color: var(--modus-wc-color-base-content, #252a2e);
     display: block;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem; // Reduced from 0.5rem - match Modus input label spacing
+    white-space: normal !important; // Force text to wrap (override any nowrap)
+    word-wrap: break-word !important; // Break long words if needed
+    overflow-wrap: break-word !important; // Modern property for word breaking
+    line-height: 1.4; // Better line height for wrapped text
+    min-width: 0; // Allow label to shrink below content size
+    width: 100%; // Take full width of container to allow wrapping
+    max-width: 100%; // Ensure it doesn't exceed container
   }
   
   .field-select,
@@ -401,12 +432,51 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0; // Allow flex item to shrink below content size
+    
+    // Ensure all selects use md size (40px height) and wrap properly
+    modus-wc-select {
+      --modus-wc-select-height: 2.5rem; // 40px
+      width: 100% !important; // Take full width of container to allow wrapping
+      max-width: 100% !important; // Respect container constraints
+      flex: 0 0 auto; // Prevent flex shrinking/growing
+      align-self: stretch; // Stretch to container width
+      
+      ::ng-deep {
+        .modus-select-wrapper,
+        .modus-select-container {
+          height: 2.5rem !important; // 40px
+          min-height: 2.5rem !important;
+          max-height: 2.5rem !important;
+          width: 100% !important; // Take full width to allow wrapping
+          max-width: 100% !important; // Respect container constraints
+        }
+
+        .modus-select-button {
+          height: 2.5rem !important; // 40px
+          min-height: 2.5rem !important;
+          max-height: 2.5rem !important;
+          line-height: 2.5rem !important;
+          width: 100% !important; // Button should take full width
+          min-width: 0 !important; // Allow button to shrink below min-width
+          max-width: 100% !important; // Respect container constraints
+        }
+      }
+    }
   }
   
   .form-label {
-    font-size: 0.875rem;
+    font-size: 0.8125rem; // Reduced from 0.875rem (14px to 13px) - match Modus input labels
     font-weight: 600;
     color: var(--modus-wc-color-base-content, #252a2e);
+    margin-bottom: 0.25rem; // Reduced from 0.5rem - match Modus input label spacing
+    white-space: normal !important; // Force text to wrap (override any nowrap)
+    word-wrap: break-word !important; // Break long words if needed
+    overflow-wrap: break-word !important; // Modern property for word breaking
+    line-height: 1.4; // Better line height for wrapped text
+    min-width: 0; // Allow label to shrink below content size
+    width: 100%; // Take full width of container to allow wrapping
+    max-width: 100%; // Ensure it doesn't exceed container
   }
   
   .setting-row {

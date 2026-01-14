@@ -1,0 +1,261 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+:host {
+  display: inline-block; // Use inline-block to fit content width
+  width: fit-content !important; // Force fit-content to wrap button
+  min-width: 120px; // Minimum width for usability
+  max-width: 100%; // Still respect container constraints
+  position: relative;
+  box-sizing: border-box; // Include padding/border in width calculation
+  margin: 0; // Ensure no default margins
+  padding: 0; // Ensure no default padding
+  vertical-align: top; // Align to top for consistent spacing
+}
+
+// Full-width mode - override host styles
+:host.modus-select-wrapper--full-width {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+// Full-width mode - override host styles
+:host.modus-select-wrapper--full-width {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.modus-select-wrapper {
+  display: flex; // Use flex (not inline-flex) to match text-input wrapper
+  flex-direction: column;
+  gap: 0.5rem; // 8px default spacing between label and input
+  width: fit-content !important; // Force fit-content to wrap button
+  min-width: 120px; // Minimum width for usability
+  margin: 0; // Ensure no default margins
+  padding: 0; // Ensure no default padding
+
+  // Full-width modifier
+  &--full-width {
+    display: flex !important; // Keep flex for full-width (matches text-input)
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+.modus-select-label {
+  font-size: 0.8125rem; // Reduced from 0.875rem (14px to 13px)
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0; // Use wrapper gap for spacing (8px)
+  line-height: 1.2;
+  margin-top: 0;
+  padding-top: 0;
+  height: auto;
+}
+
+.modus-select-required {
+  color: var(--modus-wc-color-danger, #da212c);
+}
+
+.modus-select-container {
+  position: relative;
+  width: fit-content !important; // Force fit-content to wrap button
+  display: inline-block; // Use inline-block to wrap button instead of taking full width
+  margin: 0; // Ensure no default margins
+  padding: 0; // Ensure no default padding
+  box-sizing: border-box; // Include padding/border in width
+
+  // Full-width when inside full-width wrapper
+  .modus-select-wrapper--full-width & {
+    display: block !important; // Full-width mode should use block
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+.modus-select-button {
+  @include input-base();
+  display: inline-flex; // Use inline-flex to fit content
+  align-items: center;
+  justify-content: space-between;
+  width: auto !important; // Override input-base width: 100% to fit content
+  min-width: 120px; // Minimum width for usability
+  box-sizing: border-box; // Include padding/border in width
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap; // Keep text on single line
+
+  // Full-width when inside full-width wrapper
+  .modus-select-wrapper--full-width & {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  
+  // Size variants
+  &--sm {
+    height: var(--modus-wc-input-height-sm, 1.75rem);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+  }
+  
+  &--md {
+    height: var(--modus-wc-input-height-md, 2.5rem); // 40px
+    padding: 0.5rem 0.75rem; // Adjusted for 40px height
+    font-size: 0.875rem;
+  }
+  
+  &--lg {
+    height: var(--modus-wc-input-height-lg, 3rem);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+  
+  // Error state
+  &--error {
+    @include error-state();
+  }
+  
+  // Open state
+  &--open {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+}
+
+.modus-select-value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; // Keep text on single line
+  
+  &:empty::before {
+    content: attr(placeholder);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  }
+}
+
+.modus-select-chevron {
+  font-size: 1.25rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  @include transition(transform);
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+  
+  &--open {
+    transform: rotate(180deg);
+  }
+}
+
+.modus-select-dropdown {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: var(--modus-wc-input-border-radius, 0.375rem);
+  box-shadow: var(--fab-shadow-lg);
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modus-select-options {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+.modus-select-option {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  cursor: pointer;
+  @include transition();
+  
+  &:hover:not(.modus-select-option--disabled):not(.modus-select-option--no-results) {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+  
+  &--selected {
+    background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.1));
+    color: var(--modus-wc-color-primary, #0063a3);
+    font-weight: 600;
+  }
+  
+  &--highlighted:not(.modus-select-option--disabled) {
+    background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.1));
+  }
+  
+  &--disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  }
+  
+  &--no-results {
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    font-style: italic;
+    cursor: default;
+    text-align: center;
+  }
+}
+
+.modus-select-error {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  margin-top: -0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  
+  &::before {
+    content: 'error';
+    font-family: 'modus-icons';
+    font-size: 1rem;
+  }
+}
+
+// Dark mode overrides
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-select-label {
+    color: var(--modus-wc-color-base-content, #f1f1f6);
+  }
+  
+  .modus-select-dropdown {
+    background: var(--modus-wc-color-base-100, #252a2e);
+    border-color: var(--modus-wc-color-base-300, #464b52);
+  }
+  
+  .modus-select-option {
+    color: var(--modus-wc-color-base-content, #f1f1f6);
+    
+    &:hover:not(.modus-select-option--disabled):not(.modus-select-option--no-results) {
+      background-color: var(--modus-wc-color-base-200, #353a40);
+    }
+  }
+}

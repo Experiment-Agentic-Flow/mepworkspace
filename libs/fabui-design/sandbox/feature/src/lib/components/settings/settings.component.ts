@@ -1,17 +1,7 @@
 import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { 
-  ModusWcButton, 
-  ModusWcSwitch,
-  ModusWcSelect,
-  ModusWcTextInput,
-  ModusWcBadge,
-  ModusWcCheckbox,
-  ModusWcTextarea,
-  ModusWcChip,
-  ModusWcIcon
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
 import { SettingsLayoutComponent, NavItem } from '../settings-layout';
@@ -325,15 +315,15 @@ interface TemplateField {
   imports: [
     CommonModule,
     FormsModule,
-    ModusWcButton,
-    ModusWcSwitch,
-    ModusWcSelect,
-    ModusWcTextInput,
-    ModusWcBadge,
-    ModusWcCheckbox,
-    ModusWcTextarea,
-    ModusWcChip,
-    ModusWcIcon,
+    ModusWcButtonComponent,
+    ModusWcSwitchComponent,
+    ModusWcSelectComponent,
+    ModusWcTextInputComponent,
+    ModusWcBadgeComponent,
+    ModusWcCheckboxComponent,
+    ModusWcTextareaComponent,
+    ModusWcChipComponent,
+    ModusWcIconComponent,
     ModalComponent,
     TagBadgeComponent,
     UsageCountBadgeComponent,
@@ -475,9 +465,9 @@ export class SettingsComponent {
   role = 'Project Manager';
 
   // Preferences settings state
-  language = 'en-US';
-  timezone = 'America/New_York';
-  dateFormat = 'MM/DD/YYYY';
+  language = signal<string>('en-US');
+  timezone = signal<string>('America/New_York');
+  dateFormat = signal<string>('MM/DD/YYYY');
   autoSave = true;
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
@@ -1603,18 +1593,73 @@ export class SettingsComponent {
   }
 
   onEmailNotificationsChange(event: any): void {
-    this.emailNotifications = event.detail;
+    this.emailNotifications = event.detail?.checked ?? event.detail ?? false;
     console.log('Email notifications:', this.emailNotifications);
   }
 
   onPushNotificationsChange(event: any): void {
-    this.pushNotifications = event.detail;
+    this.pushNotifications = event.detail?.checked ?? event.detail ?? false;
     console.log('Push notifications:', this.pushNotifications);
   }
 
   onWeeklyDigestChange(event: any): void {
-    this.weeklyDigest = event.detail;
+    this.weeklyDigest = event.detail?.checked ?? event.detail ?? false;
     console.log('Weekly digest:', this.weeklyDigest);
+  }
+
+  onWorkflowsEnabledChange(event: any): void {
+    this.workflowsEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('Workflows enabled:', this.workflowsEnabled);
+  }
+
+  onAutoAssignTasksChange(event: any): void {
+    this.autoAssignTasks = event.detail?.checked ?? event.detail ?? false;
+    console.log('Auto assign tasks:', this.autoAssignTasks);
+  }
+
+  onRequireApprovalsChange(event: any): void {
+    this.requireApprovals = event.detail?.checked ?? event.detail ?? false;
+    console.log('Require approvals:', this.requireApprovals);
+  }
+
+  onAutocadEnabledChange(event: any): void {
+    this.autocadEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('AutoCAD enabled:', this.autocadEnabled);
+  }
+
+  onRevitEnabledChange(event: any): void {
+    this.revitEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('Revit enabled:', this.revitEnabled);
+  }
+
+  onTeklaEnabledChange(event: any): void {
+    this.teklaEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('Tekla enabled:', this.teklaEnabled);
+  }
+
+  onTrimbleConnectEnabledChange(event: any): void {
+    this.trimbleConnectEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('Trimble Connect enabled:', this.trimbleConnectEnabled);
+  }
+
+  onTrimbleConnectAutoSyncChange(event: any): void {
+    this.trimbleConnectAutoSync = event.detail?.checked ?? event.detail ?? false;
+    console.log('Trimble Connect auto sync:', this.trimbleConnectAutoSync);
+  }
+
+  onProjectsightEnabledChange(event: any): void {
+    this.projectsightEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('ProjectSight enabled:', this.projectsightEnabled);
+  }
+
+  onAutoBackupEnabledChange(event: any): void {
+    this.autoBackupEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('Auto backup enabled:', this.autoBackupEnabled);
+  }
+
+  onDisasterRecoveryEnabledChange(event: any): void {
+    this.disasterRecoveryEnabled = event.detail?.checked ?? event.detail ?? false;
+    console.log('Disaster recovery enabled:', this.disasterRecoveryEnabled);
   }
 
   onChangePassword(): void {
@@ -1628,17 +1673,17 @@ export class SettingsComponent {
   }
 
   onAutoSaveChange(event: any): void {
-    this.autoSave = event.detail;
+    this.autoSave = event.detail?.checked ?? event.detail ?? false;
     console.log('Auto-save:', this.autoSave);
   }
 
   onThemeChange(event: any): void {
     console.log('onThemeChange called!', event);
-    // Handle both custom event (event.detail) and native change event (event.target.value)
-    const newTheme = (event.detail || event.target?.value) as ThemePreference;
+    // Handle both custom event (event.detail.value) and native change event (event.target.value)
+    const newTheme = (event.detail?.value || event.detail || event.target?.value) as ThemePreference;
     console.log('Theme change requested:', newTheme);
     if (!newTheme) {
-      console.error('No theme value found in event');
+      console.error('No theme value found in event', event);
       return;
     }
     this.theme.set(newTheme);
@@ -1647,7 +1692,7 @@ export class SettingsComponent {
   }
 
   onMockDataToggle(event: any): void {
-    const enabled = event.detail;
+    const enabled = event.detail?.checked ?? event.detail ?? false;
     this.useMockData.set(enabled);
     
     // Persist to localStorage
@@ -1662,38 +1707,41 @@ export class SettingsComponent {
   }
 
   onFullNameChange(event: any): void {
-    this.fullName = event.target.value;
+    this.fullName = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
   }
 
   onEmailChange(event: any): void {
-    this.emailAddress = event.target.value;
+    this.emailAddress = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
   }
 
   onPhoneChange(event: any): void {
-    this.phoneNumber = event.target.value;
+    this.phoneNumber = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
   }
 
   onCompanyChange(event: any): void {
-    this.company = event.target.value;
+    this.company = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
   }
 
   onRoleChange(event: any): void {
-    this.role = event.target.value;
+    this.role = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
   }
 
   onLanguageChange(event: any): void {
-    this.language = event.detail;
-    console.log('Language:', this.language);
+    const newValue = event.detail?.value || event.detail || event.target?.value;
+    this.language.set(newValue);
+    console.log('Language:', this.language());
   }
 
   onTimezoneChange(event: any): void {
-    this.timezone = event.detail;
-    console.log('Timezone:', this.timezone);
+    const newValue = event.detail?.value || event.detail || event.target?.value;
+    this.timezone.set(newValue);
+    console.log('Timezone:', this.timezone());
   }
 
   onDateFormatChange(event: any): void {
-    this.dateFormat = event.detail;
-    console.log('Date Format:', this.dateFormat);
+    const newValue = event.detail?.value || event.detail || event.target?.value;
+    this.dateFormat.set(newValue);
+    console.log('Date Format:', this.dateFormat());
   }
 
   // Shop Structure Methods
@@ -1974,7 +2022,8 @@ export class SettingsComponent {
 
   // Team Member Methods
   onTeamSearchChange(event: any): void {
-    this.teamSearchQuery.set(event.detail);
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+    this.teamSearchQuery.set(value);
   }
 
   toggleWorkshopFilter(): void {
@@ -2252,7 +2301,47 @@ export class SettingsComponent {
   }
 
   onTagSearchChange(event: any): void {
-    this.tagSearchQuery.set(event.detail || event.target?.value || '');
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+    this.tagSearchQuery.set(value);
+  }
+
+  onUserSearchChange(event: any): void {
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+    this.userSearchQuery.set(value);
+  }
+
+  onRoleSearchChange(event: any): void {
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+    this.roleSearchQuery.set(value);
+  }
+
+  onTemplateSearchChange(event: any): void {
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+    this.templateSearchQuery.set(value);
+  }
+
+  onAutocadApiKeyChange(event: any): void {
+    this.autocadApiKey = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+  }
+
+  onRevitApiKeyChange(event: any): void {
+    this.revitApiKey = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+  }
+
+  onTeklaApiKeyChange(event: any): void {
+    this.teklaApiKey = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+  }
+
+  onTrimbleConnectProjectIdChange(event: any): void {
+    this.trimbleConnectProjectId = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+  }
+
+  onProjectsightUrlChange(event: any): void {
+    this.projectsightUrl = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+  }
+
+  onProjectsightApiKeyChange(event: any): void {
+    this.projectsightApiKey = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
   }
 
   clearTagFilters(): void {

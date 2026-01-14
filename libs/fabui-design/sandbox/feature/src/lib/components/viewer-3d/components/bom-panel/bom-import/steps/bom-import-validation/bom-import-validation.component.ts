@@ -1,6 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcAlert, ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcCheckboxComponent, ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ValidationResult } from '../../bom-import.models';
 
 /**
@@ -10,7 +10,7 @@ import { ValidationResult } from '../../bom-import.models';
 @Component({
   selector: 'fabui-bom-import-validation',
   standalone: true,
-  imports: [CommonModule, ModusWcAlert, ModusWcCheckbox],
+  imports: [CommonModule, ModusWcAlertComponent, ModusWcCheckboxComponent],
   template: `
     @if (validationResult(); as result) {
       <div class="validation-step">

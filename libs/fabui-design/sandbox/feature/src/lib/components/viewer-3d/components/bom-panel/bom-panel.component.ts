@@ -1,6 +1,6 @@
 import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ViewerIntegrationService } from '@hcworkspace/fabui-design/shared/data-access';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
@@ -20,9 +20,9 @@ interface WindowMessage {
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButton,
-    ModusWcBadge,
-    ModusWcProgress,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
+    ModusWcProgressComponent,
     BomGridComponent,
     BomImportWizardComponent,
   ],

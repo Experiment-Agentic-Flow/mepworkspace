@@ -1,12 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ModusWcButton,
-  ModusWcSelect,
-  ModusWcTextInput,
-  ModusWcCheckbox,
-  ModusWcSwitch,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface SelectOption {
   value: string;
@@ -29,11 +23,11 @@ interface IntegrationData {
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButton,
-    ModusWcSelect,
-    ModusWcTextInput,
-    ModusWcCheckbox,
-    ModusWcSwitch,
+    ModusWcButtonComponent,
+    ModusWcSelectComponent,
+    ModusWcTextInputComponent,
+    ModusWcCheckboxComponent,
+    ModusWcSwitchComponent,
   ],
   templateUrl: './integrations-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
@@ -63,8 +57,20 @@ export class IntegrationsSectionComponent {
 
   // Event handlers
   onAutoSyncChange(event: any): void {
-    const checked = event.detail ?? false;
+    const checked = event.detail?.checked ?? event.detail ?? false;
     this.autoSyncChange.emit(checked);
+  }
+
+  onProjectSightToggle(event: any): void {
+    const checked = event.detail?.checked ?? false;
+    // Only emit if the switch is being turned on (not off)
+    // The parent handles the disconnect warning logic
+    if (checked) {
+      this.projectSightToggle.emit();
+    } else {
+      // If turning off, emit to show disconnect warning
+      this.projectSightToggle.emit();
+    }
   }
 
   onProjectSightPortfolioChange(event: any): void {

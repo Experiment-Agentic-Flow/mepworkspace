@@ -63,6 +63,11 @@
           },
           {
             "glob": "**/*",
+            "input": "node_modules/devextreme/dist/css/icons",
+            "output": "/assets/devextreme/icons"
+          },
+          {
+            "glob": "**/*",
             "input": "apps/fabui-design/public/assets/web3d",
             "output": "/assets/web3d"
           },

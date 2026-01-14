@@ -1,0 +1,493 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.modus-button {
+  display: var(--modus-wc-button-display, inline-flex);
+  align-items: var(--modus-wc-button-align-items, center);
+  justify-content: var(--modus-wc-button-justify-content, center);
+  min-height: var(--modus-wc-button-min-height, 2.5rem);
+  padding: var(--modus-wc-button-padding, 0.5rem 1rem);
+  font-size: var(--modus-wc-button-font-size, 0.875rem);
+  font-weight: var(--modus-wc-button-font-weight, 600);
+  border-radius: var(--modus-wc-button-border-radius, 0.25rem);
+  border: 1px solid transparent;
+  cursor: pointer;
+  @include transition();
+  font-family: inherit;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  
+  // Focus state
+  @include focus-visible();
+  
+  // Disabled state
+  &--disabled,
+  &:disabled {
+    @include disabled-state();
+  }
+  
+  // Icon variant
+  &--icon {
+    padding: 0.5rem;
+    min-width: var(--modus-wc-button-min-height, 2.5rem);
+    width: var(--modus-wc-button-min-height, 2.5rem);
+    background: transparent;
+    border: none;
+    
+    &:hover {
+      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    }
+    
+    // Icon variant with xs size
+    &.modus-button--xs {
+      padding: 0.25rem;
+      min-width: 1.5rem; // Reduced from 1.75rem to 1.5rem
+      width: 1.5rem; // Reduced from 1.75rem to 1.5rem
+    }
+  }
+  
+  // Icon only mode
+  &--icon-only {
+    padding: 0.5rem;
+    min-width: var(--modus-wc-button-min-height, 2.5rem);
+    width: var(--modus-wc-button-min-height, 2.5rem);
+  }
+  
+  // Shape variants
+  &--square {
+    border-radius: 0;
+    aspect-ratio: 1;
+    padding: 0.5rem;
+  }
+  
+  &--circle {
+    border-radius: 50%;
+    aspect-ratio: 1;
+    padding: 0.5rem;
+    min-width: var(--modus-wc-button-min-height, 2.5rem);
+    width: var(--modus-wc-button-min-height, 2.5rem);
+  }
+  
+  // Full width
+  &--full-width {
+    width: 100%;
+  }
+  
+  // Pressed state (for toggle buttons)
+  &--pressed {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+  
+  // Variant: Borderless (Modus 2.0)
+  &--borderless {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    
+    // Color variants for borderless
+    &.modus-button--primary {
+      color: var(--modus-wc-color-primary, #0063a3);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.2));
+      }
+    }
+    
+    &.modus-button--secondary {
+      color: var(--modus-wc-color-secondary, #fbad26);
+      
+      &:hover:not(:disabled) {
+        background-color: rgba(251, 173, 38, 0.1);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: rgba(251, 173, 38, 0.2);
+      }
+    }
+    
+    &.modus-button--tertiary {
+      color: var(--modus-wc-color-tertiary, #6a6e79);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-gray-1, #cbcdd6);
+      }
+    }
+    
+    &.modus-button--success {
+      color: var(--modus-wc-color-success, #1e8a44);
+      
+      &:hover:not(:disabled) {
+        background-color: rgba(30, 138, 68, 0.1);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: rgba(30, 138, 68, 0.2);
+      }
+    }
+    
+    &.modus-button--warning {
+      color: var(--modus-wc-color-warning, #e87722);
+      
+      &:hover:not(:disabled) {
+        background-color: rgba(232, 119, 34, 0.1);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: rgba(232, 119, 34, 0.2);
+      }
+    }
+    
+    &.modus-button--danger {
+      color: var(--modus-wc-color-danger, #da212c);
+      
+      &:hover:not(:disabled) {
+        background-color: rgba(218, 33, 44, 0.1);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: rgba(218, 33, 44, 0.2);
+      }
+    }
+    
+    &:focus-visible {
+      outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+      outline-offset: 2px;
+    }
+  }
+  
+  // Size variants
+  &--xs {
+    min-height: 1.5rem; // Reduced from 1.75rem (28px) to 1.5rem (24px)
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    
+    &.modus-button--icon-only {
+      padding: 0.25rem;
+      min-width: 1.5rem; // Reduced from 1.75rem to 1.5rem
+      width: 1.5rem; // Reduced from 1.75rem to 1.5rem
+    }
+  }
+  
+  &--sm {
+    min-height: 2rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    
+    &.modus-button--icon-only {
+      padding: 0.375rem;
+      min-width: 2rem;
+      width: 2rem;
+    }
+  }
+  
+  &--md {
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    
+    &.modus-button--icon-only {
+      padding: 0.5rem;
+      min-width: 2.5rem;
+      width: 2.5rem;
+    }
+  }
+  
+  &--lg {
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    
+    &.modus-button--icon-only {
+      padding: 0.75rem;
+      min-width: 3rem;
+      width: 3rem;
+    }
+  }
+  
+  // Variant: Fill (default)
+  &--fill {
+    &.modus-button--primary {
+      background-color: var(--modus-wc-color-primary, #0063a3);
+      color: var(--modus-wc-color-base-100, #fff);
+      border-color: var(--modus-wc-color-primary, #0063a3);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-blue-hover, #004d7f);
+        border-color: var(--modus-wc-color-blue-hover, #004d7f);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-blue-active, #003d66);
+        border-color: var(--modus-wc-color-blue-active, #003d66);
+      }
+    }
+    
+    &.modus-button--secondary {
+      background-color: var(--modus-wc-color-secondary, #fbad26);
+      color: var(--modus-wc-color-base-100, #fff);
+      border-color: var(--modus-wc-color-secondary, #fbad26);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-secondary-hover, #e99d1f);
+        border-color: var(--modus-wc-color-secondary-hover, #e99d1f);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-secondary-active, #d68d18);
+        border-color: var(--modus-wc-color-secondary-active, #d68d18);
+      }
+    }
+    
+    &.modus-button--tertiary {
+      background-color: var(--modus-wc-color-tertiary, #6a6e79);
+      color: var(--modus-wc-color-base-100, #fff);
+      border-color: var(--modus-wc-color-tertiary, #6a6e79);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-gray-7, #5a5d68);
+        border-color: var(--modus-wc-color-gray-7, #5a5d68);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-gray-8, #464b52);
+        border-color: var(--modus-wc-color-gray-8, #464b52);
+      }
+    }
+    
+    &.modus-button--success {
+      background-color: var(--modus-wc-color-success, #1e8a44);
+      color: var(--modus-wc-color-base-100, #fff);
+      border-color: var(--modus-wc-color-success, #1e8a44);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-success-hover, #1a7739);
+        border-color: var(--modus-wc-color-success-hover, #1a7739);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-success-active, #15642e);
+        border-color: var(--modus-wc-color-success-active, #15642e);
+      }
+    }
+    
+    &.modus-button--warning {
+      background-color: var(--modus-wc-color-warning, #e87722);
+      color: var(--modus-wc-color-base-100, #fff);
+      border-color: var(--modus-wc-color-warning, #e87722);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-warning-hover, #d1681e);
+        border-color: var(--modus-wc-color-warning-hover, #d1681e);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-warning-active, #ba591a);
+        border-color: var(--modus-wc-color-warning-active, #ba591a);
+      }
+    }
+    
+    &.modus-button--danger {
+      background-color: var(--modus-wc-color-danger, #da212c);
+      color: var(--modus-wc-color-base-100, #fff);
+      border-color: var(--modus-wc-color-danger, #da212c);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-danger-hover, #c41d27);
+        border-color: var(--modus-wc-color-danger-hover, #c41d27);
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-danger-active, #ae1922);
+        border-color: var(--modus-wc-color-danger-active, #ae1922);
+      }
+    }
+  }
+  
+  // Variant: Outlined
+  &--outlined {
+    background-color: transparent;
+    
+    &.modus-button--primary {
+      color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.2));
+      }
+    }
+    
+    &.modus-button--secondary {
+      color: var(--modus-wc-color-secondary, #fbad26);
+      border-color: var(--modus-wc-color-secondary, #fbad26);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-secondary-pale, rgba(251, 173, 38, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-secondary-pale, rgba(251, 173, 38, 0.2));
+      }
+    }
+    
+    &.modus-button--tertiary {
+      color: var(--modus-wc-color-tertiary, #6a6e79);
+      border-color: var(--modus-wc-color-tertiary, #6a6e79);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-tertiary-pale, rgba(106, 110, 121, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-tertiary-pale, rgba(106, 110, 121, 0.2));
+      }
+    }
+    
+    &.modus-button--success {
+      color: var(--modus-wc-color-success, #1e8a44);
+      border-color: var(--modus-wc-color-success, #1e8a44);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-success-pale, rgba(30, 138, 68, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-success-pale, rgba(30, 138, 68, 0.2));
+      }
+    }
+    
+    &.modus-button--warning {
+      color: var(--modus-wc-color-warning, #e87722);
+      border-color: var(--modus-wc-color-warning, #e87722);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-warning-pale, rgba(232, 119, 34, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-warning-pale, rgba(232, 119, 34, 0.2));
+      }
+    }
+    
+    &.modus-button--danger {
+      color: var(--modus-wc-color-danger, #da212c);
+      border-color: var(--modus-wc-color-danger, #da212c);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-danger-pale, rgba(218, 33, 44, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-danger-pale, rgba(218, 33, 44, 0.2));
+      }
+    }
+  }
+  
+  // Variant: Text
+  &--text {
+    background-color: transparent;
+    border-color: transparent;
+    
+    &.modus-button--primary {
+      color: var(--modus-wc-color-primary, #0063a3);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-primary-pale, rgba(0, 99, 163, 0.2));
+      }
+    }
+    
+    &.modus-button--secondary {
+      color: var(--modus-wc-color-secondary, #fbad26);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-secondary-pale, rgba(251, 173, 38, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-secondary-pale, rgba(251, 173, 38, 0.2));
+      }
+    }
+    
+    &.modus-button--tertiary {
+      color: var(--modus-wc-color-tertiary, #6a6e79);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-tertiary-pale, rgba(106, 110, 121, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-tertiary-pale, rgba(106, 110, 121, 0.2));
+      }
+    }
+    
+    &.modus-button--success {
+      color: var(--modus-wc-color-success, #1e8a44);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-success-pale, rgba(30, 138, 68, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-success-pale, rgba(30, 138, 68, 0.2));
+      }
+    }
+    
+    &.modus-button--warning {
+      color: var(--modus-wc-color-warning, #e87722);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-warning-pale, rgba(232, 119, 34, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-warning-pale, rgba(232, 119, 34, 0.2));
+      }
+    }
+    
+    &.modus-button--danger {
+      color: var(--modus-wc-color-danger, #da212c);
+      
+      &:hover:not(:disabled) {
+        background-color: var(--modus-wc-color-danger-pale, rgba(218, 33, 44, 0.1));
+      }
+      
+      &:active:not(:disabled) {
+        background-color: var(--modus-wc-color-danger-pale, rgba(218, 33, 44, 0.2));
+      }
+    }
+  }
+}
+
+// Dark mode overrides
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-button {
+    // Dark mode styles are handled via CSS variables
+    // No additional overrides needed as variables are theme-aware
+  }
+}

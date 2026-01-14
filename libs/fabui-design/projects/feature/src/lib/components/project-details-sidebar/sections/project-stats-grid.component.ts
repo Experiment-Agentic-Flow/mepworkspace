@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-project-stats-grid',
   standalone: true,
-  imports: [CommonModule, ModusWcProgress],
+  imports: [CommonModule, ModusWcProgressComponent],
   templateUrl: './project-stats-grid.component.html',
   styleUrl: '../project-details-sidebar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

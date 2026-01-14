@@ -58,7 +58,7 @@
           placeholder="Enter project name"
           [value]="form.get('name')?.value || ''"
           [required]="true"
-          [feedback]="validationErrors()['name'] ? { level: 'error', message: validationErrors()['name'] } : undefined"
+          [errorText]="validationErrors()['name'] || ''"
           (valueChange)="onNameChange($event)">
         </modus-wc-text-input>
       </div>
@@ -80,7 +80,7 @@
               placeholder="Sequence"
               [value]="form.get('sequence')?.value || ''"
               [required]="true"
-              [feedback]="validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : undefined"
+              [errorText]="validationErrors()['sequence'] || ''"
               (valueChange)="onSequenceChange($event)">
             </modus-wc-text-input>
           </div>
@@ -169,16 +169,16 @@
           [options]="projectTypeOptions()"
           [value]="form.get('projectType')?.value || ''"
           [required]="true"
-          [feedback]="validationErrors()['projectType'] ? { level: 'error', message: validationErrors()['projectType'] } : undefined"
+          [fullWidth]="true"
           (valueChange)="onProjectTypeChange($event)">
         </modus-wc-select>
       </div>
 
       <!-- General Contractor - Column 2 -->
       <div class="form-field">
-        <label class="field-label">General Contractor</label>
         <div class="contact-input-wrapper">
           <modus-wc-text-input
+            label="General Contractor"
             placeholder="Enter or select general contractor"
             [value]="generalContractor()"
             (valueChange)="onGeneralContractorInput($event)"

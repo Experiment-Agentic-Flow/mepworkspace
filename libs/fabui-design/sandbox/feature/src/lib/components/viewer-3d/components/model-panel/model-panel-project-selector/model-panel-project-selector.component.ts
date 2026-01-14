@@ -1,12 +1,12 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'fabui-model-panel-project-selector',
   standalone: true,
-  imports: [CommonModule, ModusWcSelect],
+  imports: [CommonModule, ModusWcSelectComponent],
   template: `
     <div class="project-selector-container">
       <label class="project-selector-label">
@@ -16,11 +16,12 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
       
       <modus-wc-select
         class="project-select"
-        size="sm"
+        size="md"
         [options]="projectOptions()"
         [value]="selectedProjectId()"
         (valueChange)="onProjectChange($event)"
-        [disabled]="loadingProjects()">
+        [disabled]="loadingProjects()"
+        [fullWidth]="true">
       </modus-wc-select>
       
       @if (loadingProjects()) {
@@ -58,8 +59,9 @@ export class ModelPanelProjectSelectorComponent {
   });
   
   onProjectChange(event: any): void {
-    // Extract value from Modus select event
-    const projectId = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    // Extract value from custom select component event
+    // The custom component emits: { detail: { value: string } }
+    const projectId = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
     
     if (!projectId) return;
     

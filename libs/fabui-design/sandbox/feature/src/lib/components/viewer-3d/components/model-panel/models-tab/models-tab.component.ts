@@ -1,12 +1,12 @@
 import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FSObject } from 'trimble-connect-sdk';
 
 @Component({
   selector: 'fabui-models-tab',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcTextInput],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent],
   template: `
     <div class="tab-content">
       <div class="content-header">
@@ -38,7 +38,7 @@ import { FSObject } from 'trimble-connect-sdk';
         <!-- Search bar -->
         <div class="search-bar">
           <modus-wc-text-input
-            size="sm"
+            size="md"
             placeholder="Search models..."
             [value]="searchTerm()"
             (valueChange)="onSearchChange($event)">
@@ -197,7 +197,9 @@ export class ModelsTabComponent {
   });
   
   onSearchChange(event: any): void {
-    const value = typeof event === 'string' ? event : (event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event);
+    const value = typeof event === 'string' 
+      ? event 
+      : (event.detail?.value ?? event.detail ?? event.target?.value ?? '');
     this.localSearchTerm.set(value);
     this.searchChanged.emit(value);
   }

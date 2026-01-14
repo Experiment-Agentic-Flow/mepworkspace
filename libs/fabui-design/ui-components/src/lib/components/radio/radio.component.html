@@ -1,0 +1,18 @@
+<label [class]="radioClasses()" [class.modus-radio--disabled]="isDisabled()">
+  <input
+    type="radio"
+    [name]="name()"
+    [value]="value()"
+    [checked]="internalChecked()"
+    [disabled]="isDisabled()"
+    (change)="onToggle()"
+    class="modus-radio-input">
+  <span class="modus-radio-circle">
+    @if (internalChecked()) {
+      <span class="modus-radio-dot"></span>
+    }
+  </span>
+  @if (label()) {
+    <span class="modus-radio-label">{{ label() }}</span>
+  }
+</label>

@@ -131,8 +131,29 @@ $danger-color: #da212c;
   }
   
   .filters-section {
+    display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+    gap: 6px; // Reduced from 8px for tighter spacing
+    
+    // Make select components fit content and wrap when needed
+    modus-wc-select {
+      flex: 0 0 auto; // Changed from 0 1 auto to prevent flex shrinking
+      width: fit-content !important; // Force fit-content to wrap button
+      margin: 0; // Ensure no default margins
+      padding: 0; // Ensure no default padding
+      vertical-align: top; // Align to top for consistent spacing
+      
+      // Remove fixed widths - let content determine width
+      &:nth-child(1),
+      &:nth-child(2),
+      &:nth-child(3),
+      &:nth-child(4) {
+        width: fit-content !important;
+        min-width: 120px;
+      }
+    }
   }
   
   .filter-select {
@@ -209,78 +230,25 @@ $danger-color: #da212c;
     gap: 8px;
   }
   
-  .auto-select-toggle {
+  .auto-select-wrapper {
     display: flex;
-    align-items: center;
+    align-items: center; // Vertically center all items
     gap: 8px;
-    font-size: 13px;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-    cursor: pointer;
-    user-select: none;
     white-space: nowrap;
-    position: relative;
     
-    .toggle-label {
-      font-size: 13px;
+    .auto-select-label {
+      font-size: 0.75rem; // Reduced from 13px to 12px for smaller variant
       color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-weight: 500;
+      user-select: none;
+      display: flex;
+      align-items: center; // Vertically center text
+      line-height: normal; // Use normal line height
     }
     
-    // Hide the default checkbox
-    .toggle-input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    
-    // Slider toggle switch
-    .toggle-slider {
-      position: relative;
-      display: inline-block;
-      width: 36px;
-      height: 20px;
-      background: var(--modus-wc-color-base-400, #d1d5db);
-      border-radius: 20px;
-      transition: background-color 0.3s ease;
-      flex-shrink: 0;
-      
-      // Slider knob
-      &::before {
-        content: '';
-        position: absolute;
-        width: 16px;
-        height: 16px;
-        left: 2px;
-        top: 2px;
-        background: white;
-        border-radius: 50%;
-        transition: transform 0.3s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-      }
-    }
-    
-    // Checked state
-    .toggle-input:checked + .toggle-slider {
-      background: $primary-color;
-      
-      &::before {
-        transform: translateX(16px);
-      }
-    }
-    
-    // Focus state
-    .toggle-input:focus + .toggle-slider {
-      box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
-    }
-    
-    // Hover state
-    &:hover .toggle-slider {
-      background: var(--modus-wc-color-base-500, #9ca3af);
-    }
-    
-    &:hover .toggle-input:checked + .toggle-slider {
-      background: darken($primary-color, 5%);
+    modus-wc-switch {
+      display: inline-flex;
+      align-items: center;
     }
   }
   
@@ -980,7 +948,7 @@ $danger-color: #da212c;
   .bom-toolbar {
     .filters-section {
       order: 1;
-      flex-basis: 100%;
+      flex-wrap: wrap; // Allow filters to wrap to next row if needed
     }
     
     .group-section {

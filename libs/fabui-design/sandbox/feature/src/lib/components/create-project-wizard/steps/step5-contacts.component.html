@@ -6,9 +6,9 @@
     <div class="contacts-grid">
       <!-- Project Manager -->
       <div class="form-field">
-        <label class="field-label">Project Manager</label>
         <div class="contact-input-wrapper">
           <modus-wc-text-input
+            label="Project Manager"
             placeholder="Enter or select project manager"
             [value]="projectManager()"
             (valueChange)="onContactInput('pm', $event)"
@@ -36,9 +36,9 @@
 
       <!-- Shop Foreman -->
       <div class="form-field">
-        <label class="field-label">Shop Foreman</label>
         <div class="contact-input-wrapper">
           <modus-wc-text-input
+            label="Shop Foreman"
             placeholder="Enter or select shop foreman"
             [value]="shopForeman()"
             (valueChange)="onContactInput('foreman', $event)"
@@ -66,9 +66,9 @@
 
       <!-- Site Superintendent -->
       <div class="form-field">
-        <label class="field-label">Site Superintendent</label>
         <div class="contact-input-wrapper">
           <modus-wc-text-input
+            label="Site Superintendent"
             placeholder="Enter or select site superintendent"
             [value]="siteSuperintendent()"
             (valueChange)="onContactInput('superintendent', $event)"

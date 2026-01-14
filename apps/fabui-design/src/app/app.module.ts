@@ -32,7 +32,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -80,7 +79,6 @@ import {
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
     TranslocoLocaleModule,
-    ModusAngularComponentsModule, // Modus 2.0 component registration
     FabuiLayoutComponent, // FAB UI-specific layout
     ConnectionInterruptedComponent, // Network connection status
   ],

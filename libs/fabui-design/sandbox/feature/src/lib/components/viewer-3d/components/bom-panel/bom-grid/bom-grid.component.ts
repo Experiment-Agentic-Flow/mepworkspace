@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { ModusWcButton, ModusWcBadge, ModusWcCheckbox, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool } from '../bom.models';
 
 @Component({
@@ -10,10 +10,12 @@ import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPa
   imports: [
     CommonModule,
     DxDataGridModule,
-    ModusWcButton,
-    ModusWcBadge,
-    ModusWcCheckbox,
-    ModusWcSelect,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
+    ModusWcCheckboxComponent,
+    ModusWcSelectComponent,
+    ModusWcTextInputComponent,
+    ModusWcSwitchComponent,
   ],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
@@ -95,6 +97,16 @@ export class BomGridComponent implements OnInit {
     { value: 'workPackage', label: 'Work Package' },
     { value: 'spool', label: 'Assembly' },
     { value: 'assembly', label: 'Sub-Assembly' },
+  ];
+  
+  // Load size options
+  loadSizeOptions = [
+    { value: '100', label: '100 items' },
+    { value: '500', label: '500 items' },
+    { value: '1000', label: '1,000 items' },
+    { value: '2000', label: '2,000 items' },
+    { value: '5000', label: '5,000 items' },
+    { value: '10000', label: '10,000 items' },
   ];
   
   // Computed: Filtered items
@@ -204,42 +216,44 @@ export class BomGridComponent implements OnInit {
   
   // Event handlers
   onSearchChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
     this.searchTerm.set(value);
   }
   
   onCategoryFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterCategory.set(value as BOMCategory | 'all');
   }
   
   onWorkPackageFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterWorkPackage.set(value);
   }
   
   onSpoolFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterSpool.set(value);
   }
   
   onStatusFilterChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'all';
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterStatus.set(value as BOMItemStatus | 'all');
   }
   
   onGroupByChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? 'none';
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'none';
     this.groupBy.set(value);
     this.applyGrouping();
   }
   
-  onAutoSelectToggle(): void {
-    this.autoSelectToggled.emit(!this.autoSelectEnabled);
+  onAutoSelectToggle(event?: any): void {
+    const checked = event?.detail?.checked ?? event?.target?.checked ?? !this.autoSelectEnabled;
+    this.autoSelectEnabled = checked; // Update local state
+    this.autoSelectToggled.emit(checked);
   }
   
   onDataLoadCountChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value;
+    const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value;
     this.dataLoadCountChanged.emit(+value);
   }
   

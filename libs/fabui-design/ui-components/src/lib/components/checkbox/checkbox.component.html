@@ -1,0 +1,26 @@
+<div class="modus-checkbox-wrapper">
+  <label [class]="checkboxClasses()" [class.modus-checkbox--disabled]="isDisabled()">
+    <input
+      type="checkbox"
+      [checked]="internalChecked()"
+      [disabled]="isDisabled()"
+      [attr.indeterminate]="internalIndeterminate() ? '' : null"
+      (change)="onToggle()"
+      class="modus-checkbox-input">
+    <span class="modus-checkbox-box">
+      @if (internalIndeterminate()) {
+        <i class="modus-icons modus-checkbox-indeterminate">remove</i>
+      } @else if (internalChecked()) {
+        <i class="modus-icons modus-checkbox-checkmark">check</i>
+      }
+    </span>
+    @if (label()) {
+      <span class="modus-checkbox-label">{{ label() }}</span>
+    }
+  </label>
+  @if (errorText()) {
+    <div class="modus-checkbox-error" role="alert">
+      {{ errorText() }}
+    </div>
+  }
+</div>

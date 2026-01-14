@@ -1,0 +1,9 @@
+// Dark Mode Overrides
+// Applied via :host-context([data-theme='modus-modern-dark'])
+
+// Dark mode context selector
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  // Component-specific dark mode overrides will be added here
+  // Each component can extend this file or add its own dark mode styles
+}

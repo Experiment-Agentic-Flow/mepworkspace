@@ -1,11 +1,11 @@
 import { Component, computed, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-tags-section',
   standalone: true,
-  imports: [CommonModule, ModusWcButton],
+  imports: [CommonModule, ModusWcButtonComponent],
   templateUrl: './tags-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
 })

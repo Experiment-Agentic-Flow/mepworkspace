@@ -1,6 +1,6 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { TagStandardsService, TagCategory, TagType } from '../../services/tag-standards.service';
 
 /**
@@ -13,7 +13,7 @@ import { TagStandardsService, TagCategory, TagType } from '../../services/tag-st
 @Component({
   selector: 'fabui-tag-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge],
+  imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (tagType()) {
