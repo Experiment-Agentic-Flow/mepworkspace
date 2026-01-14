@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
@@ -26,7 +26,7 @@ export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly mepAuthenticationApi = inject(AuthenticateApi);
 
-  private readonly DEFAULT_BOTTOM_PANEL_SIZE = 30;
+  defaultBottomPanelSize = input<number>(30);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
   gridItemCount = signal<number>(0);
@@ -36,7 +36,7 @@ export class EstimateCloseoutCostAllocationComponent {
 
   constructor() {
     const savedSize = this.localStorageService.get<number>(this.storageKey);
-    this.bottomPanelSize = savedSize ?? this.DEFAULT_BOTTOM_PANEL_SIZE;
+    this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize();
   }
 
   onDragEnd(event: { sizes: number[] }): void {
