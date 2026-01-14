@@ -1,0 +1,141 @@
+// Modus CSS Variables
+// Extracted from apps/fabui/src/styles.scss
+// These variables are used throughout all components for consistent theming
+
+// ========================================
+//   COLOR TOKENS
+// ========================================
+
+// Base Colors
+:root {
+  --modus-wc-color-base-page: #f9fafb;
+  --modus-wc-color-base-100: #fff;
+  --modus-wc-color-base-200: #f1f1f6;
+  --modus-wc-color-base-300: #e0e1e9;
+  --modus-wc-color-base-content: #252a2e;
+  --modus-wc-color-base-content-secondary: #6a6e79;
+  
+  // Primary Colors
+  --modus-wc-color-primary: #0063a3;
+  --modus-wc-color-primary-pale: rgba(0, 99, 163, 0.1);
+  
+  // Secondary Colors
+  --modus-wc-color-secondary: #fbad26;
+  --modus-wc-color-secondary-pale: rgba(251, 173, 38, 0.1);
+  
+  // Tertiary Colors
+  --modus-wc-color-tertiary: #6a6e79;
+  --modus-wc-color-tertiary-pale: rgba(106, 110, 121, 0.1);
+  
+  // Semantic Colors
+  --modus-wc-color-success: #1e8a44;
+  --modus-wc-color-success-pale: rgba(30, 138, 68, 0.1);
+  --modus-wc-color-warning: #e87722;
+  --modus-wc-color-warning-pale: rgba(232, 119, 34, 0.1);
+  --modus-wc-color-danger: #da212c;
+  --modus-wc-color-danger-pale: rgba(218, 33, 44, 0.1);
+  
+  // Trimble Blue
+  --modus-wc-color-trimble-blue: #0063a3;
+  --modus-wc-color-blue-pale: #dcedf9;
+  --modus-wc-color-blue-dark: #0e416c;
+  --modus-wc-color-blue-hover: #004d7f;
+  --modus-wc-color-blue-active: #003d66;
+  
+  // Gray Scale
+  --modus-wc-color-gray-0: #e0e1e9;
+  --modus-wc-color-gray-1: #cbcdd6;
+  --modus-wc-color-gray-2: #b7b9c3;
+  --modus-wc-color-gray-3: #a3a5b0;
+  --modus-wc-color-gray-4: #8f919d;
+  --modus-wc-color-gray-5: #7b7d8a;
+  --modus-wc-color-gray-6: #6a6e79;
+  --modus-wc-color-gray-7: #5a5d68;
+  --modus-wc-color-gray-8: #464b52;
+  --modus-wc-color-gray-9: #353a40;
+  
+  // Hover/Active state colors derived from semantic colors
+  --modus-wc-color-secondary-hover: #e99d1f;
+  --modus-wc-color-secondary-active: #d68d18;
+  --modus-wc-color-success-hover: #1a7739;
+  --modus-wc-color-success-active: #15642e;
+  --modus-wc-color-warning-hover: #d1681e;
+  --modus-wc-color-warning-active: #ba591a;
+  --modus-wc-color-danger-hover: #c41d27;
+  --modus-wc-color-danger-active: #ae1922;
+  
+  // Button Variables
+  --modus-wc-button-height: 2.5rem;
+  --modus-wc-button-min-height: 2.5rem;
+  --modus-wc-button-padding: 0.5rem 1rem;
+  --modus-wc-button-font-size: 0.875rem;
+  --modus-wc-button-font-weight: 600;
+  --modus-wc-button-border-radius: 0.25rem;
+  --modus-wc-button-display: inline-flex;
+  --modus-wc-button-align-items: center;
+  --modus-wc-button-justify-content: center;
+  
+  // Input Variables
+  --modus-wc-input-height-sm: 1.75rem;
+  --modus-wc-input-height-md: 2.5rem; // 40px - standard input height for md size
+  --modus-wc-input-height-lg: 3rem;
+  --modus-wc-input-padding: 0.5rem 0.75rem;
+  --modus-wc-input-font-size: 0.875rem;
+  --modus-wc-input-border-radius: 0.375rem;
+  --modus-wc-input-border-width: 1px;
+  --modus-wc-input-border-color: var(--modus-wc-color-base-300);
+  
+  // Line Heights
+  --modus-wc-line-height-sm: 0.875rem;
+  --modus-wc-line-height-md: 1rem;
+  --modus-wc-line-height-lg: 1.25rem;
+  
+  // Spacing
+  --modus-wc-spacing-xs: 0.25rem;
+  --modus-wc-spacing-sm: 0.5rem;
+  --modus-wc-spacing-md: 1rem;
+  --modus-wc-spacing-lg: 1.5rem;
+  --modus-wc-spacing-xl: 2rem;
+  
+  // Shadows
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.24);
+  
+  // Transitions
+  --modus-wc-transition-duration: 0.2s;
+  --modus-wc-transition-timing: ease;
+}
+
+// Light Mode Overrides
+:root[data-theme='modus-modern-light'],
+:root[data-theme='modus-classic-light'] {
+  --modus-wc-color-base-page: #f9fafb;
+  --modus-wc-color-base-100: #fff;
+  --modus-wc-color-base-200: #f1f1f6;
+  --modus-wc-color-base-300: #e0e1e9;
+  --modus-wc-color-base-content: #252a2e;
+  --modus-wc-color-base-content-secondary: #6a6e79;
+  
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+
+// Dark Mode Overrides
+:root[data-theme='modus-modern-dark'],
+:root[data-theme='modus-classic-dark'] {
+  --modus-wc-color-base-page: #171c1e;
+  --modus-wc-color-base-100: #252a2e;
+  --modus-wc-color-base-200: #353a40;
+  --modus-wc-color-base-300: #464b52;
+  --modus-wc-color-base-content: #f1f1f6;
+  --modus-wc-color-base-content-secondary: #b7b9c3;
+  
+  --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --fab-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --fab-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --fab-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.6);
+}

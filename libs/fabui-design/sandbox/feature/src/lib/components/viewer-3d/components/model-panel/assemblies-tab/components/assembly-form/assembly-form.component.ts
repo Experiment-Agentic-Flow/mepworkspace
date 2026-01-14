@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ModusWcButton, ModusWcTextInput, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DomainType, IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -18,9 +18,9 @@ export interface AssemblyFormData {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ModusWcButton,
-    ModusWcTextInput,
-    ModusWcSelect
+    ModusWcButtonComponent,
+    ModusWcTextInputComponent,
+    ModusWcSelectComponent
   ],
   template: `
     <div class="assembly-form" [class.disabled]="!canCreate()">

@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcBadge, ModusWcTextInput, ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DomainType, getNextAssemblyColor, ASSEMBLY_COLORS } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyFormData } from '../assembly-form/assembly-form.component';
 
@@ -16,14 +16,14 @@ export interface BatchAssemblyGroup {
 @Component({
   selector: 'fabui-batch-mode',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcTextInput, ModusWcCheckbox],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent],
   template: `
     <div class="batch-mode-panel">
       <!-- Header -->
       <div class="batch-header">
         <div class="header-left">
           <modus-wc-checkbox
-            [value]="batchModeEnabled()"
+            [checked]="batchModeEnabled()"
             (checkboxClick)="toggleBatchMode()">
           </modus-wc-checkbox>
           <span class="header-title">Batch Mode</span>

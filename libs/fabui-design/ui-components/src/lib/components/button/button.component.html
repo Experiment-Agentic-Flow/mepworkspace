@@ -1,0 +1,11 @@
+<button
+  [class]="buttonClasses()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
+  [attr.aria-pressed]="pressed() ? 'true' : null"
+  (click)="onClick($event)"
+  (keydown)="onKeyDown($event)"
+  type="button">
+  <ng-content></ng-content>
+</button>

@@ -7,7 +7,7 @@ import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui-design/pro
 import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectDetailsHeaderComponent } from './project-details-header/project-details-header.component';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-project-details',
@@ -16,8 +16,8 @@ import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-
     CommonModule,
     ProjectDetailsSidebarComponent,
     ProjectDetailsHeaderComponent,
-    ModusWcButton,
-    ModusWcProgress,
+    ModusWcButtonComponent,
+    ModusWcProgressComponent,
   ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],

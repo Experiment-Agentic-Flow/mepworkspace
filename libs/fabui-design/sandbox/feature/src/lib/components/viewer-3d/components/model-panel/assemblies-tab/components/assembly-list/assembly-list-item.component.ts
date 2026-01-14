@@ -1,12 +1,12 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-assembly-list-item',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent],
   template: `
     <div 
       class="assembly-item"

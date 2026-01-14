@@ -1,6 +1,6 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 
 type StatusType = 'connected' | 'disconnected' | 'active' | 'inactive' | 'pending' | 'error' | 'warning' | 'success';
 
@@ -16,7 +16,7 @@ type StatusType = 'connected' | 'disconnected' | 'active' | 'inactive' | 'pendin
 @Component({
   selector: 'fabui-status-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge],
+  imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <modus-wc-badge [color]="badgeColor()" size="md">{{ label() }}</modus-wc-badge>

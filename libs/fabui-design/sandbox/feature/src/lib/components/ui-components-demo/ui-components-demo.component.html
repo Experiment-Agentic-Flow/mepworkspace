@@ -1,0 +1,801 @@
+<div class="ui-components-demo-container">
+  <div class="demo-header">
+    <h1>Modusy UI Components Demo</h1>
+    <p>Testing all Modusy UI components and their variations</p>
+  </div>
+
+  <div class="demo-section">
+    <h2>Buttons</h2>
+    <div class="demo-group">
+      <h3>Variants</h3>
+      <div class="button-row">
+        <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="onButtonClick()">
+          Fill Primary
+        </modus-wc-button>
+        <modus-wc-button color="primary" variant="outlined" size="md" (buttonClick)="onButtonClick()">
+          Outlined Primary
+        </modus-wc-button>
+        <modus-wc-button color="primary" variant="text" size="md" (buttonClick)="onButtonClick()">
+          Text Primary
+        </modus-wc-button>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Colors</h3>
+      <div class="button-row">
+        <modus-wc-button color="primary" variant="fill" size="md">Primary</modus-wc-button>
+        <modus-wc-button color="secondary" variant="fill" size="md">Secondary</modus-wc-button>
+        <modus-wc-button color="danger" variant="fill" size="md">Danger</modus-wc-button>
+        <modus-wc-button color="warning" variant="fill" size="md">Warning</modus-wc-button>
+        <modus-wc-button color="success" variant="fill" size="md">Success</modus-wc-button>
+        <modus-wc-button color="tertiary" variant="fill" size="md">Tertiary</modus-wc-button>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <div class="button-row">
+        <modus-wc-button color="primary" variant="fill" size="sm">Small</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md">Medium</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="lg">Large</modus-wc-button>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>States</h3>
+      <div class="button-row">
+        <modus-wc-button color="primary" variant="fill" size="md" [disabled]="true">Disabled</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" iconOnly="true" ariaLabel="Delete">
+          <i class="modus-icons">delete</i>
+        </modus-wc-button>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <p><strong>Button clicks:</strong> {{ buttonClickCount() }}</p>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Text Input</h2>
+    <div class="demo-group">
+      <modus-wc-text-input
+        label="Email"
+        placeholder="Enter your email"
+        [value]="textInputValue()"
+        (valueChange)="onTextInputChange($event)"
+        helperText="We'll never share your email"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-text-input
+        label="Search"
+        placeholder="Search..."
+        [includeSearchIcon]="true"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-text-input
+        label="With Error"
+        placeholder="Enter text"
+        errorText="This field is required"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-text-input
+        label="Disabled"
+        placeholder="Cannot edit"
+        [disabled]="true"
+        value="Disabled value"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Select Dropdown</h2>
+    <div class="demo-group">
+      <modus-wc-select
+        label="Country"
+        placeholder="Select a country"
+        [options]="countryOptions"
+        [value]="form.get('country')?.value || ''"
+        (valueChange)="onSelectChange($event)"
+        size="md">
+      </modus-wc-select>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-select
+        label="With Error"
+        placeholder="Select option"
+        [options]="countryOptions"
+        errorText="Please select a country"
+        size="md">
+      </modus-wc-select>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-select
+        label="Disabled"
+        placeholder="Cannot select"
+        [options]="countryOptions"
+        [disabled]="true"
+        value="us"
+        size="md">
+      </modus-wc-select>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Switch Toggle</h2>
+    <div class="demo-group">
+      <modus-wc-switch
+        [checked]="switchChecked()"
+        (switchClick)="onSwitchChange($event)"
+        label="Notifications: {{ switchChecked() ? 'On' : 'Off' }}"
+        ariaLabel="Enable notifications">
+      </modus-wc-switch>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-switch
+        [checked]="standaloneSwitch()"
+        (switchClick)="onStandaloneSwitchChange($event)"
+        label="Standalone: {{ standaloneSwitch() ? 'On' : 'Off' }}"
+        ariaLabel="Standalone switch">
+      </modus-wc-switch>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-switch
+        [checked]="true"
+        [disabled]="true"
+        label="Disabled (checked)"
+        ariaLabel="Disabled switch">
+      </modus-wc-switch>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Textarea</h2>
+    <div class="demo-group">
+      <modus-wc-textarea
+        label="Bio"
+        placeholder="Tell us about yourself"
+        [rows]="4"
+        [maxLength]="200"
+        helperText="Maximum 200 characters"
+        size="md">
+      </modus-wc-textarea>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-textarea
+        label="With Error"
+        placeholder="Enter text"
+        errorText="This field is required"
+        [rows]="3"
+        size="md">
+      </modus-wc-textarea>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-textarea
+        label="Disabled"
+        placeholder="Cannot edit"
+        [disabled]="true"
+        value="Disabled textarea content"
+        [rows]="3"
+        size="md">
+      </modus-wc-textarea>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Checkbox</h2>
+    <div class="demo-group">
+      <modus-wc-checkbox
+        label="I agree to the terms and conditions"
+        [checked]="checkboxChecked()"
+        (checkboxClick)="onCheckboxChange($event)"
+        size="md">
+      </modus-wc-checkbox>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-checkbox
+        label="Select all"
+        [checked]="checkboxChecked()"
+        [indeterminate]="checkboxIndeterminate()"
+        (checkboxClick)="onCheckboxChange($event)"
+        size="md">
+      </modus-wc-checkbox>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-checkbox
+        label="Disabled checkbox"
+        [checked]="true"
+        [disabled]="true"
+        size="md">
+      </modus-wc-checkbox>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Radio Buttons</h2>
+    <div class="demo-group">
+      <modus-wc-radio
+        name="demo-radio"
+        value="option1"
+        label="Option 1"
+        [checked]="radioValue() === 'option1'"
+        (radioClick)="onRadioChange($event)"
+        size="md">
+      </modus-wc-radio>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-radio
+        name="demo-radio"
+        value="option2"
+        label="Option 2"
+        [checked]="radioValue() === 'option2'"
+        (radioClick)="onRadioChange($event)"
+        size="md">
+      </modus-wc-radio>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-radio
+        name="demo-radio"
+        value="option3"
+        label="Option 3"
+        [checked]="radioValue() === 'option3'"
+        (radioClick)="onRadioChange($event)"
+        size="md">
+      </modus-wc-radio>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-radio
+        name="demo-radio-disabled"
+        value="disabled"
+        label="Disabled option"
+        [checked]="false"
+        [disabled]="true"
+        size="md">
+      </modus-wc-radio>
+    </div>
+
+    <p><strong>Selected:</strong> {{ radioValue() }}</p>
+  </div>
+
+  <div class="demo-section">
+    <h2>Number Input</h2>
+    <div class="demo-group">
+      <modus-wc-number-input
+        label="Quantity"
+        [value]="numberValue()"
+        [min]="1"
+        [max]="100"
+        [step]="1"
+        helperText="Enter a number between 1 and 100"
+        (valueChange)="onNumberChange($event)"
+        size="md">
+      </modus-wc-number-input>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-number-input
+        label="With Error"
+        [value]="null"
+        [min]="0"
+        [max]="50"
+        errorText="Value must be between 0 and 50"
+        size="md">
+      </modus-wc-number-input>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-number-input
+        label="Disabled"
+        [value]="25"
+        [disabled]="true"
+        size="md">
+      </modus-wc-number-input>
+    </div>
+
+    <p><strong>Current value:</strong> {{ numberValue() }}</p>
+  </div>
+
+  <div class="demo-section">
+    <h2>Date Input</h2>
+    <div class="demo-group">
+      <modus-wc-date
+        label="Start Date"
+        placeholder="Select a date"
+        [value]="dateValue()"
+        (valueChange)="onDateChange($event)"
+        helperText="Select a start date"
+        size="md">
+      </modus-wc-date>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-date
+        label="With Error"
+        placeholder="Select a date"
+        errorText="Date is required"
+        size="md">
+      </modus-wc-date>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-date
+        label="Disabled"
+        placeholder="Cannot select"
+        [disabled]="true"
+        value="2024-01-15"
+        size="md">
+      </modus-wc-date>
+    </div>
+
+    <p><strong>Selected date:</strong> {{ dateValue() || 'None' }}</p>
+  </div>
+
+  <div class="demo-section">
+    <h2>Badge</h2>
+    <div class="demo-group">
+      <h3>Colors</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-badge color="primary">Primary</modus-wc-badge>
+        <modus-wc-badge color="secondary">Secondary</modus-wc-badge>
+        <modus-wc-badge color="success">Success</modus-wc-badge>
+        <modus-wc-badge color="warning">Warning</modus-wc-badge>
+        <modus-wc-badge color="danger">Danger</modus-wc-badge>
+        <modus-wc-badge color="tertiary">Tertiary</modus-wc-badge>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-badge color="primary" size="sm">Small</modus-wc-badge>
+        <modus-wc-badge color="primary" size="md">Medium</modus-wc-badge>
+        <modus-wc-badge color="primary" size="lg">Large</modus-wc-badge>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Variants</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-badge color="primary" variant="filled">Filled</modus-wc-badge>
+        <modus-wc-badge color="primary" variant="text">Text</modus-wc-badge>
+        <modus-wc-badge color="primary" variant="outlined">Outlined</modus-wc-badge>
+        <modus-wc-badge color="primary" variant="counter">5</modus-wc-badge>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Counter Sizes</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-badge color="primary" variant="counter" size="sm">5</modus-wc-badge>
+        <modus-wc-badge color="primary" variant="counter" size="md">5</modus-wc-badge>
+        <modus-wc-badge color="primary" variant="counter" size="lg">5</modus-wc-badge>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Progress Bar</h2>
+    <div class="demo-group">
+      <h3>Colors</h3>
+      <modus-wc-progress [value]="progressValue()" color="primary" style="margin-bottom: 1rem;"></modus-wc-progress>
+      <modus-wc-progress [value]="progressValue()" color="success" style="margin-bottom: 1rem;"></modus-wc-progress>
+      <modus-wc-progress [value]="progressValue()" color="warning" style="margin-bottom: 1rem;"></modus-wc-progress>
+      <modus-wc-progress [value]="progressValue()" color="danger" style="margin-bottom: 1rem;"></modus-wc-progress>
+    </div>
+
+    <div class="demo-group">
+      <h3>With Text</h3>
+      <modus-wc-progress [value]="75" text="75% Complete" color="primary"></modus-wc-progress>
+    </div>
+
+    <div class="demo-group">
+      <h3>Indeterminate</h3>
+      <modus-wc-progress [indeterminate]="true" color="primary"></modus-wc-progress>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <modus-wc-progress [value]="50" color="primary" size="default" style="margin-bottom: 1rem;"></modus-wc-progress>
+      <modus-wc-progress [value]="50" color="primary" size="small"></modus-wc-progress>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-button color="primary" variant="outlined" size="sm" (buttonClick)="increaseProgress()">
+        Increase Progress
+      </modus-wc-button>
+      <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="decreaseProgress()" style="margin-left: 8px;">
+        Decrease Progress
+      </modus-wc-button>
+      <p style="margin-top: 8px;"><strong>Value:</strong> {{ progressValue() }}%</p>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Alert</h2>
+    <div class="demo-group">
+      <modus-wc-alert type="info" message="This is an informational message."></modus-wc-alert>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-alert type="success" message="Operation completed successfully!"></modus-wc-alert>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-alert type="warning" message="Please review your input before submitting."></modus-wc-alert>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-alert type="error" message="An error occurred. Please try again."></modus-wc-alert>
+    </div>
+
+    <div class="demo-group">
+      <modus-wc-alert 
+        type="info" 
+        message="This alert can be dismissed." 
+        [dismissible]="true"
+        (dismissed)="onAlertDismiss()">
+      </modus-wc-alert>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Icon</h2>
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <modus-wc-icon name="home" size="xs"></modus-wc-icon>
+        <modus-wc-icon name="home" size="sm"></modus-wc-icon>
+        <modus-wc-icon name="home" size="md"></modus-wc-icon>
+        <modus-wc-icon name="home" size="lg"></modus-wc-icon>
+        <modus-wc-icon name="home" size="xl"></modus-wc-icon>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Common Icons</h3>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-icon name="home" size="md"></modus-wc-icon>
+        <modus-wc-icon name="settings" size="md"></modus-wc-icon>
+        <modus-wc-icon name="person" size="md"></modus-wc-icon>
+        <modus-wc-icon name="search" size="md"></modus-wc-icon>
+        <modus-wc-icon name="add" size="md"></modus-wc-icon>
+        <modus-wc-icon name="delete" size="md"></modus-wc-icon>
+        <modus-wc-icon name="edit" size="md"></modus-wc-icon>
+        <modus-wc-icon name="check_circle" size="md"></modus-wc-icon>
+        <modus-wc-icon name="error" size="md"></modus-wc-icon>
+        <modus-wc-icon name="warning" size="md"></modus-wc-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Loader</h2>
+    <div class="demo-group">
+      <h3>Colors</h3>
+      <div style="display: flex; gap: 24px; align-items: center;">
+        <modus-wc-loader color="primary" size="md"></modus-wc-loader>
+        <modus-wc-loader color="secondary" size="md"></modus-wc-loader>
+        <modus-wc-loader color="success" size="md"></modus-wc-loader>
+        <modus-wc-loader color="warning" size="md"></modus-wc-loader>
+        <modus-wc-loader color="danger" size="md"></modus-wc-loader>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <div style="display: flex; gap: 24px; align-items: center;">
+        <modus-wc-loader color="primary" size="sm"></modus-wc-loader>
+        <modus-wc-loader color="primary" size="md"></modus-wc-loader>
+        <modus-wc-loader color="primary" size="lg"></modus-wc-loader>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Skeleton</h2>
+    <div class="demo-group">
+      <h3>Default Rectangle</h3>
+      <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 400px;">
+        <modus-wc-skeleton aria-label="Loading content"></modus-wc-skeleton>
+        <modus-wc-skeleton height="1rem" width="80%" aria-label="Loading title"></modus-wc-skeleton>
+        <modus-wc-skeleton height="0.75rem" width="60%" aria-label="Loading subtitle"></modus-wc-skeleton>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Custom Sizes</h3>
+      <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 400px;">
+        <modus-wc-skeleton height="50px" width="200px" aria-label="Loading tile"></modus-wc-skeleton>
+        <modus-wc-skeleton height="2rem" width="100%" aria-label="Loading block"></modus-wc-skeleton>
+        <modus-wc-skeleton height="1.5rem" width="150px" aria-label="Loading text"></modus-wc-skeleton>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Circle Shape</h3>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <modus-wc-skeleton shape="circle" height="3rem" width="3rem" aria-label="Loading avatar"></modus-wc-skeleton>
+        <modus-wc-skeleton shape="circle" height="4rem" width="4rem" aria-label="Loading large avatar"></modus-wc-skeleton>
+        <modus-wc-skeleton shape="circle" height="2rem" width="2rem" aria-label="Loading small avatar"></modus-wc-skeleton>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Card Layout Example</h3>
+      <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 300px; padding: 1rem; border: 1px solid var(--modus-wc-color-base-300); border-radius: 8px;">
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <modus-wc-skeleton shape="circle" height="3rem" width="3rem" aria-label="Loading avatar"></modus-wc-skeleton>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1;">
+            <modus-wc-skeleton height="1rem" width="70%" aria-label="Loading name"></modus-wc-skeleton>
+            <modus-wc-skeleton height="0.75rem" width="40%" aria-label="Loading subtitle"></modus-wc-skeleton>
+          </div>
+        </div>
+        <modus-wc-skeleton height="6rem" width="100%" aria-label="Loading main content"></modus-wc-skeleton>
+        <div style="display: flex; gap: 0.5rem;">
+          <modus-wc-skeleton height="1.5rem" width="4rem" aria-label="Loading button"></modus-wc-skeleton>
+          <modus-wc-skeleton height="1.5rem" width="4rem" aria-label="Loading button"></modus-wc-skeleton>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Tabs</h2>
+    <div class="demo-group">
+      <h3>With Icons</h3>
+      <modus-wc-tabs
+        [tabs]="tabs"
+        [activeTabIndex]="activeTabIndex()"
+        size="md"
+        (tabChange)="onTabChange($event)">
+      </modus-wc-tabs>
+      <p style="margin-top: 1rem;"><strong>Active tab:</strong> {{ tabs[activeTabIndex()]?.label }}</p>
+    </div>
+
+    <div class="demo-group">
+      <h3>Without Icons</h3>
+      <modus-wc-tabs
+        [tabs]="tabsNoIcons"
+        [activeTabIndex]="0"
+        size="md"
+        (tabChange)="onTabChange($event)">
+      </modus-wc-tabs>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <modus-wc-tabs
+        [tabs]="tabsNoIcons"
+        [activeTabIndex]="0"
+        size="sm"
+        (tabChange)="onTabChange($event)">
+      </modus-wc-tabs>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Chip</h2>
+    <div class="demo-group">
+      <h3>Variants</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-chip label="Filled Chip" variant="filled" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Outlined Chip" variant="outlined" size="md"></modus-wc-chip>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>With Remove Button</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-chip label="Removable" [showRemove]="true" (chipClose)="onChipClose()" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Active Chip" [showRemove]="true" [active]="true" (chipClose)="onChipClose()" size="md"></modus-wc-chip>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-chip label="Small" size="sm"></modus-wc-chip>
+        <modus-wc-chip label="Medium" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Large" size="lg"></modus-wc-chip>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Shapes</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-chip label="Rounded" shape="rounded" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Circle" shape="circle" size="md"></modus-wc-chip>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Tooltip</h2>
+    <div class="demo-group">
+      <h3>Positions</h3>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 2rem;">
+        <modus-wc-tooltip text="Top tooltip" position="top">
+          <modus-wc-button color="primary" variant="outlined" size="md">Top</modus-wc-button>
+        </modus-wc-tooltip>
+        <modus-wc-tooltip text="Bottom tooltip" position="bottom">
+          <modus-wc-button color="primary" variant="outlined" size="md">Bottom</modus-wc-button>
+        </modus-wc-tooltip>
+        <modus-wc-tooltip text="Left tooltip" position="left">
+          <modus-wc-button color="primary" variant="outlined" size="md">Left</modus-wc-button>
+        </modus-wc-tooltip>
+        <modus-wc-tooltip text="Right tooltip" position="right">
+          <modus-wc-button color="primary" variant="outlined" size="md">Right</modus-wc-button>
+        </modus-wc-tooltip>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>Modal</h2>
+    <div class="demo-group">
+      <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="openModal()">
+        Open Modal
+      </modus-wc-button>
+    </div>
+
+    <modus-wc-modal
+      #demoModal
+      modal-id="demo-modal"
+      (close)="onModalClose()">
+      <span slot="header">Modal Title</span>
+      <div slot="content">
+        <p>This is the modal content. You can add any content here.</p>
+        <p>Click outside the modal or press ESC to close it.</p>
+      </div>
+      <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="demoModal?.closeModal()">
+          Cancel
+        </modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="demoModal?.closeModal()">
+          Confirm
+        </modus-wc-button>
+      </div>
+    </modus-wc-modal>
+  </div>
+
+  <div class="demo-section">
+    <h2>Reactive Forms Integration</h2>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <modus-wc-text-input
+          formControlName="email"
+          label="Email"
+          placeholder="Enter your email"
+          helperText="We'll never share your email"
+          [errorText]="form.get('email')?.hasError('required') ? 'Email is required' : form.get('email')?.hasError('email') ? 'Invalid email format' : ''"
+          size="md">
+        </modus-wc-text-input>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-text-input
+          formControlName="password"
+          label="Password"
+          placeholder="Enter password"
+          helperText="Minimum 8 characters"
+          [errorText]="form.get('password')?.hasError('required') ? 'Password is required' : form.get('password')?.hasError('minlength') ? 'Password must be at least 8 characters' : ''"
+          size="md">
+        </modus-wc-text-input>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-select
+          formControlName="country"
+          label="Country"
+          placeholder="Select a country"
+          [options]="countryOptions"
+          [errorText]="form.get('country')?.hasError('required') ? 'Country is required' : ''"
+          size="md">
+        </modus-wc-select>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-textarea
+          formControlName="bio"
+          label="Bio"
+          placeholder="Tell us about yourself"
+          [rows]="4"
+          [maxLength]="200"
+          helperText="Maximum 200 characters"
+          [errorText]="form.get('bio')?.hasError('required') ? 'Bio is required' : form.get('bio')?.hasError('maxlength') ? 'Bio must be 200 characters or less' : ''"
+          size="md">
+        </modus-wc-textarea>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-switch
+          formControlName="notifications"
+          label="Enable email notifications"
+          ariaLabel="Enable notifications">
+        </modus-wc-switch>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-checkbox
+          formControlName="terms"
+          label="I agree to the terms and conditions"
+          [errorText]="form.get('terms')?.hasError('required') ? 'You must agree to the terms' : ''"
+          size="md">
+        </modus-wc-checkbox>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-radio
+          name="plan"
+          value="basic"
+          label="Basic Plan"
+          formControlName="plan"
+          size="md">
+        </modus-wc-radio>
+        <modus-wc-radio
+          name="plan"
+          value="premium"
+          label="Premium Plan"
+          formControlName="plan"
+          size="md">
+        </modus-wc-radio>
+        <modus-wc-radio
+          name="plan"
+          value="enterprise"
+          label="Enterprise Plan"
+          formControlName="plan"
+          size="md">
+        </modus-wc-radio>
+      </div>
+
+      <div class="form-group">
+        <modus-wc-number-input
+          formControlName="quantity"
+          label="Quantity"
+          [min]="1"
+          [max]="100"
+          [step]="1"
+          helperText="Enter a number between 1 and 100"
+          [errorText]="form.get('quantity')?.hasError('required') ? 'Quantity is required' : form.get('quantity')?.hasError('min') ? 'Minimum value is 1' : form.get('quantity')?.hasError('max') ? 'Maximum value is 100' : ''"
+          size="md">
+        </modus-wc-number-input>
+      </div>
+
+      <div class="form-actions">
+        <modus-wc-button type="submit" color="primary" variant="fill" size="md">
+          Submit Form
+        </modus-wc-button>
+        <modus-wc-button type="button" color="secondary" variant="outlined" size="md" (buttonClick)="resetForm()">
+          Reset
+        </modus-wc-button>
+      </div>
+
+      <div class="form-status">
+        <p><strong>Form valid:</strong> {{ form.valid ? 'Yes' : 'No' }}</p>
+        <p><strong>Form value:</strong> {{ form.value | json }}</p>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface ContactsFormData {
   projectManager: string;
@@ -19,7 +19,7 @@ export interface SavedContact {
 @Component({
   selector: 'fabui-wizard-step5-contacts',
   standalone: true,
-  imports: [CommonModule, ModusWcTextInput],
+  imports: [CommonModule, ModusWcTextInputComponent],
   templateUrl: './step5-contacts.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

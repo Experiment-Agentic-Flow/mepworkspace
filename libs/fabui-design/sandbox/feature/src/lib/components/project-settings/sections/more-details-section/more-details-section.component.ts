@@ -2,12 +2,7 @@ import { Component, DestroyRef, effect, inject, input, OnInit, output } from '@a
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import {
-  ModusWcTextInput,
-  ModusWcTextarea,
-  ModusWcSelect,
-  ModusWcNumberInput,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDateBoxModule } from 'devextreme-angular';
 
 interface SelectOption {
@@ -46,10 +41,10 @@ interface MoreDetailsFormData {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ModusWcTextInput,
-    ModusWcTextarea,
-    ModusWcSelect,
-    ModusWcNumberInput,
+    ModusWcTextInputComponent,
+    ModusWcTextareaComponent,
+    ModusWcSelectComponent,
+    ModusWcNumberInputComponent,
     DxDateBoxModule,
   ],
   templateUrl: './more-details-section.component.html',

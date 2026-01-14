@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface BOMPart {
   id: string;
@@ -14,7 +14,7 @@ interface BOMPart {
 @Component({
   selector: 'fabui-bom-tab',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcProgress],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcProgressComponent],
   template: `
     <div class="tab-content">
       <div class="content-header">

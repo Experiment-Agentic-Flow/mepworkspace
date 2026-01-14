@@ -1,0 +1,47 @@
+{
+  "name": "ui-components",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/ui-components/src",
+  "prefix": "lib",
+  "tags": ["domain:fabui", "type:feature", "scope:lib"],
+  "projectType": "library",
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/fabui-design/ui-components/ng-package.json"
+      },
+      "configurations": {
+        "production": {
+          "tsConfig": "libs/fabui-design/ui-components/tsconfig.lib.prod.json"
+        },
+        "development": {
+          "tsConfig": "libs/fabui-design/ui-components/tsconfig.lib.json"
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui-design/ui-components/**/*.ts", "libs/fabui-design/ui-components/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui-design/ui-components/jest.config.ts",
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/fabui-design/src/styles", "trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-design-ui-components"]
+    }
+  }
+}

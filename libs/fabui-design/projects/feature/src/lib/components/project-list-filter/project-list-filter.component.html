@@ -45,10 +45,12 @@
     <!-- Sort By - Hidden in table view as table has its own sorting -->
     @if (viewMode() !== 'table') {
       <div class="custom-dropdown">
-        <button
-          type="button"
+        <modus-wc-button
           class="filter-dropdown-trigger"
-          (click)="toggleSortDropdown()">
+          variant="outlined"
+          color="tertiary"
+          size="md"
+          (buttonClick)="toggleSortDropdown()">
           <i class="modus-icons trigger-icon">sort</i>
           <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
           <i class="modus-icons expand-icon">
@@ -58,7 +60,7 @@
               expand_more
             }
           </i>
-        </button>
+        </modus-wc-button>
         @if (showSortDropdown()) {
           <div class="dropdown-menu">
             @for (option of sortOptions(); track option.value) {
@@ -78,8 +80,8 @@
     <div class="hide-completed-toggle">
       <modus-wc-checkbox
         label="Hide Completed"
-        [value]="hideCompleted()"
-        (valueChange)="toggleHideCompleted()">
+        [checked]="hideCompleted()"
+        (checkboxClick)="toggleHideCompleted()">
       </modus-wc-checkbox>
     </div>
 

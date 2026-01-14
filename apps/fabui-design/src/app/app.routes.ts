@@ -243,4 +243,22 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
+  {
+    path: 'sandbox/ui-components',
+    loadComponent: () =>
+      import('libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo-page.component').then(
+        (m) => m.UiComponentsDemoPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
 ];

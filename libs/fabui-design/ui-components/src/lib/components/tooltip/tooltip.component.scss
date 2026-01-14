@@ -1,0 +1,139 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+@import '../../styles/dark-mode';
+
+.modus-tooltip {
+  position: relative;
+  display: inline-block;
+  
+  &--visible {
+    .modus-tooltip-content {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
+}
+
+.modus-tooltip-trigger {
+  display: inline-block;
+  width: 100%;
+  
+  // Ensure child elements can receive events
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.modus-tooltip-content {
+  position: absolute;
+  z-index: 1000;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--modus-wc-color-gray-8, #353a40);
+  color: var(--modus-wc-color-base-100, #ffffff);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--modus-wc-transition-duration) var(--modus-wc-transition-timing),
+              visibility var(--modus-wc-transition-duration) var(--modus-wc-transition-timing);
+  
+  // Position variants
+  &--top {
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    
+    // Arrow
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-top-color: var(--modus-wc-color-gray-8, #353a40);
+    }
+  }
+  
+  &--bottom {
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    
+    // Arrow
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-bottom-color: var(--modus-wc-color-gray-8, #353a40);
+    }
+  }
+  
+  &--left {
+    right: calc(100% + 0.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    
+    // Arrow
+    &::after {
+      content: '';
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 4px solid transparent;
+      border-left-color: var(--modus-wc-color-gray-8, #353a40);
+    }
+  }
+  
+  &--right {
+    left: calc(100% + 0.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    
+    // Arrow
+    &::after {
+      content: '';
+      position: absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 4px solid transparent;
+      border-right-color: var(--modus-wc-color-gray-8, #353a40);
+    }
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .modus-tooltip-content {
+    background-color: var(--modus-wc-color-gray-3, #4a4f57);
+    color: var(--modus-wc-color-base-100, #ffffff);
+    
+    &--top::after {
+      border-top-color: var(--modus-wc-color-gray-3, #4a4f57);
+    }
+    
+    &--bottom::after {
+      border-bottom-color: var(--modus-wc-color-gray-3, #4a4f57);
+    }
+    
+    &--left::after {
+      border-left-color: var(--modus-wc-color-gray-3, #4a4f57);
+    }
+    
+    &--right::after {
+      border-right-color: var(--modus-wc-color-gray-3, #4a4f57);
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 
 /**
  * Automatic usage count badge component
@@ -12,7 +12,7 @@ import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-usage-count-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge],
+  imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <modus-wc-badge color="tertiary" size="md" variant="filled">{{ count() }} uses</modus-wc-badge>

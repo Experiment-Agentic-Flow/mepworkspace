@@ -4,130 +4,133 @@
   <div class="bom-toolbar" [class.collapsed]="toolbarCollapsed()">
     <!-- Search -->
     <div class="toolbar-section search-section">
-      <div class="search-input-wrapper">
-        <i class="modus-icons search-icon">search</i>
-        <input 
-          type="text"
-          class="search-input"
-          placeholder="Search by part #, name, material..."
-          [value]="searchTerm()"
-          (input)="onSearchChange($event)" />
-      </div>
+      <modus-wc-text-input
+        placeholder="Search by part #, name, material..."
+        [value]="searchTerm()"
+        (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
+        size="sm">
+      </modus-wc-text-input>
     </div>
     
     <!-- Collapse Toggle Button -->
-    <button 
-      class="toolbar-collapse-toggle"
-      [title]="toolbarCollapsed() ? 'Expand filters' : 'Collapse filters'"
-      (click)="toggleToolbarCollapse()">
+    <modus-wc-button
+      variant="icon"
+      button-style="borderless"
+      size="sm"
+      [attr.aria-label]="toolbarCollapsed() ? 'Expand filters' : 'Collapse filters'"
+      (buttonClick)="toggleToolbarCollapse()">
       <i class="modus-icons">{{ toolbarCollapsed() ? 'expand_more' : 'expand_less' }}</i>
-    </button>
+    </modus-wc-button>
     
     <!-- Collapsible Sections -->
     @if (!toolbarCollapsed()) {
       <!-- Filters -->
       <div class="toolbar-section filters-section">
       <!-- Category Filter -->
-      <select 
-        class="filter-select filter-category"
+      <modus-wc-select
+        [options]="categoryOptions"
         [value]="filterCategory()"
-        (change)="onCategoryFilterChange($event)">
-        @for (option of categoryOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
+        (valueChange)="onCategoryFilterChange($event)"
+        size="sm">
+      </modus-wc-select>
       
       <!-- Work Package Filter -->
-      <select 
-        class="filter-select filter-work-package"
+      <modus-wc-select
+        [options]="workPackageOptions()"
         [value]="filterWorkPackage()"
-        (change)="onWorkPackageFilterChange($event)">
-        @for (option of workPackageOptions(); track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
+        (valueChange)="onWorkPackageFilterChange($event)"
+        size="sm">
+      </modus-wc-select>
       
       <!-- Assembly Filter -->
-      <select 
-        class="filter-select filter-assembly"
+      <modus-wc-select
+        [options]="spoolOptions()"
         [value]="filterSpool()"
-        (change)="onSpoolFilterChange($event)">
-        @for (option of spoolOptions(); track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
+        (valueChange)="onSpoolFilterChange($event)"
+        size="sm">
+      </modus-wc-select>
       
       <!-- Status Filter -->
-      <select 
-        class="filter-select filter-status"
+      <modus-wc-select
+        [options]="statusOptions"
         [value]="filterStatus()"
-        (change)="onStatusFilterChange($event)">
-        @for (option of statusOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
+        (valueChange)="onStatusFilterChange($event)"
+        size="sm">
+      </modus-wc-select>
     </div>
     
     <!-- Group By -->
     <div class="toolbar-section group-section">
       <label class="group-label">Group by:</label>
-      <select 
-        class="filter-select filter-group-by"
+      <modus-wc-select
+        [options]="groupOptions"
         [value]="groupBy()"
-        (change)="onGroupByChange($event)">
-        @for (option of groupOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
+        (valueChange)="onGroupByChange($event)"
+        size="sm">
+      </modus-wc-select>
     </div>
     
     <!-- Data Load Size Selector -->
     <div class="toolbar-section load-size-section">
       <label class="load-size-label">Load:</label>
-      <select 
-        class="filter-select filter-load-size"
-        [value]="itemCount"
-        (change)="onDataLoadCountChange($event)">
-        <option value="100">100 items</option>
-        <option value="500">500 items</option>
-        <option value="1000">1,000 items</option>
-        <option value="2000">2,000 items</option>
-        <option value="5000">5,000 items</option>
-        <option value="10000">10,000 items</option>
-      </select>
+      <modus-wc-select
+        [options]="loadSizeOptions"
+        [value]="itemCount.toString()"
+        (valueChange)="onDataLoadCountChange($event)"
+        size="sm">
+      </modus-wc-select>
     </div>
     
     <!-- Actions -->
     <div class="toolbar-section actions-section">
       <!-- Auto-Select Toggle -->
-      <label class="auto-select-toggle">
-        <span class="toggle-label">Auto-select</span>
-        <input 
-          type="checkbox"
-          class="toggle-input"
+      <div class="auto-select-wrapper">
+        <label class="auto-select-label">Auto-select</label>
+        <modus-wc-switch
+          size="sm"
           [checked]="autoSelectEnabled"
-          (change)="onAutoSelectToggle()" />
-        <span class="toggle-slider"></span>
-      </label>
+          (switchClick)="onAutoSelectToggle($event)">
+        </modus-wc-switch>
+      </div>
       
       <div class="action-buttons">
-        <button class="action-btn action-btn-primary" title="Import from CSV/Excel" (click)="openImport()">
+        <modus-wc-button
+          color="primary"
+          variant="borderless"
+          size="xs"
+          [attr.aria-label]="'Import from CSV/Excel'"
+          (buttonClick)="openImport()">
           <i class="modus-icons">upload</i>
           <span>Import</span>
-        </button>
+        </modus-wc-button>
         
-        <button class="action-btn" title="Show/Hide Columns" (click)="toggleColumnChooser()">
+        <modus-wc-button
+          variant="icon"
+          color="tertiary"
+          size="xs"
+          [attr.aria-label]="'Show/Hide Columns'"
+          (buttonClick)="toggleColumnChooser()">
           <i class="modus-icons">columns</i>
-        </button>
+        </modus-wc-button>
         
-        <button class="action-btn" title="Export to CSV" (click)="exportToCSV()">
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          [attr.aria-label]="'Export to CSV'"
+          (buttonClick)="exportToCSV()">
           <i class="modus-icons">download</i>
           <span>Export</span>
-        </button>
+        </modus-wc-button>
         
-        <button class="action-btn" title="Clear Filters" (click)="clearFilters()">
+        <modus-wc-button
+          variant="icon"
+          color="tertiary"
+          size="xs"
+          [attr.aria-label]="'Clear Filters'"
+          (buttonClick)="clearFilters()">
           <i class="modus-icons">filter_off</i>
-        </button>
+        </modus-wc-button>
       </div>
     </div>
     }
@@ -219,11 +222,11 @@
       <dxo-column-chooser 
         [enabled]="true" 
         mode="dragAndDrop"
-        [allowSearch]="true"
         [width]="300"
         [height]="400"
         title="Column Chooser"
         (onInitialized)="onColumnChooserInitialized($event)">
+        <dxo-search [enabled]="true"></dxo-search>
         <!-- Custom header with close button will be added via CSS -->
       </dxo-column-chooser>
       

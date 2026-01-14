@@ -1,7 +1,7 @@
 @if (show3DViewer()) {
   <div class="viewer-page-container" [class.bom-layout-bottom]="bomPanelLayout() === 'bottom'">
     <!-- Main viewer area (resizes with BOM panel) -->
-    <div class="viewer-main-area" [class.bom-open]="bomPanel?.isOpen()">
+    <div class="viewer-main-area" [class.bom-open]="bomPanel?.isOpen() ?? false">
       <!-- 3D Viewer with fabrication toolbar preset -->
       <tc-fab-viewer-3d
         #viewer

@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcBadge, ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
 
 /**
@@ -17,7 +17,7 @@ export interface SelectedElement {
 @Component({
   selector: 'fabui-selection-section',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcCheckbox],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcCheckboxComponent],
   template: `
     <div class="selection-section" [class.expanded]="isExpanded()">
       <!-- Collapsed Header -->

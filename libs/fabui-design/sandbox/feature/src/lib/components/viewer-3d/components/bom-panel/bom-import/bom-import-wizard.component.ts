@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, signal, computed, inject, ViewChild, ElementRef, AfterViewInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcProgressComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BomImportService } from './bom-import.service';
 import {
   ImportStep,
@@ -30,8 +30,9 @@ import {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
-    ModusWcButton,
-    ModusWcProgress,
+    ModusWcButtonComponent,
+    ModusWcProgressComponent,
+    ModusWcModalComponent,
     BomImportUploadComponent,
     BomImportPreviewComponent,
     BomImportMappingComponent,
@@ -45,7 +46,7 @@ import {
 export class BomImportWizardComponent implements AfterViewInit {
   private importService = inject(BomImportService);
 
-  @ViewChild('importModal') modalElement!: ElementRef<HTMLElement>;
+  @ViewChild('importModal') modalElement!: ElementRef<ModusWcModalComponent>;
   @Output() importComplete = new EventEmitter<BOMItem[]>();
   @Output() cancelled = new EventEmitter<void>();
 
@@ -229,21 +230,16 @@ export class BomImportWizardComponent implements AfterViewInit {
   }
 
   private showModal(): void {
-    const modal = this.modalElement?.nativeElement ?? 
-      document.getElementById('bom-import-wizard-modal') ??
-      document.querySelector('modus-wc-modal[modal-id="bom-import-wizard-modal"]');
-    
-    if (modal) {
-      const innerDialog = (modal as any).shadowRoot?.querySelector('dialog');
-      if (innerDialog?.showModal) innerDialog.showModal();
-      else if (typeof (modal as any).showModal === 'function') (modal as any).showModal();
+    const modal = this.modalElement?.nativeElement;
+    if (modal && modal instanceof ModusWcModalComponent) {
+      modal.showModal();
     }
   }
 
   private closeModal(): void {
-    const modal = this.modalElement?.nativeElement ??
-      document.getElementById('bom-import-wizard-modal') ??
-      document.querySelector('modus-wc-modal[modal-id="bom-import-wizard-modal"]');
-    if (modal && typeof (modal as any).close === 'function') (modal as any).close();
+    const modal = this.modalElement?.nativeElement;
+    if (modal && modal instanceof ModusWcModalComponent) {
+      modal.closeModal();
+    }
   }
 }

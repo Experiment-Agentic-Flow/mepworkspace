@@ -1,0 +1,32 @@
+<dialog 
+  #dialog
+  [class]="modalClasses()"
+  [attr.id]="modalId() || null"
+  [attr.aria-modal]="isVisible() ? 'true' : null"
+  [attr.aria-labelledby]="headerId"
+  [attr.aria-describedby]="contentId"
+  (keydown)="onKeyDown($event)">
+  <div class="modus-modal-container">
+    <!-- Header Slot -->
+    <div class="modus-modal-header" [id]="headerId">
+      <ng-content select="[slot=header]"></ng-content>
+      <button 
+        type="button"
+        class="modus-modal-close"
+        aria-label="Close modal"
+        (click)="closeModal()">
+        <i class="modus-icons" aria-hidden="true">close</i>
+      </button>
+    </div>
+    
+    <!-- Content Slot -->
+    <div class="modus-modal-content" [id]="contentId">
+      <ng-content select="[slot=content]"></ng-content>
+    </div>
+    
+    <!-- Footer Slot -->
+    <div class="modus-modal-footer">
+      <ng-content select="[slot=footer]"></ng-content>
+    </div>
+  </div>
+</dialog>

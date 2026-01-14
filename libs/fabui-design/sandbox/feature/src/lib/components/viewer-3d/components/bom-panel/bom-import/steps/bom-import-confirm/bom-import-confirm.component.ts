@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ParsedFileData, ValidationResult, ColumnMapping } from '../../bom-import.models';
 
 /**
@@ -10,7 +10,7 @@ import { ParsedFileData, ValidationResult, ColumnMapping } from '../../bom-impor
 @Component({
   selector: 'fabui-bom-import-confirm',
   standalone: true,
-  imports: [CommonModule, ModusWcProgress],
+  imports: [CommonModule, ModusWcProgressComponent],
   template: `
     <div class="confirm-step">
       <div class="confirm-icon">

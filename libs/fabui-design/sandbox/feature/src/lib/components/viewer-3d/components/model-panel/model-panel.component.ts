@@ -2,13 +2,7 @@ import { Component, signal, output, input, HostListener, ElementRef, inject, com
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { 
-  ModusWcButton,
-  ModusWcProgress,
-  ModusWcTextInput,
-  ModusWcBadge,
-  ModusWcTabs
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcTabsComponent } from '@hcworkspace/fabui-design/ui-components';
 import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { ModelPanelProjectSelectorComponent } from './model-panel-project-selector/model-panel-project-selector.component';
 import { ModelsTabComponent } from './models-tab/models-tab.component';
@@ -41,11 +35,11 @@ import {
   imports: [
     CommonModule,
     FormsModule,
-    ModusWcButton,
-    ModusWcProgress,
-    ModusWcTextInput,
-    ModusWcBadge,
-    ModusWcTabs,
+    ModusWcButtonComponent,
+    ModusWcProgressComponent,
+    ModusWcTextInputComponent,
+    ModusWcBadgeComponent,
+    ModusWcTabsComponent,
     SidePanelHeaderComponent,
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,

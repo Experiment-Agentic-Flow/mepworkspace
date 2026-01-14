@@ -1,0 +1,29 @@
+<div 
+  class="modus-progress"
+  [class.modus-progress--default]="size() === 'default'"
+  [class.modus-progress--small]="size() === 'small'"
+  [class.modus-progress--indeterminate]="indeterminate()"
+  [class.modus-progress--primary]="color() === 'primary'"
+  [class.modus-progress--secondary]="color() === 'secondary'"
+  [class.modus-progress--tertiary]="color() === 'tertiary'"
+  [class.modus-progress--success]="color() === 'success'"
+  [class.modus-progress--warning]="color() === 'warning'"
+  [class.modus-progress--danger]="color() === 'danger'"
+  [attr.aria-valuemin]="minValue()"
+  [attr.aria-valuemax]="computedMax()"
+  [attr.aria-valuenow]="indeterminate() ? null : value()"
+  [attr.aria-label]="displayText() || 'Progress'"
+  role="progressbar">
+  <div class="modus-progress-track">
+    <div 
+      class="modus-progress-bar"
+      [style.width.%]="indeterminate() ? null : percentage()">
+      @if (indeterminate()) {
+        <div class="modus-progress-indeterminate-bar"></div>
+      }
+    </div>
+  </div>
+  @if (displayText()) {
+    <div class="modus-progress-text">{{ displayText() }}</div>
+  }
+</div>

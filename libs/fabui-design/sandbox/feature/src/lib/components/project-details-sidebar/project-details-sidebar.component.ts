@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '../tag-badge';
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge, LabelBadgeComponent, ProjectTagBadgeComponent],
+  imports: [CommonModule, ModusWcBadgeComponent, LabelBadgeComponent, ProjectTagBadgeComponent],
   templateUrl: './project-details-sidebar.component.html',
   styleUrls: ['./project-details-sidebar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

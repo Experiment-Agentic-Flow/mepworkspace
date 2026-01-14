@@ -85,6 +85,13 @@
   }
 }
 
+// Project select dropdown - using md size for standard input height (40px)
+// Full-width is now handled by the fullWidth input on modus-wc-select
+modus-wc-select.project-select {
+  width: 100%;
+  display: block;
+}
+
 .project-selector-dropdown {
   display: flex;
   align-items: center;
@@ -400,7 +407,9 @@ modus-wc-tabs {
     align-items: center;
     
     // Ensure action buttons are borderless with no background, smaller size, no shadow
-    modus-wc-button {
+    // But only for icon-only buttons (variant="icon" or button-style="borderless")
+    modus-wc-button[variant="icon"],
+    modus-wc-button[button-style="borderless"] {
       --modus-wc-button-height: 1.75rem !important;
       --modus-wc-button-min-height: 1.75rem !important;
       --modus-wc-button-padding: 0.375rem !important;
@@ -444,6 +453,11 @@ modus-wc-tabs {
       ::ng-deep i.modus-icons {
         font-size: 18px !important;
       }
+    }
+    
+    // Regular buttons (like Create) should use normal Modus styling
+    modus-wc-button:not([variant="icon"]):not([button-style="borderless"]) {
+      // Let Modus handle the styling - no overrides needed
     }
   }
 }

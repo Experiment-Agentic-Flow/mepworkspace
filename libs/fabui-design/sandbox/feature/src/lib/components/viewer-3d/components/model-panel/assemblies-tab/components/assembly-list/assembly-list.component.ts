@@ -1,13 +1,13 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcTextInput, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from './assembly-list-item.component';
 
 @Component({
   selector: 'fabui-assembly-list',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcTextInput, ModusWcBadge, AssemblyListItemComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, AssemblyListItemComponent],
   template: `
     <div class="assembly-list-container">
       <!-- List Header -->
@@ -119,7 +119,9 @@ export class AssemblyListComponent {
   });
 
   onSearchChange(event: CustomEvent | string): void {
-    const value = typeof event === 'string' ? event : event.detail;
+    const value = typeof event === 'string' 
+      ? event 
+      : (event.detail?.value ?? event.detail ?? '');
     this.searchTerm.set(value);
   }
 }

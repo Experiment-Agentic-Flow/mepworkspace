@@ -1,6 +1,6 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 
 type BadgeColor = 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary';
 
@@ -16,7 +16,7 @@ type BadgeColor = 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | '
 @Component({
   selector: 'fabui-count-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge],
+  imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <modus-wc-badge [color]="color()" size="md" variant="counter">

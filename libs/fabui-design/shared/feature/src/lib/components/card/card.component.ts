@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
-import { ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 
 /**
@@ -13,7 +13,7 @@ import { DxDataGridModule } from 'devextreme-angular';
   standalone: true,
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
-  imports: [ModusWcBadge, ModusWcProgress, DxDataGridModule],
+  imports: [ModusWcBadgeComponent, ModusWcProgressComponent, DxDataGridModule],
 })
 export class CardComponent {
   cards = input<ICard[]>([]);

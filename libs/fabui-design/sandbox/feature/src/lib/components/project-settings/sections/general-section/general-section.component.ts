@@ -2,12 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, input, OnInit, output 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import {
-  ModusWcButton,
-  ModusWcTextInput,
-  ModusWcTextarea,
-  ModusWcSelect,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDateBoxModule } from 'devextreme-angular';
 
 interface GeneralFormData {
@@ -43,10 +38,10 @@ interface SavedContact {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ModusWcButton,
-    ModusWcTextInput,
-    ModusWcTextarea,
-    ModusWcSelect,
+    ModusWcButtonComponent,
+    ModusWcTextInputComponent,
+    ModusWcTextareaComponent,
+    ModusWcSelectComponent,
     DxDateBoxModule,
   ],
   templateUrl: './general-section.component.html',

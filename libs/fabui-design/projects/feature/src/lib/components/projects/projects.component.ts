@@ -19,7 +19,7 @@ import { DataAccessFacade, ICard } from '@hcworkspace/fabui-design/shared/data-a
 import { CardComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui-design/shared/util';
 import { TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ProjectCreateModalComponent } from '../project-create-modal/project-create-modal.component';
@@ -42,7 +42,7 @@ interface SelectOption {
     ProjectListStatsComponent,
     ProjectListFilterComponent,
     ProjectCreateModalComponent,
-    ModusWcButton,
+    ModusWcButtonComponent,
     DxDataGridModule,
   ],
   providers: [ModusWcDateFormatPipe],

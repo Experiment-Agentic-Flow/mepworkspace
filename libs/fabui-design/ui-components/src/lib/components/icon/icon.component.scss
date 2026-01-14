@@ -1,0 +1,42 @@
+@import '../../styles/variables';
+@import '../../styles/mixins';
+@import '../../styles/base';
+
+.modus-icons {
+  font-family: 'modus-icons';
+  font-style: normal;
+  font-weight: normal;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  
+  // Size variants
+  &--xs {
+    font-size: 0.75rem; // 12px
+  }
+  
+  &--sm {
+    font-size: 0.875rem; // 14px
+  }
+  
+  &--md {
+    font-size: 1rem; // 16px
+  }
+  
+  &--lg {
+    font-size: 1.25rem; // 20px
+  }
+  
+  &--xl {
+    font-size: 1.5rem; // 24px
+  }
+}
+
+// Dark mode - icons inherit color from parent, no specific overrides needed
