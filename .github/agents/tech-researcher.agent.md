@@ -34,7 +34,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
 
-2.5. Backend Service Discovery (Conditional - REQUIRED for data layer features):
+2.5. Backend Service Discovery (Conditional - REQUIRED for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply standard invocation template with no variant-specific instructions
    - Embed complete "Backend Service Dependencies" section in Technical Context
