@@ -1,27 +1,40 @@
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
 import { CostAllocationGridConfig } from './cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
+import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { CostAllocationItem } from '../models/cost-allocation.models';
 
 describe('CostAllocationGridConfig', () => {
   let service: CostAllocationGridConfig;
   let mockDataSource: DataSource;
+  let mockTranslocoService: Partial<TranslocoService>;
+  let mockColumnDefinition: Partial<CostAllocationGridColumnDefinition>;
 
   beforeEach(() => {
-    const costAllocationGridColumnDefinition = MockService(CostAllocationGridColumnDefinition, {
+    mockColumnDefinition = {
       getColumns: jest.fn(() => [
         { dataField: 'description', caption: 'Description' },
         { dataField: 'costCategory', caption: 'Cost Category' },
       ]),
-    });
+    };
+
+    mockTranslocoService = {
+      translate: jest.fn((key: string) => {
+        const translations: Record<string, string> = {
+          'closeoutFeature.costAllocationGrid.noDataTitle': 'No Costs Added',
+        };
+        return translations[key] || key;
+      }),
+    };
 
     TestBed.configureTestingModule({
       providers: [
         CostAllocationGridConfig,
-        { provide: CostAllocationGridColumnDefinition, useValue: costAllocationGridColumnDefinition }
-      ]
+        { provide: CostAllocationGridColumnDefinition, useValue: mockColumnDefinition },
+        { provide: TranslocoService, useValue: mockTranslocoService },
+      ],
     });
 
     service = TestBed.inject(CostAllocationGridConfig);
@@ -29,8 +42,8 @@ describe('CostAllocationGridConfig', () => {
     mockDataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: []
-      })
+        data: [],
+      }),
     });
   });
 
@@ -79,6 +92,33 @@ describe('CostAllocationGridConfig', () => {
       expect(options.stateStoring).toBeDefined();
       expect(options.stateStoring.enabled).toBe(true);
       expect(options.stateStoring.type).toBe('localStorage');
+    });
+
+    it('should configure noDataInfoGraphic with translated title', () => {
+      const options = service.getGridOptions(mockDataSource);
+
+      expect(options.noDataInfoGraphic).toBeDefined();
+      expect(options.noDataInfoGraphic.title).toBe('No Costs Added');
+      expect(options.noDataInfoGraphic.message).toBe(' ');
+      expect(options.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.noDataTitle');
+    });
+
+    it('should configure noDataInfoGraphic with empty image source', () => {
+      const options = service.getGridOptions(mockDataSource);
+
+      expect(options.noDataInfoGraphic.imageSrc).toBe('');
+    });
+
+    it('should accept array of CostAllocationItem as dataSource', () => {
+      const mockData: CostAllocationItem[] = [
+        { id: '1', description: 'Test item', costCategory: 'IndirectLabor', cost: 1000 },
+        { id: '2', description: 'Another item', costCategory: 'Overhead', cost: 2000 },
+      ];
+
+      const options = service.getGridOptions(mockData);
+
+      expect(options.dataSource).toBe(mockData);
     });
   });
 });

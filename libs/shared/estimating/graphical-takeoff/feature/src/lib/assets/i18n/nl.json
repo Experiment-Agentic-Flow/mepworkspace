@@ -194,7 +194,8 @@
   },
   "selectionRectangleButtons": {
     "cancel": "Annuleren",
-    "confirm": "Bevestigen"
+    "confirm": "Bevestigen",
+    "removeAndClear": "Verwijder het selectiegebied en verwijder de bijbehorende resultaten"
   },
   "endPoint": {
     "endPointName": "Eindpuntnaam",
