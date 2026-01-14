@@ -396,7 +396,7 @@ export class ItemLibraryGridColumnDefinition {
       validationRules: [
         {
           type: 'stringLength',
-          max: 14,
+          max: 20,
           message: this.translocoService.translate(`${featureScopeName}.columns.priceCodeMaxLengthError`),
         },
       ],
@@ -413,7 +413,7 @@ export class ItemLibraryGridColumnDefinition {
       validationRules: [
         {
           type: 'stringLength',
-          max: 14,
+          max: 20,
           message: this.translocoService.translate(`${featureScopeName}.columns.priceCodeMaxLengthError`),
         },
       ],

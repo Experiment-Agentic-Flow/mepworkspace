@@ -718,7 +718,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
           expect(upcColumn).toEqual(
             expect.objectContaining({
               validationRules: [
-                { type: 'stringLength', max: 14, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+                { type: 'stringLength', max:20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
               ],
             })
           );
@@ -807,7 +807,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
           expect(tsiColumn).toEqual(
             expect.objectContaining({
               validationRules: [
-                { type: 'stringLength', max: 14, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+                { type: 'stringLength', max: 20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
               ],
             })
           );
