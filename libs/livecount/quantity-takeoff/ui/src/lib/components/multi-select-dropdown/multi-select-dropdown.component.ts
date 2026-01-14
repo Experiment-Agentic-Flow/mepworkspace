@@ -12,6 +12,7 @@ export class MultiSelectDropdownComponent {
   @Input() dataSource: FilterableItem[] = [];
   @Input() filterCategory: FilterCategoryType = FilterCategoryType.Models;
   @Output() filterSelectionApplied = new EventEmitter<FilterableItemSelectionEvent>();
+  @Output() opened = new EventEmitter<void>();
   dropdownOpen: boolean = false;
   allSelected: boolean = true;
   previousSelectedStates: { id: string; selected: boolean }[] = [];
@@ -35,12 +36,13 @@ export class MultiSelectDropdownComponent {
       // Store id and selected state for each field
       this.previousSelectedStates = this.dataSource.map((field) => ({ id: field.id, selected: field.selected }));
       this.allSelected = this.dataSource.every((field) => field.selected);
+      this.opened.emit();
     }
-    this.toggleDropdown();
+    this.dropdownOpen = !this.dropdownOpen;
   }
 
-  toggleDropdown() {
-    this.dropdownOpen = !this.dropdownOpen;
+  close() {
+    this.dropdownOpen = false;
   }
 
   onSelectAllToggled(e) {
@@ -65,7 +67,7 @@ export class MultiSelectDropdownComponent {
       type: this.filterCategory,
       items: filteredItems
     });
-    this.toggleDropdown();
+    this.close();
   }
 
   onCancelSelection() {
@@ -76,6 +78,6 @@ export class MultiSelectDropdownComponent {
       }
     });
     this.allSelected = this.dataSource.every((field) => field.selected);
-    this.toggleDropdown();
+    this.close();
   }
 }

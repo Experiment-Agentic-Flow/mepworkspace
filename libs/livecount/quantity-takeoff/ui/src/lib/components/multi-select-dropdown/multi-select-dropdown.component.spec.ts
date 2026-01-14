@@ -30,17 +30,6 @@ describe('MultiSelectDropdownComponent', () => {
   });
 
   describe('onToggleDropdown', () => {
-    it('should toggle dropdownOpen', () => {
-      component.dropdownOpen = false;
-
-      component.toggleDropdown();
-
-      expect(component.dropdownOpen).toBe(true);
-
-      component.toggleDropdown();
-      expect(component.dropdownOpen).toBe(false);
-    });
-
     it('should close dropdown onToggleDropdown', () => {
       component.dropdownOpen = true;
       component.onToggleDropdown();
@@ -74,6 +63,14 @@ describe('MultiSelectDropdownComponent', () => {
       expect(component.dataSource.every((f) => !f.selected)).toBe(true);
       expect(component.allSelected).toBe(false);
     });
+  });
+
+  it('should set dropdownOpen to false', () => {
+    component.dropdownOpen = true;
+
+    component.close();
+
+    expect(component.dropdownOpen).toBe(false);
   });
 
   describe('onApplyFields', () => {
