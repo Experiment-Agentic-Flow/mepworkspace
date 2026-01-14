@@ -20,7 +20,7 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 
 1. Consume Requirement Brief (including issueType: Spike).
 2. Search for similar implementations and lightweight experiments.
-2.5. Backend Service Discovery (Conditional - REQUIRED for data layer features):
+2.5. Backend Service Discovery (Conditional - REQUIRED for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply Spike variant instructions (include sample request/response examples for validation)
    - Embed complete "Backend Service Dependencies" section in Technical Context

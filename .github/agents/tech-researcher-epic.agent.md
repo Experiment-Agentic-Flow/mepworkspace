@@ -34,7 +34,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
    - For Epic-level features, assess scope across multiple stories and identify common infrastructure/shared services needed.
-2.5. Backend Service Discovery (Conditional - REQUIRED for data layer features):
+2.5. Backend Service Discovery (Conditional - REQUIRED for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply Epic variant instructions (include services across ALL milestone phases)
    - Embed complete "Backend Service Dependencies" section in Technical Context
