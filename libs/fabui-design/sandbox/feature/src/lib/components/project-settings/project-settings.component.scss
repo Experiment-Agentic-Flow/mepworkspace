@@ -42,6 +42,489 @@
   font-feature-settings: 'liga' !important;
 }
 
+// Error message styling
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  
+  i {
+    font-size: 1rem;
+  }
+}
+
+// Required asterisk styling
+.required-asterisk {
+  color: var(--modus-wc-color-danger, #da212c);
+  margin-left: 0.25rem;
+}
+
+// DX DateBox styling to match Modus - COMPLETE VERSION FROM WIZARD
+:host ::ng-deep {
+  .dx-datebox {
+    width: 100%;
+    display: block;
+    
+    // Remove any wrapper borders/styling
+    &.dx-widget {
+      border: none !important;
+      background: transparent !important;
+    }
+    
+    // Remove DevExtreme's underlined editor style (which adds black bottom border)
+    &.dx-editor-underlined,
+    .dx-editor-underlined,
+    &.dx-editor-filled.dx-editor-underlined {
+      border-bottom: none !important;
+      border-bottom-color: transparent !important;
+      
+      .dx-texteditor {
+        border-bottom: none !important;
+        border-bottom-color: transparent !important;
+      }
+      
+      &::after {
+        display: none !important;
+        border-bottom: none !important;
+        content: none !important;
+      }
+    }
+    
+    // Force remove bottom border from ALL nested elements
+    .dx-texteditor,
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container,
+    .dx-texteditor-container,
+    .dx-texteditor-input,
+    input,
+    .dx-dropdowneditor-field,
+    .dx-dropdowneditor-field-wrapper {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+      border-bottom-color: transparent !important;
+      
+      &::before,
+      &::after {
+        border-bottom: none !important;
+        border-bottom-width: 0 !important;
+        border-bottom-style: none !important;
+        border-bottom-color: transparent !important;
+        display: none !important;
+        content: none !important;
+      }
+    }
+    
+    // Dropdown editor input wrapper - this is the main container
+    .dx-dropdowneditor-input-wrapper {
+      background-color: var(--modus-wc-color-fill-input, #ffffff) !important;
+      border-radius: 0.375rem !important;
+      min-height: 40px !important;
+      height: 40px !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: visible !important;
+      
+      // Remove all borders first
+      border: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      
+      // Use box-shadow to create a border effect (more reliable than border property)
+      box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+      
+      // Remove any pseudo-element borders or underlines
+      &::before,
+      &::after {
+        display: none !important;
+        border: none !important;
+        border-bottom: none !important;
+        content: none !important;
+      }
+      
+      // NUCLEAR: Remove ALL borders from ALL children
+      * {
+        border: none !important;
+        border-top: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        border-width: 0 !important;
+        border-style: none !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        
+        &::before,
+        &::after {
+          display: none !important;
+          border: none !important;
+          content: none !important;
+        }
+      }
+    }
+    
+    // Text editor container
+    .dx-texteditor-container {
+      background-color: transparent !important;
+      border: none !important;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      flex: 1;
+      padding: 0;
+      margin: 0;
+    }
+    
+    // Container styling
+    .dx-texteditor {
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      min-height: 40px !important;
+      height: 40px !important;
+      font-family: 'Open Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100%;
+      flex: 1;
+    }
+    
+    // Input container
+    .dx-texteditor-input-container {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      flex: 1;
+      padding: 0;
+      margin: 0;
+    }
+    
+    // Input text styling
+    .dx-texteditor-input {
+      font-size: 0.875rem !important;
+      font-weight: 400;
+      color: var(--modus-wc-color-base-content, #171c1e) !important;
+      padding: 0 12px !important;
+      height: 100% !important;
+      line-height: 40px !important;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      flex: 1;
+      min-width: 0;
+      font-family: inherit !important;
+      
+      &::placeholder {
+        color: var(--modus-wc-color-base-content-tertiary, #90939f) !important;
+        opacity: 1;
+      }
+    }
+    
+    // AGGRESSIVE: Remove bottom border from the actual input element - ALL variations
+    input.dx-texteditor-input,
+    input[type="text"],
+    input[type="date"],
+    .dx-texteditor-input[type="text"],
+    .dx-texteditor-input[type="date"] {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+      border-bottom-color: transparent !important;
+      outline: none !important;
+      border: 1px solid transparent !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-left: none !important;
+    }
+    
+    // Remove any DevExtreme underline styles and pseudo-elements
+    .dx-texteditor.dx-editor-underlined,
+    .dx-texteditor.dx-editor-filled.dx-editor-underlined,
+    .dx-texteditor.dx-editor-filled,
+    .dx-texteditor.dx-editor-outlined {
+      border-bottom: none !important;
+      border-bottom-width: 0 !important;
+      border-bottom-color: transparent !important;
+      
+      &::after,
+      &::before {
+        display: none !important;
+        content: none !important;
+        border-bottom: none !important;
+        border-bottom-width: 0 !important;
+        border-bottom-color: transparent !important;
+        height: 0 !important;
+        width: 0 !important;
+      }
+    }
+    
+    // Remove underline from input wrapper
+    .dx-texteditor-input-wrapper::after,
+    .dx-texteditor-input-wrapper::before,
+    .dx-texteditor-input-container::after,
+    .dx-texteditor-input-container::before {
+      display: none !important;
+      content: none !important;
+      border-bottom: none !important;
+      height: 0 !important;
+      width: 0 !important;
+    }
+    
+    // Remove bottom borders from specific nested elements that might have them
+    .dx-texteditor-input-wrapper,
+    .dx-texteditor-input-container,
+    .dx-texteditor-input {
+      border-bottom: none !important;
+      
+      &::after {
+        border-bottom: none !important;
+        content: none !important;
+      }
+    }
+    
+    // Override DevExtreme's invalid badge state styling - CRITICAL for removing bottom border
+    &.dx-show-invalid-badge {
+      // Remove any borders or pseudo-elements DevExtreme adds for invalid state
+      &::before,
+      &::after {
+        display: none !important;
+        border: none !important;
+        content: none !important;
+      }
+      
+      // Remove borders from texteditor in invalid state
+      .dx-texteditor {
+        border-bottom: none !important;
+        border-bottom-width: 0 !important;
+        border-bottom-color: transparent !important;
+        
+        &::before,
+        &::after {
+          display: none !important;
+          border: none !important;
+          border-bottom: none !important;
+          content: none !important;
+        }
+      }
+      
+      // Remove borders from all nested elements in invalid state
+      * {
+        border-bottom: none !important;
+        
+        &::before,
+        &::after {
+          display: none !important;
+          border: none !important;
+          content: none !important;
+        }
+      }
+    }
+    
+    // Ensure default state is ALWAYS gray, not red
+    // Override any DevExtreme default red borders
+    .dx-dropdowneditor-input-wrapper {
+      box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+    }
+    
+    // Force gray border for invalid state without showing error (DevExtreme default behavior)
+    &.dx-invalid:not(.dx-show-invalid-badge),
+    &.dx-state-invalid:not(.dx-show-invalid-badge) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #cbcdd6) !important;
+      }
+      
+      // CRITICAL: Remove bottom border even in invalid state
+      .dx-texteditor,
+      .dx-texteditor-input-wrapper,
+      .dx-texteditor-input-container,
+      .dx-texteditor-input,
+      input {
+        border-bottom: none !important;
+        border-bottom-width: 0 !important;
+        border-bottom-color: transparent !important;
+        
+        &::before,
+        &::after {
+          display: none !important;
+          border-bottom: none !important;
+        }
+      }
+    }
+    
+    // Dropdown button container - position absolute to overlay on right
+    .dx-dropdowneditor-button-container {
+      position: absolute !important;
+      top: 0 !important;
+      right: 0 !important;
+    }
+    
+    // Field wrapper - reduce right padding to make room for absolute positioned button
+    .dx-dropdowneditor-field-wrapper {
+      padding-right: 36px !important; // Make room for the icon
+    }
+    
+    // Calendar button styling
+    .dx-dropdowneditor-button {
+      width: 32px !important;
+      height: 40px !important;
+      min-width: 32px !important;
+      min-height: 40px !important;
+      border: none !important;
+      border-radius: 0 0.375rem 0.375rem 0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      cursor: pointer;
+      
+      // Hide DX icon and replace with Modus icon
+      .dx-icon,
+      .dx-dropdowneditor-icon {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+      
+      // Add Modus calendar icon
+      &::before {
+        content: 'calendar_today' !important;
+        font-family: 'modus-icons' !important;
+        font-size: 1.125rem !important;
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        line-height: 1 !important;
+        display: block !important;
+      }
+      
+      &:hover:not(.dx-state-disabled) {
+        background-color: var(--modus-wc-color-fill-input-hover, #f6f6f7) !important;
+      }
+      
+      &:active:not(.dx-state-disabled) {
+        background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
+      }
+    }
+    
+    // Hover state
+    &:hover:not(.dx-state-disabled) {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #0063a3) !important;
+        background-color: var(--modus-wc-color-fill-input-hover, #f9fafb) !important;
+      }
+    }
+    
+    // Focus state
+    &.dx-state-focused {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #0063a3), 0 0 0 2px var(--modus-wc-color-primary-light, #cce7f5) !important;
+        outline: none !important;
+        background-color: var(--modus-wc-color-fill-input, #ffffff) !important;
+      }
+    }
+    
+    // Error state
+    &.dx-invalid.dx-show-invalid-badge,
+    &.dx-state-invalid.dx-show-invalid-badge {
+      .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #da212c) !important;
+      }
+      
+      &.dx-state-focused .dx-dropdowneditor-input-wrapper {
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #da212c), 0 0 0 2px var(--modus-wc-color-danger-light, #fcd9db) !important;
+      }
+    }
+    
+    // Disabled state
+    &.dx-state-disabled {
+      .dx-dropdowneditor-input-wrapper {
+        background-color: var(--modus-wc-color-gray-1, #f1f1f6) !important;
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-gray-4, #cbcdd6) !important;
+        cursor: not-allowed !important;
+      }
+      
+      .dx-texteditor-input {
+        color: var(--modus-wc-color-gray-6, #6a6e79) !important;
+        cursor: not-allowed !important;
+      }
+      
+      .dx-dropdowneditor-button::before {
+        color: var(--modus-wc-color-gray-5, #90939f) !important;
+      }
+    }
+  }
+  
+  // Calendar dropdown popup styling
+  .dx-overlay-content.dx-popup-normal.dx-resizable {
+    border-radius: 0.5rem !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9) !important;
+  }
+  
+  .dx-calendar {
+    background: var(--modus-wc-color-base-100, #fff) !important;
+    border: none !important;
+    
+    // Calendar header
+    .dx-calendar-caption-button {
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+      font-weight: 600 !important;
+      
+      &:hover {
+        background: var(--modus-wc-color-base-200, #f1f1f6) !important;
+      }
+    }
+    
+    // Navigation buttons
+    .dx-calendar-navigator-previous-month,
+    .dx-calendar-navigator-next-month {
+      color: var(--modus-wc-color-gray-7, #6a6e79) !important;
+      
+      &:hover {
+        background: var(--modus-wc-color-base-200, #f1f1f6) !important;
+        color: var(--modus-wc-color-primary, #0e6de1) !important;
+      }
+    }
+    
+    // Day cells
+    .dx-calendar-cell {
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+      
+      &:hover:not(.dx-calendar-selected-date):not(.dx-calendar-today) {
+        background: var(--modus-wc-color-base-200, #f1f1f6) !important;
+      }
+      
+      &.dx-calendar-selected-date {
+        background: var(--modus-wc-color-primary, #0e6de1) !important;
+        color: white !important;
+      }
+      
+      &.dx-calendar-today {
+        font-weight: 600 !important;
+        border: 1px solid var(--modus-wc-color-primary, #0e6de1) !important;
+      }
+      
+      &.dx-calendar-other-month {
+        color: var(--modus-wc-color-gray-5, #90939f) !important;
+      }
+    }
+  }
+}
+
 .project-settings-container {
   background-color: transparent;
   padding: 0;

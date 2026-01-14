@@ -11,17 +11,11 @@
           <p class="integration-description">Cloud-based collaboration and model coordination</p>
         </div>
         <div class="integration-toggle">
-          <span class="toggle-label">Connected</span>
-          <button
-            type="button"
-            class="fabui-toggle disabled"
-            role="switch"
-            [class.checked]="true"
-            [attr.aria-checked]="true"
-            disabled
-            title="Trimble Connect integration cannot be disabled">
-            <span class="toggle-thumb"></span>
-          </button>
+          <modus-wc-switch
+            [attr.checked]="true ? '' : null"
+            [attr.disabled]="true ? '' : null"
+            aria-label="Trimble Connect integration (always enabled)">
+          </modus-wc-switch>
         </div>
       </div>
       
@@ -77,17 +71,12 @@
           <p class="integration-description">Project management and collaboration platform</p>
         </div>
         <div class="integration-toggle">
-          <span class="toggle-label">{{ form.get('projectSightActive')?.value ? 'On' : 'Off' }}</span>
-          <button
-            type="button"
-            class="fabui-toggle"
-            role="switch"
-            [class.checked]="form.get('projectSightActive')?.value"
-            [attr.aria-checked]="form.get('projectSightActive')?.value"
-            [disabled]="isProjectSightDisabled()"
-            (click)="toggleProjectSight()">
-            <span class="toggle-thumb"></span>
-          </button>
+          <modus-wc-switch
+            [attr.checked]="form.get('projectSightActive')?.value ? '' : null"
+            [attr.disabled]="isProjectSightDisabled() ? '' : null"
+            (click)="toggleProjectSight()"
+            aria-label="ProjectSight integration">
+          </modus-wc-switch>
         </div>
       </div>
       

@@ -1,10 +1,11 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButton,
   ModusWcSelect,
   ModusWcTextInput,
   ModusWcCheckbox,
+  ModusWcSwitch,
 } from '@trimble-oss/moduswebcomponents-angular';
 
 interface SelectOption {
@@ -32,7 +33,9 @@ interface IntegrationData {
     ModusWcSelect,
     ModusWcTextInput,
     ModusWcCheckbox,
+    ModusWcSwitch,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './integrations-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
 })

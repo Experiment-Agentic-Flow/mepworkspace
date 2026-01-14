@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, input, output, OnInit, inject, DestroyRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcCheckbox, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcCheckbox, ModusWcTextInput, ModusWcSwitch } from '@trimble-oss/moduswebcomponents-angular';
 
 export interface IntegrationsFormData {
   trimbleConnectMode: 'create' | 'link';
@@ -15,7 +15,8 @@ export interface IntegrationsFormData {
 @Component({
   selector: 'fabui-wizard-step1-integrations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcCheckbox, ModusWcTextInput],
+  imports: [CommonModule, ReactiveFormsModule, ModusWcCheckbox, ModusWcTextInput, ModusWcSwitch],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './step1-integrations.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +24,7 @@ export interface IntegrationsFormData {
 export class Step1IntegrationsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   // Inputs
   readonly initialData = input<Partial<IntegrationsFormData> | null>(null);
@@ -98,6 +100,7 @@ export class Step1IntegrationsComponent implements OnInit {
   toggleProjectSight(): void {
     const currentValue = this.form.get('projectSightActive')?.value ?? false;
     this.form.patchValue({ projectSightActive: !currentValue });
+    this.cdr.markForCheck();
   }
 
   onPortfolioChange(event: any): void {

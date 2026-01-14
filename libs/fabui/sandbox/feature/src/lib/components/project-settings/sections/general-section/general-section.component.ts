@@ -7,8 +7,8 @@ import {
   ModusWcTextInput,
   ModusWcTextarea,
   ModusWcSelect,
-  ModusWcDate,
 } from '@trimble-oss/moduswebcomponents-angular';
+import { DxDateBoxModule } from 'devextreme-angular';
 
 interface GeneralFormData {
   name: string;
@@ -47,7 +47,7 @@ interface SavedContact {
     ModusWcTextInput,
     ModusWcTextarea,
     ModusWcSelect,
-    ModusWcDate,
+    DxDateBoxModule,
   ],
   templateUrl: './general-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
@@ -55,6 +55,11 @@ interface SavedContact {
 export class GeneralSectionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
+
+  // Date picker config based on browser locale (navigator.language)
+  // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
+  readonly dateDisplayFormat: string;
+  readonly datePlaceholder: string;
 
   // Inputs from parent
   readonly initialData = input<Partial<GeneralFormData> | null>(null);
@@ -112,6 +117,10 @@ export class GeneralSectionComponent implements OnInit {
   });
 
   constructor() {
+    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+
     // Initialize with data if provided
     effect(() => {
       const data = this.initialData();
@@ -185,13 +194,19 @@ export class GeneralSectionComponent implements OnInit {
   }
 
   onStartDateChange(event: any): void {
-    const value = event.detail ?? '';
-    this.form.get('startDate')?.setValue(value);
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.form.get('startDate')?.setValue(isoString);
   }
 
   onEndDateChange(event: any): void {
-    const value = event.detail ?? '';
-    this.form.get('estimatedCompletion')?.setValue(value);
+    // DX DateBox returns a Date object in event.value
+    const date: Date | null = event.value;
+    // Convert to ISO string for storage (YYYY-MM-DD format)
+    const isoString = date ? date.toISOString().split('T')[0] : '';
+    this.form.get('estimatedCompletion')?.setValue(isoString);
   }
 
   onProjectTypeChange(event: any): void {
