@@ -358,6 +358,7 @@ describe('uploadsReducer download and preview actions', () => {
     const action = { type: '[Uploads] Download File Failure' } as any;
     const state = uploadsReducer(downloadingState, action);
     expect(state.isDownloading).toBe(false);
+    expect(state.failedToDownloadFile).toBe(true);
   });
 
   it('should set isDownloading false on downloadFileSuccess', () => {
@@ -367,12 +368,31 @@ describe('uploadsReducer download and preview actions', () => {
     expect(state.isDownloading).toBe(false);
   });
 
-  it('should set previewFile.loading false and set fileBytes on previewFileSuccess', () => {
-    const prevState = { ...initial, previewFile: { loading: true, fileBytes: null } };
+  it('should set previewFile on previewFileSuccess', () => {
+    const prevState = { ...initial, previewFile: null };
     const testBytes = new ArrayBuffer(8);
     const action = { type: '[Uploads] Preview File Success', fileBytes: testBytes } as any;
     const state = uploadsReducer(prevState, action);
-    expect(state.previewFile.loading).toBe(false);
-    expect(state.previewFile.fileBytes).toBe(testBytes);
+    expect(state.previewFile).toBe(testBytes);
+  });
+
+  it('should set failedToPreviewFile true on previewFileFailure', () => {
+    const prevState = { ...initial, previewFile: null };
+    const action = { type: '[Uploads] Preview File Failure' } as any;
+    const state = uploadsReducer(prevState, action);
+    expect(state.failedToPreviewFile).toBe(true);
+  });
+
+    it('should set failedToPreviewFile false on previewFile', () => {
+    const action = { type: '[Uploads] Preview File' } as any;
+    const state = uploadsReducer(initial, action);
+    expect(state.failedToPreviewFile).toBe(false);
+  });
+
+
+  it('should set previewFile null on clearPreviewFile', () => {
+    const action = { type: '[Uploads] Clear Preview File' } as any;
+    const state = uploadsReducer(initial, action);
+    expect(state.previewFile).toBe(null);
   });
 });

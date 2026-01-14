@@ -42,6 +42,7 @@ describe('UploadsGridComponent', () => {
       previewFile$: of(null),
       previewFile: jest.fn(),
       downloadFile: jest.fn(),
+      clearPreviewFile: jest.fn(),
     };
 
     storeStub = {
@@ -118,8 +119,8 @@ describe('UploadsGridComponent', () => {
     component.delete(event);
 
     expect(component.showConfirmationPopup).toBe(true);
-    expect(component.deleteFileId).toBe(1);
-    expect(component.deleteFileName).toBe('test');
+    expect(component.selectedFileId).toBe(1);
+    expect(component.selectedFileName).toBe('test');
   });
 
   it('should hide popup when closeConfirmationPopup() is called', () => {
@@ -131,8 +132,8 @@ describe('UploadsGridComponent', () => {
   });
 
   it('should call deleteFile with stored id/name and hide popup when deleteFile() is called', () => {
-    component.deleteFileId = 1;
-    component.deleteFileName = 'test';
+    component.selectedFileId = 1;
+    component.selectedFileName = 'test';
     component.showConfirmationPopup = true;
 
     component.deleteFile();
@@ -203,9 +204,9 @@ describe('UploadsGridComponent', () => {
     expect(component.previewFileName).toBeNull();
   });
 
-  it('should set pdfBytes when previewFile$ emits an object with fileBytes', () => {
+  it('should set pdfBytes when previewFile$ emits a buffer', () => {
     const testBytes = new Uint8Array([1, 2, 3]).buffer;
-    uploadsFacade.previewFile$ = of({ fileBytes: testBytes });
+    uploadsFacade.previewFile$ = of(testBytes);
     fixture = TestBed.createComponent(UploadsGridComponent);
     component = fixture.componentInstance;
     component.dataGrid = {

@@ -23,6 +23,8 @@ export const getCatalogSuppliers = createSelector(getUploadsState, (state) => st
 export const getToggleUploadsGridSearch = createSelector(getUploadsState, (state) => state.toggleUploadsGridSearch);
 export const getPreviewFile = createSelector(getUploadsState, (state) => state.previewFile);
 export const getIsDownloading = createSelector(getUploadsState, (state) => state.isDownloading);
+export const getFailedToDownloadFile = createSelector(getUploadsState, (state) => state.failedToDownloadFile);
+export const getFailedToPreviewFile = createSelector(getUploadsState, (state) => state.failedToPreviewFile);
 
 export const uploadsQuery = {
   getAreFilesUploading,
@@ -40,5 +42,7 @@ export const uploadsQuery = {
   getCatalogSuppliers,
   getToggleUploadsGridSearch,
   getPreviewFile,
-  getIsDownloading
+  getIsDownloading,
+  getFailedToDownloadFile,
+  getFailedToPreviewFile,
 };

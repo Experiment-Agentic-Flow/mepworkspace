@@ -39,7 +39,7 @@ export class UploadsService {
     return this.httpClient.get<Paginated<CatalogSupplier>>(url);
   }
 
-  getFileStream(fileUploadId: number): Observable<string | ArrayBuffer> {
+  getFileStream(fileUploadId: number): Observable<ArrayBuffer> {
     return this.httpClient.get(`${this.baseUri}/fileUploads/${fileUploadId}/content`, {
       responseType: 'arraybuffer',
     });

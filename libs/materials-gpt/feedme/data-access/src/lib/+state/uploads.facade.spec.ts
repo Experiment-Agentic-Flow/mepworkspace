@@ -143,4 +143,9 @@ describe('MaterialsGptUploadsFacade', () => {
     facade.previewFile(fileId);
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.previewFile({ fileId }));
   });
+
+  it('should dispatch clearPreviewFile action', () => {
+    facade.clearPreviewFile();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearPreviewFile());
+  });
 });

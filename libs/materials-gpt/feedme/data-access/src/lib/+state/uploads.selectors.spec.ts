@@ -34,7 +34,9 @@ describe('uploads selectors', () => {
     isDeleted: false,
     toggleUploadsGridSearch: false,
     previewFile: null,
+    failedToDownloadFile: false,
     isDownloading: false,
+    failedToPreviewFile: false,
   };
 
   it('should select areFilesUploading', () => {
@@ -99,5 +101,13 @@ describe('uploads selectors', () => {
 
   it('should select isDownloading', () => {
     expect(selectors.getIsDownloading.projector(baseState)).toBe(false);
+  });
+
+  it('should select failedToDownloadFile', () => {
+    expect(selectors.getFailedToDownloadFile.projector(baseState)).toBe(false);
+  });
+
+  it('should select failedToPreviewFile', () => {
+    expect(selectors.getFailedToPreviewFile.projector(baseState)).toBe(false);
   });
 });

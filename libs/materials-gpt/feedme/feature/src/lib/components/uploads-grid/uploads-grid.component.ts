@@ -47,8 +47,8 @@ export class UploadsGridComponent implements OnInit {
   dataSource: CustomStore;
   totalResultCount: number;
   showConfirmationPopup = false;
-  deleteFileName: string;
-  deleteFileId: number;
+  selectedFileName: string;
+  selectedFileId: number;
   searchEnabled: boolean = false;
   searchText: string = '';
   DocumentType = DocumentType;
@@ -84,8 +84,8 @@ export class UploadsGridComponent implements OnInit {
 
   delete(event: RowClickEvent): void {
     this.showConfirmationPopup = true;
-    this.deleteFileId = event.data.id;
-    this.deleteFileName = event.data.fileName;
+    this.selectedFileId = event.data.id;
+    this.selectedFileName = event.data.fileName;
   }
 
   closeConfirmationPopup(): void {
@@ -93,7 +93,7 @@ export class UploadsGridComponent implements OnInit {
   }
 
   deleteFile(): void {
-    this.uploadsFacade.deleteFile(this.deleteFileId, this.deleteFileName);
+    this.uploadsFacade.deleteFile(this.selectedFileId, this.selectedFileName);
     this.showConfirmationPopup = false;
   }
 
@@ -147,8 +147,8 @@ export class UploadsGridComponent implements OnInit {
 
   private subscribeToFilePreview(): void {
     this.uploadsFacade.previewFile$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((previewFile) => {
-      if (previewFile.fileBytes) {
-        this.pdfBytes = previewFile.fileBytes;
+      if (previewFile) {
+        this.pdfBytes = previewFile;
       }
     });
   }
@@ -157,5 +157,6 @@ export class UploadsGridComponent implements OnInit {
     this.showPdfPreviewPopup = false;
     this.pdfBytes = null;
     this.previewFileName = null;
+    this.uploadsFacade.clearPreviewFile();
   }
 }
