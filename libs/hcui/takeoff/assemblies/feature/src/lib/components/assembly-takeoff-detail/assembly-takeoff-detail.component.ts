@@ -5,7 +5,7 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
@@ -49,7 +49,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.assemblyFacade.assemblyCatalog$
       .pipe(
         filter((catalog) => !!catalog),
-        tap((catalog) => console.log('catalog changed', catalog)),
         takeUntil(this.isDestroyed$)
       )
       .subscribe((catalog: Catalog) => {
@@ -61,7 +60,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         }
 
         this.catalog = catalog;
-        console.log("catalog changed to: " + catalog + " validating description");
         this.takeoffForm.controls.description.updateValueAndValidity();
       });
 
@@ -163,7 +161,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {
-    console.log("customAssemblyDescriptionUnique called with catalog: " + this.catalog);
     const description = control.value;
 
     if (this.changedToEstimateAssembly && this.initialDescription === description) {
@@ -171,7 +168,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     }
 
     if (control.dirty || this.catalog === ContentCatalog.Custom || this.catalog === Catalog.EstimateAssembly) {
-      console.log("validating description uniqueness: " + description);
       return this.assemblyTakeoffService
         .assemblyItemExists(this.estimateId, description, this.originalItemId)
         .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));

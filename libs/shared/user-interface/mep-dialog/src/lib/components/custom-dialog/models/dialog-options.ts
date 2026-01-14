@@ -14,7 +14,6 @@ export interface MEPDialogOptions {
   wrapperClass?: string;
   doNotShowAgainOptions?: {
     key: string;
-    text: string;
   };
 }
 

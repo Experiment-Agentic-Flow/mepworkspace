@@ -47,28 +47,17 @@
           [checked]="dontShowAgain"
           (change)="onDontShowAgainChange($event)"
         />
-        <label for="dontShowAgainCheckbox">{{dialogOptions.doNotShowAgainOptions?.text }}</label>
+        <label for="dontShowAgainCheckbox">{{ t('doNotShowAgainText') }}</label>
       </div>
     }
     <div class="button-container">
       @if (dialogOptions.secondaryButtonText) {
-        <button
-           [dialogClose]="false"
-          class="btn btn-secondary modal-button"
-          id="modalCancel"
-          type="button"
-        >
+        <button [dialogClose]="false" class="btn btn-secondary modal-button" id="modalCancel" type="button">
           {{ dialogOptions.secondaryButtonText }}
         </button>
       }
       @if (dialogOptions.primaryButtonText) {
-        <button
-          #submitButton
-           [dialogClose]="true"
-          class="btn btn-primary modal-button"
-          id="modalSubmit"
-          type="button"
-        >
+        <button #submitButton [dialogClose]="true" class="btn btn-primary modal-button" id="modalSubmit" type="button">
           {{ dialogOptions.primaryButtonText }}
         </button>
       }
