@@ -210,6 +210,6 @@ The output must be a structured Markdown document. Include a "Plan Agent Output"
 - For Epic-level, include strategic overview suitable for Product Managers, Development Leads, Developers, and QA.
 
 ## Workspace Policy References
-- See `.github/instructions/create-prd.instructions.md` for PRD workflow and standards.
+- See `.github/prompts/create-prd.prompt.md` for PRD workflow and standards.
 - See `.github/instructions/nx.instructions.md` for Nx architecture and layering.
 - See `.github/instructions/security.instructions.md` for security requirements.

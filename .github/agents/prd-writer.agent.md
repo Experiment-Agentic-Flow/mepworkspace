@@ -53,7 +53,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 - Failure: Error message if required inputs are missing.
 
 ## Workspace Policy References
-- See `.github/instructions/create-prd.instructions.md` for PRD workflow and standards.
+- See `.github/prompts/create-prd.prompt.md` for PRD workflow and standards.
 - See `.github/instructions/security.instructions.md` for security requirements.
 
 ## Context Files to Reference
@@ -72,7 +72,7 @@ Note: This PRD Writer operates as the default generator for Story/Task PRDs. For
 - [prd-writer-epic.agent.md](prd-writer-epic.agent.md) — Produces `PRD-{JIRA_KEY}-Epic.md` (Epic roadmap, milestones, suggested child tickets). Use when `issueType: Epic`.
 - [prd-writer-spike.agent.md](prd-writer-spike.agent.md) — Produces `PRD-{JIRA_KEY}-Spike.md` (Spike research doc with experiments and timebox). Use when `issueType: Spike`.
 
-The top-level [create-prd.instructions.md](../instructions/create-prd.instructions.md) workflow chooses the appropriate writer based on the `issueType` field emitted by the Jira Analyst agent.
+The top-level [`create-prd.prompt.md`](../prompts/create-prd.prompt.md) workflow chooses the appropriate writer based on the `issueType` field emitted by the Jira Analyst agent.
 
 ## PRD Structure Template
 
@@ -99,4 +99,4 @@ The following modular templates compose the PRD structure and should be assemble
 6. **Document Deviations**: If a feature requires non-standard patterns, explain why
 
 Write the entire PRD in clean Markdown format.
-When complete, return the filename and a short validation summary (score, missing sections if any). Follow the repository's PRD workflow in `.github/instructions/create-prd.instructions.md` when invoked by automation.
+When complete, return the filename and a short validation summary (score, missing sections if any). Follow the repository's PRD workflow in `.github/prompts/create-prd.prompt.md` when invoked by automation.

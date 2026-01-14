@@ -1,0 +1,174 @@
+---
+agent: 'agent'
+tools: ['execute', 'search', 'azure-mcp/search', 'nx-mcp-server/*', 'mcp-atlassian/jira_get_issue', 'agent']
+description: 'AI-powered workflow for generating implementation-ready PRDs using a multi-agent approach'
+---
+
+# AI-Powered PRD Generation (Multi-Agent)
+
+This workflow orchestrates a team of specialized AI agents to generate a Product Requirements Document (PRD) from a Jira ticket.
+
+## Mandatory Output File Policy
+
+For all issue types (Epic, Spike, Story, Task), only one file MUST be created in the root of the repository. No other files or folders are to be created by this workflow. All outputs must be consolidated into this single file.
+
+## Non-Negotiable Epic/Spike Split
+
+The split between Epic/Spike and other tasks is **MANDATORY** and **NOT negotiable**. This agent must strictly follow the routing and output conventions for Epics and Spikes as defined in the PRD workflow and related instructions. Any deviation is a validation failure.
+
+## Overview
+
+### PRD Creation Workflow Automation Summary
+
+| Step | Description | Automation | User Confirmation Required? |
+|------|-------------|------------|----------------------------|
+| 1    | Requirement Analysis (Jira Analyst) | Fully automated | No |
+| 2    | Technical Research (Tech Researcher) | Fully automated | No |
+| 3    | PRD Generation (PRD Writer) | Fully automated | No |
+| 4    | Git Operations (Git Operator) | External tool | Yes, if required by repo policy |
+| 5    | Jira Update | External tool | Yes, if required by Jira policy |
+| 6    | Validation (Angular Reviewer) | Fully automated | No |
+
+> **Note:** Document generation steps (1–3, 6) are always non-interactive. Only external tool steps (4, 5) may require confirmation.
+
+1.  **Jira Analyst** (`@jira-analyst`): Analyzes requirements from Jira ticket.
+2.  **Route by Issue Type**: After Step 1, inspect `issueType` (from `issuetype.name`) and route accordingly:
+    - `Epic` → Use specialized Epic agents: `tech-researcher-epic` → `prd-writer-epic`
+    - `Spike` → Use specialized Spike agents: `tech-researcher-spike` → `prd-writer-spike`
+    - All other types (`Story`, `Task`, etc.) → Use default agents: `tech-researcher` → `prd-writer`
+3.  **Tech Researcher** (variant selected by routing): Plans technical implementation and produces Technical Context.
+4.  **PRD Writer** (variant selected by routing): Synthesizes final PRD document.
+
+### Workflow Flags & Options
+
+Flags accepted by Git Operator / CLI invocation:
+
+- `--push`: Skip confirmation and automatically push the created branch to remote. By default, user confirmation is required before pushing for all issue types.
+- `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the PRD output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
+- `--dry-run`: Do not perform git or Jira writes; only generate PRD files locally and show planned actions.
+
+Note: Specialized Epic/Spike agents produce different PRD templates and filename patterns (e.g., PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator uses `confirm` pushPolicy by default for all issue types:
+- **All Issue Types (Epic/Spike/Story/Task)**: Default `confirm` — branch and commit are created locally, then user is prompted to confirm before pushing to remote. Use `--push` flag to skip confirmation and push automatically.
+
+Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "Mandatory Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in the routing table above.
+
+## Command Usage
+
+```
+/create-prd <JIRA_TICKET_KEY>
+```
+
+**Example**:
+
+```
+/create-prd HON-123
+```
+
+## Workflow Steps
+
+### Step 1: Requirement Analysis (Jira Analyst)
+
+**Agent**: [Jira Analyst](../agents/jira-analyst.agent.md)
+
+**Action**:
+
+1.  Adopt the persona and constraints defined in `jira-analyst.agent.md`.
+2.  Fetch the Jira ticket details for the provided `<JIRA_TICKET_KEY>` using Jira REST API.
+3.  Generate a **Requirement Brief**.
+
+**Output**: `Requirement Brief` (Markdown)
+
+### Step 2: Technical Research (Tech Researcher)
+
+**Agent**: [Tech Researcher](../agents/tech-researcher.agent.md) (variant based on routing)
+
+**Action**:
+
+1.  Adopt the persona and constraints defined in `tech-researcher.agent.md`.
+2.  Use the **Requirement Brief** from Step 1 as input.
+3.  **MANDATORY**: Use `nx_mcp` tools to analyze the monorepo structure and dependencies.
+4.  Explore the codebase to identify impacted components, necessary changes, and risks.
+5.  Invoke the workspace "Plan Agent" to produce a structured implementation plan and task breakdown.
+6.  Generate a **Technical Context** that includes the Plan Agent output.
+
+**Output**: `Technical Context` (Markdown)
+
+### Step 3: PRD Generation (PRD Writer)
+
+**Agent**: [PRD Writer](../agents/prd-writer.agent.md) (variant based on routing)
+
+**Action**:
+
+1.  Adopt the persona and constraints defined in `prd-writer.agent.md`.
+2.  Use both the **Requirement Brief** and **Technical Context** from Steps 1 & 2.
+3.  Synthesize a comprehensive Product Requirements Document (PRD).
+4.  Apply Angular 20+ patterns and Nx layering conventions from workspace guidelines.
+5.  Validate PRD structure, completeness, and alignment with standards.
+
+**Output**: `PRD-{JIRA_KEY}-{Type}.md` (where Type = Plan, Epic, or Spike based on routing)
+
+### Step 4: Git Operations (Git Operator)
+
+**Agent**: [Git Operator](../agents/git-operator.agent.md)
+
+**Action**:
+
+1.  Create a feature branch from `develop` using naming convention:
+    - Feature: `feature/{JIRA_KEY}`
+    - Bugfix: `bugfix/{JIRA_KEY}`
+2.  Commit the PRD file locally with conventional commit message.
+3.  **Default behavior**: Prompt user to confirm before pushing to remote.
+4.  **With `--push` flag**: Skip confirmation and push automatically.
+5.  Return branch URL and commit hash.
+
+**Output**: Local branch + remote branch (if pushed)
+
+### Step 5: Jira Update (External Tool)
+
+**Agent**: [Jira Operator](../agents/jira-operator.agent.md) (optional, if Jira permissions available)
+
+**Action**:
+
+1.  Attach the PRD file to the Jira ticket.
+2.  Add a comment with quality metrics, branch link, and complexity estimate.
+3.  Transition ticket to "In Design" or similar workflow status (configurable).
+
+**Output**: Jira comment + attachment
+
+### Step 6: Validation (Angular Reviewer)
+
+**Agent**: [Angular Reviewer](../agents/angular-reviewer.agent.md)
+
+**Action**:
+
+1.  Scan generated PRD for architectural violations (Nx layering, boundary rules).
+2.  Check implementation steps align with Angular 20+ best practices.
+3.  Validate security recommendations (XSS prevention, auth patterns, token handling).
+4.  Assess testing strategy completeness.
+5.  Compute overall quality score.
+
+**Output**: Validation report (embedded in PRD or returned as separate summary)
+
+## Notes on Routing
+
+**Epic routing** (`issueType: Epic`):
+- Uses `tech-researcher-epic` to identify child stories and epics
+- Uses `prd-writer-epic` to generate Epic roadmap with milestones
+- Filename: `PRD-{JIRA_KEY}-Epic.md`
+- Optional `--create-children` flag to include machine-readable child ticket list
+
+**Spike routing** (`issueType: Spike`):
+- Uses `tech-researcher-spike` to plan investigation approach
+- Uses `prd-writer-spike` to generate spike research document
+- Filename: `PRD-{JIRA_KEY}-Spike.md`
+
+**Story/Task routing** (all other types):
+- Uses `tech-researcher` for standard technical planning
+- Uses `prd-writer` for standard PRD template
+- Filename: `PRD-{JIRA_KEY}-Plan.md`
+
+## Workspace Policy References
+
+- See `.github/instructions/nx.instructions.md` for Nx layering and naming conventions
+- See `.github/instructions/security.instructions.md` for security checklist
+- See `.github/agents/` for individual agent definitions

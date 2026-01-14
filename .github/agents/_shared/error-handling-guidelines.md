@@ -135,7 +135,7 @@ Errors are categorized by type and handling strategy:
 
 **HARD STOP Errors**:
 
-- Jira client not configured → "Jira MCP server unavailable. See `.github/instructions/create-prd.instructions.md` Step 5"
+- Jira client not configured → "Jira MCP server unavailable. See `.github/prompts/create-prd.prompt.md` Step 5"
 - Ticket not found → "Jira ticket {key} does not exist. Verify ticket key and try again."
 - Google Docs critical extraction failure → See doc extraction skill error handling
 

@@ -214,6 +214,6 @@ Include in output when tracking subagent calls:
 
 ## References
 
-- Create PRD Instructions: `.github/instructions/create-prd.instructions.md`
+- Create PRD Prompt: `.github/prompts/create-prd.prompt.md`
 - Backend Discovery Invocation: `.github/instructions/backend-discovery-invocation.instructions.md`
 - Validation Gate Template: `.github/agents/_shared/validation-gate.template.md`
