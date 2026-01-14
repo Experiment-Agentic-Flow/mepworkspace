@@ -1,7 +1,7 @@
 ---
 name: Jira Analyst
 description: Produce a concise, verifiable Requirement Brief from a Jira ticket using MCP tools
-tools: ['mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search']
+tools: ['execute/runInTerminal', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search', 'agent']
 infer: true
 ---
 
@@ -47,7 +47,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **Document Content Extraction** (MANDATORY CHECK - HARD STOP on critical failures or epic issues):
+3.5. **MANDATORY Document Content Extraction** (HARD STOP):
    - Detect all Google Doc/Presentation URLs from attachments, description, comments, and custom fields
    - For each Google document found:
      - Use `google-docs-extraction` skill for automated extraction
