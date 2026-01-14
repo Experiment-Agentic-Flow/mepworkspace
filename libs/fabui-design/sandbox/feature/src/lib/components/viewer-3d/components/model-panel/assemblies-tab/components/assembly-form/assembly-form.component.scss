@@ -1,0 +1,222 @@
+.assembly-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  margin: 0 12px 12px 12px;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+
+  &.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6a6e79;
+
+    .required {
+      color: #e03c31;
+    }
+
+    .optional {
+      font-weight: 400;
+      font-style: italic;
+      color: #90939f;
+    }
+  }
+}
+
+.domain-buttons {
+  display: flex;
+  gap: 8px;
+
+  .domain-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--modus-wc-color-base-page, #f9fafb);
+    border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6a6e79;
+    transition: all 0.15s ease;
+
+    .modus-icons {
+      font-size: 16px;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--modus-wc-color-base-200, #f3f4f6);
+      border-color: #b7b9c3;
+    }
+
+    &.active {
+      background: var(--modus-primary, #0063a3);
+      border-color: var(--modus-primary, #0063a3);
+      color: white;
+
+      .modus-icons {
+        color: white;
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+}
+
+.select-wrapper {
+  position: relative;
+  
+  .work-package-select {
+    width: 100%;
+    padding: 10px 36px 10px 12px;
+    background: var(--modus-wc-color-base-100, #fff);
+    border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--modus-wc-color-base-content, #474655);
+    cursor: pointer;
+    appearance: none;
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: var(--modus-primary, #0063a3);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--modus-primary, #0063a3);
+      box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.15);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background: var(--modus-wc-color-base-200, #f3f4f6);
+    }
+  }
+
+  .select-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #6a6e79;
+    pointer-events: none;
+  }
+}
+
+.color-preview-group {
+  .color-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .color-label {
+      font-size: 12px;
+      color: #90939f;
+      font-style: italic;
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+
+  modus-wc-button {
+    ::ng-deep button {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  .modus-icons {
+    font-size: 16px;
+  }
+}
+
+// Spinning animation
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .assembly-form {
+    background: var(--modus-wc-color-base-100, #1a1a1a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+
+  .domain-btn {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    color: var(--modus-wc-color-base-content, #e0e0e0);
+
+    &:hover:not(:disabled) {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+
+    &.active {
+      background: #4da6ff;
+      border-color: #4da6ff;
+    }
+  }
+
+  .work-package-select {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    color: var(--modus-wc-color-base-content, #e0e0e0);
+
+    &:disabled {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+  }
+
+  .color-swatch {
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+
+  .form-actions {
+    border-top-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+}

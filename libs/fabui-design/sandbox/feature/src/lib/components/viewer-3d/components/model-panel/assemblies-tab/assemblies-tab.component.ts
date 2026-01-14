@@ -1,267 +1,354 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { ModusWcButton, ModusWcTextInput, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
-import { IFabItem, AssemblyPreview, DomainType, AssemblyStatusType, getStatusColor } from '@hcworkspace/fabui-design/shared/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModusWcButton, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { 
+  IFabItem, 
+  AssemblyPreview, 
+  DomainType, 
+  AssemblyFacade,
+  AssemblyCreateRequest,
+  ViewerIntegrationService,
+  getNextAssemblyColor
+} from '@hcworkspace/fabui-design/shared/data-access';
 
+// Child components
+import { SelectionSectionComponent } from './components/selection-section/selection-section.component';
+import { AssemblyFormComponent, AssemblyFormData } from './components/assembly-form/assembly-form.component';
+import { AssemblyListComponent } from './components/assembly-list/assembly-list.component';
+import { BatchModeComponent } from './components/batch-mode/batch-mode.component';
+
+/**
+ * Assemblies Tab Component
+ * 
+ * Inline panel-based assembly creation tool that keeps users in the 3D view.
+ * Uses collapsible sections and progressive disclosure for assembly management.
+ */
 @Component({
   selector: 'fabui-assemblies-tab',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, ModusWcButton, ModusWcTextInput, ModusWcBadge],
+  imports: [
+    CommonModule, 
+    DecimalPipe, 
+    ModusWcButton, 
+    ModusWcBadge,
+    SelectionSectionComponent,
+    AssemblyFormComponent,
+    AssemblyListComponent,
+    BatchModeComponent
+  ],
   template: `
     <div class="tab-content">
-      <div class="content-header">
-        <h4>Assemblies</h4>
-        <div class="content-actions">
+      <!-- Selection Section -->
+      <fabui-selection-section
+        [selectedElementIds]="selectedElementIds()"
+        [preview]="currentPreview()"
+        (highlightRequested)="onHighlightSelection()"
+        (clearRequested)="onClearSelection()"
+        (selectAllRequested)="onSelectAll()"
+        (deselectAllRequested)="onDeselectAll()"
+        (elementToggled)="onElementToggled($event)"
+        (addMoreToggled)="onAddMoreToggled($event)">
+      </fabui-selection-section>
+
+      <!-- Assembly Form (visible when elements are selected and not in batch mode) -->
+      @if (selectedElementIds().length > 0 && showCreateForm() && !batchModeEnabled()) {
+        <fabui-assembly-form
+          [selectedCount]="selectedElementIds().length"
+          [workPackages]="allWorkPackages()"
+          [nextColor]="nextAssemblyColor()"
+          [loading]="assemblyLoading()"
+          [suggestedName]="currentPreview()?.suggestedName || ''"
+          (formSubmitted)="onFormSubmitted($event)"
+          (cancelRequested)="onCancelCreate()">
+        </fabui-assembly-form>
+      }
+
+      <!-- Batch Mode (visible when elements are selected) -->
+      @if (selectedElementIds().length > 0) {
+        <fabui-batch-mode
+          [selectedElementIds]="selectedElementIds()"
+          [usedColors]="usedAssemblyColors()"
+          (batchModeToggled)="onBatchModeToggled($event)"
+          (groupsCreated)="onBatchGroupsCreated($event)"
+          (cancelRequested)="onCancelCreate()">
+        </fabui-batch-mode>
+      }
+
+      <!-- Create Button (when no selection or form not showing and not in batch mode) -->
+      @if (!showCreateForm() && !batchModeEnabled() && selectedElementIds().length > 0) {
+        <div class="create-button-section">
           <modus-wc-button
-            variant="outlined"
+            variant="fill"
             color="primary"
-            size="sm"
-            [disabled]="selectedElementCount() === 0"
-            (buttonClick)="createRequested.emit()">
+            size="md"
+            (buttonClick)="onShowCreateForm()">
             <i class="modus-icons">add</i>
-            <span>Create</span>
-            @if (selectedElementCount() > 0) {
-              <modus-wc-badge color="primary" size="small" style="margin-left: 4px;">
-                {{ selectedElementCount() }}
-              </modus-wc-badge>
-            }
+            Create Assembly
+            <modus-wc-badge color="primary" size="small" style="margin-left: 8px;">
+              {{ selectedElementIds().length }}
+            </modus-wc-badge>
           </modus-wc-button>
         </div>
-      </div>
-      
-      <div class="assembly-list">
-        <!-- Create Form -->
-        @if (showCreateForm()) {
-          <div class="assembly-create-form">
-            @if (selectedElementCount() === 0) {
-              <div class="empty-state-compact">
-                <i class="modus-icons">touch_app</i>
-                <p>No elements selected</p>
-                <span class="hint">Select elements in the 3D viewer to create an assembly</span>
-              </div>
-            } @else {
-              <!-- Selection info -->
-              <div class="selection-info">
-                <i class="modus-icons">check_circle</i>
-                <span>{{ selectedElementCount() }} elements selected</span>
-              </div>
+      }
 
-              <!-- Preview section -->
-              @if (currentPreview()) {
-                <div class="preview-section">
-                  <h5>Preview</h5>
-                  <div class="preview-stats">
-                    <div class="stat">
-                      <span class="stat-label">Parts</span>
-                      <span class="stat-value">{{ currentPreview()?.elementCount }}</span>
-                    </div>
-                    @if (currentPreview()?.estimatedWeight) {
-                      <div class="stat">
-                        <span class="stat-label">Est. Weight</span>
-                        <span class="stat-value">{{ currentPreview()?.estimatedWeight | number:'1.1-1' }} kg</span>
-                      </div>
-                    }
-                    @if (currentPreview()?.dimensions) {
-                      <div class="stat">
-                        <span class="stat-label">Dimensions</span>
-                        <span class="stat-value">
-                          {{ formatDimension(currentPreview()!.dimensions.max.x - currentPreview()!.dimensions.min.x) }} × 
-                          {{ formatDimension(currentPreview()!.dimensions.max.y - currentPreview()!.dimensions.min.y) }}
-                        </span>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-
-              <!-- Form -->
-              <div class="create-form">
-                <!-- Assembly Name -->
-                <div class="form-group">
-                  <label for="assembly-name">Assembly Name</label>
-                  <modus-wc-text-input
-                    id="assembly-name"
-                    [value]="assemblyName()"
-                    placeholder="Enter assembly name"
-                    (valueChange)="assemblyNameChanged.emit($event)">
-                  </modus-wc-text-input>
-                </div>
-
-                <!-- Domain -->
-                <div class="form-group">
-                  <label>Domain</label>
-                  <div class="domain-buttons">
-                    @for (option of domainOptions(); track option.value) {
-                      <modus-wc-button
-                        variant="outlined"
-                        [color]="selectedDomain() === option.value ? 'primary' : 'tertiary'"
-                        size="sm"
-                        (buttonClick)="domainSelected.emit(option.value)">
-                        {{ option.label }}
-                      </modus-wc-button>
-                    }
-                  </div>
-                </div>
-              </div>
-
-              <!-- Action buttons -->
-              <div class="form-actions">
-                <modus-wc-button 
-                  variant="outlined" 
-                  color="secondary"
-                  size="sm"
-                  (buttonClick)="cancelRequested.emit()">
-                  Cancel
-                </modus-wc-button>
-                <modus-wc-button 
-                  variant="fill" 
-                  color="primary"
-                  size="sm"
-                  [disabled]="!assemblyName() || assemblyLoading()"
-                  (buttonClick)="createRequested.emit()">
-                  @if (assemblyLoading()) {
-                    Creating...
-                  } @else {
-                    Create Assembly
-                  }
-                </modus-wc-button>
-              </div>
-            }
-          </div>
-        }
-        
-        <!-- Assembly List -->
-        @if (!showCreateForm()) {
-          @if (allAssemblies().length === 0) {
-            <div class="empty-state">
-              <i class="modus-icons">inventory_2</i>
-              <p>No assemblies created</p>
-              <span class="hint">Select components and create an assembly</span>
-            </div>
-          } @else {
-            <!-- Show All Button -->
-            <div class="list-actions">
-              <modus-wc-button 
-                variant="outlined" 
-                color="secondary" 
-                size="sm"
-                (buttonClick)="showAllRequested.emit()">
-                <i class="modus-icons" style="margin-right: 4px">visibility</i>
-                Show All
-              </modus-wc-button>
-            </div>
-
-            <!-- Assembly List -->
-            <div class="assembly-items">
-              @for (assembly of allAssemblies(); track assembly.id) {
-                <div 
-                  class="assembly-item"
-                  [class.active]="activeAssembly()?.id === assembly.id"
-                  (click)="assemblyClicked.emit(assembly)">
-                  
-                  <!-- Color indicator -->
-                  <div 
-                    class="color-indicator"
-                    [style.background-color]="assembly.assemblyColor || '#6a6e79'">
-                  </div>
-
-                  <!-- Assembly info -->
-                  <div class="assembly-info">
-                    <div class="assembly-name">{{ assembly.name }}</div>
-                    <div class="assembly-meta">
-                      <span class="part-count">{{ assembly.itemIds?.length || 0 }} parts</span>
-                      <modus-wc-badge 
-                        [color]="getAssemblyStatusBadgeColor(assembly)" 
-                        size="small">
-                        {{ getAssemblyStatusLabel(assembly) }}
-                      </modus-wc-badge>
-                    </div>
-                  </div>
-
-                  <!-- Quick actions -->
-                  <div class="assembly-actions">
-                    <modus-wc-button
-                      variant="icon"
-                      color="tertiary"
-                      size="sm"
-                      attr.title="Highlight assembly"
-                      (buttonClick)="highlightRequested.emit(assembly); $event.stopPropagation()">
-                      <i class="modus-icons">highlight</i>
-                    </modus-wc-button>
-                    <modus-wc-button
-                      variant="icon"
-                      color="tertiary"
-                      size="sm"
-                      attr.title="Isolate assembly"
-                      (buttonClick)="isolateRequested.emit(assembly); $event.stopPropagation()">
-                      <i class="modus-icons">filter_center_focus</i>
-                    </modus-wc-button>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-        }
-      </div>
+      <!-- Assembly List -->
+      <fabui-assembly-list
+        [assemblies]="allAssemblies()"
+        [activeAssemblyId]="activeAssembly()?.id || null"
+        (assemblyClicked)="onAssemblyClick($event)"
+        (highlightRequested)="onAssemblyHighlight($event)"
+        (isolateRequested)="onAssemblyIsolate($event)"
+        (colorToggleRequested)="onAssemblyColorToggle($event)"
+        (deleteRequested)="onAssemblyDelete($event)"
+        (showAllRequested)="onShowAllAssemblies()"
+        (colorizeAllRequested)="onColorizeAllAssemblies()">
+      </fabui-assembly-list>
     </div>
   `,
-  styleUrl: '../model-panel.component.scss'
+  styleUrl: './assemblies-tab.component.scss'
 })
-export class AssembliesTabComponent {
-  // Inputs
+export class AssembliesTabComponent implements OnInit {
+  private assemblyFacade = inject(AssemblyFacade);
+  private viewerIntegration = inject(ViewerIntegrationService);
+
+  // Inputs (from parent model-panel component)
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly activeAssembly = input<IFabItem | null>(null);
-  readonly selectedElementCount = input<number>(0);
+  readonly selectedElementIds = input<string[]>([]);
   readonly currentPreview = input<AssemblyPreview | null>(null);
-  readonly assemblyName = input<string>('');
-  readonly selectedDomain = input<DomainType>(DomainType.Pipe);
-  readonly showCreateForm = input<boolean>(false);
   readonly assemblyLoading = input<boolean>(false);
-  readonly domainOptions = input<Array<{ value: DomainType; label: string }>>([]);
-  
-  // Outputs
-  readonly createRequested = output<void>();
+  readonly allWorkPackages = input<IFabItem[]>([]);
+
+  // Outputs (for parent model-panel component)
+  readonly createRequested = output<AssemblyCreateRequest>();
   readonly cancelRequested = output<void>();
-  readonly assemblyNameChanged = output<string>();
-  readonly domainSelected = output<DomainType>();
   readonly assemblyClicked = output<IFabItem>();
   readonly highlightRequested = output<IFabItem>();
   readonly isolateRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
-  
-  // Helper methods
-  getAssemblyStatusBadgeColor(assembly: IFabItem): string {
-    const status = assembly.fabDataAssembly?.assemblyStatus;
-    if (!status) return 'tertiary';
+  readonly deleteRequested = output<IFabItem>();
+
+  // Local state
+  readonly showCreateForm = signal(false);
+  readonly isAddingMore = signal(false);
+  readonly batchModeEnabled = signal(false);
+
+  // Computed
+  readonly usedAssemblyColors = computed(() => 
+    this.allAssemblies()
+      .map(a => a.assemblyColor)
+      .filter((c): c is string => !!c)
+  );
+
+  readonly nextAssemblyColor = computed(() => 
+    getNextAssemblyColor(this.usedAssemblyColors())
+  );
+
+  constructor() {
+    // Subscribe to creation success to reset form
+    this.assemblyFacade.createAssemblySuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ result }) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:createAssemblySuccess$',message:'Create success received in tab',data:{success:result.success,assemblyId:result.assemblyId,assemblyName:result.assembly?.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H7-success-reception'})}).catch(()=>{});
+        // #endregion
+        if (result.success && result.assembly) {
+          // Clear form
+          this.showCreateForm.set(false);
+          // Colorize the new assembly
+          this.viewerIntegration.colorizeAssemblyElements(result.assembly);
+        }
+      });
+  }
+
+  ngOnInit(): void {
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:ngOnInit',message:'AssembliesTab initialized',data:{selectedElementIdsCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H4-assemblies-tab-input'})}).catch(()=>{});
+    // #endregion
+    // Auto-show create form if elements are selected
+    if (this.selectedElementIds().length > 0) {
+      this.generatePreview();
+    }
+  }
+
+  // ============================================
+  // SELECTION HANDLERS
+  // ============================================
+
+  onHighlightSelection(): void {
+    const elementIds = this.selectedElementIds();
+    if (elementIds.length > 0) {
+      this.viewerIntegration.highlightSelection(elementIds);
+    }
+  }
+
+  onClearSelection(): void {
+    this.assemblyFacade.clearSelectedElements();
+    this.showCreateForm.set(false);
+  }
+
+  onSelectAll(): void {
+    // This would need viewer integration to select all elements
+    // For now, just highlight current selection
+    this.onHighlightSelection();
+  }
+
+  onDeselectAll(): void {
+    this.assemblyFacade.clearSelectedElements();
+  }
+
+  onElementToggled(event: { id: string; checked: boolean }): void {
+    if (!event.checked) {
+      this.assemblyFacade.removeFromSelection([event.id]);
+    }
+  }
+
+  onAddMoreToggled(isAdding: boolean): void {
+    this.isAddingMore.set(isAdding);
+    // The viewer will continue to send selection events which the parent handles
+  }
+
+  // ============================================
+  // FORM HANDLERS
+  // ============================================
+
+  onShowCreateForm(): void {
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onShowCreateForm',message:'Show create form clicked',data:{selectedCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-visibility'})}).catch(()=>{});
+    // #endregion
+    this.showCreateForm.set(true);
+    this.generatePreview();
+  }
+
+  onCancelCreate(): void {
+    this.showCreateForm.set(false);
+    this.cancelRequested.emit();
+  }
+
+  onFormSubmitted(formData: AssemblyFormData): void {
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onFormSubmitted',message:'Form submitted',data:{formName:formData.name,formDomain:formData.domain,selectedCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-submission'})}).catch(()=>{});
+    // #endregion
+    const elementIds = this.selectedElementIds();
+    if (elementIds.length === 0 || !formData.name) {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onFormSubmitted',message:'Validation failed - early return',data:{elementCount:elementIds.length,hasName:!!formData.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-submission'})}).catch(()=>{});
+      // #endregion
+      return;
+    }
+
+    const request: AssemblyCreateRequest = {
+      name: formData.name,
+      elementIds,
+      modelId: 'current-model', // TODO: Get actual model ID
+      domain: formData.domain,
+      workPackageId: formData.workPackageId || undefined,
+      color: formData.color || this.nextAssemblyColor(),
+    };
+
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onFormSubmitted',message:'Creating assembly via facade',data:{name:request.name,elementCount:request.elementIds.length,domain:request.domain},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-submission'})}).catch(()=>{});
+    // #endregion
+    this.createRequested.emit(request);
+    this.assemblyFacade.createAssembly(request);
+  }
+
+  // ============================================
+  // ASSEMBLY LIST HANDLERS
+  // ============================================
+
+  onAssemblyClick(assembly: IFabItem): void {
+    this.assemblyFacade.setActiveAssembly(assembly.id);
+    this.assemblyClicked.emit(assembly);
+  }
+
+  onAssemblyHighlight(assembly: IFabItem): void {
+    this.assemblyFacade.highlightAssembly(assembly.id, assembly.assemblyColor);
+    this.viewerIntegration.highlightAssembly(assembly);
+    this.highlightRequested.emit(assembly);
+  }
+
+  onAssemblyIsolate(assembly: IFabItem): void {
+    this.assemblyFacade.isolateAssembly(assembly.id);
+    this.viewerIntegration.isolateAssembly(assembly);
+    this.isolateRequested.emit(assembly);
+  }
+
+  onAssemblyColorToggle(assembly: IFabItem): void {
+    // Toggle colorization for this assembly
+    if (assembly.isColorized) {
+      this.viewerIntegration.clearAssemblyColors(assembly);
+    } else {
+      this.viewerIntegration.colorizeAssemblyElements(assembly);
+    }
+  }
+
+  onAssemblyDelete(assembly: IFabItem): void {
+    if (confirm(`Delete assembly "${assembly.name}"?`)) {
+      // Clear colors first
+      this.viewerIntegration.clearAssemblyColors(assembly);
+      this.assemblyFacade.deleteAssembly(assembly.id);
+      this.deleteRequested.emit(assembly);
+    }
+  }
+
+  onShowAllAssemblies(): void {
+    this.assemblyFacade.showAllAssemblies();
+    this.viewerIntegration.showAllElements();
+    this.showAllRequested.emit();
+  }
+
+  onColorizeAllAssemblies(): void {
+    const assemblies = this.allAssemblies();
+    this.viewerIntegration.colorizeAllAssemblies(assemblies);
+  }
+
+  // ============================================
+  // BATCH MODE HANDLERS
+  // ============================================
+
+  onBatchModeToggled(enabled: boolean): void {
+    this.batchModeEnabled.set(enabled);
+    if (enabled) {
+      this.showCreateForm.set(false);
+    }
+  }
+
+  onBatchGroupsCreated(groups: AssemblyFormData[]): void {
+    const elementIds = this.selectedElementIds();
     
-    switch (status) {
-      case AssemblyStatusType.None:
-        return 'tertiary';
-      case AssemblyStatusType.ReadyForFabrication:
-        return 'warning';
-      case AssemblyStatusType.InFabrication:
-        return 'primary';
-      case AssemblyStatusType.Fabricated:
-        return 'success';
-      case AssemblyStatusType.Shipped:
-        return 'success';
-      case AssemblyStatusType.Installed:
-        return 'success';
-      case AssemblyStatusType.Mixed:
-        return 'secondary';
-      default:
-        return 'tertiary';
+    // Create each assembly in the batch
+    // In a real implementation, you'd split elementIds based on group analysis
+    for (const group of groups) {
+      const request: AssemblyCreateRequest = {
+        name: group.name,
+        elementIds, // TODO: Split elements based on batch group
+        modelId: 'current-model',
+        domain: group.domain,
+        workPackageId: group.workPackageId || undefined,
+        color: group.color,
+      };
+
+      this.assemblyFacade.createAssembly(request);
     }
+
+    // Reset batch mode
+    this.batchModeEnabled.set(false);
   }
-  
-  getAssemblyStatusLabel(assembly: IFabItem): string {
-    return assembly.fabDataAssembly?.assemblyStatus || 'None';
-  }
-  
-  formatDimension(value: number): string {
-    if (value < 1) {
-      return `${Math.round(value * 12)}"`;
+
+  // ============================================
+  // HELPERS
+  // ============================================
+
+  private generatePreview(): void {
+    const elementIds = this.selectedElementIds();
+    if (elementIds.length > 0) {
+      this.assemblyFacade.generateAssemblyPreview(
+        elementIds,
+        'current-model', // TODO: Get actual model ID
+        DomainType.Pipe // Default domain
+      );
     }
-    return `${value.toFixed(2)}'`;
   }
 }

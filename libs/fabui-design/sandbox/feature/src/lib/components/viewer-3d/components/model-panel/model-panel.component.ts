@@ -177,7 +177,12 @@ export class ModelPanelComponent {
     // Subscribe to assembly facade observables
     this.assemblyFacade.allAssemblies$
       .pipe(takeUntilDestroyed())
-      .subscribe((assemblies) => this.allAssemblies.set(assemblies));
+      .subscribe((assemblies) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:allAssemblies$',message:'Received assemblies from facade',data:{count:assemblies.length,names:assemblies.slice(0,5).map(a=>a.name)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H5-state'})}).catch(()=>{});
+        // #endregion
+        this.allAssemblies.set(assemblies);
+      });
 
     this.assemblyFacade.activeAssembly$
       .pipe(takeUntilDestroyed())
@@ -189,7 +194,12 @@ export class ModelPanelComponent {
 
     this.assemblyFacade.selectedElementIds$
       .pipe(takeUntilDestroyed())
-      .subscribe((ids) => this.selectedElementIds.set(ids));
+      .subscribe((ids) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:selectedElementIds$',message:'Received selectedElementIds from facade',data:{idsCount:ids.length,ids:ids.slice(0,5)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H3-model-panel-subscription'})}).catch(()=>{});
+        // #endregion
+        this.selectedElementIds.set(ids);
+      });
 
     this.assemblyFacade.currentPreview$
       .pipe(takeUntilDestroyed())
@@ -211,7 +221,10 @@ export class ModelPanelComponent {
     // Listen for create success
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
-      .subscribe(() => {
+      .subscribe((result) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:createAssemblySuccess$',message:'Create success received',data:{assemblyId:result.result?.assemblyId,assemblyName:result.result?.assembly?.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H5-state'})}).catch(()=>{});
+        // #endregion
         this.resetCreateForm();
         this.showCreateForm.set(false);
       });
@@ -762,7 +775,13 @@ export class ModelPanelComponent {
    */
   createAssembly(): void {
     const elementIds = this.selectedElementIds();
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:createAssembly',message:'Creating assembly',data:{elementIdsCount:elementIds.length,assemblyName:this.assemblyName(),domain:this.selectedDomain()},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2-validation'})}).catch(()=>{});
+    // #endregion
     if (elementIds.length === 0 || !this.assemblyName()) {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:createAssembly',message:'Validation failed - early return',data:{elementIdsCount:elementIds.length,hasName:!!this.assemblyName()},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2-validation'})}).catch(()=>{});
+      // #endregion
       return;
     }
 
@@ -779,6 +798,9 @@ export class ModelPanelComponent {
       color: getNextAssemblyColor(usedColors),
     };
 
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:createAssembly',message:'Calling facade.createAssembly',data:{request:{name:request.name,elementCount:request.elementIds.length,domain:request.domain,color:request.color}},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H3-facade'})}).catch(()=>{});
+    // #endregion
     this.assemblyFacade.createAssembly(request);
   }
   
@@ -811,6 +833,9 @@ export class ModelPanelComponent {
    * Handle create request from assemblies tab
    */
   onAssembliesCreateRequested(): void {
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'model-panel.component.ts:onAssembliesCreateRequested',message:'Create requested',data:{showCreateForm:this.showCreateForm(),assemblyName:this.assemblyName(),selectedElementCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H1-create-flow'})}).catch(()=>{});
+    // #endregion
     if (this.showCreateForm()) {
       // Already in create mode, create the assembly
       this.createAssembly();
@@ -858,6 +883,24 @@ export class ModelPanelComponent {
   onShowAllAssemblies(): void {
     this.assemblyFacade.showAllAssemblies();
     this.assemblyFacade.clearHighlight();
+  }
+  
+  /**
+   * Handle assembly create request from new assemblies tab
+   */
+  onAssemblyCreateRequest(request: AssemblyCreateRequest): void {
+    // The assemblies-tab component now handles the creation directly via the facade
+    // This handler is for any additional logic the parent needs to perform
+    console.log('Assembly create request:', request);
+  }
+  
+  /**
+   * Handle assembly delete request
+   */
+  onAssemblyDelete(assembly: IFabItem): void {
+    // The assemblies-tab component handles the deletion directly via the facade
+    // This handler is for any additional logic the parent needs to perform
+    console.log('Assembly deleted:', assembly.name);
   }
   
   /**

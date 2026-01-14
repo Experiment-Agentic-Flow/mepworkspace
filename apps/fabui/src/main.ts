@@ -6,7 +6,7 @@ import { AppModule } from './app/app.module';
 
 // Note: FAB UI uses Modus 2.0 (@trimble-oss/moduswebcomponents-angular)
 // The defineCustomElements() call IS needed to register the web components!
-defineCustomElements();
+// IMPORTANT: It's async, so we must await it before bootstrapping Angular!
 
 // Initialize theme before app bootstrap - use system preference only
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -38,13 +38,14 @@ defineFabViewer3D();
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 
-// Set DevExtreme to use browser's locale for date formatting
-locale(navigator.language);
-
-platformBrowserDynamic()
-  .bootstrapModule(AppModule)
-  .catch((err) => {
-    // Log bootstrap errors using Logger utility
-    // In production, this would be sent to error tracking service
-    throw new Error(`Bootstrap failed: ${err}`);
-  });
+// Bootstrap Angular AFTER Modus web components are registered
+// This prevents the race condition where Angular renders before components exist
+defineCustomElements().then(() => {
+  platformBrowserDynamic()
+    .bootstrapModule(AppModule)
+    .catch((err) => {
+      // Log bootstrap errors using Logger utility
+      // In production, this would be sent to error tracking service
+      throw new Error(`Bootstrap failed: ${err}`);
+    });
+});

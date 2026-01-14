@@ -60,6 +60,16 @@ export const setSelectedElements = createAction(
   props<{ elementIds: string[] }>()
 );
 
+export const addToSelection = createAction(
+  '[Assembly] Add To Selection',
+  props<{ elementIds: string[] }>()
+);
+
+export const removeFromSelection = createAction(
+  '[Assembly] Remove From Selection',
+  props<{ elementIds: string[] }>()
+);
+
 export const clearSelectedElements = createAction(
   '[Assembly] Clear Selected Elements'
 );

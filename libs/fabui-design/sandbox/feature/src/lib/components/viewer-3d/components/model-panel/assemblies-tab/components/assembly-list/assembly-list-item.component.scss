@@ -1,0 +1,147 @@
+.assembly-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+
+  &:hover {
+    background: var(--modus-wc-color-base-page, #f9fafb);
+    border-color: var(--modus-wc-color-base-300, #d1d5db);
+
+    .assembly-actions {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    background: #e8f4fd;
+    border-color: var(--modus-primary, #0063a3);
+
+    .assembly-name {
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+
+  &.colorized {
+    .color-indicator {
+      box-shadow: 0 0 0 2px var(--modus-wc-color-base-100, #fff), 
+                  0 0 0 4px var(--modus-primary, #0063a3);
+    }
+  }
+}
+
+.color-indicator {
+  width: 8px;
+  height: 36px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: box-shadow 0.2s ease;
+}
+
+.assembly-info {
+  flex: 1;
+  min-width: 0;
+
+  .assembly-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--modus-wc-color-base-content, #474655);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .assembly-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .part-count {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #6a6e79;
+
+      .modus-icons {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+.assembly-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  modus-wc-button {
+    ::ng-deep button {
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      min-height: 28px !important;
+      padding: 4px !important;
+      border-radius: 4px !important;
+
+      &:hover {
+        background: var(--modus-wc-color-base-200, #f3f4f6) !important;
+      }
+    }
+
+    .modus-icons {
+      font-size: 16px !important;
+    }
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .assembly-item {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+
+    &:hover {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+      border-color: var(--modus-wc-color-base-400, #4a4a4a);
+    }
+
+    &.active {
+      background: rgba(77, 166, 255, 0.15);
+      border-color: #4da6ff;
+
+      .assembly-name {
+        color: #4da6ff;
+      }
+    }
+
+    &.colorized {
+      .color-indicator {
+        box-shadow: 0 0 0 2px var(--modus-wc-color-base-200, #2a2a2a), 
+                    0 0 0 4px #4da6ff;
+      }
+    }
+  }
+
+  .assembly-info {
+    .assembly-name {
+      color: var(--modus-wc-color-base-content, #e0e0e0);
+    }
+  }
+
+  .assembly-actions {
+    modus-wc-button {
+      ::ng-deep button {
+        &:hover {
+          background: var(--modus-wc-color-base-400, #4a4a4a) !important;
+        }
+      }
+    }
+  }
+}

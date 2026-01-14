@@ -53,21 +53,17 @@
           <fabui-assemblies-tab
             [allAssemblies]="allAssemblies()"
             [activeAssembly]="activeAssembly()"
-            [selectedElementCount]="selectedElementCount()"
+            [selectedElementIds]="selectedElementIds()"
             [currentPreview]="currentPreview()"
-            [assemblyName]="assemblyName()"
-            [selectedDomain]="selectedDomain()"
-            [showCreateForm]="showCreateForm()"
             [assemblyLoading]="assemblyLoading()"
-            [domainOptions]="domainOptions"
-            (createRequested)="onAssembliesCreateRequested()"
+            [allWorkPackages]="allWorkPackages()"
+            (createRequested)="onAssemblyCreateRequest($event)"
             (cancelRequested)="cancelCreate()"
-            (assemblyNameChanged)="onAssemblyNameChange($event)"
-            (domainSelected)="onDomainSelect($event)"
             (assemblyClicked)="onAssemblyClick($event)"
             (highlightRequested)="onAssemblyHighlight($event)"
             (isolateRequested)="onAssemblyIsolate($event)"
-            (showAllRequested)="onShowAllAssemblies()">
+            (showAllRequested)="onShowAllAssemblies()"
+            (deleteRequested)="onAssemblyDelete($event)">
           </fabui-assemblies-tab>
         }
         
