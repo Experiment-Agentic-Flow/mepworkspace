@@ -62,4 +62,11 @@ describe('PdfPreviewPopupComponent', () => {
     });
     expect(component.pdfSrc).toBeUndefined();
   });
+
+  it('should revoke object URL when close() is called and pdfSrc is set', () => {
+    component.pdfSrc = 'blob:mocked-url';
+    const revokeSpy = jest.spyOn(URL, 'revokeObjectURL');
+    component.close();
+    expect(revokeSpy).toHaveBeenCalledWith('blob:mocked-url');
+  });
 });
