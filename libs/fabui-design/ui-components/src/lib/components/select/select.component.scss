@@ -3,22 +3,22 @@
 @import '../../styles/base';
 
 :host {
-  display: inline-block; // Use inline-block to fit content width
-  width: fit-content !important; // Force fit-content to wrap button
+  display: inline-block;
+  width: 100%; // Default to 100% width to be responsive
   min-width: 120px; // Minimum width for usability
-  max-width: 100%; // Still respect container constraints
+  max-width: 100%; // Respect container constraints
   position: relative;
-  box-sizing: border-box; // Include padding/border in width calculation
-  margin: 0; // Ensure no default margins
-  padding: 0; // Ensure no default padding
-  vertical-align: top; // Align to top for consistent spacing
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  vertical-align: top;
 }
 
-// Full-width mode - override host styles
-:host.modus-select-wrapper--full-width {
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
+// Fit-content mode - for when you want the select to only take up as much space as needed
+:host.modus-select-wrapper--fit-content {
+  display: inline-block !important;
+  width: fit-content !important;
+  min-width: 120px !important;
   max-width: 100% !important;
 }
 
@@ -31,17 +31,26 @@
 }
 
 .modus-select-wrapper {
-  display: flex; // Use flex (not inline-flex) to match text-input wrapper
+  display: flex;
   flex-direction: column;
   gap: 0.5rem; // 8px default spacing between label and input
-  width: fit-content !important; // Force fit-content to wrap button
-  min-width: 120px; // Minimum width for usability
-  margin: 0; // Ensure no default margins
-  padding: 0; // Ensure no default padding
+  width: 100%; // Default to 100% to be responsive
+  min-width: 0; // Allow shrinking
+  max-width: 100%; // Respect container
+  margin: 0;
+  padding: 0;
+
+  // Fit-content modifier
+  &--fit-content {
+    display: flex !important;
+    width: fit-content !important;
+    min-width: 120px !important;
+    max-width: 100% !important;
+  }
 
   // Full-width modifier
   &--full-width {
-    display: flex !important; // Keep flex for full-width (matches text-input)
+    display: flex !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -68,15 +77,25 @@
 
 .modus-select-container {
   position: relative;
-  width: fit-content !important; // Force fit-content to wrap button
-  display: inline-block; // Use inline-block to wrap button instead of taking full width
-  margin: 0; // Ensure no default margins
-  padding: 0; // Ensure no default padding
-  box-sizing: border-box; // Include padding/border in width
+  width: 100%; // Default to 100% to be responsive
+  min-width: 0; // Allow shrinking
+  max-width: 100%; // Respect container
+  display: block;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+
+  // Fit-content when inside fit-content wrapper
+  .modus-select-wrapper--fit-content & {
+    display: inline-block !important;
+    width: fit-content !important;
+    min-width: 120px !important;
+    max-width: 100% !important;
+  }
 
   // Full-width when inside full-width wrapper
   .modus-select-wrapper--full-width & {
-    display: block !important; // Full-width mode should use block
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
@@ -85,15 +104,22 @@
 
 .modus-select-button {
   @include input-base();
-  display: inline-flex; // Use inline-flex to fit content
+  display: flex; // Use flex to be responsive
   align-items: center;
   justify-content: space-between;
-  width: auto !important; // Override input-base width: 100% to fit content
-  min-width: 120px; // Minimum width for usability
-  box-sizing: border-box; // Include padding/border in width
+  width: 100%; // Default to 100% to be responsive
+  min-width: 0; // Allow shrinking below min-width
+  max-width: 100%; // Respect container
+  box-sizing: border-box;
   text-align: left;
   cursor: pointer;
   white-space: nowrap; // Keep text on single line
+
+  // Fit-content when inside fit-content wrapper
+  .modus-select-wrapper--fit-content & {
+    width: auto !important;
+    min-width: 120px !important;
+  }
 
   // Full-width when inside full-width wrapper
   .modus-select-wrapper--full-width & {
@@ -257,5 +283,10 @@
     &:hover:not(.modus-select-option--disabled):not(.modus-select-option--no-results) {
       background-color: var(--modus-wc-color-base-200, #353a40);
     }
+  }
+  
+  // Error messages - lighter red for better contrast on dark backgrounds
+  .modus-select-error {
+    color: #ff6b6b; // Lighter, more vibrant red for dark mode
   }
 }

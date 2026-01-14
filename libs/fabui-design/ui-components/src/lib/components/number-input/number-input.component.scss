@@ -107,4 +107,9 @@
     background-color: var(--modus-wc-color-base-200, #353a40);
     border-color: var(--modus-wc-color-base-300, #464b52);
   }
+  
+  // Error messages - lighter red for better contrast on dark backgrounds
+  .modus-number-input-error {
+    color: #ff6b6b; // Lighter, more vibrant red for dark mode
+  }
 }

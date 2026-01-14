@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool } from '../bom.models';
 
 @Component({
@@ -16,6 +16,8 @@ import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPa
     ModusWcSelectComponent,
     ModusWcTextInputComponent,
     ModusWcSwitchComponent,
+    ModusWcAccordionComponent,
+    ModusWcCollapseComponent,
   ],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],

@@ -33,7 +33,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 10px 12px;
+  padding: 6px 10px; // Reduced from 10px 12px to make header shorter
   background: var(--modus-wc-color-base-100, #fff);
   border: none;
   cursor: pointer;
@@ -57,25 +57,60 @@
     background: var(--modus-wc-color-base-page, #f9fafb);
   }
   
+  // Custom header with separate toggle button
+  &--custom {
+    cursor: default;
+    padding: 6px 10px;
+    
+    &:hover {
+      background: var(--modus-wc-color-base-100, #fff);
+    }
+  }
+  
   // Size variants
   &--xs {
-    padding: 8px 10px;
+    padding: 4px 8px; // Reduced padding
     font-size: 0.75rem;
   }
   
   &--sm {
-    padding: 9px 11px;
+    padding: 5px 9px; // Reduced padding
     font-size: 0.8125rem;
   }
   
   &--md {
-    padding: 10px 12px;
+    padding: 6px 10px; // Reduced padding
     font-size: 0.875rem;
   }
   
   &--lg {
-    padding: 12px 14px;
+    padding: 8px 12px; // Reduced padding
     font-size: 1rem;
+  }
+}
+
+.modus-collapse-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+  
+  &:hover {
+    background: var(--modus-wc-color-base-page, #f9fafb);
+  }
+  
+  &:active {
+    background: var(--modus-wc-color-base-300, #e0e1e9);
+  }
+  
+  .modus-icons {
+    font-size: 20px;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   }
 }
 
@@ -85,6 +120,8 @@
   gap: 8px;
   flex: 1;
   min-width: 0;
+  width: 100%;
+  justify-content: space-between; // Push chevron to the right
 }
 
 .modus-collapse-header-text {
@@ -113,7 +150,7 @@
   font-size: 20px;
   transition: transform 0.2s ease;
   flex-shrink: 0;
-  margin-right: 0;
+  margin-left: auto; // Push to the right
   
   .modus-collapse--expanded & {
     transform: rotate(0deg);
@@ -149,13 +186,14 @@
   transition: max-height 0.2s ease,
               opacity 0.2s ease,
               padding 0.2s ease;
-  padding: 0 12px 12px 12px;
+  padding: 0 12px; // Remove bottom padding when collapsed
   background: var(--modus-wc-color-base-100, #fff);
   color: var(--modus-wc-color-base-content, #252a2e);
   animation: fadeIn 0.2s ease;
   
   .modus-collapse--expanded & {
     opacity: 1;
+    padding: 0 12px 12px 12px; // Add bottom padding when expanded
   }
 }
 

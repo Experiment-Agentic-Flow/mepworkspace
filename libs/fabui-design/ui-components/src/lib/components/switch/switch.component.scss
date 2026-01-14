@@ -41,6 +41,7 @@
   width: 2.75rem;
   height: 1.5rem;
   background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  border: 1px solid #000000;
   border-radius: 0.75rem;
   @include transition();
   display: flex;
@@ -48,6 +49,7 @@
   
   .modus-switch--checked & {
     background-color: var(--modus-wc-color-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
   }
   
   .modus-switch--disabled & {
@@ -59,7 +61,7 @@
   position: absolute;
   width: 1.25rem;
   height: 1.25rem;
-  background-color: #ffffff;
+  background-color: var(--modus-wc-color-base-100, #ffffff);
   border-radius: 50%;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   left: 0.125rem;
@@ -73,18 +75,13 @@
 
 .modus-switch-label {
   font-size: 0.8125rem; // 13px - slightly smaller
-  color: var(--modus-gray-8, #353a40);
+  color: var(--modus-wc-color-base-content, #353a40);
   user-select: none;
 }
 
-// Dark mode overrides
+// Dark mode overrides (for additional adjustments if needed)
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {
-  .modus-switch-track {
-    background-color: var(--modus-wc-color-base-300, #464b52);
-  }
-  
-  .modus-switch-label {
-    color: var(--modus-wc-color-gray-2, #e8e9ea);
-  }
+  // CSS variables will handle most changes automatically
+  // Add any component-specific dark mode adjustments here if needed
 }
