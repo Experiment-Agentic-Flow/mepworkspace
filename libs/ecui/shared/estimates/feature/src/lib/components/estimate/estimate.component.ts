@@ -2212,6 +2212,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.takeoffCalculator.focusFirstVariable = true;
         }
         this.requestFocusOnFirstVariable = false;
+
+        if (this.viewState?.grid) {
+          this.viewState.grid.numberOfPaddingRows = 0;
+          this.viewState.grid.resetNumberOfPaddingRows();
+        }
       }, 1000);
     }
   }
