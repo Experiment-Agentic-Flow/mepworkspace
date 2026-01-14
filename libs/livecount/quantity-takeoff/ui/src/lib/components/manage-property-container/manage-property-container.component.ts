@@ -23,13 +23,16 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   fixedColumns = ['itemType', 'itemDescription'];
   modelIdNameList: FilterableItem[];
   filteredInactiveColumnsList: PropertyInfo[];
+  originalInactiveColumnsList: PropertyInfo[] = [];
   propertySetsList: FilterableItem[] = [];
 
-  private currentFilterSelection: Set<string> = new Set();
+  private currentModelSelection: Set<string> = new Set();
+  private currentPropertySetSelection: Set<string> = new Set();
 
   constructor(private modelsFacade: ModelsFacade) {}
 
   ngOnInit() {
+    this.originalInactiveColumnsList = this.inactiveColumnsList.map((col) => ({ ...col }));
     this.filteredInactiveColumnsList = [...this.inactiveColumnsList];
     if (this.activeColumnsList.length > 0) {
       this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.id));
@@ -53,18 +56,22 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   private buildPropertySetOptions(): void {
+    // Build property sets from ORIGINAL inactive columns.
+    const columnsForPropertySets =
+      this.currentModelSelection.size === 0
+        ? this.originalInactiveColumnsList
+        : this.originalInactiveColumnsList.filter((col) => this.currentModelSelection.has(col.modelId));
 
-     if (!this.filteredInactiveColumnsList || this.filteredInactiveColumnsList.length === 0) {
-       this.propertySetsList = [];
-       return;
-     }
-    const uniqueSetNames = [...new Set(
-      this.filteredInactiveColumnsList
-        .map(item => item.setName)
-        .filter((setName): setName is string => !!setName)
-    )];
-    
-    this.propertySetsList = uniqueSetNames.map(setName => ({
+    if (!columnsForPropertySets || columnsForPropertySets.length === 0) {
+      this.propertySetsList = [];
+      return;
+    }
+
+    const uniqueSetNames = [
+      ...new Set(columnsForPropertySets.map((item) => item.setName).filter((setName): setName is string => !!setName)),
+    ];
+
+    this.propertySetsList = uniqueSetNames.map((setName) => ({
       id: setName,
       name: setName,
       selected: true,
@@ -130,19 +137,46 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   applyFilterSelection(event: FilterableItemSelectionEvent): void {
-    this.currentFilterSelection = new Set(event.items.map(item => item.id));
-    if (event.type === FilterCategoryType.PropertySets) {
-      this.filteredInactiveColumnsList = this.inactiveColumnsList
-        .filter(col => col.setName && this.currentFilterSelection.has(col.setName))
-        .map(col => ({ ...col }));
-    } else {
-      // Filter by models
-      this.filteredInactiveColumnsList = this.inactiveColumnsList
-        .filter(col => this.currentFilterSelection.has(col.modelId))
-        .map(col => ({ ...col })); 
+    const modelSelectionChanged = this.updateFilterSelections(event);
+    this.applyFiltersToColumns();
 
+    if (event.type === FilterCategoryType.Models && modelSelectionChanged) {
       this.buildPropertySetOptions();
     }
+  }
+
+  private updateFilterSelections(event: FilterableItemSelectionEvent): boolean {
+    const newSelection = new Set(event.items.map((item) => item.id));
+
+    if (event.type === FilterCategoryType.PropertySets) {
+      this.currentPropertySetSelection = newSelection;
+      return false;
+    }
+
+    // Check if model selection changed
+    const hasChanged =
+      this.currentModelSelection.size !== newSelection.size ||
+      [...newSelection].some((id) => !this.currentModelSelection.has(id));
+
+    this.currentModelSelection = newSelection;
+
+    if (hasChanged) {
+      this.currentPropertySetSelection = new Set();
+    }
+
+    return hasChanged;
+  }
+
+  private applyFiltersToColumns(): void {
+    this.filteredInactiveColumnsList = this.inactiveColumnsList
+      .filter((col) => {
+        const matchesModel = this.currentModelSelection.size === 0 || this.currentModelSelection.has(col.modelId);
+        const matchesPropertySet =
+          this.currentPropertySetSelection.size === 0 ||
+          (col.setName && this.currentPropertySetSelection.has(col.setName));
+        return matchesModel && matchesPropertySet;
+      })
+      .map((col) => ({ ...col }));
   }
 
   ngOnDestroy() {
