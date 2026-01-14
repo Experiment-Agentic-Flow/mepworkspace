@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AssemblyMember, AssemblyMemberItem, BrowserListItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';

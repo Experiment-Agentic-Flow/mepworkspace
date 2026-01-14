@@ -87,7 +87,9 @@
       "electrical": "Electrical",
       "search": "Search",
       "projectName": "Project",
-      "lastOpenedDate": "Last Opened By Me"
+      "lastOpenedDate": "Last Opened By Me",
+      "deleteConfirmation": "Delete Job",
+      "deleteConfirmationMessage": "When deleting this job you will no longer be able to access the associated drawings and takeoffs.<br><br>This action cannot be undone. Are you sure you want to continue?"
     },
     "saveEstimateError": "Failed to save job",
     "deleteEstimateError": "Failed to delete job",

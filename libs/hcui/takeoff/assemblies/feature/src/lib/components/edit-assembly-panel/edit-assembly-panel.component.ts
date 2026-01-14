@@ -1,14 +1,4 @@
-import {
-  Component,
-  effect,
-  inject,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Signal,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { Component, effect, inject, Input, OnDestroy, Signal, ViewChild } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -17,7 +7,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Subject } from 'rxjs';
+import { filter, Subject, take } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 @Component({
@@ -27,14 +17,13 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
   providers: [AssemblyFacade],
   standalone: false,
 })
-export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
+export class EditAssemblyPanelComponent implements OnDestroy {
   @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;
   isDestroyed$ = new Subject<void>();
   currency: Signal<string>;
-  selectedWbsKeys: string[];
 
   @Input() title: string;
-  @Input() editItem: EstimateLineItem;
+  @Input() assembly: EstimateLineItem;
 
   isAssemblyItemSearchVisible = false;
   editAssemblyPanelStorageKey = 'edit-assembly-panel';
@@ -60,23 +49,8 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.editItem) this.selectWbsKeys();
-  }
-
-  selectWbsKeys() {
-    if (this.editItem.wbsMetadata) {
-      this.selectedWbsKeys = [
-        this.editItem.wbsMetadata['workBreakdown1']?.nodeId,
-        this.editItem.wbsMetadata['workBreakdown2']?.nodeId,
-        this.editItem.wbsMetadata['workBreakdown3']?.nodeId,
-        this.editItem.wbsMetadata['workBreakdown4']?.nodeId,
-      ].filter((id) => !!id);
-    }
-  }
-
   onTakeoffCommitted() {
-    this.assemblyFacade.takeoffEdited(this.editItem.drawingId);
+    this.assemblyFacade.takeoffEdited(this.assembly.drawingId);
   }
 
   onAddAssemblyItemClicked() {
@@ -87,16 +61,31 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
     this.isAssemblyItemSearchVisible = false;
   }
 
+  ngOnInit() {
+    this.clearNoChangesErrorOnFirstEdit();
+  }
+
   ngOnDestroy() {
     this.isDestroyed$.next();
   }
 
   ngAfterViewInit() {
     // When an assembly is loaded for editing, we want to force the user to make a change before we allow saving even though the form is valid.
-    // The below is a temporary workaround to resolve this by setting an artifical error after the data has been loaded into state.
-    // It should be removed as part of HON-26268: Rework Editing Assembly Requiring Changes Before Save
+    // The below is an attempt to resolve this by setting an artifical error after the data has been loaded into state.
     setTimeout(() => {
       this.detailComponent.takeoffForm.setErrors({ nochanges: true });
     }, 100);
+  }
+
+  private clearNoChangesErrorOnFirstEdit() {
+    this.assemblyFacade.hasUnsavedChanges$
+      .pipe(
+        filter((hasChanges) => !!hasChanges),
+        take(1)
+      )
+      .subscribe(() => {
+        // After any assembly change clear the artificial form level 'nochanges' error that was in place to disable the form initially
+        this.detailComponent.takeoffForm.setErrors(null);
+      });
   }
 }

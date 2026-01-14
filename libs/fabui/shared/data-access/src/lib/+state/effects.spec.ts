@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { Observable, of, throwError } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Project } from '../models/project.model';
+import { Task } from '../models/task.model';
+import { User } from '../models/user.model';
+import * as DataAccessActions from './actions';
 import { DataAccessEffects } from './effects';
 import { DataAccessService } from './service';
-import * as DataAccessActions from './actions';
-import { Project } from '../models/project.model';
-import { User } from '../models/user.model';
-import { Task } from '../models/task.model';
 
 describe('DataAccessEffects', () => {
   let actions$: Observable<Action>;
@@ -39,9 +39,7 @@ describe('DataAccessEffects', () => {
       lastModifiedBy: 'user1',
     },
   ];
-  const mockUsers: User[] = [
-    { id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' },
-  ];
+  const mockUsers: User[] = [{ id: '1', name: 'John Doe', email: 'john@example.com', role: 'Admin' }];
   const mockTasks: Task[] = [
     {
       id: '1',
@@ -62,11 +60,13 @@ describe('DataAccessEffects', () => {
 
   beforeEach(() => {
     const dataAccessServiceMock = {
+      getPicklists: jest.fn(),
       getSampleStrings: jest.fn(),
       getProjects: jest.fn(),
       getUsers: jest.fn(),
       getTasks: jest.fn(),
       createProject: jest.fn(),
+      deleteProject: jest.fn(),
     };
 
     const mepToastServiceMock = {
@@ -92,15 +92,64 @@ describe('DataAccessEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('getPicklists$', () => {
+    it('should return getPicklistsSuccess action on success', (done) => {
+      const mockListNames = ['status', 'priority'];
+      const mockLists = [
+        {
+          listName: 'status',
+          list: [
+            { key: '1', value: 'Active' },
+            { key: '2', value: 'Inactive' },
+          ],
+        },
+        {
+          listName: 'priority',
+          list: [
+            { key: 'high', value: 'High' },
+            { key: 'medium', value: 'Medium' },
+            { key: 'low', value: 'Low' },
+          ],
+        },
+      ];
+
+      dataAccessService.getPicklists.mockReturnValue(of(mockLists));
+      actions$ = of(DataAccessActions.getPicklists({ listNames: mockListNames }));
+
+      effects.getPicklists$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getPicklistsSuccess({ lists: mockLists }));
+        expect(dataAccessService.getPicklists).toHaveBeenCalledWith(mockListNames);
+        done();
+      });
+    });
+
+    it('should return getPicklistsFailure action and show error toast on error', (done) => {
+      const mockListNames = ['status', 'priority'];
+      const mockError = { message: 'Failed to fetch picklists' };
+
+      dataAccessService.getPicklists.mockReturnValue(throwError(() => mockError));
+      actions$ = of(DataAccessActions.getPicklists({ listNames: mockListNames }));
+
+      effects.getPicklists$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.getPicklistsFailure({ error: mockError }));
+        expect(dataAccessService.getPicklists).toHaveBeenCalledWith(mockListNames);
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error retrieving picklists',
+          'toastError-getPicklists',
+          5000
+        );
+        done();
+      });
+    });
+  });
+
   describe('getSampleStrings$', () => {
     it('should return getSampleStringsSuccess action on success', (done) => {
       dataAccessService.getSampleStrings.mockReturnValue(of(mockStrings));
       actions$ = of(DataAccessActions.getSampleStrings());
 
       effects.getSampleStrings$.subscribe((action) => {
-        expect(action).toEqual(
-          DataAccessActions.getSampleStringsSuccess({ strings: mockStrings })
-        );
+        expect(action).toEqual(DataAccessActions.getSampleStringsSuccess({ strings: mockStrings }));
         expect(dataAccessService.getSampleStrings).toHaveBeenCalled();
         done();
       });
@@ -111,9 +160,7 @@ describe('DataAccessEffects', () => {
       actions$ = of(DataAccessActions.getSampleStrings());
 
       effects.getSampleStrings$.subscribe((action) => {
-        expect(action).toEqual(
-          DataAccessActions.getSampleStringsFailure({ error: mockError })
-        );
+        expect(action).toEqual(DataAccessActions.getSampleStringsFailure({ error: mockError }));
         expect(dataAccessService.getSampleStrings).toHaveBeenCalled();
         done();
       });
@@ -122,27 +169,45 @@ describe('DataAccessEffects', () => {
 
   describe('getProjects$', () => {
     it('should return getProjectsSuccess action on success', (done) => {
-      dataAccessService.getProjects.mockReturnValue(of(mockProjects));
-      actions$ = of(DataAccessActions.getProjects());
+      const mockResponse = {
+        projects: mockProjects,
+        totalCount: 1,
+        stats: {
+          totalActiveProjects: 1,
+          totalAvgCompletion: 50,
+        },
+      };
+      dataAccessService.getProjects.mockReturnValue(of(mockResponse));
+      actions$ = of(DataAccessActions.getProjects({ page: 1, pageSize: 10 }));
 
       effects.getProjects$.subscribe((action) => {
         expect(action).toEqual(
-          DataAccessActions.getProjectsSuccess({ projects: mockProjects })
+          DataAccessActions.getProjectsSuccess({
+            projects: mockProjects,
+            totalCount: 1,
+            totalActiveProjects: 1,
+            totalAvgCompletion: 50,
+            append: false,
+          })
         );
-        expect(dataAccessService.getProjects).toHaveBeenCalled();
+        expect(dataAccessService.getProjects).toHaveBeenCalledWith(1, 10);
         done();
       });
     });
 
     it('should return getProjectsFailure action on error', (done) => {
-      dataAccessService.getProjects.mockReturnValue(throwError(() => mockError));
-      actions$ = of(DataAccessActions.getProjects());
+      const errorWithTitle = { error: { title: 'Server error' } };
+      dataAccessService.getProjects.mockReturnValue(throwError(() => errorWithTitle));
+      actions$ = of(DataAccessActions.getProjects({ page: 1, pageSize: 10 }));
 
       effects.getProjects$.subscribe((action) => {
-        expect(action).toEqual(
-          DataAccessActions.getProjectsFailure({ error: mockError })
+        expect(action).toEqual(DataAccessActions.getProjectsFailure({ error: errorWithTitle }));
+        expect(dataAccessService.getProjects).toHaveBeenCalledWith(1, 10);
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error retrieving projects - Server error',
+          'toastError-getProjects',
+          5000
         );
-        expect(dataAccessService.getProjects).toHaveBeenCalled();
         done();
       });
     });
@@ -208,9 +273,7 @@ describe('DataAccessEffects', () => {
       actions$ = of(DataAccessActions.createProject({ project: projectData }));
 
       effects.createProject$.subscribe((action) => {
-        expect(action).toEqual(
-          DataAccessActions.createProjectSuccess({ project: mockProjects[0] })
-        );
+        expect(action).toEqual(DataAccessActions.createProjectSuccess({ project: mockProjects[0] }));
         expect(dataAccessService.createProject).toHaveBeenCalledWith(projectData);
         expect(mepToastService.success).toHaveBeenCalledWith('Project created successfully');
         done();
@@ -223,13 +286,44 @@ describe('DataAccessEffects', () => {
       actions$ = of(DataAccessActions.createProject({ project: projectData }));
 
       effects.createProject$.subscribe((action) => {
-        expect(action).toEqual(
-          DataAccessActions.createProjectFailure({ error: errorWithTitle })
-        );
+        expect(action).toEqual(DataAccessActions.createProjectFailure({ error: errorWithTitle }));
         expect(dataAccessService.createProject).toHaveBeenCalledWith(projectData);
         expect(mepToastService.error).toHaveBeenCalledWith(
           'Error creating project - Validation failed',
           'toastError-createProject',
+          5000
+        );
+        done();
+      });
+    });
+  });
+
+  describe('deleteProject$', () => {
+    const projectToDelete: Project = mockProjects[0];
+
+    it('should return deleteProjectSuccess and show success toast on success', (done) => {
+      dataAccessService.deleteProject.mockReturnValue(of(undefined));
+      actions$ = of(DataAccessActions.deleteProject({ project: projectToDelete }));
+
+      effects.deleteProject$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.deleteProjectSuccess({ project: projectToDelete }));
+        expect(dataAccessService.deleteProject).toHaveBeenCalledWith(projectToDelete);
+        expect(mepToastService.success).toHaveBeenCalledWith('Project deleted successfully');
+        done();
+      });
+    });
+
+    it('should return deleteProjectFailure and show error toast on error', (done) => {
+      const errorWithTitle = { error: { title: 'Project not found' } };
+      dataAccessService.deleteProject.mockReturnValue(throwError(() => errorWithTitle));
+      actions$ = of(DataAccessActions.deleteProject({ project: projectToDelete }));
+
+      effects.deleteProject$.subscribe((action) => {
+        expect(action).toEqual(DataAccessActions.deleteProjectFailure({ error: errorWithTitle }));
+        expect(dataAccessService.deleteProject).toHaveBeenCalledWith(projectToDelete);
+        expect(mepToastService.error).toHaveBeenCalledWith(
+          'Error deleting project - Project not found',
+          'toastError-deleteProject',
           5000
         );
         done();

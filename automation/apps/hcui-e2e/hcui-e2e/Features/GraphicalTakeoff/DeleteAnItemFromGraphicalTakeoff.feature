@@ -24,6 +24,7 @@ Scenario: Estimator deletes a Length based Assembly item
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator deletes a Length and Count based Assembly item
 	  Given the estimator for <regionIndustry> has logged in
     And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff

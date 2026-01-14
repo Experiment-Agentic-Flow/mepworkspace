@@ -49,6 +49,7 @@
   "no": "No",
   "emptyArray": "(None)",
   "noneItem": "(None)",
+  "codeAndDescriptionSeparator": " - ",
   "copyOf": "Copy of [[name]]",
   "copyCountOf": "Copy [[count]] of [[name]]",
   "loadingProgressText": "Loading...",
@@ -286,7 +287,6 @@
         "formulas": "Formulas"
       },
       "modalPopup": {
-        "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-level Table",
         "cantDeleteWbsTitle": "Cannot Delete System-Level Work Breakdown Structure",
         "cantDeleteWbsDescription": "The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deleted.",
         "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-Level Table",
@@ -885,7 +885,9 @@
     "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
     "missingWBS": "Missing WBS",
-    "totalsPage": "Totals"
+    "totalsPage": "Totals",
+    "selectedItemsExceedsMax": "More than the maximum of ({{itemCountLimit}}) items were selected. Please refine your selection to see the change history.",
+    "historyServiceLoadRequestFailed": "Failed to load change history."
   },
   "changeHistoryChangeType": {
     "add": "Added",
@@ -957,13 +959,13 @@
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
     "showLink": "Show linked Annotation",
+    "autoUpdateCheckboxLabel": "Auto-Update Linked Items",
     "autoLinkCountVariablePlaceholder": "Auto-Link Count... ",
     "autoLinkLengthVariablePlaceholder": "Auto-Link Length... ",
     "autoLinkAreaVariablePlaceholder": "Auto-Link Area... ",
     "autoLinkVariableMismatchToolPlaceholder": "Choose other Tool... ",
     "autoLinkVariableNoToolPlaceholder": "Choose a Tool... ",
     "autoLinkCheckboxLabel": "Auto-Link",
-    "selectedAnnotationTurnsOffAutoLink": "Note: Selecting an annotation turned Auto-Link off",
     "linked": "Linked",
     "emptyStateNoItemTitle": "No Estimate Item is selected",
     "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
@@ -999,6 +1001,7 @@
     "noItemsWithLinkedMeasurements": "None of the selected items have linked measurements.",
     "exceptionEncounteredWhileRetrievingMeasurements": "Error encountered while retrieving the linked measurements:",
     "operationSuccessful": "Successfully updated {{successfullyUpdatedPasesCount}} of {{passesWithOutOfSyncMeasurementsCount}} passes for {{estimateItemsWithOutOfSyncMeasurementsCount}} items with out-of-sync measurements.",
+    "exceptionEncounteredWhileUpdatingFromLinkedMeasurement": "Error encountered while updating from linked measurements:",
     "confirmLongRunningOperationTitle": "Confirm long running operation",
     "confirmLongRunningOperationMessage": "This operation will update up to {{selectedItemsSize}} estimate items with linked measurements. This may take a few minutes. Do you want to proceed?"
   },

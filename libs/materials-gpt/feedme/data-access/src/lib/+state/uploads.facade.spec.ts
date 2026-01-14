@@ -121,4 +121,31 @@ describe('MaterialsGptUploadsFacade', () => {
       UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: null, sortDirection: null })
     );
   });
+  it('should dispatch toggleUploadsGridSearch action', () => {
+    facade.toggleUploadsGridSearch();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.toggleUploadsGridSearch());
+  });
+
+  it('should dispatch resetUploadsGridSearch action', () => {
+    facade.resetUploadsGridSearch();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetUploadsGridSearch());
+  });
+
+  it('should dispatch downloadFile action', () => {
+    const fileId = 1;
+    const fileName = 'test.txt';
+    facade.downloadFile(fileId, fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.downloadFile({ fileId, fileName }));
+  });
+
+  it('should dispatch previewFile action', () => {
+    const fileId = 1;
+    facade.previewFile(fileId);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.previewFile({ fileId }));
+  });
+
+  it('should dispatch clearPreviewFile action', () => {
+    facade.clearPreviewFile();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearPreviewFile());
+  });
 });

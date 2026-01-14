@@ -26,10 +26,22 @@
         "message": "Vous avez inclus dans votre demande de tarification certains éléments dont le prix ne peut actuellement pas être tarifé (c'est-à-dire des éléments d'estimation, des éléments de bibliothèque d'éléments, des relevés plus anciens ou un décollage d'estimation basé sur un modèle). Ceux-ci seront omis des demandes de prix.",
         "continue": "Continuer",
         "cancel": "Annuler"
+      },
+      "unsupportedItemsWithoutPriceCodeWarning": {
+        "title": "Confirmation",
+        "message": "Vous avez inclus dans votre demande de tarification certains éléments dont le prix ne peut actuellement pas être tarifé (c'est-à-dire des éléments d'estimation, articles personnalisés sans code prix, des relevés plus anciens ou un décollage d'estimation basé sur un modèle). Ceux-ci seront omis des demandes de prix ",
+        "continue": "Continue",
+        "cancel": "Cancel"
       }
     },
     "installationType": "Type d'installation",
-    "designation": "Désignation"
+    "designation": "Désignation",
+    "confirmEditDialog":{
+      "title": "Enregistrer les modifications",
+      "message": "Vous modifiez une vue groupée. Ces modifications seront appliquées à toutes les instances de cet élément, quel que soit leur groupement.",
+      "cancelButton": "Annuler",
+      "saveChangesButton": "Enregistrer les modifications"
+    }
   },
   "CheckingPrices": "Vérification des prix mis à jour",
   "ApplyingPrices": "Application des prix mis à jour",

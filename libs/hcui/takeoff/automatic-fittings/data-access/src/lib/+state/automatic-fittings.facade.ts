@@ -32,6 +32,8 @@ export class AutomaticFittingsFacade {
     });
   }
 
+  //add connector with associated line segment and group information
+  //both connector and line segment are drawn together and processed in the same action  
   addConnector(
     connector: LengthTakeoffCircleAnnotation,
     lineSegment: LengthTakeoffLineAnnotation,
@@ -46,10 +48,14 @@ export class AutomaticFittingsFacade {
     );
   }
 
-  removeLastConnector() {
-    this.store.dispatch(AutomaticFittingsActions.removeLastConnector());
+  removeLastConnector(hasBend: boolean, connectorId?: string, lineId?: string) {
+    this.store.dispatch(AutomaticFittingsActions.removeLastConnector({ hasBend, connectorId, lineId }));
   }
 
+  setNextConnector(nextConnector: LengthTakeoffCircleAnnotation) {
+    this.store.dispatch(AutomaticFittingsActions.setNextConnector({ nextConnector }));
+  }
+  
   clearSolutionsFromState() {
     this.store.dispatch(AutomaticFittingsActions.clearSolutions());
   }

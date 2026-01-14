@@ -1,5 +1,17 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+.manage-property-row-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .manage-property-row-list {
+    flex: 1;
+    height: calc(100% - 32px);
+    position: relative;
+  }
+}
+
 :host ::ng-deep .dx-list {
   width: 100%;
   padding: 0;
@@ -20,7 +32,7 @@
   align-items: center;
   height: unset !important;
   border-radius: 10px;
-  
+
   &:hover,
   &:active {
     background-color: unset !important;
@@ -35,7 +47,6 @@
 }
 
 :host ::ng-deep .dx-list .dx-scrollable-wrapper {
-  max-height: 510px;
   overflow-y: auto;
   box-sizing: border-box;
 
@@ -78,7 +89,6 @@
   top: 0;
   z-index: 1000;
   width: 50%;
-  margin-bottom: 30px;
   background-color: var(--neutral-white, #fff);
 }
 
@@ -126,10 +136,6 @@
   padding: 0 2px;
 }
 
-.allowItemReordering {
-  height: calc(100vh - 456px);
-}
-
 .item-wrapper {
   position: relative;
   display: flex;
@@ -175,8 +181,9 @@
 }
 
 mep-multi-select-dropdown {
-    position: absolute;
-    left: 52%;
-    top: 3.7%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 50%;
+  padding-left: 8px;
 }
-

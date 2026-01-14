@@ -6,10 +6,16 @@
       <ng-template ngPluralCase="other">files</ng-template>
     </ng-container>
   </p>
+  <mep-uploads-grid-search
+    *ngIf="searchEnabled"
+    [searchText]="searchText"
+    (searchTextChange)="searchTextChange($event)"
+  ></mep-uploads-grid-search>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
       id="product-grid-container"
+      noDataText="No results found"
       [dataSource]="dataSource"
       [height]="'75vh'"
       [showBorders]="false"
@@ -124,10 +130,24 @@
         caption=""
         alignment="center"
         [width]="100"
+        fixed="true"
+        fixedPosition="right"
       >
-        <div *dxTemplate="let mkc of 'action'">
+        <div *dxTemplate="let mkc of 'action'" class="action-data-row">
           <ng-container *ngIf="mkc.data.status === uploadStatus.Completed || mkc.data.status === uploadStatus.Failed">
-            <ng-container [ngTemplateOutlet]="deleteTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            <div class="action-pair">
+              <ng-container
+                *ngIf="mkc.data.documentType !== DocumentType.Catalog && mkc.data.status === uploadStatus.Completed"
+                [ngTemplateOutlet]="previewTpl"
+                [ngTemplateOutletContext]="{ mkc }"
+              ></ng-container>
+              <ng-container
+                *ngIf="mkc.data.documentType === DocumentType.Catalog && mkc.data.status === uploadStatus.Completed"
+                [ngTemplateOutlet]="downloadTpl"
+                [ngTemplateOutletContext]="{ mkc }"
+              ></ng-container>
+              <ng-container [ngTemplateOutlet]="deleteTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
           </ng-container>
         </div>
         <!-- Reusable templates -->
@@ -146,7 +166,44 @@
             [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
             [hideOnOutsideClick]="false"
           >
-            <div *dxTemplate="let data = data of 'content'">Delete</div>
+            <div *dxTemplate="let data = data of 'content'">Delete file</div>
+          </dx-tooltip>
+        </ng-template>
+        <ng-template #previewTpl let-mkc="mkc">
+          <img
+            id="preview-file-icon-{{ mkc.data.id }}"
+            class="preview-img"
+            src="/assets/images/icons/preview-icon.svg"
+            alt="Preview File"
+            (click)="preview(mkc)"
+          />
+          <dx-tooltip
+            target="#preview-file-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Preview file</div>
+          </dx-tooltip>
+        </ng-template>
+        <ng-template #downloadTpl let-mkc="mkc">
+          <img
+            id="download-file-icon-{{ mkc.data.id }}"
+            class="download-img"
+            src="/assets/images/icons/download-icon.svg"
+            alt="Download File"
+            (click)="download(mkc)"
+            [class.disabled]="isDownloading"
+          />
+          <dx-tooltip
+            target="#download-file-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
         </ng-template>
       </dxi-column>
@@ -154,8 +211,11 @@
   </div>
   <mep-confirmation-popup
     [visible]="showConfirmationPopup"
-    [fileName]="deleteFileName"
+    [fileName]="selectedFileName"
     (closePopup)="closeConfirmationPopup()"
     (proceed)="deleteFile()"
   ></mep-confirmation-popup>
+  <ng-container *ngIf="showPdfPreviewPopup">
+    <mep-pdf-preview-popup [visible]="showPdfPreviewPopup" [pdfBytes]="pdfBytes" [previewFileName]="previewFileName" (closePopup)="closePdfPreviewPopup()"></mep-pdf-preview-popup>
+  </ng-container>
 </div>

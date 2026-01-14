@@ -614,10 +614,9 @@ describe('QuantityTakeoffOPFSService', () => {
       );
     });
 
-    it('should return false when no models provided', (done) => {
+    it('should return true when no models provided', (done) => {
       quantityTakeoffOPFSService.downloadConnectModels([]).subscribe((result) => {
-        expect(result).toBe(false);
-        expect(console.warn).toHaveBeenCalledWith('No models provided for download');
+        expect(result).toBe(true);
         done();
       });
     });
@@ -706,7 +705,6 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should return true when no models provided', (done) => {
       quantityTakeoffOPFSService.processConnectFilesData([]).subscribe((result) => {
         expect(result).toBe(true);
-        expect(console.info).toHaveBeenCalledWith('No job models provided for processing, skipping');
         done();
       });
     });

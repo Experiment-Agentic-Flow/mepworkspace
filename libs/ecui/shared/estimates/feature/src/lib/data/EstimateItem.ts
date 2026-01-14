@@ -322,75 +322,6 @@ export class EstimateItem extends EstimateItemBase {
     }
   }
 
-  /*
-    formulaUnit: string;
-
-    private _formulaDefinition: string;
-    set formulaDefinition(value: string) {
-        this._formulaDefinition = value;
-    }
-
-    get formulaDefinition(): string {
-
-        if (this.assemblyHeaderId) {
-            // nothing to do
-        } else {
-
-            let assemblyParent = this.parentItems.find(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
-
-            if (assemblyParent) {
-                if (this._formulaDefinition == undefined) {
-
-                }
-            } else {
-                if (this.formulaId) {
-                    if (this._formulaDefinition == undefined) {
-                        // TODO: load the formula
-                        this._formulaDefinition = "";
-                        this._formulaVariables = [];
-                    }
-                } else {
-                    // make a simple auto-formula
-                    let variable = new Variable();
-                    variable.name = this.takeoffUnit;
-                    variable.unit = this.takeoffUnit;
-                    this._formulaVariables.push(variable);
-                    this._formulaDefinition = variable.name;
-                }
-            }
-        }
-
-        return this._formulaDefinition;
-    }
-
-    private _formulaVariables: Variable[];
-    set formulaVariables(value: Variable[]) {
-        this._formulaVariables = value;
-    }
-
-    get formulaVariables(): Variable[] {
-        let variables: Variable[] = [];
-
-        if (this.assemblyHeaderId) {
-            variables = this._formulaVariables;
-        } else {
-
-            let assemblyParent = this.parentItems.find(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
-
-            if (assemblyParent) {
-                variables = assemblyParent.formulaVariables;
-            } else {
-                // TODO: load the formula
-                this._formulaDefinition = "";
-                this._formulaVariables = [];
-                variables = this._formulaVariables;
-            }
-        }
-
-        return variables;
-    }
-*/
-
   constructor(estimateOrEstimateId: string | Estimate, id: string) {
     super(estimateOrEstimateId, id);
     this.isNormalItem = true;
@@ -865,8 +796,11 @@ export class EstimateItem extends EstimateItemBase {
     costCenter?: { id: string; name: string }
   ): string {
     let costType: CostType | { code: string; costCategory: string | CostCategory };
-    if (costItemOrType instanceof CostItem) costType = costItemOrType.costType;
-    else costType = costItemOrType;
+    if (costItemOrType instanceof CostItem) {
+      costType = costItemOrType.costType;
+    } else {
+      costType = costItemOrType;
+    }
 
     if (costType) {
       let key = costType.code;
@@ -897,7 +831,9 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     name = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsTypeCode;
-    if (fieldName) name += '.' + fieldName;
+    if (fieldName) {
+      name += '.' + fieldName;
+    }
 
     return name;
   }

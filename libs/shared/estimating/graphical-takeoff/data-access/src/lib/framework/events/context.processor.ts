@@ -349,14 +349,14 @@ export class ContextProcessor {
   }
 
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
-    let object: any;
+    let object: FabricObject;
 
-    canvas.forEachObject((obj: any) => {
+    canvas.forEachObject((obj) => {
       if (canvas.searchPossibleTarget(obj, pointer)) {
         const isCountedLine = !(obj.type === 'line' && !obj.counted && obj.length === 0);
 
-        if (obj.id && isCountedLine && obj.visible && !(ActiveCanvas.readOnly || obj.lockedOnCanvas)) {
-          obj.clickPoint = pointer;
+        if ('id' in obj && obj.id && isCountedLine && obj.visible && !ActiveCanvas.readOnly) {
+          obj.lastContextMenuPointer = pointer;
           // remember the last object found (the one that is in front - are sorted on annotations state)
           object = obj;
         }
