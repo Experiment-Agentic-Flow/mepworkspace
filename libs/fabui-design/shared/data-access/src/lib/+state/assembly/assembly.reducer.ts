@@ -192,6 +192,16 @@ export const assemblyReducer = createReducer(
     selectedElementIds: elementIds,
   })),
 
+  on(AssemblyActions.addToSelection, (state, { elementIds }) => ({
+    ...state,
+    selectedElementIds: [...new Set([...state.selectedElementIds, ...elementIds])],
+  })),
+
+  on(AssemblyActions.removeFromSelection, (state, { elementIds }) => ({
+    ...state,
+    selectedElementIds: state.selectedElementIds.filter(id => !elementIds.includes(id)),
+  })),
+
   on(AssemblyActions.clearSelectedElements, (state) => ({
     ...state,
     selectedElementIds: [],

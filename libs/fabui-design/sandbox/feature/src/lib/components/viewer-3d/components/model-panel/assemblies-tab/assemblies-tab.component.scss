@@ -1,0 +1,41 @@
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0;
+  background: var(--modus-wc-color-base-page, #f9fafb);
+}
+
+.create-button-section {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  background: var(--modus-wc-color-base-100, #fff);
+  margin: 0 12px 12px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+
+  modus-wc-button {
+    width: 100%;
+    
+    ::ng-deep button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .tab-content {
+    background: var(--modus-wc-color-base-200, #1a1a1a);
+  }
+
+  .create-button-section {
+    background: var(--modus-wc-color-base-100, #2a2a2a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+}

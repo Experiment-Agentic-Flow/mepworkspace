@@ -74,8 +74,17 @@ export class ViewerIntegrationService {
   private setupViewerListeners(viewer: any): void {
     if (!viewer) return;
 
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-integration.service.ts:setupViewerListeners',message:'Setting up viewer listeners',data:{hasViewer:!!viewer,hasAddEventListener:typeof viewer?.addEventListener === 'function',viewerType:viewer?.constructor?.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H5-viewer-instance'})}).catch(()=>{});
+    // #endregion
+
     try {
-      // Listen for selection changes
+      // Listen for selection changes - the viewer fires 'selection' event (not 'selectionChanged')
+      viewer.addEventListener?.('selection', (event: any) => {
+        this.handleSelectionEvent(viewer, event);
+      });
+
+      // Also try 'selectionChanged' as fallback for different viewer versions
       viewer.addEventListener?.('selectionChanged', (event: any) => {
         this.handleSelectionChange(event);
       });
@@ -91,6 +100,162 @@ export class ViewerIntegrationService {
     }
   }
 
+  /**
+   * Handle 'selection' event from viewer (new format)
+   * The event detail only has {count, origin}, so we need to query the viewer for actual IDs
+   */
+  private handleSelectionEvent(viewer: any, event: any): void {
+    try {
+      const allSelectedIds: string[] = [];
+
+      // Log exploration: find where selectedModels is located
+      console.log('🔍 Exploring viewer structure for selection data...');
+      
+      // Check various possible locations for selection data
+      const possiblePaths = [
+        { path: 'viewer.selection.selectedModels', value: viewer.selection?.selectedModels },
+        { path: 'viewer.selectedModels', value: viewer.selectedModels },
+        { path: 'viewer._selection', value: viewer._selection },
+        { path: 'viewer.state?.selection', value: viewer.state?.selection },
+        { path: 'event.detail.selectedModels', value: event?.detail?.selectedModels },
+      ];
+      
+      for (const { path, value } of possiblePaths) {
+        if (value !== undefined) {
+          console.log(`  📍 ${path}:`, value instanceof Map ? `Map(${value.size})` : typeof value, value);
+        }
+      }
+
+      // Method 1: Check if viewer.selection itself is a Map or has selectedModels
+      const selectionObj = viewer.selection;
+      if (selectionObj) {
+        // Check for selectedModels Map
+        if (selectionObj.selectedModels instanceof Map && selectionObj.selectedModels.size > 0) {
+          console.log('📦 Found viewer.selection.selectedModels Map with', selectionObj.selectedModels.size, 'entries');
+          selectionObj.selectedModels.forEach((entityIds: number[], modelId: string) => {
+            if (Array.isArray(entityIds)) {
+              for (const entityId of entityIds) {
+                allSelectedIds.push(`${modelId}-${entityId}`);
+              }
+            }
+          });
+        }
+        // Check if selection itself is a Map
+        else if (selectionObj instanceof Map && selectionObj.size > 0) {
+          console.log('📦 viewer.selection is itself a Map with', selectionObj.size, 'entries');
+          selectionObj.forEach((entityIds: number[], modelId: string) => {
+            if (Array.isArray(entityIds)) {
+              for (const entityId of entityIds) {
+                allSelectedIds.push(`${modelId}-${entityId}`);
+              }
+            }
+          });
+        }
+        // Check for getSelectedModels method
+        else if (typeof selectionObj.getSelectedModels === 'function') {
+          const selectedModels = selectionObj.getSelectedModels();
+          console.log('📦 Found viewer.selection.getSelectedModels():', selectedModels);
+          if (selectedModels instanceof Map) {
+            selectedModels.forEach((entityIds: number[], modelId: string) => {
+              if (Array.isArray(entityIds)) {
+                for (const entityId of entityIds) {
+                  allSelectedIds.push(`${modelId}-${entityId}`);
+                }
+              }
+            });
+          }
+        }
+        // Check for get() method on selection
+        else if (typeof selectionObj.get === 'function') {
+          console.log('📦 viewer.selection has get() method - might be a Map');
+          // Try to iterate if it's iterable
+          if (typeof selectionObj[Symbol.iterator] === 'function') {
+            for (const [modelId, entityIds] of selectionObj) {
+              if (Array.isArray(entityIds)) {
+                for (const entityId of entityIds) {
+                  allSelectedIds.push(`${modelId}-${entityId}`);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Method 2: Iterate through models and check their selection state
+      if (allSelectedIds.length === 0) {
+        const models = viewer.getModels?.() || [];
+        console.log(`📦 Checking ${models.length} models for selection...`);
+        
+        for (const model of models) {
+          const modelId = model.modelId || model.id;
+          if (!modelId || modelId === 'markup') continue;
+
+          // Try to get selection from model in various ways
+          let entityIds: number[] = [];
+
+          // Check if model has getSelection method
+          if (typeof model.getSelection === 'function') {
+            const selection = model.getSelection();
+            console.log(`  📦 ${modelId}.getSelection():`, selection);
+            if (Array.isArray(selection)) {
+              entityIds = selection;
+            }
+          }
+
+          // Check if model has selectedEntities property
+          if (entityIds.length === 0 && model.selectedEntities) {
+            console.log(`  📦 ${modelId}.selectedEntities:`, model.selectedEntities);
+            entityIds = Array.isArray(model.selectedEntities) ? model.selectedEntities : [];
+          }
+
+          // Check if selection data is stored on viewer.selection[modelId]
+          if (entityIds.length === 0 && selectionObj) {
+            const modelSelection = selectionObj[modelId] || selectionObj.get?.(modelId);
+            if (modelSelection) {
+              console.log(`  📦 viewer.selection[${modelId}]:`, modelSelection);
+              entityIds = Array.isArray(modelSelection) ? modelSelection : [];
+            }
+          }
+
+          // Add found entities to result
+          for (const entityId of entityIds) {
+            allSelectedIds.push(`${modelId}-${entityId}`);
+          }
+        }
+      }
+
+      // Method 3: Check viewer's internal _api or other internal properties
+      if (allSelectedIds.length === 0) {
+        const internalPaths = [
+          viewer._api?.selection?.selectedModels,
+          viewer.api?.selection?.selectedModels,
+          viewer._selection?.selectedModels,
+          viewer.viewerApi?.selection?.selectedModels,
+        ];
+
+        for (const internal of internalPaths) {
+          if (internal instanceof Map && internal.size > 0) {
+            console.log('📦 Found selection in internal API');
+            internal.forEach((entityIds: number[], modelId: string) => {
+              if (Array.isArray(entityIds)) {
+                for (const entityId of entityIds) {
+                  allSelectedIds.push(`${modelId}-${entityId}`);
+                }
+              }
+            });
+            break;
+          }
+        }
+      }
+
+      // Update facade with selected IDs
+      this.assemblyFacade.setSelectedElements(allSelectedIds);
+      console.log(`🎯 Selection event processed: ${allSelectedIds.length} elements selected`, allSelectedIds.slice(0, 5));
+    } catch (error) {
+      console.warn('⚠️ Error handling selection event:', error);
+    }
+  }
+
   // ============================================
   // SELECTION HANDLING
   // ============================================
@@ -99,8 +264,15 @@ export class ViewerIntegrationService {
    * Handle selection change from viewer
    */
   private handleSelectionChange(event: any): void {
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-integration.service.ts:handleSelectionChange',message:'Selection event received',data:{eventType:typeof event,hasDetail:!!event?.detail,selectedIds:event?.detail?.selectedIds || event?.selectedIds || [],eventKeys:Object.keys(event||{})},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H1-viewer-events'})}).catch(()=>{});
+    // #endregion
     try {
       const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
+      
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-integration.service.ts:handleSelectionChange',message:'Dispatching to facade',data:{selectedIdsCount:selectedIds.length,selectedIds:selectedIds.slice(0,5)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2-facade-dispatch'})}).catch(()=>{});
+      // #endregion
       
       // Update the assembly facade with selected element IDs
       this.assemblyFacade.setSelectedElements(selectedIds);
@@ -441,6 +613,199 @@ export class ViewerIntegrationService {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
     await this.zoomToElements(assembly.itemIds);
+  }
+
+  // ============================================
+  // ELEMENT COLORIZATION
+  // ============================================
+
+  /** Default selection highlight color */
+  private readonly SELECTION_HIGHLIGHT_COLOR = '#4da6ff';
+
+  /** Track colorized elements for cleanup */
+  private colorizedElements = new Map<string, string>(); // elementId -> color
+
+  /**
+   * Highlight currently selected elements with selection color
+   * This is for visual feedback during selection, not permanent coloring
+   */
+  async highlightSelection(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) {
+      await this.clearHighlights();
+      return;
+    }
+
+    await this.highlightElements(elementIds, this.SELECTION_HIGHLIGHT_COLOR);
+    console.log(`🎯 Highlighted ${elementIds.length} selected elements`);
+  }
+
+  /**
+   * Colorize elements with a specific color (permanent until cleared)
+   * This applies the color to elements in the 3D viewer
+   */
+  async colorizeElements(elementIds: string[], color: string): Promise<void> {
+    const viewer = this.viewerInstance();
+    if (!viewer || elementIds.length === 0) return;
+
+    try {
+      console.log(`🎨 Colorizing ${elementIds.length} elements with color ${color}`);
+
+      // Try various viewer APIs for setting element colors
+      if (viewer.setObjectsColor && typeof viewer.setObjectsColor === 'function') {
+        await viewer.setObjectsColor(elementIds, color);
+        console.log('✅ Used setObjectsColor API');
+      } else if (viewer.setElementColors && typeof viewer.setElementColors === 'function') {
+        await viewer.setElementColors(elementIds, color);
+        console.log('✅ Used setElementColors API');
+      } else if (viewer.setMaterialColor && typeof viewer.setMaterialColor === 'function') {
+        // Apply to each element individually
+        for (const elementId of elementIds) {
+          await viewer.setMaterialColor(elementId, color);
+        }
+        console.log('✅ Used setMaterialColor API');
+      } else if (viewer.colorize && typeof viewer.colorize === 'function') {
+        await viewer.colorize(elementIds, color);
+        console.log('✅ Used colorize API');
+      } else {
+        // Fallback: Try to access model and set material properties directly
+        const models = viewer.getModels?.();
+        if (models && models.length > 0) {
+          for (const model of models) {
+            if (model.setObjectColor) {
+              for (const elementId of elementIds) {
+                try {
+                  await model.setObjectColor(elementId, color);
+                } catch (e) {
+                  // Element might not be in this model, continue
+                }
+              }
+            }
+          }
+          console.log('✅ Used model.setObjectColor API');
+        } else {
+          console.warn('⚠️ No suitable colorization API found on viewer');
+        }
+      }
+
+      // Track colorized elements
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, color);
+      }
+
+      console.log(`🎨 Colorized ${elementIds.length} elements`);
+    } catch (error) {
+      console.warn('⚠️ Could not colorize elements:', error);
+    }
+  }
+
+  /**
+   * Clear colors from specific elements (reset to default)
+   */
+  async clearElementColors(elementIds: string[]): Promise<void> {
+    const viewer = this.viewerInstance();
+    if (!viewer || elementIds.length === 0) return;
+
+    try {
+      console.log(`🧹 Clearing colors from ${elementIds.length} elements`);
+
+      if (viewer.resetObjectsColor && typeof viewer.resetObjectsColor === 'function') {
+        await viewer.resetObjectsColor(elementIds);
+      } else if (viewer.clearObjectColors && typeof viewer.clearObjectColors === 'function') {
+        await viewer.clearObjectColors(elementIds);
+      } else if (viewer.resetMaterialColor && typeof viewer.resetMaterialColor === 'function') {
+        for (const elementId of elementIds) {
+          await viewer.resetMaterialColor(elementId);
+        }
+      } else {
+        // Fallback: Try model-level API
+        const models = viewer.getModels?.();
+        if (models && models.length > 0) {
+          for (const model of models) {
+            if (model.resetObjectColor) {
+              for (const elementId of elementIds) {
+                try {
+                  await model.resetObjectColor(elementId);
+                } catch (e) {
+                  // Element might not be in this model, continue
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Remove from tracking
+      for (const elementId of elementIds) {
+        this.colorizedElements.delete(elementId);
+      }
+
+      console.log(`🧹 Cleared colors from ${elementIds.length} elements`);
+    } catch (error) {
+      console.warn('⚠️ Could not clear element colors:', error);
+    }
+  }
+
+  /**
+   * Colorize assembly elements with the assembly's assigned color
+   */
+  async colorizeAssemblyElements(assembly: IFabItem): Promise<void> {
+    if (!assembly.itemIds || assembly.itemIds.length === 0) {
+      console.warn('⚠️ Assembly has no element IDs');
+      return;
+    }
+
+    const color = assembly.assemblyColor || '#6a6e79';
+    await this.colorizeElements(assembly.itemIds, color);
+    console.log(`🎨 Colorized assembly "${assembly.name}" with color ${color}`);
+  }
+
+  /**
+   * Clear assembly element colors (reset to default)
+   */
+  async clearAssemblyColors(assembly: IFabItem): Promise<void> {
+    if (!assembly.itemIds || assembly.itemIds.length === 0) return;
+
+    await this.clearElementColors(assembly.itemIds);
+    console.log(`🧹 Cleared colors for assembly "${assembly.name}"`);
+  }
+
+  /**
+   * Colorize all assemblies at once
+   */
+  async colorizeAllAssemblies(assemblies: IFabItem[]): Promise<void> {
+    console.log(`🎨 Colorizing ${assemblies.length} assemblies`);
+
+    for (const assembly of assemblies) {
+      await this.colorizeAssemblyElements(assembly);
+    }
+
+    console.log(`✅ Colorized all ${assemblies.length} assemblies`);
+  }
+
+  /**
+   * Clear all colorizations (reset all elements to default)
+   */
+  async clearAllColors(): Promise<void> {
+    const elementIds = Array.from(this.colorizedElements.keys());
+    if (elementIds.length === 0) return;
+
+    await this.clearElementColors(elementIds);
+    this.colorizedElements.clear();
+    console.log('🧹 Cleared all element colors');
+  }
+
+  /**
+   * Check if an element is currently colorized
+   */
+  isElementColorized(elementId: string): boolean {
+    return this.colorizedElements.has(elementId);
+  }
+
+  /**
+   * Get the current color of a colorized element
+   */
+  getElementColor(elementId: string): string | undefined {
+    return this.colorizedElements.get(elementId);
   }
 
   // ============================================

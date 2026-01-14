@@ -1,0 +1,227 @@
+import { Component, input, output, signal, computed, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ModusWcButton, ModusWcBadge, ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
+
+/**
+ * Represents a selected element from the 3D viewer
+ */
+export interface SelectedElement {
+  id: string;
+  externalId: string;
+  type?: string;
+  name?: string;
+  checked: boolean;
+}
+
+@Component({
+  selector: 'fabui-selection-section',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcCheckbox],
+  template: `
+    <div class="selection-section" [class.expanded]="isExpanded()">
+      <!-- Collapsed Header -->
+      <div class="selection-header" (click)="toggleExpand()">
+        <div class="header-left">
+          <i class="modus-icons expand-icon">{{ isExpanded() ? 'expand_less' : 'expand_more' }}</i>
+          <i class="modus-icons selection-icon">touch_app</i>
+          <span class="selection-title">Selection</span>
+          @if (selectedCount() > 0) {
+            <modus-wc-badge color="primary" size="small">
+              {{ selectedCount() }}
+            </modus-wc-badge>
+          }
+        </div>
+        <div class="header-actions" (click)="$event.stopPropagation()">
+          @if (selectedCount() > 0) {
+            <modus-wc-button
+              variant="icon"
+              color="tertiary"
+              size="sm"
+              title="Highlight selection in viewer"
+              (buttonClick)="highlightRequested.emit()">
+              <i class="modus-icons">highlight</i>
+            </modus-wc-button>
+            <modus-wc-button
+              variant="icon"
+              color="tertiary"
+              size="sm"
+              title="Clear selection"
+              (buttonClick)="clearRequested.emit()">
+              <i class="modus-icons">close</i>
+            </modus-wc-button>
+          }
+        </div>
+      </div>
+
+      <!-- Expanded Content -->
+      @if (isExpanded()) {
+        <div class="selection-content">
+          @if (selectedCount() === 0) {
+            <div class="empty-selection">
+              <i class="modus-icons">ads_click</i>
+              <p>No elements selected</p>
+              <span class="hint">Click elements in the 3D viewer to select them</span>
+            </div>
+          } @else {
+            <!-- Preview Stats -->
+            @if (preview()) {
+              <div class="preview-stats">
+                <div class="stat">
+                  <span class="stat-value">{{ preview()?.elementCount }}</span>
+                  <span class="stat-label">Parts</span>
+                </div>
+                @if (preview()?.estimatedWeight) {
+                  <div class="stat">
+                    <span class="stat-value">{{ formatWeight(preview()?.estimatedWeight) }}</span>
+                    <span class="stat-label">Est. Weight</span>
+                  </div>
+                }
+                @if (preview()?.dimensions) {
+                  <div class="stat">
+                    <span class="stat-value">{{ formatDimensions(preview()?.dimensions) }}</span>
+                    <span class="stat-label">Size</span>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Element List -->
+            <div class="element-list">
+              <div class="list-header">
+                <span class="list-title">Selected Elements</span>
+                <div class="list-actions">
+                  <modus-wc-button
+                    variant="text"
+                    color="primary"
+                    size="sm"
+                    (buttonClick)="selectAllRequested.emit()">
+                    Select All
+                  </modus-wc-button>
+                  <modus-wc-button
+                    variant="text"
+                    color="secondary"
+                    size="sm"
+                    (buttonClick)="deselectAllRequested.emit()">
+                    Deselect All
+                  </modus-wc-button>
+                </div>
+              </div>
+              <div class="element-items">
+                @for (element of elements(); track element.id) {
+                  <div class="element-item" [class.checked]="element.checked">
+                    <modus-wc-checkbox
+                      [checked]="element.checked"
+                      (checkboxClick)="onElementToggle(element)">
+                    </modus-wc-checkbox>
+                    <div class="element-info">
+                      <span class="element-id">{{ element.externalId || element.id }}</span>
+                      @if (element.type) {
+                        <span class="element-type">{{ element.type }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Add More Button -->
+            <div class="add-more-section">
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="sm"
+                [class.active]="isAddingMore()"
+                (buttonClick)="onAddMoreClick()">
+                <i class="modus-icons">{{ isAddingMore() ? 'check' : 'add' }}</i>
+                {{ isAddingMore() ? 'Click elements to add' : 'Add More Elements' }}
+              </modus-wc-button>
+              @if (isAddingMore()) {
+                <modus-wc-button
+                  variant="text"
+                  color="secondary"
+                  size="sm"
+                  (buttonClick)="cancelAddMore()">
+                  Done
+                </modus-wc-button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  `,
+  styleUrl: './selection-section.component.scss'
+})
+export class SelectionSectionComponent {
+  // Inputs
+  readonly selectedElementIds = input<string[]>([]);
+  readonly preview = input<AssemblyPreview | null>(null);
+
+  // Outputs
+  readonly highlightRequested = output<void>();
+  readonly clearRequested = output<void>();
+  readonly selectAllRequested = output<void>();
+  readonly deselectAllRequested = output<void>();
+  readonly elementToggled = output<{ id: string; checked: boolean }>();
+  readonly addMoreToggled = output<boolean>();
+
+  // Local state
+  readonly isExpanded = signal(true);
+  readonly isAddingMore = signal(false);
+  private elementCheckState = signal<Map<string, boolean>>(new Map());
+
+  // Computed
+  readonly selectedCount = computed(() => this.selectedElementIds().length);
+
+  readonly elements = computed<SelectedElement[]>(() => {
+    const ids = this.selectedElementIds();
+    const checkState = this.elementCheckState();
+    return ids.map(id => ({
+      id,
+      externalId: id,
+      checked: checkState.get(id) ?? true,
+    }));
+  });
+
+  toggleExpand(): void {
+    this.isExpanded.update(v => !v);
+  }
+
+  onElementToggle(element: SelectedElement): void {
+    const newState = new Map(this.elementCheckState());
+    newState.set(element.id, !element.checked);
+    this.elementCheckState.set(newState);
+    this.elementToggled.emit({ id: element.id, checked: !element.checked });
+  }
+
+  onAddMoreClick(): void {
+    this.isAddingMore.set(true);
+    this.addMoreToggled.emit(true);
+  }
+
+  cancelAddMore(): void {
+    this.isAddingMore.set(false);
+    this.addMoreToggled.emit(false);
+  }
+
+  formatWeight(weight: number | undefined): string {
+    if (!weight) return '—';
+    if (weight < 1) return `${(weight * 2.205).toFixed(1)} lb`;
+    return `${weight.toFixed(1)} kg`;
+  }
+
+  formatDimensions(dimensions: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | undefined): string {
+    if (!dimensions) return '—';
+    const width = Math.abs(dimensions.max.x - dimensions.min.x);
+    const height = Math.abs(dimensions.max.y - dimensions.min.y);
+    const depth = Math.abs(dimensions.max.z - dimensions.min.z);
+    
+    // Convert to inches if small
+    if (width < 1 && height < 1) {
+      return `${(width * 12).toFixed(0)}" × ${(height * 12).toFixed(0)}"`;
+    }
+    return `${width.toFixed(1)}' × ${height.toFixed(1)}'`;
+  }
+}

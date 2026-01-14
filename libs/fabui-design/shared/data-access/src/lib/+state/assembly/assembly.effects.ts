@@ -148,6 +148,9 @@ export class AssemblyEffects {
     this.actions$.pipe(
       ofType(AssemblyActions.createAssembly),
       switchMap((action) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assembly.effects.ts:createAssembly$',message:'Effect triggered',data:{name:action.request.name,elementCount:action.request.elementIds.length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H4-effect'})}).catch(()=>{});
+        // #endregion
         try {
           // TODO: Get actual element info and existing assemblys from state
           // For now, use mock data
@@ -170,6 +173,10 @@ export class AssemblyEffects {
             mockElements
           );
 
+          // #region agent log
+          fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assembly.effects.ts:createAssembly$',message:'Service returned result',data:{success:result.success,hasAssembly:!!result.assembly,assemblyId:result.assemblyId,error:result.error},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H4-effect'})}).catch(()=>{});
+          // #endregion
+
           if (result.success && result.assembly) {
             return of(AssemblyActions.createAssemblySuccess({ result }));
           } else {
@@ -180,6 +187,9 @@ export class AssemblyEffects {
             );
           }
         } catch (error: any) {
+          // #region agent log
+          fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assembly.effects.ts:createAssembly$',message:'Effect error',data:{error:error.message},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H4-effect'})}).catch(()=>{});
+          // #endregion
           return of(
             AssemblyActions.createAssemblyFailure({
               error: error.message || 'Failed to create assembly',

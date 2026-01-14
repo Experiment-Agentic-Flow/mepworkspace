@@ -1,4 +1,5 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 import { defineFabViewer3D } from '@trimble/fab-3d-viewer';
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
@@ -27,19 +28,17 @@ dxThemeLink.href = isDarkMode
 document.head.appendChild(dxThemeLink);
 
 // Register FAB 3D Viewer web component from npm package
-// Currently using local tarball, will switch to published package later
 defineFabViewer3D();
 
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 
-// Set DevExtreme to use browser's locale for date formatting
-locale(navigator.language);
+// Register Modus Web Components BEFORE Angular bootstrap
+// This ensures modus-wc-* custom elements are defined when Angular renders
+defineCustomElements();
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => {
-    // Log bootstrap errors using Logger utility
-    // In production, this would be sent to error tracking service
     throw new Error(`Bootstrap failed: ${err}`);
   });

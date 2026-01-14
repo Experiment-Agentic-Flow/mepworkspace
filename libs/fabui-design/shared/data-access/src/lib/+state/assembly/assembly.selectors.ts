@@ -138,14 +138,37 @@ export const selectActiveAssembly = createSelector(
 
 /**
  * Get all assemblies as flat array
+ * Merges assemblies from modelItems hierarchy AND assemblyMap (for newly created assemblies)
  */
-export const selectAllAssemblies = createSelector(selectModelItems, (modelItems) => {
-  const assemblies: IFabItem[] = [];
-  modelItems.forEach((model) => {
-    assemblies.push(...FabItemHelper.getAssemblies(model));
-  });
-  return assemblies;
-});
+export const selectAllAssemblies = createSelector(
+  selectModelItems,
+  selectAssemblyMap,
+  (modelItems, assemblyMap) => {
+    // Get assemblies from model hierarchy
+    const assembliesFromModels: IFabItem[] = [];
+    modelItems.forEach((model) => {
+      assembliesFromModels.push(...FabItemHelper.getAssemblies(model));
+    });
+
+    // Get assemblies from assemblyMap (includes newly created ones)
+    const assembliesFromMap = Object.values(assemblyMap);
+
+    // Merge and deduplicate by ID (assemblyMap takes priority for duplicates)
+    const assemblyById = new Map<string, IFabItem>();
+    
+    // Add model assemblies first
+    for (const assembly of assembliesFromModels) {
+      assemblyById.set(assembly.id, assembly);
+    }
+    
+    // Then add/override with assemblyMap entries
+    for (const assembly of assembliesFromMap) {
+      assemblyById.set(assembly.id, assembly);
+    }
+
+    return Array.from(assemblyById.values());
+  }
+);
 
 /**
  * Get total assembly count
