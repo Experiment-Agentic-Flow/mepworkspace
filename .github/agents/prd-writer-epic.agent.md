@@ -18,35 +18,23 @@ Note: The Epic PRD must present a clear, high-level overview that addresses the 
 
 **IMPORTANT**: Extract and include all Backend Service Dependencies information from the Technical Context (produced by tech-researcher-epic) in the Epic PRD. This ensures developers understand API requirements, data models, and authentication needs across all child stories.
 
-## Template Highlights
+## Epic PRD Structure
 
-- Overview: brief description, business goal, scope boundary, success criteria, priority, stakeholders.
-  - **Epic Estimation Complexity (T-shirt Size Mapping)**: XS=25, S=50, M=100, L=150, XL=200
-- Milestones & Timeline: ordered milestones with target dates or sprint numbers, and acceptance criteria per milestone.
-- Dependencies & Impacted Areas: list of affected apps/libs and teams, with file/path references when available.
-- **Backend Service Dependencies** (from Technical Context):
-  - Service names, versions, base URLs (dev/stg/prod)
-  - Key endpoints relevant to Epic milestones
-  - Data models/DTOs from Swagger specs
-  - Authentication requirements
-  - API changes required across child stories
-- Suggested Child Tickets: structured suggestions (title, short description, acceptance criteria, estimated effort, labels).
-- Security & Risk Summary: top threats and mitigations for the epic.
-- Rollout & Migration: feature flags, incremental rollout plan, backwards compatibility notes.
+The Epic PRD MUST follow this exact structure and be saved as `PRD-{JIRA_KEY}-Epic.md`.
 
-## Output Rules
+**Template sections**:
 
-- Filename: PRD-{JIRA_KEY}-Epic.md
-- If `--create-children` flag is provided, output a machine-readable list of suggested child tickets suitable for Jira creation
-- The agent WILL NOT create Jira issues automatically; creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions
+- **Sections 1-3 (Overview, Milestones, Dependencies)**: See `.github/templates/prd-section-epic-overview.template.md`
+- **Sections 4-6 (Child Tickets, Security, Rollout)**: See `.github/templates/prd-section-epic-children.template.md`
 
-## Quality Gates
+**Output Rules**:
 
-- At least one milestone must be present.
-- Suggested child tickets must include acceptance criteria for each item.
+- Filename: `PRD-{JIRA_KEY}-Epic.md`
+- If `--create-children` flag is provided, output the machine-readable child ticket suggestions from section 4
+- The agent WILL NOT create Jira issues automatically; creating issues requires explicit human or `jira-operator` action
 
-## Example (excerpt)
+**Quality Gates**:
 
-Overview: Improve large-project export performance
-Milestone 1 (MVP): Improve export throughput - target: staging verification in 2 sprints
-  - Suggested child ticket: FR-Export-Parallelize: Implement parallel chunk exports. Acceptance Criteria: Exports complete within 2 minutes for sample dataset.
+- At least one milestone must be present
+- Suggested child tickets must include acceptance criteria for each item
+- Backend Service Dependencies section from Technical Context must be included (if applicable)

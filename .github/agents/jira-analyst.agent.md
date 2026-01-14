@@ -47,32 +47,14 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **Document Content Extraction** (MANDATORY CHECK - HARD STOP on critical failures  or epic issues):
-   - **Detect all Google Doc/Presentation URLs** from all sources:
-     - Attachments: Filter attachments where URL contains `docs.google.com/document` or `docs.google.com/presentation`
-     - Description: Use regex to extract `docs.google.com/document` or `docs.google.com/presentation` URLs from issue description
-     - Comments: Scan all comments (from payload) for Google Docs/Presentations URLs
-     - Custom fields and labels: Check any other fields that might contain URLs
-   - **Consolidate all URLs** into a single deduplicated list
-   - **CRITICAL**: If Google Docs/Presentations are found, extraction is MANDATORY, NOT NEGOTIABLE.
-   - For each Google document URL:
-     - Use the `google-docs-extraction` skill's helper script
-     - Load `document-extractor.js` and call `extractDocument(url, env)` where env contains:
-       - `TRIMBLE_CLIENT_ID`: OAuth client ID from environment
-       - `TRIMBLE_CLIENT_SECRET`: OAuth client secret from environment
-       - `TRIMBLE_OAUTH_SCOPE`: OAuth scope from environment
-     - Skill handles OAuth token lifecycle and n8n webhook GET request automatically
-     - Parse returned content and append to `documentContents` map with source tracking (e.g., "From Description", "From Attachment: filename")
+3.5. **Document Content Extraction** (MANDATORY CHECK - HARD STOP on critical failures or epic issues):
+   - Detect all Google Doc/Presentation URLs from attachments, description, comments, and custom fields
+   - For each Google document found:
+     - Use `google-docs-extraction` skill for automated extraction
+     - See `.github/skills/google-docs-extraction/SKILL.md` for validation criteria and error handling
+     - Parse returned content and append to "Attached Documents" section
    
-   **Google Docs Extraction Validation**:
-   - ✅ If Google Docs found → MUST attempt extraction for ALL documents
-   - ✅ Extraction succeeds → Include complete content in "Attached Documents" section
-   - ✅ Extraction fails for non-critical doc → Log in Open Questions with error details, but proceed
-   - ❌ Extraction fails for critical doc (referenced in description/acceptance criteria) → HARD STOP
-   - ❌ OAuth credentials missing but docs found → HARD STOP
-   - ❌ Extraction error prevents document analysis → HARD STOP
-   
-   **On Google Docs Extraction Failure (HARD STOP)**:
+   **On Critical Document Extraction Failure** (HARD STOP):
    ```markdown
    ## ⚠️ Requirement Brief Generation Blocked
    
@@ -93,17 +75,8 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
    
    3. **Manual Document Review**: If extraction cannot be automated, manually provide document content
    
-   ### Next Steps
-   
-   - [ ] Contact admin to configure OAuth credentials
-   - [ ] Verify document sharing permissions
-   - [ ] Provide document content as text attachment to Jira ticket
-   - [ ] Re-run requirement extraction after resolution
-   
    **Cannot proceed with Requirement Brief generation until documents are extracted.**
    ```
-   
-   - **Append to Requirement Brief**: Add comprehensive "Attached Documents" section with extracted content from all sources (only if extraction successful)
 
 4. Identify personas and actors referenced in the ticket text.
 
