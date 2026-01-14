@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import {
+  Assembly,
+  AssemblyComponentUpdate,
+  AssemblyItem,
+  NewAssemblyComponent,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
@@ -160,6 +165,38 @@ export class AssemblyMapperService {
     } as Assembly;
   }
 
+  mapAssemblyItemToNewAssemblyComponent(item: AssemblyItem): NewAssemblyComponent {
+    return {
+      calculationBaseType: item.calculationBase,
+      catalog: item.catalog,
+      catalogNumber: item.catalogNumber,
+      color: item.componentProperties?.color,
+      discountMultiplier: item.discountMultiplier,
+      finish: item.componentProperties?.finish,
+      id: item.assemblyItemId,
+      installationType: item.componentProperties?.installationType,
+      itemDescription: item.itemDescription,
+      itemFrequency: item.frequency,
+      itemId: item.itemId,
+      itemQuantity: item.quantity,
+      itemType: item.itemType,
+      labor: item.laborHours,
+      laborOrigin: item.laborOrigin,
+      laborQuantity: item.laborQuantity,
+      laborType: item.laborType,
+      laborValues: item.laborValues,
+      manufacturer: item.manufacturer,
+      material: item.material,
+      measureType: item.measureType,
+      netPrice: item.netPrice,
+      origin: Origin.Manual,
+      priceOrigin: item.priceOrigin,
+      priceQuantity: item.priceQuantity,
+      sizeString: item.size,
+      unitPrice: item.unitPrice,
+    };
+  }
+
   private mapEstimateLineItemToAssemblyItem(
     item: EstimateLineItem,
     assemblyCount: number,
@@ -207,4 +244,6 @@ export class AssemblyMapperService {
 
     return assemblyItems;
   }
+
+  
 }

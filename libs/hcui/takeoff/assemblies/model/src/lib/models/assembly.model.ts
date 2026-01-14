@@ -1,16 +1,18 @@
 import { AssemblyCategory, AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItem } from "./assembly-item.model";
 
-export interface Assembly {
-  id?: string;
-  assemblyType: AssemblyType;
+export interface Assembly extends AssemblyHeaderDefinition {
+  annotationGroupId?: string,
   catalog: string;
+  count?: number;
+  id?: string;
+  items: AssemblyItem[];
+  length?: number;
+  measureType: ItemMeasureType;
+}
+ export interface AssemblyHeaderDefinition {
+  assemblyCategory?: AssemblyCategory;
+  assemblyType: AssemblyType;
   description: string;
   itemId: string;
-  items: AssemblyItem[];
-  measureType: ItemMeasureType;
-  length?: number;
-  count?: number;
-  annotationGroupId?: string,
-  assemblyCategory?: AssemblyCategory;
-}
+ }
