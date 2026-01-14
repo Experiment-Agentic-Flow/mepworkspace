@@ -76,7 +76,7 @@ import {
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
@@ -388,7 +388,8 @@ describe(CostLibraryComponent.name, () => {
         LabEqTradeServiceStub.provide(),
         CrewServiceStub.provide(),
         RateTableServiceStub.provide(),
-       ],
+        provideZoneChangeDetection()
+      ],
        teardown: {destroyAfterEach: false} 
     }).compileComponents();
   });

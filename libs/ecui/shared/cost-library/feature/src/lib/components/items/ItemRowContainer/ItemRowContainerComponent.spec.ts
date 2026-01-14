@@ -16,7 +16,7 @@ import {
   Item as ItemVM,
   CostLibraryItemService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ElementRef, SimpleChange } from '@angular/core';
+import { ElementRef, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Cost as CostItem, Cost as CostVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
@@ -95,7 +95,8 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

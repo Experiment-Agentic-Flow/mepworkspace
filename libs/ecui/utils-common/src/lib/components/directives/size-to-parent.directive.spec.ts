@@ -15,7 +15,9 @@ describe(SizeToParentDirective.name, () => {
   // beforeEach(async(() => {
   //   TestBed.configureTestingModule({
   //     declarations: [SizeToParentDirective],
-  //     providers: [Renderer2, { provide: ElementRef, useClass: MockElementRef }]
+  //     providers: [Renderer2, { provide: ElementRef, useClass: MockElementRef },
+  //      provideZoneChangeDetection()
+  //    ]
   //   }).compileComponents();
   // }));
 
