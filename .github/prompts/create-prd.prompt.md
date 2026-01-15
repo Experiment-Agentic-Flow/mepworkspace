@@ -8,13 +8,13 @@ description: 'AI-powered workflow for generating implementation-ready PRDs using
 
 This workflow orchestrates a team of specialized AI agents to generate a Product Requirements Document (PRD) from a Jira ticket.
 
-## Mandatory Output File Policy
+## Required Output File Policy
 
 For all issue types (Epic, Spike, Story, Task), only one file MUST be created in the root of the repository. No other files or folders are to be created by this workflow. All outputs must be consolidated into this single file.
 
 ## Non-Negotiable Epic/Spike Split
 
-The split between Epic/Spike and other tasks is **MANDATORY** and **NOT negotiable**. This agent must strictly follow the routing and output conventions for Epics and Spikes as defined in the PRD workflow and related instructions. Any deviation is a validation failure.
+The split between Epic/Spike and other tasks is **Required** and **NOT negotiable**. This agent must strictly follow the routing and output conventions for Epics and Spikes as defined in the PRD workflow and related instructions. Any deviation is a validation failure.
 
 ## Overview
 
@@ -50,7 +50,7 @@ Flags accepted by Git Operator / CLI invocation:
 Note: Specialized Epic/Spike agents produce different PRD templates and filename patterns (e.g., PRD-{KEY}-Epic.md for Epics, PRD-{KEY}-Spike.md for Spikes). The Git Operator uses `confirm` pushPolicy by default for all issue types:
 - **All Issue Types (Epic/Spike/Story/Task)**: Default `confirm` — branch and commit are created locally, then user is prompted to confirm before pushing to remote. Use `--push` flag to skip confirmation and push automatically.
 
-Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "Mandatory Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in the routing table above.
+Important: The workflow MUST produce exactly one PRD file placed in the repository root (see "REQUIRED Output File Policy" above). The filename and PRD template are chosen based on `issueType` as described in the routing table above.
 
 ## Command Usage
 
@@ -86,7 +86,7 @@ Important: The workflow MUST produce exactly one PRD file placed in the reposito
 
 1.  Adopt the persona and constraints defined in `tech-researcher.agent.md`.
 2.  Use the **Requirement Brief** from Step 1 as input.
-3.  **MANDATORY**: Use `nx_mcp` tools to analyze the monorepo structure and dependencies.
+3.  **REQUIRED**: Use `nx_mcp` tools to analyze the monorepo structure and dependencies.
 4.  Explore the codebase to identify impacted components, necessary changes, and risks.
 5.  Invoke the workspace "Plan Agent" to produce a structured implementation plan and task breakdown.
 6.  Generate a **Technical Context** that includes the Plan Agent output.
