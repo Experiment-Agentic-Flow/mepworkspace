@@ -40,9 +40,52 @@ tc-fab-viewer-3d {
   
   // Override Connect toolbar inline styles for dark mode
   ::ng-deep {
+    // Global rule: Remove all gradients from toolbar and dropdown elements
+    .fab-viewer-3d-container,
+    tc-fab-viewer-3d,
+    web3d-viewer {
+      // Remove gradients from any element with background-image or gradient in style
+      *[style*="background-image"],
+      *[style*="background: linear-gradient"],
+      *[style*="background:linear-gradient"],
+      *[style*="gradient"] {
+        background-image: none !important;
+        background: var(--modus-wc-color-base-100, #fff) !important;
+      }
+      
+      // Specifically target dropdown containers - be very aggressive
+      div[style*="position: absolute"],
+      div[style*="position:absolute"],
+      div[style*="z-index"] {
+        background-image: none !important;
+        background: var(--modus-wc-color-base-100, #fff) !important;
+        
+        &,
+        * {
+          background-image: none !important;
+          
+          &[style*="gradient"],
+          &[style*="background-image"] {
+            background-image: none !important;
+            background: transparent !important;
+          }
+        }
+      }
+      
+      // Target all divs that might be dropdowns
+      div {
+        &[style*="position: absolute"][style*="z-index"],
+        &[style*="position:absolute"][style*="z-index"] {
+          background-image: none !important;
+          background: var(--modus-wc-color-base-100, #fff) !important;
+        }
+      }
+    }
+    
     .connect-toolbar {
       background-color: var(--modus-wc-color-base-100, #fff) !important;
       background-image: none !important; // Remove any gradient backgrounds
+      background: var(--modus-wc-color-base-100, #fff) !important; // Override any gradient backgrounds
       box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1)) !important;
       
       // Toolbar buttons - default state (transparent)
@@ -91,26 +134,79 @@ tc-fab-viewer-3d {
         background-image: none !important; // Remove gradients on press
       }
       
-      // Dropdown menus
+      // Dropdown menus - remove all gradients and fix drop shadows
       .connect-dropdown,
       .dropdown-menu,
       [class*="dropdown"],
-      [role="menu"] {
+      [role="menu"],
+      div[style*="position: absolute"][style*="z-index"],
+      div[style*="position:absolute"][style*="z-index"],
+      // Target any absolutely positioned divs that might be dropdowns
+      div[style*="position: absolute"]:not([style*="display: none"]),
+      div[style*="position:absolute"]:not([style*="display:none"]) {
         background-color: var(--modus-wc-color-base-100, #fff) !important;
+        background-image: none !important; // Remove gradients
+        background: var(--modus-wc-color-base-100, #fff) !important; // Override any gradient backgrounds
         color: var(--modus-wc-color-base-content, #252a2e) !important;
-        box-shadow: var(--fab-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.15)) !important;
+        // Use a clean, simple drop shadow (no gradients)
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
         border: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+        
+        // Remove any inset shadows or gradient-like effects
+        &::before,
+        &::after {
+          display: none !important;
+        }
+        
+        // Remove gradients from all child elements
+        * {
+          background-image: none !important;
+          background: transparent !important;
+          
+          &::before,
+          &::after {
+            background-image: none !important;
+            background: transparent !important;
+          }
+        }
         
         // Dropdown items
         .dropdown-item,
         [role="menuitem"],
         button,
-        a {
+        a,
+        div[role="menuitem"],
+        div[class*="menu-item"],
+        div[style*="cursor: pointer"],
+        div[style*="cursor:pointer"],
+        // Target any divs that might be menu items
+        > div,
+        > div > div {
           background-color: transparent !important;
+          background-image: none !important; // Remove gradients
+          background: transparent !important; // Override any gradient backgrounds
           color: var(--modus-wc-color-base-content, #252a2e) !important;
+          box-shadow: none !important; // Remove any drop shadows on items
+          border: none !important; // Remove borders/strokes
+          border-top: none !important;
+          border-bottom: none !important;
+          border-left: none !important;
+          border-right: none !important;
+          outline: none !important;
           
           &:hover {
             background-color: var(--modus-wc-color-base-200, #f0f0f0) !important;
+            background-image: none !important; // Remove gradients on hover
+            background: var(--modus-wc-color-base-200, #f0f0f0) !important;
+            box-shadow: none !important; // Remove drop shadows on hover
+            border: none !important; // Remove borders on hover
+            outline: none !important;
+          }
+          
+          // Remove borders from child elements too
+          * {
+            border: none !important;
+            outline: none !important;
           }
         }
         
@@ -119,6 +215,9 @@ tc-fab-viewer-3d {
         p,
         div {
           color: var(--modus-wc-color-base-content, #252a2e) !important;
+          background-image: none !important; // Remove gradients from text elements
+          background: transparent !important;
+          text-shadow: none !important; // Remove text shadows that might look like gradients
         }
       }
     }
