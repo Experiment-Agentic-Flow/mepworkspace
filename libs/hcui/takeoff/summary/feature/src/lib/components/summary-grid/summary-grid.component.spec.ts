@@ -153,10 +153,9 @@ describe('SummaryGridComponent', () => {
         items: [
           {
             id: '1',
-            distributorName: 'Test Distributor',
-            distributor: {} as any,
-            contractor: {} as any,
-            status: 'Approved' as any,
+            distributor: { id: '1', name: 'Test Distributor', url: '', civicAddress: null },
+            contractor: { id: '1', name: 'Test Contractor', url: '', civicAddress: null },
+            status: 'Active',
             statusUtc: new Date().toISOString(),
             erpVendorCode: 'TEST001',
           },
@@ -166,7 +165,7 @@ describe('SummaryGridComponent', () => {
         totalPages: 1,
         totalItems: 1,
         pageNumber: 1,
-        pageSize: 100,
+        pageSize: 1,
       }),
       loadRelationships: jest.fn(),
     });
