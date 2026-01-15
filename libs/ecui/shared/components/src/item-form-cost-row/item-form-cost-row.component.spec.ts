@@ -714,7 +714,7 @@ describe(ItemFormCostRowComponent.name, () => {
   it('should drop select crew button for cost library labor when feature flag is disabled', () => {
     ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
     const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
     laborCostType.costCategory = CostCategory.Labor;
     const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
 
@@ -728,10 +728,9 @@ describe(ItemFormCostRowComponent.name, () => {
   it('should keep select crew button for cost library labor when feature flag is enabled', () => {
     ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
     const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
     laborCostType.costCategory = CostCategory.Labor;
     const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
-
     const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, true);
 
     expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeDefined();
@@ -742,7 +741,7 @@ describe(ItemFormCostRowComponent.name, () => {
   it('should remove labor columns when rate tables feature is disabled', () => {
     ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
     const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
     laborCostType.costCategory = CostCategory.Labor;
     const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
 
@@ -761,7 +760,7 @@ describe(ItemFormCostRowComponent.name, () => {
   it('should retain labor rate table fields when feature is enabled', () => {
     ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
     const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
     laborCostType.costCategory = CostCategory.Labor;
     const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
 

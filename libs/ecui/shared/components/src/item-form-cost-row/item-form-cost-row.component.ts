@@ -829,7 +829,7 @@ export class ItemFormCostRowColumns {
         columnInfos = [];
         for (const genericColInfo of genericColInfos) {
             // If the feature flag is enabled, exclude the select crew button for labor cost type
-            if (featureEnableRateTables && genericColInfo.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName) {
+            if (!featureEnableRateTables && genericColInfo.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName) {
                 continue;
             }
             const columnInfo = { fieldDisplayName: ""};
