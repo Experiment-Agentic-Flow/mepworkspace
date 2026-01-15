@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { TypicalSelectionBaseDirective } from '../base/typical-selection-base-directive.component';
+import { ChangeDetectorRef, Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import DataSource from 'devextreme/data/data_source';
 import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical-selection-base.component';
 
 /**
@@ -15,11 +17,17 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   standalone: true,
   imports: [CommonModule, TypicalSelectionBaseComponent],
 })
-export class TypicalContextMenuComponent extends TypicalSelectionBaseDirective {
+export class TypicalContextMenuComponent{
   private cdr = inject(ChangeDetectorRef);
+  private typicalsService = inject(TypicalsService);
+  private typicalsApiService = inject(TypicalsApi);
+
+  @Input() itemIdsToAdd: string[] = [];
+  @Output() createNewTypical = new EventEmitter<void>();
+  existingTypicalItems?: DataSource;
 
   ngOnInit(): void {
-    this.loadTypicals();
+    this.existingTypicalItems = this.typicalsService.getDataSourceConfiguration(this.existingTypicalItems);
   }
 
   ngAfterViewInit(): void {
@@ -31,8 +39,7 @@ export class TypicalContextMenuComponent extends TypicalSelectionBaseDirective {
   }
 
   onItemClick(e: any): void {
-    const result = this.handleItemClick(e.itemData);
-    this.onTypicalSelected(result.typicalId, result.itemIds);
+    this.typicalsApiService.addItemsToTypical(e.itemData.id.toString(), this.itemIdsToAdd);
   }
 
   onCreateTypicalClick(): void {

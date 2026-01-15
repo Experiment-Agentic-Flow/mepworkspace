@@ -23,24 +23,3 @@ jest.mock('./lib/typical-selection-base/typical-selection-base.component', () =>
   };
 });
 
-jest.mock('./lib/base/typical-selection-base-directive.component', () => {
-  const { Directive, Input, Output, EventEmitter } = require('@angular/core');
-
-  @Directive()
-  class MockTypicalSelectionBaseDirective {
-    @Input() itemIdsToAdd: string[] = [];
-    @Output() createNewTypical = new EventEmitter<void>();
-    existingTypicalItems?: any;
-
-    protected loadTypicals = jest.fn();
-    protected handleItemClick = jest.fn().mockReturnValue({
-      typicalId: '123',
-      itemIds: ['item1', 'item2'],
-    });
-    protected onTypicalSelected = jest.fn();
-  }
-
-  return {
-    TypicalSelectionBaseDirective: MockTypicalSelectionBaseDirective,
-  };
-});
