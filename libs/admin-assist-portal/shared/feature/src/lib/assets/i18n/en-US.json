@@ -5,5 +5,10 @@
         "submitBtn": "Submit",
         "resetBtn": "Reset to Default",
         "warningMsg": "The final column in the grid cannot be deselected"
+    },
+    "infoModal": {
+        "title": "Reset to Default Grid Layout",
+        "subtitle": "Are you sure you want to reset to default grid column layout?",
+        "confirmBtn": "Confirm"
     }
 }

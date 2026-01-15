@@ -12,8 +12,8 @@ import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
   standalone: false
 })
 export class ColumnChooserComponent implements OnInit {
+  readonly translationBaseSelector = 'shared';
   
-  readonly translationBaseSelector = 'shared.columnChooser';
   @Input() openModalEvent:EventEmitter<{ columnChooserConfig: ColumnChooserConfigModel }> = new EventEmitter();
   openInfoModalEvent: EventEmitter<void> = new EventEmitter();
 
@@ -120,6 +120,7 @@ export class ColumnChooserComponent implements OnInit {
     localStorage.removeItem(this.mepGrid.gridOptions.stateStoring.storageKey);
     this.mepGrid.dxGrid.instance.state(null);
     this.mepGrid.dxGrid.instance.refresh();
+    this.sections = new Array<SectionModel>();
   }
 
   onCancelEvent() {

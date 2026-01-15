@@ -63,27 +63,29 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     let storeKey = this.gridOptions.stateStoring.storageKey;
     const stateStore = JSON.parse(localStorage.getItem(storeKey));
 
-    const columns = this.mepGrid.gridOptions.columns.map((gridColumn: dxDataGridColumn) => {
-      const stateColumn = stateStore.columns?.find((stateColumn: dxDataGridColumn) => stateColumn.name === gridColumn.name && !stateColumn.fixed);
-      
-        return {
-          ...gridColumn, 
-          visible: stateColumn?.visible,
-          visibleIndex: stateColumn?.visibleIndex
-        };
-      }).filter((column) => !!column) as dxDataGridColumn[];
+    if(stateStore) {
+      const columns = this.mepGrid.gridOptions.columns.map((gridColumn: dxDataGridColumn) => {
+        const stateColumn = stateStore.columns?.find((stateColumn: dxDataGridColumn) => stateColumn.name === gridColumn.name && !stateColumn.fixed);
 
-    const sections = [
-      { id: '1', title: 'Branch Details' }
-    ] as SectionModel[];
+          return {
+            ...gridColumn, 
+            visible: stateColumn?.visible,
+            visibleIndex: stateColumn?.visibleIndex
+          };
+        }).filter((column) => !!column) as dxDataGridColumn[];
 
-    const columnChooserConfig = {
-      mepGrid: this.mepGrid,
-      sections: sections,
-      columns: columns,
-    } as ColumnChooserConfigModel;
+      const sections = [
+        { id: '1', title: 'Branch Details' }
+      ] as SectionModel[];
 
-    this.openColumnChooserEvent.emit({ columnChooserConfig: columnChooserConfig });
+      const columnChooserConfig = {
+        mepGrid: this.mepGrid,
+        sections: sections,
+        columns: columns,
+      } as ColumnChooserConfigModel;
+
+      this.openColumnChooserEvent.emit({ columnChooserConfig: columnChooserConfig });
+    }
   }
 
   ngOnDestroy(): void {
