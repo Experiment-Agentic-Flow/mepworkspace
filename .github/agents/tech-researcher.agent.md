@@ -34,7 +34,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
 
-2.5. Backend Service Discovery (Conditional - REQUIRED for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
+2.5. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply standard invocation template with no variant-specific instructions
    - Embed complete "Backend Service Dependencies" section in Technical Context
@@ -45,7 +45,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - List new files/components to create and their intended locations.
    - List external dependencies and NPM packages to add (if any).
    - List backend service endpoints required (from step 2.5, if applicable).
-4. Invoke Plan Agent (REQUIRED):
+4. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
    - Follow invocation pattern in `.github/agents/_shared/subagent-invocation-guide.md`
    - Embed output verbatim in Technical Context under "Plan Agent Output" section
@@ -54,7 +54,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Propose API changes, DTOs, component hierarchy, and state management approach (NgRx vs signals) with file path suggestions.
 6. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
-7. **Validation Gate** (REQUIRED - Pre-PRD Check):
+7. **Validation Gate** (**REQUIRED** - Pre-PRD Check):
    - Use template from `.github/agents/_shared/validation-gate.template.md`
    - Verify backend service documentation is accurate and complete (not templated/assumed)
    - On validation failure: STOP, report specific issues, exit with remediation steps
