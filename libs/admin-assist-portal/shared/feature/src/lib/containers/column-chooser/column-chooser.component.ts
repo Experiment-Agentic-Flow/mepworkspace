@@ -56,7 +56,7 @@ export class ColumnChooserComponent implements OnInit {
   selectAll(event:any, sectionId: string) {
     const selectedItemsSection = this.sections[0];
     const currentSection =  this.sections.find((section) => section.id === sectionId);
-    const checked = event.target.checked;
+    const checked = (event.detail.target as HTMLInputElement).checked;
 
     currentSection.columns.map((column) => column.visible = checked);
     currentSection.numberOfVisibleColumns = checked ? currentSection.columns.length : 0;
@@ -70,7 +70,7 @@ export class ColumnChooserComponent implements OnInit {
       selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
       
       if (selectedItemsSection.numberOfVisibleColumns === 0) {
-        event.target.checked = true;
+        event.detail.target.checked = true;
   
         selectedItemsSection.columns.map((column) => column.visible = true);
       } else {
@@ -84,18 +84,19 @@ export class ColumnChooserComponent implements OnInit {
     const selectedItemsSection = this.sections[0];
     const currentSection = this.sections.find((section) => section.id === sectionId);
     const currentColumn = currentSection.columns.find((column) => column.name === name) as any;
+    const checked = (event.detail.target as HTMLInputElement).checked;
 
-    currentColumn.visible = event.target.checked;
+    currentColumn.visible = checked;
     currentSection.numberOfVisibleColumns = currentSection.columns.filter((column) => column.visible).length;
 
-    if(event.target.checked) {
+    if(checked) {
       selectedItemsSection.columns.push(currentColumn);
       selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
     } else {
       selectedItemsSection.numberOfVisibleColumns = selectedItemsSection.columns.filter((column) => column.visible).length;
 
       if (selectedItemsSection.numberOfVisibleColumns === 0) {
-        event.target.checked = true;
+        event.detail.target.checked = true;
         currentSection.columns.filter((column) => column.name === name).map((column) => column.visible = true);
       } else {
         selectedItemsSection.columns = selectedItemsSection.columns.filter((column) => column.visible === true);
