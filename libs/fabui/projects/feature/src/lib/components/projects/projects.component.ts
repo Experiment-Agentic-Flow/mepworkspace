@@ -18,7 +18,7 @@ import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/proj
 import { DataAccessFacade, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
@@ -60,6 +60,7 @@ interface SelectOption {
 export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
+  private readonly translocoService = inject(TranslocoService);
   public readonly projectsFacade = inject(ProjectsFacade);
   public readonly sharedFacade = inject(DataAccessFacade);
   private scrollContainer: HTMLElement | null = null;
@@ -681,28 +682,28 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
       // Re-validate all required fields
       if (!project.name || (typeof project.name === 'string' && project.name.trim().length === 0)) {
-        errors['name'] = 'Project Name is required.';
+        errors['name'] = this.translocoService.translate('validation.projectNameRequired');
       }
       if (!project.sequence || (typeof project.sequence === 'string' && project.sequence.trim().length === 0)) {
-        errors['sequence'] = 'Sequence is required.';
+        errors['sequence'] = this.translocoService.translate('validation.sequenceRequired');
       }
       if (!project.startDate) {
-        errors['startDate'] = 'Start Date is required.';
+        errors['startDate'] = this.translocoService.translate('validation.startDateRequired');
       }
       if (!project.estimatedCompletion) {
-        errors['estimatedCompletion'] = 'End Date is required.';
+        errors['estimatedCompletion'] = this.translocoService.translate('validation.endDateRequired');
       }
       if (
         !project.projectType ||
         (typeof project.projectType === 'string' && project.projectType.trim().length === 0)
       ) {
-        errors['projectType'] = 'Project Type is required.';
+        errors['projectType'] = this.translocoService.translate('validation.projectTypeRequired');
       }
       if (
         !project.locationRegion ||
         (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)
       ) {
-        errors['locationRegion'] = 'Region / Location is required.';
+        errors['locationRegion'] = this.translocoService.translate('validation.regionLocationRequired');
       }
       this.validationErrors.set(errors);
     }
@@ -789,32 +790,32 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Required: Project Name
     if (!project.name || project.name.trim().length === 0) {
-      errors['name'] = 'Project name is required';
+      errors['name'] = this.translocoService.translate('validation.projectNameRequired');
     }
 
     // Required: Project Type
     if (!project.projectType || project.projectType.trim().length === 0) {
-      errors['projectType'] = 'Project type is required';
+      errors['projectType'] = this.translocoService.translate('validation.projectTypeRequired');
     }
 
     // Required: Start Date
     if (!project.startDate) {
-      errors['startDate'] = 'Start date is required';
+      errors['startDate'] = this.translocoService.translate('validation.startDateRequired');
     }
 
     // Required: End Date
     if (!project.estimatedCompletion) {
-      errors['estimatedCompletion'] = 'End date is required';
+      errors['estimatedCompletion'] = this.translocoService.translate('validation.endDateRequired');
     }
 
     // Required: Region/Location
     if (!project.locationRegion || project.locationRegion.trim().length === 0) {
-      errors['locationRegion'] = 'Region/Location is required';
+      errors['locationRegion'] = this.translocoService.translate('validation.regionLocationRequired');
     }
 
     // Required: Sequence (for project number generation)
     if (!project.sequence || project.sequence.trim().length === 0) {
-      errors['sequence'] = 'Sequence is required';
+      errors['sequence'] = this.translocoService.translate('validation.sequenceRequired');
     }
 
     this.validationErrors.set(errors);

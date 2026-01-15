@@ -9,6 +9,8 @@ import {
 	Validators,
 } from '@angular/forms';
 import { Project, ProjectPriority, ProjectStatus, TDateISO } from '@hcworkspace/fabui/projects/models';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 type BasicsFormGroup = FormGroup<{
 	name: FormControl<string>;
@@ -28,7 +30,14 @@ type BasicsFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-basics',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+	providers: [
+		{
+			provide: TRANSLOCO_SCOPE,
+			useFactory: featureScopeFactory,
+			multi: true,
+		},
+	],
 	templateUrl: './project-wizard-basics.component.html',
 	styleUrls: ['./project-wizard-basics.component.scss'],
 })

@@ -1,4 +1,4 @@
-<div class="project-details-container">
+<div class="project-details-container" *transloco="let t; read: 'projects'">
   <!-- Loading Overlay (always in DOM, controlled by visibility) -->
  <!-- @if (loading()) {
     <div class="loading-container">
@@ -12,7 +12,7 @@
     <div class="page-error">
       <p>{{ error() }}</p>
       <modus-wc-button variant="outlined" color="tertiary" (buttonClick)="onBackToProjects()">
-        Back to Projects
+        {{ t('backToProjects') }}
       </modus-wc-button>
     </div>
   }
@@ -31,7 +31,7 @@
                 <!-- Back Button -->
                 <button
                   class="back-button"
-                  aria-label="Back to Projects"
+                  aria-label="{{ t('backToProjects') }}"
                   (click)="onBackToProjects()">
                   <i class="modus-icons">arrow_back</i>
                 </button>
