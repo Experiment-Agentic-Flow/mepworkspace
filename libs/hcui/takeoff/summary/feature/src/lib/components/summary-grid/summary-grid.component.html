@@ -4,7 +4,7 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
-  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"></mep-grid>
+  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled" (gridApiReady)="onGridApiReady($event)"></mep-grid>
 
   <mep-pricing-status
     data-test="pricing-status"

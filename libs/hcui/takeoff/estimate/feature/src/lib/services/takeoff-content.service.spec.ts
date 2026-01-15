@@ -214,6 +214,7 @@ describe('TakeoffContentService', () => {
           laborType: LaborUnits.TrimbleLabor,
           itemProps: {
             upc: 'item-upc',
+            tsi: 'item-tsi',
           }
         } as ContentItem;
       };
@@ -242,6 +243,7 @@ describe('TakeoffContentService', () => {
                 color: 'color',
                 finish: 'finish',
                 upc: 'item-upc',
+                tsi: 'item-tsi',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',

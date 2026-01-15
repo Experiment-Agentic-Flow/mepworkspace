@@ -126,18 +126,13 @@ const navigationReducer = createReducer(
       userSettings: action.userSettings,
     };
   }),
-  on(NavigationActions.setTrimbleAssistantVisible, (state, action) => {
-    return{
-      ...state,
-      isTrimbleAssistantVisible: action.isTrimbleAssistantVisible,
-    }
-  }),
-  on(NavigationActions.setApplicationName, (state, action) => {
+  on(NavigationActions.setSupportAssistantContext, (state, action) => {
     return {
       ...state,
       applicationName: action.applicationName,
+      isTrimbleAssistantVisible: action.isTrimbleAssistantVisible,
     };
-  }),
+  })
 );
 
 export function reducer(state: NavigationState | undefined, action: Action): NavigationState {
