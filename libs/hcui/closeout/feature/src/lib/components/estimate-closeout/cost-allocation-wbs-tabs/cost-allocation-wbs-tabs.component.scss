@@ -1,4 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
+@use 'trimbleThemes/core/colors.scss' as colors;
 
 .wbs-tabs-container {
   modus-tabs {
@@ -9,5 +10,46 @@
     flex: 1;
     overflow: auto;
     padding: $spacing-03;
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-03;
+    height: 100%;
+  }
+
+  .takeoffs-indicator {
+    color: colors.$col_green;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+}
+
+::ng-deep #wbsCostAllocationGrid {
+  .dx-datagrid-total-footer {
+    position: relative;
+
+    .dx-row > td {
+      border-right: none;
+      overflow: visible;
+    }
+
+    .dx-row > td:first-child {
+      border-left: none;
+    }
+
+    .dx-datagrid-summary-item.overall-total {
+      padding-right: 0;
+    }
+
+    .allocation-summary-text {
+      font-weight: 600;
+      position: absolute;
+      right: 16px;
+      left: 0;
+      text-align: right;
+      white-space: nowrap;
+    }
   }
 }

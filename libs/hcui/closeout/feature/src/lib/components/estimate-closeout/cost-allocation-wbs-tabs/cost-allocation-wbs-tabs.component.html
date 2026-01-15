@@ -8,12 +8,16 @@
   <div class="tab-content">
     @if (activeTabId()) {
       <div class="tab-panel">
-        <!-- TODO: Implement WBS-specific content components:
-             - Display hierarchical WBS tree structure
-             - Show cost allocation data for the selected WBS level
-             - Enable drill-down navigation through WBS hierarchy
-             - Integrate with cost-allocation-grid for data synchronization -->
-        <p>Content for {{ activeTabId() }} tab will be displayed here</p>
+        <mep-grid
+          id="wbsCostAllocationGrid"
+          [gridOptions]="gridOptions"
+        >
+          <div *dxTemplate="let cell of 'takeoffsCellTemplate'">
+            @if (cell.data.containsTakeoffs) {
+              <span class="takeoffs-indicator" title="Contains Takeoffs">✓</span>
+            }
+          </div>
+        </mep-grid>
       </div>
     }
   </div>
