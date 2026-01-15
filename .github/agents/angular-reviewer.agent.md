@@ -130,7 +130,7 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 ## Generate Structured Review Output
 
-**MANDATORY:** You MUST use this EXACT template format for ALL pull request reviews. DO NOT deviate from this structure, modify section headings, or create variations. Follow this template precisely:
+**REQUIRED:** You MUST use this EXACT template format for ALL pull request reviews. DO NOT deviate from this structure, modify section headings, or create variations. Follow this template precisely:
 
 ## Pull Request Review: [PR Title]
 

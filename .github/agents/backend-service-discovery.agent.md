@@ -77,7 +77,7 @@ Operates over: `tokens.ts` files in data-access libraries, backend service URLs,
 
 ### Step 4: Fetch Swagger Specification
 
-**MANDATORY**: Always fetch the **real, live Swagger spec** from the running service.
+**REQUIRED**: Always fetch the **real, live Swagger spec** from the running service.
 
 **Implementation**:
 ```bash
@@ -285,7 +285,7 @@ Return a complete "Backend Service Dependencies" section as Markdown, formatted 
 
 ## Validation & Quality Gates
 
-### Pre-Output Validation (MANDATORY)
+### Pre-Output Validation (REQUIRED)
 
 Before returning results, perform these checks:
 

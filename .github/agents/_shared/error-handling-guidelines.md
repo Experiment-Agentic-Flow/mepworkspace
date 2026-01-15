@@ -11,7 +11,7 @@ This document provides standardized error handling patterns to eliminate duplica
 
 Errors are categorized by type and handling strategy:
 
-### 1. Mandatory Input Errors (HARD STOP)
+### 1. Required Input Errors (HARD STOP)
 
 **When**: Required inputs are missing, invalid, or inaccessible
 
@@ -122,8 +122,8 @@ Errors are categorized by type and handling strategy:
 
 | Code | Category | Severity | Action |
 | ------ | ---------- | ---------- | -------- |
-| INPUT_MISSING | Mandatory Input | 🔴 HARD STOP | Abort, request input |
-| INPUT_INVALID | Mandatory Input | 🔴 HARD STOP | Abort, request correction |
+| INPUT_MISSING | Required Input | 🔴 HARD STOP | Abort, request input |
+| INPUT_INVALID | Required Input | 🔴 HARD STOP | Abort, request correction |
 | TOOL_UNAVAIL | Tool Unavailability | 🟡 CONTINUE | Document, provide manual alternative |
 | DATA_PARTIAL | Fallback | 🟡 CONTINUE | Proceed, document limitation |
 | VALIDATION_FAIL | Validation | 🔴 RETURN | Mark for iteration |

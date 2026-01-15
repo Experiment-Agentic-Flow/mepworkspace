@@ -20,7 +20,7 @@ The **Backend Service Discovery Agent** (`backend-service-discovery.agent.md`) a
 
 **Tech researchers should invoke the agent, not duplicate logic from this skill.**
 
-## ⚠️ MANDATORY: Always Use Real Swagger Data
+## ⚠️ REQUIRED: Always Use Real Swagger Data
 
 **CRITICAL: NEVER MAKE ASSUMPTIONS about backend services.**
 
@@ -383,10 +383,10 @@ export const SERVICE_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: stri
 
 ## Integration with Tech Researcher
 
-This skill is **MANDATORY** in Step 2.5 of the Tech Researcher workflow:
+This skill is **REQUIRED** in Step 2.5 of the Tech Researcher workflow:
 
 ```markdown
-2.5. Backend Service Discovery (MANDATORY):
+2.5. Backend Service Discovery (REQUIRED):
    - Inspect tokens.ts files recursively for service URLs
    - Understand token factory pattern and PLATFORM_SERVICES_URI resolution
    - Resolve service URLs for the target environment (dev/stg/prod)

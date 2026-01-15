@@ -5,7 +5,7 @@ description: Template for PRD Security Analysis section (5. Security Analysis)
 
 # 5. Security Analysis
 
-> **CRITICAL**: This section is MANDATORY. Failure to identify threat vectors is a validation failure.
+> **CRITICAL**: This section is Required. Failure to identify threat vectors is a validation failure.
 
 This section explicitly identifies potential security threats introduced by this feature and outlines mitigation strategies.
 
