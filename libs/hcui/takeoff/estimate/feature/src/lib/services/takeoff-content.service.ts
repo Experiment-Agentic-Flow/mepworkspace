@@ -13,10 +13,10 @@ import { ContentProviderFactory } from './content-provider.factory';
 })
 export class TakeoffContentService {
   constructor(
-    private estimateTakeoffFacade: EstimateTakeoffFacade, 
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimatesApi: EstimatesApi,
     private drawingsApi: DrawingsApi,
-    private contentProviderFactory: ContentProviderFactory,
+    private contentProviderFactory: ContentProviderFactory
   ) {}
 
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
@@ -73,7 +73,7 @@ export class TakeoffContentService {
         color: contentItem.color,
         finish: contentItem.finish,
         upc: contentItem.itemProps?.upc,
-        tsi: contentItem.itemProps?.tsi
+        tsi: contentItem.itemProps?.tsi,
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,
@@ -96,6 +96,9 @@ export class TakeoffContentService {
       assemblyProperties: {
         itemFrequency: contentItem.assemblyItemFrequency,
         itemQuantity: contentItem.quantity,
+        ...(contentItem.assemblyItemCalculationBase != null && {
+          calculationBase: contentItem.assemblyItemCalculationBase,
+        }),
       },
 
       netPrice: contentItem.netPrice,
