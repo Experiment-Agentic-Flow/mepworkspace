@@ -45,26 +45,28 @@ describe('TypicalDropdownComponent', () => {
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
-  it('should call onTypicalSelected and close dropdown when onItemClick is called', () => {
-    jest.spyOn(component as any, 'onTypicalSelected');
-    jest
-      .spyOn(component as any, 'handleItemClick')
-      .mockReturnValue({ typicalId: '1', itemIds: ['itemId1', 'itemId2'] });
+  it('should call addItemsToTypical and close dropdown when onItemClick is called', () => {
+    const typicalsApiMock = TestBed.inject(TypicalsApi) as jest.Mocked<TypicalsApi>;
+    typicalsApiMock.addItemsToTypical = jest.fn();
     jest.spyOn(component.dropDownButton.instance, 'close');
-    const event = { itemData: { id: 1 } };
+    
+    const event = { itemData: { id: 123 } };
     component.itemIdsToAdd = ['itemId1', 'itemId2'];
 
     component.onItemClick(event);
 
-    expect((component as any).onTypicalSelected).toHaveBeenCalledWith('1', ['itemId1', 'itemId2']);
+    expect(typicalsApiMock.addItemsToTypical).toHaveBeenCalledWith('123', ['itemId1', 'itemId2']);
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 
-   it('should load typicals on dropdownButtonClick', () => {
-    jest.spyOn(component as any, 'loadTypicals');
+  it('should initialize existingTypicalItems with data source configuration on dropdownButtonClick', () => {
+    const typicalsServiceMock = TestBed.inject(TypicalsService) as jest.Mocked<TypicalsService>;
+    const mockConfiguredDataSource = { load: jest.fn() } as any;
+    typicalsServiceMock.getDataSourceConfiguration = jest.fn().mockReturnValue(mockConfiguredDataSource);
 
     component.dropdownButtonClick();
 
-    expect((component as any).loadTypicals).toHaveBeenCalled();
+    expect(typicalsServiceMock.getDataSourceConfiguration).toHaveBeenCalledWith(undefined);
+    expect(component.existingTypicalItems).toBe(mockConfiguredDataSource);
   });
 });

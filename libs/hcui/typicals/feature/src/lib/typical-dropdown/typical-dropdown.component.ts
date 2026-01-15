@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import { DxDropDownButtonComponent, DxDropDownButtonModule } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
-import { TypicalSelectionBaseDirective } from '../base/typical-selection-base-directive.component';
 import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical-selection-base.component';
 
 @Component({
@@ -11,11 +13,18 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   styleUrl: './typical-dropdown.component.scss',
   imports: [CommonModule, DxDropDownButtonModule, TypicalSelectionBaseComponent],
 })
-export class TypicalDropdownComponent extends TypicalSelectionBaseDirective {
+export class TypicalDropdownComponent {
+  private typicalsService = inject(TypicalsService);
+  private typicalsApiService = inject(TypicalsApi);
+
   @ViewChild(DxDropDownButtonComponent, { static: false })
   dropDownButton: DxDropDownButtonComponent;
 
   @Input() disableButton$: Observable<boolean>;
+  @Input() itemIdsToAdd: string[] = [];
+  @Output() createNewTypical = new EventEmitter<void>();
+
+  existingTypicalItems?: DataSource;
 
   openTypicalsMenu() {
     this.createNewTypical.emit();
@@ -23,12 +32,11 @@ export class TypicalDropdownComponent extends TypicalSelectionBaseDirective {
   }
 
   onItemClick(e: any) {
-    const result = this.handleItemClick(e.itemData);
-    this.onTypicalSelected(result.typicalId, result.itemIds);
+    this.typicalsApiService.addItemsToTypical(e.itemData.id.toString(), this.itemIdsToAdd);
     this.dropDownButton.instance.close();
   }
 
   dropdownButtonClick() {
-    this.loadTypicals();
+    this.existingTypicalItems = this.typicalsService.getDataSourceConfiguration(this.existingTypicalItems);
   }
 }

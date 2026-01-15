@@ -39,24 +39,27 @@ describe('TypicalContextMenuComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadTypicals from base class', () => {
+    it('should initialize existingTypicalItems with data source configuration', () => {
+      const mockTypicalsService = TestBed.inject(TypicalsService) as jest.Mocked<TypicalsService>;
+      const mockConfiguredDataSource = { load: jest.fn() } as any;
+      mockTypicalsService.getDataSourceConfiguration = jest.fn().mockReturnValue(mockConfiguredDataSource);
+
       component.ngOnInit();
 
-      expect(component['loadTypicals']).toHaveBeenCalled();
+      expect(mockTypicalsService.getDataSourceConfiguration).toHaveBeenCalledWith(undefined);
+      expect(component.existingTypicalItems).toBe(mockConfiguredDataSource);
     });
   });
 
   describe('ngAfterViewInit', () => {
     it('should load data and trigger change detection when existingTypicalItems is defined', fakeAsync(() => {
       component.existingTypicalItems = mockDataSource;
-
-      // Spying directly on the component's internal property ensures we capture the call
-      // regardless of how or when the instance was injected, preventing reference mismatches.
-      const cdrSpy = jest.spyOn((component as any).cdr, 'detectChanges');
+      const cdrSpy = jest.spyOn(component['cdr'], 'detectChanges');
+      
       component.ngAfterViewInit();
-      expect(mockDataSource.load).toHaveBeenCalled();
       tick();
 
+      expect(mockDataSource.load).toHaveBeenCalled();
       expect(cdrSpy).toHaveBeenCalled();
     }));
 
@@ -70,15 +73,18 @@ describe('TypicalContextMenuComponent', () => {
   });
 
   describe('onItemClick', () => {
-    it('should delegate to base class methods handleItemClick and onTypicalSelected', () => {
+    it('should call addItemsToTypical with typical id and itemIdsToAdd', () => {
+      const mockTypicalsApi = TestBed.inject(TypicalsApi) as jest.Mocked<TypicalsApi>;
+      mockTypicalsApi.addItemsToTypical = jest.fn();
+      
+      component.itemIdsToAdd = ['item1', 'item2', 'item3'];
       const event = {
-        itemData: { id: '1', name: 'Test Typical' },
+        itemData: { id: 123, name: 'Test Typical' },
       };
 
       component.onItemClick(event);
 
-      expect(component['handleItemClick']).toHaveBeenCalledWith(event.itemData);
-      expect(component['onTypicalSelected']).toHaveBeenCalledWith('123', ['item1', 'item2']);
+      expect(mockTypicalsApi.addItemsToTypical).toHaveBeenCalledWith('123', ['item1', 'item2', 'item3']);
     });
   });
 
