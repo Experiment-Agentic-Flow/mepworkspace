@@ -222,13 +222,13 @@
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
   
-  // Ensure select components align to the right and wrap properly
+  // Ensure select components align to the right and have reasonable width
   modus-wc-select {
     margin-left: auto;
-    flex-shrink: 1; // Allow select to shrink and wrap
-    min-width: 0; // Allow select to shrink below content size
-    width: 100%; // Take available width, but allow wrapping
-    max-width: 100%; // Respect container constraints
+    flex-shrink: 0; // Don't shrink
+    width: auto; // Auto width based on content
+    max-width: 300px; // Reasonable maximum width
+    min-width: 200px; // Minimum width for readability
     
     ::ng-deep {
       .modus-select-wrapper,

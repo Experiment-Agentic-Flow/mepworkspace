@@ -37,7 +37,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private isMediumView = false;
 
   // Navigation state signals
-  sideNavExpanded = signal(true);
+  sideNavExpanded = signal(false);
   userName = signal('');
   userInitials = signal('');
   
@@ -97,6 +97,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         this.topMenuItems.set(topItems);
         this.bottomMenuItems.set(bottomItems);
       });
+      
   }
 
   ngOnInit(): void {

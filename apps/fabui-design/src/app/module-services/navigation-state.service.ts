@@ -38,7 +38,7 @@ export class NavigationStateService implements StateService {
 
     navigationFacade.setMenuType('Home');
     navigationFacade.setIsSidebarShown(true);
-    navigationFacade.setIsSidebarExpanded(true);
+    navigationFacade.setIsSidebarExpanded(false);
 
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -83,13 +83,13 @@ export class NavigationStateService implements StateService {
               dataProductId: 'projectsDemo',
             },
             this.viewer3d(),
-            this.settings(),
             this.uiComponentsDemo(),
             // this.mikeTest1(),
             // this.mikeTest2(),
             // this.mikeTest3(),
             // this.mikeTest4(),
             // this.mikeTest5(),
+            this.settings(), // Moved to bottom of sandbox submenu
           ],
           dataProductId: 'sandbox',
         },
