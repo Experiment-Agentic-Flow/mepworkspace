@@ -42,6 +42,52 @@ $danger-color: #da212c;
     min-width: 0;
   }
   
+  // Override collapse toggle button icon to use tune icon
+  ::ng-deep modus-wc-collapse {
+    .modus-collapse-toggle-btn {
+      .modus-icons.modus-collapse-chevron {
+        // Hide the default expand_more/expand_less text by making it invisible
+        color: transparent !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 20px !important;
+        height: 20px !important;
+        transform: none !important; // Remove rotation
+        
+        // Add tune icon via ::before pseudo-element
+        &::before {
+          content: 'tune';
+          font-family: 'modus-icons' !important;
+          font-size: 20px !important;
+          line-height: 1 !important;
+          display: inline-block !important;
+          position: absolute !important;
+          color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+          transition: color 0.2s ease !important;
+          transform: none !important; // Remove rotation
+        }
+      }
+      
+      &:hover .modus-icons.modus-collapse-chevron::before {
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+      }
+    }
+    
+    // Override the collapse component's rotation transforms
+    &.modus-collapse--expanded .modus-collapse-toggle-btn .modus-icons.modus-collapse-chevron,
+    &:not(.modus-collapse--expanded) .modus-collapse-toggle-btn .modus-icons.modus-collapse-chevron {
+      transform: none !important;
+      
+      &::before {
+        transform: none !important;
+      }
+    }
+  }
+  
   // Search header in accordion
   .search-header {
     flex: 1;
@@ -64,9 +110,7 @@ $danger-color: #da212c;
   &.collapsed {
     padding: 6px 12px;
     
-    .filters-section,
-    .group-section,
-    .actions-section {
+    .options-section {
       max-height: 0;
       opacity: 0;
       overflow: hidden;
@@ -99,6 +143,34 @@ $danger-color: #da212c;
     margin-top: 8px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+    
+    // Keep select compact - fit to content
+    modus-wc-select {
+      flex: 0 0 auto;
+      width: auto;
+      
+      ::ng-deep {
+        .modus-select-container {
+          width: auto;
+        }
+        
+        .modus-select-button {
+          width: auto;
+          min-width: unset;
+          padding-right: 32px; // Space for chevron
+        }
+      }
+    }
+    
+    // Keep option groups compact
+    .option-group {
+      flex-shrink: 0;
+    }
+    
+    // Keep buttons fixed size
+    modus-wc-button {
+      flex-shrink: 0;
+    }
   }
   
   .option-group {
@@ -114,15 +186,6 @@ $danger-color: #da212c;
     white-space: nowrap;
   }
   
-  // Actions section in accordion
-  .actions-section {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
   
   // Collapse toggle button
   .toolbar-collapse-toggle {
@@ -192,74 +255,6 @@ $danger-color: #da212c;
     }
   }
   
-  .filters-section {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px; // Reduced from 8px for tighter spacing
-    width: 100%;
-    
-    // Make select components responsive
-    modus-wc-select {
-      flex: 1 1 auto;
-      min-width: 120px;
-      max-width: 200px;
-      margin: 0;
-      padding: 0;
-      vertical-align: top;
-    }
-  }
-  
-  .filter-select {
-    height: 32px;
-    padding: 0 26px 0 8px;
-    border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-    border-radius: 4px;
-    font-size: 13px;
-    color: var(--modus-wc-color-base-content, #252a2e);
-    background: var(--modus-wc-color-base-100, #fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236a6e79' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 6px center;
-    appearance: none;
-    cursor: pointer;
-    width: auto;
-    min-width: 100px;
-    flex-shrink: 0;
-    
-    &:focus {
-      outline: none;
-      border-color: $primary-color;
-    }
-    
-    &:hover {
-      border-color: var(--modus-wc-color-base-400, #cbcdd6);
-    }
-    
-    // Specific widths for different filter types to fit content better
-    &.filter-category {
-      width: 155px;
-    }
-    
-    &.filter-work-package {
-      width: 185px;
-    }
-    
-    &.filter-assembly {
-      width: 130px;
-    }
-    
-    &.filter-status {
-      width: 130px;
-    }
-    
-    &.filter-load-size {
-      width: 120px;
-    }
-    
-    &.filter-group-by {
-      width: 145px;
-    }
-  }
-  
   .group-section {
     .group-label {
       font-size: 13px;
@@ -278,12 +273,6 @@ $danger-color: #da212c;
     }
   }
   
-  .actions-section {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
   
   .auto-select-wrapper {
     display: flex;
@@ -362,9 +351,52 @@ $danger-color: #da212c;
   }
 }
 
-// Summary Bar
-.summary-bar {
+// Active Filters Bar
+.active-filters-bar {
   display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--modus-wc-color-base-200, #f9fafb);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+  min-height: 40px;
+  flex-wrap: wrap;
+  
+  .filters-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    white-space: nowrap;
+    
+    .active-filter-icon {
+      font-size: 16px;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+  }
+  
+  .filter-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+  
+  // Clear all button on the right
+  modus-wc-button {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+// Summary Bar - Hidden for now
+.summary-bar {
+  display: none !important;
+  // display: flex;
   align-items: center;
   gap: 12px;
   padding: 6px 16px;
@@ -408,8 +440,10 @@ $danger-color: #da212c;
   }
   
   .selected-actions {
+    // Hidden for now - will be enabled later
+    display: none !important;
     margin-left: auto;
-    display: flex;
+    // display: flex;
     align-items: center;
     gap: 8px;
     
@@ -452,6 +486,51 @@ $danger-color: #da212c;
   
   // DevExtreme DataGrid overrides
   ::ng-deep {
+    // Global constraint for selection column - apply to all levels
+    .dx-command-select,
+    td.dx-command-select,
+    th.dx-command-select {
+      width: 50px !important;
+      min-width: 50px !important;
+      max-width: 50px !important;
+      box-sizing: border-box !important;
+      
+      // Constrain all nested divs
+      > *,
+      * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+    }
+    
+    // Replace DevExtreme icons with Modus icons
+    .dx-icon {
+      font-family: 'modus-icons' !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      
+      &::before {
+        font-family: 'modus-icons' !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+    }
+    
+    // Ensure menu icons render with Modus icons
+    .dx-menu-item {
+      .dx-icon {
+        opacity: 1 !important;
+        visibility: visible !important;
+        font-size: 14px !important;
+        
+        &::before {
+          font-family: 'modus-icons' !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+        }
+      }
+    }
+    
     .dx-datagrid {
       font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--modus-wc-color-base-100, #fff) !important;
@@ -463,17 +542,205 @@ $danger-color: #da212c;
         display: none !important;
       }
       
+      // DevExtreme Checkbox Styling
+      .dx-checkbox,
+      .dx-select-checkbox.dx-checkbox {
+        .dx-checkbox-icon {
+          width: 18px !important;
+          height: 18px !important;
+          border: 2px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+          border-radius: 4px !important;
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          transition: all 0.2s ease !important;
+          position: relative !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          
+          // Hide DevExtreme's default checkbox content
+          font-size: 0 !important;
+          line-height: 0 !important;
+          color: transparent !important;
+        }
+        
+        // Base state - hide icon by default (only show when checked/indeterminate)
+        .dx-checkbox-icon::before {
+          content: '' !important;
+          display: none !important;
+        }
+        
+        // Checked state - show check icon (higher specificity with dx-select-checkbox)
+        &.dx-checkbox-checked .dx-checkbox-icon::before,
+        .dx-select-checkbox.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon::before {
+          content: 'check' !important;
+          font-family: 'modus-icons' !important;
+          font-style: normal !important;
+          font-weight: normal !important;
+          color: #ffffff !important;
+          font-size: 14px !important;
+          line-height: 1 !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          position: absolute !important;
+          inset: 0 !important;
+          transform: none !important;
+          width: 100% !important;
+          height: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          text-align: center !important;
+          text-transform: none !important;
+          letter-spacing: normal !important;
+          word-wrap: normal !important;
+          white-space: nowrap !important;
+          direction: ltr !important;
+          text-rendering: optimizeLegibility !important;
+          -webkit-font-smoothing: antialiased !important;
+          -moz-osx-font-smoothing: grayscale !important;
+          font-feature-settings: 'liga' !important;
+          -webkit-font-feature-settings: 'liga' !important;
+          -moz-font-feature-settings: 'liga' !important;
+        }
+        
+        &.dx-checkbox-checked .dx-checkbox-icon,
+        .dx-select-checkbox.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+          background-color: var(--modus-wc-color-primary, #0063a3) !important;
+          border-color: var(--modus-wc-color-primary, #0063a3) !important;
+        }
+        
+        &.dx-state-hover:not(.dx-checkbox-checked) {
+          .dx-checkbox-icon {
+            border-color: var(--modus-wc-color-primary, #0063a3) !important;
+          }
+        }
+        
+        // Indeterminate state - show remove icon (higher specificity with dx-select-checkbox)
+        &.dx-checkbox-indeterminate .dx-checkbox-icon::before,
+        .dx-select-checkbox.dx-checkbox.dx-checkbox-indeterminate .dx-checkbox-icon::before {
+          content: 'remove' !important;
+          font-family: 'modus-icons' !important;
+          font-style: normal !important;
+          font-weight: normal !important;
+          color: #ffffff !important;
+          font-size: 14px !important;
+          line-height: 1 !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          position: absolute !important;
+          inset: 0 !important;
+          transform: none !important;
+          width: 100% !important;
+          height: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          text-align: center !important;
+          text-transform: none !important;
+          letter-spacing: normal !important;
+          word-wrap: normal !important;
+          white-space: nowrap !important;
+          direction: ltr !important;
+          text-rendering: optimizeLegibility !important;
+          -webkit-font-smoothing: antialiased !important;
+          -moz-osx-font-smoothing: grayscale !important;
+          font-feature-settings: 'liga' !important;
+          -webkit-font-feature-settings: 'liga' !important;
+          -moz-font-feature-settings: 'liga' !important;
+        }
+        
+        &.dx-checkbox-indeterminate .dx-checkbox-icon,
+        .dx-select-checkbox.dx-checkbox.dx-checkbox-indeterminate .dx-checkbox-icon {
+          background-color: var(--modus-wc-color-primary, #0063a3) !important;
+          border-color: var(--modus-wc-color-primary, #0063a3) !important;
+        }
+      }
+
+      // Header "select all" checkbox: DevExtreme applies additional sizing classes and may override background.
+      // Ensure indeterminate/checked states always show the filled background so the white glyph is visible.
+      .dx-datagrid-headers {
+        .dx-header-row {
+          td.dx-command-select,
+          td[data-field='_selection'] {
+            // Prevent white->blue transition flicker in header checkbox (can make the glyph look "missing")
+            .dx-checkbox-icon {
+              transition: none !important;
+            }
+
+            .dx-select-checkbox.dx-checkbox.dx-checkbox-indeterminate .dx-checkbox-icon,
+            .dx-checkbox.dx-checkbox-indeterminate.dx-select-checkbox .dx-checkbox-icon {
+              background: var(--modus-wc-color-primary, #0063a3) !important;
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+              border-color: var(--modus-wc-color-primary, #0063a3) !important;
+            }
+
+            .dx-select-checkbox.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon,
+            .dx-checkbox.dx-checkbox-checked.dx-select-checkbox .dx-checkbox-icon {
+              background: var(--modus-wc-color-primary, #0063a3) !important;
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+              border-color: var(--modus-wc-color-primary, #0063a3) !important;
+            }
+
+            // Extra-specific override for the header checkbox (DevExtreme adds dx-widget/dx-datagrid-checkbox-size and state classes)
+            .dx-widget.dx-checkbox.dx-select-checkbox.dx-datagrid-checkbox-size.dx-checkbox-indeterminate .dx-checkbox-icon,
+            .dx-widget.dx-checkbox.dx-select-checkbox.dx-datagrid-checkbox-size.dx-state-hover.dx-checkbox-indeterminate .dx-checkbox-icon,
+            .dx-widget.dx-checkbox.dx-select-checkbox.dx-datagrid-checkbox-size.dx-state-focused.dx-checkbox-indeterminate .dx-checkbox-icon,
+            .dx-widget.dx-checkbox.dx-select-checkbox.dx-datagrid-checkbox-size.dx-state-hover.dx-state-focused.dx-checkbox-indeterminate .dx-checkbox-icon {
+              background: var(--modus-wc-color-primary, #0063a3) !important;
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+              border-color: var(--modus-wc-color-primary, #0063a3) !important;
+            }
+          }
+        }
+      }
+      
       .dx-datagrid-headers {
         background: var(--modus-wc-color-base-200, #f9fafb) !important;
-        border-bottom: 2px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+        border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        max-height: 36px !important;
+        
+        .dx-datagrid-scroll-container {
+          overflow-x: auto !important;
+        }
+        
+        .dx-datagrid-content {
+          pointer-events: auto !important;
+        }
         
         .dx-header-row {
           td {
-            padding: 4px 12px !important;
-            height: auto;
-            white-space: nowrap;
+            padding: 4px 8px !important;
+            height: 28px !important;
+            max-height: 28px !important;
+            min-height: 28px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
             background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
             position: relative; // For absolute positioning of indicators
+            vertical-align: middle !important;
+            display: table-cell !important;
+            
+            // Selection column header
+            &.dx-command-select,
+            &[data-field="_selection"] {
+              padding: 6px !important;
+              text-align: center !important;
+              vertical-align: middle !important;
+              width: 50px !important;
+              min-width: 50px !important;
+              max-width: 50px !important;
+              
+              // Target nested divs in header
+              > div,
+              div {
+                width: auto !important;
+                min-width: auto !important;
+                max-width: 100% !important;
+              }
+            }
           }
           
           .dx-datagrid-text-content {
@@ -482,9 +749,15 @@ $danger-color: #da212c;
             color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
             text-transform: uppercase;
             letter-spacing: 0.3px;
-            line-height: 1.1;
-            white-space: nowrap;
+            line-height: 28px !important;
+            height: 28px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
             background-color: transparent !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            vertical-align: middle;
           }
           
           // Ensure all text elements in header cells are theme-aware
@@ -492,66 +765,9 @@ $danger-color: #da212c;
             color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
           }
           
-          // Make column indicators (sort icons) inline with text
+          // Hide column indicators (sort icons, filter icons) in header
           .dx-column-indicators {
-            height: 100% !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            padding-right: 0.25rem !important;
-            margin-top: 0 !important;
-            vertical-align: middle !important;
-            
-            // Hide the square box around sort indicator
-            background: transparent !important;
-            border: none !important;
-            
-            // Ensure sort indicators are visible and styled correctly
-            .dx-sort,
-            .dx-sort-up,
-            .dx-sort-down {
-              color: transparent !important; // Hide default DevExtreme icon
-              opacity: 1 !important;
-              visibility: visible !important;
-              display: inline-flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-              font-size: 0 !important; // Hide default icon content
-              margin-left: 0.25rem !important;
-              width: 1rem !important;
-              height: 1rem !important;
-              background: transparent !important;
-              border: none !important;
-              
-              &::before {
-                display: none !important; // Hide DevExtreme default icon
-              }
-            }
-            
-            // Add arrow icons using Modus Icons font
-            .dx-sort-up::after {
-              content: 'arrow_upward';
-              font-family: 'modus-icons';
-              font-size: 1rem;
-              color: var(--modus-wc-color-primary, #0063a3) !important;
-              display: inline-block;
-            }
-            
-            .dx-sort-down::after {
-              content: 'arrow_downward';
-              font-family: 'modus-icons';
-              font-size: 1rem;
-              color: var(--modus-wc-color-primary, #0063a3) !important;
-              display: inline-block;
-            }
-            
-            // Header filter icon
-            .dx-header-filter {
-              margin-left: 4px !important;
-              font-size: 10px !important;
-              padding: 2px !important;
-              background: transparent !important;
-              border: none !important;
-            }
+            display: none !important;
           }
         }
       }
@@ -616,6 +832,27 @@ $danger-color: #da212c;
             &.dx-cell-modified {
               background-color: inherit !important;
             }
+            
+            // Selection column cell
+            &[data-field="_selection"],
+            &.dx-command-select {
+              padding: 4px !important;
+              text-align: center !important;
+              vertical-align: middle !important;
+              cursor: default !important; // Prevent row click on checkbox
+              width: 50px !important;
+              min-width: 50px !important;
+              max-width: 50px !important;
+              
+              // Target all nested divs that DevExtreme adds
+              > div,
+              div {
+                width: auto !important;
+                min-width: auto !important;
+                max-width: 100% !important;
+                display: inline-block !important;
+              }
+            }
           }
         }
         
@@ -643,17 +880,98 @@ $danger-color: #da212c;
           cursor: pointer !important; // Make entire cell show pointer cursor
           background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
           color: var(--modus-wc-color-base-content, #252a2e) !important;
+          
+          // Group totals styling - make totals visually distinct
+          .dx-datagrid-summary-item {
+            font-weight: 600 !important;
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+            font-size: 13px !important;
+          }
         }
         
-        // Style the expand/collapse icons
+        // Selection column for group rows
+        td.dx-command-select {
+          cursor: pointer !important; // Allow checkbox clicks
+          padding: 4px !important;
+          text-align: center !important;
+          vertical-align: middle !important;
+          width: 50px !important;
+          min-width: 50px !important;
+          max-width: 50px !important;
+          
+          // Target all nested divs that DevExtreme adds
+          > div,
+          div,
+          .dx-select-checkbox,
+          .dx-checkbox {
+            width: auto !important;
+            min-width: auto !important;
+            max-width: 100% !important;
+            display: inline-block !important;
+            cursor: pointer !important; // Make checkbox clickable
+          }
+          
+          // Ensure checkbox is clickable and visible
+          .dx-select-checkbox {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            
+            .dx-checkbox-icon {
+              cursor: pointer !important;
+              pointer-events: auto !important;
+            }
+          }
+        }
+        
+        // Expand/collapse column styling - keep DevExtreme's functionality
+        td.dx-command-expand {
+          padding: 4px 8px !important;
+          width: 32px !important;
+          min-width: 32px !important;
+          max-width: 32px !important;
+          text-align: center !important;
+          vertical-align: middle !important;
+          cursor: pointer !important; // Ensure it's clickable
+        }
+        
+        // Style DevExtreme's expand/collapse icons with Modus icons
         .dx-datagrid-group-opened, 
         .dx-datagrid-group-closed {
-          display: inline-block !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 24px !important;
+          height: 24px !important;
+          font-size: 0 !important; // Hide default DevExtreme icon text
+          color: transparent !important;
+          cursor: pointer !important;
           
+          // Use Modus icons for expand/collapse
           &::before {
-            font-size: 18px !important;
-            color: $primary-color !important;
-            transition: color 0.2s ease;
+            font-family: 'modus-icons' !important;
+            font-size: 20px !important;
+            line-height: 1 !important;
+            display: inline-block !important;
+            color: var(--modus-wc-color-primary, #0063a3) !important;
+            transition: color 0.2s ease !important;
+          }
+        }
+        
+        // Collapsed state - show chevron_right
+        .dx-datagrid-group-closed::before {
+          content: 'chevron_right' !important;
+        }
+        
+        // Expanded state - show expand_more (down arrow)
+        .dx-datagrid-group-opened::before {
+          content: 'expand_more' !important;
+        }
+        
+        // Hover effect for expand/collapse icons
+        td.dx-command-expand:hover {
+          .dx-datagrid-group-opened::before,
+          .dx-datagrid-group-closed::before {
+            color: var(--modus-wc-color-primary-hover, #005a94) !important;
           }
         }
         
@@ -668,6 +986,29 @@ $danger-color: #da212c;
           .dx-datagrid-group-opened::before,
           .dx-datagrid-group-closed::before {
             color: darken($primary-color, 10%) !important;
+          }
+        }
+      }
+      
+      // Group totals alignment and styling
+      .dx-group-row {
+        // Ensure totals align properly in their columns
+        td[data-field="quantity"],
+        td[data-field="totalWeight"] {
+          text-align: right !important;
+          
+          .dx-datagrid-summary-item {
+            text-align: right !important;
+            display: block !important;
+          }
+        }
+        
+        // Count display in partNumber column
+        td[data-field="partNumber"] {
+          .dx-datagrid-summary-item {
+            font-weight: 600 !important;
+            color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+            font-size: 12px !important;
           }
         }
       }
@@ -790,6 +1131,35 @@ $danger-color: #da212c;
           
           .dx-icon {
             font-size: 9px;
+            opacity: 1 !important;
+            visibility: visible !important;
+            
+            // Use Modus dropdown icon
+            &::before {
+              content: 'arrow_drop_down' !important;
+              font-family: 'modus-icons' !important;
+              opacity: 1 !important;
+              visibility: visible !important;
+            }
+          }
+        }
+        
+        // Ensure filter menu icons render with Modus icons
+        .dx-editor-with-menu {
+          .dx-menu {
+            .dx-menu-item {
+              .dx-icon {
+                opacity: 1 !important;
+                visibility: visible !important;
+                font-size: 14px !important;
+                
+                &::before {
+                  font-family: 'modus-icons' !important;
+                  opacity: 1 !important;
+                  visibility: visible !important;
+                }
+              }
+            }
           }
         }
         
@@ -847,20 +1217,81 @@ $danger-color: #da212c;
         }
       }
       
-      // Group panel - reduce height
+      // Group panel - reduce height with dotted drop area styling
+      .dx-datagrid-header-panel {
+        width: 100%;
+        padding: 0 8px !important;
+        
+        .dx-toolbar {
+          width: 100% !important;
+        }
+        
+        .dx-toolbar-items-container {
+          width: 100% !important;
+          display: flex !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        
+        .dx-toolbar-before {
+          width: 100% !important;
+          flex: 1 1 100% !important;
+          max-width: 100% !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          
+          .dx-item,
+          .dx-item-content {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+        }
+        
+        // Hide the overflow menu button
+        .dx-toolbar-after {
+          display: none !important;
+        }
+      }
+      
       .dx-datagrid-group-panel {
-        padding: 4px 10px !important;
-        min-height: 28px;
+        width: 100% !important;
+        border: 2px dashed var(--modus-wc-color-base-300, #e0e1e3) !important;
+        border-radius: 4px;
+        padding: 4px 12px !important;
+        min-height: 24px;
+        margin: 6px 0 !important;
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        transition: border-color 0.2s, background-color 0.2s;
+        
+        &:hover {
+          border-color: var(--modus-wc-color-primary, #0063a3) !important;
+          background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+        }
         
         .dx-group-panel-message {
           font-size: 11px;
-          line-height: 1.1;
+          line-height: 1.2;
+          color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+          text-align: center;
+          width: 100%;
+          display: block;
+          padding: 0 !important;
+          margin: 0 !important;
         }
         
         .dx-group-panel-item {
           padding: 2px 6px;
           font-size: 11px;
           margin: 2px 4px;
+          
+          // Hide sort and filter indicators
+          .dx-column-indicators,
+          .dx-sort,
+          .dx-header-filter {
+            display: none !important;
+          }
         }
       }
       
@@ -903,6 +1334,37 @@ $danger-color: #da212c;
 }
 
 // Cell Templates
+.selection-checkbox-cell,
+.selection-header-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  cursor: default !important;
+  pointer-events: auto !important;
+  
+  modus-wc-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    
+    // Ensure checkbox wrapper is clickable
+    .modus-checkbox-wrapper {
+      cursor: pointer !important;
+      pointer-events: auto !important;
+      
+      label {
+        cursor: pointer !important;
+        pointer-events: auto !important;
+      }
+    }
+  }
+}
+
 .category-cell {
   display: flex;
   align-items: center;
@@ -979,11 +1441,6 @@ $danger-color: #da212c;
   .bom-toolbar {
     gap: 6px;
     
-    .filter-select {
-      min-width: 110px;
-      font-size: 12px;
-    }
-    
     .group-label,
     .load-size-label {
       font-size: 12px;
@@ -994,66 +1451,16 @@ $danger-color: #da212c;
     }
     
     .toolbar-section {
-      gap: 4px;
+      gap: 8px;
     }
   }
 }
 
-@media (max-width: 1200px) {
-  .bom-toolbar {
-    .filters-section {
-      order: 1;
-      flex-wrap: wrap; // Allow filters to wrap to next row if needed
-    }
-    
-    .group-section {
-      order: 2;
-    }
-    
-    .load-size-section {
-      order: 3;
-    }
-    
-    .actions-section {
-      order: 4;
-    }
-  }
-}
 
 @media (max-width: 768px) {
   .bom-toolbar {
     padding: 6px 10px;
     gap: 6px;
-    
-    .filter-select {
-      font-size: 11px;
-      height: 28px;
-      
-      // Reduce widths slightly on smaller screens
-      &.filter-category {
-        width: 145px;
-      }
-      
-      &.filter-work-package {
-        width: 170px;
-      }
-      
-      &.filter-assembly {
-        width: 120px;
-      }
-      
-      &.filter-status {
-        width: 120px;
-      }
-      
-      &.filter-load-size {
-        width: 110px;
-      }
-      
-      &.filter-group-by {
-        width: 135px;
-      }
-    }
     
     .action-btn {
       height: 28px;
@@ -1128,22 +1535,6 @@ $danger-color: #da212c;
 
 @media (max-width: 480px) {
   .bom-toolbar {
-    .filter-select {
-      // Allow filters to shrink more on very small screens
-      min-width: 90px;
-      font-size: 11px;
-      
-      &.filter-category,
-      &.filter-work-package,
-      &.filter-assembly,
-      &.filter-status,
-      &.filter-load-size,
-      &.filter-group-by {
-        width: auto;
-        max-width: 150px;
-      }
-    }
-    
     .auto-select-toggle {
       .toggle-label {
         display: none; // Hide text on very small screens, show only toggle
@@ -1208,12 +1599,6 @@ $danger-color: #da212c;
       .modus-icons {
         font-size: 16px;
       }
-    }
-    
-    .filter-select {
-      height: 28px;
-      font-size: 12px;
-      padding: 0 22px 0 6px;
     }
     
     .group-label,

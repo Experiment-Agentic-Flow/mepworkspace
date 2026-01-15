@@ -61,7 +61,7 @@
       <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
       
       <!-- Selection -->
-      <dxo-selection mode="multiple" selectAllMode="page" showCheckBoxesMode="always"></dxo-selection>
+      <dxo-selection mode="multiple" selectAllMode="allPages" showCheckBoxesMode="always" [allowSelectAll]="true"></dxo-selection>
       
       <!-- Sorting -->
       <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
@@ -254,6 +254,88 @@
         [calculateCellValue]="getMaterial">
       </dxi-column>
       
+      <!-- Procurement Fields -->
+      <dxi-column 
+        dataField="materialSpecification" 
+        caption="Material Spec" 
+        [width]="180"
+        [minWidth]="150"
+        [visible]="false">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="upcCode" 
+        caption="UPC Code" 
+        [width]="140"
+        [minWidth]="120"
+        [visible]="false">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="alpriserCode" 
+        caption="Alpriser Code" 
+        [width]="140"
+        [minWidth]="120"
+        [visible]="false">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="tapDimensioning" 
+        caption="Tap Dist." 
+        dataType="number"
+        [width]="90"
+        [minWidth]="75"
+        [visible]="false"
+        alignment="right"
+        cellTemplate="tapTemplate">
+      </dxi-column>
+      
+      <!-- Logistics & Site Organization Fields -->
+      <dxi-column 
+        dataField="phase" 
+        caption="Phase" 
+        [width]="100"
+        [minWidth]="85"
+        [visible]="false"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="area" 
+        caption="Area" 
+        [width]="100"
+        [minWidth]="85"
+        [visible]="false"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="floor" 
+        caption="Floor" 
+        [width]="80"
+        [minWidth]="70"
+        [visible]="false"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="zone" 
+        caption="Zone" 
+        [width]="80"
+        [minWidth]="70"
+        [visible]="false"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="suite" 
+        caption="Suite" 
+        [width]="100"
+        [minWidth]="85"
+        [visible]="false"
+        [allowGrouping]="true">
+      </dxi-column>
+      
       <!-- Actions Column -->
       <dxi-column 
         caption="" 
@@ -294,6 +376,14 @@
       
       <div *dxTemplate="let cell of 'totalWeightTemplate'" class="weight-cell">
         {{ formatWeight(cell.data.totalWeight) }}
+      </div>
+      
+      <div *dxTemplate="let cell of 'tapTemplate'" class="tap-cell">
+        @if (cell.data.tapDimensioning) {
+          {{ cell.data.tapDimensioning }}"
+        } @else {
+          -
+        }
       </div>
       
       <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell">
