@@ -6,6 +6,7 @@
 
 .toolbar-container {
   display: flex;
+  align-items: end;
   flex-direction: row;
   justify-content: space-between;
 }
@@ -16,6 +17,16 @@
   color: #171c1e;
   font-size: 24px;
   line-height: 36px;
+}
+
+.toolbar-icon {
+  padding: 4px;
+  border-radius: 4px;
+  color: black;
+
+  &:hover {
+    background-color: #cbcdd6;
+  }
 }
 
 :host ::ng-deep {

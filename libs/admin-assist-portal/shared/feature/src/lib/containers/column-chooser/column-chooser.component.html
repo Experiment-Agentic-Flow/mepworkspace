@@ -26,12 +26,13 @@
             </mat-expansion-panel-header>
           
             <div *ngIf="!section.hideSelectAllOption" class="section-item-container">
-              <input 
-                type="checkbox" 
-                [checked]="section.numberOfVisibleColumns === section.columns.length" 
+              <modus-wc-checkbox 
+                size="sm"
+                [label]="t('columnChooser.selectAll')" 
+                [value]="section.numberOfVisibleColumns === section.columns.length"
                 [indeterminate]="isSelectAllIndeterminate(section)"
-                (change)="selectAll($event, section.id)">
-              <span class="item-text">{{ t('columnChooser.selectAll') }}</span>
+                (inputChange)="selectAll($event, section.id)">
+              </modus-wc-checkbox>
             </div>
           
             <div [ngClass]="{'padding-left-20': !section.hideSelectAllOption}" cdkDropList [cdkDropListData]="section.columns" [cdkDropListDisabled]="!section.dragAndDropEnabled" (cdkDropListDropped)="drop($event)">
@@ -46,13 +47,16 @@
                   <ng-template #plainCheckbox>
                     <ng-container *ngTemplateOutlet="checkbox"></ng-container>
                   </ng-template>
-                  
-                  <span class="item-text">{{ column.caption }}</span>
               
                   <i *ngIf="section.dragAndDropEnabled" class="modus-icons margin-left-auto" aria-hidden="true" cdkDragHandle>drag_indicator</i>
 
                   <ng-template #checkbox>
-                    <input type="checkbox" [checked]="column.visible" (change)="selectItem($event, section.id, column.name)">
+                    <modus-wc-checkbox 
+                      size="sm"
+                      [label]="column.caption" 
+                      [value]="column.visible"
+                      (inputChange)="selectItem($event, section.id, column.name)">
+                    </modus-wc-checkbox>
                   </ng-template>
                 </div>
               </div>

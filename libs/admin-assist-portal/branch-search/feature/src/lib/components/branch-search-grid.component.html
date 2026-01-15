@@ -4,19 +4,11 @@
             <span class="title">{{ t('gridTitle') }}</span>
 
             <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
-              <modus-wc-button color="tertiary" shape="square" size="md" type="button" variant="borderless" (click)="openColumnChooser()">
-                <modus-wc-icon name="menu_circle"></modus-wc-icon>
-              </modus-wc-button>
+                <img class="toolbar-icon" (click)="openColumnChooser()" [src]="'assets/icons/column-chooser-icon.svg'">
             </modus-wc-tooltip>
         </div>
         
-        <mep-grid
-            mepSpinnerSize="large"
-            mepSpinnerPosition="centre"
-            [gridOptions]="gridOptions"
-            [isLoadPanelDisabled]="false"
-            [mepSpinner]="isLoading">
-        </mep-grid>
+        <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
     </div>
 </div>
 
