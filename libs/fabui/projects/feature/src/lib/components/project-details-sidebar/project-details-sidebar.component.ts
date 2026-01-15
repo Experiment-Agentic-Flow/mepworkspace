@@ -5,13 +5,13 @@ import { Project } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
-import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
   standalone: true,
-  imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent],
+  imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent, TranslocoModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
