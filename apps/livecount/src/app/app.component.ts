@@ -73,15 +73,6 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly signalRHubDisconnectedMessage = computed(() => {
     return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
-  
-  private readonly isLC_SupportAssistant = computed(() => {
-    return (
-      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE)() ||
-      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC)() ||
-      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_CONTRACT_MASTER)() ||
-      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_STANDALONE)()
-    );
-  });
 
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
@@ -235,10 +226,6 @@ export class AppComponent implements OnInit, OnDestroy {
         const language = environment.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
-
-        if (this.isLC_SupportAssistant()) {
-          this.navigationFacade.setTrimbleAssistantVisible(true);
-        }
       });
 
     this.featureFlagsApi.flagsByGroupLoaded$
@@ -248,9 +235,16 @@ export class AppComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([_, featureFlagData]) => {
-        let applicationName = this.getApplicationName(featureFlagData);
+        const applicationName = this.getApplicationName(featureFlagData);
 
-        this.navigationFacade.setApplicationName(applicationName);
+        // If applicationName is found, it means one of the support assistant flags is true
+        const isSupportAssistantEnabled = !!applicationName;
+
+        if (isSupportAssistantEnabled) {
+          //TODO: refactor to use a single action setSupportAssistantContext to set both values and rename applicationName with supportAssistantContext 
+          this.navigationFacade.setApplicationName(applicationName);
+          this.navigationFacade.setTrimbleAssistantVisible(true);          
+        }
       });
   }
 
