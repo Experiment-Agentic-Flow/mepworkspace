@@ -210,8 +210,9 @@
         [enabled]="true" 
         mode="dragAndDrop"
         [width]="300"
-        [height]="400"
+        [height]="350"
         title="Column Chooser"
+        [position]="{ my: 'right top', at: 'right top', of: '.grid-wrapper', offset: '-10 100' }"
         (onInitialized)="onColumnChooserInitialized($event)">
         <dxo-search [enabled]="true"></dxo-search>
         <!-- Custom header with close button will be added via CSS -->
