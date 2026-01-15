@@ -359,7 +359,7 @@ Before returning results, perform these checks:
 
 ## Example Output
 
-See `.github/skills/backend-service-discovery/examples/` for real-world examples from Estimate Data Service.
+See [backend-service-discovery/examples/](../skills/backend-service-discovery/examples/) for real-world examples demonstrating complete service discovery output including API endpoints, authentication requirements, and data models from MEP platform services.
 
 ## Integration with Tech Researcher Agents
 
