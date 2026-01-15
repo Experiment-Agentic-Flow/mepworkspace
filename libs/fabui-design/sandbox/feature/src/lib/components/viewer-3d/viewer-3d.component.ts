@@ -422,6 +422,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             // Set up viewer integration for assembly management
             this.setupViewerIntegration();
             
+            // Remove gradients from toolbar dropdowns
+            this.removeToolbarGradients();
+            
+            // Set up observer to remove gradients from dynamically added dropdowns
+            this.setupGradientRemovalObserver();
+            
             // Add custom assembly button to toolbar
             // TODO: Re-enable once we have proper toolbar API for custom buttons
             // DOM manipulation breaks responsive toolbar behavior
@@ -498,6 +504,158 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     } catch (error) {
       console.warn('⚠️ Could not set up viewer integration:', error);
     }
+  }
+  
+  /**
+   * Remove gradients and fix drop shadows from toolbar dropdowns
+   */
+  private removeToolbarGradients(): void {
+    if (!this.viewerElement?.nativeElement) return;
+    
+    const viewer = this.viewerElement.nativeElement;
+    const viewerContainer = viewer.querySelector('tc-fab-viewer-3d') || viewer;
+    
+    // Find all dropdown elements - be more aggressive with selectors
+    const dropdowns = viewerContainer.querySelectorAll(
+      '.connect-dropdown, .dropdown-menu, [class*="dropdown"], [role="menu"], div[style*="position: absolute"], div[style*="position:absolute"]'
+    );
+    
+    dropdowns.forEach((dropdown: Element) => {
+      const el = dropdown as HTMLElement;
+      
+      // Skip if not visible or not a dropdown
+      const computedStyle = window.getComputedStyle(el);
+      if (computedStyle.display === 'none' || computedStyle.visibility === 'hidden') {
+        return;
+      }
+      
+      // Remove gradients from the dropdown itself
+      if (el.style.backgroundImage && el.style.backgroundImage.includes('gradient')) {
+        el.style.backgroundImage = 'none';
+        el.style.background = 'var(--modus-wc-color-base-100, #fff)';
+      }
+      
+      // Check computed style for gradients
+      if (computedStyle.backgroundImage && computedStyle.backgroundImage.includes('gradient')) {
+        el.style.backgroundImage = 'none';
+        el.style.background = 'var(--modus-wc-color-base-100, #fff)';
+      }
+      
+      // Fix drop shadows - use a clean, simple shadow
+      if (computedStyle.boxShadow && computedStyle.boxShadow !== 'none') {
+        // Check if shadow looks like a gradient (multiple shadows or very blurry)
+        const shadowParts = computedStyle.boxShadow.split(',');
+        if (shadowParts.length > 2) {
+          // Multiple shadows might create gradient-like effect
+          el.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05)';
+        }
+      }
+      
+      // Remove gradients and borders from all children
+      const allChildren = el.querySelectorAll('*');
+      allChildren.forEach((child: Element) => {
+        const childEl = child as HTMLElement;
+        const childStyle = window.getComputedStyle(childEl);
+        
+        // Remove gradient backgrounds
+        if (childEl.style.backgroundImage && childEl.style.backgroundImage.includes('gradient')) {
+          childEl.style.backgroundImage = 'none';
+          childEl.style.background = 'transparent';
+        }
+        
+        if (childStyle.backgroundImage && childStyle.backgroundImage.includes('gradient')) {
+          childEl.style.backgroundImage = 'none';
+          childEl.style.background = childEl.classList.contains('dropdown-item') || 
+                                     childEl.getAttribute('role') === 'menuitem' 
+                                     ? 'transparent' : 'var(--modus-wc-color-base-100, #fff)';
+        }
+        
+        // Remove text shadows that might look like gradients
+        if (childStyle.textShadow && childStyle.textShadow !== 'none') {
+          childEl.style.textShadow = 'none';
+        }
+        
+        // Remove drop shadows from menu items
+        if (childEl.classList.contains('dropdown-item') || childEl.getAttribute('role') === 'menuitem') {
+          childEl.style.boxShadow = 'none';
+        }
+        
+        // Remove borders/strokes from menu items
+        if (childEl.classList.contains('dropdown-item') || 
+            childEl.getAttribute('role') === 'menuitem' ||
+            childStyle.cursor === 'pointer') {
+          childEl.style.border = 'none';
+          childEl.style.borderTop = 'none';
+          childEl.style.borderBottom = 'none';
+          childEl.style.borderLeft = 'none';
+          childEl.style.borderRight = 'none';
+          childEl.style.outline = 'none';
+        }
+        
+        // Check computed style for borders
+        if (childStyle.border && childStyle.border !== 'none' && childStyle.border !== '0px') {
+          childEl.style.border = 'none';
+        }
+      });
+    });
+  }
+  
+  /**
+   * Set up MutationObserver to remove gradients from dynamically added dropdowns
+   */
+  private setupGradientRemovalObserver(): void {
+    if (!this.viewerElement?.nativeElement) return;
+    
+    const viewer = this.viewerElement.nativeElement;
+    const viewerContainer = viewer.querySelector('tc-fab-viewer-3d') || viewer;
+    
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            const el = node as HTMLElement;
+            
+            // Check if it's a dropdown or contains dropdowns
+            if (el.matches?.('.connect-dropdown, .dropdown-menu, [class*="dropdown"], [role="menu"]') ||
+                el.querySelector?.('.connect-dropdown, .dropdown-menu, [class*="dropdown"], [role="menu"]')) {
+              setTimeout(() => {
+                this.removeToolbarGradients();
+              }, 50);
+            }
+            
+            // Check for gradient backgrounds in inline styles
+            if (el.style.backgroundImage?.includes('gradient') ||
+                el.style.background?.includes('gradient')) {
+              el.style.backgroundImage = 'none';
+              el.style.background = 'var(--modus-wc-color-base-100, #fff)';
+            }
+            
+            // Check all children
+            const children = el.querySelectorAll('*');
+            children.forEach((child: Element) => {
+              const childEl = child as HTMLElement;
+              if (childEl.style.backgroundImage?.includes('gradient') ||
+                  childEl.style.background?.includes('gradient')) {
+                childEl.style.backgroundImage = 'none';
+                childEl.style.background = 'transparent';
+              }
+            });
+          }
+        });
+      });
+    });
+    
+    observer.observe(viewerContainer, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style']
+    });
+    
+    // Also periodically check and remove gradients
+    setInterval(() => {
+      this.removeToolbarGradients();
+    }, 500);
   }
 
   /**
