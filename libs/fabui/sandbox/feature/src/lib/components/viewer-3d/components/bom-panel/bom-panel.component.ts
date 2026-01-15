@@ -125,9 +125,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     
     // Load initial BOM data
     this.loadBOM();
-    
-    // Set up bidirectional sync with viewer
-    this.setupViewerSync();
   }
   
   ngAfterViewInit(): void {

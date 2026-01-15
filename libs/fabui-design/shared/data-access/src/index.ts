@@ -14,6 +14,8 @@ export * from './lib/+state/assembly';
 // Services
 export * from './lib/services/fabui-3d-viewer.service';
 export * from './lib/services/assembly';
+export * from './lib/services/tag-standards.service';
+export * from './lib/services/trimble-materials.service';
 
 // Models
 export * from './lib/models/project.model';
@@ -25,6 +27,3 @@ export * from './lib/util';
 
 // Mock Data
 export * from './lib/mock-database.data';
-
-// Services
-export * from './lib/services/tag-standards.service';

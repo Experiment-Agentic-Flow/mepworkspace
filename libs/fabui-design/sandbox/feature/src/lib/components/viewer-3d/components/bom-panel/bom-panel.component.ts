@@ -1,14 +1,15 @@
 import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ViewerIntegrationService } from '@hcworkspace/fabui-design/shared/data-access';
+import { ViewerIntegrationService, AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
 import { generateMockBOMData } from './bom-mock-data';
 
 // Cross-window communication message types
-type MessageType = 'BOM_SELECT' | 'BOM_HIGHLIGHT' | 'BOM_DATA' | 'VIEWER_READY' | 'DETACH_REQUEST' | 'ATTACH_REQUEST';
+type MessageType = 'BOM_SELECT' | 'BOM_HIGHLIGHT' | 'BOM_DATA' | 'VIEWER_READY' | 'DETACH_REQUEST' | 'ATTACH_REQUEST' | 'VIEWER_SELECTION' | 'BOM_ITEM_CLICKED';
 
 interface WindowMessage {
   type: MessageType;
@@ -31,6 +32,7 @@ interface WindowMessage {
 })
 export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
+  private assemblyFacade = inject(AssemblyFacade);
   
   @ViewChild(BomImportWizardComponent) importWizard?: BomImportWizardComponent;
 
@@ -65,6 +67,18 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private detachedWindow: Window | null = null;
   private messageHandlerBound = this.handleMessage.bind(this);
   
+  constructor() {
+    // Set up bidirectional sync with viewer in constructor
+    // Subscribe to viewer selection changes through the facade
+    this.assemblyFacade.selectedElementIds$
+      .pipe(takeUntilDestroyed())
+      .subscribe(elementIds => {
+        if (this.autoSelectEnabled()) {
+          this.onViewerSelectionChanged(elementIds);
+        }
+      });
+  }
+  
   ngOnInit(): void {
     // Listen for messages from parent window (if detached) or child window (if parent)
     window.addEventListener('message', this.messageHandlerBound);
@@ -78,9 +92,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     
     // Load initial BOM data
     this.loadBOM();
-    
-    // Set up bidirectional sync with viewer
-    this.setupViewerSync();
   }
   
   ngAfterViewInit(): void {
@@ -427,12 +438,25 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         
       case 'BOM_SELECT':
         // Handle selection from other window
-        const item = this.bomItems().find(i => i.id === payload.itemId);
-        if (item) {
-          this.selectedItem.set(item);
-          if (payload.elementIds?.length > 0 && !this.isDetached()) {
-            this.highlightElementsIn3D(payload.elementIds);
+        if (payload.itemIds) {
+          const items = this.bomItems().filter(i => payload.itemIds.includes(i.id));
+          if (items.length > 0) {
+            this.selectedItems.set(items);
           }
+        }
+        break;
+      
+      case 'VIEWER_SELECTION':
+        // Handle viewer selection update from main window (for detached window)
+        if (this.isDetached() && payload.elementIds) {
+          this.onViewerSelectionChanged(payload.elementIds);
+        }
+        break;
+      
+      case 'BOM_ITEM_CLICKED':
+        // Handle BOM item click from detached window (for main window)
+        if (!this.isDetached() && payload.elementIds) {
+          this.highlightElementsIn3D(payload.elementIds);
         }
         break;
         
@@ -571,32 +595,76 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Viewer Bidirectional Sync
   // ============================================================================
   
-  private setupViewerSync(): void {
-    // Listen for viewer selection changes via the integration service
-    // Note: The ViewerIntegrationService handles viewer events internally
-    // We can subscribe to the assembly facade for selection updates
-    
-    // TODO: Subscribe to viewer selection changes through the facade
-    // this.assemblyFacade.selectedElements$.subscribe(elementIds => {
-    //   this.onViewerSelectionChanged(elementIds);
-    // });
-  }
-  
   // Handle selection changes from the viewer
   private onViewerSelectionChanged(elementIds: string[]): void {
-    if (elementIds.length === 0) return;
+    if (elementIds.length === 0) {
+      // Clear BOM selection when viewer selection is cleared
+      this.selectedItems.set([]);
+      
+      // Forward to detached window if open
+      if (this.detachedWindow && !this.detachedWindow.closed) {
+        this.sendMessage('VIEWER_SELECTION', { elementIds: [] });
+      }
+      return;
+    }
     
     // Find BOM items that match the selected element IDs
     const items = this.bomItems();
     const matchingItems = items.filter(item => {
-      if (!item.revitElementIds) return false;
+      if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
       return item.revitElementIds.some(id => elementIds.includes(id));
     });
     
     if (matchingItems.length > 0) {
       this.selectedItems.set(matchingItems);
-      // Update the grid selection (would need to emit to grid component)
-      console.log(`🔄 Viewer selection synced to BOM: ${matchingItems.length} items`);
+      console.log(`🔄 Viewer selection synced to BOM: ${matchingItems.length} items selected`);
+      
+      // Forward viewer selection to detached window if open
+      if (this.detachedWindow && !this.detachedWindow.closed) {
+        this.sendMessage('VIEWER_SELECTION', { 
+          elementIds,
+          itemIds: matchingItems.map(i => i.id),
+        });
+      }
+    } else {
+      console.log(`🔄 Viewer selection has no matching BOM items (${elementIds.length} elements selected)`);
+      
+      // Still forward to detached window to clear selection there
+      if (this.detachedWindow && !this.detachedWindow.closed) {
+        this.sendMessage('VIEWER_SELECTION', { elementIds });
+      }
+    }
+  }
+  
+  /**
+   * Handle BOM item click - highlight in viewer and sync to other windows
+   */
+  onItemClick(item: BOMItem): void {
+    this.selectedItem.set(item);
+    this.itemSelected.emit(item);
+    
+    // Highlight in 3D viewer if we have element IDs
+    const elementIds = item.revitElementIds || [];
+    if (elementIds.length > 0) {
+      // If we're the main window, highlight in viewer
+      if (!this.isDetached()) {
+        this.highlightElementsIn3D(elementIds);
+      }
+      // If we're the detached window, send message to main window to highlight
+      else if (window.opener) {
+        window.opener.postMessage({ 
+          type: 'BOM_ITEM_CLICKED', 
+          payload: { elementIds, itemId: item.id }
+        }, '*');
+      }
+      
+      // Sync to detached window if we're the main window
+      if (this.detachedWindow && !this.detachedWindow.closed) {
+        this.sendMessage('BOM_SELECT', {
+          itemIds: [item.id],
+          elementIds,
+        });
+      }
     }
   }
 }

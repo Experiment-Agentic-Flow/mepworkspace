@@ -13,6 +13,11 @@ $danger-color: #da212c;
   height: 100%;
   background: var(--modus-wc-color-base-100, #fff);
   overflow: hidden;
+  
+  // Hidden for now - will be enabled later
+  fabui-bom-import-wizard {
+    display: none !important;
+  }
 }
 
 // Header

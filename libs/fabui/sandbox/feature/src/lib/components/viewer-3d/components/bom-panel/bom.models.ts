@@ -34,6 +34,19 @@ export interface BOMItem {
   // Flexible Properties (airflow for MEP, grade for steel, etc.)
   properties: Record<string, PropertyValue>;
   
+  // Procurement & Material Reporting
+  upcCode?: string;              // UPC (Universal Product Code) for Trimble Tracer integration
+  alpriserCode?: string;         // Alpriser code for Trimble Materials integration
+  materialSpecification?: string; // Full material spec (e.g., "schedule 40 carbon steel", "type L copper")
+  tapDimensioning?: number;      // Tap distance from pipe end to hole center (in)
+  
+  // Logistics & Site Organization
+  phase?: string;                // Project phase
+  area?: string;                 // Work area/location
+  floor?: string;                // Building floor level
+  zone?: string;                 // Zone within floor
+  suite?: string;                // Suite/room identifier
+  
   // Organization & Hierarchy
   parentId?: string;             // For assembly hierarchy
   childIds?: string[];           // Child item IDs
@@ -107,7 +120,10 @@ export interface ConnectionData {
   connectedToId: string;
   connectionType: 'welded' | 'bolted' | 'threaded' | 'flanged' | 'grooved' | 'other';
   connectionPoint: XYZPosition;
+  tapDistance?: number;          // For tap connections: distance from pipe end to hole center
 }
+
+export type ConnectionType = 'welded' | 'bolted' | 'threaded' | 'flanged' | 'grooved' | 'other';
 
 export interface ModelReference {
   modelId: string;
@@ -198,6 +214,25 @@ export interface BOMFilterState {
   statuses: BOMItemStatus[];
 }
 
+export interface BOMSavedView {
+  id: string;
+  name: string;
+  description?: string;
+  filterState: BOMFilterState;
+  groupConfig: BOMGroupConfig;
+  columnState: BOMColumnState;
+  createdAt: Date;
+  createdBy?: string;
+  isDefault?: boolean;
+}
+
+export interface BOMColumnState {
+  visibleColumns: string[];
+  columnOrder: string[];
+  columnWidths: Record<string, number>;
+  sortColumns: Array<{ field: string; order: 'asc' | 'desc' }>;
+}
+
 export interface BOMGroupConfig {
   groupBy: 'category' | 'workPackage' | 'spool' | 'assembly' | 'none';
   expanded: boolean;
@@ -271,6 +306,17 @@ export interface SelectionSyncEvent {
 // Summary Statistics
 // ============================================================================
 
+export interface MaterialTotalBySize {
+  size: string;                  // e.g., "2\"", "4\"", "6\""
+  category: BOMCategory;         // e.g., "Pipe", "Fitting"
+  materialSpec: string;          // e.g., "schedule 40 carbon steel", "type L copper"
+  totalLength: number;           // Total length in feet (for pipe/duct)
+  totalQuantity: number;         // Total piece count
+  totalWeight: number;           // Total weight in lb
+  fullLengths: number;           // Number of full-length pieces (based on standard pipe lengths)
+  standardLength?: number;       // Standard pipe length used for calculation (e.g., 20', 21')
+}
+
 export interface BOMSummary {
   totalItems: number;
   totalQuantity: number;
@@ -279,5 +325,6 @@ export interface BOMSummary {
   categoryCounts: Record<BOMCategory, number>;
   statusCounts: Record<BOMItemStatus, number>;
   workPackageCounts: Record<string, number>;
+  materialTotalsBySize?: MaterialTotalBySize[]; // Grouped totals for procurement
 }
 
