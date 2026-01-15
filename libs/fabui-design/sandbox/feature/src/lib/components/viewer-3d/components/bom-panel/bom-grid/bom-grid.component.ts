@@ -657,80 +657,56 @@ export class BomGridComponent implements OnInit {
   }
   
   // Add close button to column chooser
+  // Replace DevExtreme close icon with Modus icon
   private addCloseButtonToColumnChooser(): void {
-    console.log('🔍 Looking for column chooser popup...');
+    // Try multiple times with different selectors
+    const tryReplaceIcon = (attempt: number = 0) => {
+      if (attempt > 5) return; // Max 5 attempts
+      
+      // Find the column chooser popup
+      const popup = document.querySelector('.dx-popup-wrapper.dx-datagrid-column-chooser-mode-drag') ||
+                    document.querySelector('.dx-overlay-wrapper.dx-popup-wrapper');
+      
+      if (!popup) {
+        setTimeout(() => tryReplaceIcon(attempt + 1), 50);
+        return;
+      }
+      
+      // Try multiple selectors for the close icon
+      let closeIcon = popup.querySelector('.dx-icon-close') as HTMLElement;
+      if (!closeIcon) {
+        closeIcon = popup.querySelector('.dx-icon.dx-icon-close') as HTMLElement;
+      }
+      if (!closeIcon) {
+        closeIcon = popup.querySelector('.dx-closebutton .dx-icon') as HTMLElement;
+      }
+      if (!closeIcon) {
+        closeIcon = popup.querySelector('.dx-button-content .dx-icon') as HTMLElement;
+      }
+      
+      if (!closeIcon) {
+        setTimeout(() => tryReplaceIcon(attempt + 1), 50);
+        return;
+      }
+      
+      // Replace with Modus icon
+      closeIcon.className = 'modus-icons';
+      closeIcon.textContent = 'close';
+      closeIcon.style.fontSize = '20px';
+      closeIcon.style.color = 'var(--modus-wc-color-base-content-secondary, #6a6e79)';
+      closeIcon.style.display = 'inline-block';
+      closeIcon.style.lineHeight = '1';
+    };
     
-    // Find the column chooser popup - try multiple selectors
-    let popup = document.querySelector('.dx-popup-wrapper.dx-datagrid-column-chooser-mode-drag');
-    if (!popup) {
-      popup = document.querySelector('.dx-overlay-wrapper.dx-popup-wrapper');
-      console.log('📍 Trying alternate selector:', !!popup);
-    }
-    
-    if (!popup) {
-      console.warn('❌ Column chooser popup not found');
-      return;
-    }
-    
-    console.log('✅ Found popup:', popup);
-    
-    // Check if close button already exists
-    if (popup.querySelector('.custom-close-btn')) {
-      console.log('⚠️ Close button already exists');
-      return;
-    }
-    
-    // Find the toolbar or title area - DevExtreme uses dx-toolbar for the header
-    let headerElement = popup.querySelector('.dx-toolbar') as HTMLElement;
-    if (!headerElement) {
-      headerElement = popup.querySelector('.dx-popup-title') as HTMLElement;
-    }
-    
-    if (!headerElement) {
-      console.warn('❌ Header element not found');
-      return;
-    }
-    
-    console.log('✅ Found header element:', headerElement);
-    
-    // Create close button
-    const closeButton = document.createElement('button');
-    closeButton.className = 'custom-close-btn';
-    closeButton.innerHTML = '<i class="modus-icons">close</i>';
-    closeButton.title = 'Close';
-    closeButton.onclick = () => this.hideColumnChooser();
-    
-    // Apply inline styles directly to ensure positioning
-    closeButton.style.position = 'absolute';
-    closeButton.style.right = '12px';
-    closeButton.style.top = '50%';
-    closeButton.style.transform = 'translateY(-50%)';
-    closeButton.style.width = '28px';
-    closeButton.style.height = '28px';
-    closeButton.style.border = 'none';
-    closeButton.style.background = 'transparent';
-    closeButton.style.cursor = 'pointer';
-    closeButton.style.display = 'flex';
-    closeButton.style.alignItems = 'center';
-    closeButton.style.justifyContent = 'center';
-    closeButton.style.borderRadius = '4px';
-    closeButton.style.zIndex = '1000';
-    
-    // Ensure parent has relative positioning
-    if (headerElement) {
-      headerElement.style.position = 'relative';
-      headerElement.style.paddingRight = '40px';
-    }
-    
-    // Add to header
-    headerElement.appendChild(closeButton);
-    console.log('✅ Close button added!');
+    tryReplaceIcon();
   }
   
   // Add close button to column chooser when it's initialized
   onColumnChooserInitialized(e: any): void {
-    // This will be called when the column chooser is shown
-    // We'll use CSS to add the close button via ::before or ::after pseudo-element
+    // Wait a bit for DOM to be ready, then replace the icon
+    setTimeout(() => {
+      this.addCloseButtonToColumnChooser();
+    }, 100);
   }
   
   // Grouping
