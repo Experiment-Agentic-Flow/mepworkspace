@@ -8,6 +8,7 @@ import { ColumnChooserComponent } from './containers/column-chooser/column-choos
 import { MatExpansionModule } from '@angular/material/expansion';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { InfoModalComponent } from './containers/info-modal/info-modal.component';
+import { GridPaginationComponent } from './containers/grid-pagination/grid-pagination.component';
 
 @NgModule({
   imports: [
@@ -20,11 +21,13 @@ import { InfoModalComponent } from './containers/info-modal/info-modal.component
   ],
   declarations: [
     InfoModalComponent,
-    ColumnChooserComponent
+    ColumnChooserComponent,
+    GridPaginationComponent
   ],
   exports: [
     InfoModalComponent,
-    ColumnChooserComponent 
+    ColumnChooserComponent,
+    GridPaginationComponent
   ],
   providers: [
     {

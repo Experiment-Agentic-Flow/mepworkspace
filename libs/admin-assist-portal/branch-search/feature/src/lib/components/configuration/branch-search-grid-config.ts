@@ -20,8 +20,8 @@ export class BranchSearchGridConfig {
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
       columns: this.getGridColumns(),
-      paging: this.getPagingConfig(),
-      pager: this.getPagerConfig(),
+      paging: { enabled: false },
+      pager: { visible: false },
       noDataText: this.translocoService.translate(`${this.translationBaseSelector}.noDataText`),
       stateStoring: {
         enabled: true,
@@ -45,21 +45,5 @@ export class BranchSearchGridConfig {
       this.columnDefinitions.status,
       this.columnDefinitions.actions,
     ];
-  }
-
-  private getPagingConfig() {
-    return {
-      enabled: true,
-      pageIndex: 0,
-      pageSize: this.allowedPageSizes[0],
-    };
-  }
-
-  private getPagerConfig() {
-    return {
-      allowedPageSizes: this.allowedPageSizes,
-      showPageSizeSelector: true,
-      visible: true,
-    };
   }
 }

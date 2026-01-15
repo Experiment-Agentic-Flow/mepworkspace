@@ -23,6 +23,8 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
 
   isLoading = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  totalPages: number = 0;
+  totalItems: number = 0;
 
   constructor(
     private stateService: StateService,
@@ -31,6 +33,11 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.stateService.companySearchResults$.pipe(takeUntil(this.unsubscribe$), filter(result => !!result)).subscribe((result) => {
+      this.totalItems = result.totalItems;
+      this.totalPages = result.totalPages;
+    });
+
     this.branchSearchTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.setupDataSource();

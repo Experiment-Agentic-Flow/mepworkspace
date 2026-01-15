@@ -10,5 +10,9 @@
         "title": "Reset to Default Grid Layout",
         "subtitle": "Are you sure you want to reset to default grid column layout?",
         "confirmBtn": "Confirm"
+    },
+    "gridPagination": {
+        "results": "Results:",
+        "showing": "Showing"
     }
 }
