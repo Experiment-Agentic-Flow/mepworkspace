@@ -430,27 +430,31 @@ describe('AppComponent', () => {
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
-    it('should call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'LC_SupportAssistant') {
-          return signal(true);
-        }
+    [
+      'LC_SupportAssistant_AccubidAnywhere',
+      'LC_SupportAssistant_AccubidClassic',
+      'LC_SupportAssistant_ContractMaster',
+      'LC_SupportAssistant_StandAlone',
+    ].forEach((flag) => {
+      it(`should call NavigationFacade.setTrimbleAssistantVisible when ${flag} is true`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flagName) => {
+          if (flagName === flag) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+
+        const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+        const fixture = TestBed.createComponent(AppComponent);
+        fixture.detectChanges();
+
+        expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
       });
-
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
-      const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges();
-
-      expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
     });
 
-    it('should not call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is false', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'LC_SupportAssistant') {
-          return signal(false);
-        }
-      });
+    it('should not call NavigationFacade.setTrimbleAssistantVisible when all support assistant feature flags are false', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
