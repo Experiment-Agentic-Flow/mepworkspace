@@ -711,6 +711,72 @@ describe(ItemFormCostRowComponent.name, () => {
     expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
   });
 
+  it('should drop select crew button for cost library labor when feature flag is disabled', () => {
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    const transloco = TestBed.inject(TranslocoService);
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    laborCostType.costCategory = CostCategory.Labor;
+    const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
+
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, false);
+
+    expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeUndefined();
+
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+  });
+
+  it('should keep select crew button for cost library labor when feature flag is enabled', () => {
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    const transloco = TestBed.inject(TranslocoService);
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    laborCostType.costCategory = CostCategory.Labor;
+    const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
+
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, true);
+
+    expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeDefined();
+
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+  });
+
+  it('should remove labor columns when rate tables feature is disabled', () => {
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    const transloco = TestBed.inject(TranslocoService);
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    laborCostType.costCategory = CostCategory.Labor;
+    const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
+
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, estimateItemRow, false);
+
+    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('labEqDatabaseName'))).toBeUndefined();
+    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('labEqRateTableName'))).toBeUndefined();
+    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('labEqRateTableColumnName'))).toBeUndefined();
+
+    const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
+    expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.TextInput);
+
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+  });
+
+  it('should retain labor rate table fields when feature is enabled', () => {
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    const transloco = TestBed.inject(TranslocoService);
+    const laborCostType = CostTypeTemplates.getMockCostTypes()[1];
+    laborCostType.costCategory = CostCategory.Labor;
+    const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
+
+    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, estimateItemRow, true);
+
+    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('labEqDatabaseName'))).toBeDefined();
+    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('labEqRateTableName'))).toBeDefined();
+    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('labEqRateTableColumnName'))).toBeDefined();
+
+    const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
+    expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.AutoComplete);
+
+    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+  });
+
   it('should refresh LabEq autocompletes when feature flag is enabled for LabEq field changes', () => {
     component.featureEnableRateTables = true;
     const estimate = new Estimate('', '');

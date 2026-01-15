@@ -748,26 +748,29 @@ export class ItemFormCostRowColumns {
       { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
   ];
 
-  static genericColInfosEstLabor = [
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionUnit"), "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantity"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionAdjustedByUnit"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustmentMethod"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.ComboBox, valueToTextMap: ItemFormCostRowColumns.adjustmentMethodValueToTextMaps },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCostAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("totalAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-  ];
-
   static mapCostTypesToColumnsCache = new Map<string, any[]>();
+
+  static cloneForNoRateTables(origColInfos: { fieldName: string; dataEntryMode: DataEntryMode }[]) {
+        const labeqFieldNames: string[] = [
+            EstimateCostItem.nameof("labEqDatabaseName"),
+            EstimateCostItem.nameof("labEqRateTableName"),
+            EstimateCostItem.nameof("labEqRateTableColumnName")
+        ];
+
+        const filtered = origColInfos
+            .filter(ci => !labeqFieldNames.includes(ci.fieldName))
+            .map(ci => ({ ...ci }));
+
+        const codeIndex = filtered.findIndex(ci => ci.fieldName === EstimateCostItem.nameof("code"));
+        if (codeIndex >= 0) {
+            filtered[codeIndex] = {
+                ...filtered[codeIndex],
+                dataEntryMode: DataEntryMode.TextInput
+            };
+        }
+
+        return filtered;
+    }
 
   static languageChanged(translation: TranslocoService) {
         ItemFormCostRowColumns.mapCostTypesToColumnsCache = new Map<string, any[]>();
@@ -797,19 +800,18 @@ export class ItemFormCostRowColumns {
             if (ItemFormCostRowColumns.isMaterialCostType(costType))
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibMat;
             else if (ItemFormCostRowColumns.isLaborCostType(costType))
-                genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibLabor;
+              genericColInfos = featureEnableRateTables
+                  ? ItemFormCostRowColumns.genericColInfosCostLibLabor
+                  : ItemFormCostRowColumns.genericColInfosCostLibLabor.filter(ci => ci.fieldName !== ItemFormCostRowComponent.selectCrewButtonFieldName);
             else if (ItemFormCostRowColumns.isEquipmentCostType(costType))
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibEquipment;
           } else {
               genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
               switch (costType.costCategory) {
                     case CostCategory.Labor:
-                        //If the feature flag is enabled, show rate table related fields for labor cost type
-                        if(featureEnableRateTables) {
-                            genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
-                        } else {
-                            genericColInfos = ItemFormCostRowColumns.genericColInfosEstLabor;
-                        }
+                        genericColInfos = featureEnableRateTables
+                            ? ItemFormCostRowColumns.genericColInfosEst
+                            : ItemFormCostRowColumns.cloneForNoRateTables(ItemFormCostRowColumns.genericColInfosEst);
                         break;
                     case CostCategory.Material:
                         genericColInfos = ItemFormCostRowColumns.genericColInfosEstMat;
@@ -826,6 +828,10 @@ export class ItemFormCostRowColumns {
 
         columnInfos = [];
         for (const genericColInfo of genericColInfos) {
+            // If the feature flag is enabled, exclude the select crew button for labor cost type
+            if (featureEnableRateTables && genericColInfo.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName) {
+                continue;
+            }
             const columnInfo = { fieldDisplayName: ""};
             let fieldName: string = genericColInfo.fieldName;
             
