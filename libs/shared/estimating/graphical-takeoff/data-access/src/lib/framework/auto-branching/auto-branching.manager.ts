@@ -51,9 +51,10 @@ export class AutoBranchingManager {
       avoidanceAreas
     );
 
-    smallestDistanceRoutes.forEach(({ points }) => {
-      this.lengthTakeoffProcessor.createGroup(points, 'pending');
-    });
+    this.lengthTakeoffProcessor.createGroup(
+      smallestDistanceRoutes.map((x) => x.points),
+      'pending'
+    );
 
     if (pointer) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({

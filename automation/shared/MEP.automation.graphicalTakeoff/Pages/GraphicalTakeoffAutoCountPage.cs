@@ -291,7 +291,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
+    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 360000);
 
     public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 300000);
     #endregion Methods

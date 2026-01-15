@@ -324,8 +324,10 @@ describe('AutoBranchingRouteSelectorComponent', () => {
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
         [
-          { x: 100, y: 200 },
-          { x: 150, y: 200 },
+          [
+            { x: 100, y: 200 },
+            { x: 150, y: 200 },
+          ],
         ],
         'commit'
       );
@@ -349,8 +351,10 @@ describe('AutoBranchingRouteSelectorComponent', () => {
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
         [
-          { x: 100, y: 200 },
-          { x: 100, y: 245 },
+          [
+            { x: 100, y: 200 },
+            { x: 100, y: 245 },
+          ],
         ],
         'commit'
       );
@@ -374,8 +378,10 @@ describe('AutoBranchingRouteSelectorComponent', () => {
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
         [
-          { x: 100, y: 200 },
-          { x: 300, y: 400 },
+          [
+            { x: 100, y: 200 },
+            { x: 300, y: 400 },
+          ],
         ],
         'commit'
       );

@@ -3,6 +3,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricAnnotation,
+  FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   ObjectConnection,
@@ -36,8 +37,8 @@ export class LengthTakeoffProcessor {
    * - `pending` will store the length as pending and save it on canvas, without making the call to the server.
    * - `commit` will discard the stored pending lengths and will save the current one, making the call to the server.
    */
-  createGroup(points: Point[], mode: 'pending' | 'commit') {
-    const circlesAndLines = this.createFromPoints(points);
+  createGroup(pointsArr: Point[][], mode: 'pending' | 'commit') {
+    const circlesAndLines = this.createFromPoints(pointsArr);
     this.save(circlesAndLines, mode);
   }
 
@@ -49,57 +50,63 @@ export class LengthTakeoffProcessor {
     this.pendingAnnotationGroups().splice(0, this.pendingAnnotationGroups().length);
   }
 
-  private createFromPoints(points: Point[]) {
+  private createFromPoints(pointsArr: Point[][]) {
     const groupId = ObjectUtils.generateGuid();
 
     let line: FabricLengthTakeoffLineAnnotation;
-    const circlesAndLines: FabricAnnotation[] = [];
-    for (let index = 0; index < points.length; index++) {
-      const currentPoint = points[index];
+    const circlesAndLines: FabricLengthTakeoffAnnotation[] = [];
+    let previousPointsOrdinal = -1;
 
-      const circle = this.objectFactory.buildCircle(
-        {},
-        currentPoint.x,
-        currentPoint.y
-      ) as FabricLengthTakeoffCircleAnnotation;
-      circle.groupId = groupId;
-      circle.groupType = AnnotationGroupType.lengthTakeoff;
-      circle.ordinal = index * 2;
-      circle.counted = false;
+    pointsArr.forEach((points, arrIndex) => {
+      for (let index = 0; index < points.length; index++) {
+        const currentPoint = points[index];
 
-      this.utilities.setObjectSpecialStyle(circle);
-      this.utilities.setObjectSelectionBehavior(circle);
+        const circle = this.objectFactory.buildCircle(
+          {},
+          currentPoint.x,
+          currentPoint.y
+        ) as FabricLengthTakeoffCircleAnnotation;
+        circle.groupId = groupId;
+        circle.groupType = AnnotationGroupType.lengthTakeoff;
+        circle.ordinal = previousPointsOrdinal + 1 + index * 2;
+        circle.counted = false;
 
-      circlesAndLines.push(circle);
+        this.utilities.setObjectSpecialStyle(circle);
+        this.utilities.setObjectSelectionBehavior(circle);
 
-      // connect to previous line if not first point
-      if (line) {
-        this.attachTo('end', circle, line);
-        line = undefined;
+        circlesAndLines.push(circle);
+
+        // connect to previous line if not first point
+        if (line) {
+          this.attachTo('end', circle, line);
+          line = undefined;
+        }
+
+        // create and connect to next line if not last point
+        if (index !== points.length - 1 || arrIndex !== pointsArr.length - 1) {
+          const nextPoint = points[index + 1] || pointsArr[arrIndex + 1][0];
+          const linePoints = [currentPoint.x, currentPoint.y, nextPoint.x, nextPoint.y];
+
+          line = this.objectFactory.buildLine({}, linePoints) as FabricLengthTakeoffLineAnnotation;
+          line.groupId = groupId;
+          line.groupType = AnnotationGroupType.lengthTakeoff;
+          line.ordinal = previousPointsOrdinal + 1 + index * 2 + 1;
+          line.counted = index !== points.length - 1; // if the line is connecting to the next array of points, then it is uncounted (disconnected)
+
+          const { length, rawLength } = this.calculate.getScaledLineLengths(line);
+          line.length = length;
+          line.rawLength = rawLength;
+
+          this.utilities.setObjectSpecialStyle(line);
+          this.utilities.setObjectSelectionBehavior(line);
+
+          circlesAndLines.push(line);
+
+          this.attachTo('start', circle, line);
+        }
       }
-
-      // create and connect to next line if not last point
-      if (index !== points.length - 1) {
-        const nextPoint = points[index + 1];
-        const linePoints = [currentPoint.x, currentPoint.y, nextPoint.x, nextPoint.y];
-
-        line = this.objectFactory.buildLine({}, linePoints) as FabricLengthTakeoffLineAnnotation;
-        line.groupId = groupId;
-        line.groupType = AnnotationGroupType.lengthTakeoff;
-        line.ordinal = index * 2 + 1;
-
-        const { length, rawLength } = this.calculate.getScaledLineLengths(line);
-        line.length = length;
-        line.rawLength = rawLength;
-
-        this.utilities.setObjectSpecialStyle(line);
-        this.utilities.setObjectSelectionBehavior(line);
-
-        circlesAndLines.push(line);
-
-        this.attachTo('start', circle, line);
-      }
-    }
+      previousPointsOrdinal = circlesAndLines[circlesAndLines.length - 1].ordinal;
+    });
 
     return circlesAndLines;
   }
