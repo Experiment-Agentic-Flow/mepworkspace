@@ -31,9 +31,12 @@
         </div>
       } 
       @else {
-        <mep-ai-schedules-list
-          [aiSchedules]="aiSchedules()"
-        ></mep-ai-schedules-list>
+        <div class="schedules-list-container">
+          <mep-ai-schedules-list
+            [aiSchedules]="aiSchedules()"
+            (checkedItemsChange)="onScheduleSelectionChanged($event)"
+          ></mep-ai-schedules-list>
+        </div>
       }
 
       <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">

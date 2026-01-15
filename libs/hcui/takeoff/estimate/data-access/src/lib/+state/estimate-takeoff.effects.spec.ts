@@ -408,7 +408,6 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.updateLineItemsQuantities$.subscribe(
         (action) => emits.push(action),
-        () => {}
       );
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
@@ -734,7 +733,7 @@ describe('EstimateTakeoffEffects', () => {
         workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
         workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
         workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
-      };
+      } as WbsUpdate;
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'updateEstimateLineItemsWbs').mockReturnValue(of(true));
@@ -763,7 +762,7 @@ describe('EstimateTakeoffEffects', () => {
         workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
         workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
         workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
-      };
+      } as WbsUpdate;
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: 'Server error', status: 500 };

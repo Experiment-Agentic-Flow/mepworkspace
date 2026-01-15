@@ -16,6 +16,7 @@ export class MaterialsGptUploadsFacade {
   fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
   catalogSuppliers$ = this.store.select(uploadsQuery.getCatalogSuppliers);
   toggleUploadsGridSearch$ = this.store.select(uploadsQuery.getToggleUploadsGridSearch);
+  previewFile$ = this.store.select(uploadsQuery.getPreviewFile);
 
   constructor(
     protected store: Store<fromUploads.UploadsPartialState>,
@@ -99,5 +100,17 @@ export class MaterialsGptUploadsFacade {
 
   resetUploadsGridSearch(): void {
     this.store.dispatch(UploadsActions.resetUploadsGridSearch());
+  }
+
+  downloadFile(fileId: number, fileName: string): void {
+    this.store.dispatch(UploadsActions.downloadFile({ fileId, fileName }));
+  }
+
+  previewFile(fileId: number): void {
+    this.store.dispatch(UploadsActions.previewFile({ fileId }));
+  }
+
+  clearPreviewFile(): void {
+    this.store.dispatch(UploadsActions.clearPreviewFile());
   }
 }

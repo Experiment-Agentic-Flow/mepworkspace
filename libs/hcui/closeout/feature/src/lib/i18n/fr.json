@@ -9,8 +9,7 @@
   "breakdownFactoring": "Facteurs de groupe",
   "indirectLabor": "Main d'œuvre indirecte",
   "costAllocation": "Allocation des coûts",
-  "quotesGrid":
-  {
+  "quotesGrid": {
     "columns": {
       "description": "Description",
       "cost": "Coût",
@@ -59,6 +58,16 @@
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"
+    },
+    "noDataTitle": "Aucun coût spécifié",
+    "noDataDescriptionPrefix": "Il n'y a pas de coûts à attribuer aux répartitions du travail. Ajoutez les coûts dans",
+    "noDataDescriptionOr": "ou",
+    "links": {
+      "indirectLabor": "la Main d'œuvre indirecte",
+      "rentalEquipment": "le Matériel de location",
+      "generalExpenses": "les Dépenses générales",
+      "subContractors": "Sous-traitants",
+      "quotes": "Citations"
     }
   }
 }

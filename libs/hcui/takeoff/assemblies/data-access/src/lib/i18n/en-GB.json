@@ -1,0 +1,6 @@
+{
+  "editAssembly": {
+    "success": "Your changes were saved successfully",
+    "failure": "Your changes were not saved successfully"
+  }
+}
