@@ -12,7 +12,7 @@
             [value]="searchTerm()"
             (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
             [includeSearchIcon]="true"
-            size="md">
+            size="sm">
           </modus-wc-text-input>
         </div>
         
@@ -25,7 +25,7 @@
               [options]="loadSizeOptions"
               [value]="itemCount.toString()"
               (valueChange)="onDataLoadCountChange($event)"
-              size="md">
+              size="sm">
             </modus-wc-select>
             
             <!-- Auto-Select Toggle -->
