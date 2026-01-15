@@ -1217,6 +1217,14 @@ $danger-color: #da212c;
         }
       }
       
+      // Position column chooser popup higher on screen
+      .dx-overlay-wrapper.dx-datagrid-column-chooser {
+        .dx-overlay-content {
+          top: 150px !important;
+          margin-top: 0 !important;
+        }
+      }
+      
       // Group panel - reduce height with dotted drop area styling
       .dx-datagrid-header-panel {
         width: 100%;
