@@ -241,9 +241,7 @@ export class AppComponent implements OnInit, OnDestroy {
         const isSupportAssistantEnabled = !!applicationName;
 
         if (isSupportAssistantEnabled) {
-          //TODO: refactor to use a single action setSupportAssistantContext to set both values and rename applicationName with supportAssistantContext 
-          this.navigationFacade.setApplicationName(applicationName);
-          this.navigationFacade.setTrimbleAssistantVisible(true);          
+          this.navigationFacade.setSupportAssistantContext(applicationName, true);
         }
       });
   }
