@@ -12,25 +12,22 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        EstimateCloseoutCostAllocationComponent,
-        MockComponent(CostAllocationGridComponent)
-      ],
+      imports: [EstimateCloseoutCostAllocationComponent, MockComponent(CostAllocationGridComponent)],
       providers: [
         {
           provide: AuthenticateApi,
           useValue: {
-            userId: jest.fn().mockReturnValue('test-user-id')
-          }
+            userId: jest.fn().mockReturnValue('test-user-id'),
+          },
         },
         {
           provide: LocalStorageService,
           useValue: {
             get: jest.fn().mockReturnValue(null),
-            set: jest.fn()
-          }
-        }
-      ]
+            set: jest.fn(),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -49,30 +46,86 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     expect(gridElement).toBeTruthy();
   });
 
-  describe('showBottomPanel computed signal', () => {
-    it('should return false when gridItemCount is 0', () => {
-      component.gridItemCount.set(0);
-      expect(component.showBottomPanel()).toBe(false);
+  describe('signals and computed signals', () => {
+    describe('totalItems signal', () => {
+      it('should be initialized to 0', () => {
+        expect(component.totalItems()).toBe(0);
+      });
+
+      it('should update when set', () => {
+        component.totalItems.set(5);
+        expect(component.totalItems()).toBe(5);
+      });
     });
 
-    it('should return true when gridItemCount is greater than 0', () => {
-      component.gridItemCount.set(5);
-      expect(component.showBottomPanel()).toBe(true);
+    describe('selectedItems signal', () => {
+      it('should be initialized to 0', () => {
+        expect(component.selectedItems()).toBe(0);
+      });
+
+      it('should update when set', () => {
+        component.selectedItems.set(3);
+        expect(component.selectedItems()).toBe(3);
+      });
     });
 
-    it('should reactively update when gridItemCount changes', () => {
-      component.gridItemCount.set(0);
-      expect(component.showBottomPanel()).toBe(false);
+    describe('hasItems computed signal', () => {
+      it('should return false when totalItems is 0', () => {
+        component.totalItems.set(0);
+        expect(component.hasItems()).toBe(false);
+      });
 
-      component.gridItemCount.set(10);
-      expect(component.showBottomPanel()).toBe(true);
+      it('should return true when totalItems is greater than 0', () => {
+        component.totalItems.set(5);
+        expect(component.hasItems()).toBe(true);
+      });
 
-      component.gridItemCount.set(0);
-      expect(component.showBottomPanel()).toBe(false);
+      it('should reactively update when totalItems changes', () => {
+        component.totalItems.set(0);
+        expect(component.hasItems()).toBe(false);
+
+        component.totalItems.set(10);
+        expect(component.hasItems()).toBe(true);
+
+        component.totalItems.set(0);
+        expect(component.hasItems()).toBe(false);
+      });
+    });
+
+    describe('hasSelection computed signal', () => {
+      it('should return false when selectedItems is 0', () => {
+        component.selectedItems.set(0);
+        expect(component.hasSelection()).toBe(false);
+      });
+
+      it('should return true when selectedItems is greater than 0', () => {
+        component.selectedItems.set(2);
+        expect(component.hasSelection()).toBe(true);
+      });
+
+      it('should reactively update when selectedItems changes', () => {
+        component.selectedItems.set(0);
+        expect(component.hasSelection()).toBe(false);
+
+        component.selectedItems.set(5);
+        expect(component.hasSelection()).toBe(true);
+
+        component.selectedItems.set(0);
+        expect(component.hasSelection()).toBe(false);
+      });
     });
   });
 
   describe('localStorage persistence', () => {
+    it('should generate storage key with user ID', () => {
+      const expectedKey = 'cost-allocation-containers-user-state-test-user-id';
+
+      const event = { sizes: [70, 30] };
+      component.onDragEnd(event);
+
+      expect(localStorageService.set).toHaveBeenCalledWith(expectedKey, 30);
+    });
+
     it('should load saved bottom panel size from localStorage', () => {
       const savedSize = 40;
       (localStorageService.get as jest.Mock).mockReturnValue(savedSize);
@@ -86,6 +139,14 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     it('should use default size when no saved value exists', () => {
       expect(component.bottomPanelSize).toBe(30);
     });
+
+    it('should query localStorage with correct key including user ID', () => {
+      const expectedKey = 'cost-allocation-containers-user-state-test-user-id';
+
+      TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
+
+      expect(localStorageService.get).toHaveBeenCalledWith(expectedKey);
+    });
   });
 
   describe('onDragEnd', () => {
@@ -95,10 +156,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       component.onDragEnd(event);
 
       expect(component.bottomPanelSize).toBe(30);
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        expect.stringContaining('cost-allocation-containers-user-state'),
-        30
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith('cost-allocation-containers-user-state-test-user-id', 30);
     });
 
     it('should handle different split sizes', () => {
@@ -107,10 +165,23 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       component.onDragEnd(event);
 
       expect(component.bottomPanelSize).toBe(40);
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        expect.any(String),
-        40
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith('cost-allocation-containers-user-state-test-user-id', 40);
+    });
+
+    it('should use the second element of sizes array as bottom panel size', () => {
+      const event = { sizes: [50, 50] };
+
+      component.onDragEnd(event);
+
+      expect(component.bottomPanelSize).toBe(50);
+    });
+
+    it('should call localStorage set method once per drag end', () => {
+      const event = { sizes: [75, 25] };
+
+      component.onDragEnd(event);
+
+      expect(localStorageService.set).toHaveBeenCalledTimes(1);
     });
   });
 });
