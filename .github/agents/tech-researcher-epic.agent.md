@@ -34,7 +34,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
    - For Epic-level features, assess scope across multiple stories and identify common infrastructure/shared services needed.
-2.5. Backend Service Discovery (Conditional - REQUIRED for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
+2.5. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply Epic variant instructions (include services across ALL milestone phases)
    - Embed complete "Backend Service Dependencies" section in Technical Context
@@ -45,7 +45,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - List new files/components to create and their intended locations.
    - List external dependencies and NPM packages to add (if any).
    - List backend service endpoints required (from step 2.5, if applicable).
-4. Invoke Plan Agent (REQUIRED):
+4. **REQUIRED** Invoke Plan Agent:
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and Epic scope
    - Follow invocation pattern in `.github/agents/_shared/subagent-invocation-guide.md`
    - Request roadmap with milestones, estimated effort (T-shirt sizes), and suggested child story breakdown
@@ -57,7 +57,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 6. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
    - Identify dependencies between milestones and potential blockers.
-7. **Validation Gate** (REQUIRED - Pre-PRD Check):
+7. **REQUIRED** Validation Gate:
    - Use template from `.github/agents/_shared/validation-gate.template.md`
    - Verify backend service documentation is accurate and complete (not templated/assumed)
    - On validation failure: STOP, report specific issues, exit with remediation steps

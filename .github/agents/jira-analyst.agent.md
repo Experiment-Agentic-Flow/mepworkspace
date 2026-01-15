@@ -30,9 +30,9 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - If the tool execution returns an error (e.g., "Tool not found", "Unauthorized", or "Issue does not exist"), stop immediately.
      - Return a clear error message instructing the user to verify their `mcp-atlassian` configuration or the issue key.
 
-2. **MANDATORY**: Extract core metadata from the tool response: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
+2. **REQUIRED**: Extract core metadata from the tool response: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
 
-3. **MANDATORY**: Extract issue type: read `issuetype` from the payload and include it in the metadata. Also derive booleans `isEpic` and `isSpike` for convenience.
+3. **REQUIRED**: Extract issue type: read `issuetype` from the payload and include it in the metadata. Also derive booleans `isEpic` and `isSpike` for convenience.
    - Example: `issueType: Epic|Story|Task|Spike`
    - Example booleans: `isEpic: true|false`, `isSpike: true|false`
    - **Epic Handling**: If `isEpic` is `true`, fetch the Epic's children to gather context:
@@ -47,7 +47,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **MANDATORY Document Content Extraction** (HARD STOP):
+3.5. **REQUIRED Document Content Extraction (HARD STOP)**:
    - Detect all Google Doc/Presentation URLs from attachments, description, comments, and custom fields
    - For each Google document found:
      - Use `google-docs-extraction` skill for automated extraction
