@@ -102,6 +102,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnUserNameValue(int rowIndex) => ActionsHelper.ReturnAttributeValue(_byUserName(rowIndex), "title");
 
     public string ReturnWorkspaceValue(int rowIndex) => ActionsHelper.ReturnText(_byWorkspace(rowIndex));
+    public bool WaitForLayerField(int rowIndex) => ActionsHelper.IsElementVisible(_byLayerText(rowIndex));
 
     #endregion Methods
   }
