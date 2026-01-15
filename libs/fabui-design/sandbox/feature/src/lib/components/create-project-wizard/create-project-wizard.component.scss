@@ -2430,3 +2430,64 @@
   }
 }
 
+// Dark mode support for DevExtreme DateBox
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  ::ng-deep {
+    .dx-datebox {
+      // Input wrapper dark mode
+      .dx-dropdowneditor-input-wrapper {
+        background-color: var(--modus-wc-color-fill-input, #2a2a2a) !important;
+        box-shadow: inset 0 0 0 1px var(--modus-wc-color-border-input, #464b52) !important;
+      }
+      
+      // Hover state dark mode
+      &:hover:not(.dx-state-disabled) {
+        .dx-dropdowneditor-input-wrapper {
+          box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #4da6ff) !important;
+          background-color: var(--modus-wc-color-fill-input-hover, #333333) !important;
+        }
+      }
+      
+      // Focus state dark mode
+      &.dx-state-focused {
+        .dx-dropdowneditor-input-wrapper {
+          box-shadow: inset 0 0 0 1px var(--modus-wc-color-primary, #4da6ff), 0 0 0 2px rgba(77, 166, 255, 0.3) !important;
+          background-color: var(--modus-wc-color-fill-input, #2a2a2a) !important;
+        }
+      }
+      
+      // Input text dark mode
+      .dx-texteditor-input {
+        color: var(--modus-wc-color-base-content, #e0e0e0) !important;
+        
+        &::placeholder {
+          color: var(--modus-wc-color-base-content-secondary, #b7b9c3) !important;
+        }
+      }
+      
+      // Dropdown button dark mode
+      .dx-dropdowneditor-button {
+        color: var(--modus-wc-color-base-content, #e0e0e0) !important;
+        
+        .dx-icon {
+          color: var(--modus-wc-color-base-content-secondary, #b7b9c3) !important;
+        }
+      }
+      
+      // Error state dark mode
+      &.dx-invalid.dx-show-invalid-badge,
+      &.dx-state-invalid.dx-show-invalid-badge {
+        .dx-dropdowneditor-input-wrapper {
+          box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #ff6b6b) !important;
+        }
+        
+        &.dx-state-focused {
+          .dx-dropdowneditor-input-wrapper {
+            box-shadow: inset 0 0 0 1px var(--modus-wc-color-danger, #ff6b6b), 0 0 0 2px rgba(255, 107, 107, 0.3) !important;
+          }
+        }
+      }
+    }
+  }
+}

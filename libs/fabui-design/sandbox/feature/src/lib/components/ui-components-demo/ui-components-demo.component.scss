@@ -1,23 +1,57 @@
-.ui-components-demo-container {
-  background-color: #f9fafb;
-  padding: 2rem;
-  min-height: 100vh;
+// Page Container - Standard layout
+.page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 0;
+  height: 100%;
+  overflow-y: auto;
+  position: relative;
 }
 
-.demo-header {
-  margin-bottom: 2rem;
-  
-  h1 {
-    font-size: 2rem;
-    font-weight: 600;
-    color: var(--modus-primary, #0063a3);
-    margin: 0 0 0.5rem 0;
-  }
-  
-  p {
-    font-size: 1rem;
-    color: var(--modus-gray-7, #6a6e79);
-    margin: 0;
+// Fixed Header Container - Contains page header
+.fixed-header-container {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 1.5rem 2rem 1rem 2rem;
+  margin: 0;
+}
+
+// Scrollable Content Area
+.scrollable-content {
+  padding: 0 2rem 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+// Page Header - Standard layout
+.page-header {
+  margin-bottom: 1.5rem;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--modus-wc-color-base-content, #171c1e);
+      margin: 0 0 0.25rem 0;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
   }
 }
 
@@ -99,8 +133,19 @@
 
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
-  .ui-components-demo-container {
+  .page-container,
+  .fixed-header-container {
     background-color: var(--modus-wc-color-gray-9, #252a2e);
+  }
+
+  .page-header .header-content {
+    h1 {
+      color: var(--modus-wc-color-gray-1, #f9fafb);
+    }
+
+    .subtitle {
+      color: var(--modus-wc-color-gray-4, #b7b9c3);
+    }
   }
   
   .demo-section {
@@ -127,8 +172,12 @@
 
 // Mobile responsive
 @media (max-width: 768px) {
-  .ui-components-demo-container {
+  .fixed-header-container {
     padding: 1rem;
+  }
+
+  .scrollable-content {
+    padding: 0 1rem 2rem 1rem;
   }
   
   .demo-section {
