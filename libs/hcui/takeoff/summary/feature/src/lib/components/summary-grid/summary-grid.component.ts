@@ -7,6 +7,7 @@ import {
   inject,
   OnInit,
   Output,
+  signal,
   Signal,
   TemplateRef,
   ViewChild,
@@ -20,6 +21,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createScrollOptions,
+  MepGridApi,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -34,7 +36,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, lastValueFrom, Observable } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -73,6 +75,7 @@ type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
 export const summaryGrid_settingsKey = 'summaryGrid';
+export const summaryGrid_dontShowGroupEditWarning = 'summaryGrid_dontShowGroupEditWarning';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -91,6 +94,8 @@ export const summaryGrid_settingsKey = 'summaryGrid';
   standalone: false,
 })
 export class SummaryGridComponent implements OnInit {
+  private mepGridApi: MepGridApi;
+
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() quoteContactFormChanged = new EventEmitter();
   @Output() emptyGridStatus = new EventEmitter<boolean>();
@@ -264,6 +269,10 @@ export class SummaryGridComponent implements OnInit {
       });
   }
 
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   loadCellLookupData = (cell) => {
     const wbsColumn = this.summaryGridColumnDefinition.workBreakdownExtendedColumns.find(
       (wbsColumn) => wbsColumn.dataField === cell.column.dataField
@@ -365,7 +374,40 @@ export class SummaryGridComponent implements OnInit {
     if (!newValue || !previousValue) {
       this.updatePropertyName = updatePropertyName;
     }
+
+    // Handle edit if grouping is applied
+    if (this.mepGridApi.isGroupingApplied()) {
+      event.cancel = lastValueFrom(this.showGroupEditConfirmationDialog().pipe(take(1)));
+      event.cancel.then((isCancelled) => {
+        if (isCancelled) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+        }
+      });
+    }
   };
+
+  private showGroupEditConfirmationDialog() {
+    return this.dialogService
+      .customDialog(
+        createDialogOptions({
+          title: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.title`),
+          message: this.translocoService.translate(`${featureScopeName}.grid.confirmEditDialog.message`),
+          primaryButtonText: this.translocoService.translate(
+            `${featureScopeName}.grid.confirmEditDialog.saveChangesButton`
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            `${featureScopeName}.grid.confirmEditDialog.cancelButton`
+          ),
+          doNotShowAgainOptions: {
+            key: summaryGrid_dontShowGroupEditWarning,
+          },
+          dialogWidth: '500px',
+          useInnerHTML: true,
+          wrapperClass: 'summary-edit-confirm-dialog',
+        })
+      )
+      .afterClosed$.pipe(map((confirmed) => !confirmed));
+  }
 
   private onRowUpdated = (event) => {
     if (this.updatePropertyName) {

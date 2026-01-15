@@ -34,6 +34,11 @@ validateDevExtremeLicense();
 
 export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 16_000;
 
+const LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE = 'LC_SupportAssistant_AccubidAnywhere';
+const LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC = 'LC_SupportAssistant_AccubidClassic';
+const LC_SUPPORT_ASSISTANT_CONTRACT_MASTER = 'LC_SupportAssistant_ContractMaster';
+const LC_SUPPORT_ASSISTANT_STANDALONE = 'LC_SupportAssistant_StandAlone';
+
 @Component({
   selector: 'mep-root',
   templateUrl: './app.component.html',
@@ -68,8 +73,15 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly signalRHubDisconnectedMessage = computed(() => {
     return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
-
-  private readonly isLC_SupportAssistant: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_SupportAssistant');
+  
+  private readonly isLC_SupportAssistant = computed(() => {
+    return (
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE)() ||
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC)() ||
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_CONTRACT_MASTER)() ||
+      this.featureFlagsApi.getFlagStatus(LC_SUPPORT_ASSISTANT_STANDALONE)()
+    );
+  });
 
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
@@ -224,7 +236,7 @@ export class AppComponent implements OnInit, OnDestroy {
         locale(language);
         this.translocoLocaleService.setLocale(language);
 
-        if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
+        if (this.isLC_SupportAssistant()) {
           this.navigationFacade.setTrimbleAssistantVisible(true);
         }
       });
@@ -250,10 +262,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private getApplicationName(featureFlagData: FeatureToggleData): string {
     const featureFlagToAppNameMap: Record<string, string> = {
-      LC_SupportAssistant_AccubidAnywhere: 'AccubidAnywhere',
-      LC_SupportAssistant_AccubidClassic: 'AccubidClassic',
-      LC_SupportAssistant_ContractMaster: 'ContractMaster',
-      LC_SupportAssistant_StandAlone: 'LiveCount',
+      [LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE]: 'AccubidAnywhere',
+      [LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC]: 'AccubidClassic',
+      [LC_SUPPORT_ASSISTANT_CONTRACT_MASTER]: 'ContractMaster',
+      [LC_SUPPORT_ASSISTANT_STANDALONE]: 'LiveCount',
     };
 
     const matchedFlag = Object.keys(featureFlagToAppNameMap).find((flag) => featureFlagData[flag] === true);

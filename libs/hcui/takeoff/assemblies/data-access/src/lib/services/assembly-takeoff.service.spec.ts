@@ -1,11 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblyTakeoffService } from './assembly-takeoff.service';
-import { AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  AssemblyItem,
+  AssemblyPriceLabor,
+  UpdateAssemblyLineItemRequest,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffService', () => {
+  var httpTestingController: HttpTestingController;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -14,6 +19,8 @@ describe('AssemblyTakeoffService', () => {
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
       ],
     });
+
+    httpTestingController = TestBed.inject(HttpTestingController);
   });
 
   it('should be created', () => {
@@ -23,7 +30,6 @@ describe('AssemblyTakeoffService', () => {
 
   describe('getAssemblyContents', () => {
     it('should get list of contents of the estimate assembly line item', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -43,7 +49,6 @@ describe('AssemblyTakeoffService', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;
       const assemblyItem = {
@@ -99,7 +104,7 @@ describe('AssemblyTakeoffService', () => {
     });
 
     it('should default assembly item properties to 0', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;
       subject
@@ -136,7 +141,7 @@ describe('AssemblyTakeoffService', () => {
       { inputValue: undefined, expected: 1 },
     ].forEach((testCase) => {
       it(`should set discountMultiplier to ${testCase.expected} if the value is ${testCase.inputValue}`, () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        
         const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         let resultResponse: AssemblyPriceLabor;
         subject
@@ -169,7 +174,7 @@ describe('AssemblyTakeoffService', () => {
 
   describe('assemblyItemExists', () => {
     it('should check for duplicate assembly item description', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -187,7 +192,7 @@ describe('AssemblyTakeoffService', () => {
     });
 
     it('should check for duplicate assembly item description', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -207,7 +212,7 @@ describe('AssemblyTakeoffService', () => {
     });
 
     it('should check for duplicate assembly item description with no originalId parameter if none sent', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -222,6 +227,85 @@ describe('AssemblyTakeoffService', () => {
       expect(request.request.method).toEqual('GET');
       request.flush('true');
       expect(emittedResult).toBeTruthy();
+    });
+  });
+
+  describe('updateAssemblyLineItem', () => {
+    var updateEndpointUrl;
+    beforeEach(() => {
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      updateEndpointUrl = `${estimateLineItemURI}/v2/assemblylineitem/update`;
+    });
+
+    it('should make a request to update the specified assembly line item details', () => {
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const updateRequest: UpdateAssemblyLineItemRequest = {
+        componentUpdates: [],
+        lineItemId: 'line-item-id',
+        estimateId: 'estimate-id',
+        deletedComponentIds: ['deleted-component-id'],
+        newComponents: [],
+        headerUpdate: {
+          description: 'Updated Description',
+          count: 10,
+          length: 20,
+          wbsUpdates: {},
+        },
+      };
+
+      // Act
+      subject.updateAssemblyTakeoff(updateRequest).subscribe();
+
+      const request = httpTestingController.expectOne(updateEndpointUrl);
+      request.flush({});
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(updateRequest);
+    });
+
+    it('should propagate request success response', () => {
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const updateRequest: UpdateAssemblyLineItemRequest = {
+        componentUpdates: [],
+        lineItemId: 'line-item-id',
+        estimateId: 'estimate-id',
+        deletedComponentIds: [],
+        newComponents: [],
+        headerUpdate: {},
+      };
+      
+      let resultResponse: any;
+      subject.updateAssemblyTakeoff(updateRequest).subscribe((result) => (resultResponse = result));
+
+      const request = httpTestingController.expectOne(updateEndpointUrl);
+      const expectedResult = { id: 'new-line-id' };
+      request.flush(expectedResult);
+
+      expect(resultResponse).toEqual(expectedResult);
+    });
+
+    it('should propagate request error response', () => {
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const updateRequest: UpdateAssemblyLineItemRequest = {
+        componentUpdates: [],
+        lineItemId: 'line-item-id',
+        estimateId: 'estimate-id',
+        deletedComponentIds: [],
+        newComponents: [],
+        headerUpdate: {},
+      };
+
+      let resultError: any;
+      subject.updateAssemblyTakeoff(updateRequest).subscribe({
+        next: () => fail('Should have failed with 500 error'),
+        error: (error) => (resultError = error),
+      });
+
+      const request = httpTestingController.expectOne(updateEndpointUrl);
+      request.flush({ message: 'error' }, { status: 403, statusText: 'Forbidden' });
+
+      expect(resultError).toBeDefined();
+      expect(resultError.status).toBe(403);
     });
   });
 });
