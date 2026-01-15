@@ -435,7 +435,7 @@ describe('AppComponent', () => {
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
-    
+
     describe('SupportAssistant', () => {
       const testCases = [
         { flag: LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE, appName: 'AccubidAnywhere' },
@@ -444,7 +444,7 @@ describe('AppComponent', () => {
         { flag: LC_SUPPORT_ASSISTANT_STANDALONE, appName: 'LiveCount' },
       ];
       testCases.forEach(({ flag, appName }) => {
-        it(`should call NavigationFacade.setTrimbleAssistantVisible and setApplicationName when ${flag} is true`, () => {
+        it(`should call NavigationFacade.setSupportAssistantContext when ${flag} is true`, () => {
           const featureFlagData: Partial<FeatureToggleData> = {
             [flag]: true,
           };
@@ -454,12 +454,11 @@ describe('AppComponent', () => {
 
           createComponent();
 
-          expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
-          expect(navigationFacade.setApplicationName).toHaveBeenCalledWith(appName);
+          expect(navigationFacade.setSupportAssistantContext).toHaveBeenCalledWith(appName, true);
         });
       });
 
-      it('should not call NavigationFacade.setTrimbleAssistantVisible and setApplicationName when all support assistant feature flags are false', () => {
+      it('should not call NavigationFacade.setSupportAssistantContext when all support assistant feature flags are false', () => {
         const featureFlagData: Partial<FeatureToggleData> = {
           LC_SupportAssistant_AccubidAnywhere: false,
           LC_SupportAssistant_AccubidClassic: false,
@@ -472,11 +471,10 @@ describe('AppComponent', () => {
 
         createComponent();
 
-        expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
-        expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
       });
 
-      it('should not call NavigationFacade.setTrimbleAssistantVisible and setApplicationName when no matching feature flag is true', () => {
+      it('should not call NavigationFacade.setSupportAssistantContext when no matching feature flag is true', () => {
         const featureFlagData: Partial<FeatureToggleData> = {
           LC_SomeOtherFlag: true,
         };
@@ -486,28 +484,25 @@ describe('AppComponent', () => {
 
         createComponent();
 
-        expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
-        expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
       });
 
-      it('should not call NavigationFacade.setTrimbleAssistantVisible and setApplicationName when feature flags are not loaded', () => {
+      it('should not call NavigationFacade.setSupportAssistantContext when feature flags are not loaded', () => {
         featureFlagsApi.flagsByGroupLoaded$ = of(false);
         featureFlagsApi.featureFlagData$ = of({} as FeatureToggleData);
 
         createComponent();
 
-        expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
-        expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
       });
 
-      it('should not call NavigationFacade.setTrimbleAssistantVisible and setApplicationName when feature flag data is null', () => {
+      it('should not call NavigationFacade.setSupportAssistantContext when feature flag data is null', () => {
         featureFlagsApi.flagsByGroupLoaded$ = of(true);
         featureFlagsApi.featureFlagData$ = of(null);
 
         createComponent();
 
-        expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
-        expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
       });
     });
   });
