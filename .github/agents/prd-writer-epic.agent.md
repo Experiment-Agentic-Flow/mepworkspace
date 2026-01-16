@@ -33,6 +33,23 @@ The Epic PRD MUST follow this exact structure and be saved as `PRD-{JIRA_KEY}-Ep
 - If `--create-children` flag is provided, output the machine-readable child ticket suggestions from section 4
 - The agent WILL NOT create Jira issues automatically; creating issues requires explicit human or `jira-operator` action
 
+## User Interaction Policy
+
+- **Automated Steps**: No user confirmation required for PRD generation
+- **External Operations**: Confirmation may be required for external tool usage (e.g., git operations) if policy mandates
+
+## Error Handling & Rules
+
+- **Required inputs missing**: Abort and report which sections of Requirement Brief or Technical Context are unavailable.
+- **Validation failures**: Return missing sections and remediation steps.
+- **Template sections unavailable**: Use best-effort structure and document which sections could not be fully populated.
+- Do NOT fabricate technical details not present in Technical Context; add to "Open Questions" in PRD instead.
+
+## Output Format
+
+- Markdown Epic PRD file (`PRD-{JIRA_KEY}-Epic.md`)
+- Validation summary (quality score, missing sections if any)
+
 **Quality Gates**:
 
 - At least one milestone must be present
