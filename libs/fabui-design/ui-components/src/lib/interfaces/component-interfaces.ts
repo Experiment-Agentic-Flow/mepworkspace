@@ -21,3 +21,17 @@ export interface FormComponentProps extends BaseComponentProps {
   required?: boolean;
   errorText?: string;
 }
+
+// Floating Panel Types
+export type PanelMode = 'floating' | 'docked';
+export type PanelPosition = 'top' | 'bottom' | 'left' | 'right';
+
+export interface PanelSize {
+  width?: number;
+  height?: number;
+}
+
+export interface PanelPositionCoords {
+  x: number;
+  y: number;
+}

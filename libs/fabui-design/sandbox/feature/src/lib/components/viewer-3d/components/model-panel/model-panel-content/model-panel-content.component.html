@@ -1,0 +1,79 @@
+<!-- Project Selector -->
+<fabui-model-panel-project-selector
+  [projects]="tcProjects()"
+  [selectedProject]="selectedProject()"
+  [loadingProjects]="loadingProjects()"
+  (projectSelected)="onProjectSelected($event)">
+</fabui-model-panel-project-selector>
+
+<!-- Tabs -->
+<div class="tabs-wrapper">
+  <modus-wc-tabs
+    [activeTabIndex]="activeTabIndex()"
+    [tabs]="tabs()"
+    size="sm"
+    customClass="full-width-tabs"
+    (tabChange)="onTabChange($event)">
+  </modus-wc-tabs>
+</div>
+
+<!-- Tab Content -->
+<div class="panel-content">
+  @switch (activeTab()) {
+    @case ('models') {
+      <fabui-models-tab
+        [modelFiles]="getModelFiles()"
+        [loadingTCFiles]="loadingTCFiles()"
+        [selectedProjectName]="selectedProject()?.name || null"
+        [fileThumbnails]="fileThumbnails()"
+        [fileConversionStatus]="fileConversionStatus()"
+        [fileConversionInProgress]="fileConversionInProgress()"
+        [modelVisibility]="modelVisibility()"
+        [modelLoading]="modelLoading()"
+        (refreshRequested)="selectedProject() && loadProjectFiles(selectedProject()!.id)"
+        (uploadRequested)="onUploadRequested()"
+        (visibilityToggled)="onModelVisibilityToggled($event)"
+        (conversionRequested)="triggerFileConversion($event)"
+        (moreOptionsRequested)="onModelMoreOptions($event)">
+      </fabui-models-tab>
+    }
+    
+    @case ('assemblies') {
+      <fabui-assemblies-tab
+        [allAssemblies]="allAssemblies()"
+        [activeAssembly]="activeAssembly()"
+        [selectedElementIds]="selectedElementIds()"
+        [currentPreview]="currentPreview()"
+        [assemblyLoading]="assemblyLoading()"
+        [allWorkPackages]="allWorkPackages()"
+        (createRequested)="onAssemblyCreateRequest($event)"
+        (cancelRequested)="cancelCreate()"
+        (assemblyClicked)="onAssemblyClick($event)"
+        (highlightRequested)="onAssemblyHighlight($event)"
+        (isolateRequested)="onAssemblyIsolate($event)"
+        (showAllRequested)="onShowAllAssemblies()"
+        (deleteRequested)="onAssemblyDelete($event)">
+      </fabui-assemblies-tab>
+    }
+    
+    @case ('workPackages') {
+      <fabui-work-packages-tab
+        [workPackages]="allWorkPackages()"
+        [loading]="workPackageLoading()"
+        [error]="workPackageError()"
+        (createRequested)="onWorkPackageCreateRequested()"
+        (workPackageClicked)="onWorkPackageClick($event)">
+      </fabui-work-packages-tab>
+    }
+    
+    @case ('filters') {
+      <fabui-filters-tab
+        [bomParts]="bomParts()"
+        [workPackages]="allWorkPackages()"
+        [assemblies]="allAssemblies()"
+        [filterState]="filterState()"
+        (filterChanged)="onFilterChanged($event)">
+      </fabui-filters-tab>
+    }
+  }
+</div>

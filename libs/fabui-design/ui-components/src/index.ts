@@ -25,3 +25,4 @@ export * from './lib/components/tooltip/tooltip.component';
 export * from './lib/components/modal/modal.component';
 export * from './lib/components/collapse/collapse.component';
 export * from './lib/components/accordion/accordion.component';
+export * from './lib/components/floating-panel/floating-panel.component';

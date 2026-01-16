@@ -4,7 +4,7 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 
 ## Components
 
-### Available Components (22 Total)
+### Available Components (23 Total)
 
 #### Form Controls
 - **Button** (`modus-wc-button`) - All variants, colors, and sizes
@@ -30,6 +30,7 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 - **Tabs** (`modus-wc-tabs`) - Tab navigation component
 - **Accordion** (`modus-wc-accordion`) - Expandable accordion sections
 - **Collapse** (`modus-wc-collapse`) - Collapsible content sections
+- **Floating Panel** (`modus-wc-floating-panel`) - Resizable, draggable panel with floating or docked modes
 
 #### Overlays & Modals
 - **Modal** (`modus-wc-modal`) - Modal dialog component
@@ -224,6 +225,50 @@ export class MyComponent {
   <modus-wc-button>Hover me</modus-wc-button>
 </modus-wc-tooltip>
 ```
+
+### Floating Panel
+
+```html
+<!-- Floating panel over content -->
+<modus-wc-floating-panel
+  mode="floating"
+  position="left"
+  [isOpen]="panelOpen"
+  title="Project Data"
+  [resizable]="true"
+  [draggable]="true"
+  [collapsible]="true"
+  (panelClose)="onClose()">
+  <div>Panel content here</div>
+</modus-wc-floating-panel>
+
+<!-- Docked panel at edge (replaces ResizableSidePanel) -->
+<modus-wc-floating-panel
+  mode="docked"
+  position="right"
+  [isOpen]="bomOpen"
+  title="Bill of Materials"
+  [draggable]="false"
+  [allowDetach]="true"
+  detachedUrl="/panel-detached"
+  (panelClose)="onClose()"
+  (layoutChanged)="onLayoutChange($event)"
+  (resizeChanged)="onResizeChange($event)"
+  (panelDetached)="onDetached()"
+  (panelAttached)="onAttached()">
+  <div>BOM content here</div>
+</modus-wc-floating-panel>
+```
+
+**Migration from ResizableSidePanel:**
+
+The Floating Panel component is a drop-in replacement for `ResizableSidePanelComponent`. Simply change:
+- `fabui-resizable-side-panel` → `modus-wc-floating-panel`
+- `panelLayout` → `position`
+- Add `mode="docked"` (default for docked behavior)
+- `[isOpen]` remains the same (WritableSignal)
+
+All ResizableSidePanel outputs (`layoutChanged`, `resizeChanged`, `panelDetached`, `panelAttached`) are supported.
 
 ## Features
 
