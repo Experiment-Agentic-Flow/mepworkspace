@@ -319,9 +319,9 @@ describe('ExportDrawingsComponent', () => {
   describe('settings behavior', () => {
     it('should load settings from user preferences', () => {
       // arrange
-      settingsMap.set('publishDrawings_horizontalLengths', signal(false));
-      settingsMap.set('publishDrawings_verticalLengths', signal(true));
-      settingsMap.set('publishDrawings_legend', signal(false));
+      settingsMap.set('downloadDrawings_horizontalLengths', signal(false));
+      settingsMap.set('downloadDrawings_verticalLengths', signal(true));
+      settingsMap.set('downloadDrawings_legend', signal(false));
 
       // act
       createComponent({ drawings: [] });
@@ -335,9 +335,9 @@ describe('ExportDrawingsComponent', () => {
     it('should save changes back to settings', async () => {
       // arrange
       createComponent({ drawings: [] });
-      const horizontalSetting = settingsMap.get('publishDrawings_horizontalLengths');
-      const verticalSetting = settingsMap.get('publishDrawings_verticalLengths');
-      const legendSetting = settingsMap.get('publishDrawings_legend');
+      const horizontalSetting = settingsMap.get('downloadDrawings_horizontalLengths');
+      const verticalSetting = settingsMap.get('downloadDrawings_verticalLengths');
+      const legendSetting = settingsMap.get('downloadDrawings_legend');
 
       // act
       component.includeHorizontalLengths.set(false);
