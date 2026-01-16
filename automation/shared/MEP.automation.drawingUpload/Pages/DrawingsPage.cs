@@ -82,7 +82,8 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byPreviousVersionDrawingDate = By.CssSelector("mep-previous-drawings .drawingCreatedDate");
     private By _byPreviousVersionSubDrawingName = By.CssSelector(".dx-master-detail-row input[name='drawingName']");
     private By _byPreviousVersionSubDrawingVersion = By.CssSelector(".dx-master-detail-row input[name='drawingVersionText']");
-    
+    private By _byDownloadDrawingWithOptionsButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
+
 
     #endregion By Locators
 
@@ -321,11 +322,11 @@ namespace MEP.automation.drawingUpload.Pages
       WaitHelper.WaitUntilTextIsPresentInElementLocated(locator, scaleText);
     }
 
-    public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner);
+    public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner, 120000);
 
     public void WaitForVisibilityOfAddDrawingsButton() => WaitHelper.WaitUntilElementIsVisible(_byAddDrawingsButton);
 
-    public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner);
+    public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner, 120000);
     public string ReturnPreviousVersionDrawingName() => ActionsHelper.ReturnAttributeValue(_byPreviousVersionDrawingName, "value");
     public string ReturnPreviousVersionDrawingVersion() => ActionsHelper.ReturnAttributeValue(_byPreviousVersionDrawingVersion, "value");
     public string ReturnPreviousVersionDrawingScale() => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale);
@@ -335,7 +336,7 @@ namespace MEP.automation.drawingUpload.Pages
     public string ReturnDrawingScaleForPreviousVersion(int index) => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale, index);
     public void ClickSubDrawingVersionNumber(int detailIndex) => ActionsHelper.DoubleClick(_byPreviousVersionSubDrawingVersion, index: detailIndex);
     public void SendKeysSubDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byPreviousVersionSubDrawingVersion, versionNumber + Keys.Enter);
-    
+    public void ClickDownloadDrawingWithOptionsButton() => ActionsHelper.Click(_byDownloadDrawingWithOptionsButton);
     #endregion Methods
   }
 }

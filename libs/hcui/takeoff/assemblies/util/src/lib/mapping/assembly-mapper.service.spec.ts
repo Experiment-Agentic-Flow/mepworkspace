@@ -27,7 +27,7 @@ describe('AssemblyMapperService', () => {
       catalog: 'catalog',
       itemDescription: 'description',
       children: [mockAssemblyItemContent()],
-      measureType: ItemMeasureType.Count,
+      measureType: ItemMeasureType.Count,    
     } as ContentItem;
 
     return assemblyContent;
@@ -43,6 +43,7 @@ describe('AssemblyMapperService', () => {
       color: 'color',
       itemProps: {
         upc: 'upc',
+        tsi: 'tsi',
       },
       assemblyItemFrequency: 10,
       assemblyItemCalculationBase: CalculationBaseType.Length,
@@ -161,8 +162,8 @@ describe('AssemblyMapperService', () => {
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
       items: expect.anything(),
-      measureType: assemblyContent.measureType
-    });
+      measureType: assemblyContent.measureType,            
+    } as Assembly);
 
     expect(subject.mapContentItemToAssemblyItem).toHaveBeenCalled();
   });
@@ -201,6 +202,7 @@ describe('AssemblyMapperService', () => {
         installationType: assemblyItemContent.installationType,
         color: assemblyItemContent.color,
         upc: assemblyItemContent.itemProps?.upc,
+        tsi: assemblyItemContent.itemProps?.tsi,
       },
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,
@@ -466,6 +468,79 @@ describe('AssemblyMapperService', () => {
       })
     );
     expect(subject.getCalculationBaseType).toHaveBeenCalledWith(assemblyItem);
+  });
+
+  it('should map an assembly item to a new assembly component', () => {
+    const subject = TestBed.inject(AssemblyMapperService);
+
+    const assemblyItem: AssemblyItem = {
+      estimateLineItemId: 'estimate-line-item-id',
+      assemblyItemId: 'assembly-item-id',
+      frequency: 10,
+      quantity: 5,
+      catalog: 'catalog',
+      calculationBase: CalculationBaseType.Length,
+      catalogNumber: 'catalog-number',
+      componentProperties: {
+        finish: 'finish',
+        material: 'material',
+        installationType: 'installation-type',
+        color: 'color',
+        upc: 'upc',
+      },
+      itemDescription: 'description',
+      itemId: 'item-id',
+      itemType: 'item-type',
+      laborHours: 50,
+      laborQuantity: 100,
+      laborValues: { key: 'value' },
+      manufacturer: 'manufacturer',
+      material: 'material',
+      measureType: ItemMeasureType.Length,
+      priceQuantity: 100,
+      size: 'item-size',
+      unitPrice: 123,
+      totalQuantity: 50,
+      discountMultiplier: 0.9,
+      netPrice: 110.7,
+      priceOrigin: PriceOrigin.CompanyDefined,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborType: LaborUnits.TrimbleLabor,
+    };
+
+    // Act
+    const result = subject.mapAssemblyItemToNewAssemblyComponent(assemblyItem);
+
+    // Assert
+    expect(result).toEqual({
+      calculationBaseType: assemblyItem.calculationBase,
+      catalog: assemblyItem.catalog,
+      catalogNumber: assemblyItem.catalogNumber,
+      color: assemblyItem.componentProperties.color,
+      discountMultiplier: assemblyItem.discountMultiplier,
+      finish: assemblyItem.componentProperties.finish,
+      id: assemblyItem.assemblyItemId,
+      installationType: assemblyItem.componentProperties.installationType,
+      itemDescription: assemblyItem.itemDescription,
+      itemFrequency: assemblyItem.frequency,
+      itemId: assemblyItem.itemId,
+      itemQuantity: assemblyItem.quantity,
+      itemType: assemblyItem.itemType,
+      labor: assemblyItem.laborHours,
+      laborOrigin: assemblyItem.laborOrigin,
+      laborQuantity: assemblyItem.laborQuantity,
+      laborType: assemblyItem.laborType,
+      laborValues: assemblyItem.laborValues,
+      manufacturer: assemblyItem.manufacturer,
+      material: assemblyItem.material,
+      measureType: assemblyItem.measureType,
+      netPrice: assemblyItem.netPrice,
+      origin: Origin.Manual,
+      priceOrigin: assemblyItem.priceOrigin,
+      priceQuantity: assemblyItem.priceQuantity,
+      sizeString: assemblyItem.size,
+      unitPrice: assemblyItem.unitPrice,
+    });
   });
 
   describe('getCalculationBaseType', () => {

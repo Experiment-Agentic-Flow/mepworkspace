@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { MatchSelection, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AiDrawing, AiScheduleItem, MatchSelection, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
 /**
@@ -45,6 +45,11 @@ export class AutocountApiService implements AutocountApi {
   runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
     this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
   }
+
+  runAIForSelectedDrawingsV2(estimateId: string, drawingsUrls: AiDrawing[], categories: string[], scheduleItems: AiScheduleItem[]): void {
+    this.autocountFacade.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
+  }
+
 
   updateSelectedMatches(selectedMatches: MatchSelection[]) {
     this.autocountFacade.updateSelectedMatches(selectedMatches);
