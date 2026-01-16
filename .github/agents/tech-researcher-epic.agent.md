@@ -36,11 +36,12 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - For Epic-level features, assess scope across multiple stories and identify common infrastructure/shared services needed.
 
 3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
-   - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
-   - Apply Epic variant instructions (include services across ALL milestone phases)
+   - Use `.github/agents/backend-service-discovery.agent.md` agent
+   - Invoke via `runSubagent()` with "Backend Service Discovery" description
+   - **Apply Epic variant**: Add milestone-phase customization per agent Integration section
    - Embed complete "Backend Service Dependencies" section in Technical Context
    - On unavailability: Document limitation and flag for manual API review
-   - **Reference**: `.github/instructions/backend-discovery-invocation.instructions.md`
+   - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
 4. Impact Analysis:
    - Enumerate existing files to modify (exact file paths) across all potential child stories.

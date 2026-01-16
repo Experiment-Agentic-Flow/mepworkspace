@@ -35,11 +35,13 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Identify affected projects, libraries, and teams based on tags and components.
 
 3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
-   - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
-   - Apply standard invocation template with no variant-specific instructions
+   - Use `.github/agents/backend-service-discovery.agent.md` agent
+   - Invoke via `runSubagent()` with "Backend Service Discovery" description
+   - For Epic features: Include variant-specific customization per agent Integration section
+   - For Spike tasks: Include variant-specific customization per agent Integration section
    - Embed complete "Backend Service Dependencies" section in Technical Context
    - On unavailability: Document limitation and flag for manual API review
-   - **Reference**: `.github/instructions/backend-discovery-invocation.instructions.md`
+   - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
 4. Impact Analysis:
    - Enumerate existing files to modify (exact file paths).
