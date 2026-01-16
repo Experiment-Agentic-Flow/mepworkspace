@@ -30,11 +30,10 @@
   ></mep-takeoff-replace-item>
 
   @if (isReplaceAssemblyDialogOpen) {
-    <mep-takeoff-replace-assembly
-      [assemblyToReplace]="assemblyToReplace"
-      (close)="onReplaceAssemblyDialogClosed()"
-    />
+    <mep-takeoff-replace-assembly [assemblyToReplace]="assemblyToReplace" (close)="onReplaceAssemblyDialogClosed()" />
   }
 
-  <mep-edit-assembly-panel *ngIf="isEditTakeoffPanelOpen" [editItem]="editItem"></mep-edit-assembly-panel>
+  @if (isEditAssemblyTakeoffPanelOpen()) {
+    <mep-edit-assembly-panel [assembly]="editItem"></mep-edit-assembly-panel>
+  }
 </div>

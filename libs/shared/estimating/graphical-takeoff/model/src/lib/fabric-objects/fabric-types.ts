@@ -4,7 +4,6 @@ import {
   DimensionVertexAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import 'fabric';
 import { DecorationSpecialTypes } from './common/fabric.common-decoration-props';
 import { FabricObject, FabricObjectWith } from './fabric.object';
 import { MiscFabricType } from './fabric.type';

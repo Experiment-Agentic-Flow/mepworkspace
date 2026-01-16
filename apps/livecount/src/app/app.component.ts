@@ -34,6 +34,11 @@ validateDevExtremeLicense();
 
 export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 16_000;
 
+const LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE = 'LC_SupportAssistant_AccubidAnywhere';
+const LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC = 'LC_SupportAssistant_AccubidClassic';
+const LC_SUPPORT_ASSISTANT_CONTRACT_MASTER = 'LC_SupportAssistant_ContractMaster';
+const LC_SUPPORT_ASSISTANT_STANDALONE = 'LC_SupportAssistant_StandAlone';
+
 @Component({
   selector: 'mep-root',
   templateUrl: './app.component.html',
@@ -68,8 +73,6 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly signalRHubDisconnectedMessage = computed(() => {
     return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
-
-  private readonly isLC_SupportAssistant: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_SupportAssistant');
 
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
@@ -223,10 +226,6 @@ export class AppComponent implements OnInit, OnDestroy {
         const language = environment.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
-
-        if (this.isLC_SupportAssistant() && environment.features.supportAssistant) {
-          this.navigationFacade.setTrimbleAssistantVisible(true);
-        }
       });
 
     this.featureFlagsApi.flagsByGroupLoaded$
@@ -236,9 +235,14 @@ export class AppComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([_, featureFlagData]) => {
-        let applicationName = this.getApplicationName(featureFlagData);
+        const applicationName = this.getApplicationName(featureFlagData);
 
-        this.navigationFacade.setApplicationName(applicationName);
+        // If applicationName is found, it means one of the support assistant flags is true
+        const isSupportAssistantEnabled = !!applicationName;
+
+        if (isSupportAssistantEnabled) {
+          this.navigationFacade.setSupportAssistantContext(applicationName, true);
+        }
       });
   }
 
@@ -250,10 +254,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private getApplicationName(featureFlagData: FeatureToggleData): string {
     const featureFlagToAppNameMap: Record<string, string> = {
-      LC_SupportAssistant_AccubidAnywhere: 'AccubidAnywhere',
-      LC_SupportAssistant_AccubidClassic: 'AccubidClassic',
-      LC_SupportAssistant_ContractMaster: 'ContractMaster',
-      LC_SupportAssistant_StandAlone: 'LiveCount',
+      [LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE]: 'AccubidAnywhere',
+      [LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC]: 'AccubidClassic',
+      [LC_SUPPORT_ASSISTANT_CONTRACT_MASTER]: 'ContractMaster',
+      [LC_SUPPORT_ASSISTANT_STANDALONE]: 'LiveCount',
     };
 
     const matchedFlag = Object.keys(featureFlagToAppNameMap).find((flag) => featureFlagData[flag] === true);

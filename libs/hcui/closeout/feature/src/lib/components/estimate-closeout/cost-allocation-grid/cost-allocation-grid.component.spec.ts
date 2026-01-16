@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Injectable, signal } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -22,7 +23,7 @@ class MockCostAllocationGridConfig implements Partial<CostAllocationGridConfig> 
     dataSource: {},
     keyExpr: 'id',
     columns: [],
-    stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' }
+    stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
   }));
 }
 
@@ -43,6 +44,18 @@ class MockTranslocoService implements Partial<TranslocoService> {
   langChanges$ = of('en');
 }
 
+@Injectable()
+class MockRouter implements Partial<Router> {
+  navigate = jest.fn();
+}
+
+@Injectable()
+class MockActivatedRoute implements Partial<ActivatedRoute> {
+  snapshot = {
+    queryParams: {}
+  } as any;
+}
+
 describe('CostAllocationGridComponent', () => {
   let component: CostAllocationGridComponent;
   let fixture: ComponentFixture<CostAllocationGridComponent>;
@@ -55,8 +68,10 @@ describe('CostAllocationGridComponent', () => {
         { provide: CostAllocationGridConfig, useClass: MockCostAllocationGridConfig },
         { provide: HcuiEstimatesApi, useClass: MockHcuiEstimatesApi },
         { provide: AuthenticateApi, useClass: MockAuthenticateApi },
-        { provide: TranslocoService, useClass: MockTranslocoService }
-      ]
+        { provide: TranslocoService, useClass: MockTranslocoService },
+        { provide: Router, useClass: MockRouter },
+        { provide: ActivatedRoute, useClass: MockActivatedRoute },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CostAllocationGridComponent);
@@ -77,6 +92,187 @@ describe('CostAllocationGridComponent', () => {
     it('should set per-user storageKey', () => {
       component.ngOnInit();
       expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
+    });
+
+    it('should emit itemCountChanged with data length', () => {
+      const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
+      component.ngOnInit();
+      expect(emitSpy).toHaveBeenCalledWith(expect.any(Number));
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should setup MutationObserver for noDataInfographic', (done) => {
+      jest.spyOn(component as any, 'addNoDataText');
+
+      // Create the infographic element before calling ngAfterViewInit
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      const messageElement = document.createElement('div');
+      messageElement.className = 'infographic-message';
+      infographic.appendChild(messageElement);
+
+      component.ngAfterViewInit();
+
+      // Add element to DOM after a short delay to trigger observer
+      setTimeout(() => {
+        document.body.appendChild(infographic);
+
+        // Give observer time to fire
+        setTimeout(() => {
+          expect((component as any).addNoDataText).toHaveBeenCalled();
+          document.body.removeChild(infographic);
+          done();
+        }, 150);
+      }, 50);
+    });
+  });
+
+  describe('addNoDataText', () => {
+    let mockMessageElement: HTMLElement;
+    let mockTranslocoService: MockTranslocoService;
+
+    beforeEach(() => {
+      mockMessageElement = document.createElement('div');
+      mockMessageElement.className = 'infographic-message';
+      mockMessageElement.innerHTML = '';
+
+      const infographicElement = document.createElement('div');
+      infographicElement.id = 'noDataInfographic';
+      infographicElement.appendChild(mockMessageElement);
+
+      document.body.appendChild(infographicElement);
+
+      mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
+      mockTranslocoService.translate.mockClear();
+      mockTranslocoService.translate.mockImplementation((key: string) => {
+        const translations: Record<string, string> = {
+          'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix': 'Add costs in',
+          'closeoutFeature.costAllocationGrid.noDataDescriptionOr': 'or',
+          'closeoutFeature.costAllocationGrid.links.indirectLabor': 'Indirect Labor',
+          'closeoutFeature.costAllocationGrid.links.rentalEquipment': 'Rental Equipment',
+          'closeoutFeature.costAllocationGrid.links.generalExpenses': 'General Expenses',
+          'closeoutFeature.costAllocationGrid.links.subContractors': 'Sub Contractors',
+          'closeoutFeature.costAllocationGrid.links.quotes': 'Quotes',
+        };
+        return translations[key] || key;
+      });
+    });
+
+    afterEach(() => {
+      const infographicElement = document.getElementById('noDataInfographic');
+      if (infographicElement) {
+        document.body.removeChild(infographicElement);
+      }
+    });
+
+    it('should not add text if message element does not exist', () => {
+      document.querySelector('#noDataInfographic')?.remove();
+      const addNoDataTextMethod = (component as any).addNoDataText.bind(component);
+      expect(() => addNoDataTextMethod()).not.toThrow();
+    });
+
+    it('should not modify message element if link already exists', () => {
+      const existingLink = document.createElement('a');
+      mockMessageElement.appendChild(existingLink);
+      const initialHTML = mockMessageElement.innerHTML;
+
+      (component as any).addNoDataText();
+
+      expect(mockMessageElement.innerHTML).toBe(initialHTML);
+    });
+
+    it('should create links with proper routes', () => {
+      (component as any).addNoDataText();
+
+      const links = mockMessageElement.querySelectorAll('a');
+      expect(links.length).toBe(5);
+
+      const expectedRoutes = [
+        '/estimate-closeout/labor',
+        '/estimate-closeout/rental-equipment',
+        '/estimate-closeout/general-expenses',
+        '/estimate-closeout/sub-contractors',
+        '/estimate-closeout/quotes',
+      ];
+
+      links.forEach((link, index) => {
+        expect(link.getAttribute('onclick')).toContain(expectedRoutes[index]);
+      });
+    });
+
+    it('should translate all text keys', () => {
+      (component as any).addNoDataText();
+
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.indirectLabor'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.rentalEquipment'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.generalExpenses'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.links.subContractors'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.links.quotes');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.noDataDescriptionOr'
+      );
+    });
+
+    it('should set correct link classes', () => {
+      (component as any).addNoDataText();
+
+      const links = mockMessageElement.querySelectorAll('a');
+      links.forEach((link) => {
+        expect(link.className).toBe('link');
+      });
+    });
+
+    it('should create JavaScript links with navigate event', () => {
+      (component as any).addNoDataText();
+
+      const links = mockMessageElement.querySelectorAll('a');
+      links.forEach((link) => {
+        expect(link.getAttribute('href')).toBe('javascript:;');
+        expect(link.getAttribute('onclick')).toContain("new CustomEvent('navigate'");
+        expect(link.getAttribute('onclick')).toContain('bubbles: true');
+      });
+    });
+
+    it('should add event listener for navigate events', () => {
+      const addEventListenerSpy = jest.spyOn(mockMessageElement, 'addEventListener');
+      (component as any).addNoDataText();
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
+    });
+
+    it('should navigate to correct route when navigate event is triggered', () => {
+      const routerNavigateSpy = jest.spyOn((component as any).router, 'navigate');
+      (component as any).addNoDataText();
+
+      const navigateEvent = new CustomEvent('navigate', { detail: '/test-route', bubbles: true });
+      mockMessageElement.dispatchEvent(navigateEvent);
+
+      expect(routerNavigateSpy).toHaveBeenCalledWith(['/test-route']);
+    });
+
+    it('should construct message with all required parts', () => {
+      (component as any).addNoDataText();
+
+      const innerHTML = mockMessageElement.innerHTML;
+      expect(innerHTML).toContain('Add costs in');
+      expect(innerHTML).toContain('Indirect Labor');
+      expect(innerHTML).toContain('Rental Equipment');
+      expect(innerHTML).toContain('General Expenses');
+      expect(innerHTML).toContain('Sub Contractors');
+      expect(innerHTML).toContain('Quotes');
+      expect(innerHTML).toContain('or');
     });
   });
 });
