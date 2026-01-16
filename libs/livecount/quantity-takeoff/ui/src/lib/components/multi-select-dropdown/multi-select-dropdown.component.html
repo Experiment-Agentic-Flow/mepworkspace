@@ -9,14 +9,14 @@
         <label class="dropdown-checkbox-label select-all">
           <input class="dropdown-checkbox" type="checkbox" [checked]="allSelected"
             (change)="onSelectAllToggled($event)" />
-          {{ t('selectAll') }}
+          <span class="dropdown-label-text">{{ t('selectAll') }}</span>
         </label>
         @for (field of dataSource; track field.id) {
           <div id="add-takeoff-quantity">
             <label class="dropdown-checkbox-label">
               <input class="dropdown-checkbox" type="checkbox" [checked]="field.selected"
                 (change)="onChange(field, $event)" />
-              {{ field.name }}
+              <span class="dropdown-label-text" [title]="field.name">{{ field.name }}</span>
             </label>
           </div>
         }
