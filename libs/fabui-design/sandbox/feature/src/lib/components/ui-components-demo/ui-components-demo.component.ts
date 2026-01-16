@@ -111,6 +111,7 @@ export class UiComponentsDemoComponent {
         { id: 'tag-badge', label: 'Tag Badge', icon: '' },
         { id: 'label-badge', label: 'Label Badge', icon: '' },
         { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
+        { id: 'reactive-forms', label: 'Reactive Forms', icon: '' },
       ],
     },
     {
@@ -155,6 +156,7 @@ export class UiComponentsDemoComponent {
     { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
     { id: 'label-badge', name: 'Label Badge', category: 'atom' },
     { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
+    { id: 'reactive-forms', name: 'Reactive Forms', category: 'atom' },
     // Molecules
     { id: 'side-panel-header', name: 'Side Panel Header', category: 'molecule' },
     { id: 'resizable-side-panel', name: 'Resizable Side Panel', category: 'molecule' },
@@ -244,6 +246,7 @@ export class UiComponentsDemoComponent {
   resizablePanelHeight = signal(400);
 
   @ViewChild('demoModal') demoModal?: ModusWcModalComponent;
+  @ViewChild('resizablePanel') resizablePanel?: ResizableSidePanelComponent;
 
   // Tabs data
   tabs: Tab[] = [
@@ -488,11 +491,59 @@ export class UiComponentsDemoComponent {
     this.resizablePanelOpen.update(open => !open);
   }
 
+  onResizablePanelDetached(): void {
+    // Update detached state when panel is detached
+    this.resizablePanelIsDetached.set(true);
+    // Close the panel when detached
+    this.resizablePanelOpen.set(false);
+  }
+
+  onResizablePanelAttached(): void {
+    // Update detached state when panel is attached
+    this.resizablePanelIsDetached.set(false);
+    // Reopen the panel when attached
+    this.resizablePanelOpen.set(true);
+  }
+
   // Side Panel Header actions
   sidePanelHeaderActions = [
     { icon: 'refresh', title: 'Refresh', action: () => this.onSidePanelRefresh() },
     { icon: 'close', title: 'Close', action: () => this.onSidePanelClose() }
   ];
+
+  // Resizable Panel Header actions
+  resizablePanelHeaderActions = [
+    { 
+      icon: 'window_dock_undock', 
+      title: 'Open in new window', 
+      action: () => this.detachResizablePanel(),
+      show: () => !this.resizablePanelIsDetached()
+    },
+    { 
+      icon: 'close_fullscreen', 
+      title: 'Return to page', 
+      action: () => this.attachResizablePanel(),
+      show: () => this.resizablePanelIsDetached()
+    },
+    { icon: 'refresh', title: 'Refresh', action: () => alert('Panel refreshed') },
+    { icon: 'close', title: 'Close', action: () => this.toggleResizablePanel() }
+  ];
+
+  resizablePanelIsDetached = signal(false);
+
+  detachResizablePanel(): void {
+    // Call detachPanel on the resizable-side-panel component
+    if (this.resizablePanel) {
+      (this.resizablePanel as any).detachPanel();
+    }
+  }
+
+  attachResizablePanel(): void {
+    // Call attachPanel on the resizable-side-panel component
+    if (this.resizablePanel) {
+      (this.resizablePanel as any).attachPanel();
+    }
+  }
 
   sidePanelHeaderActionsNoBadge = [
     { icon: 'settings', title: 'Settings', action: () => this.onSidePanelSettings() }

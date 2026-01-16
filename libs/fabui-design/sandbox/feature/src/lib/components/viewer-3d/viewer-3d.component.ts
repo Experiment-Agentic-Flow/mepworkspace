@@ -1,9 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
-import { ResizableBomPanelComponent } from './components/resizable-bom-panel/resizable-bom-panel.component';
+import { BomPanelComponent } from './components/bom-panel/bom-panel.component';
+import { ResizableSidePanelComponent, PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, ResizableBomPanelComponent],
+  imports: [CommonModule, ModelPanelComponent, ResizableSidePanelComponent, BomPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -30,7 +31,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
-  @ViewChild(ResizableBomPanelComponent) bomPanel?: ResizableBomPanelComponent;
+  @ViewChild(ResizableSidePanelComponent) bomPanel?: ResizableSidePanelComponent;
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -47,8 +48,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // User can change units in the viewer settings panel, which will persist in localStorage
   currentProjectUnit = signal<string>('Imperial');
   
-  // BOM panel layout state
-  bomPanelLayout = signal<'side' | 'bottom'>('side');
+  // BOM panel state
+  bomPanelOpen = signal<boolean>(false);
+  bomPanelLayout = signal<PanelPosition>('right');
   
   // Track viewer background color based on theme
   // Updated dynamically via ngAfterViewInit by reading CSS variable
@@ -256,10 +258,20 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       return;
     }
     
-    // Load saved BOM panel layout preference
+    // Load saved BOM panel layout preference and map old values
     const savedLayout = localStorage.getItem('bom-panel-layout') as 'side' | 'bottom' | null;
     if (savedLayout) {
-      this.bomPanelLayout.set(savedLayout);
+      // Map old 'side' to 'right', keep 'bottom' as is
+      const mappedLayout: PanelPosition = savedLayout === 'side' ? 'right' : 'bottom';
+      this.bomPanelLayout.set(mappedLayout);
+      // Update localStorage with new value
+      localStorage.setItem('bom-panel-layout', mappedLayout);
+    }
+    
+    // Also check for resizable-side-panel-layout (new component's key)
+    const newLayout = localStorage.getItem('resizable-side-panel-layout') as PanelPosition | null;
+    if (newLayout && ['top', 'bottom', 'left', 'right'].includes(newLayout)) {
+      this.bomPanelLayout.set(newLayout);
     }
     
     // Auto-open the Project Data panel on page load
@@ -471,11 +483,37 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
   
   onBomButtonClick(): void {
-    this.bomPanel?.toggle();
+    this.bomPanelOpen.update(v => !v);
   }
   
-  onBomLayoutToggled(layout: 'side' | 'bottom'): void {
+  onBomLayoutToggled(layout: PanelPosition): void {
     this.bomPanelLayout.set(layout);
+    // Update localStorage with new layout
+    localStorage.setItem('resizable-side-panel-layout', layout);
+  }
+  
+  onBomResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {
+    // Update viewer dimensions based on panel resize
+    // The viewer-main-area will automatically adjust due to flexbox and absolute positioning
+    // This handler can be used for any additional viewer resize logic if needed
+    if (this.viewerInstance && typeof this.viewerInstance.resize === 'function') {
+      // Trigger viewer resize if available
+      setTimeout(() => {
+        try {
+          this.viewerInstance.resize();
+        } catch (error) {
+          // Viewer resize not available or failed, ignore
+        }
+      }, 0);
+    }
+  }
+  
+  onBomPanelLayoutToggled(layout: 'side' | 'bottom'): void {
+    // Map BomPanelComponent's 'side' | 'bottom' to PanelPosition
+    const panelPosition: PanelPosition = layout === 'side' ? 'right' : 'bottom';
+    this.bomPanelLayout.set(panelPosition);
+    // Update localStorage
+    localStorage.setItem('resizable-side-panel-layout', panelPosition);
   }
 
   onAssembliesButtonClick(): void {

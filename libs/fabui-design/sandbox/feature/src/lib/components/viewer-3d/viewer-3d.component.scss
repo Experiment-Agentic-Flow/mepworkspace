@@ -26,6 +26,39 @@
   transition: flex 0.3s ease; // Smooth resize animation
 }
 
+// Override ResizableSidePanelComponent to use flexbox layout instead of absolute positioning
+// This makes the panel push the viewer instead of overlaying it
+.viewer-page-container {
+  fabui-resizable-side-panel {
+    // Make the component host element a flex item
+    display: contents; // Make host element transparent to flexbox - children participate directly
+    
+    // Override absolute positioning - use relative positioning to be part of flex flow
+    ::ng-deep .resizable-side-panel {
+      position: relative !important; // Override absolute positioning
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      display: flex !important; // Ensure it's a flex container
+      flex-direction: column !important;
+      flex-shrink: 0; // Don't shrink, maintain its width/height
+      
+      &.layout-right {
+        position: relative !important; // Part of flex flow, pushes viewer
+        height: 100%;
+        box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+      }
+      
+      &.layout-bottom {
+        position: relative !important; // Part of flex flow, pushes viewer
+        width: 100% !important;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+}
+
 tc-fab-viewer-3d {
   flex: 1;
   display: block;
