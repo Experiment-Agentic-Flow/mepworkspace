@@ -165,7 +165,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _areaHelper.DrawUnlinkedArea();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
 
@@ -265,7 +265,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -297,7 +297,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -547,7 +547,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -871,7 +871,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -892,7 +892,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1040,7 +1040,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1218,7 +1218,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -1233,7 +1233,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1283,7 +1283,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1330,7 +1330,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1392,7 +1392,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };

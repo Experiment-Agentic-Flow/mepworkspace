@@ -309,6 +309,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickOnMultipleLineItemByIndex(List<int> index) => ActionsHelper.ClickRowsByIndex(_byItemDescription, index);
 
+    public void MoveScrollbarInAuditTrailToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byScrollBar, coords);
+
     #endregion methods
   }
 }
