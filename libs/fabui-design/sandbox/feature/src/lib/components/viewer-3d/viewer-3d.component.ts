@@ -4,7 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { BomPanelComponent } from './components/bom-panel/bom-panel.component';
-import { ResizableSidePanelComponent, PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
+import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcFloatingPanelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -16,7 +17,7 @@ import {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, ResizableSidePanelComponent, BomPanelComponent],
+  imports: [CommonModule, ModelPanelComponent, ModusWcFloatingPanelComponent, BomPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -31,7 +32,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
-  @ViewChild(ResizableSidePanelComponent) bomPanel?: ResizableSidePanelComponent;
+  @ViewChild(ModusWcFloatingPanelComponent) bomPanel?: ModusWcFloatingPanelComponent;
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -488,8 +489,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   
   onBomLayoutToggled(layout: PanelPosition): void {
     this.bomPanelLayout.set(layout);
-    // Update localStorage with new layout
+    // Update localStorage with new layout (keep both keys for compatibility)
     localStorage.setItem('resizable-side-panel-layout', layout);
+    localStorage.setItem('modus-panel-bom-panel-layout', layout);
   }
   
   onBomResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {

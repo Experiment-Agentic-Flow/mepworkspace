@@ -23,6 +23,7 @@ import {
   ModusWcModalComponent,
   ModusWcAccordionComponent,
   ModusWcCollapseComponent,
+  ModusWcFloatingPanelComponent,
   SelectOption,
   Tab,
 } from '@hcworkspace/fabui-design/ui-components';
@@ -66,6 +67,7 @@ import { ProjectListStatsComponent } from 'libs/fabui-design/projects/feature/sr
     ModusWcModalComponent,
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
+    ModusWcFloatingPanelComponent,
     FilterPanelComponent,
     MiniSidenavComponent,
     ResizableSidePanelComponent,
@@ -85,7 +87,7 @@ export class UiComponentsDemoComponent {
     {
       id: 'atoms',
       label: 'Atoms',
-      icon: 'science',
+      icon: 'heart',
       children: [
         { id: 'button', label: 'Button', icon: '' },
         { id: 'text-input', label: 'Text Input', icon: '' },
@@ -108,6 +110,7 @@ export class UiComponentsDemoComponent {
         { id: 'collapse', label: 'Collapse', icon: '' },
         { id: 'modal', label: 'Modal', icon: '' },
         { id: 'tooltip', label: 'Tooltip', icon: '' },
+        { id: 'floating-panel', label: 'Floating Panel', icon: '' },
         { id: 'tag-badge', label: 'Tag Badge', icon: '' },
         { id: 'label-badge', label: 'Label Badge', icon: '' },
         { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
@@ -121,6 +124,7 @@ export class UiComponentsDemoComponent {
       children: [
         { id: 'side-panel-header', label: 'Side Panel Header', icon: '' },
         { id: 'resizable-side-panel', label: 'Resizable Side Panel', icon: '' },
+        { id: 'floating-panel', label: 'Floating Panel', icon: '' },
         { id: 'stat-cards', label: 'Stat Cards', icon: '' },
         { id: 'mini-sidenav', label: 'Mini Sidenav', icon: '' },
         { id: 'filter-panel', label: 'Filter Panel', icon: '' },
@@ -153,6 +157,7 @@ export class UiComponentsDemoComponent {
     { id: 'collapse', name: 'Collapse', category: 'atom' },
     { id: 'modal', name: 'Modal', category: 'atom' },
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
+    { id: 'floating-panel', name: 'Floating Panel', category: 'atom' },
     { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
     { id: 'label-badge', name: 'Label Badge', category: 'atom' },
     { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
@@ -624,4 +629,35 @@ export class UiComponentsDemoComponent {
       tags: ['design'],
     },
   ]);
+
+  // Floating Panel Demo State
+  floatingPanelOpen = signal(false);
+  floatingPanelMode = signal<'floating' | 'docked'>('floating');
+  floatingPanelPosition = signal<'top' | 'bottom' | 'left' | 'right'>('left');
+  floatingPanelWidth = signal(400);
+  floatingPanelHeight = signal(500);
+  floatingPanelCollapsed = signal(false);
+
+  toggleFloatingPanel(): void {
+    this.floatingPanelOpen.set(!this.floatingPanelOpen());
+  }
+
+  onFloatingPanelClose(): void {
+    this.floatingPanelOpen.set(false);
+  }
+
+  onFloatingPanelCollapse(collapsed: boolean): void {
+    this.floatingPanelCollapsed.set(collapsed);
+  }
+
+  onFloatingPanelSizeChange(size: { width?: number; height?: number }): void {
+    if (size.width) this.floatingPanelWidth.set(size.width);
+    if (size.height) this.floatingPanelHeight.set(size.height);
+  }
+
+  floatingPanelHeaderActions = [
+    { icon: 'close', title: 'Close', action: () => this.onFloatingPanelClose() }
+  ];
+
+  floatingPanelAllowDetach = signal(true); // Enable by default for demo
 }

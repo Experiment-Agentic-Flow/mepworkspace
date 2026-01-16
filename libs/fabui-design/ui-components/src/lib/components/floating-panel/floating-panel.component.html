@@ -1,0 +1,45 @@
+@if (isOpen()()) {
+  <div 
+    #panelElement
+    class="modus-floating-panel"
+    [ngClass]="panelClasses()"
+    [ngStyle]="panelStyles()"
+    [class.resizable]="resizable()"
+    [class.draggable]="draggable() && mode() === 'floating'"
+    [class.collapsed]="isCollapsed()">
+    
+    <!-- Resize Handle -->
+    @if (showResizeHandle()) {
+      <div 
+        class="resize-handle"
+        [class.handle-right]="resizeHandlePosition() === 'right'"
+        [class.handle-left]="resizeHandlePosition() === 'left'"
+        [class.handle-top]="resizeHandlePosition() === 'top'"
+        [class.handle-bottom]="resizeHandlePosition() === 'bottom'"
+        (mousedown)="onResizeStart($event)"
+        [attr.aria-label]="'Resize panel'">
+        <div class="resize-indicator"></div>
+      </div>
+    }
+    
+    <!-- Panel Header (only show if title is provided) -->
+    @if (title()) {
+      <div 
+        class="panel-header"
+        [class.draggable-header]="showDragHandle()"
+        (mousedown)="onDragStart($event)">
+        <fabui-side-panel-header
+          [title]="title()"
+          [actions]="computedHeaderActions()">
+        </fabui-side-panel-header>
+      </div>
+    }
+    
+    <!-- Panel Content -->
+    @if (!isCollapsed()) {
+      <div class="panel-content">
+        <ng-content></ng-content>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,1045 @@
+import { Component, signal, output, HostListener, ElementRef, inject, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcTabsComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModelPanelProjectSelectorComponent } from '../model-panel-project-selector/model-panel-project-selector.component';
+import { ModelsTabComponent } from '../models-tab/models-tab.component';
+import { AssembliesTabComponent } from '../assemblies-tab/assemblies-tab.component';
+import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab.component';
+import { FiltersTabComponent } from '../filters-tab/filters-tab.component';
+import { ModelFilterState, DEFAULT_FILTER_STATE, countActiveFilterCategories, Discipline, DISCIPLINE_CATEGORIES, hasActiveFilters } from '../filters-tab/filter.models';
+import { BOMCategory } from '../../bom-panel/bom.models';
+import { generateMockBOMData } from '../../bom-panel/bom-mock-data';
+import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
+import { Store } from '@ngrx/store';
+import { HttpClient } from '@angular/common/http';
+import { Inject } from '@angular/core';
+import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { 
+  FabUi3DViewerService,
+  AssemblyFacade,
+  IFabItem,
+  AssemblyPreview,
+  AssemblyStatusType,
+  AssemblyCreateRequest,
+  DomainType,
+  getNextAssemblyColor,
+  getStatusColor,
+  ViewerIntegrationService
+} from '@hcworkspace/fabui-design/shared/data-access';
+
+@Component({
+  selector: 'fabui-model-panel-content',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ModusWcButtonComponent,
+    ModusWcProgressComponent,
+    ModusWcTextInputComponent,
+    ModusWcBadgeComponent,
+    ModusWcTabsComponent,
+    ModelPanelProjectSelectorComponent,
+    ModelsTabComponent,
+    AssembliesTabComponent,
+    WorkPackagesTabComponent,
+    FiltersTabComponent
+  ],
+  templateUrl: './model-panel-content.component.html',
+  styleUrls: ['./model-panel-content.component.scss'],
+})
+export class ModelPanelContentComponent {
+  // Current active tab
+  activeTab = signal<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
+  
+  // Filter state
+  filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
+  // Active filter count for tab badge
+  activeFilterCount = computed(() => {
+    return countActiveFilterCategories(this.filterState());
+  });
+  
+  // Tab definitions for Modus tabs component
+  tabs = computed(() => {
+    const filterCount = this.activeFilterCount();
+    const filterLabel = filterCount > 0 ? `Filters (${filterCount})` : 'Filters';
+    
+    return [
+      { id: 'models', label: 'Models', icon: 'view_in_ar' },
+      { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
+      { id: 'workPackages', label: 'Work Pkg.', icon: 'work' },
+      { id: 'filters', label: filterLabel, icon: 'filter_list' }
+    ];
+  });
+  
+  // Active tab index for Modus tabs (0-based)
+  activeTabIndex = computed(() => {
+    const tabId = this.activeTab();
+    const index = this.tabs().findIndex(tab => tab.id === tabId);
+    return index >= 0 ? index : 0;
+  });
+  
+  // Model visibility states (modelId -> visible)
+  modelVisibility = signal<Map<string, boolean>>(new Map());
+  
+  // Loading states for each model (modelId -> isLoading)
+  modelLoading = signal<Map<string, boolean>>(new Map());
+  
+  // Trimble Connect project selection state  
+  tcProjects = signal<ProjectResponse[]>([]);
+  selectedProject = signal<ProjectResponse | null>(null);
+  showProjectDropdown = signal<boolean>(false);
+  loadingProjects = signal<boolean>(false);
+  
+  // Trimble Connect files/models from selected project
+  tcFiles = signal<FSObject[]>([]);
+  loadingTCFiles = signal<boolean>(false);
+  
+  // Thumbnail URLs for files (fileId -> thumbnail URL)
+  fileThumbnails = signal<Map<string, string>>(new Map());
+  
+  // Conversion status for files (fileId -> isConverted)
+  // True if TRB conversion is available, false if needs conversion
+  fileConversionStatus = signal<Map<string, boolean>>(new Map());
+  
+  // Conversion in progress states (fileId -> isConverting)
+  fileConversionInProgress = signal<Map<string, boolean>>(new Map());
+  
+  // Computed: Check if there are any 3D model files (TRB, IFC, or RVT)
+  has3DModelFiles = computed(() => {
+    const files = this.tcFiles();
+    return files.some(file => {
+      const ext = this.getFileExtension(file.nm || '');
+      return ['trb', 'ifc', 'rvt'].includes(ext);
+    });
+  });
+  
+  // Output events
+  closeRequested = output<void>();
+  modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
+  projectSelected = output<ProjectResponse>();
+
+  private store = inject(Store);
+  private fabUi3DViewerService = inject(FabUi3DViewerService);
+  private assemblyFacade = inject(AssemblyFacade);
+  private viewerIntegration = inject(ViewerIntegrationService);
+  
+  // Assembly-related state
+  allAssemblies = signal<IFabItem[]>([]);
+  activeAssembly = signal<IFabItem | null>(null);
+  selectedElementCount = signal(0);
+  selectedElementIds = signal<string[]>([]);
+  currentPreview = signal<AssemblyPreview | null>(null);
+  assemblyLoading = signal(false);
+  previewLoading = signal(false);
+  
+  // Work package-related state
+  allWorkPackages = signal<IFabItem[]>([]);
+  workPackageLoading = signal(false);
+  workPackageError = signal<string | null>(null);
+  
+  // Assembly creation form state
+  assemblyName = signal('');
+  selectedDomain = signal<DomainType>(DomainType.Pipe);
+  showCreateForm = signal(false);
+  
+  // Domain options
+  domainOptions = [
+    { value: DomainType.Pipe, label: 'Piping' },
+    { value: DomainType.Duct, label: 'Ductwork' },
+    { value: DomainType.Electrical, label: 'Electrical' },
+  ];
+  
+  // Status helpers
+  AssemblyStatusType = AssemblyStatusType;
+  getStatusColor = getStatusColor;
+  
+  // BOM (Bill of Materials) state
+  bomParts = signal<any[]>([]);
+  bomLoading = signal(false);
+  bomError = signal<string | null>(null);
+  
+  constructor(
+    private elementRef: ElementRef,
+    private projectsFacade: ProjectsFacade,
+    private httpClient: HttpClient,
+    @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
+  ) {
+    // Subscribe to assembly facade observables
+    this.assemblyFacade.allAssemblies$
+      .pipe(takeUntilDestroyed())
+      .subscribe((assemblies) => {
+        this.allAssemblies.set(assemblies);
+      });
+
+    this.assemblyFacade.activeAssembly$
+      .pipe(takeUntilDestroyed())
+      .subscribe((assembly) => this.activeAssembly.set(assembly));
+
+    this.assemblyFacade.selectedElementCount$
+      .pipe(takeUntilDestroyed())
+      .subscribe((count) => this.selectedElementCount.set(count));
+
+    this.assemblyFacade.selectedElementIds$
+      .pipe(takeUntilDestroyed())
+      .subscribe((ids) => {
+        this.selectedElementIds.set(ids);
+      });
+
+    this.assemblyFacade.currentPreview$
+      .pipe(takeUntilDestroyed())
+      .subscribe((preview) => {
+        this.currentPreview.set(preview);
+        if (preview?.suggestedName) {
+          this.assemblyName.set(preview.suggestedName);
+        }
+      });
+
+    this.assemblyFacade.loading$
+      .pipe(takeUntilDestroyed())
+      .subscribe((loading) => this.assemblyLoading.set(loading));
+
+    this.assemblyFacade.previewLoading$
+      .pipe(takeUntilDestroyed())
+      .subscribe((loading) => this.previewLoading.set(loading));
+
+    // Listen for create success
+    this.assemblyFacade.createAssemblySuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe((result) => {
+        this.resetCreateForm();
+        this.showCreateForm.set(false);
+      });
+    
+    console.log('🔧 ModelPanelContentComponent: constructor - subscribing to TC projects');
+    
+    // Subscribe to Trimble Connect projects from NgRx store
+    this.projectsFacade.allUserProjects$
+      .pipe(takeUntilDestroyed())
+      .subscribe((projects) => {
+        console.log('📦 TC Projects received:', projects.length, projects);
+        this.tcProjects.set(projects);
+        this.loadingProjects.set(false);
+        
+        // Auto-select first project if none selected and projects available
+        if (!this.selectedProject() && projects.length > 0) {
+          this.selectedProject.set(projects[0]);
+          this.projectSelected.emit(projects[0]);
+          console.log('✅ Auto-selected first TC project:', projects[0].name);
+          
+          // Load files for the auto-selected project
+          this.loadProjectFiles(projects[0].id);
+        }
+      });
+    
+    // Subscribe to Trimble Connect files/folders from NgRx store
+    this.projectsFacade.filesAndFolders$
+      .pipe(takeUntilDestroyed())
+      .subscribe(async (files) => {
+        console.log('📁 TC Files received:', files?.length || 0, files);
+        
+        this.tcFiles.set(files || []);
+        this.loadingTCFiles.set(false);
+        
+        // Check conversion status for files that need conversion
+        if (files && files.length > 0) {
+          this.checkConversionStatusForFiles(files);
+        }
+        
+        // Load thumbnails for model files
+        if (files && files.length > 0) {
+          const modelFiles = files.filter(f => {
+            const ext = this.getFileExtension(f.nm || '');
+            return ['trb', 'ifc', 'rvt'].includes(ext) && f.tp?.toLowerCase() === 'file';
+          });
+          
+          modelFiles.forEach(file => {
+            this.loadThumbnail(file.id);
+          });
+        }
+      });
+  }
+
+  /**
+   * Initialize panel (called when panel opens)
+   */
+  initialize(): void {
+    // Load Trimble Connect projects when panel opens if not already loaded
+    if (this.tcProjects().length === 0) {
+      console.log('🚀 Loading TC projects...');
+      this.loadingProjects.set(true);
+      this.projectsFacade.loadCustomerProjects();
+    } else {
+      console.log('✅ TC projects already loaded:', this.tcProjects().length);
+    }
+  }
+
+  /**
+   * Load files/models for a specific Trimble Connect project
+   */
+  loadProjectFiles(projectId: string): void {
+    console.log('📂 Loading files for TC project:', projectId);
+    this.loadingTCFiles.set(true);
+    
+    // First, set the selected project in the NgRx store
+    console.log('📝 Dispatching selectProject action with ID:', projectId);
+    this.store.dispatch(ProjectsActions.selectProject(projectId));
+    
+    // Wait a bit for the store to update, then fetch the files
+    setTimeout(() => {
+      console.log('🔄 Calling getFilesAndFolders after delay...');
+      this.projectsFacade.getFilesAndFolders();
+    }, 100);
+  }
+
+  /**
+   * Get model files from TC files (filter for 3D model file types)
+   */
+  getModelFiles(): FSObject[] {
+    const modelExtensions = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.3dm', '.fbx', '.obj', '.stl', '.stp', '.step'];
+    return this.tcFiles().filter(file => {
+      const fileType = file.tp?.toLowerCase();
+      if (fileType !== 'file') return false;
+      
+      const fileName = (file.nm || '').toLowerCase();
+      return modelExtensions.some(ext => fileName.endsWith(ext));
+    });
+  }
+
+  /**
+   * Get file size in human-readable format
+   */
+  getFileSize(file: FSObject): string {
+    const bytes = file.sz || 0;
+    if (!bytes) return 'Unknown size';
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${Math.round(kb)} KB`;
+    const mb = kb / 1024;
+    if (mb < 1024) return `${mb.toFixed(1)} MB`;
+    const gb = mb / 1024;
+    return `${gb.toFixed(2)} GB`;
+  }
+
+  /**
+   * Handle tab change from Modus tabs component
+   */
+  onTabChange(event: CustomEvent<{ previousTab: number; newTab: number }>): void {
+    const newIndex = event.detail.newTab;
+    const tab = this.tabs()[newIndex];
+    if (tab) {
+      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages' | 'filters');
+    }
+  }
+  
+  switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'filters'): void {
+    this.activeTab.set(tab);
+    // Load BOM data when switching to filters tab if not already loaded
+    if (tab === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
+      setTimeout(() => {
+        if (this.activeTab() === 'filters' && this.bomParts().length === 0) {
+          this.loadBOM();
+        }
+      }, 0);
+    }
+    if (tab === 'assemblies' && this.selectedElementCount() > 0) {
+      // Auto-generate preview when switching to assemblies tab with selection
+      this.generatePreview();
+    }
+  }
+  
+  /**
+   * Handle filter changes from filters tab
+   */
+  onFilterChanged(newState: ModelFilterState): void {
+    this.filterState.set(newState);
+    this.applyFiltersToViewer(newState);
+  }
+  
+  /**
+   * Apply filters to 3D viewer
+   */
+  private async applyFiltersToViewer(filterState: ModelFilterState): Promise<void> {
+    const parts = this.bomParts();
+    if (parts.length === 0) return;
+    
+    const filteredParts = this.filterBomParts(parts, filterState);
+    
+    const visibleElementIds = filteredParts
+      .map((part: any) => part.id || part.globalId || part.elementId)
+      .filter((id: string) => !!id);
+    
+    if (hasActiveFilters(filterState)) {
+      await this.viewerIntegration.applyFilter(visibleElementIds);
+    } else {
+      await this.viewerIntegration.showAllElements();
+    }
+  }
+  
+  /**
+   * Filter BOM parts based on filter state
+   */
+  private filterBomParts(parts: any[], filterState: ModelFilterState): any[] {
+    return parts.filter((part: any) => {
+      // Discipline filter
+      if (filterState.disciplines.length > 0) {
+        const category = part.category || part.Category || part.type;
+        const partDiscipline = this.getDisciplineForCategory(category);
+        if (!partDiscipline || !filterState.disciplines.includes(partDiscipline)) {
+          return false;
+        }
+      }
+      
+      // Category filter
+      if (filterState.categories.length > 0) {
+        const category = part.category || part.Category || part.type;
+        if (!category || !filterState.categories.includes(category as BOMCategory)) {
+          return false;
+        }
+      }
+      
+      // Status filter
+      if (filterState.statuses.length > 0) {
+        const status = part.status || part.Status;
+        if (!status || !filterState.statuses.includes(status)) {
+          return false;
+        }
+      }
+      
+      // Work Package filter
+      if (filterState.workPackages.length > 0 || filterState.includeUnassignedWorkPackage) {
+        const wpId = part.workPackageId || part.workPackageName || part.workPackage;
+        const isUnassigned = !wpId;
+        
+        if (isUnassigned && !filterState.includeUnassignedWorkPackage) {
+          return false;
+        }
+        if (!isUnassigned && !filterState.workPackages.includes(wpId)) {
+          return false;
+        }
+      }
+      
+      // Assembly filter
+      if (filterState.assemblies.length > 0 || filterState.includeUnassignedAssembly) {
+        const assyId = part.assemblyId || part.assemblyName || part.assembly;
+        const isUnassigned = !assyId;
+        
+        if (isUnassigned && !filterState.includeUnassignedAssembly) {
+          return false;
+        }
+        if (!isUnassigned && !filterState.assemblies.includes(assyId)) {
+          return false;
+        }
+      }
+      
+      // Location filters
+      if (filterState.floors.length > 0) {
+        const floor = part.floor || part.Floor;
+        if (!floor || !filterState.floors.includes(floor)) {
+          return false;
+        }
+      }
+      
+      if (filterState.areas.length > 0) {
+        const area = part.area || part.Area;
+        if (!area || !filterState.areas.includes(area)) {
+          return false;
+        }
+      }
+      
+      if (filterState.zones.length > 0) {
+        const zone = part.zone || part.Zone;
+        if (!zone || !filterState.zones.includes(zone)) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }
+  
+  /**
+   * Get discipline for a category
+   */
+  private getDisciplineForCategory(category: string): Discipline | null {
+    for (const [discipline, categories] of Object.entries(DISCIPLINE_CATEGORIES)) {
+      if (categories.includes(category as BOMCategory)) {
+        return discipline as Discipline;
+      }
+    }
+    return null;
+  }
+  
+  /**
+   * Switch to assemblies tab (called from viewer)
+   */
+  openAssembliesTab(): void {
+    this.switchTab('assemblies');
+  }
+  
+  /**
+   * Switch to assemblies tab with create form (called from viewer)
+   */
+  openAssembliesCreate(): void {
+    this.switchTab('assemblies');
+    this.showCreateForm.set(true);
+    this.assemblyFacade.startAssemblyCreation();
+  }
+
+  /**
+   * Handle model visibility toggle from child component
+   */
+  onModelVisibilityToggled(event: { modelId: string; fileName?: string }): void {
+    this.toggleModelVisibility(event.modelId);
+  }
+  
+  /**
+   * Handle upload request from child component
+   */
+  onUploadRequested(): void {
+    console.log('Upload requested');
+  }
+  
+  /**
+   * Handle more options request from child component
+   */
+  onModelMoreOptions(file: FSObject): void {
+    console.log('More options requested for:', file.nm);
+  }
+  
+  /**
+   * Toggle model visibility and emit event to parent viewer
+   */
+  toggleModelVisibility(modelId: string): void {
+    const file = this.tcFiles().find(f => f.id === modelId);
+    const isCurrentlyVisible = this.isModelVisible(modelId);
+    const newVisibilityState = !isCurrentlyVisible;
+    
+    console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
+    
+    const newLoadingMap = new Map(this.modelLoading());
+    newLoadingMap.set(modelId, true);
+    this.modelLoading.set(newLoadingMap);
+    
+    this.modelVisibilityChanged.emit({ 
+      modelId, 
+      visible: newVisibilityState,
+      fileName: file?.nm 
+    });
+  }
+  
+  /**
+   * Check if a model is visible (loaded in viewer)
+   */
+  isModelVisible(modelId: string): boolean {
+    const isTCModel = this.tcFiles().some(f => f.id === modelId);
+    const defaultVisibility = !isTCModel;
+    return this.modelVisibility().get(modelId) ?? defaultVisibility;
+  }
+  
+  /**
+   * Get file extension from file name
+   */
+  getFileExtension(fileName: string): string {
+    return fileName.split('.').pop()?.toLowerCase() || '';
+  }
+  
+  /**
+   * Check if a file needs conversion
+   */
+  needsConversion(file: FSObject): boolean {
+    const fileName = file.nm || '';
+    const ext = this.getFileExtension(fileName);
+    return ['ifc', 'rvt', 'skp', 'tekla'].includes(ext);
+  }
+  
+  /**
+   * Check if a file is a valid 3D model file
+   */
+  isValid3DModelFile(file: FSObject): boolean {
+    const fileName = file.nm || '';
+    const ext = this.getFileExtension(fileName);
+    return ['trb', 'ifc', 'rvt', 'skp'].includes(ext);
+  }
+  
+  /**
+   * Load thumbnail for a file from Trimble Connect
+   */
+  async loadThumbnail(fileId: string): Promise<void> {
+    try {
+      const response = await this.httpClient.get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
+        `${this.connectURI}/files/${fileId}?tokenThumburl=true`
+      ).toPromise();
+      
+      if (response && response.thumbnailUrl && response.thumbnailUrl.length > 0) {
+        const thumbnailUrl = response.thumbnailUrl[0];
+        const newThumbnails = new Map(this.fileThumbnails());
+        newThumbnails.set(fileId, thumbnailUrl);
+        this.fileThumbnails.set(newThumbnails);
+      }
+    } catch (error) {
+      console.warn(`⚠️ Failed to load thumbnail for file ${fileId}:`, error);
+    }
+  }
+  
+  /**
+   * Get thumbnail URL for a file
+   */
+  getThumbnailUrl(fileId: string): string | null {
+    return this.fileThumbnails().get(fileId) || null;
+  }
+
+  /**
+   * Check if a model is currently loading/unloading
+   */
+  isModelLoading(modelId: string): boolean {
+    const map = this.modelLoading();
+    return map.get(modelId) ?? false;
+  }
+
+  /**
+   * Set loading state for a model (called by parent component)
+   */
+  setModelLoading(modelId: string, isLoading: boolean): void {
+    const currentMap = this.modelLoading();
+    const newMap = new Map(currentMap);
+    newMap.set(modelId, isLoading);
+    this.modelLoading.set(newMap);
+  }
+
+  /**
+   * Handle project selection from child component
+   */
+  onProjectSelected(project: ProjectResponse): void {
+    this.filterState.set({ ...DEFAULT_FILTER_STATE });
+    this.selectedProject.set(project);
+    this.showProjectDropdown.set(false);
+    this.projectSelected.emit(project);
+    console.log(`✅ Selected TC project: ${project.name} (${project.id})`);
+    
+    this.loadProjectFiles(project.id);
+  }
+
+  /**
+   * Close dropdown when clicking outside
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const clickedInside = this.elementRef.nativeElement.contains(target);
+    
+    if (!clickedInside && this.showProjectDropdown()) {
+      this.showProjectDropdown.set(false);
+    }
+  }
+
+  /**
+   * Check conversion status for files that need conversion
+   */
+  async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
+    const filesToCheck = files.filter(file => this.needsConversion(file));
+    
+    if (filesToCheck.length === 0) {
+      return;
+    }
+    
+    console.log(`🔍 Checking conversion status for ${filesToCheck.length} file(s)...`);
+    
+    const statusChecks = filesToCheck.map(async (file) => {
+      try {
+        const isConverted = await this.fabUi3DViewerService.isFileConvertedToTRB(file.id);
+        const newStatus = new Map(this.fileConversionStatus());
+        newStatus.set(file.id, isConverted);
+        this.fileConversionStatus.set(newStatus);
+        
+        console.log(`   ${file.nm}: ${isConverted ? '✅ Converted' : '⚠️ Needs conversion'}`);
+      } catch (error) {
+        console.warn(`⚠️ Failed to check conversion status for ${file.nm}:`, error);
+      }
+    });
+    
+    await Promise.all(statusChecks);
+  }
+
+  /**
+   * Check if a file is already converted to TRB
+   */
+  isFileConverted(fileId: string): boolean {
+    return this.fileConversionStatus().get(fileId) ?? false;
+  }
+
+  /**
+   * Check if a file conversion is in progress
+   */
+  isFileConversionInProgress(fileId: string): boolean {
+    return this.fileConversionInProgress().get(fileId) ?? false;
+  }
+
+  /**
+   * Trigger conversion for a file
+   */
+  async triggerFileConversion(file: FSObject): Promise<void> {
+    const project = this.selectedProject();
+    if (!project) {
+      alert('No project selected. Please select a project first.');
+      return;
+    }
+
+    const fileType = this.getFileExtension(file.nm || '').toUpperCase();
+    const proceed = confirm(
+      `Convert ${file.nm || 'this file'} to viewable format?\n\n` +
+      `This ${fileType} file needs to be converted before viewing in 3D.\n` +
+      `The conversion process may take a few minutes.\n\n` +
+      `Would you like to start the conversion now?`
+    );
+
+    if (!proceed) {
+      return;
+    }
+
+    const newInProgress = new Map(this.fileConversionInProgress());
+    newInProgress.set(file.id, true);
+    this.fileConversionInProgress.set(newInProgress);
+
+    try {
+      console.log(`🔄 Starting conversion for ${file.nm}...`);
+      
+      await this.fabUi3DViewerService.convertFileToTRB(project as any, file as any);
+      
+      console.log(`✅ Conversion complete for ${file.nm}`);
+      
+      const newStatus = new Map(this.fileConversionStatus());
+      newStatus.set(file.id, true);
+      this.fileConversionStatus.set(newStatus);
+      
+      alert(`Conversion complete!\n\n${file.nm} is now ready to view in 3D.`);
+    } catch (error: any) {
+      console.error(`❌ Conversion failed for ${file.nm}:`, error);
+      alert(
+        `Conversion failed.\n\n` +
+        `Error: ${error.message || 'Unknown error'}\n\n` +
+        `Please try opening this file in Trimble Connect Web first.`
+      );
+    } finally {
+      const newInProgress = new Map(this.fileConversionInProgress());
+      newInProgress.delete(file.id);
+      this.fileConversionInProgress.set(newInProgress);
+    }
+  }
+  
+  // ============================================
+  // ASSEMBLY METHODS
+  // ============================================
+  
+  /**
+   * Generate preview for selected elements
+   */
+  generatePreview(): void {
+    const elementIds = this.selectedElementIds();
+    if (elementIds.length > 0) {
+      this.assemblyFacade.generateAssemblyPreview(
+        elementIds,
+        'current-model',
+        this.selectedDomain()
+      );
+    }
+  }
+  
+  /**
+   * Create assembly from selected elements
+   */
+  createAssembly(): void {
+    const elementIds = this.selectedElementIds();
+    if (elementIds.length === 0 || !this.assemblyName()) {
+      return;
+    }
+
+    const usedColors = this.allAssemblies()
+      .map((s) => s.assemblyColor)
+      .filter((c): c is string => !!c);
+
+    const request: AssemblyCreateRequest = {
+      name: this.assemblyName(),
+      elementIds,
+      modelId: 'current-model',
+      domain: this.selectedDomain(),
+      color: getNextAssemblyColor(usedColors),
+    };
+
+    this.assemblyFacade.createAssembly(request);
+  }
+  
+  /**
+   * Cancel assembly creation
+   */
+  cancelCreate(): void {
+    this.assemblyFacade.cancelAssemblyCreation();
+    this.resetCreateForm();
+    this.showCreateForm.set(false);
+  }
+  
+  /**
+   * Reset create form
+   */
+  private resetCreateForm(): void {
+    this.assemblyName.set('');
+  }
+  
+  /**
+   * Handle assembly name change
+   */
+  onAssemblyNameChange(value: string | CustomEvent): void {
+    const name = typeof value === 'string' ? value : value.detail;
+    this.assemblyName.set(name);
+    this.assemblyFacade.setAssemblyName(name);
+  }
+  
+  /**
+   * Handle create request from assemblies tab
+   */
+  onAssembliesCreateRequested(): void {
+    if (this.showCreateForm()) {
+      this.createAssembly();
+    } else {
+      this.openAssembliesCreate();
+    }
+  }
+  
+  /**
+   * Handle domain selection
+   */
+  onDomainSelect(domain: DomainType): void {
+    this.selectedDomain.set(domain);
+    if (this.selectedElementIds().length > 0) {
+      this.generatePreview();
+    }
+  }
+  
+  /**
+   * Click on assembly item
+   */
+  onAssemblyClick(assembly: IFabItem): void {
+    this.assemblyFacade.setActiveAssembly(assembly.id);
+  }
+  
+  /**
+   * Highlight assembly
+   */
+  onAssemblyHighlight(assembly: IFabItem): void {
+    this.assemblyFacade.highlightAssembly(assembly.id, assembly.assemblyColor);
+  }
+  
+  /**
+   * Isolate assembly
+   */
+  onAssemblyIsolate(assembly: IFabItem): void {
+    this.assemblyFacade.isolateAssembly(assembly.id);
+  }
+  
+  /**
+   * Show all assemblies
+   */
+  onShowAllAssemblies(): void {
+    this.assemblyFacade.showAllAssemblies();
+    this.assemblyFacade.clearHighlight();
+  }
+  
+  /**
+   * Handle assembly create request
+   */
+  onAssemblyCreateRequest(request: AssemblyCreateRequest): void {
+    console.log('Assembly create request:', request);
+  }
+  
+  /**
+   * Handle assembly delete request
+   */
+  onAssemblyDelete(assembly: IFabItem): void {
+    console.log('Assembly deleted:', assembly.name);
+  }
+  
+  /**
+   * Get assembly status label
+   */
+  getAssemblyStatusLabel(assembly: IFabItem): string {
+    return assembly.fabDataAssembly?.assemblyStatus || AssemblyStatusType.None;
+  }
+  
+  /**
+   * Get assembly status badge color
+   */
+  getAssemblyStatusBadgeColor(
+    assembly: IFabItem
+  ): 'success' | 'warning' | 'danger' | 'primary' | 'secondary' | 'tertiary' {
+    const status = assembly.fabDataAssembly?.assemblyStatus || AssemblyStatusType.None;
+    switch (status) {
+      case AssemblyStatusType.ReadyForFabrication:
+        return 'warning';
+      case AssemblyStatusType.InFabrication:
+        return 'primary';
+      case AssemblyStatusType.Fabricated:
+        return 'success';
+      case AssemblyStatusType.Shipped:
+        return 'secondary';
+      case AssemblyStatusType.Installed:
+        return 'success';
+      default:
+        return 'tertiary';
+    }
+  }
+  
+  /**
+   * Handle work package create request
+   */
+  onWorkPackageCreateRequested(): void {
+    console.log('Work package create requested');
+  }
+  
+  /**
+   * Handle work package click
+   */
+  onWorkPackageClick(wp: IFabItem): void {
+    console.log('Work package clicked:', wp.name);
+  }
+  
+  /**
+   * Format dimension (mm to feet/inches)
+   */
+  formatDimension(mm: number): string {
+    const inches = mm / 25.4;
+    const feet = Math.floor(inches / 12);
+    const remainingInches = Math.round(inches % 12);
+    
+    if (feet > 0) {
+      return `${feet}' ${remainingInches}"`;
+    }
+    return `${remainingInches}"`;
+  }
+  
+  // ============================================
+  // BOM (Bill of Materials) METHODS
+  // ============================================
+  
+  /**
+   * Load BOM parts from all visible/loaded models
+   */
+  async loadBOM(): Promise<void> {
+    this.bomLoading.set(true);
+    this.bomError.set(null);
+    
+    try {
+      const viewer = this.viewerIntegration.getViewerInstance();
+      if (!viewer) {
+        this.bomError.set('Viewer not available');
+        this.bomLoading.set(false);
+        return;
+      }
+      
+      const models = viewer.getModels?.() || [];
+      console.log(`📦 Found ${models?.length || 0} loaded model(s)`);
+      
+      if (!models || models.length === 0) {
+        console.log('📋 No models loaded, using mock BOM data');
+        setTimeout(() => {
+          try {
+            const { items } = generateMockBOMData(500);
+            const mockParts = items.map(item => ({
+              id: item.id,
+              externalId: item.globalId,
+              modelId: 'mock-model',
+              modelName: 'Mock Model',
+              partNumber: item.partNumber,
+              name: item.name,
+              familyName: item.familyName,
+              dimensions: item.size || item.length?.toString() || '-',
+              size: item.size || '-',
+              material: item.materialSpecification || item.properties?.material || '-',
+              properties: item.properties,
+              category: item.category,
+              status: item.status,
+              workPackageId: item.workPackageId,
+              workPackageName: item.workPackageName,
+              spoolId: item.spoolId,
+              spoolName: item.spoolName,
+              assemblyId: item.assemblyId,
+              assemblyName: item.assemblyName,
+              floor: item.floor,
+              area: item.area,
+              zone: item.zone
+            }));
+            this.bomParts.set(mockParts);
+            console.log(`📋 Loaded ${mockParts.length} mock BOM parts`);
+          } catch (error) {
+            console.error('❌ Error generating mock BOM data:', error);
+            this.bomError.set('Failed to generate mock BOM data');
+          } finally {
+            this.bomLoading.set(false);
+          }
+        }, 0);
+        return;
+      }
+      
+      // Simplified BOM loading - use mock data for now
+      // Full implementation would iterate through models and extract parts
+      const { items } = generateMockBOMData(500);
+      const mockParts = items.map(item => ({
+        id: item.id,
+        externalId: item.globalId,
+        modelId: 'mock-model',
+        modelName: 'Mock Model',
+        partNumber: item.partNumber,
+        name: item.name,
+        familyName: item.familyName,
+        dimensions: item.size || item.length?.toString() || '-',
+        size: item.size || '-',
+        material: item.materialSpecification || item.properties?.material || '-',
+        properties: item.properties,
+        category: item.category,
+        status: item.status,
+        workPackageId: item.workPackageId,
+        workPackageName: item.workPackageName,
+        spoolId: item.spoolId,
+        spoolName: item.spoolName,
+        assemblyId: item.assemblyId,
+        assemblyName: item.assemblyName,
+        floor: item.floor,
+        area: item.area,
+        zone: item.zone
+      }));
+      
+      this.bomParts.set(mockParts);
+      console.log(`📋 BOM loaded: ${mockParts.length} parts`);
+    } catch (error: any) {
+      console.error('❌ Error loading BOM:', error);
+      this.bomError.set(error.message || 'Failed to load BOM');
+    } finally {
+      this.bomLoading.set(false);
+    }
+  }
+  
+  /**
+   * Get unique part types for filtering
+   */
+  getUniquePartTypes(): string[] {
+    const types = new Set(this.bomParts().map(p => p.type).filter(Boolean));
+    return Array.from(types).sort();
+  }
+  
+  /**
+   * Get parts grouped by model
+   */
+  getPartsByModel(): Map<string, any[]> {
+    const grouped = new Map<string, any[]>();
+    for (const part of this.bomParts()) {
+      const modelName = part.modelName || 'Unknown Model';
+      if (!grouped.has(modelName)) {
+        grouped.set(modelName, []);
+      }
+      grouped.get(modelName)!.push(part);
+    }
+    return grouped;
+  }
+}

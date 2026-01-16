@@ -1,6 +1,12 @@
 @if (show3DViewer()) {
   <div class="viewer-page-container" [class.bom-layout-bottom]="bomPanelLayout() === 'bottom'">
-    <!-- Main viewer area (resizes with BOM panel) -->
+    <!-- Model Panel (docked to left, includes Models, Assemblies, and Work Packages tabs) -->
+    <fabui-model-panel 
+      [mode]="'docked'"
+      [position]="'left'"
+      (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
+    
+    <!-- Main viewer area (resizes with panels) -->
     <div class="viewer-main-area" [class.bom-open]="bomPanelOpen()">
       <!-- 3D Viewer with fabrication toolbar preset -->
       <tc-fab-viewer-3d
@@ -33,21 +39,24 @@
           <i class="modus-icons">clipboard_planning</i>
         </button>
       </div>
-
-      <!-- Floating Model Panel (includes Models, Assemblies, and Work Packages tabs) -->
-      <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
     </div>
     
-    <!-- Resizable BOM Panel (pushes viewer when open) -->
-    <fabui-resizable-side-panel
+    <!-- BOM Panel (pushes viewer when open) -->
+    <modus-wc-floating-panel
+      [mode]="'docked'"
+      [position]="bomPanelLayout()"
       [isOpen]="bomPanelOpen"
-      [panelLayout]="bomPanelLayout()"
+      [title]="''"
+      [resizable]="true"
+      [draggable]="false"
+      [collapsible]="false"
       [minWidth]="300"
       [maxWidth]="1200"
       [minHeight]="200"
       [maxHeight]="800"
       [defaultWidth]="500"
       [defaultHeight]="400"
+      panelId="bom-panel"
       (layoutChanged)="onBomLayoutToggled($event)"
       (resizeChanged)="onBomResizeChanged($event)">
       <fabui-bom-panel 
@@ -56,7 +65,7 @@
         (closeRequested)="bomPanelOpen.set(false)"
         (layoutToggled)="onBomPanelLayoutToggled($event)">
       </fabui-bom-panel>
-    </fabui-resizable-side-panel>
+    </modus-wc-floating-panel>
   </div>
 } @else {
   <div class="feature-disabled-message">

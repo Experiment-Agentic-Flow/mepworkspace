@@ -781,6 +781,183 @@
   </div>
   }
 
+  @if (isComponentVisible('floating-panel')) {
+  <div class="demo-section">
+    <h2>Floating Panel</h2>
+    <div class="demo-group">
+      <p>A unified panel component supporting both floating (absolute positioned over content) and docked (edge-attached) modes. Features include resizing, dragging (floating mode), collapsing, and multi-position placement.</p>
+    </div>
+    <div class="demo-group">
+      <h3>Floating Panel Demo</h3>
+      <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+        <modus-wc-button 
+          color="primary" 
+          variant="fill" 
+          size="md" 
+          (buttonClick)="toggleFloatingPanel()">
+          {{ floatingPanelOpen() ? 'Close' : 'Open' }} Panel
+        </modus-wc-button>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+          <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Mode:</span>
+          <modus-wc-button 
+            color="secondary" 
+            variant="outlined" 
+            size="sm" 
+            (buttonClick)="floatingPanelMode.set('floating')">
+            Floating
+          </modus-wc-button>
+          <modus-wc-button 
+            color="secondary" 
+            variant="outlined" 
+            size="sm" 
+            (buttonClick)="floatingPanelMode.set('docked')">
+            Docked
+          </modus-wc-button>
+        </div>
+        @if (floatingPanelMode() === 'floating') {
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('left')">
+              Left
+            </modus-wc-button>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('right')">
+              Right
+            </modus-wc-button>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('top')">
+              Top
+            </modus-wc-button>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('bottom')">
+              Bottom
+            </modus-wc-button>
+          </div>
+        } @else {
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('right')">
+              Right
+            </modus-wc-button>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('left')">
+              Left
+            </modus-wc-button>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('top')">
+              Top
+            </modus-wc-button>
+            <modus-wc-button 
+              color="secondary" 
+              variant="outlined" 
+              size="sm" 
+              (buttonClick)="floatingPanelPosition.set('bottom')">
+              Bottom
+            </modus-wc-button>
+                  </div>
+                }
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                  <modus-wc-switch
+                    [checked]="floatingPanelAllowDetach()"
+                    (switchClick)="floatingPanelAllowDetach.set(!floatingPanelAllowDetach())"
+                    ariaLabel="Enable detach functionality">
+                  </modus-wc-switch>
+                  <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Enable Detach</span>
+                </div>
+              </div>
+              <div style="position: relative; height: 500px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+                <!-- Centered text to visualize panel effect -->
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none; z-index: 1;">
+                  <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+                  <p style="font-size: 0.875rem; margin: 0;">Watch how the panel affects this content</p>
+                </div>
+                <modus-wc-floating-panel
+                  [mode]="floatingPanelMode()"
+                  [position]="floatingPanelPosition()"
+                  [isOpen]="floatingPanelOpen"
+                  title="Floating Panel Demo"
+                  [headerActions]="floatingPanelHeaderActions"
+                  [resizable]="true"
+                  [draggable]="floatingPanelMode() === 'floating'"
+                  [collapsible]="false"
+                  [allowDetach]="floatingPanelAllowDetach()"
+                  detachedUrl="/sandbox/ui-components-detached"
+                  [minWidth]="300"
+                  [maxWidth]="800"
+                  [minHeight]="200"
+                  [maxHeight]="600"
+                  [defaultWidth]="floatingPanelWidth()"
+                  [defaultHeight]="floatingPanelHeight()"
+                  panelId="demo-floating-panel"
+                  (panelClose)="onFloatingPanelClose()"
+                  (panelCollapse)="onFloatingPanelCollapse($event)"
+                  (sizeChange)="onFloatingPanelSizeChange($event)"
+                  (panelDetached)="alert('Panel detached!')"
+                  (panelAttached)="alert('Panel attached!')">
+          <div style="padding: 1.5rem;">
+            <h4 style="margin-top: 0;">Panel Content</h4>
+            <p>This is a {{ floatingPanelMode() }} panel positioned at the {{ floatingPanelPosition() }}.</p>
+            <p><strong>Features:</strong></p>
+            <ul>
+              <li>Resizable - drag the handle to resize</li>
+              @if (floatingPanelMode() === 'floating') {
+                <li>Draggable - drag from header to reposition</li>
+              }
+              <li>Collapsible - click the collapse button</li>
+              <li>Multi-position - supports all 4 positions</li>
+            </ul>
+            <p>Current size: <strong>{{ floatingPanelWidth() }}px × {{ floatingPanelHeight() }}px</strong></p>
+            <p>Collapsed: <strong>{{ floatingPanelCollapsed() ? 'Yes' : 'No' }}</strong></p>
+            <div style="margin-top: 1rem;">
+              <modus-wc-button color="primary" variant="outlined" size="sm" (buttonClick)="alert('Button clicked!')">
+                Test Button
+              </modus-wc-button>
+            </div>
+          </div>
+        </modus-wc-floating-panel>
+      </div>
+    </div>
+    <div class="demo-group">
+      <h3>Usage Example</h3>
+      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-floating-panel
+  mode="floating"
+  position="left"
+  [isOpen]="panelOpen"
+  title="Project Data"
+  [headerActions]="actions"
+  [resizable]="true"
+  [draggable]="true"
+  [collapsible]="true"
+  (panelClose)="onClose()"&gt;
+  &lt;div&gt;Panel content here&lt;/div&gt;
+&lt;/modus-wc-floating-panel&gt;</code></pre>
+    </div>
+  </div>
+  }
+
   @if (isComponentVisible('modal')) {
   <div class="demo-section">
     <h2>Modal</h2>
@@ -1031,6 +1208,11 @@
                 </div>
               </div>
               <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+                <!-- Centered text to visualize panel effect -->
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none; z-index: 1;">
+                  <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+                  <p style="font-size: 0.875rem; margin: 0;">Watch how the panel pushes this content</p>
+                </div>
                 <fabui-resizable-side-panel
                   #resizablePanel
                   [isOpen]="resizablePanelOpen"

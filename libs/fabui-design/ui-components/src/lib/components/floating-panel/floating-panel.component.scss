@@ -1,0 +1,358 @@
+// Floating Panel Component Styles
+// Supports both floating (absolute positioned) and docked (edge-attached) modes
+
+.modus-floating-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--modus-wc-color-base-100, #fff);
+  overflow: hidden;
+  user-select: none;
+  box-sizing: border-box;
+  
+  // ============================================
+  // FLOATING MODE
+  // ============================================
+  &.mode-floating {
+    z-index: 99; // Below toolbar (100) but above content
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-radius: 0.5rem; // Rounded on all sides
+    min-width: 300px;
+    min-height: 200px;
+  }
+  
+  // ============================================
+  // DOCKED MODE
+  // ============================================
+  &.mode-docked {
+    z-index: 5; // Below side nav (z-index: 10) so nav shadow appears above
+    
+    &.position-right {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    &.position-left {
+      top: 0;
+      left: 0;
+      bottom: 0;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    &.position-bottom {
+      bottom: 0;
+      left: 0;
+      right: 0;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    &.position-top {
+      top: 0;
+      left: 0;
+      right: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  }
+  
+  // ============================================
+  // RESIZE HANDLE
+  // ============================================
+  .resize-handle {
+    position: absolute;
+    background: transparent;
+    z-index: 100;
+    transition: background 0.2s ease;
+    
+    .resize-indicator {
+      position: absolute;
+      background: var(--modus-wc-color-base-300, #e0e1e9);
+      border-radius: 1px;
+      transition: background 0.2s ease;
+    }
+    
+    &:hover {
+      .resize-indicator {
+        background: var(--modus-primary, #0063a3);
+      }
+    }
+    
+    &:active {
+      background: rgba(0, 99, 163, 0.05);
+      
+      .resize-indicator {
+        background: var(--modus-primary, #0063a3);
+      }
+    }
+    
+    // Right edge handle (for left position - both floating and docked)
+    &.handle-right {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 8px;
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .resize-indicator {
+        width: 3px;
+        height: 40px;
+        background: var(--modus-wc-color-base-300, #e0e1e9);
+        border-radius: 2px;
+      }
+    }
+    
+    // Left edge handle (for right position - both floating and docked)
+    &.handle-left {
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 8px;
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .resize-indicator {
+        width: 3px;
+        height: 40px;
+        background: var(--modus-wc-color-base-300, #e0e1e9);
+        border-radius: 2px;
+      }
+    }
+    
+    // Top edge handle (for bottom position - both floating and docked)
+    &.handle-top {
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .resize-indicator {
+        width: 40px;
+        height: 3px;
+        background: var(--modus-wc-color-base-300, #e0e1e9);
+        border-radius: 2px;
+      }
+    }
+    
+    // Bottom edge handle (for top position - both floating and docked)
+    &.handle-bottom {
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .resize-indicator {
+        width: 40px;
+        height: 3px;
+        background: var(--modus-wc-color-base-300, #e0e1e9);
+        border-radius: 2px;
+      }
+    }
+  }
+  
+  // ============================================
+  // PANEL HEADER
+  // ============================================
+  .panel-header {
+    flex-shrink: 0;
+    position: relative;
+    background: var(--modus-wc-color-base-100, #fff);
+    border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+    
+    &.draggable-header {
+      cursor: move;
+      
+      &:active {
+        cursor: grabbing;
+      }
+    }
+  }
+  
+  // ============================================
+  // PANEL CONTENT
+  // ============================================
+  .panel-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--modus-wc-color-base-page, #f9fafb);
+    min-height: 0; // Allow flexbox to shrink below content size
+  }
+  
+  // ============================================
+  // COLLAPSED STATE
+  // ============================================
+  &.collapsed {
+    .panel-content {
+      display: none;
+    }
+    
+    .panel-header {
+      border-bottom: none;
+    }
+  }
+  
+  // ============================================
+  // ANIMATIONS
+  // ============================================
+  &.mode-floating {
+    animation: slideInFloating 0.3s ease-out;
+  }
+  
+  &.mode-docked {
+    &.position-right {
+      animation: slideInRight 0.3s ease-out;
+    }
+    
+    &.position-left {
+      animation: slideInLeft 0.3s ease-out;
+    }
+    
+    &.position-bottom {
+      animation: slideInBottom 0.3s ease-out;
+    }
+    
+    &.position-top {
+      animation: slideInTop 0.3s ease-out;
+    }
+  }
+}
+
+// ============================================
+// ANIMATIONS
+// ============================================
+@keyframes slideInFloating {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInBottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInTop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+// ============================================
+// DARK MODE SUPPORT
+// ============================================
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .modus-floating-panel {
+    background: var(--modus-wc-color-base-100, #252a2e);
+    
+    &.mode-floating {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    
+    &.mode-docked {
+      &.position-right {
+        box-shadow: -4px 0 12px rgba(0, 0, 0, 0.3);
+      }
+      
+      &.position-left {
+        box-shadow: 4px 0 12px rgba(0, 0, 0, 0.3);
+      }
+      
+      &.position-bottom {
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+      }
+      
+      &.position-top {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+    
+    .resize-handle {
+      .resize-indicator {
+        background: var(--modus-wc-color-base-300, #464b52);
+      }
+      
+      &:hover {
+        .resize-indicator {
+          background: var(--modus-wc-color-primary, #4da6ff);
+        }
+      }
+    }
+    
+    .panel-header {
+      background: var(--modus-wc-color-base-100, #252a2e);
+      border-bottom-color: var(--modus-wc-color-base-300, #464b52);
+    }
+    
+    .panel-content {
+      background: var(--modus-wc-color-base-page, #1a1d21);
+    }
+  }
+}
+
+// ============================================
+// MOBILE RESPONSIVE
+// ============================================
+@media (max-width: 768px) {
+  .modus-floating-panel {
+    &.mode-floating {
+      left: 0.5rem !important;
+      right: 0.5rem !important;
+      width: calc(100% - 1rem) !important;
+      max-width: none !important;
+    }
+    
+    &.mode-docked {
+      width: 100% !important;
+      max-width: 100vw;
+    }
+    
+    .resize-handle {
+      display: none; // Disable resize on mobile
+    }
+  }
+}
