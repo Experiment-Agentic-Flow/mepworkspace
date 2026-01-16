@@ -8,3 +8,4 @@ export * from './models/responses/company-summary.model';
 export * from './models/requests/search-distributor-branches.model';
 export * from './models/enums/sort-direction.enum';
 export * from './models/requests/text-filter-references.model';
+export * from './models/responses/user-profile.model';
