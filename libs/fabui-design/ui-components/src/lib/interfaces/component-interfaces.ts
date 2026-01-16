@@ -35,3 +35,20 @@ export interface PanelPositionCoords {
   x: number;
   y: number;
 }
+
+// Floating Toolbar Types
+export interface FloatingToolbarItem {
+  id: string;
+  icon: string;
+  label: string;
+  tooltip?: string;
+  disabled?: boolean;
+  active?: boolean;
+  divider?: boolean;
+}
+
+export type ToolbarPosition = 'top-left' | 'top-center' | 'top-right' | 
+                               'bottom-left' | 'bottom-center' | 'bottom-right' |
+                               'left-center' | 'right-center' | 'custom';
+
+export type ToolbarOrientation = 'horizontal' | 'vertical';

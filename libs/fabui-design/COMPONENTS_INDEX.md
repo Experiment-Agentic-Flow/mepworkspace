@@ -6,12 +6,12 @@ This document provides a comprehensive index of all components available in the 
 
 The FAB UI Design application uses two main component libraries:
 
-1. **Modusy UI Components** (`@hcworkspace/fabui-design/ui-components`) - 22 pure Angular components
+1. **Modusy UI Components** (`@hcworkspace/fabui-design/ui-components`) - 23 pure Angular components
 2. **Shared Feature Components** (`@hcworkspace/fabui-design/shared/feature`) - 7 custom domain components
 
 ---
 
-## Modusy UI Components (22 Components)
+## Modusy UI Components (23 Components)
 
 **Library:** `@hcworkspace/fabui-design/ui-components`  
 **Documentation:** [ui-components/README.md](./ui-components/README.md)
@@ -42,13 +42,14 @@ The FAB UI Design application uses two main component libraries:
 | **Loader** | `modus-wc-loader` | Spinner/loading indicator |
 | **Alert** | `modus-wc-alert` | Alert messages with types |
 
-### Navigation & Layout (3 components)
+### Navigation & Layout (4 components)
 
 | Component | Selector | Description |
 |-----------|----------|-------------|
 | **Tabs** | `modus-wc-tabs` | Tab navigation component |
 | **Accordion** | `modus-wc-accordion` | Expandable accordion sections |
 | **Collapse** | `modus-wc-collapse` | Collapsible content sections |
+| **Floating Toolbar** | `modus-wc-floating-toolbar` | Floating toolbar with customizable positioning |
 
 ### Overlays & Modals (2 components)
 
@@ -104,7 +105,8 @@ import {
   ModusWcTooltipComponent,
   ModusWcModalComponent,
   ModusWcAccordionComponent,
-  ModusWcCollapseComponent
+  ModusWcCollapseComponent,
+  ModusWcFloatingToolbarComponent
 } from '@hcworkspace/fabui-design/ui-components';
 ```
 
@@ -153,6 +155,7 @@ import {
 - `modus-wc-tabs` - Tab navigation
 - `modus-wc-accordion` - Accordion sections
 - `modus-wc-collapse` - Collapsible content
+- `modus-wc-floating-toolbar` - Floating toolbar with customizable positioning
 - `fabui-side-panel-header` - Side panel headers
 
 ### Overlays & Modals
@@ -230,8 +233,8 @@ See all components in action at the UI Components Demo page:
 
 ## Summary
 
-**Total Components:** 29
-- **Modusy Components:** 22 (pure Angular, Modus 2.0 API compatible)
+**Total Components:** 30
+- **Modusy Components:** 23 (pure Angular, Modus 2.0 API compatible)
 - **Shared Feature Components:** 7 (custom domain components)
 
 All components support:

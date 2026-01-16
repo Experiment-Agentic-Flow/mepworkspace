@@ -3,13 +3,21 @@
     <!-- Row container for Model Panel and Viewer (when BOM is at bottom, this takes remaining height) -->
     <div class="viewer-row-container">
       <!-- Model Panel (docked to left, includes Models, Assemblies, and Work Packages tabs) -->
+      <!-- Includes attached toolbar that slides with the panel -->
       <fabui-model-panel 
+        #modelPanel
         [mode]="'docked'"
         [position]="'left'"
-        (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
+        (opened)="modelPanelOpen.set(true)"
+        (closed)="modelPanelOpen.set(false)"
+        (modelVisibilityChanged)="onModelVisibilityChanged($event)"
+        (resizeChanged)="onModelPanelResizeChanged($event)" />
       
       <!-- Main viewer area (resizes with panels) -->
-      <div class="viewer-main-area" [class.bom-open]="bomPanelOpen()">
+      <div class="viewer-main-area" 
+           [class.bom-open]="bomPanelOpen()"
+           [class.animations-enabled]="viewerAnimationsEnabled()"
+           [style.margin-left.px]="viewerLeftMargin()">
         <!-- 3D Viewer with fabrication toolbar preset -->
         <tc-fab-viewer-3d
           #viewer
@@ -22,25 +30,20 @@
           toolbar-position="floating"
           fit-to-view="true">
         </tc-fab-viewer-3d>
-
-        <!-- Custom Toolbar - Top Left -->
-        <div class="custom-toolbar-layers">
-          <button 
-            class="custom-tool-button" 
-            [class.active]="modelPanel?.isOpen() ?? false"
-            title="Project Data"
-            (click)="onLayersButtonClick()">
-            <i class="modus-icons">master_data</i>
-          </button>
-          
-          <button 
-            class="custom-tool-button" 
-            [class.active]="bomPanelOpen()"
-            title="Bill of Materials"
-            (click)="onBomButtonClick()">
-            <i class="modus-icons">clipboard_planning</i>
-          </button>
-        </div>
+        
+        <!-- Top-Right Toolbar (BOM button) -->
+        <modus-wc-floating-toolbar
+          class="top-right-toolbar"
+          [items]="topRightToolbarItems()"
+          position="top-right"
+          orientation="vertical"
+          [compact]="true"
+          [showLabels]="false"
+          [draggable]="false"
+          [offsetX]="8"
+          [offsetY]="8"
+          (itemClick)="onTopRightToolbarItemClick($event)">
+        </modus-wc-floating-toolbar>
       </div>
     </div>
     
