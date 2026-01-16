@@ -149,35 +149,29 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   }
 
   drawPathwayRoute(pathwayId: string) {
-    const pathwayRoutes = this.allRoutes().map((routesPerStartPoint) => {
-      return routesPerStartPoint.find((route) => route.pathwayId === pathwayId);
+    const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
+      return routesPerStartPoint.find((route) => route.pathwayId === pathwayId).points;
     });
-    pathwayRoutes.forEach((route) => {
-      this.lengthTakeoffProcessor.createGroup(route.points, 'commit');
-    });
+    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
 
     this.hide();
   }
 
   drawOrthogonalRoute() {
-    const orthogonalRoutes = this.allRoutes().map((routesPerStartPoint) => {
-      return routesPerStartPoint.find((route) => !route.pathwayId);
+    const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
+      return routesPerStartPoint.find((route) => !route.pathwayId).points;
     });
-    orthogonalRoutes.forEach((route) => {
-      this.lengthTakeoffProcessor.createGroup(route.points, 'commit');
-    });
+    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
 
     this.hide();
   }
 
   drawDirectRoute() {
-    const directRoutes = this.allRoutes().map((routesPerStartPoint) => [
+    const pointsArr = this.allRoutes().map((routesPerStartPoint) => [
       routesPerStartPoint[0].startPointCoords,
       this.autoBranchingRoutesInfo().endpointCoords,
     ]);
-    directRoutes.forEach((route) => {
-      this.lengthTakeoffProcessor.createGroup(route, 'commit');
-    });
+    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
 
     this.hide();
   }

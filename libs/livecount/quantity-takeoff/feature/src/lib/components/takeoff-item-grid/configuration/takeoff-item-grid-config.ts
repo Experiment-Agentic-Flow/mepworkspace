@@ -76,7 +76,11 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    // Initialize item types with translated display names for dropdown
+    this.itemTypes = this.quantityTakeoffService.getItemTypes().map((item) => ({
+      id: item.id,
+      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${item.name}`),
+    }));
     this.quantityTakeoffItemDetailColumns = [
       this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,

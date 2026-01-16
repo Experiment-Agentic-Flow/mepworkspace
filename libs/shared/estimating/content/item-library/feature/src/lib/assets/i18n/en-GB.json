@@ -79,7 +79,8 @@
     "catalogNumber": "Catalogue Number",
     "priceQuantity": "Price Unit",
     "laborQuantity": "Labour Unit",
-    "priceCode": "Price Code"
+    "priceCode": "Price Code",
+    "priceCodeMaxLengthError": "Value must be less than 20 characters."
   },
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",

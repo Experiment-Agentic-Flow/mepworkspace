@@ -58,6 +58,14 @@
   padding: 0px 0px 0px 0px;
 }
 
+.items-container-wbs-height {
+  height: calc(100vh - 245px);
+}
+
+.items-container-height {
+  height: calc(100vh - 300px);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

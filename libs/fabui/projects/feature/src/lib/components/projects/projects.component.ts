@@ -839,6 +839,14 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.projectsFacade.createProject(project);
   }
 
+
+  openWizardPage(): void {
+    this.router.navigate(['/projects/edit/wizard']);
+  }
+
+
+
+
   // Legacy method - keeping for compatibility
   isFormValid(): boolean {
     return this.validateForm();
