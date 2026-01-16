@@ -23,11 +23,12 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 2. Search for similar implementations and lightweight experiments.
 
 3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
-   - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
-   - Apply Spike variant instructions (include sample request/response examples for validation)
+   - Use `.github/agents/backend-service-discovery.agent.md` agent
+   - Invoke via `runSubagent()` with "Backend Service Discovery" description
+   - **Apply Spike variant**: Add sample request/response and rate limit customization per agent Integration section
    - Embed complete "Backend Service Dependencies" section in Technical Context
    - On unavailability: Document limitation and flag for manual API review
-   - **Reference**: `.github/instructions/backend-discovery-invocation.instructions.md`
+   - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
 4. Produce an experiments plan with timeboxed tasks and measurable success criteria.
 

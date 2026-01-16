@@ -13,6 +13,18 @@ Specialized agent for discovering backend service APIs and extracting complete A
 
 API discovery, Swagger/OpenAPI specification retrieval, DTO/interface extraction, authentication requirements, endpoint documentation.
 
+## When to Invoke
+
+This agent is **REQUIRED** for features that involve any of:
+
+- ✅ Data read/write operations to backend APIs
+- ✅ DTO/schema modifications
+- ✅ New data models or entity types
+- ✅ Database migrations or schema updates
+- ✅ Changes to API request/response structures
+
+**Skip** for UI-only changes (routing, styling, local component state, component refactoring without data layer impact).
+
 ## Scope
 
 Operates over: `tokens.ts` files in data-access libraries, backend service URLs, Swagger/OpenAPI endpoints, API specifications.
@@ -368,28 +380,63 @@ This agent is invoked by Tech Researcher variants in Step 3: Backend Service Dis
 - `tech-researcher-epic.agent.md` (Step 3)
 - `tech-researcher-spike.agent.md` (Step 3)
 
-**Invocation Pattern** (per `.github/agents/_shared/subagent-invocation-guide.md`):
+### Invocation Pattern (per `.github/agents/_shared/subagent-invocation-guide.md`)
+
+**Standard Template** (Story/Task):
 
 ```typescript
-// Example invocation with error handling
 let backendServices: string;
 try {
   backendServices = await runSubagent({
     description: "Backend Service Discovery",
-    prompt: `Discover backend services required for: {feature description}. 
-             Affected libraries: {affected libs}. 
-             Return complete "Backend Service Dependencies" section with real Swagger data, 
-             including service URLs, endpoints, DTOs, and authentication requirements.`
+    prompt: `Discover backend services required for: {FEATURE_DESCRIPTION}.
+             Affected libraries: {LIST_OF_AFFECTED_LIBS}.
+             Return complete "Backend Service Dependencies" section with:
+             - Service names and versions
+             - Environment-specific URLs (dev/stg/prod)
+             - Relevant endpoints (path, method, request/response schemas)
+             - Authentication requirements (token type, scopes)
+             - Data models/DTOs from Swagger specs (exact field names and types)
+             - Sample request/response examples`
   });
-  // Embed result in Technical Context
   const technicalContext = `...\n${backendServices}\n...`;
 } catch (error) {
-  // Handle discovery failure per error-handling-guidelines.md
-  // Return error report with remediation steps (service availability, OAuth, manual review)
+  // Handle failure per error-handling-guidelines.md
 }
 ```
 
-For detailed invocation guidance, error handling patterns, and output integration, see `.github/agents/_shared/subagent-invocation-guide.md` and `.github/agents/_shared/error-handling-guidelines.md`.
+### Variant-Specific Customizations
+
+#### For Epic Features
+
+Add to prompt:
+
+```
+Include services across ALL milestone phases:
+- Identify which services are needed per milestone
+- Flag any service dependency that blocks milestone progression  
+- Include any schema evolution needed across milestones
+```
+
+#### For Spike/Research Tasks
+
+Add to prompt:
+
+```
+Include sample request/response examples for validation:
+- Provide curl commands or test payloads for each endpoint
+- Include example data models with real field values (not placeholders)
+- Specify authentication setup for experiments (dev environment credentials)
+- Document any rate limits or quotas affecting spike experiments
+```
+
+### Output Integration
+
+1. Embed entire returned "Backend Service Dependencies" section verbatim in Technical Context
+2. On success: Proceed to next step; section becomes reference for developers
+3. On unavailability: Document limitation with error details; flag as requiring manual API documentation review; proceed with limitation note
+
+For detailed invocation guidance and output integration, see `.github/agents/_shared/subagent-invocation-guide.md` and `.github/agents/_shared/error-handling-guidelines.md`.
 
 ## Constraints
 

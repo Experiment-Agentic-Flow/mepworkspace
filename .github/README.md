@@ -32,7 +32,6 @@ This directory contains:
 ├── instructions/                                     # Documented workflows & standards
 │   ├── nx.instructions.md                            # Nx architecture, layering, conventions
 │   ├── security.instructions.md                      # Security practices & threat patterns
-│   ├── backend-discovery-invocation.instructions.md  # Standardized Backend Service Discovery
 │   └── workspace-context.instructions.md             # Workspace structure & naming conventions
 ├── prompts/                                          # Code templates & snippets
 │   ├── create-prd.prompt.md                          # AI-powered PRD generation workflow
