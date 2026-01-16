@@ -15,27 +15,36 @@
   }
 }
 
+// Row container for Model Panel and Viewer (wraps them when BOM is at bottom)
+.viewer-row-container {
+  flex: 1; // Takes remaining space (when BOM is at bottom, this excludes BOM height)
+  display: flex;
+  flex-direction: row; // Model Panel and Viewer side-by-side
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .viewer-main-area {
   flex: 1; // Takes remaining space
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: visible; // Allow gizmo to be visible
-  min-width: 0; // Allow flexbox to shrink below content size
-  min-height: 0; // Allow flexbox to shrink below content size (for bottom panel)
+  min-width: 400px; // Minimum viewer width
+  min-height: 300px; // Minimum viewer height
   transition: flex 0.3s ease; // Smooth resize animation
 }
 
-// Override FloatingPanel to use flexbox layout instead of absolute positioning
+// Override SidePanel to use flexbox layout instead of absolute positioning
 // This makes the panel push the viewer instead of overlaying it
 .viewer-page-container {
-  modus-wc-floating-panel,
-  fabui-model-panel {
+  modus-wc-side-panel {
     // Make the component host element a flex item
     display: contents; // Make host element transparent to flexbox - children participate directly
     
     // Override absolute positioning - use relative positioning to be part of flex flow
-    ::ng-deep .modus-floating-panel {
+    ::ng-deep .modus-side-panel {
       position: relative !important; // Override absolute positioning
       top: auto !important;
       right: auto !important;
@@ -64,6 +73,34 @@
         &.position-top {
           position: relative !important; // Part of flex flow, pushes viewer
           width: 100% !important;
+        }
+      }
+    }
+  }
+}
+
+// Model Panel specific overrides (inside viewer-row-container)
+.viewer-row-container {
+  fabui-model-panel {
+    // Make the component host element a flex item
+    display: contents; // Make host element transparent to flexbox - children participate directly
+    
+    // Override absolute positioning - use relative positioning to be part of flex flow
+    ::ng-deep .modus-side-panel {
+      position: relative !important; // Override absolute positioning
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      display: flex !important; // Ensure it's a flex container
+      flex-direction: column !important;
+      flex-shrink: 0; // Don't shrink, maintain its width/height
+      height: 100% !important; // Take full height of viewer-row-container
+      
+      &.mode-docked {
+        &.position-left {
+          position: relative !important; // Part of flex flow, pushes viewer
+          height: 100% !important; // Full height of container
         }
       }
     }
@@ -316,7 +353,7 @@ tc-fab-viewer-3d {
       }
     }
     
-    // Settings panel container (floating panel on right side)
+    // Settings panel container (side panel on right side)
     // Target the div wrapper that contains SettingsPanel - use multiple selector strategies
     .fab-viewer-3d-container > div[style*="position: absolute"][style*="right"],
     .fab-viewer-3d-container > div[style*="position:absolute"][style*="right"],

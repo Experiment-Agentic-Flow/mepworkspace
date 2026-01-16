@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { ModusWcFloatingPanelComponent } from './floating-panel.component';
+import { ModusWcSidePanelComponent } from './side-panel.component';
 
-describe('ModusWcFloatingPanelComponent', () => {
-  let component: ModusWcFloatingPanelComponent;
-  let fixture: ComponentFixture<ModusWcFloatingPanelComponent>;
+describe('ModusWcSidePanelComponent', () => {
+  let component: ModusWcSidePanelComponent;
+  let fixture: ComponentFixture<ModusWcSidePanelComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ModusWcFloatingPanelComponent]
+      imports: [ModusWcSidePanelComponent]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ModusWcFloatingPanelComponent);
+    fixture = TestBed.createComponent(ModusWcSidePanelComponent);
     component = fixture.componentInstance;
     component.isOpen = signal(true);
     fixture.detectChanges();

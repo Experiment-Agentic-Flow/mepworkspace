@@ -4,12 +4,12 @@ import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fa
 import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords } from '../../interfaces/component-interfaces';
 
 /**
- * Custom Modus Floating Panel Component
+ * Custom Modus Side Panel Component
  * Unified panel component supporting both floating (absolute positioned) and docked (edge-attached) modes
  * 
  * Usage:
  * ```html
- * <modus-wc-floating-panel
+ * <modus-wc-side-panel
  *   mode="floating"
  *   position="left"
  *   [isOpen]="panelOpen"
@@ -19,17 +19,17 @@ import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords } from '../../
  *   [draggable]="true"
  *   (panelClose)="onClose()">
  *   <div>Panel content here</div>
- * </modus-wc-floating-panel>
+ * </modus-wc-side-panel>
  * ```
  */
 @Component({
-  selector: 'modus-wc-floating-panel',
+  selector: 'modus-wc-side-panel',
   standalone: true,
   imports: [CommonModule, SidePanelHeaderComponent],
-  templateUrl: './floating-panel.component.html',
-  styleUrls: ['./floating-panel.component.scss']
+  templateUrl: './side-panel.component.html',
+  styleUrls: ['./side-panel.component.scss']
 })
-export class ModusWcFloatingPanelComponent implements OnInit, OnDestroy {
+export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   // Inputs
   mode = input<PanelMode>('floating');
   position = input<PanelPosition>('left');
@@ -93,7 +93,7 @@ export class ModusWcFloatingPanelComponent implements OnInit, OnDestroy {
 
   // Computed properties
   panelClasses = computed(() => {
-    const classes: string[] = ['modus-floating-panel'];
+    const classes: string[] = ['modus-side-panel'];
     classes.push(`mode-${this.mode()}`);
     classes.push(`position-${this.position()}`);
     if (this.isCollapsed()) {
@@ -512,7 +512,7 @@ export class ModusWcFloatingPanelComponent implements OnInit, OnDestroy {
     let detachedUrl: string;
 
     if (this.detachedUrl() && this.detachedUrl()!.startsWith('/')) {
-      const panelId = this.panelId() || 'floating-panel';
+      const panelId = this.panelId() || 'side-panel';
       detachedUrl = `${baseUrl}${this.detachedUrl()}?detached=true&panel=${panelId}`;
     } else {
       detachedUrl = 'about:blank';
@@ -532,7 +532,7 @@ export class ModusWcFloatingPanelComponent implements OnInit, OnDestroy {
     ].join(',');
 
     // Open detached window
-    this.detachedWindow = window.open(detachedUrl, `FloatingPanel-${this.panelId() || 'default'}`, features);
+    this.detachedWindow = window.open(detachedUrl, `SidePanel-${this.panelId() || 'default'}`, features);
 
     if (!this.detachedWindow || this.detachedWindow.closed || typeof this.detachedWindow.closed === 'undefined') {
       console.error('Failed to open detached window (popup blocked?)');
@@ -591,7 +591,7 @@ export class ModusWcFloatingPanelComponent implements OnInit, OnDestroy {
   attachPanel(): void {
     if (window.opener) {
       // We're in the detached window, send message to parent
-      const panelId = this.panelId() || 'floating-panel';
+      const panelId = this.panelId() || 'side-panel';
       window.opener.postMessage({ type: 'ATTACH_REQUEST', source: panelId }, '*');
       window.close();
     } else if (this.detachedWindow && !this.detachedWindow.closed) {

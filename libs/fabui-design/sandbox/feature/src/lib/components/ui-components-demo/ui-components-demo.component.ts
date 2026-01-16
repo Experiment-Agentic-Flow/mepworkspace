@@ -23,7 +23,7 @@ import {
   ModusWcModalComponent,
   ModusWcAccordionComponent,
   ModusWcCollapseComponent,
-  ModusWcFloatingPanelComponent,
+  ModusWcSidePanelComponent,
   SelectOption,
   Tab,
 } from '@hcworkspace/fabui-design/ui-components';
@@ -33,7 +33,6 @@ import {
   FilterChangeEvent,
   FilterSelectAllEvent,
   ActiveFilterChip,
-  ResizableSidePanelComponent,
   SidePanelHeaderComponent,
   CardComponent
 } from '@hcworkspace/fabui-design/shared/feature';
@@ -67,10 +66,9 @@ import { ProjectListStatsComponent } from 'libs/fabui-design/projects/feature/sr
     ModusWcModalComponent,
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
-    ModusWcFloatingPanelComponent,
+    ModusWcSidePanelComponent,
     FilterPanelComponent,
     MiniSidenavComponent,
-    ResizableSidePanelComponent,
     SidePanelHeaderComponent,
     CardComponent,
     ProjectListStatsComponent,
@@ -110,7 +108,7 @@ export class UiComponentsDemoComponent {
         { id: 'collapse', label: 'Collapse', icon: '' },
         { id: 'modal', label: 'Modal', icon: '' },
         { id: 'tooltip', label: 'Tooltip', icon: '' },
-        { id: 'floating-panel', label: 'Floating Panel', icon: '' },
+        { id: 'side-panel', label: 'Side Panel', icon: '' },
         { id: 'tag-badge', label: 'Tag Badge', icon: '' },
         { id: 'label-badge', label: 'Label Badge', icon: '' },
         { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
@@ -123,8 +121,7 @@ export class UiComponentsDemoComponent {
       icon: 'widgets',
       children: [
         { id: 'side-panel-header', label: 'Side Panel Header', icon: '' },
-        { id: 'resizable-side-panel', label: 'Resizable Side Panel', icon: '' },
-        { id: 'floating-panel', label: 'Floating Panel', icon: '' },
+        { id: 'side-panel', label: 'Side Panel', icon: '' },
         { id: 'stat-cards', label: 'Stat Cards', icon: '' },
         { id: 'mini-sidenav', label: 'Mini Sidenav', icon: '' },
         { id: 'filter-panel', label: 'Filter Panel', icon: '' },
@@ -157,14 +154,13 @@ export class UiComponentsDemoComponent {
     { id: 'collapse', name: 'Collapse', category: 'atom' },
     { id: 'modal', name: 'Modal', category: 'atom' },
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
-    { id: 'floating-panel', name: 'Floating Panel', category: 'atom' },
+    { id: 'side-panel', name: 'Side Panel', category: 'atom' },
     { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
     { id: 'label-badge', name: 'Label Badge', category: 'atom' },
     { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
     { id: 'reactive-forms', name: 'Reactive Forms', category: 'atom' },
     // Molecules
     { id: 'side-panel-header', name: 'Side Panel Header', category: 'molecule' },
-    { id: 'resizable-side-panel', name: 'Resizable Side Panel', category: 'molecule' },
     { id: 'stat-cards', name: 'Stat Cards', category: 'molecule' },
     { id: 'mini-sidenav', name: 'Mini Sidenav', category: 'molecule' },
     { id: 'filter-panel', name: 'Filter Panel', category: 'molecule' },
@@ -245,13 +241,8 @@ export class UiComponentsDemoComponent {
   progressValue = signal(45);
 
   // Molecule demo state
-  resizablePanelOpen = signal(false);
-  resizablePanelLayout = signal<'top' | 'bottom' | 'left' | 'right'>('right');
-  resizablePanelWidth = signal(500);
-  resizablePanelHeight = signal(400);
 
   @ViewChild('demoModal') demoModal?: ModusWcModalComponent;
-  @ViewChild('resizablePanel') resizablePanel?: ResizableSidePanelComponent;
 
   // Tabs data
   tabs: Tab[] = [
@@ -478,91 +469,25 @@ export class UiComponentsDemoComponent {
     this.filterConfig.set({ ...config });
   }
 
-  // Resizable Panel handlers
-  onResizablePanelLayoutChange(layout: 'top' | 'bottom' | 'left' | 'right'): void {
-    this.resizablePanelLayout.set(layout);
-  }
-
-  onResizablePanelResize(event: { width?: number; height?: number; layout: 'top' | 'bottom' | 'left' | 'right' }): void {
-    if (event.width !== undefined) {
-      this.resizablePanelWidth.set(event.width);
-    }
-    if (event.height !== undefined) {
-      this.resizablePanelHeight.set(event.height);
-    }
-  }
-
-  toggleResizablePanel(): void {
-    this.resizablePanelOpen.update(open => !open);
-  }
-
-  onResizablePanelDetached(): void {
-    // Update detached state when panel is detached
-    this.resizablePanelIsDetached.set(true);
-    // Close the panel when detached
-    this.resizablePanelOpen.set(false);
-  }
-
-  onResizablePanelAttached(): void {
-    // Update detached state when panel is attached
-    this.resizablePanelIsDetached.set(false);
-    // Reopen the panel when attached
-    this.resizablePanelOpen.set(true);
-  }
-
   // Side Panel Header actions
   sidePanelHeaderActions = [
-    { icon: 'refresh', title: 'Refresh', action: () => this.onSidePanelRefresh() },
-    { icon: 'close', title: 'Close', action: () => this.onSidePanelClose() }
+    { icon: 'refresh', title: 'Refresh', action: () => this.onSidePanelHeaderRefresh() },
+    { icon: 'close', title: 'Close', action: () => this.onSidePanelHeaderClose() }
   ];
-
-  // Resizable Panel Header actions
-  resizablePanelHeaderActions = [
-    { 
-      icon: 'window_dock_undock', 
-      title: 'Open in new window', 
-      action: () => this.detachResizablePanel(),
-      show: () => !this.resizablePanelIsDetached()
-    },
-    { 
-      icon: 'close_fullscreen', 
-      title: 'Return to page', 
-      action: () => this.attachResizablePanel(),
-      show: () => this.resizablePanelIsDetached()
-    },
-    { icon: 'refresh', title: 'Refresh', action: () => alert('Panel refreshed') },
-    { icon: 'close', title: 'Close', action: () => this.toggleResizablePanel() }
-  ];
-
-  resizablePanelIsDetached = signal(false);
-
-  detachResizablePanel(): void {
-    // Call detachPanel on the resizable-side-panel component
-    if (this.resizablePanel) {
-      (this.resizablePanel as any).detachPanel();
-    }
-  }
-
-  attachResizablePanel(): void {
-    // Call attachPanel on the resizable-side-panel component
-    if (this.resizablePanel) {
-      (this.resizablePanel as any).attachPanel();
-    }
-  }
 
   sidePanelHeaderActionsNoBadge = [
-    { icon: 'settings', title: 'Settings', action: () => this.onSidePanelSettings() }
+    { icon: 'settings', title: 'Settings', action: () => this.onSidePanelHeaderSettings() }
   ];
 
-  onSidePanelRefresh(): void {
+  onSidePanelHeaderRefresh(): void {
     alert('Refresh clicked');
   }
 
-  onSidePanelClose(): void {
+  onSidePanelHeaderClose(): void {
     alert('Close clicked');
   }
 
-  onSidePanelSettings(): void {
+  onSidePanelHeaderSettings(): void {
     alert('Settings clicked');
   }
 
@@ -630,34 +555,30 @@ export class UiComponentsDemoComponent {
     },
   ]);
 
-  // Floating Panel Demo State
-  floatingPanelOpen = signal(false);
-  floatingPanelMode = signal<'floating' | 'docked'>('floating');
-  floatingPanelPosition = signal<'top' | 'bottom' | 'left' | 'right'>('left');
-  floatingPanelWidth = signal(400);
-  floatingPanelHeight = signal(500);
-  floatingPanelCollapsed = signal(false);
+  // Side Panel Demo State
+  sidePanelOpen = signal(false);
+  sidePanelMode = signal<'floating' | 'docked'>('floating');
+  sidePanelPosition = signal<'top' | 'bottom' | 'left' | 'right'>('left');
+  sidePanelWidth = signal(400);
+  sidePanelHeight = signal(500);
+  sidePanelCollapsed = signal(false);
 
-  toggleFloatingPanel(): void {
-    this.floatingPanelOpen.set(!this.floatingPanelOpen());
+  toggleSidePanel(): void {
+    this.sidePanelOpen.set(!this.sidePanelOpen());
   }
 
-  onFloatingPanelClose(): void {
-    this.floatingPanelOpen.set(false);
+  onSidePanelClose(): void {
+    this.sidePanelOpen.set(false);
   }
 
-  onFloatingPanelCollapse(collapsed: boolean): void {
-    this.floatingPanelCollapsed.set(collapsed);
+  onSidePanelCollapse(collapsed: boolean): void {
+    this.sidePanelCollapsed.set(collapsed);
   }
 
-  onFloatingPanelSizeChange(size: { width?: number; height?: number }): void {
-    if (size.width) this.floatingPanelWidth.set(size.width);
-    if (size.height) this.floatingPanelHeight.set(size.height);
+  onSidePanelSizeChange(size: { width?: number; height?: number }): void {
+    if (size.width) this.sidePanelWidth.set(size.width);
+    if (size.height) this.sidePanelHeight.set(size.height);
   }
 
-  floatingPanelHeaderActions = [
-    { icon: 'close', title: 'Close', action: () => this.onFloatingPanelClose() }
-  ];
-
-  floatingPanelAllowDetach = signal(true); // Enable by default for demo
+  sidePanelAllowDetach = signal(true); // Enable by default for demo
 }

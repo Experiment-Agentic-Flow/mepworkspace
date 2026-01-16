@@ -16,6 +16,7 @@ export * from './lib/services/fabui-3d-viewer.service';
 export * from './lib/services/assembly';
 export * from './lib/services/tag-standards.service';
 export * from './lib/services/trimble-materials.service';
+export * from './lib/services/panel-coordination.service';
 
 // Models
 export * from './lib/models/project.model';
