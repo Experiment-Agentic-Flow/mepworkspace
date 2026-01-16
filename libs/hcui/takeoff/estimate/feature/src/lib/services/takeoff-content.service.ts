@@ -96,6 +96,9 @@ export class TakeoffContentService {
       assemblyProperties: {
         itemFrequency: contentItem.assemblyItemFrequency,
         itemQuantity: contentItem.quantity,
+        ...(contentItem.assemblyItemCalculationBase != null && {
+          calculationBase: contentItem.assemblyItemCalculationBase,
+        }),
       },
 
       netPrice: contentItem.netPrice,

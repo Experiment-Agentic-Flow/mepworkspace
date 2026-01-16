@@ -1,17 +1,16 @@
 import { Injectable } from '@angular/core';
+import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { ReplaceAssemblyComponent } from '@hcworkspace/takeoff/estimate/model';
-
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemMapper {
   /**
-   * Maps an EstimateLineItem to a ReplaceAssemblyComponent
+   * Maps an EstimateLineItem to a NewAssemblyComponent
    * @param lineItem The source EstimateLineItem to map
-   * @returns The mapped ReplaceAssemblyComponent
+   * @returns The mapped NewAssemblyComponent
    */
-  mapEstimateLineItemToReplaceAssemblyComponent(lineItem: EstimateLineItem): ReplaceAssemblyComponent {
+  mapEstimateLineItemToNewAssemblyComponent(lineItem: EstimateLineItem): NewAssemblyComponent {
     return {
       // Component base properties
       catalog: lineItem.catalog,

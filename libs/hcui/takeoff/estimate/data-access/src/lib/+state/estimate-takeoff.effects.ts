@@ -10,8 +10,9 @@ import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { ReplaceAssemblyComponent, ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
+import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
+import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -223,8 +224,8 @@ export class EstimateTakeoffEffects {
         const selectedAssemblyUpdate = { ...action.selectedReplacementAssembly };
         const originalAssembly = action.assemblyToReplace;
 
-        const replaceAssemblyComponents: ReplaceAssemblyComponent[] = selectedAssemblyUpdate.children.map((item) =>
-          this.estimateLineItemMapper.mapEstimateLineItemToReplaceAssemblyComponent(item)
+        const replaceAssemblyComponents: NewAssemblyComponent[] = selectedAssemblyUpdate.children.map((item) =>
+          this.estimateLineItemMapper.mapEstimateLineItemToNewAssemblyComponent(item)
         );
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
