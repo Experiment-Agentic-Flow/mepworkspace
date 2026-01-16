@@ -18,7 +18,7 @@ describe('EstimateLineItemMapper', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('mapEstimateLineItemToReplaceAssemblyComponent', () => {
+  describe('mapEstimateLineItemToNewAssemblyComponent', () => {
     it('should map all properties correctly', () => {
       const lineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
@@ -62,7 +62,7 @@ describe('EstimateLineItemMapper', () => {
         },
       };
 
-      const result = service.mapEstimateLineItemToReplaceAssemblyComponent(lineItem);
+      const result = service.mapEstimateLineItemToNewAssemblyComponent(lineItem);
 
       expect(result).toEqual({
         catalog: Catalog.Custom,
@@ -123,7 +123,7 @@ describe('EstimateLineItemMapper', () => {
         wbsMetadata: {},
       };
 
-      const result = service.mapEstimateLineItemToReplaceAssemblyComponent(lineItem);
+      const result = service.mapEstimateLineItemToNewAssemblyComponent(lineItem);
 
       expect(result.catalogNumber).toBeUndefined();
       expect(result.color).toBeUndefined();
