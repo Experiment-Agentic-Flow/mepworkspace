@@ -27,6 +27,16 @@
 }
 
 ::ng-deep #wbsCostAllocationGrid {
+  .dx-data-row td:first-child {
+    padding-right: 0;
+  }
+
+  .dx-data-row td[aria-label*="Contains Takeoffs"] {
+    color: colors.$col_green;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
   .dx-datagrid-total-footer {
     position: relative;
 
