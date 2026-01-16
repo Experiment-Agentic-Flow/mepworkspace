@@ -17,6 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTool, MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -136,7 +137,7 @@ describe('CanvasComponent', () => {
     component.detachedMode = false;
     component.canvasLayoutElement = {} as HTMLElement;
 
-    setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
+    setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewport').mockImplementation();
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
@@ -327,9 +328,9 @@ describe('CanvasComponent', () => {
     expect(component.currentViewport.width).toEqual(4242);
   }));
 
-  it('onCanvasResize() should respond to window resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
+  it('onCanvasContainerResize() should respond to window resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
     createComponent();
-    component.onCanvasResize();
+    component.onCanvasContainerResize();
 
     flush();
     fixture.detectChanges();
@@ -338,14 +339,26 @@ describe('CanvasComponent', () => {
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
   }));
 
-  it('handleResize() should respond to canvas resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
-    createComponent().handleResize();
+  it('onCanvasContextLost() should log an error message with the canvas id', () => {
+    createComponent();
+
+    const testEvent = { target: { id: 'test-canvas-id' } as HTMLElement as EventTarget } as Event;
+    component.onCanvasContextLost(testEvent);
+
+    expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Canvas context lost for test-canvas-id.');
+  });
+
+  it('onCanvasContextRestored() should reset canvas viewport', fakeAsync(() => {
+    createComponent();
+
+    const testEvent = { target: { id: 'test-canvas-id' } as HTMLElement as EventTarget } as Event;
+    component.onCanvasContextRestored(testEvent);
 
     flush();
     fixture.detectChanges();
 
+    expect(TestBed.inject(Logger).log).toHaveBeenCalledWith('Canvas context restored for test-canvas-id.');
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
-    expect(calcCanvasSizeSpy).toHaveBeenCalled();
   }));
 
   it('calculateCanvasSize() should return height and width values', () => {
@@ -364,12 +377,12 @@ describe('CanvasComponent', () => {
     expect(result.width).toEqual(4242);
   });
 
-  it('setCanvasViewPort() should set a viewport value and call setViewport()', () => {
+  it('setCanvasViewport() should set a viewport value and call setViewport()', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     component.canvasLayoutElement = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 } as HTMLElement;
 
-    component.setCanvasViewPort();
+    component.setCanvasViewport();
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
