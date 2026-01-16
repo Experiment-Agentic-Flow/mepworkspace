@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   AssemblyType,
+  CalculationBaseType,
   Catalog,
   ContentItem,
   ContentItemSize,
@@ -284,7 +285,7 @@ describe('TakeoffContentService', () => {
                   ...getMockContentItem(),
                   quantity: 0,
                   catalog: Catalog.Assemblies,
-                  children: [{ ...getMockContentItem() }],
+                  children: [{ ...getMockContentItem(), assemblyItemCalculationBase: CalculationBaseType.Length  }],
                 });
               },
             },
@@ -321,6 +322,7 @@ describe('TakeoffContentService', () => {
                   assemblyProperties: {
                     itemFrequency: getMockContentItem().assemblyItemFrequency,
                     itemQuantity: 1,
+                    calculationBase: CalculationBaseType.Length,
                   },
                   priceOrigin: PriceOrigin.CompanyDiscounted,
                   discountMultiplier: 0.5,
