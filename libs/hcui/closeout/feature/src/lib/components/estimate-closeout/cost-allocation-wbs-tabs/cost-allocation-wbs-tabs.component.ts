@@ -24,20 +24,6 @@ interface TabChangeEvent extends CustomEvent {
   detail: string;
 }
 
-/**
- * Cost Allocation WBS Tabs Component
- *
- * Displays Work Breakdown Structure (WBS) tabs with a data grid for allocating costs.
- *
- * Features:
- * - Tab navigation for different WBS structures (Area, Phase, System)
- * - Multi-select grid with breakdown items
- * - Editable percentage and amount columns
- * - Read-only "Contains Takeoffs" indicator with checkmark symbol
- * - Currency support ($ for NA, £ for UK)
- * - Persistent tab selection via localStorage
- */
-
 @Component({
   selector: 'mep-cost-allocation-wbs-tabs',
   templateUrl: './cost-allocation-wbs-tabs.component.html',
@@ -52,7 +38,7 @@ interface TabChangeEvent extends CustomEvent {
   providers: [
     CostAllocationWbsGridConfig,
     CostAllocationWbsGridColumnDefinition
-  ]
+  ],
 })
 export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;

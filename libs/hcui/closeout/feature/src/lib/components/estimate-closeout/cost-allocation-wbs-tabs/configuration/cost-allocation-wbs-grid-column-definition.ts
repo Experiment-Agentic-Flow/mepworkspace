@@ -38,7 +38,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private getBreakdownColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'breakdown',
-      caption: this.translocoService.translate('Breakdown'),
+      caption: 'Breakdown',
       allowEditing: false,
       allowFiltering: false,
       allowSorting: false
@@ -85,17 +85,17 @@ export class CostAllocationWbsGridColumnDefinition {
   private getContainsTakeoffsColumn(): MEPColumnOptions {
     const column = createColumnOptions({
       dataField: 'containsTakeoffs',
-      caption: this.translocoService.translate('Contains Takeoffs'),
+      caption: 'Contains Takeoffs',
       allowEditing: false,
       alignment: 'center',
       allowFiltering: false,
       allowSorting: false,
-      width: 150
+      width: 150,
+      customizeText: (cellInfo: any) => {
+        return cellInfo.value ? '✓' : '';
+      }
     });
 
-    return {
-      ...column,
-      cellTemplate: 'takeoffsCellTemplate'
-    } as any;
+    return column;
   }
 }

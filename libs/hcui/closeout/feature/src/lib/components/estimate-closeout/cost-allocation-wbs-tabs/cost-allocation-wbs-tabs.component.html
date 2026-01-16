@@ -1,7 +1,6 @@
 <div class="wbs-tabs-container">
   <modus-tabs
     [tabs]="translatedTabs()"
-    size="small"
     (tabChange)="onTabChange($event)"
   ></modus-tabs>
 
@@ -12,11 +11,6 @@
           id="wbsCostAllocationGrid"
           [gridOptions]="gridOptions"
         >
-          <div *dxTemplate="let cell of 'takeoffsCellTemplate'">
-            @if (cell.data.containsTakeoffs) {
-              <span class="takeoffs-indicator" title="Contains Takeoffs">✓</span>
-            }
-          </div>
         </mep-grid>
       </div>
     }

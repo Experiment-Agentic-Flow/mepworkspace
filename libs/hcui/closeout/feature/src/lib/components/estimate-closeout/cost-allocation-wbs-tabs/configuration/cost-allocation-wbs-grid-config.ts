@@ -51,30 +51,30 @@ export class CostAllocationWbsGridConfig {
         totalItems: [
           {
             column: 'breakdown',
-            summaryType: 'custom',
+            summaryType: 'count',
             customizeText: () => {
               const amount = getToBeDistributedAmount();
               const formatted = amount.toFixed(2);
-              return this.translocoService.translate('To be distributed') + ': ' + currencySymbol() + formatted;
+              return 'To be distributed: ' + currencySymbol() + formatted;
             },
             alignment: 'right',
             cssClass: 'allocation-summary-text'
           },
           {
             column: 'percentage',
-            summaryType: 'custom',
+            summaryType: 'count',
             customizeText: () => '',
             cssClass: 'summary-cell-empty'
           },
           {
             column: 'amount',
-            summaryType: 'custom',
+            summaryType: 'count',
             customizeText: () => '',
             cssClass: 'summary-cell-empty'
           },
           {
             column: 'containsTakeoffs',
-            summaryType: 'custom',
+            summaryType: 'count',
             customizeText: () => '',
             cssClass: 'summary-cell-empty'
           }
