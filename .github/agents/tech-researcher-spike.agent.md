@@ -34,11 +34,51 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 
 5. Return Technical Context and recommended next steps (Stories/Tasks) — do NOT create Jira issues by default.
 
-6. **Validation Gate** (**REQUIRED** - Pre-PRD Check):
-   - Use template from `.github/agents/_shared/validation-gate.template.md`
-   - Verify backend service documentation is accurate and complete (not templated/assumed)
-   - On validation failure: STOP, report specific issues, exit with remediation steps
-   - On validation success: Proceed to PRD Writer (Spike)
+6. **Pre-Output Validation Gate (Spike Variant)**:
+
+**Purpose**: Ensure backend API contracts are documented for spike experiments before Technical Context is returned to PRD Writer.
+
+See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
+
+### Spike-Specific Validation Checklist
+
+Before outputting Technical Context, confirm:
+
+✅ **Backend contract documentation** (if spike involves testing APIs):
+- "Backend Service Dependencies" section exists with real Swagger specs
+- Sample request/response payloads documented (from Swagger examples or spec)
+- Authentication requirements clearly stated
+- Rate limits and quota information included
+- Deprecated fields or version considerations noted
+
+✅ **Experiment setup clarity**:
+- Environment URLs specified (dev/stg/prod)
+- Test data requirements documented
+- Known failure modes and edge cases from Swagger documented
+- Version constraints identified
+
+✅ **No assumptions**:
+- No templated data in API documentation
+- All capabilities verified against actual Swagger specs
+- Backend constraints documented (not assumed)
+
+### Validation Failures (ABORT if any occur)
+
+❌ Spike requires backend API testing but "Backend Service Dependencies" missing
+❌ API documentation contains templated/assumed data instead of real Swagger
+❌ Sample payloads appear fabricated (generic names, no Swagger reference)
+❌ Swagger fetch failed but NOT documented as blocker
+
+**On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
+
+### Non-Negotiable Requirement
+
+Spike Technical Context output MUST include EITHER:
+1. Evidence of real Swagger validation (spec URL + documented findings, sample payloads), OR
+2. Explicit statement "No backend services involved"
+
+No assumptions about API behavior or data models are acceptable. Spike success depends on accurate backend contract knowledge.
+
 
 ## Example Snippet (how to call Subagent for Spike Planning)
 
@@ -76,3 +116,53 @@ See `.github/agents/_shared/subagent-invocation-guide.md` for invocation best pr
 		- Authentication setup for testing
 		- Sample request/response examples
 
+
+4. **Document spike-specific conclusions**:
+   - "Backend endpoint supports {feature}" → Spike confirms feasibility
+   - "Backend REQUIRES {specific field/format}" → Spike validates compatibility
+   - "Backend has {limitation}" → Spike identifies constraints
+   - "Endpoint behavior differs from docs" → Spike documents discrepancy
+
+### If ALL checkboxes are FALSE: No Backend Validation Needed
+
+**Document this explicitly**:
+```markdown
+## Backend Service Dependencies
+
+**Analysis**: This spike does NOT involve backend API validation.
+- No HTTP service interactions required
+- No backend endpoint testing needed
+- Research is frontend/framework focused
+```
+
+### Hard Stop: What If You Skip This for Spike?
+
+❌ **SPIKE WILL VALIDATE WRONG ASSUMPTIONS** → Wastes spike timebox
+
+**Why this is critical for Spikes**:
+- Spike success depends on accurate backend contract knowledge
+- Wrong assumptions waste precious investigation hours
+- Spike might validate against outdated API docs
+- Results could be invalidated by backend changes
+
+### Pre-Submission Verification
+
+Before returning Technical Context to PRD Writer (Spike), verify:
+
+- [ ] Swagger validation explicitly mentioned (or marked "N/A")
+- [ ] "Backend Service Dependencies" section present with sample data
+- [ ] Sample request/response payloads documented for spike experiments
+- [ ] Rate limits and quotas specified (if relevant)
+- [ ] No assumptions made about backend behavior—all based on Swagger spec
+- [ ] Swagger spec URL documented
+- [ ] All findings based on actual API contract, not guesses
+
+### Non-Negotiable for Spikes
+
+If your Technical Context does NOT include either:
+1. Evidence of Swagger validation (spec URL + findings), OR
+2. Explicit statement "No backend services involved"
+
+**You MUST go back and run Backend Service Discovery.**
+
+This is not optional. Spike success depends on accurate backend contract knowledge.

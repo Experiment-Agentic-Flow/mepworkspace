@@ -61,11 +61,8 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 7. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
 
-8. **Validation Gate** (**REQUIRED** - Pre-PRD Check):
-   - Use template from `.github/agents/_shared/validation-gate.template.md`
-   - Verify backend service documentation is accurate and complete (not templated/assumed)
-   - On validation failure: STOP, report specific issues, exit with remediation steps
-   - On validation success: Proceed to PRD Writer
+8. **Pre-Output Validation Gate (REQUIRED - Swagger Validation Check)**:
+   - See Section 8 below
 
 ## User Interaction Policy
 
@@ -93,97 +90,52 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 **Requirement Brief unavailable**: Do NOT abort. Use semantic search and workspace structure for fallback. Annotate sections based on fallback mapping.
 - **Missing tools**: Use `nx_mcp` alternatives or manual instruction file references. Document fallback approach.
 - **Missing file paths**: Annotate as "to be created" with justification.
-- **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patter
+- **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for pattern
 - Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed. If context is insufficient, reference relevant instruction files and workspace conventions.
 
 ## Failure Handling & Rules
-
 
 - If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.
 - If `nx_mcp` tools are unavailable, record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/instructions/nx.instructions.md` and workspace structure.
 - Always return a Technical Context section, even if some subsections are partial or based on fallback strategies. Clearly annotate which sections are based on fallback/manual mapping.
 - Do NOT modify code in this step — produce a plan only.
 
-## Example Snippet (how to call Plan Agent)
+---
 
-```
-runSubagent({
-  description: "Plan Agent: create implementation plan",
-  prompt: `Consume Requirement Brief: <brief text>. Output: ordered actionable steps, exact file paths to create/modify, suggested nx generator commands (npx nx g ...), estimated effort (hours) and risk notes.`
-})
-```
+## 8. Pre-Output Validation Gate
 
-## Example Snippets
-- Success:
-```markdown
-# Technical Context: New Feature
+**Purpose**: Ensure backend service documentation is accurate and complete before Technical Context is returned to PRD Writer.
 
-## Impacted Components
-- libs/example/feature/README.md
+See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 
-## Proposed Changes
-### ExampleComponent
-- Description of changes
-- File: `libs/example/feature/src/lib/example.component.ts`
+### Quick Validation Checklist
 
-## Plan Agent Output
-```text
-[Plan Agent raw output here]
-```
+Before outputting Technical Context, confirm:
 
-## Security Considerations
-- [Consideration 1]
+✅ **If feature requires backend services** (reads/writes data, modifies DTOs, changes schemas):
+- "Backend Service Dependencies" section exists in Technical Context
+- Section contains real Swagger data (actual field names, types, endpoints from spec)
+- No templated/assumed data (e.g., `{field}: {type}` or placeholder syntax)
+- Swagger reference links included
+- If Swagger fetch failed: documented as blocker with error details
 
-## Feasibility Analysis
-- Complexity: Medium
-- Risks: [list]
-```
-- Failure:
-```markdown
-Error: Unable to analyze workspace due to missing Requirement Brief or nx_mcp tools. Please check inputs and try again.
-```
+✅ **If feature does NOT require backend services** (UI-only, routing, styling, refactoring):
+- No backend validation required
+- Explicitly document: "No backend services involved"
 
-## Output Format: Technical Context
+### Validation Failures (ABORT if any occur)
 
-The output must be a structured Markdown document. Include a "Plan Agent Output" subsection with the raw plan text verbatim.
+❌ Backend service required but "Backend Service Dependencies" section missing
+❌ Section contains templated/assumed data instead of real Swagger output
+❌ Endpoint paths or schemas appear fabricated (no Swagger reference)
+❌ Swagger fetch failed but NOT documented as blocker
 
-```markdown
-# Technical Context: [Feature Name]
+**On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
 
-## Impacted Components
+### Non-Negotiable Requirement
 
-- libs/example/feature/README.md
+Technical Context output MUST include EITHER:
+1. Evidence of real Swagger validation (spec URL + documented findings), OR
+2. Explicit statement "No backend services involved"
 
-## Proposed Changes
-
-### ExampleComponent
-
-- Description of changes
-- File: `libs/example/feature/src/lib/example.component.ts`
-
-## Plan Agent Output
-
-```text
-[Plan Agent raw output here]
-```
-
-## Security Considerations
-
-- [Consideration 1]
-
-## Feasibility Analysis
-
-- Complexity: Medium
-- Risks: [list]
-```
-
-## Constraints
-
-- Be specific with file paths and component names.
-- Verify that referenced files actually exist before including them as "impacted" (if uncertain, annotate as "may be impacted").
-- Do not write production code — the Tech Researcher provides the plan and references only.
-
-## Workspace Policy References
-- See `.github/prompts/create-prd.prompt.md` for PRD workflow and standards.
-- See `.github/instructions/nx.instructions.md` for Nx architecture and layering.
-- See `.github/instructions/security.instructions.md` for security requirements.
+No assumptions about backend capabilities are acceptable.
