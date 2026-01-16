@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild, signal, computed, inject, effect, CUSTOM_ELEMENTS_SCHEMA, DestroyRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, signal, inject, effect, CUSTOM_ELEMENTS_SCHEMA, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -57,14 +57,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   currencySymbol = signal<string>('$');
   gridOptions!: MEPGridOptions;
 
-  translatedTabs = computed(() => {
-    const currentTabs = this.tabs();
-    return currentTabs.map(tab => ({
-      ...tab,
-      label: this.translocoService.translate(tab.labelKey)
-    }));
-  });
-
   constructor() {
 	  this.setupSubscriptions();
     effect(() => {
@@ -81,6 +73,16 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       .subscribe((symbol) => {
         this.currencySymbol.set(symbol);
       });
+  }
+
+  onTabClick(tabId: string): void {
+    const updatedTabs = this.tabs().map(tab => ({
+      ...tab,
+      active: tab.id === tabId
+    }));
+
+    this.tabs.set(updatedTabs);
+    this.activeTabId.set(tabId);
   }
 
   ngOnInit(): void {
