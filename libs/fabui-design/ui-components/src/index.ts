@@ -26,3 +26,4 @@ export * from './lib/components/modal/modal.component';
 export * from './lib/components/collapse/collapse.component';
 export * from './lib/components/accordion/accordion.component';
 export * from './lib/components/side-panel/side-panel.component';
+export * from './lib/components/floating-toolbar/floating-toolbar.component';

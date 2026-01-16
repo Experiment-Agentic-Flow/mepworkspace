@@ -33,7 +33,12 @@
   overflow: visible; // Allow gizmo to be visible
   min-width: 400px; // Minimum viewer width
   min-height: 300px; // Minimum viewer height
-  transition: flex 0.3s ease; // Smooth resize animation
+  // No transition by default - prevents animation on page load
+  
+  &.animations-enabled {
+    // Enable transitions only after initial render
+    transition: flex 0.3s ease, margin-left 0.3s ease-out;
+  }
 }
 
 // Override SidePanel to use flexbox layout instead of absolute positioning
@@ -80,31 +85,20 @@
 }
 
 // Model Panel specific overrides (inside viewer-row-container)
+// The model panel is now absolutely positioned and doesn't participate in flex layout
 .viewer-row-container {
+  position: relative; // Needed for absolute positioning of model panel
+  
   fabui-model-panel {
-    // Make the component host element a flex item
-    display: contents; // Make host element transparent to flexbox - children participate directly
-    
-    // Override absolute positioning - use relative positioning to be part of flex flow
-    ::ng-deep .modus-side-panel {
-      position: relative !important; // Override absolute positioning
-      top: auto !important;
-      right: auto !important;
-      bottom: auto !important;
-      left: auto !important;
-      display: flex !important; // Ensure it's a flex container
-      flex-direction: column !important;
-      flex-shrink: 0; // Don't shrink, maintain its width/height
-      height: 100% !important; // Take full height of viewer-row-container
-      
-      &.mode-docked {
-        &.position-left {
-          position: relative !important; // Part of flex flow, pushes viewer
-          height: 100% !important; // Full height of container
-        }
-      }
-    }
+    // Don't participate in flex layout - panel is absolutely positioned with its own sliding behavior
+    // Host styles in the component handle positioning (left: 8px, etc.)
   }
+}
+
+// Top-right toolbar positioning
+.top-right-toolbar {
+  z-index: 1000;
+  pointer-events: auto;
 }
 
 tc-fab-viewer-3d {

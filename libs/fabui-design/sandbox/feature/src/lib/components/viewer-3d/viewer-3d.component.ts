@@ -1,11 +1,11 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal, WritableSignal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { BomPanelComponent } from './components/bom-panel/bom-panel.component';
 import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { ModusWcSidePanelComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -17,7 +17,7 @@ import {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, ModusWcSidePanelComponent, BomPanelComponent],
+  imports: [CommonModule, ModelPanelComponent, ModusWcSidePanelComponent, BomPanelComponent, ModusWcFloatingToolbarComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -52,6 +52,43 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // BOM panel state
   bomPanelOpen = signal<boolean>(false);
   bomPanelLayout = signal<PanelPosition>('right');
+  
+  // Track model panel width and open state for layout purposes
+  modelPanelWidth = signal<number>(374); // Default width matches panel defaultWidth
+  modelPanelOpen = signal<boolean>(false);
+  viewerAnimationsEnabled = signal<boolean>(false); // Disabled on load, enabled after first render
+  
+  // Computed margin for viewer when model panel is open
+  // Toolbar always overlays the viewer (no margin for toolbar)
+  // Only add margin for the panel content when open
+  viewerLeftMargin = computed(() => {
+    if (this.modelPanelOpen()) {
+      // Only panel width + small gap - toolbar overlays
+      return this.modelPanelWidth() + 8;
+    }
+    // No margin when closed - toolbar overlays the viewer
+    return 0;
+  });
+  
+  // Top-right toolbar items (BOM button)
+  topRightToolbarItems = computed<FloatingToolbarItem[]>(() => [
+    {
+      id: 'clipboard-planning',
+      icon: 'clipboard_planning',
+      label: 'Bill of Materials',
+      tooltip: 'Bill of Materials',
+      active: this.bomPanelOpen()
+    }
+  ]);
+  
+  /**
+   * Handle top-right toolbar item click
+   */
+  onTopRightToolbarItemClick(item: FloatingToolbarItem): void {
+    if (item.id === 'clipboard-planning') {
+      this.onBomButtonClick();
+    }
+  }
   
   // Track viewer background color based on theme
   // Updated dynamically via ngAfterViewInit by reading CSS variable
@@ -276,6 +313,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       return;
     }
     
+    // Enable animations after initial render to prevent animation on page load
+    requestAnimationFrame(() => {
+      this.viewerAnimationsEnabled.set(true);
+    });
+    
     // Set initial background color based on current theme
     this.updateBackgroundColorFromTheme();
     
@@ -471,6 +513,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   
   onBomButtonClick(): void {
     this.bomPanelOpen.update(v => !v);
+  }
+
+  onModelPanelResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {
+    if (event.width) {
+      this.modelPanelWidth.set(event.width);
+    }
   }
   
   onBomLayoutToggled(layout: PanelPosition): void {

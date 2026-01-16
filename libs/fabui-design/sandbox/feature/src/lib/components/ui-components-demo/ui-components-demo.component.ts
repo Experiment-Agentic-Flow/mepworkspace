@@ -24,8 +24,12 @@ import {
   ModusWcAccordionComponent,
   ModusWcCollapseComponent,
   ModusWcSidePanelComponent,
+  ModusWcFloatingToolbarComponent,
   SelectOption,
   Tab,
+  FloatingToolbarItem,
+  ToolbarPosition,
+  ToolbarOrientation,
 } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FilterPanelComponent, 
@@ -67,6 +71,7 @@ import { ProjectListStatsComponent } from 'libs/fabui-design/projects/feature/sr
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
     ModusWcSidePanelComponent,
+    ModusWcFloatingToolbarComponent,
     FilterPanelComponent,
     MiniSidenavComponent,
     SidePanelHeaderComponent,
@@ -109,6 +114,7 @@ export class UiComponentsDemoComponent {
         { id: 'modal', label: 'Modal', icon: '' },
         { id: 'tooltip', label: 'Tooltip', icon: '' },
         { id: 'side-panel', label: 'Side Panel', icon: '' },
+        { id: 'floating-toolbar', label: 'Floating Toolbar', icon: '' },
         { id: 'tag-badge', label: 'Tag Badge', icon: '' },
         { id: 'label-badge', label: 'Label Badge', icon: '' },
         { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
@@ -155,6 +161,7 @@ export class UiComponentsDemoComponent {
     { id: 'modal', name: 'Modal', category: 'atom' },
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
     { id: 'side-panel', name: 'Side Panel', category: 'atom' },
+    { id: 'floating-toolbar', name: 'Floating Toolbar', category: 'atom' },
     { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
     { id: 'label-badge', name: 'Label Badge', category: 'atom' },
     { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
@@ -581,4 +588,41 @@ export class UiComponentsDemoComponent {
   }
 
   sidePanelAllowDetach = signal(true); // Enable by default for demo
+
+  // Floating Toolbar Demo State
+  floatingToolbarItems: FloatingToolbarItem[] = [
+    { id: 'home', icon: 'home', label: 'Home', tooltip: 'Go to home' },
+    { id: 'layers', icon: 'layers', label: 'Layers', tooltip: 'Toggle layers', active: true },
+    { id: 'clipboard', icon: 'clipboard', label: 'Clipboard', tooltip: 'Open clipboard', divider: true },
+    { id: 'settings', icon: 'settings', label: 'Settings', tooltip: 'Open settings' },
+    { id: 'help', icon: 'help', label: 'Help', tooltip: 'Get help', disabled: true },
+  ];
+
+  floatingToolbarPosition = signal<ToolbarPosition>('top-left');
+  floatingToolbarOrientation = signal<ToolbarOrientation>('horizontal');
+  floatingToolbarCompact = signal(false);
+  floatingToolbarShowLabels = signal(false);
+  floatingToolbarDraggable = signal(false);
+  floatingToolbarActiveItems = signal<Set<string>>(new Set(['layers']));
+
+  onFloatingToolbarItemClick(item: FloatingToolbarItem): void {
+    // Toggle active state for demo
+    const activeItems = new Set(this.floatingToolbarActiveItems());
+    if (activeItems.has(item.id)) {
+      activeItems.delete(item.id);
+    } else {
+      activeItems.add(item.id);
+    }
+    this.floatingToolbarActiveItems.set(activeItems);
+    
+    // Update toolbar items with new active states
+    this.floatingToolbarItems = this.floatingToolbarItems.map(i => ({
+      ...i,
+      active: activeItems.has(i.id)
+    }));
+  }
+
+  onFloatingToolbarPositionChange(position: { x: number; y: number }): void {
+    // Position changed via dragging
+  }
 }

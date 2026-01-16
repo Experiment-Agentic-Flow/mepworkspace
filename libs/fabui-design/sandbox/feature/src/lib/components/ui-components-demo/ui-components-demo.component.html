@@ -781,6 +781,84 @@
   </div>
   }
 
+  @if (isComponentVisible('floating-toolbar')) {
+  <div class="demo-section">
+    <h2>Floating Toolbar</h2>
+    <div class="demo-group">
+      <p>A floating toolbar component that can be positioned anywhere on the screen. Supports horizontal and vertical orientations, dragging, compact mode, and customizable positioning.</p>
+    </div>
+    <div class="demo-group">
+      <h3>Basic Floating Toolbar</h3>
+      <div style="position: relative; height: 300px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+        <modus-wc-floating-toolbar
+          [items]="floatingToolbarItems"
+          [position]="floatingToolbarPosition()"
+          [orientation]="floatingToolbarOrientation()"
+          [compact]="floatingToolbarCompact()"
+          [showLabels]="floatingToolbarShowLabels()"
+          [draggable]="floatingToolbarDraggable()"
+          (itemClick)="onFloatingToolbarItemClick($event)"
+          (positionChange)="onFloatingToolbarPositionChange($event)">
+        </modus-wc-floating-toolbar>
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none; z-index: 1;">
+          <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+          <p style="font-size: 0.875rem; margin: 0;">Floating toolbar positioned at {{ floatingToolbarPosition() }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-group">
+      <h3>Position Controls</h3>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+        <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-left')">Top Left</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-center')">Top Center</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-right')">Top Right</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-left')">Bottom Left</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-center')">Bottom Center</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-right')">Bottom Right</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('left-center')">Left Center</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('right-center')">Right Center</modus-wc-button>
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+        <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Orientation:</span>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('horizontal')">Horizontal</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('vertical')">Vertical</modus-wc-button>
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+        <modus-wc-switch
+          [checked]="floatingToolbarCompact()"
+          (switchClick)="floatingToolbarCompact.set(!floatingToolbarCompact())"
+          label="Compact Mode"
+          ariaLabel="Toggle compact mode">
+        </modus-wc-switch>
+        <modus-wc-switch
+          [checked]="floatingToolbarShowLabels()"
+          (switchClick)="floatingToolbarShowLabels.set(!floatingToolbarShowLabels())"
+          label="Show Labels"
+          ariaLabel="Toggle show labels">
+        </modus-wc-switch>
+        <modus-wc-switch
+          [checked]="floatingToolbarDraggable()"
+          (switchClick)="floatingToolbarDraggable.set(!floatingToolbarDraggable())"
+          label="Draggable"
+          ariaLabel="Toggle draggable">
+        </modus-wc-switch>
+      </div>
+    </div>
+    <div class="demo-group">
+      <h3>Usage Example</h3>
+      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-floating-toolbar
+  [items]="toolbarItems"
+  position="top-left"
+  orientation="horizontal"
+  [draggable]="true"
+  [compact]="false"
+  (itemClick)="onToolbarItemClick($event)"&gt;
+&lt;/modus-wc-floating-toolbar&gt;</code></pre>
+    </div>
+  </div>
+  }
+
   @if (isComponentVisible('side-panel')) {
   <div class="demo-section">
     <h2>Side Panel</h2>
