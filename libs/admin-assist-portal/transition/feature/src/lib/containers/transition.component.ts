@@ -2,7 +2,9 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { filter, switchMap, take, tap } from 'rxjs';
+import { take } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { UserProfile } from '@hcworkspace/admin-assist-portal/app';
 
 @Component({
   selector: 'mep-transition',
@@ -15,6 +17,7 @@ export class TransitionComponent {
 
   constructor(
     private router: Router,
+    private stateService: StateService,
     private activatedRoute: ActivatedRoute,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private mepCredentialService: MepCredentialService
@@ -24,12 +27,23 @@ export class TransitionComponent {
     this.mepAuthenticateFacade.token$.pipe(take(1)).subscribe((token) => {
       if (token) {
         this.mepAuthenticateFacade.validAuthentication$.pipe(take(1)).subscribe((validAuthentication) => { 
+          //If token expired, re-authenticate
           if (!validAuthentication) { 
+            //Refresh the token
             this.mepAuthenticateFacade.authenticatedLogin(); 
             
-            this.mepAuthenticateFacade.tokenRefreshSuccess$.pipe(take(1)).subscribe(() => { 
-              this.router.navigate([`/${AdminAssistPortalRoutes.Home}`]); 
-            }); 
+            this.mepAuthenticateFacade.tokenRefreshSuccess$.pipe(take(1)).subscribe(() => {
+              //Check if user is an internal one
+              this.stateService.getUserProfile();
+              
+              this.stateService.userProfile$.subscribe((userProfile: UserProfile) => {
+                if (userProfile) {
+                  this.router.navigate([`/${AdminAssistPortalRoutes.Home}`]); 
+                } else {
+                  this.router.navigate([`/${AdminAssistPortalRoutes.Login}`]);
+                }
+              });
+            });
           } 
         });
       } else {   
