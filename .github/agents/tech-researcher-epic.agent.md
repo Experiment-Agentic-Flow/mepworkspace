@@ -125,98 +125,47 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - Always return a Technical Context section, even if some subsections are partial or based on fallback strategies. Clearly annotate which sections are based on fallback/manual mapping.
 - Do NOT modify code in this step — produce a plan only.
 
-## Example Snippet (how to call Plan Agent)
+---
 
-```
-runSubagent({
-  description: "Epic Roadmap Plan",
-  prompt: `Consume Requirement Brief: <brief text>. Output: ordered roadmap of milestones with estimated effort (XS=25, S=50, M=100, L=150, XL=200 story points), suggested child stories (title, description, acceptance criteria), dependencies between milestones, and risk notes.`
-})
-```
+## 8. Pre-Output Validation Gate (Epic Variant)
 
-## Example Snippets
-- Success:
-```markdown
-# Technical Context: New Epic
+**Purpose**: Ensure backend service documentation is accurate and complete across all epic stories before Technical Context is returned to PRD Writer.
 
-## Impacted Components
-- libs/example/feature/README.md
-- apps/example-app
+See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 
-## Proposed Changes (High-Level)
-### ExampleComponent
-- Description of epic-level changes
-- File: `libs/example/feature/src/lib/example.component.ts`
+### Epic-Specific Validation Checklist
 
-## Plan Agent Output
-```text
-[Plan Agent raw output here]
-```
+Before outputting Technical Context, confirm:
 
-## Security Considerations
-- [Epic-level Consideration 1]
+✅ **Multi-service validation** (epics typically span multiple backend services):
+- Identified all backend services touched by epic stories
+- Each service has "Backend Service Dependencies" section with real Swagger data
+- Cross-service dependencies mapped (shared models, authentication, data flow)
+- Shared infrastructure considerations documented
 
-## Feasibility Analysis
-- Complexity: Medium
-- Risks: [list]
+✅ **Story-level accuracy**:
+- Each story's backend assumptions validated against Swagger specs
+- No templated/assumed data in any service documentation
+- Discrepancies between frontend assumptions and backend reality highlighted
 
-## Suggested Child Tickets
-- Story 1: Title - AC: [criteria]
-- Story 2: Title - AC: [criteria]
-```
-- Failure:
-```markdown
-Error: Unable to analyze workspace due to missing Requirement Brief or nx_mcp tools. Please check inputs and try again.
-```
+✅ **Epic-level impact**:
+- Performance implications of multi-service calls identified
+- Scalability constraints documented from Swagger specs
+- Deprecated endpoints or version mismatches flagged
 
-## Output Format: Technical Context
+### Validation Failures (ABORT if any occur)
 
-The output must be a structured Markdown document. Include a "Plan Agent Output" subsection with the raw plan text verbatim.
+❌ Multiple services required but some are missing "Backend Service Dependencies" sections
+❌ Service documentation contains templated/assumed data
+❌ Cross-service dependencies not mapped
+❌ Swagger fetch failed for any critical service but NOT documented as blocker
 
-```markdown
-# Technical Context: [Epic Name]
+**On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
 
-## Impacted Components
+### Non-Negotiable Requirement
 
-- libs/example/feature/README.md
-- apps/example-app
+Epic Technical Context output MUST include EITHER:
+1. Evidence of real Swagger validation for ALL touched services (spec URLs + documented findings), OR
+2. Explicit statement "No backend services involved"
 
-## Proposed Changes (High-Level)
-
-### ExampleComponent
-
-- Description of epic-level changes
-- File: `libs/example/feature/src/lib/example.component.ts`
-
-## Plan Agent Output
-
-```text
-[Plan Agent raw output here]
-```
-
-## Security Considerations
-
-- [Epic-level Consideration 1]
-
-## Feasibility Analysis
-
-- Complexity: Medium
-- Risks: [list]
-
-## Suggested Child Tickets
-
-- Story 1: Title - AC: [criteria]
-- Story 2: Title - AC: [criteria]
-```
-
-## Constraints
-
-- Be specific with file paths and component names.
-- Verify that referenced files actually exist before including them as "impacted" (if uncertain, annotate as "may be impacted").
-- Do not write production code — the Tech Researcher provides the plan and references only.
-- For Epic-level, include strategic overview suitable for Product Managers, Development Leads, Developers, and QA.
-
-## Workspace Policy References
-- See `.github/prompts/create-prd.prompt.md` for PRD workflow and standards.
-- See `.github/instructions/nx.instructions.md` for Nx architecture and layering.
-- See `.github/instructions/security.instructions.md` for security requirements.
+No assumptions about multi-service capabilities are acceptable. Story estimates depend on accurate backend capability assessment.
