@@ -12,6 +12,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -202,6 +203,7 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+          and ${SchedulesActions.deleteAllSchedules}
           actions on ${EstimateActions.loadAndSelectEstimateSuccess}`, () => {
       actions$ = hot('a', {
         a: EstimateActions.loadAndSelectEstimateSuccess({
@@ -212,23 +214,26 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: SchedulesActions.deleteAllSchedules(),
         })
       );
     });
 
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+          and ${SchedulesActions.deleteAllSchedules}
       actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: SchedulesActions.deleteAllSchedules(),
         })
       );
     });
@@ -247,6 +252,7 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree},
     ${AnnotationsActions.updateCurrentAdderOrElevationValue}
     and ${ProjectsActions.selectProject}
+    and ${SchedulesActions.deleteAllSchedules}
     actions on ${HcuiEstimateActions.openEstimateOnCreateSuccess}`, () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const projectId = 'proj1';
@@ -260,10 +266,11 @@ describe('Orchestration effects', () => {
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.openEstimateOnCreateSuccess$).toBeObservable(
-      cold('(abc)', {
+      cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ProjectsActions.selectProject(projectId),
+        d: SchedulesActions.deleteAllSchedules(),
       })
     );
   });

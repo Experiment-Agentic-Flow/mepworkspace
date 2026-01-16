@@ -55,6 +55,10 @@ describe('MepDialogService', () => {
   });
 
   describe('customDialog', () => {
+    afterEach(() => {
+      localStorage.clear();
+    });
+
     it('should call open on the dialog service with given options', () => {
       const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
       const options: MEPDialogOptions = {
@@ -88,6 +92,39 @@ describe('MepDialogService', () => {
           useInnerHTML: options.useInnerHTML,
           wrapperClass: options.wrapperClass,
         },
+      });
+    });
+
+    it('should return an observable that emits true without opening dialog when dontShowAgain is true', (done) => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+      const storageKey = 'test-dialog-key';
+      localStorage.setItem(storageKey, 'true');
+
+      const options: MEPDialogOptions = {
+        title: 'title',
+        message: 'message',
+        primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText',
+        isCloseDisabled: false,
+        dialogWidth: '307px',
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
+        doNotShowAgainOptions: {
+          key: storageKey,
+        },
+      };
+
+      const result = mepDialogService.customDialog(options);
+
+      result.afterClosed$.subscribe({
+        next: (value) => {
+          expect(value).toBe(true);
+          expect(dialogSpy).not.toHaveBeenCalled();
+          done();
+        },
+        error: done.fail,
       });
     });
   });
