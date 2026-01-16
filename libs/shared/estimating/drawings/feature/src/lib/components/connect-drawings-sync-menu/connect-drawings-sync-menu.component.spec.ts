@@ -216,7 +216,6 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
 
     it('should show error toast if some uploads fail, but still show progress for those that succeed', async () => {
-      // ARRANGE
       const selectedProject = {
         rootId: 'test-project-root-id',
       } as ProjectResponse;
@@ -264,11 +263,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
         return { connectFileIdPromise: Promise.resolve(connectFileId) };
       });
 
-      // ACT
       createComponent({ target: '#testTargetId', selectedDrawings: [] });
       await component.uploadIndividualDrawingsToTrimbleConnect();
 
-      // ASSERT
       expect(TestBed.inject(Logger).error).toHaveBeenCalledTimes(2);
 
       expect(mepToastService.info).toHaveBeenCalledWith('4 drawings will be uploaded.');
