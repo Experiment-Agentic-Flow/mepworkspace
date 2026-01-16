@@ -34,30 +34,36 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
    - For Epic-level features, assess scope across multiple stories and identify common infrastructure/shared services needed.
-2.5. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
+
+3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply Epic variant instructions (include services across ALL milestone phases)
    - Embed complete "Backend Service Dependencies" section in Technical Context
    - On unavailability: Document limitation and flag for manual API review
    - **Reference**: `.github/instructions/backend-discovery-invocation.instructions.md`
-3. Impact Analysis:
+
+4. Impact Analysis:
    - Enumerate existing files to modify (exact file paths) across all potential child stories.
    - List new files/components to create and their intended locations.
    - List external dependencies and NPM packages to add (if any).
-   - List backend service endpoints required (from step 2.5, if applicable).
-4. **REQUIRED** Invoke Plan Agent:
+   - List backend service endpoints required (from step 3, if applicable).
+
+5. **REQUIRED**: Invoke Plan Agent:
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and Epic scope
    - Follow invocation pattern in `.github/agents/_shared/subagent-invocation-guide.md`
    - Request roadmap with milestones, estimated effort (T-shirt sizes), and suggested child story breakdown
    - Embed output verbatim in Technical Context under "Plan Agent Output" section
    - On unavailability: Include minimal manual roadmap (3-5 milestones) with error documentation
-5. Technical Design (Strategic):
+
+6. Technical Design (Strategic):
    - For Epic-level, propose high-level API changes, shared DTOs, component hierarchy patterns across milestones, and state management approach (NgRx vs signals) with file path suggestions.
    - Identify shared infrastructure (services, state, utilities) that child stories will depend on.
-6. Feasibility & Risk:
+
+7. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
    - Identify dependencies between milestones and potential blockers.
-7. **REQUIRED** Validation Gate:
+
+8. **REQUIRED**: Validation Gate:
    - Use template from `.github/agents/_shared/validation-gate.template.md`
    - Verify backend service documentation is accurate and complete (not templated/assumed)
    - On validation failure: STOP, report specific issues, exit with remediation steps
