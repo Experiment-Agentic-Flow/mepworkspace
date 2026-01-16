@@ -1,7 +1,7 @@
 # Component Generation Checklist
 
 ## Overview
-This checklist ensures all new components in FAB UI (Corsa) follow established patterns and include feature flag integration from the start.
+This checklist ensures all new components in fabui-design (Corsa) follow established patterns and include feature flag integration from the start.
 
 ---
 
@@ -27,7 +27,7 @@ This checklist ensures all new components in FAB UI (Corsa) follow established p
 # Use Nx generator to create the component
 npx nx g @nx/angular:component <component-name> \
   --project=fabui-sandbox-feature \
-  --path=libs/fabui/sandbox/feature/src/lib/components \
+  --path=libs/fabui-design/sandbox/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
@@ -152,7 +152,7 @@ export class <ComponentName>Component implements OnInit {
 - [ ] Add HTML comment at top identifying the feature flag
 - [ ] Follow established page container patterns
 
-### Step 5: Apply Standard Styling with Dark Mode Support
+### Step 5: Apply Standard Styling
 **File:** `<component-name>.component.scss`
 
 ```scss
@@ -160,32 +160,16 @@ export class <ComponentName>Component implements OnInit {
 @import './styles/page-header';
 
 .page-container {
-  background-color: var(--modus-wc-color-base-page, #f9fafb); // Theme-aware page background
+  background-color: #f9fafb;
   padding: 0 2rem 3rem 2rem;  // 0 top padding
   min-height: 100vh;
   box-sizing: border-box;
   width: 100%;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color for dark mode
 }
 
 // Component-specific styles
 .content {
-  background-color: var(--modus-wc-color-base-100, #fff); // Theme-aware background
-  color: var(--modus-wc-color-base-content, #252a2e); // Theme-aware text color
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); // Theme-aware border
-  box-shadow: var(--fab-shadow-sm); // Theme-aware shadow
-  
-  .title {
-    color: var(--modus-wc-color-base-content, #252a2e);
-  }
-  
-  .subtitle {
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  }
-  
-  &:hover {
-    background-color: var(--modus-wc-color-base-200, #f1f1f6);
-  }
+  // Your styles here
 }
 
 // Mobile responsive
@@ -198,14 +182,10 @@ export class <ComponentName>Component implements OnInit {
 ```
 
 **Key Requirements:**
-- [ ] **MANDATORY: Use theme-aware CSS variables** (see [Dark Mode Requirements](./dark-mode-requirements.mdc))
-- [ ] **NO hardcoded colors** (`#fff`, `#000`, `rgb()`, `rgba()`)
-- [ ] **Set default text color** on container element
 - [ ] Use Modus design tokens (CSS variables)
 - [ ] Follow page-container pattern for consistency
 - [ ] Include mobile responsive breakpoints
 - [ ] No inline styles in templates
-- [ ] All shadows use `var(--fab-shadow-*)` variables
 
 ---
 
@@ -230,27 +210,17 @@ export class <ComponentName>Component implements OnInit {
 - [ ] Uses Angular signals for reactive state
 - [ ] Proper use of `takeUntilDestroyed()` for subscriptions
 
-### Dark Mode Testing
-- [ ] **Component tested in light mode** (system preference)
-- [ ] **Component tested in dark mode** (system preference)
-- [ ] All text is readable in both themes
-- [ ] All backgrounds are visible in both themes
-- [ ] All borders are visible in both themes
-- [ ] Hover states work correctly in both themes
-- [ ] No hardcoded colors found (search for `#`, `rgb(`, `rgba(`)
-- [ ] All shadows use theme-aware variables
-
 ---
 
 ## 📋 Routing Integration (If Applicable)
 
-If the component is a routable page, add to `apps/fabui/src/app/app.routes.ts`:
+If the component is a routable page, add to `apps/fabui-design/src/app/app.routes.ts`:
 
 ```typescript
 {
   path: '<route-path>',
   loadComponent: () =>
-    import('libs/fabui/sandbox/feature/src/lib/components/<component-name>/<component-name>.component').then(
+    import('@hcworkspace/fabui-design/sandbox/feature').then(
       (m) => m.<ComponentName>Component
     ),
   canActivate: [canActivateWithValidAuthentication],
@@ -322,7 +292,6 @@ Before committing:
 - [ ] All checklist items above are complete
 - [ ] Component follows FAB UI patterns and conventions
 - [ ] Feature flag is properly integrated
-- [ ] **Dark mode support verified** (see [Dark Mode Requirements](./dark-mode-requirements.mdc))
 - [ ] Code is tested and working
 - [ ] No linter errors
 - [ ] Committed with clear commit message following branch naming conventions

@@ -1,0 +1,50 @@
+<div class="filter-panel">
+  <!-- Active Filters Bar -->
+  @if (currentConfig().showActiveFiltersBar !== false && activeChips().length > 0) {
+    <fabui-active-filters-bar
+      [activeChips]="activeChips()"
+      (chipRemoved)="onChipRemoved($event)"
+      (clearAll)="onClearAllFilters()">
+    </fabui-active-filters-bar>
+  }
+  
+  <!-- Main Search -->
+  @if (currentConfig().showMainSearch !== false) {
+    <div class="main-search">
+      <modus-wc-text-input
+        [placeholder]="currentConfig().mainSearchPlaceholder || 'Search filters...'"
+        [value]="mainSearchTerm()"
+        (valueChange)="onMainSearchChange($event.detail?.value ?? $event.detail ?? '')"
+        [includeSearchIcon]="true"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+  }
+  
+  <!-- Filter Sections -->
+  <div class="filter-sections">
+    @if (!hasData()) {
+      <div class="empty-state">
+        <p>{{ currentConfig().emptyStateMessage || 'No filter data available' }}</p>
+        @if (currentConfig().emptyStateHint) {
+          <span class="hint">{{ currentConfig().emptyStateHint }}</span>
+        }
+      </div>
+    } @else {
+      @for (section of visibleSections(); track section.id) {
+        @if (section.visible !== false && section.options.length > 0) {
+          <fabui-filter-section
+            [title]="section.title"
+            [options]="section.options"
+            [selectedValues]="section.selectedValues"
+            [showSearch]="section.showSearch ?? (section.options.length > 15)"
+            [expanded]="section.expanded ?? true"
+            (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
+            (selectAll)="onSectionSelectAll(section.id, true)"
+            (deselectAll)="onSectionSelectAll(section.id, false)">
+          </fabui-filter-section>
+        }
+      }
+    }
+  </div>
+</div>

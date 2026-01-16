@@ -869,5 +869,34 @@
       </div>
     </form>
   </div>
+
+  <!-- Filter Panel Demo Section -->
+  <div class="demo-section">
+    <h2>Filter Panel</h2>
+    <div class="demo-group">
+      <p>A reusable, configuration-based filter panel component that can be used in side panels, modals, or any container.</p>
+    </div>
+
+    <div class="demo-group">
+      <h3>Basic Filter Panel</h3>
+      <div class="filter-panel-demo-container">
+        <fabui-filter-panel
+          [config]="filterConfig()"
+          (filterChanged)="onFilterChange($event)"
+          (selectAllChanged)="onSelectAll($event)"
+          (chipRemoved)="onChipRemoved($event)"
+          (clearAll)="onClearAllFilters()">
+        </fabui-filter-panel>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Filter State</h3>
+      <div class="filter-state-display">
+        <p><strong>Active Filters:</strong></p>
+        <pre>{{ filterConfig() | json }}</pre>
+      </div>
+    </div>
+  </div>
   </div>
 </div>

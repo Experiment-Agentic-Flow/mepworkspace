@@ -8,6 +8,10 @@ import { ModelPanelProjectSelectorComponent } from './model-panel-project-select
 import { ModelsTabComponent } from './models-tab/models-tab.component';
 import { AssembliesTabComponent } from './assemblies-tab/assemblies-tab.component';
 import { WorkPackagesTabComponent } from './work-packages-tab/work-packages-tab.component';
+import { FiltersTabComponent } from './filters-tab/filters-tab.component';
+import { ModelFilterState, DEFAULT_FILTER_STATE, countActiveFilterCategories, Discipline, DISCIPLINE_CATEGORIES, hasActiveFilters } from './filters-tab/filter.models';
+import { BOMCategory } from '../bom-panel/bom.models';
+import { generateMockBOMData } from '../bom-panel/bom-mock-data';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
@@ -44,7 +48,8 @@ import {
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,
     AssembliesTabComponent,
-    WorkPackagesTabComponent
+    WorkPackagesTabComponent,
+    FiltersTabComponent
   ],
   templateUrl: './model-panel.component.html',
   styleUrls: ['./model-panel.component.scss'],
@@ -54,14 +59,28 @@ export class ModelPanelComponent {
   isOpen = signal<boolean>(false);
   
   // Current active tab
-  activeTab = signal<'models' | 'assemblies' | 'workPackages'>('models');
+  activeTab = signal<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
+  
+  // Filter state
+  filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
+  // Active filter count for tab badge
+  activeFilterCount = computed(() => {
+    return countActiveFilterCategories(this.filterState());
+  });
   
   // Tab definitions for Modus tabs component
-  tabs = signal([
-    { id: 'models', label: 'Models', icon: 'view_in_ar' },
-    { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
-    { id: 'workPackages', label: 'Work Pkg.', icon: 'work' }
-  ]);
+  tabs = computed(() => {
+    const filterCount = this.activeFilterCount();
+    const filterLabel = filterCount > 0 ? `Filters (${filterCount})` : 'Filters';
+    
+    return [
+      { id: 'models', label: 'Models', icon: 'view_in_ar' },
+      { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
+      { id: 'workPackages', label: 'Work Pkg.', icon: 'work' },
+      { id: 'filters', label: filterLabel, icon: 'filter_list' }
+    ];
+  });
   
   // Active tab index for Modus tabs (0-based)
   activeTabIndex = computed(() => {
@@ -389,16 +408,151 @@ export class ModelPanelComponent {
     const newIndex = event.detail.newTab;
     const tab = this.tabs()[newIndex];
     if (tab) {
-      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages');
+      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages' | 'filters');
     }
   }
   
-  switchTab(tab: 'models' | 'assemblies' | 'workPackages'): void {
+  switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'filters'): void {
     this.activeTab.set(tab);
+    // Load BOM data when switching to filters tab if not already loaded
+    // Use setTimeout to avoid infinite loops
+    if (tab === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
+      setTimeout(() => {
+        if (this.activeTab() === 'filters' && this.bomParts().length === 0) {
+          this.loadBOM();
+        }
+      }, 0);
+    }
     if (tab === 'assemblies' && this.selectedElementCount() > 0) {
       // Auto-generate preview when switching to assemblies tab with selection
       this.generatePreview();
     }
+  }
+  
+  /**
+   * Handle filter changes from filters tab
+   */
+  onFilterChanged(newState: ModelFilterState): void {
+    this.filterState.set(newState);
+    this.applyFiltersToViewer(newState);
+  }
+  
+  /**
+   * Apply filters to 3D viewer
+   */
+  private async applyFiltersToViewer(filterState: ModelFilterState): Promise<void> {
+    const parts = this.bomParts();
+    if (parts.length === 0) return;
+    
+    // Filter BOM parts based on filter state
+    const filteredParts = this.filterBomParts(parts, filterState);
+    
+    // Extract element IDs from filtered parts
+    const visibleElementIds = filteredParts
+      .map((part: any) => part.id || part.globalId || part.elementId)
+      .filter((id: string) => !!id);
+    
+    // Apply filter to viewer
+    if (hasActiveFilters(filterState)) {
+      await this.viewerIntegration.applyFilter(visibleElementIds);
+    } else {
+      // No filters active, show all
+      await this.viewerIntegration.showAllElements();
+    }
+  }
+  
+  /**
+   * Filter BOM parts based on filter state
+   */
+  private filterBomParts(parts: any[], filterState: ModelFilterState): any[] {
+    return parts.filter((part: any) => {
+      // Discipline filter (coupled with category)
+      if (filterState.disciplines.length > 0) {
+        const category = part.category || part.Category || part.type;
+        const partDiscipline = this.getDisciplineForCategory(category);
+        if (!partDiscipline || !filterState.disciplines.includes(partDiscipline)) {
+          return false;
+        }
+      }
+      
+      // Category filter
+      if (filterState.categories.length > 0) {
+        const category = part.category || part.Category || part.type;
+        if (!category || !filterState.categories.includes(category as BOMCategory)) {
+          return false;
+        }
+      }
+      
+      // Status filter
+      if (filterState.statuses.length > 0) {
+        const status = part.status || part.Status;
+        if (!status || !filterState.statuses.includes(status)) {
+          return false;
+        }
+      }
+      
+      // Work Package filter
+      if (filterState.workPackages.length > 0 || filterState.includeUnassignedWorkPackage) {
+        const wpId = part.workPackageId || part.workPackageName || part.workPackage;
+        const isUnassigned = !wpId;
+        
+        if (isUnassigned && !filterState.includeUnassignedWorkPackage) {
+          return false;
+        }
+        if (!isUnassigned && !filterState.workPackages.includes(wpId)) {
+          return false;
+        }
+      }
+      
+      // Assembly filter
+      if (filterState.assemblies.length > 0 || filterState.includeUnassignedAssembly) {
+        const assyId = part.assemblyId || part.assemblyName || part.assembly;
+        const isUnassigned = !assyId;
+        
+        if (isUnassigned && !filterState.includeUnassignedAssembly) {
+          return false;
+        }
+        if (!isUnassigned && !filterState.assemblies.includes(assyId)) {
+          return false;
+        }
+      }
+      
+      // Location filters
+      if (filterState.floors.length > 0) {
+        const floor = part.floor || part.Floor;
+        if (!floor || !filterState.floors.includes(floor)) {
+          return false;
+        }
+      }
+      
+      if (filterState.areas.length > 0) {
+        const area = part.area || part.Area;
+        if (!area || !filterState.areas.includes(area)) {
+          return false;
+        }
+      }
+      
+      if (filterState.zones.length > 0) {
+        const zone = part.zone || part.Zone;
+        if (!zone || !filterState.zones.includes(zone)) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }
+  
+  /**
+   * Get discipline for a category
+   */
+  private getDisciplineForCategory(category: string): Discipline | null {
+    for (const [discipline, categories] of Object.entries(DISCIPLINE_CATEGORIES)) {
+      if (categories.includes(category as BOMCategory)) {
+        return discipline as Discipline;
+      }
+    }
+    return null;
   }
   
   /**
@@ -617,6 +771,8 @@ export class ModelPanelComponent {
    * Handle project selection from child component
    */
   onProjectSelected(project: ProjectResponse): void {
+    // Reset filters when changing projects
+    this.filterState.set({ ...DEFAULT_FILTER_STATE });
     this.selectedProject.set(project);
     this.showProjectDropdown.set(false);
     this.projectSelected.emit(project);
@@ -1010,9 +1166,48 @@ export class ModelPanelComponent {
       const models = viewer.getModels?.() || [];
       console.log(`📦 Found ${models?.length || 0} loaded model(s)`);
       
+      // Use mock data for now (as per user requirement)
+      // TODO: Replace with real viewer data when available
       if (!models || models.length === 0) {
-        this.bomParts.set([]);
-        this.bomLoading.set(false);
+        console.log('📋 No models loaded, using mock BOM data');
+        // Use setTimeout to avoid blocking the UI thread with large data generation
+        setTimeout(() => {
+          try {
+            const { items } = generateMockBOMData(500); // Reduced from 1000 to 500 for better performance
+            // Convert BOMItem[] to bomParts format
+            const mockParts = items.map(item => ({
+              id: item.id,
+              externalId: item.globalId,
+              modelId: 'mock-model',
+              modelName: 'Mock Model',
+              partNumber: item.partNumber,
+              name: item.name,
+              familyName: item.familyName,
+              dimensions: item.size || item.length?.toString() || '-',
+              size: item.size || '-',
+              material: item.materialSpecification || item.properties?.material || '-',
+              properties: item.properties,
+              category: item.category,
+              status: item.status,
+              workPackageId: item.workPackageId,
+              workPackageName: item.workPackageName,
+              spoolId: item.spoolId,
+              spoolName: item.spoolName,
+              assemblyId: item.assemblyId,
+              assemblyName: item.assemblyName,
+              floor: item.floor,
+              area: item.area,
+              zone: item.zone
+            }));
+            this.bomParts.set(mockParts);
+            console.log(`📋 Loaded ${mockParts.length} mock BOM parts`);
+          } catch (error) {
+            console.error('❌ Error generating mock BOM data:', error);
+            this.bomError.set('Failed to generate mock BOM data');
+          } finally {
+            this.bomLoading.set(false);
+          }
+        }, 0);
         return;
       }
       
@@ -1523,6 +1718,21 @@ export class ModelPanelComponent {
                 size: size || dimensions || '-',
                 material: material || '-',
                 properties: properties,
+                // Add category inference from familyName or properties
+                category: properties?.Category || properties?.category || properties?.Type || properties?.type || null,
+                // Add status if available
+                status: properties?.Status || properties?.status || null,
+                // Add location data if available
+                floor: properties?.Floor || properties?.floor || properties?.Level || properties?.level || null,
+                area: properties?.Area || properties?.area || null,
+                zone: properties?.Zone || properties?.zone || null,
+                // Add work package/assembly if available
+                workPackageId: properties?.WorkPackageId || properties?.workPackageId || null,
+                workPackageName: properties?.WorkPackageName || properties?.workPackageName || null,
+                spoolId: properties?.SpoolId || properties?.spoolId || null,
+                spoolName: properties?.SpoolName || properties?.spoolName || null,
+                assemblyId: properties?.AssemblyId || properties?.assemblyId || null,
+                assemblyName: properties?.AssemblyName || properties?.assemblyName || null,
               };
               
               allParts.push(bomPart);

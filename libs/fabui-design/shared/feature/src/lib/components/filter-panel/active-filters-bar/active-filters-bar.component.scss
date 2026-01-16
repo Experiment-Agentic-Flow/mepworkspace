@@ -1,0 +1,50 @@
+.active-filters-bar {
+  padding: 0.75rem 1rem;
+  background-color: var(--modus-wc-color-base-200, #f5f6f7);
+}
+
+.filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  
+  .filters-label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-700, #252a2e);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    
+    .modus-icons {
+      font-size: 0.875rem;
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  
+  modus-wc-chip {
+    display: inline-block;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .active-filters-bar {
+    background-color: var(--modus-wc-color-base-200, #2d3238);
+  }
+  
+  .filters-header {
+    .filters-label {
+      color: var(--modus-wc-color-base-700, #e5e7eb);
+    }
+  }
+}

@@ -1,0 +1,64 @@
+@if (options().length > 0) {
+  <modus-wc-collapse
+    [expanded]="expanded()"
+    [bordered]="false"
+    [options]="collapseOptions()"
+    (expandedChange)="onExpandedChange($event)">
+    <div class="filter-section-content">
+      <!-- Search Input (only if showSearch is true) -->
+      @if (showSearch()) {
+        <div class="section-search">
+          <modus-wc-text-input
+            placeholder="Search {{ title().toLowerCase() }}..."
+            [value]="searchTerm()"
+            (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
+            [includeSearchIcon]="true"
+            size="sm">
+          </modus-wc-text-input>
+        </div>
+      }
+      
+      <!-- Select All / Deselect All Controls -->
+      <div class="select-controls">
+        <modus-wc-button
+          variant="outlined"
+          color="primary"
+          size="xs"
+          [disabled]="allSelected()"
+          (buttonClick)="onSelectAll()">
+          Select All
+        </modus-wc-button>
+        <modus-wc-button
+          variant="outlined"
+          color="primary"
+          size="xs"
+          [disabled]="!someSelected() && !allSelected()"
+          (buttonClick)="onDeselectAll()">
+          Deselect All
+        </modus-wc-button>
+      </div>
+      
+      <!-- Options List -->
+      <div class="options-list">
+        @if (filteredOptions().length === 0) {
+          <div class="no-results">
+            <p>No {{ title().toLowerCase() }} found matching "{{ searchTerm() }}"</p>
+          </div>
+        } @else {
+          @for (option of filteredOptions(); track option.value) {
+            <div class="option-item" [class.disabled]="option.disabled" (click)="onItemClick(option.value)">
+              <modus-wc-checkbox
+                [checked]="isOptionSelected(option.value)"
+                [disabled]="option.disabled">
+              </modus-wc-checkbox>
+              <span class="option-label">{{ option.label }}</span>
+              @if (option.count !== undefined) {
+                <span class="option-count">({{ option.count }})</span>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </modus-wc-collapse>
+}

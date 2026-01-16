@@ -26,6 +26,13 @@ import {
   SelectOption,
   Tab,
 } from '@hcworkspace/fabui-design/ui-components';
+import { 
+  FilterPanelComponent, 
+  FilterPanelConfig, 
+  FilterChangeEvent,
+  FilterSelectAllEvent,
+  ActiveFilterChip
+} from '@hcworkspace/fabui-design/shared/feature';
 
 @Component({
   selector: 'fabui-ui-components-demo',
@@ -54,6 +61,7 @@ import {
     ModusWcModalComponent,
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
+    FilterPanelComponent,
   ],
   templateUrl: './ui-components-demo.component.html',
   styleUrls: ['./ui-components-demo.component.scss'],
@@ -196,5 +204,122 @@ export class UiComponentsDemoComponent {
 
   decreaseProgress() {
     this.progressValue.set(Math.max(0, this.progressValue() - 10));
+  }
+
+  // Filter Panel Demo
+  filterConfig = signal<FilterPanelConfig>({
+    sections: [
+      {
+        id: 'category',
+        title: 'Category',
+        options: [
+          { value: 'pipe', label: 'Pipe', count: 10 },
+          { value: 'fitting', label: 'Fitting', count: 5 },
+          { value: 'valve', label: 'Valve', count: 3 },
+          { value: 'flange', label: 'Flange', count: 2 },
+          { value: 'support', label: 'Support', count: 8 }
+        ],
+        selectedValues: [],
+        expanded: true
+      },
+      {
+        id: 'status',
+        title: 'Status',
+        options: [
+          { value: 'pending', label: 'Pending', count: 8 },
+          { value: 'validated', label: 'Validated', count: 5 },
+          { value: 'approved', label: 'Approved', count: 10 },
+          { value: 'fabricated', label: 'Fabricated', count: 3 },
+          { value: 'shipped', label: 'Shipped', count: 2 },
+          { value: 'installed', label: 'Installed', count: 1 }
+        ],
+        selectedValues: [],
+        expanded: true
+      },
+      {
+        id: 'workPackage',
+        title: 'Work Package',
+        options: [
+          { value: 'wp-001', label: 'Work Package 001', count: 15 },
+          { value: 'wp-002', label: 'Work Package 002', count: 12 },
+          { value: 'wp-003', label: 'Work Package 003', count: 8 },
+          { value: '__unassigned__', label: 'Unassigned', count: 5 }
+        ],
+        selectedValues: [],
+        unassignedValue: '__unassigned__',
+        includeUnassigned: false,
+        expanded: false
+      },
+      {
+        id: 'location',
+        title: 'Location',
+        options: [
+          { value: 'floor-1', label: 'Floor 1', count: 20 },
+          { value: 'floor-2', label: 'Floor 2', count: 15 },
+          { value: 'floor-3', label: 'Floor 3', count: 10 },
+          { value: 'area-a', label: 'Area A', count: 12 },
+          { value: 'area-b', label: 'Area B', count: 18 },
+          { value: 'zone-1', label: 'Zone 1', count: 8 },
+          { value: 'zone-2', label: 'Zone 2', count: 5 }
+        ],
+        selectedValues: [],
+        expanded: false
+      }
+    ],
+    showActiveFiltersBar: true,
+    showMainSearch: true,
+    mainSearchPlaceholder: 'Search filters...',
+    chipColors: {
+      'status': 'primary',
+      'category': 'secondary',
+      'workPackage': 'tertiary',
+      'location': 'tertiary'
+    },
+    labelFormatters: {
+      'status': (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+    }
+  });
+
+  onFilterChange(event: FilterChangeEvent): void {
+    const config = this.filterConfig();
+    const section = config.sections.find(s => s.id === event.sectionId);
+    if (section) {
+      if (event.selected) {
+        section.selectedValues = [...section.selectedValues, event.value];
+      } else {
+        section.selectedValues = section.selectedValues.filter(v => v !== event.value);
+      }
+      this.filterConfig.set({ ...config });
+    }
+  }
+
+  onSelectAll(event: FilterSelectAllEvent): void {
+    const config = this.filterConfig();
+    const section = config.sections.find(s => s.id === event.sectionId);
+    if (section) {
+      if (event.selectAll) {
+        section.selectedValues = section.options.map(opt => opt.value);
+      } else {
+        section.selectedValues = [];
+      }
+      this.filterConfig.set({ ...config });
+    }
+  }
+
+  onChipRemoved(chip: ActiveFilterChip): void {
+    this.onFilterChange({
+      sectionId: chip.sectionId,
+      value: chip.value,
+      selected: false
+    });
+  }
+
+  onClearAllFilters(): void {
+    const config = this.filterConfig();
+    config.sections.forEach(section => {
+      section.selectedValues = [];
+      section.includeUnassigned = false;
+    });
+    this.filterConfig.set({ ...config });
   }
 }

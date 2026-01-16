@@ -1,6 +1,6 @@
-# FAB UI Development Rules
+# fabui-design Development Rules
 
-> Comprehensive development guidelines for the FAB UI application (Corsa fabrication UI)
+> Comprehensive development guidelines for the fabui-design application (Corsa fabrication UI)
 
 ---
 
@@ -15,8 +15,7 @@
 | **Check before committing** | [Pre-Commit Checklist](./mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard) |
 | **Fix console.log issues** | [No Console.log](./no-console-log.mdc) |
 | **Write better commit messages** | [Commit Conventions](./commit-conventions.mdc) |
-| **Use Modus components** | [Modus 2.0 Components](./modus-2.0-components.mdc) |
-| **Implement dark mode** | [Dark Mode Requirements](./dark-mode-requirements.mdc) ⭐ |
+| **Use Modusy components** | [Modusy Components](./modusy-components.mdc) |
 | **Implement a new feature** | [Creating a New Feature](#creating-a-new-feature) |
 
 ---
@@ -39,7 +38,7 @@
    - AI and automation capabilities
    - Success metrics
 
-3. **[FAB UI Architecture](./fabui-architecture.mdc)** ⭐ **CRITICAL**
+3. **[fabui-design Architecture](./fabui-architecture.mdc)** ⭐ **CRITICAL**
    - Directory structure (apps vs libs)
    - Two-component pattern (page + feature)
    - Data access layer (models, services, NgRx state)
@@ -47,9 +46,9 @@
    - Import patterns and barrel exports
    - Routing patterns
    - Shared styles and page containers
-   - **This defines HOW we organize FAB UI code**
+   - **This defines HOW we organize fabui-design code**
 
-4. **[FAB UI Modern Patterns](./fabui-modern-patterns.mdc)** ⭐ **REQUIRED**
+4. **[fabui-design Modern Patterns](./fabui-modern-patterns.mdc)** ⭐ **REQUIRED**
    - NgRx Facade pattern (practical examples)
    - Signal-based reactivity (computed, effect, toSignal)
    - Subscription management with takeUntilDestroyed()
@@ -68,21 +67,13 @@
    - Testing NgRx components
    - **This is how we manage shared state**
 
-6. **[Modus 2.0 Components](./modus-2.0-components.mdc)** ⭐ **FAB UI ONLY**
-   - Component naming: **ModusWc prefix** (ModusWcButton, ModusWcBadge, etc.)
+6. **[Modusy Components](./modusy-components.mdc)** ⭐ **fabui-design ONLY**
+   - Component naming: **ModusWc prefix + Component suffix** (ModusWcButtonComponent, ModusWcBadgeComponent, etc.)
    - HTML tags: **modus-wc- prefix** (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
    - No CUSTOM_ELEMENTS_SCHEMA required
    - Form inputs, buttons, cards, progress bars
-   - **Package:** `@trimble-oss/moduswebcomponents-angular@1.0.0-ng19`
-   - **This is Modus 2.0 - FAB UI uses Modus 2.0, not Modus 1.0**
-
-7. **[Dark Mode Requirements](./dark-mode-requirements.mdc)** ⭐ **MANDATORY**
-   - All components MUST support dark mode
-   - Use theme-aware CSS variables only
-   - No hardcoded colors allowed
-   - Testing checklist for dark mode
-   - Reference examples and patterns
-   - **Dark mode is not optional—it's required**
+   - **Package:** `@hcworkspace/fabui-design/ui-components`
+   - **For grids, use DevExtreme components**
 
 ---
 
@@ -98,7 +89,7 @@
    - Dependency injection patterns
    - RxJS best practices
 
-9. **[TypeScript Standards](./typescript-standards.mdc)**
+8. **[TypeScript Standards](./typescript-standards.mdc)**
    - Strict mode (required)
    - No `any` types
    - Type guards and narrowing
@@ -174,34 +165,27 @@
     - Icon usage patterns
     - Size and color customization
 
-17. **[Dark Mode Requirements](./dark-mode-requirements.mdc)** ⭐ **MANDATORY**
-    - All components MUST support dark mode
-    - Theme-aware CSS variables only
-    - No hardcoded colors allowed
-    - Testing checklist and examples
-    - **Dark mode is required, not optional**
-
-18. **[Modus Styling Guidelines](./modus-styling-guidelines.mdc)**
+17. **[Modus Styling Guidelines](./modus-styling-guidelines.mdc)**
     - Color variables and tokens
     - Spacing standards (rem units)
     - Icon implementation rules
 
-19. **[Page Layout Standards](./page-layout-standards.mdc)**
+18. **[Page Layout Standards](./page-layout-standards.mdc)**
     - Page container patterns
     - Page header standards
     - Responsive breakpoints
 
-20. **[Fixed Header Pattern](./fixed-header-pattern.mdc)**
+19. **[Fixed Header Pattern](./fixed-header-pattern.mdc)**
     - Sticky header implementation
     - Z-index hierarchy
     - Scroll behavior
 
-21. **[Modal Form Alignment Pattern](./modal-form-alignment-pattern.mdc)**
+20. **[Modal Form Alignment Pattern](./modal-form-alignment-pattern.mdc)**
     - Modal form layout
     - Field alignment rules
     - Grid patterns
 
-22. **[Card Design Standards](./card-design-standards.mdc)**
+21. **[Card Design Standards](./card-design-standards.mdc)**
     - Card height standards
     - Card grid layouts
     - Full-width patterns
@@ -239,14 +223,14 @@
 
 ## 🚀 Quick Start Checklist
 
-### For New FAB UI Developers
+### For New fabui-design Developers
 
 **Phase 1: Understanding (Day 1)**
 - [ ] **Read Corsa PRD** - Understand the product (30 min)
-- [ ] **Read FAB UI Architecture** - Understand code organization (20 min)
-- [ ] **Read FAB UI Modern Patterns** - See real examples (20 min)
+- [ ] **Read fabui-design Architecture** - Understand code organization (20 min)
+- [ ] **Read fabui-design Modern Patterns** - See real examples (20 min)
 - [ ] **Read NgRx State Management** - Learn state patterns (20 min)
-- [ ] **Read Modus 2.0 Components** - Learn UI library (15 min)
+- [ ] **Read Modusy Components** - Learn UI library (15 min)
 - [ ] **Skim Angular Patterns** - Modern Angular practices (10 min)
 - [ ] **Skim TypeScript Standards** - Type safety rules (10 min)
 
@@ -273,40 +257,40 @@
 
 ```bash
 # 1. Create model in data-access
-touch libs/fabui/sandbox/data-access/src/lib/models/my-feature.model.ts
+touch libs/fabui-design/sandbox/data-access/src/lib/models/my-feature.model.ts
 
 # 2. Create service in data-access
-touch libs/fabui/sandbox/data-access/src/lib/services/my-feature.service.ts
+touch libs/fabui-design/sandbox/data-access/src/lib/services/my-feature.service.ts
 
 # 3. Create NgRx state (if shared across components)
-mkdir -p libs/fabui/sandbox/data-access/src/lib/+state/my-feature
+mkdir -p libs/fabui-design/sandbox/data-access/src/lib/+state/my-feature
 # Create actions, reducer, effects, selectors, facade
 
 # 4. Export from data-access
-# Add exports to libs/fabui/sandbox/data-access/src/index.ts
+# Add exports to libs/fabui-design/sandbox/data-access/src/index.ts
 
 # 5. Create component folder
-mkdir -p libs/fabui/sandbox/feature/src/lib/components/my-feature
+mkdir -p libs/fabui-design/sandbox/feature/src/lib/components/my-feature
 
 # 6. Create components
-touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature-page.component.ts
-touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.ts
-touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.html
-touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.scss
-touch libs/fabui/sandbox/feature/src/lib/components/my-feature/my-feature.component.spec.ts
+touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature-page.component.ts
+touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.ts
+touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.html
+touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.scss
+touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.spec.ts
 
 # 7. Export from feature
-# Add exports to libs/fabui/sandbox/feature/src/index.ts
+# Add exports to libs/fabui-design/sandbox/feature/src/index.ts
 
 # 8. Add route
-# Update apps/fabui/src/app/app.routes.ts
+# Update apps/fabui-design/src/app/app.routes.ts
 
 # 9. Add menu item
-# Update apps/fabui/src/app/module-services/navigation-state.service.ts
+# Update apps/fabui-design/src/app/module-services/navigation-state.service.ts
 
 # 10. Test
-npx nx test fabui
-npx nx serve fabui
+npx nx test fabui-design
+npx nx serve fabui-design
 ```
 
 ### Feature Checklist
@@ -317,7 +301,7 @@ npx nx serve fabui
 - [ ] Exports added to `data-access/src/index.ts`
 - [ ] Page component created (route wrapper)
 - [ ] Feature component created with `.ts`, `.html`, `.scss`, `.spec.ts`
-- [ ] Component uses Modus 2.0 components (`ModusWc*`)
+- [ ] Component uses Modusy components (`ModusWc*Component`)
 - [ ] Component uses NgRx Facade (never inject Store)
 - [ ] Component uses signals for local state
 - [ ] Component uses `takeUntilDestroyed()` for subscriptions
@@ -325,24 +309,25 @@ npx nx serve fabui
 - [ ] Route added to `app.routes.ts`
 - [ ] Menu item added to navigation service
 - [ ] Unit tests written and passing
-- [ ] Linting passes (`npx nx lint fabui`)
-- [ ] Code follows FAB UI architecture patterns
+- [ ] Linting passes (`npx nx lint fabui-design`)
+- [ ] Code follows fabui-design architecture patterns
 
 ---
 
-## 🎯 Key FAB UI Principles
+## 🎯 Key fabui-design Principles
 
 ### ALWAYS
 
 ✅ Use standalone components  
 ✅ Use modern control flow (`@if`, `@for`)  
 ✅ Use signals for local state  
-✅ Use Modus 2.0 components (`ModusWc*`)  
+✅ Use Modusy components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`)  
+✅ Use DevExtreme for grids  
 ✅ Use NgRx Facade pattern (never inject Store)  
 ✅ Use `takeUntilDestroyed()` for subscriptions  
-✅ Place code in `libs/fabui/sandbox/` (not `apps/fabui/src/app/`)  
+✅ Place code in `libs/fabui-design/sandbox/` (not `apps/fabui-design/src/app/`)  
 ✅ Use two-component pattern (page + feature)  
-✅ Import via path aliases (`@hcworkspace/fabui/sandbox/*`)  
+✅ Import via path aliases (`@hcworkspace/fabui-design/sandbox/*`)  
 ✅ Write unit tests with 80%+ coverage  
 ✅ Follow TypeScript strict mode (no `any`)  
 
@@ -351,9 +336,9 @@ npx nx serve fabui
 ❌ Don't inject Store directly (use Facade)  
 ❌ Don't use old control flow (`*ngIf`, `*ngFor`)  
 ❌ Don't use `any` type  
-❌ Don't put feature code in `apps/fabui/src/app/`  
+❌ Don't put feature code in `apps/fabui-design/src/app/`  
 ❌ Don't use relative imports across libraries  
-❌ Don't use Modus 1.0 components (FAB UI uses Modus 2.0)  
+❌ Don't use direct Modus imports (use Modusy from `@hcworkspace/fabui-design/ui-components`)  
 ❌ Don't manually manage subscriptions (use `takeUntilDestroyed()`)  
 ❌ Don't create single-component routes (use page + feature pattern)  
 ❌ Don't skip barrel exports in `index.ts`  
@@ -361,10 +346,10 @@ npx nx serve fabui
 
 ---
 
-## 🏛️ FAB UI Architecture Overview
+## 🏛️ fabui-design Architecture Overview
 
 ```
-apps/fabui/                          # Application shell ONLY
+apps/fabui-design/                          # Application shell ONLY
 └── src/
     ├── app/
     │   ├── app.component.ts         # Root component
@@ -373,7 +358,7 @@ apps/fabui/                          # Application shell ONLY
     │   └── module-configs/          # Module configurations
     └── environments/                # Environment configs
 
-libs/fabui/sandbox/                 # ALL feature code goes here
+libs/fabui-design/sandbox/                 # ALL feature code goes here
 ├── data-access/                     # Data layer
 │   └── src/lib/
 │       ├── models/                  # TypeScript models
@@ -388,6 +373,9 @@ libs/fabui/sandbox/                 # ALL feature code goes here
         │   ├── planner/
         │   └── work-packages/
         └── styles/                  # Shared SCSS
+
+libs/fabui-design/ui-components/     # Modusy UI components
+libs/fabui-design/shared/feature/   # Shared feature components
 ```
 
 ---
@@ -397,8 +385,8 @@ libs/fabui/sandbox/                 # ALL feature code goes here
 ### Component → Facade → NgRx
 
 ```typescript
-// ✅ CORRECT: FAB UI pattern
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+// ✅ CORRECT: fabui-design pattern
+import { DataAccessFacade } from '@hcworkspace/fabui-design/sandbox/data-access';
 
 @Component({...})
 export class MyComponent {
@@ -435,31 +423,29 @@ export class MyComponent {
 
 ---
 
-## 🎨 Modus 2.0 Component Pattern
+## 🎨 Modusy Component Pattern
 
 ```typescript
-// ✅ CORRECT: FAB UI uses Modus 2.0
+// ✅ CORRECT: fabui-design uses Modusy components
 import { 
-  ModusWcButton, 
-  ModusWcBadge, 
-  ModusWcCard 
-} from '@trimble-oss/moduswebcomponents-angular';
+  ModusWcButtonComponent, 
+  ModusWcBadgeComponent
+} from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-my-component',
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButton,
-    ModusWcBadge,
-    ModusWcCard
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent
   ],
-  // NO CUSTOM_ELEMENTS_SCHEMA for Modus 2.0
+  // NO CUSTOM_ELEMENTS_SCHEMA needed
   template: `
-    <modus-wc-card>
+    <div class="card">
       <modus-wc-button>Click Me</modus-wc-button>
       <modus-wc-badge color="primary">New</modus-wc-badge>
-    </modus-wc-card>
+    </div>
   `
 })
 export class MyComponent {}
@@ -509,15 +495,15 @@ describe('MyComponent', () => {
 
 | ❌ Don't | ✅ Do |
 |---|---|
-| Put models in `apps/fabui/src/app/models/` | Put in `libs/fabui/sandbox/data-access/src/lib/models/` |
+| Put models in `apps/fabui-design/src/app/models/` | Put in `libs/fabui-design/sandbox/data-access/src/lib/models/` |
 | Inject Store directly | Use DataAccessFacade |
 | Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
 | Use `any` type | Use proper types |
-| Use relative imports across libs | Use `@hcworkspace/fabui/sandbox/*` |
+| Use relative imports across libs | Use `@hcworkspace/fabui-design/sandbox/*` |
 | Forget barrel exports | Always export in `index.ts` |
 | Single component for routes | Use page + feature components |
 | Manual subscription cleanup | Use `takeUntilDestroyed()` |
-| Use Modus 1.0 | Use Modus 2.0 (`ModusWc*`) |
+| Use direct Modus imports | Use Modusy (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`) |
 | Skip unit tests | Write tests (80%+ coverage) |
 
 ---
@@ -530,10 +516,8 @@ describe('MyComponent', () => {
 - [Modus Web Components](https://modus-web-components.trimble.com/)
 - [TypeScript Handbook](https://www.typescriptlang.org/docs/)
 
-### FAB UI Documentation
-- `apps/fabui/INTEGRATION-NOTES.md` - Integration details
-- `apps/fabui/TESTING.md` - Testing guide
-- `apps/fabui/docs/` - Additional documentation
+### fabui-design Documentation
+- `apps/fabui-design/docs/` - Additional documentation
 
 ### Workspace Documentation
 - `.github/copilot-instructions.md` - AI assistance guidelines
@@ -545,20 +529,21 @@ describe('MyComponent', () => {
 ## 💡 Pro Tips
 
 1. **Read Corsa PRD first** - Understand what you're building
-2. **Follow FAB UI Architecture** - Code organization is critical
+2. **Follow fabui-design Architecture** - Code organization is critical
 3. **Use the Facade pattern** - Never inject Store directly
-4. **Use Modus 2.0** - FAB UI uses `ModusWc*` components
-5. **Use signals** - Modern reactive state management
-6. **Use `takeUntilDestroyed()`** - Automatic subscription cleanup
-7. **Write tests** - 80%+ coverage target
-8. **Keep it clean** - Follow SOLID principles
-9. **Ask questions** - Better to clarify than assume
+4. **Use Modusy components** - fabui-design uses `ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`
+5. **Use DevExtreme for grids** - Advanced grid functionality
+6. **Use signals** - Modern reactive state management
+7. **Use `takeUntilDestroyed()`** - Automatic subscription cleanup
+8. **Write tests** - 80%+ coverage target
+9. **Keep it clean** - Follow SOLID principles
+10. **Ask questions** - Better to clarify than assume
 
 ---
 
-**Version:** 1.0  
-**Last Updated:** November 2025  
-**Maintained by:** FAB UI Development Team
+**Version:** 2.0  
+**Last Updated:** December 2025  
+**Maintained by:** fabui-design Development Team
 
 ---
 

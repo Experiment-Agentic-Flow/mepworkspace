@@ -565,6 +565,38 @@ export class ViewerIntegrationService {
   }
 
   /**
+   * Apply filter to viewer - show only elements matching filter criteria
+   * @param visibleElementIds Array of element IDs that should be visible
+   */
+  async applyFilter(visibleElementIds: string[]): Promise<void> {
+    const viewer = this.viewerInstance();
+    if (!viewer) return;
+
+    try {
+      // If no filters (all visible), show all
+      if (visibleElementIds.length === 0) {
+        await this.showAllElements();
+        return;
+      }
+
+      // Use isolateObjects to show only filtered elements
+      if (viewer.isolateObjects) {
+        await viewer.isolateObjects(visibleElementIds);
+      } else if (viewer.showOnly) {
+        await viewer.showOnly(visibleElementIds);
+      } else if (viewer.setVisibility) {
+        // Alternative: set visibility for each element
+        // This would require getting all elements first and setting visibility individually
+        console.warn('⚠️ Viewer does not support isolateObjects or showOnly, filter may not work correctly');
+      }
+
+      console.log(`🔍 Applied filter - showing ${visibleElementIds.length} elements`);
+    } catch (error) {
+      console.warn('⚠️ Could not apply filter:', error);
+    }
+  }
+
+  /**
    * Zoom to elements (fit to view)
    */
   async zoomToElements(elementIds: string[]): Promise<void> {

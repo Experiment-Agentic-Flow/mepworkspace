@@ -1,14 +1,7 @@
----
-alwaysApply: true
----
 # FAB UI Modern Patterns & Best Practices
 
-> **Last Updated:** January 9, 2026  
+> **Last Updated:** October 31, 2025  
 > **Based on:** Mike Warden's NgRx refactoring (commit 96047059ddf)
->
-> **Authority:** This file is the **authoritative source** for USING NgRx in components (signals, subscription patterns, grid patterns).
->
-> For CREATING NgRx state (actions, effects, reducers, selectors), see `ngrx-state-management.mdc`.
 
 This guide documents the modern architectural patterns used in FAB UI, derived from recent refactoring work.
 
@@ -31,7 +24,7 @@ This guide documents the modern architectural patterns used in FAB UI, derived f
 ```typescript
 // ❌ WRONG: Direct service injection
 import { Component, OnInit, signal } from '@angular/core';
-import { ProjectsService } from '@hcworkspace/fabui/shared/data-access';
+import { ProjectsService } from '@hcworkspace/fabui-design/sandbox/data-access';
 
 @Component({...})
 export class ProjectsComponent implements OnInit {
@@ -71,7 +64,7 @@ export class ProjectsComponent implements OnInit {
 // ✅ CORRECT: Use Facade with takeUntilDestroyed
 import { Component, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataAccessFacade, Project } from '@hcworkspace/fabui/shared/data-access';
+import { DataAccessFacade, Project } from '@hcworkspace/fabui-design/sandbox/data-access';
 
 @Component({...})
 export class ProjectsComponent implements OnInit {
@@ -303,27 +296,52 @@ this.gridOptions = {
 
 ## 🏗️ Facade Implementation
 
-> **📚 Full Guide:** For complete facade creation instructions (actions, effects, reducers, selectors, facade), see **`ngrx-state-management.mdc`**.
-
-### Quick Reference: Facade Structure
+### Creating a Facade
 
 ```typescript
+// libs/fabui-design/sandbox/data-access/src/lib/+state/facade.ts
+import { Injectable } from '@angular/core';
+import { select, Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { Project, User, Task } from '../models';
+import * as DataAccessActions from './actions';
+import { sampleQuery } from './selectors';
+
 @Injectable({ providedIn: 'root' })
 export class DataAccessFacade {
-  // Public observables (read-only)
-  public readonly data$: Observable<Data[]>;
+  // ✅ Public observables (read-only data)
+  public readonly projects$: Observable<Project[]>;
+  public readonly users$: Observable<User[]>;
+  public readonly tasks$: Observable<Task[]>;
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
   
   constructor(private store: Store) {
-    this.data$ = this.store.pipe(select(selectors.getData));
-    this.loading$ = this.store.pipe(select(selectors.getLoading));
-    this.error$ = this.store.pipe(select(selectors.getError));
+    // ✅ Connect observables to selectors
+    this.projects$ = this.store.pipe(select(sampleQuery.getProjects));
+    this.users$ = this.store.pipe(select(sampleQuery.getUsers));
+    this.tasks$ = this.store.pipe(select(sampleQuery.getTasks));
+    this.loading$ = this.store.pipe(select(sampleQuery.getLoading));
+    this.error$ = this.store.pipe(select(sampleQuery.getError));
   }
   
-  // Public action dispatchers
-  public loadData(): void {
-    this.store.dispatch(actions.loadData());
+  // ✅ Public action dispatchers (write operations)
+  public getProjects(): void {
+    this.store.dispatch(DataAccessActions.getProjects());
+  }
+  
+  public getUsers(): void {
+    this.store.dispatch(DataAccessActions.getUsers());
+  }
+  
+  public getTasks(): void {
+    this.store.dispatch(DataAccessActions.getTasks());
+  }
+  
+  public refreshAll(): void {
+    this.getProjects();
+    this.getUsers();
+    this.getTasks();
   }
 }
 ```
@@ -334,6 +352,7 @@ export class DataAccessFacade {
 2. **Type Safety** - Strongly-typed methods
 3. **Testability** - Easy to mock
 4. **Discoverability** - Clear public API
+5. **Maintainability** - Single place to update
 
 ---
 
@@ -343,21 +362,15 @@ export class DataAccessFacade {
 
 ```typescript
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataAccessFacade, Project } from '@hcworkspace/fabui/shared/data-access';
-import { ModusWcButton, ModusWcCard, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { DataAccessFacade, Project } from '@hcworkspace/fabui-design/sandbox/data-access';
 
 @Component({
   selector: 'fabui-projects',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcButton,    // ✅ Modus 2.0 - import directly, no schema needed
-    ModusWcCard,
-    ModusWcBadge,
-  ],
-  // ⚠️ NO schemas: [CUSTOM_ELEMENTS_SCHEMA] for Modus 2.0!
+  imports: [CommonModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
@@ -472,7 +485,7 @@ When building a new feature, follow this pattern:
 - [ ] **Component Setup**
   - [ ] Standalone component
   - [ ] Import CommonModule
-  - [ ] Import Modus 2.0 components (`ModusWc*`) - NO CUSTOM_ELEMENTS_SCHEMA needed
+  - [ ] CUSTOM_ELEMENTS_SCHEMA for Modus
   - [ ] Signals for local state
 
 - [ ] **Constructor**
@@ -525,7 +538,7 @@ ngOnDestroy() {
 
 ```typescript
 // ❌ WRONG
-import * as actions from '@hcworkspace/fabui/shared/data-access';
+import * as actions from '@hcworkspace/fabui-design/sandbox/data-access';
 
 this.store.dispatch(actions.getProjects());
 ```
@@ -590,13 +603,10 @@ loading = signal(false);
 
 ## 📚 Related Documentation
 
-| Topic | Authoritative File |
-|-------|-------------------|
-| **Creating NgRx State** | `ngrx-state-management.mdc` |
-| **Component Modularization** | `component-architecture-patterns.mdc` |
-| **Modus 2.0 Components** | `modus-2.0-components.mdc` |
-| **FAB UI Architecture** | `fabui-architecture.mdc` |
-| **Angular Patterns** | `angular-patterns.mdc` |
+- **NgRx State Management** → `.cursor/rules/ngrx-state-management.mdc`
+- **FAB UI Architecture** → `.cursor/rules/fabui-architecture.mdc`
+- **Angular Patterns** → `.cursor/rules/angular-patterns.mdc`
+- **Testing Standards** → `.cursor/rules/testing-standards.mdc`
 
 ---
 
@@ -609,5 +619,5 @@ loading = signal(false);
 
 ---
 
-**Last Updated:** January 9, 2026  
+**Last Updated:** October 31, 2025  
 **Derived From:** Mike Warden's refactoring commits (96047059ddf, e00acd07197)

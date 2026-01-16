@@ -1,0 +1,887 @@
+---
+description: Modusy UI Components for fabui-design (wrapper components from @hcworkspace/fabui-design/ui-components)
+alwaysApply: false
+---
+# Modusy UI Components (fabui-design)
+
+> **Important:** fabui-design uses **Modusy UI Components** - wrapper components from `@hcworkspace/fabui-design/ui-components`
+
+> **Package:** `@hcworkspace/fabui-design/ui-components`
+
+## 🎯 Quick Reference
+
+### Package Name & Component Naming
+```typescript
+import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+```
+
+**CRITICAL: Component names use "ModusWc" prefix + "Component" suffix (e.g., `ModusWcButtonComponent`)!**
+
+**Key Features:**
+- ✅ No `CUSTOM_ELEMENTS_SCHEMA` required
+- ✅ Import components like standard Angular components
+- ✅ Full TypeScript support and IntelliSense
+- ✅ Component names: `ModusWcButtonComponent`, `ModusWcBadgeComponent`, etc.
+
+---
+
+## 🚀 Basic Setup
+
+### Component Setup (Modusy)
+
+```typescript
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { 
+  ModusWcButtonComponent,
+  ModusWcBadgeComponent,
+  ModusWcCardComponent
+} from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  selector: 'fabui-example',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,    // ✅ Import with "ModusWc" prefix + "Component" suffix
+    ModusWcBadgeComponent,
+    ModusWcCardComponent
+  ],
+  // NO schemas: [CUSTOM_ELEMENTS_SCHEMA] needed! 🎉
+  templateUrl: './example.component.html',
+  styleUrls: ['./example.component.scss']
+})
+export class ExampleComponent {
+  // Component logic
+}
+```
+
+### HTML Template (Uses "modus-wc-" prefix in tags)
+
+```html
+<modus-wc-button color="primary" (buttonClick)="onClick()">
+  Click Me
+</modus-wc-button>
+```
+
+---
+
+## 📦 Available Modusy Components
+
+### Form Components
+
+- `ModusWcTextInputComponent` - Text input fields
+- `ModusWcTextareaComponent` - Multi-line text input
+- `ModusWcSelectComponent` - Dropdown/select
+- `ModusWcCheckboxComponent` - Checkbox
+- `ModusWcRadioComponent` - Radio button
+- `ModusWcSwitchComponent` - Toggle switch
+- `ModusWcNumberInputComponent` - Number input
+- `ModusWcDateComponent` - Date picker
+
+### UI Components
+
+- `ModusWcButtonComponent` - Buttons
+- `ModusWcBadgeComponent` - Badges
+- `ModusWcChipComponent` - Chips/tags
+- `ModusWcTooltipComponent` - Tooltips
+- `ModusWcIconComponent` - Icons
+
+### Layout Components
+
+- `ModusWcModalComponent` - Modals
+- `ModusWcCollapseComponent` - Collapsible sections
+- `ModusWcAccordionComponent` - Accordion
+- `ModusWcTabsComponent` - Tabs
+
+### Feedback Components
+
+- `ModusWcAlertComponent` - Alerts/notifications
+- `ModusWcLoaderComponent` - Loading spinners
+- `ModusWcProgressComponent` - Progress bars
+- `ModusWcSkeletonComponent` - Skeleton loaders
+
+---
+
+## 📦 Common Component Imports
+
+### Buttons
+
+```typescript
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcButtonComponent]
+})
+```
+
+```html
+<modus-wc-button 
+  color="primary"
+  fill="solid"
+  size="md"
+  [disabled]="false"
+  (buttonClick)="handleClick()">
+  Save Changes
+</modus-wc-button>
+```
+
+**Properties:**
+- `color`: `'primary' | 'secondary' | 'tertiary' | 'danger'`
+- `size`: `'sm' | 'md' | 'lg'`
+- `fill`: `'solid' | 'outline' | 'text'`
+- `disabled`: `boolean`
+- `icon-only`: `boolean`
+
+**Events:**
+- `(buttonClick)`: Emitted when clicked
+
+### Badges
+
+```typescript
+import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcBadgeComponent]
+})
+```
+
+```html
+<modus-wc-badge color="success" size="medium">
+  Active
+</modus-wc-badge>
+
+<modus-wc-badge color="warning">
+  Pending
+</modus-wc-badge>
+
+<modus-wc-badge color="danger">
+  Critical
+</modus-wc-badge>
+```
+
+**Colors:** `primary`, `secondary`, `tertiary`, `success`, `warning`, `danger`
+
+**Sizes:** `small`, `medium`, `large`
+
+### Text Inputs
+
+```typescript
+import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  imports: [ModusWcTextInputComponent, FormsModule]
+})
+```
+
+```html
+<modus-wc-text-input
+  label="Project Name"
+  placeholder="Enter project name"
+  [required]="true"
+  [(value)]="projectName"
+  (valueChange)="onNameChange($event)">
+</modus-wc-text-input>
+```
+
+**Properties:**
+- `label`: Field label
+- `placeholder`: Placeholder text
+- `required`: Boolean
+- `disabled`: Boolean
+- `readonly`: Boolean
+- `type`: `'text' | 'email' | 'password' | 'number' | 'tel' | 'url'`
+- `errorText`: Validation error message
+- `helperText`: Help text below input
+
+### Textareas
+
+```typescript
+import { ModusWcTextareaComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcTextareaComponent]
+})
+```
+
+```html
+<modus-wc-textarea
+  label="Description"
+  placeholder="Enter description"
+  [rows]="4"
+  [(value)]="description">
+</modus-wc-textarea>
+```
+
+### Selects / Dropdowns
+
+```typescript
+import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcSelectComponent]
+})
+```
+
+```html
+<modus-wc-select
+  label="Status"
+  [options]="statusOptions"
+  (valueChange)="onStatusChange($event)">
+</modus-wc-select>
+```
+
+```typescript
+statusOptions: SelectOption[] = [
+  { value: 'active', label: 'Active' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'completed', label: 'Completed' }
+];
+
+onStatusChange(event: CustomEvent) {
+  console.log('Selected:', event.detail);
+}
+```
+
+### Number Inputs
+
+```typescript
+import { ModusWcNumberInputComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcNumberInputComponent]
+})
+```
+
+```html
+<modus-wc-number-input
+  label="Budget"
+  [min]="0"
+  [max]="1000000"
+  [step]="1000"
+  [(value)]="budget">
+</modus-wc-number-input>
+```
+
+### Date Pickers
+
+```typescript
+import { ModusWcDateComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcDateComponent]
+})
+```
+
+```html
+<modus-wc-date
+  label="Start Date"
+  [value]="startDate"
+  (valueChange)="onDateChange($event)">
+</modus-wc-date>
+```
+
+### Checkboxes
+
+```typescript
+import { ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcCheckboxComponent]
+})
+```
+
+```html
+<modus-wc-checkbox
+  label="Accept Terms"
+  [checked]="agreed"
+  (checkboxClick)="agreed = !agreed">
+</modus-wc-checkbox>
+```
+
+### Radio Buttons
+
+```typescript
+import { ModusWcRadioComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcRadioComponent]
+})
+```
+
+```html
+<modus-wc-radio
+  label="Option A"
+  name="choice"
+  value="a"
+  [checked]="selectedOption === 'a'"
+  (radioClick)="selectedOption = 'a'">
+</modus-wc-radio>
+```
+
+### Switches
+
+```typescript
+import { ModusWcSwitchComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcSwitchComponent]
+})
+```
+
+```html
+<modus-wc-switch
+  label="Enable Feature"
+  [checked]="enabled"
+  (switchClick)="onToggle()">
+</modus-wc-switch>
+```
+
+### Alerts
+
+```typescript
+import { ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcAlertComponent]
+})
+```
+
+```html
+<modus-wc-alert
+  type="success"
+  message="Changes saved successfully!"
+  [dismissible]="true"
+  (dismissed)="onDismissed()">
+</modus-wc-alert>
+```
+
+**Types:** `success`, `warning`, `error`, `info`
+
+### Loaders / Spinners
+
+```typescript
+import { ModusWcLoaderComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcLoaderComponent]
+})
+```
+
+```html
+<modus-wc-loader color="primary" size="medium"></modus-wc-loader>
+```
+
+### Progress Bars
+
+```typescript
+import { ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcProgressComponent]
+})
+```
+
+```html
+<modus-wc-progress
+  [value]="75"
+  [maxValue]="100"
+  color="primary"
+  size="default"
+  [text]="'75%'">
+</modus-wc-progress>
+```
+
+**Dynamic Color:**
+
+```typescript
+getProgressColor(value: number): string {
+  if (value > 90) return 'danger';
+  if (value > 75) return 'warning';
+  return 'success';
+}
+```
+
+```html
+<modus-wc-progress
+  [value]="budgetUsed"
+  [color]="getProgressColor(budgetUsed)">
+</modus-wc-progress>
+```
+
+### Accordions
+
+```typescript
+import { ModusWcAccordionComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcAccordionComponent]
+})
+```
+
+```html
+<modus-wc-accordion>
+  <modus-wc-accordion-item header="Section 1" [expanded]="true">
+    <p>Content for section 1</p>
+  </modus-wc-accordion-item>
+  <modus-wc-accordion-item header="Section 2">
+    <p>Content for section 2</p>
+  </modus-wc-accordion-item>
+</modus-wc-accordion>
+```
+
+### Collapse
+
+```typescript
+import { ModusWcCollapseComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcCollapseComponent]
+})
+```
+
+```html
+<modus-wc-collapse [expanded]="isExpanded()" [options]="collapseOptions">
+  <div class="collapse-content">
+    Content here
+  </div>
+</modus-wc-collapse>
+```
+
+### Chips / Tags
+
+```typescript
+import { ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcChipComponent]
+})
+```
+
+```html
+<modus-wc-chip
+  [label]="'Design'"
+  [showRemove]="true"
+  (chipClose)="onRemove()">
+</modus-wc-chip>
+```
+
+### Tooltips
+
+```typescript
+import { ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcTooltipComponent]
+})
+```
+
+```html
+<modus-wc-tooltip [text]="'Additional information'">
+  <button>Hover me</button>
+</modus-wc-tooltip>
+```
+
+### Modals
+
+```typescript
+import { ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcModalComponent]
+})
+```
+
+```html
+<modus-wc-modal
+  [open]="isModalOpen()"
+  (close)="isModalOpen.set(false)">
+  <h2 slot="header">Modal Title</h2>
+  <div slot="body">
+    Modal content here
+  </div>
+  <div slot="footer">
+    <modus-wc-button (buttonClick)="isModalOpen.set(false)">Close</modus-wc-button>
+  </div>
+</modus-wc-modal>
+```
+
+### Tabs
+
+```typescript
+import { ModusWcTabsComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcTabsComponent]
+})
+```
+
+```html
+<modus-wc-tabs [tabs]="tabs" (tabChange)="onTabChange($event)">
+</modus-wc-tabs>
+```
+
+```typescript
+tabs: Tab[] = [
+  { id: 'tab1', label: 'Tab 1' },
+  { id: 'tab2', label: 'Tab 2' }
+];
+```
+
+---
+
+## 🎨 Component Bundles (Copy-Paste Ready)
+
+### Form Bundle
+
+```typescript
+import {
+  ModusWcTextInputComponent,
+  ModusWcTextareaComponent,
+  ModusWcSelectComponent,
+  ModusWcCheckboxComponent,
+  ModusWcRadioComponent,
+  ModusWcSwitchComponent,
+  ModusWcNumberInputComponent,
+  ModusWcDateComponent
+} from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [
+    ModusWcTextInputComponent,
+    ModusWcTextareaComponent,
+    ModusWcSelectComponent,
+    ModusWcCheckboxComponent,
+    ModusWcRadioComponent,
+    ModusWcSwitchComponent,
+    ModusWcNumberInputComponent,
+    ModusWcDateComponent
+  ]
+})
+```
+
+### UI Bundle
+
+```typescript
+import {
+  ModusWcButtonComponent,
+  ModusWcBadgeComponent,
+  ModusWcChipComponent,
+  ModusWcTooltipComponent
+} from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
+    ModusWcChipComponent,
+    ModusWcTooltipComponent
+  ]
+})
+```
+
+### Feedback Bundle
+
+```typescript
+import {
+  ModusWcAlertComponent,
+  ModusWcLoaderComponent,
+  ModusWcProgressComponent,
+  ModusWcSkeletonComponent
+} from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [
+    ModusWcAlertComponent,
+    ModusWcLoaderComponent,
+    ModusWcProgressComponent,
+    ModusWcSkeletonComponent
+  ]
+})
+```
+
+---
+
+## 🎯 Best Practices
+
+### 1. Always Import Components
+
+```typescript
+// ✅ CORRECT - Import with "ModusWc" prefix + "Component" suffix
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcButtonComponent]
+})
+
+// ❌ WRONG - Don't use CUSTOM_ELEMENTS_SCHEMA
+@Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
+```
+
+### 2. Use Proper Event Handling
+
+```html
+<!-- ✅ CORRECT -->
+<modus-wc-button (buttonClick)="onClick()">Click</modus-wc-button>
+<modus-wc-text-input (valueChange)="onValueChange($event)"></modus-wc-text-input>
+
+<!-- ❌ WRONG - Don't use native events for Modus components -->
+<modus-wc-button (click)="onClick()">Click</modus-wc-button>
+```
+
+### 3. Status Color Mapping
+
+```typescript
+getStatusColor(status: string): string {
+  const colorMap: Record<string, string> = {
+    'active': 'primary',
+    'in-progress': 'primary',
+    'pending': 'warning',
+    'on-hold': 'warning',
+    'completed': 'success',
+    'cancelled': 'secondary',
+    'error': 'danger',
+    'critical': 'danger'
+  };
+  return colorMap[status] || 'secondary';
+}
+```
+
+### 4. Accessibility
+
+```html
+<!-- Always provide aria-label for icon-only buttons -->
+<modus-wc-button
+  icon-only
+  ariaLabel="Edit project">
+  <svg slot="icon">...</svg>
+</modus-wc-button>
+
+<!-- Provide descriptive labels -->
+<modus-wc-text-input
+  label="Email Address"
+  helperText="We'll never share your email">
+</modus-wc-text-input>
+```
+
+---
+
+## 🔧 Styling (CSS Custom Properties)
+
+```scss
+// Component styles work with CSS custom properties
+modus-wc-button {
+  --modus-button-border-radius: 8px;
+  --modus-button-padding: 12px 24px;
+}
+
+modus-wc-card {
+  --modus-card-border-color: #e2e8f0;
+  --modus-card-background: white;
+  margin-bottom: 1rem;
+}
+
+modus-wc-progress {
+  --modus-progress-bar-height: 8px;
+}
+```
+
+---
+
+## 📝 Complete Example
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { 
+  ModusWcButtonComponent,
+  ModusWcBadgeComponent,
+  ModusWcProgressComponent,
+  ModusWcLoaderComponent
+} from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  selector: 'fabui-project-list',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ModusWcButtonComponent,
+    ModusWcBadgeComponent,
+    ModusWcProgressComponent,
+    ModusWcLoaderComponent
+  ],
+  template: `
+    <div class="page-header">
+      <h1>Projects</h1>
+      <modus-wc-button 
+        color="primary" 
+        (buttonClick)="createProject()">
+        Create Project
+      </modus-wc-button>
+    </div>
+
+    @if (loading()) {
+      <modus-wc-loader color="primary"></modus-wc-loader>
+    }
+
+    @if (projects(); as projectList) {
+      @for (project of projectList; track project.id) {
+        <div class="project-card">
+          <h3>{{ project.name }}</h3>
+          
+          <modus-wc-badge [color]="getStatusColor(project.status)">
+            {{ project.status }}
+          </modus-wc-badge>
+          
+          <modus-wc-progress
+            [value]="project.completion"
+            [maxValue]="100"
+            [color]="getProgressColor(project.completion)"
+            [text]="project.completion + '%'">
+          </modus-wc-progress>
+        </div>
+      }
+    }
+  `,
+  styleUrls: ['./project-list.component.scss']
+})
+export class ProjectListComponent {
+  projects = signal<Project[]>([]);
+  loading = signal(false);
+
+  getStatusColor(status: string): string {
+    const colors: Record<string, string> = {
+      'active': 'primary',
+      'pending': 'warning',
+      'completed': 'success'
+    };
+    return colors[status] || 'secondary';
+  }
+
+  getProgressColor(value: number): string {
+    if (value > 90) return 'danger';
+    if (value > 75) return 'warning';
+    return 'success';
+  }
+
+  createProject() {
+    // Create project logic
+  }
+}
+```
+
+---
+
+## 🚫 Common Mistakes
+
+### ❌ DON'T: Use CUSTOM_ELEMENTS_SCHEMA
+
+```typescript
+// ❌ WRONG
+@Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA] // Not needed!
+})
+```
+
+### ❌ DON'T: Forget to import components
+
+```typescript
+// ❌ WRONG - Component not imported
+@Component({
+  imports: [CommonModule], // Missing ModusWcButtonComponent!
+  template: `<modus-wc-button>Click</modus-wc-button>` // Will fail!
+})
+```
+
+### ❌ DON'T: Use wrong component names
+
+```typescript
+// ❌ WRONG - Missing "Component" suffix
+import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
+
+// ✅ CORRECT - Has "Component" suffix
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+```
+
+### ✅ DO: Import each component you use
+
+```typescript
+// ✅ CORRECT
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [CommonModule, ModusWcButtonComponent],
+  template: `<modus-wc-button>Click</modus-wc-button>`
+})
+```
+
+---
+
+## 📚 Component Name Reference
+
+Quick reference for correct import names:
+
+| HTML Tag | TypeScript Import |
+|----------|------------------|
+| `<modus-wc-button>` | `ModusWcButtonComponent` |
+| `<modus-wc-badge>` | `ModusWcBadgeComponent` |
+| `<modus-wc-progress>` | `ModusWcProgressComponent` |
+| `<modus-wc-loader>` | `ModusWcLoaderComponent` |
+| `<modus-wc-alert>` | `ModusWcAlertComponent` |
+| `<modus-wc-text-input>` | `ModusWcTextInputComponent` |
+| `<modus-wc-textarea>` | `ModusWcTextareaComponent` |
+| `<modus-wc-select>` | `ModusWcSelectComponent` |
+| `<modus-wc-checkbox>` | `ModusWcCheckboxComponent` |
+| `<modus-wc-radio>` | `ModusWcRadioComponent` |
+| `<modus-wc-switch>` | `ModusWcSwitchComponent` |
+| `<modus-wc-date>` | `ModusWcDateComponent` |
+| `<modus-wc-number-input>` | `ModusWcNumberInputComponent` |
+| `<modus-wc-accordion>` | `ModusWcAccordionComponent` |
+| `<modus-wc-collapse>` | `ModusWcCollapseComponent` |
+| `<modus-wc-chip>` | `ModusWcChipComponent` |
+| `<modus-wc-tooltip>` | `ModusWcTooltipComponent` |
+| `<modus-wc-modal>` | `ModusWcModalComponent` |
+| `<modus-wc-tabs>` | `ModusWcTabsComponent` |
+| `<modus-wc-icon>` | `ModusWcIconComponent` |
+| `<modus-wc-skeleton>` | `ModusWcSkeletonComponent` |
+
+---
+
+## 📊 DevExtreme for Grids
+
+**Note:** For data grids and tables, use **DevExtreme** components, not Modusy. DevExtreme provides advanced grid functionality with sorting, filtering, grouping, and more.
+
+```typescript
+import { DxDataGridModule } from 'devextreme-angular';
+
+@Component({
+  imports: [DxDataGridModule]
+})
+```
+
+---
+
+## 📚 Resources
+
+- **Package**: `@hcworkspace/fabui-design/ui-components`
+- **Modus Storybook**: https://modus-web-components.trimble.com/
+- **DevExtreme Docs**: https://js.devexpress.com/Documentation/
+
+---
+
+## ✅ Quick Checklist
+
+When creating a new component:
+
+- [ ] Import needed Modusy components from `@hcworkspace/fabui-design/ui-components`
+- [ ] Use correct naming: `ModusWcButtonComponent` (with "Component" suffix)
+- [ ] Add imports to `@Component.imports` array
+- [ ] Do NOT add `CUSTOM_ELEMENTS_SCHEMA`
+- [ ] Use proper event names (`buttonClick` not `click`)
+- [ ] Use correct HTML tags (`<modus-wc-button>` not `<modus-button>`)
+- [ ] Provide accessibility attributes (`ariaLabel`, etc.)
+- [ ] Use Modus color tokens consistently
+- [ ] For grids, use DevExtreme components

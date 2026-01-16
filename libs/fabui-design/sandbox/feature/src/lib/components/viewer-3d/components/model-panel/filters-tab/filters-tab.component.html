@@ -1,0 +1,9 @@
+<div class="filters-tab">
+  <fabui-filter-panel
+    [config]="filterPanelConfig()"
+    (filterChanged)="onFilterPanelChange($event)"
+    (selectAllChanged)="onFilterPanelSelectAll($event)"
+    (chipRemoved)="onFilterPanelChipRemoved($event)"
+    (clearAll)="onFilterPanelClearAll()">
+  </fabui-filter-panel>
+</div>
