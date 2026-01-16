@@ -178,7 +178,8 @@
       "allDrawingsAreAlreadyIndividuallyInConnect": "All drawings are already individually uploaded to the Trimble Connect project.",
       "doneCountOutOfTotalCountUploaded": "{{ doneCount }} out of {{ totalCount }} have been uploaded.",
       "totalCountUploaded": "{{ totalCount }} have been uploaded.",
-      "failCountFailedToUpload": "{{ failCount }} have failed to upload."
+      "failCountFailedToUpload": "{{ failCount }} have failed to upload.",
+      "publishWithAnnotationsToTrimbleConnect": "Publish with annotations to Trimble Connect"
     },
     "versionDrawings": "Version Drawings",
     "cannotSetScaleMultipleDrawings": {
@@ -254,13 +255,23 @@
     "editDrawingAIScaleDetectionFailed": "Failed to update the scale detection status"
   },
   "downloadDrawings": {
-    "downloadDrawings": "Download Drawings",
+    "title": "Download Drawings",
     "selectDetailsToInclude": "Select which details you would like to include in the downloaded drawings.",
     "horizontalLengths": "Horizontal lengths",
     "verticalLengths": "Vertical lengths",
     "drawingLegend": "Drawing legend",
     "cancel": "Cancel",
-    "download": "Download"
+    "submitButtonText": "Download"
+  },
+  "publishDrawings": {
+    "title": "Publish with annotations to Trimble Connect",
+    "selectDetailsToInclude": "Select which details you would like to include in the published drawings.",
+    "horizontalLengths": "Horizontal lengths",
+    "verticalLengths": "Vertical lengths",
+    "drawingLegend": "Drawing legend",
+    "cancel": "Cancel",
+    "submitButtonText": "Publish",
+    "drawingsWithAnnotationsFolderName": "Drawings with Annotations"
   },
   "schedules": {
     "title": "Scan schedules",
