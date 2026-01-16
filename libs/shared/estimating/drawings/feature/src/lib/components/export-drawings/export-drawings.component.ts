@@ -11,9 +11,9 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { DxPopupModule } from 'devextreme-angular';
 
-export const publishDrawings_horizontalLengths_settingsKey = 'publishDrawings_horizontalLengths';
-export const publishDrawings_verticalLengths_settingsKey = 'publishDrawings_verticalLengths';
-export const publishDrawings_legend_settingsKey = 'publishDrawings_legend';
+export const downloadDrawings_horizontalLengths_settingsKey = 'downloadDrawings_horizontalLengths';
+export const downloadDrawings_verticalLengths_settingsKey = 'downloadDrawings_verticalLengths';
+export const downloadDrawings_legend_settingsKey = 'downloadDrawings_legend';
 
 @Component({
   selector: 'mep-export-drawings',
@@ -29,7 +29,7 @@ export const publishDrawings_legend_settingsKey = 'publishDrawings_legend';
         [visible]="true"
         [title]="t('title')"
         [dragEnabled]="false"
-        [showCloseButton]="true"
+        [showCloseButton]="false"
         height="auto"
         width="auto"
         (onHidden)="onPopupHidden()"
@@ -40,7 +40,7 @@ export const publishDrawings_legend_settingsKey = 'publishDrawings_legend';
           <div>
             <label>
               <input
-                data-test-id="drawingOptionsWithHorizontalLengths"
+                data-test-id="exportDrawingsWithHorizontalLengths"
                 type="checkbox"
                 [(ngModel)]="includeHorizontalLengths"
               />
@@ -48,24 +48,24 @@ export const publishDrawings_legend_settingsKey = 'publishDrawings_legend';
             </label>
             <label>
               <input
-                data-test-id="drawingOptionsWithVerticalLengths"
+                data-test-id="exportDrawingsWithVerticalLengths"
                 type="checkbox"
                 [(ngModel)]="includeVerticalLengths"
               />
               {{ t('verticalLengths') }}
             </label>
             <label>
-              <input data-test-id="drawingOptionsWithLegend" type="checkbox" [(ngModel)]="includeLegend" />
+              <input data-test-id="exportDrawingsWithLegend" type="checkbox" [(ngModel)]="includeLegend" />
               {{ t('drawingLegend') }}
             </label>
           </div>
         </main>
 
         <footer>
-          <button data-test-id="cancelDrawingOptions" (click)="popup.visible = false" class="theme-button-outline">
+          <button data-test-id="cancelExportDrawings" (click)="popup.visible = false" class="theme-button-outline">
             {{ t('cancel') }}
           </button>
-          <button data-test-id="submitDrawingOptions" (click)="submit()" class="theme-button-primary btn-primary">
+          <button data-test-id="submitExportDrawings" (click)="submit()" class="theme-button-primary btn-primary">
             {{ t('submitButtonText') }}
           </button>
         </footer>
@@ -85,22 +85,16 @@ export class ExportDrawingsComponent {
   readonly drawings = input.required<Drawing[]>();
   readonly mode = input<'download' | 'publishToConnect'>('download');
   readonly done = output<void>();
-  readonly publish = output<{
-    drawings: Drawing[];
-    includeHorizontalLengths: boolean;
-    includeVerticalLengths: boolean;
-    includeLegend: boolean;
-  }>();
 
   readonly includeHorizontalLengths = this.userSettingsApi.linkedSetting(
-    publishDrawings_horizontalLengths_settingsKey,
+    downloadDrawings_horizontalLengths_settingsKey,
     true
   );
   readonly includeVerticalLengths = this.userSettingsApi.linkedSetting(
-    publishDrawings_verticalLengths_settingsKey,
+    downloadDrawings_verticalLengths_settingsKey,
     true
   );
-  readonly includeLegend = this.userSettingsApi.linkedSetting(publishDrawings_legend_settingsKey, true);
+  readonly includeLegend = this.userSettingsApi.linkedSetting(downloadDrawings_legend_settingsKey, true);
 
   readonly translationPrefix = computed(() => {
     return this.mode() === 'publishToConnect' ? 'drawingsFeature.publishDrawings' : 'drawingsFeature.downloadDrawings';
