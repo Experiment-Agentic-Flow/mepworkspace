@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
+import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -32,6 +33,7 @@ export class BomGridComponent implements OnInit {
   }
   @Input() workPackages: WorkPackage[] = [];
   @Input() spools: Spool[] = [];
+  @Input() externalFilterState?: ModelFilterState; // Filter state from filter panel
   @Input() loading = false;
   @Input() autoSelectEnabled = true;
   @Input() itemCount = 1000; // Current data load size
@@ -119,6 +121,68 @@ export class BomGridComponent implements OnInit {
   filteredItems = computed(() => {
     let result = this._items();
     
+    // Apply external filter state from filter panel (takes precedence)
+    const externalFilter = this.externalFilterState;
+    if (externalFilter) {
+      // Discipline filter (coupled with category)
+      if (externalFilter.disciplines.length > 0) {
+        const allowedCategories: BOMCategory[] = [];
+        externalFilter.disciplines.forEach(d => {
+          const cats = DISCIPLINE_CATEGORIES[d];
+          if (cats) {
+            allowedCategories.push(...cats);
+          }
+        });
+        result = result.filter(item => allowedCategories.includes(item.category));
+      }
+      
+      // Category filter
+      if (externalFilter.categories.length > 0) {
+        result = result.filter(item => externalFilter.categories.includes(item.category));
+      }
+      
+      // Status filter
+      if (externalFilter.statuses.length > 0) {
+        result = result.filter(item => externalFilter.statuses.includes(item.status));
+      }
+      
+      // Work Package filter
+      if (externalFilter.workPackages.length > 0 || externalFilter.includeUnassignedWorkPackage) {
+        result = result.filter(item => {
+          const isUnassigned = !item.workPackageId;
+          if (isUnassigned) {
+            return externalFilter.includeUnassignedWorkPackage;
+          }
+          return externalFilter.workPackages.includes(item.workPackageId || '');
+        });
+      }
+      
+      // Assembly filter (spool)
+      if (externalFilter.assemblies.length > 0 || externalFilter.includeUnassignedAssembly) {
+        result = result.filter(item => {
+          const isUnassigned = !item.spoolId;
+          if (isUnassigned) {
+            return externalFilter.includeUnassignedAssembly;
+          }
+          return externalFilter.assemblies.includes(item.spoolId || '');
+        });
+      }
+      
+      // Location filters
+      if (externalFilter.floors.length > 0) {
+        result = result.filter(item => item.floor && externalFilter.floors.includes(item.floor));
+      }
+      
+      if (externalFilter.areas.length > 0) {
+        result = result.filter(item => item.area && externalFilter.areas.includes(item.area));
+      }
+      
+      if (externalFilter.zones.length > 0) {
+        result = result.filter(item => item.zone && externalFilter.zones.includes(item.zone));
+      }
+    }
+    
+    // Internal BOM grid filters (applied after external filters)
     // Search filter
     const search = this.searchTerm().toLowerCase();
     if (search) {
@@ -132,28 +196,36 @@ export class BomGridComponent implements OnInit {
       );
     }
     
-    // Category filter
-    const category = this.filterCategory();
-    if (category !== 'all') {
-      result = result.filter(item => item.category === category);
+    // Category filter (only if not already filtered by external filter)
+    if (!externalFilter?.categories.length) {
+      const category = this.filterCategory();
+      if (category !== 'all') {
+        result = result.filter(item => item.category === category);
+      }
     }
     
-    // Work Package filter
-    const wp = this.filterWorkPackage();
-    if (wp !== 'all') {
-      result = result.filter(item => item.workPackageId === wp);
+    // Work Package filter (only if not already filtered by external filter)
+    if (!externalFilter?.workPackages.length && !externalFilter?.includeUnassignedWorkPackage) {
+      const wp = this.filterWorkPackage();
+      if (wp !== 'all') {
+        result = result.filter(item => item.workPackageId === wp);
+      }
     }
     
-    // Spool filter
-    const spool = this.filterSpool();
-    if (spool !== 'all') {
-      result = result.filter(item => item.spoolId === spool);
+    // Spool filter (only if not already filtered by external filter)
+    if (!externalFilter?.assemblies.length && !externalFilter?.includeUnassignedAssembly) {
+      const spool = this.filterSpool();
+      if (spool !== 'all') {
+        result = result.filter(item => item.spoolId === spool);
+      }
     }
     
-    // Status filter
-    const status = this.filterStatus();
-    if (status !== 'all') {
-      result = result.filter(item => item.status === status);
+    // Status filter (only if not already filtered by external filter)
+    if (!externalFilter?.statuses.length) {
+      const status = this.filterStatus();
+      if (status !== 'all') {
+        result = result.filter(item => item.status === status);
+      }
     }
     
     return result;

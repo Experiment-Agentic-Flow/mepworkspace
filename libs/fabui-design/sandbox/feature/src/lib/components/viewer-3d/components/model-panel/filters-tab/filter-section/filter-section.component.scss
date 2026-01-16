@@ -1,0 +1,117 @@
+.filter-section-content {
+  padding: 0;
+  background-color: var(--modus-wc-color-base-100, #fff);
+}
+
+// Style the collapse component
+::ng-deep modus-wc-collapse {
+  width: 100%;
+  display: block;
+  
+  // Ensure the collapse fills its container
+  .modus-collapse {
+    width: 100%;
+  }
+}
+
+.section-search {
+  margin-bottom: 0.5rem;
+  
+  modus-wc-text-input {
+    width: 100%;
+    display: block;
+  }
+}
+
+.select-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  
+  modus-wc-button {
+    min-width: auto;
+    padding: 0;
+  }
+  
+  .separator {
+    color: var(--modus-wc-color-base-400, #cbcdd6);
+  }
+}
+
+.options-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  
+  // Custom scrollbar styling
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: var(--modus-wc-color-base-200, #f5f6f7);
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: var(--modus-wc-color-base-400, #cbcdd6);
+    border-radius: 3px;
+    
+    &:hover {
+      background: var(--modus-wc-color-base-500, #9ca0ab);
+    }
+  }
+  
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    margin: 0.125rem 0;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.15s;
+    
+    &:hover:not(.disabled) {
+      background-color: var(--modus-wc-color-base-200, #f5f6f7);
+    }
+    
+    &.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    modus-wc-checkbox {
+      cursor: pointer;
+      pointer-events: none; // Let the parent div handle clicks
+    }
+    
+    .option-label {
+      flex: 1;
+      font-size: 0.8125rem;
+      color: var(--modus-wc-color-base-700, #252a2e);
+      cursor: pointer;
+      user-select: none;
+    }
+    
+    .option-count {
+      font-size: 0.75rem;
+      color: var(--modus-wc-color-base-600, #6a6e79);
+    }
+  }
+  
+  .no-results {
+    padding: 1rem;
+    text-align: center;
+    color: var(--modus-wc-color-base-600, #6e7087);
+    
+    p {
+      margin: 0;
+      font-size: 0.8125rem;
+    }
+  }
+}

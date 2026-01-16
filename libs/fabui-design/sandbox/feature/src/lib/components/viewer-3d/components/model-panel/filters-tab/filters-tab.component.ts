@@ -1,0 +1,976 @@
+import { Component, input, output, computed, signal, effect, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
+import { 
+  FilterPanelComponent,
+  FilterPanelConfig,
+  FilterSectionConfig,
+  FilterChangeEvent,
+  FilterSelectAllEvent,
+  ActiveFilterChip as FilterPanelActiveFilterChip
+} from '@hcworkspace/fabui-design/shared/feature';
+import { 
+  ModelFilterState, 
+  DEFAULT_FILTER_STATE, 
+  ActiveFilterChip,
+  Discipline,
+  DISCIPLINE_CATEGORIES,
+  ALL_DISCIPLINES,
+  ALL_CATEGORIES,
+  ALL_STATUSES,
+  FilterOption,
+  countActiveFilterCategories,
+  hasActiveFilters
+} from './filter.models';
+import { BOMItem, BOMCategory, BOMItemStatus } from '../../bom-panel/bom.models';
+import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+
+@Component({
+  selector: 'fabui-filters-tab',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FilterPanelComponent
+  ],
+  templateUrl: './filters-tab.component.html',
+  styleUrls: ['./filters-tab.component.scss']
+})
+export class FiltersTabComponent {
+  // Inputs
+  readonly bomParts = input<any[]>([]); // BOM items or viewer objects
+  readonly workPackages = input<IFabItem[]>([]);
+  readonly assemblies = input<IFabItem[]>([]);
+  readonly filterState = input<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
+  // Outputs
+  readonly filterChanged = output<ModelFilterState>();
+  
+  // Main search for filtering sections
+  readonly mainSearchTerm = signal<string>('');
+  
+  // Computed: Selected work packages including unassigned
+  readonly selectedWorkPackageValues = computed(() => {
+    const state = this.filterState();
+    const values = [...state.workPackages];
+    if (state.includeUnassignedWorkPackage) {
+      values.push('__unassigned__');
+    }
+    return values;
+  });
+  
+  // Computed: Selected assemblies including unassigned
+  readonly selectedAssemblyValues = computed(() => {
+    const state = this.filterState();
+    const values = [...state.assemblies];
+    if (state.includeUnassignedAssembly) {
+      values.push('__unassigned__');
+    }
+    return values;
+  });
+  
+  // Helper: Extract category from part (supports multiple property names and familyName inference)
+  private getCategoryFromPart(part: any): BOMCategory | null {
+    // Try direct category properties first
+    const category = part.category || part.Category || part.type || 
+                     part.properties?.category || part.properties?.Category ||
+                     part.properties?.Type || part.properties?.type;
+    
+    if (category && ALL_CATEGORIES.includes(category as BOMCategory)) {
+      return category as BOMCategory;
+    }
+    
+    // Try to infer from familyName
+    const familyName = (part.familyName || part.family || part.properties?.FamilyName || '').toLowerCase();
+    if (familyName) {
+      // Simple inference based on common family name patterns
+      if (familyName.includes('pipe') || familyName.includes('tube')) return 'Pipe';
+      if (familyName.includes('fitting') || familyName.includes('elbow') || familyName.includes('tee')) return 'Fitting';
+      if (familyName.includes('valve')) return 'Valve';
+      if (familyName.includes('flange')) return 'Flange';
+      if (familyName.includes('support') || familyName.includes('hanger')) return 'Support';
+      if (familyName.includes('duct')) return 'Ductwork';
+      if (familyName.includes('column')) return 'Structural Column';
+      if (familyName.includes('beam') || familyName.includes('framing')) return 'Structural Framing';
+      if (familyName.includes('electrical') || familyName.includes('conduit')) return 'Electrical';
+    }
+    
+    return null;
+  }
+
+  // Computed: Extract unique values from BOM data
+  readonly disciplineOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<Discipline, number>();
+    
+    // Count items per discipline
+    parts.forEach((part: any) => {
+      const category = this.getCategoryFromPart(part);
+      if (category) {
+        // Find discipline for this category
+        for (const [discipline, categories] of Object.entries(DISCIPLINE_CATEGORIES)) {
+          if (categories.includes(category)) {
+            counts.set(discipline as Discipline, (counts.get(discipline as Discipline) || 0) + 1);
+            break;
+          }
+        }
+      }
+    });
+    
+    // Show all disciplines even if count is 0 (for now, so user can see the structure)
+    return ALL_DISCIPLINES.map(d => ({
+      value: d,
+      label: d,
+      count: counts.get(d) || 0
+    }));
+  });
+  
+  readonly categoryOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<BOMCategory, number>();
+    
+    parts.forEach((part: any) => {
+      const category = this.getCategoryFromPart(part);
+      if (category) {
+        counts.set(category, (counts.get(category) || 0) + 1);
+      }
+    });
+    
+    // Show all categories even if count is 0 (for now)
+    return ALL_CATEGORIES.map(c => ({
+      value: c,
+      label: c,
+      count: counts.get(c) || 0
+    }));
+  });
+  
+  readonly statusOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<BOMItemStatus, number>();
+    
+    parts.forEach((part: any) => {
+      const status = part.status || part.Status || part.properties?.status || part.properties?.Status;
+      if (status && ALL_STATUSES.includes(status as BOMItemStatus)) {
+        counts.set(status as BOMItemStatus, (counts.get(status as BOMItemStatus) || 0) + 1);
+      }
+    });
+    
+    // Default to 'pending' if no status found, or show all statuses
+    // For now, show all statuses even if count is 0
+    return ALL_STATUSES.map(s => ({
+      value: s,
+      label: this.formatStatus(s),
+      count: counts.get(s) || 0
+    }));
+  });
+  
+  readonly workPackageOptions = computed<FilterOption[]>(() => {
+    const wps = this.workPackages();
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    // Count items per work package
+    parts.forEach((part: any) => {
+      const wpName = part.workPackageName || part.workPackage || part.workPackageId;
+      if (wpName) {
+        counts.set(wpName, (counts.get(wpName) || 0) + 1);
+      }
+    });
+    
+    const unassignedCount = parts.filter((part: any) => {
+      const wpName = part.workPackageName || part.workPackage || part.workPackageId;
+      return !wpName;
+    }).length;
+    
+    const options: FilterOption[] = wps.map(wp => ({
+      value: wp.id,
+      label: wp.name,
+      count: counts.get(wp.id) || counts.get(wp.name) || 0
+    })).filter(opt => opt.count > 0);
+    
+    if (unassignedCount > 0) {
+      options.unshift({
+        value: '__unassigned__',
+        label: 'Unassigned',
+        count: unassignedCount
+      });
+    }
+    
+    return options;
+  });
+  
+  readonly assemblyOptions = computed<FilterOption[]>(() => {
+    const assemblies = this.assemblies();
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    // Count items per assembly
+    parts.forEach((part: any) => {
+      const assemblyName = part.assemblyName || part.assembly || part.assemblyId;
+      if (assemblyName) {
+        counts.set(assemblyName, (counts.get(assemblyName) || 0) + 1);
+      }
+    });
+    
+    const unassignedCount = parts.filter((part: any) => {
+      const assemblyName = part.assemblyName || part.assembly || part.assemblyId;
+      return !assemblyName;
+    }).length;
+    
+    const options: FilterOption[] = assemblies.map(assy => ({
+      value: assy.id,
+      label: assy.name,
+      count: counts.get(assy.id) || counts.get(assy.name) || 0
+    })).filter(opt => opt.count > 0);
+    
+    if (unassignedCount > 0) {
+      options.unshift({
+        value: '__unassigned__',
+        label: 'Unassigned',
+        count: unassignedCount
+      });
+    }
+    
+    return options;
+  });
+  
+  readonly floorOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    parts.forEach((part: any) => {
+      const floor = part.floor || part.Floor || part.properties?.floor || part.properties?.Floor ||
+                    part.properties?.Level || part.properties?.level;
+      if (floor) {
+        counts.set(String(floor), (counts.get(String(floor)) || 0) + 1);
+      }
+    });
+    
+    return Array.from(counts.entries())
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  });
+  
+  readonly areaOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    parts.forEach((part: any) => {
+      const area = part.area || part.Area || part.properties?.area || part.properties?.Area;
+      if (area) {
+        counts.set(String(area), (counts.get(String(area)) || 0) + 1);
+      }
+    });
+    
+    return Array.from(counts.entries())
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  });
+  
+  readonly zoneOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    parts.forEach((part: any) => {
+      const zone = part.zone || part.Zone || part.properties?.zone || part.properties?.Zone;
+      if (zone) {
+        counts.set(String(zone), (counts.get(String(zone)) || 0) + 1);
+      }
+    });
+    
+    return Array.from(counts.entries())
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  });
+  
+  // Computed: Active filter chips
+  readonly activeChips = computed<ActiveFilterChip[]>(() => {
+    const state = this.filterState();
+    const chips: ActiveFilterChip[] = [];
+    
+    // Discipline chips
+    state.disciplines.forEach(d => {
+      chips.push({
+        id: `discipline-${d}`,
+        category: 'discipline',
+        value: d,
+        displayLabel: d,
+        color: 'primary'
+      });
+    });
+    
+    // Status chips
+    state.statuses.forEach(s => {
+      chips.push({
+        id: `status-${s}`,
+        category: 'status',
+        value: s,
+        displayLabel: this.formatStatus(s),
+        color: this.getStatusColor(s)
+      });
+    });
+    
+    // Work Package chips
+    state.workPackages.forEach(wp => {
+      const wpLabel = wp === '__unassigned__' ? 'Unassigned' : this.getWorkPackageLabel(wp);
+      chips.push({
+        id: `wp-${wp}`,
+        category: 'workPackage',
+        value: wp,
+        displayLabel: wpLabel,
+        color: 'secondary'
+      });
+    });
+    
+    if (state.includeUnassignedWorkPackage) {
+      chips.push({
+        id: 'wp-unassigned',
+        category: 'workPackage',
+        value: '__unassigned__',
+        displayLabel: 'Unassigned',
+        color: 'secondary'
+      });
+    }
+    
+    // Assembly chips
+    state.assemblies.forEach(assy => {
+      const assyLabel = assy === '__unassigned__' ? 'Unassigned' : this.getAssemblyLabel(assy);
+      chips.push({
+        id: `assy-${assy}`,
+        category: 'assembly',
+        value: assy,
+        displayLabel: assyLabel,
+        color: 'secondary'
+      });
+    });
+    
+    if (state.includeUnassignedAssembly) {
+      chips.push({
+        id: 'assy-unassigned',
+        category: 'assembly',
+        value: '__unassigned__',
+        displayLabel: 'Unassigned',
+        color: 'secondary'
+      });
+    }
+    
+    // Location chips
+    state.floors.forEach(floor => {
+      chips.push({
+        id: `floor-${floor}`,
+        category: 'floor',
+        value: floor,
+        displayLabel: `Floor: ${floor}`,
+        color: 'tertiary'
+      });
+    });
+    
+    state.areas.forEach(area => {
+      chips.push({
+        id: `area-${area}`,
+        category: 'area',
+        value: area,
+        displayLabel: `Area: ${area}`,
+        color: 'tertiary'
+      });
+    });
+    
+    state.zones.forEach(zone => {
+      chips.push({
+        id: `zone-${zone}`,
+        category: 'zone',
+        value: zone,
+        displayLabel: `Zone: ${zone}`,
+        color: 'tertiary'
+      });
+    });
+    
+    return chips;
+  });
+  
+  // Computed: Filter panel configuration
+  readonly filterPanelConfig = computed<FilterPanelConfig>(() => {
+    const state = this.filterState();
+    const sections: FilterSectionConfig[] = [];
+    
+    // Discipline Section
+    if (this.disciplineOptions().length > 0) {
+      sections.push({
+        id: 'discipline',
+        title: 'Discipline',
+        options: this.disciplineOptions(),
+        selectedValues: state.disciplines,
+        showSearch: this.disciplineOptions().length > 15,
+        expanded: true,
+        visible: true
+      });
+    }
+    
+    // Category Section
+    if (this.categoryOptions().length > 0) {
+      sections.push({
+        id: 'category',
+        title: 'Category',
+        options: this.categoryOptions(),
+        selectedValues: state.categories,
+        showSearch: this.categoryOptions().length > 15,
+        expanded: true,
+        visible: true
+      });
+    }
+    
+    // Status Section
+    if (this.statusOptions().length > 0) {
+      sections.push({
+        id: 'status',
+        title: 'Status',
+        options: this.statusOptions(),
+        selectedValues: state.statuses,
+        showSearch: this.statusOptions().length > 15,
+        expanded: true,
+        visible: true
+      });
+    }
+    
+    // Work Packages Section
+    if (this.workPackageOptions().length > 0) {
+      sections.push({
+        id: 'workPackage',
+        title: 'Work Packages',
+        options: this.workPackageOptions(),
+        selectedValues: this.selectedWorkPackageValues(),
+        showSearch: this.workPackageOptions().length > 15,
+        expanded: true,
+        visible: true,
+        unassignedValue: '__unassigned__',
+        includeUnassigned: state.includeUnassignedWorkPackage
+      });
+    }
+    
+    // Assemblies Section
+    if (this.assemblyOptions().length > 0) {
+      sections.push({
+        id: 'assembly',
+        title: 'Assemblies',
+        options: this.assemblyOptions(),
+        selectedValues: this.selectedAssemblyValues(),
+        showSearch: this.assemblyOptions().length > 15,
+        expanded: true,
+        visible: true,
+        unassignedValue: '__unassigned__',
+        includeUnassigned: state.includeUnassignedAssembly
+      });
+    }
+    
+    // Location Sections (Floor, Area, Zone)
+    if (this.floorOptions().length > 0) {
+      sections.push({
+        id: 'floor',
+        title: 'Floor',
+        options: this.floorOptions(),
+        selectedValues: state.floors,
+        showSearch: this.floorOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    if (this.areaOptions().length > 0) {
+      sections.push({
+        id: 'area',
+        title: 'Area',
+        options: this.areaOptions(),
+        selectedValues: state.areas,
+        showSearch: this.areaOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    if (this.zoneOptions().length > 0) {
+      sections.push({
+        id: 'zone',
+        title: 'Zone',
+        options: this.zoneOptions(),
+        selectedValues: state.zones,
+        showSearch: this.zoneOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    return {
+      sections,
+      showActiveFiltersBar: true,
+      showMainSearch: true,
+      mainSearchPlaceholder: 'Search filters...',
+      emptyStateMessage: 'No BOM data available',
+      emptyStateHint: 'Load models to see filter options',
+      chipColors: {
+        'status': 'primary',
+        'discipline': 'secondary',
+        'workPackage': 'tertiary',
+        'assembly': 'tertiary',
+        'floor': 'tertiary',
+        'area': 'tertiary',
+        'zone': 'tertiary'
+      },
+      labelFormatters: {
+        'status': (value: string) => this.formatStatus(value as BOMItemStatus)
+      }
+    };
+  });
+  
+  private destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Cleanup on destroy - nothing to clean up now
+    this.destroyRef.onDestroy(() => {});
+  }
+  
+  // Discipline change handler (coupled with categories)
+  onDisciplineChange(value: string, selected: boolean): void {
+    const discipline = value as Discipline;
+    const state = this.filterState();
+    const linkedCategories = DISCIPLINE_CATEGORIES[discipline];
+    
+    let newState: ModelFilterState;
+    
+    if (selected) {
+      // Add discipline and all linked categories
+      const newDisciplines = [...state.disciplines, discipline];
+      const newCategories = [...new Set([...state.categories, ...linkedCategories])];
+      
+      newState = {
+        ...state,
+        disciplines: newDisciplines,
+        categories: newCategories
+      };
+    } else {
+      // Remove discipline and its linked categories (unless manually selected)
+      const newDisciplines = state.disciplines.filter(d => d !== discipline);
+      // Only remove categories that belong to this discipline and aren't selected via other disciplines
+      const categoriesToKeep = state.categories.filter(cat => {
+        // Keep if it belongs to another selected discipline
+        return newDisciplines.some(d => DISCIPLINE_CATEGORIES[d].includes(cat));
+      });
+      
+      newState = {
+        ...state,
+        disciplines: newDisciplines,
+        categories: categoriesToKeep
+      };
+    }
+    
+    this.filterChanged.emit(newState);
+  }
+  
+  // Category change handler (can override discipline coupling)
+  onCategoryChange(category: BOMCategory, selected: boolean): void {
+    const state = this.filterState();
+    let newState: ModelFilterState;
+    
+    if (selected) {
+      const newCategories = [...new Set([...state.categories, category])];
+      newState = {
+        ...state,
+        categories: newCategories
+      };
+    } else {
+      const newCategories = state.categories.filter(c => c !== category);
+      // Also remove discipline if all its categories are deselected
+      const disciplinesToKeep = state.disciplines.filter(d => {
+        const linkedCats = DISCIPLINE_CATEGORIES[d];
+        return linkedCats.some(cat => newCategories.includes(cat));
+      });
+      
+      newState = {
+        ...state,
+        categories: newCategories,
+        disciplines: disciplinesToKeep
+      };
+    }
+    this.filterChanged.emit(newState);
+  }
+  
+  // Status change handler
+  onStatusChange(status: BOMItemStatus, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, statuses: [...new Set([...state.statuses, status])] }
+      : { ...state, statuses: state.statuses.filter(s => s !== status) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Work Package change handler
+  onWorkPackageChange(wpId: string, selected: boolean): void {
+    const state = this.filterState();
+    let newState: ModelFilterState;
+    
+    if (wpId === '__unassigned__') {
+      newState = { ...state, includeUnassignedWorkPackage: selected };
+    } else {
+      newState = selected
+        ? { ...state, workPackages: [...new Set([...state.workPackages, wpId])] }
+        : { ...state, workPackages: state.workPackages.filter(wp => wp !== wpId) };
+    }
+    this.filterChanged.emit(newState);
+  }
+  
+  // Assembly change handler
+  onAssemblyChange(assyId: string, selected: boolean): void {
+    const state = this.filterState();
+    let newState: ModelFilterState;
+    
+    if (assyId === '__unassigned__') {
+      newState = { ...state, includeUnassignedAssembly: selected };
+    } else {
+      newState = selected
+        ? { ...state, assemblies: [...new Set([...state.assemblies, assyId])] }
+        : { ...state, assemblies: state.assemblies.filter(assy => assy !== assyId) };
+    }
+    this.filterChanged.emit(newState);
+  }
+  
+  // Location change handlers
+  onFloorChange(floor: string, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, floors: [...new Set([...state.floors, floor])] }
+      : { ...state, floors: state.floors.filter(f => f !== floor) };
+    this.filterChanged.emit(newState);
+  }
+  
+  onAreaChange(area: string, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, areas: [...new Set([...state.areas, area])] }
+      : { ...state, areas: state.areas.filter(a => a !== area) };
+    this.filterChanged.emit(newState);
+  }
+  
+  onZoneChange(zone: string, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, zones: [...new Set([...state.zones, zone])] }
+      : { ...state, zones: state.zones.filter(z => z !== zone) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Select All / Deselect All handlers
+  onDisciplineSelectAll(): void {
+    const state = this.filterState();
+    const allLinkedCategories: BOMCategory[] = [];
+    ALL_DISCIPLINES.forEach(d => {
+      allLinkedCategories.push(...DISCIPLINE_CATEGORIES[d]);
+    });
+    
+    this.filterChanged.emit({
+      ...state,
+      disciplines: [...ALL_DISCIPLINES],
+      categories: [...new Set([...state.categories, ...allLinkedCategories])]
+    });
+  }
+  
+  onDisciplineDeselectAll(): void {
+    const state = this.filterState();
+    // Remove all discipline-linked categories
+    const remainingCategories = state.categories.filter(cat => {
+      return !ALL_DISCIPLINES.some(d => DISCIPLINE_CATEGORIES[d].includes(cat));
+    });
+    
+    this.filterChanged.emit({
+      ...state,
+      disciplines: [],
+      categories: remainingCategories
+    });
+  }
+  
+  onCategorySelectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      categories: [...ALL_CATEGORIES]
+    });
+  }
+  
+  onCategoryDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      categories: [],
+      disciplines: [] // Also clear disciplines since they're coupled
+    });
+  }
+  
+  onStatusSelectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      statuses: [...ALL_STATUSES]
+    });
+  }
+  
+  onStatusDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      statuses: []
+    });
+  }
+  
+  onWorkPackageSelectAll(): void {
+    const state = this.filterState();
+    const allWpIds = this.workPackageOptions().map(opt => opt.value);
+    
+    this.filterChanged.emit({
+      ...state,
+      workPackages: allWpIds.filter(id => id !== '__unassigned__'),
+      includeUnassignedWorkPackage: allWpIds.includes('__unassigned__')
+    });
+  }
+  
+  onWorkPackageDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      workPackages: [],
+      includeUnassignedWorkPackage: false
+    });
+  }
+  
+  onAssemblySelectAll(): void {
+    const state = this.filterState();
+    const allAssyIds = this.assemblyOptions().map(opt => opt.value);
+    
+    this.filterChanged.emit({
+      ...state,
+      assemblies: allAssyIds.filter(id => id !== '__unassigned__'),
+      includeUnassignedAssembly: allAssyIds.includes('__unassigned__')
+    });
+  }
+  
+  onAssemblyDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      assemblies: [],
+      includeUnassignedAssembly: false
+    });
+  }
+  
+  // Location filter select all/deselect all handlers
+  onFloorSelectAll(): void {
+    const state = this.filterState();
+    const allFloors = this.floorOptions().map(opt => opt.value);
+    this.filterChanged.emit({
+      ...state,
+      floors: allFloors
+    });
+  }
+  
+  onFloorDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      floors: []
+    });
+  }
+  
+  onAreaSelectAll(): void {
+    const state = this.filterState();
+    const allAreas = this.areaOptions().map(opt => opt.value);
+    this.filterChanged.emit({
+      ...state,
+      areas: allAreas
+    });
+  }
+  
+  onAreaDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      areas: []
+    });
+  }
+  
+  onZoneSelectAll(): void {
+    const state = this.filterState();
+    const allZones = this.zoneOptions().map(opt => opt.value);
+    this.filterChanged.emit({
+      ...state,
+      zones: allZones
+    });
+  }
+  
+  onZoneDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      zones: []
+    });
+  }
+  
+  // Filter Panel event handlers
+  onFilterPanelChange(event: FilterChangeEvent): void {
+    switch (event.sectionId) {
+      case 'discipline':
+        this.onDisciplineChange(event.value, event.selected);
+        break;
+      case 'category':
+        this.onCategoryChange(event.value as BOMCategory, event.selected);
+        break;
+      case 'status':
+        this.onStatusChange(event.value as BOMItemStatus, event.selected);
+        break;
+      case 'workPackage':
+        this.onWorkPackageChange(event.value, event.selected);
+        break;
+      case 'assembly':
+        this.onAssemblyChange(event.value, event.selected);
+        break;
+      case 'floor':
+        this.onFloorChange(event.value, event.selected);
+        break;
+      case 'area':
+        this.onAreaChange(event.value, event.selected);
+        break;
+      case 'zone':
+        this.onZoneChange(event.value, event.selected);
+        break;
+    }
+  }
+  
+  onFilterPanelSelectAll(event: FilterSelectAllEvent): void {
+    switch (event.sectionId) {
+      case 'discipline':
+        if (event.selectAll) {
+          this.onDisciplineSelectAll();
+        } else {
+          this.onDisciplineDeselectAll();
+        }
+        break;
+      case 'category':
+        if (event.selectAll) {
+          this.onCategorySelectAll();
+        } else {
+          this.onCategoryDeselectAll();
+        }
+        break;
+      case 'status':
+        if (event.selectAll) {
+          this.onStatusSelectAll();
+        } else {
+          this.onStatusDeselectAll();
+        }
+        break;
+      case 'workPackage':
+        if (event.selectAll) {
+          this.onWorkPackageSelectAll();
+        } else {
+          this.onWorkPackageDeselectAll();
+        }
+        break;
+      case 'assembly':
+        if (event.selectAll) {
+          this.onAssemblySelectAll();
+        } else {
+          this.onAssemblyDeselectAll();
+        }
+        break;
+      case 'floor':
+        if (event.selectAll) {
+          this.onFloorSelectAll();
+        } else {
+          this.onFloorDeselectAll();
+        }
+        break;
+      case 'area':
+        if (event.selectAll) {
+          this.onAreaSelectAll();
+        } else {
+          this.onAreaDeselectAll();
+        }
+        break;
+      case 'zone':
+        if (event.selectAll) {
+          this.onZoneSelectAll();
+        } else {
+          this.onZoneDeselectAll();
+        }
+        break;
+    }
+  }
+  
+  onFilterPanelChipRemoved(chip: FilterPanelActiveFilterChip): void {
+    // Convert FilterPanelActiveFilterChip to our ActiveFilterChip format and handle
+    this.onFilterPanelChange({
+      sectionId: chip.sectionId,
+      value: chip.value,
+      selected: false
+    });
+  }
+  
+  onFilterPanelClearAll(): void {
+    this.onClearAllFilters();
+  }
+  
+  // Active filter chip removal (legacy - kept for compatibility)
+  onChipRemoved(chip: ActiveFilterChip): void {
+    switch (chip.category) {
+      case 'discipline':
+        this.onDisciplineChange(chip.value, false);
+        break;
+      case 'status':
+        this.onStatusChange(chip.value as BOMItemStatus, false);
+        break;
+      case 'workPackage':
+        this.onWorkPackageChange(chip.value, false);
+        break;
+      case 'assembly':
+        this.onAssemblyChange(chip.value, false);
+        break;
+      case 'floor':
+        this.onFloorChange(chip.value, false);
+        break;
+      case 'area':
+        this.onAreaChange(chip.value, false);
+        break;
+      case 'zone':
+        this.onZoneChange(chip.value, false);
+        break;
+    }
+  }
+  
+  onClearAllFilters(): void {
+    this.filterChanged.emit({ ...DEFAULT_FILTER_STATE });
+  }
+  
+  // Helper methods
+  formatStatus(status: BOMItemStatus): string {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+  
+  getStatusColor(status: BOMItemStatus): string {
+    const colors: Record<BOMItemStatus, string> = {
+      'pending': 'tertiary',
+      'validated': 'secondary',
+      'approved': 'primary',
+      'fabricated': 'success',
+      'shipped': 'info',
+      'installed': 'success'
+    };
+    return colors[status] || 'tertiary';
+  }
+  
+  getWorkPackageLabel(wpId: string): string {
+    if (wpId === '__unassigned__') return 'Unassigned';
+    const wp = this.workPackages().find(wp => wp.id === wpId || wp.name === wpId);
+    return wp?.name || wpId;
+  }
+  
+  getAssemblyLabel(assyId: string): string {
+    if (assyId === '__unassigned__') return 'Unassigned';
+    const assy = this.assemblies().find(assy => assy.id === assyId || assy.name === assyId);
+    return assy?.name || assyId;
+  }
+}

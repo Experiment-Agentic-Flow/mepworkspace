@@ -37,7 +37,7 @@ Corsa_YourArea_YourFeature: true,  // Enabled for dev
 ```bash
 npx nx g @nx/angular:component your-component \
   --project=fabui-sandbox-feature \
-  --path=libs/fabui/sandbox/feature/src/lib/components \
+  --path=libs/fabui-design/sandbox/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss

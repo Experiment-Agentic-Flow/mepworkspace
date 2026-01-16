@@ -1,0 +1,233 @@
+---
+description: Modus 1.0 Web Components (for HCUI, ECUI, SXUI, and other non-FAB UI apps)
+alwaysApply: false
+---
+# Modus Web Components (Modus 1.0)
+
+> **Note:** FAB UI uses Modus 2.0 - see `modus-2.0-components.mdc` instead
+
+## Setup and Configuration
+
+### Import in main.ts
+```typescript
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+
+defineCustomElements();
+```
+
+### Component Schema
+```typescript
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  // ...
+})
+```
+
+## Core Components Usage
+
+### Buttons
+
+#### Primary Actions
+```html
+<modus-button
+  color="primary"
+  size="medium"
+  (buttonClick)="handleClick()">
+  Save Changes
+</modus-button>
+```
+
+#### With Icons
+```html
+<modus-button
+  color="primary"
+  (buttonClick)="create()">
+  <svg slot="icon-left" class="icon">...</svg>
+  Create New
+</modus-button>
+```
+
+#### Button Variants
+- **color**: `primary`, `secondary`, `tertiary`, `danger`
+- **fill**: `solid` (default), `outline`, `text`
+- **size**: `small`, `medium` (default), `large`
+- **icon-only**: Boolean for icon-only buttons
+
+### Badges
+
+#### Status Indicators
+```html
+<modus-badge color="success" size="medium">
+  Active
+</modus-badge>
+
+<modus-badge color="warning" size="small">
+  Pending
+</modus-badge>
+
+<modus-badge color="danger" size="medium">
+  Critical
+</modus-badge>
+```
+
+#### Badge Colors
+- `primary` - Blue (active, default)
+- `secondary` - Gray (inactive, neutral)
+- `tertiary` - Light gray
+- `success` - Green (completed, ok)
+- `warning` - Yellow/Orange (caution)
+- `danger` - Red (error, critical)
+
+### Cards
+
+#### Basic Card
+```html
+<modus-card
+  border-radius="8px"
+  height="100%">
+  <h3>Card Title</h3>
+  <p>Card content goes here.</p>
+  <modus-button color="primary">Action</modus-button>
+</modus-card>
+```
+
+### Progress Bars
+
+#### Basic Progress
+```html
+<modus-progress-bar
+  [value]="75"
+  color="primary"
+  size="default">
+</modus-progress-bar>
+```
+
+#### With Text
+```html
+<modus-progress-bar
+  [value]="completion"
+  color="success"
+  [text]="completion + '%'"
+  size="compact">
+</modus-progress-bar>
+```
+
+### Text Inputs
+
+```html
+<modus-text-input
+  label="Email Address"
+  placeholder="Enter email"
+  [required]="true"
+  type="email"
+  [value]="email"
+  (valueChange)="onEmailChange($event)">
+</modus-text-input>
+```
+
+### Checkboxes
+
+```html
+<modus-checkbox
+  [checked]="isSelected"
+  (checkboxClick)="onToggle($event)"
+  label="Accept terms">
+</modus-checkbox>
+```
+
+### Switches
+
+```html
+<modus-switch
+  [checked]="isEnabled"
+  (switchClick)="onToggle($event)"
+  label="Enable feature">
+</modus-switch>
+```
+
+### Modals
+
+```html
+<modus-modal
+  [visible]="showModal"
+  header-text="Confirm Action"
+  primary-button-text="Confirm"
+  secondary-button-text="Cancel"
+  (primaryButtonClick)="onConfirm()"
+  (secondaryButtonClick)="onCancel()">
+  
+  <p>Are you sure you want to proceed?</p>
+</modus-modal>
+```
+
+### Alerts
+
+```html
+<modus-alert
+  type="success"
+  message="Changes saved successfully"
+  [dismissible]="true"
+  (dismissClick)="closeAlert()">
+</modus-alert>
+```
+
+### Spinners
+
+```html
+<modus-spinner
+  color="primary"
+  size="medium">
+</modus-spinner>
+```
+
+## Styling Modus Components
+
+### CSS Custom Properties
+```css
+modus-button {
+  --modus-button-border-radius: 8px;
+  --modus-button-padding: 12px 24px;
+}
+
+modus-card {
+  --modus-card-border-color: #e2e8f0;
+  --modus-card-background: white;
+}
+```
+
+## Best Practices
+
+### 1. Always Use CUSTOM_ELEMENTS_SCHEMA
+Required for web components in Angular
+
+### 2. Proper Event Binding
+Use `(eventName)` not `(click)` for Modus events:
+- `(buttonClick)` not `(click)`
+- `(checkboxClick)` not `(change)`
+- `(switchClick)` not `(change)`
+
+### 3. Color Consistency
+Map your application states to Modus colors:
+- Active/In-Progress → `primary`
+- Success/Completed → `success`
+- Warning/Pending → `warning`
+- Error/Critical → `danger`
+- Inactive/Neutral → `secondary`
+
+## Resources
+
+- [Modus Web Components Docs](https://modus-web-components.trimble.com/)
+- [Storybook Examples](https://modus-web-components.trimble.com/?path=/docs)
+- [GitHub Repository](https://github.com/trimble-oss/modus-web-components)
+
+## Migration to Modus 2.0
+
+**FAB UI is using Modus 2.0** - see `modus-2.0-components.mdc` for the new approach.
+
+Key differences:
+- ❌ No `CUSTOM_ELEMENTS_SCHEMA` needed
+- ❌ No `defineCustomElements()` call
+- ✅ Import components like standard Angular components
+- ✅ Full TypeScript support

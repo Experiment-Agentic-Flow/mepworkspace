@@ -1,0 +1,29 @@
+@if (activeChips().length > 0) {
+  <div class="active-filters-bar">
+    <div class="filters-header">
+      <div class="filters-label">
+        <i class="modus-icons">filter_list</i>
+        <span>Active Filters</span>
+      </div>
+      <modus-wc-button
+        variant="text"
+        color="primary"
+        size="sm"
+        (buttonClick)="onClearAll()">
+        Clear All
+      </modus-wc-button>
+    </div>
+    
+    <div class="filter-chips">
+      @for (chip of activeChips(); track chip.id) {
+        <modus-wc-chip
+          [label]="chip.displayLabel"
+          [showRemove]="true"
+          size="sm"
+          variant="filled"
+          (chipClose)="onChipRemove(chip)">
+        </modus-wc-chip>
+      }
+    </div>
+  </div>
+}

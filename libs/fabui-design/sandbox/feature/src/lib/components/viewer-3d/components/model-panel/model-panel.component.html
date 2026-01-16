@@ -76,6 +76,16 @@
             (workPackageClicked)="onWorkPackageClick($event)">
           </fabui-work-packages-tab>
         }
+        
+        @case ('filters') {
+          <fabui-filters-tab
+            [bomParts]="bomParts()"
+            [workPackages]="allWorkPackages()"
+            [assemblies]="allAssemblies()"
+            [filterState]="filterState()"
+            (filterChanged)="onFilterChanged($event)">
+          </fabui-filters-tab>
+        }
       }
     </div>
   </div>

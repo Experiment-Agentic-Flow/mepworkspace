@@ -202,3 +202,69 @@
     }
   }
 }
+
+// Filter Panel Demo Styles
+.filter-panel-demo-container {
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.5rem;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  height: 600px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  
+  fabui-filter-panel {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+}
+
+.filter-state-display {
+  padding: 1rem;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  border-radius: 0.375rem;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  
+  p {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--modus-wc-color-base-content, #353a40);
+  }
+  
+  pre {
+    margin: 0;
+    padding: 0.75rem;
+    background-color: var(--modus-wc-color-base-100, #fff);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--modus-wc-color-base-content, #252a2e);
+    overflow-x: auto;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+}
+
+// Dark mode support for filter panel demo
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .filter-panel-demo-container {
+    border-color: var(--modus-wc-color-base-300, #464b52);
+    background-color: var(--modus-wc-color-base-100, #252a2e);
+  }
+  
+  .filter-state-display {
+    background-color: var(--modus-wc-color-base-200, #353a40);
+    border-color: var(--modus-wc-color-base-300, #464b52);
+    
+    p {
+      color: var(--modus-wc-color-base-content, #f1f1f6);
+    }
+    
+    pre {
+      background-color: var(--modus-wc-color-base-100, #252a2e);
+      color: var(--modus-wc-color-base-content, #f1f1f6);
+    }
+  }
+}

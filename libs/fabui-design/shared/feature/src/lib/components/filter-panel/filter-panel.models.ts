@@ -1,0 +1,119 @@
+/**
+ * Generic Filter Panel Models
+ * Configuration-based filter system for reusable filter panels
+ */
+
+// ============================================================================
+// Filter Option Interface
+// ============================================================================
+
+/**
+ * Represents a single filter option (checkbox item)
+ */
+export interface FilterOption {
+  value: string;
+  label: string;
+  count?: number;      // Number of items matching this filter
+  disabled?: boolean;  // Whether this option is disabled
+}
+
+// ============================================================================
+// Filter Section Configuration
+// ============================================================================
+
+/**
+ * Configuration for a filter section (e.g., "Category", "Status", "Work Package")
+ */
+export interface FilterSectionConfig {
+  /** Unique identifier for this filter section */
+  id: string;
+  
+  /** Display title (e.g., "Category", "Status") */
+  title: string;
+  
+  /** Available filter options for this section */
+  options: FilterOption[];
+  
+  /** Currently selected values */
+  selectedValues: string[];
+  
+  /** Whether to show search input (auto-enabled if > 15 options) */
+  showSearch?: boolean;
+  
+  /** Whether section is expanded by default */
+  expanded?: boolean;
+  
+  /** Whether this section is visible (for conditional display) */
+  visible?: boolean;
+  
+  /** Optional: Special handling for "unassigned" values */
+  unassignedValue?: string; // e.g., '__unassigned__'
+  includeUnassigned?: boolean; // Whether unassigned is selected
+}
+
+// ============================================================================
+// Active Filter Chip Interface
+// ============================================================================
+
+/**
+ * Represents an active filter displayed as a removable chip
+ */
+export interface ActiveFilterChip {
+  id: string;           // Unique identifier (e.g., 'category-Pipe')
+  sectionId: string;    // Filter section ID (e.g., 'category')
+  value: string;        // Filter value (e.g., 'Pipe', 'pending')
+  displayLabel: string; // Display text (e.g., 'Pipe', 'Pending')
+  color?: string;       // Optional chip color based on category
+}
+
+// ============================================================================
+// Filter Panel Configuration
+// ============================================================================
+
+/**
+ * Complete configuration for a filter panel
+ */
+export interface FilterPanelConfig {
+  /** Filter sections to display */
+  sections: FilterSectionConfig[];
+  
+  /** Whether to show the active filters bar */
+  showActiveFiltersBar?: boolean;
+  
+  /** Whether to show the main search input */
+  showMainSearch?: boolean;
+  
+  /** Placeholder text for main search */
+  mainSearchPlaceholder?: string;
+  
+  /** Empty state message when no data available */
+  emptyStateMessage?: string;
+  emptyStateHint?: string;
+  
+  /** Custom chip color mapping by section ID */
+  chipColors?: Record<string, string>;
+  
+  /** Custom display label formatter by section ID */
+  labelFormatters?: Record<string, (value: string) => string>;
+}
+
+// ============================================================================
+// Filter Change Event
+// ============================================================================
+
+/**
+ * Event emitted when a filter selection changes
+ */
+export interface FilterChangeEvent {
+  sectionId: string;
+  value: string;
+  selected: boolean;
+}
+
+/**
+ * Event emitted when select all/deselect all is triggered
+ */
+export interface FilterSelectAllEvent {
+  sectionId: string;
+  selectAll: boolean; // true = select all, false = deselect all
+}

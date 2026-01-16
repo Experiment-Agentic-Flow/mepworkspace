@@ -1,0 +1,204 @@
+/**
+ * Filter Models for Model Panel Filter Tab
+ * Supports filtering both 3D viewer and BOM grid simultaneously
+ */
+
+import { BOMCategory, BOMItemStatus } from '../../bom-panel/bom.models';
+
+// ============================================================================
+// Discipline Types and Mappings
+// ============================================================================
+
+export type Discipline = 'Piping' | 'Structural' | 'Mechanical' | 'HVAC' | 'Electrical' | 'Other';
+
+/**
+ * Maps each discipline to its associated BOM categories
+ * Used for coupled filtering: selecting a discipline auto-selects its categories
+ */
+export const DISCIPLINE_CATEGORIES: Record<Discipline, BOMCategory[]> = {
+  'Piping': ['Pipe', 'Fitting', 'Valve', 'Flange'],
+  'Structural': ['Structural Column', 'Structural Framing', 'Structural Connection', 'Plate', 'Fastener', 'Weld'],
+  'Mechanical': ['Support', 'Equipment'],
+  'HVAC': ['Ductwork'],
+  'Electrical': ['Electrical'],
+  'Other': ['Insulation', 'Other']
+};
+
+/**
+ * All available disciplines
+ */
+export const ALL_DISCIPLINES: Discipline[] = ['Piping', 'Structural', 'Mechanical', 'HVAC', 'Electrical', 'Other'];
+
+/**
+ * All available BOM categories
+ */
+export const ALL_CATEGORIES: BOMCategory[] = [
+  'Pipe',
+  'Fitting',
+  'Valve',
+  'Flange',
+  'Support',
+  'Equipment',
+  'Structural Column',
+  'Structural Framing',
+  'Structural Connection',
+  'Plate',
+  'Fastener',
+  'Weld',
+  'Insulation',
+  'Ductwork',
+  'Electrical',
+  'Other'
+];
+
+/**
+ * All available BOM statuses
+ */
+export const ALL_STATUSES: BOMItemStatus[] = [
+  'pending',
+  'validated',
+  'approved',
+  'fabricated',
+  'shipped',
+  'installed'
+];
+
+// ============================================================================
+// Filter State Interface
+// ============================================================================
+
+/**
+ * Complete filter state for model and BOM filtering
+ */
+export interface ModelFilterState {
+  // Discipline (coupled with categories)
+  disciplines: Discipline[];
+  
+  // Category (auto-updated when disciplines change, but can be manually overridden)
+  categories: BOMCategory[];
+  
+  // Status
+  statuses: BOMItemStatus[];
+  
+  // Work Packages (includes 'unassigned' as special value)
+  workPackages: string[];
+  includeUnassignedWorkPackage: boolean;
+  
+  // Assemblies (includes 'unassigned' as special value)
+  assemblies: string[];
+  includeUnassignedAssembly: boolean;
+  
+  // Location filters
+  floors: string[];
+  areas: string[];
+  zones: string[];
+  
+  // Size & Material (Phase 2 - optional for now)
+  sizes: string[];
+  materials: string[];
+  
+  // Main search term (for finding filter sections)
+  searchTerm: string;
+}
+
+/**
+ * Default filter state (show all)
+ */
+export const DEFAULT_FILTER_STATE: ModelFilterState = {
+  disciplines: [],
+  categories: [],
+  statuses: [],
+  workPackages: [],
+  includeUnassignedWorkPackage: false,
+  assemblies: [],
+  includeUnassignedAssembly: false,
+  floors: [],
+  areas: [],
+  zones: [],
+  sizes: [],
+  materials: [],
+  searchTerm: ''
+};
+
+// ============================================================================
+// Active Filter Chip Interface
+// ============================================================================
+
+/**
+ * Represents an active filter displayed as a removable chip
+ */
+export interface ActiveFilterChip {
+  id: string;           // Unique identifier (e.g., 'discipline-Piping')
+  category: string;     // Filter category (e.g., 'discipline', 'status', 'workPackage')
+  value: string;        // Filter value (e.g., 'Piping', 'pending', 'WP-001')
+  displayLabel: string; // Display text (e.g., 'Piping', 'Pending', 'WP-001: Level 1')
+  color?: string;       // Optional chip color based on category
+}
+
+// ============================================================================
+// Filter Option Interface
+// ============================================================================
+
+/**
+ * Represents a single filter option (checkbox item)
+ */
+export interface FilterOption {
+  value: string;
+  label: string;
+  count?: number;      // Number of items matching this filter
+  disabled?: boolean;  // Whether this option is disabled
+}
+
+// ============================================================================
+// Helper Functions
+// ============================================================================
+
+/**
+ * Get discipline for a given category
+ */
+export function getDisciplineForCategory(category: BOMCategory): Discipline | null {
+  for (const [discipline, categories] of Object.entries(DISCIPLINE_CATEGORIES)) {
+    if (categories.includes(category)) {
+      return discipline as Discipline;
+    }
+  }
+  return null;
+}
+
+/**
+ * Check if filter state has any active filters (not showing all)
+ */
+export function hasActiveFilters(state: ModelFilterState): boolean {
+  return (
+    state.disciplines.length > 0 ||
+    state.categories.length > 0 ||
+    state.statuses.length > 0 ||
+    state.workPackages.length > 0 ||
+    state.includeUnassignedWorkPackage ||
+    state.assemblies.length > 0 ||
+    state.includeUnassignedAssembly ||
+    state.floors.length > 0 ||
+    state.areas.length > 0 ||
+    state.zones.length > 0 ||
+    state.sizes.length > 0 ||
+    state.materials.length > 0
+  );
+}
+
+/**
+ * Count active filter categories (for tab badge)
+ */
+export function countActiveFilterCategories(state: ModelFilterState): number {
+  let count = 0;
+  
+  if (state.disciplines.length > 0 && state.disciplines.length < ALL_DISCIPLINES.length) count++;
+  if (state.categories.length > 0 && state.categories.length < ALL_CATEGORIES.length) count++;
+  if (state.statuses.length > 0 && state.statuses.length < ALL_STATUSES.length) count++;
+  if (state.workPackages.length > 0 || state.includeUnassignedWorkPackage) count++;
+  if (state.assemblies.length > 0 || state.includeUnassignedAssembly) count++;
+  if (state.floors.length > 0 || state.areas.length > 0 || state.zones.length > 0) count++;
+  if (state.sizes.length > 0) count++;
+  if (state.materials.length > 0) count++;
+  
+  return count;
+}

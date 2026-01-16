@@ -1,0 +1,32 @@
+import { Component, input, output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ModusWcChipComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ActiveFilterChip } from '../filter-panel.models';
+
+/**
+ * Active filters bar component
+ * Displays removable chips for all active filters
+ */
+@Component({
+  selector: 'fabui-active-filters-bar',
+  standalone: true,
+  imports: [CommonModule, ModusWcChipComponent, ModusWcButtonComponent],
+  templateUrl: './active-filters-bar.component.html',
+  styleUrls: ['./active-filters-bar.component.scss']
+})
+export class ActiveFiltersBarComponent {
+  // Inputs
+  readonly activeChips = input<ActiveFilterChip[]>([]);
+  
+  // Outputs
+  readonly chipRemoved = output<ActiveFilterChip>();
+  readonly clearAll = output<void>();
+  
+  onChipRemove(chip: ActiveFilterChip): void {
+    this.chipRemoved.emit(chip);
+  }
+  
+  onClearAll(): void {
+    this.clearAll.emit();
+  }
+}

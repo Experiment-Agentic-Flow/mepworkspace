@@ -238,13 +238,13 @@ Corsa_AREA_FEATURE: true,  // [Feature] visible during development
 
 ## 🛣️ Route Configuration Template
 
-Add to `apps/fabui/src/app/app.routes.ts`:
+Add to `apps/fabui-design/src/app/app.routes.ts`:
 
 ```typescript
 {
   path: 'your-route',
   loadComponent: () =>
-    import('libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component').then(
+    import('@hcworkspace/fabui-design/sandbox/feature').then(
       (m) => m.YourComponentComponent
     ),
   canActivate: [canActivateWithValidAuthentication],
@@ -272,7 +272,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/sandbox/data-access';
 
 @Component({
   selector: 'fabui-your-component',
@@ -370,7 +370,7 @@ Generate a new component and open it for editing:
 # Generate component
 npx nx g @nx/angular:component your-component \
   --project=fabui-sandbox-feature \
-  --path=libs/fabui/sandbox/feature/src/lib/components \
+  --path=libs/fabui-design/sandbox/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
