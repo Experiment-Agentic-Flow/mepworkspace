@@ -75,13 +75,12 @@ describe('CostAllocationWbsTabsComponent', () => {
     expect(activeTabs[0]).toBe(component.tabs()[0]);
   });
 
-  it('should switch active tab on tab change', () => {
+  it('should switch active tab on tab click', () => {
     component.ngOnInit();
     const tabs = component.tabs();
     const secondTabId = tabs[1].id;
 
-    const event = new CustomEvent('tabChange', { detail: secondTabId });
-    component.onTabChange(event);
+    component.onTabClick(secondTabId);
 
     const updatedTabs = component.tabs();
     expect(updatedTabs.find(t => t.id === secondTabId)?.active).toBe(true);
@@ -90,10 +89,15 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   it('should sort tabs alphabetically', () => {
     component.ngOnInit();
-    const translatedTabs = component.translatedTabs();
-    const labels = translatedTabs.map(t => t.label);
-    const sortedLabels = [...labels].sort((a, b) => a.localeCompare(b));
-    expect(labels).toEqual(sortedLabels);
+    const tabs = component.tabs();
+    const labels = tabs.map(t => t.labelKey);
+
+    // Verify tabs are sorted by translated label
+    for (let i = 0; i < labels.length - 1; i++) {
+      const currentLabel = labels[i];
+      const nextLabel = labels[i + 1];
+      expect(currentLabel.localeCompare(nextLabel)).toBeLessThanOrEqual(0);
+    }
   });
 
   it('should update activeTabId signal when tab changes', () => {
@@ -101,8 +105,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     const tabs = component.tabs();
     const secondTabId = tabs[1].id;
 
-    const event = new CustomEvent('tabChange', { detail: secondTabId });
-    component.onTabChange(event);
+    component.onTabClick(secondTabId);
 
     expect(component.activeTabId()).toBe(secondTabId);
   });

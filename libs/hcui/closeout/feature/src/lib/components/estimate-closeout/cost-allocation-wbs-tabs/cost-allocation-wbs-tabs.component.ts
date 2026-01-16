@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { BreakdownItem } from './models/breakdown-item.model';
@@ -32,6 +32,7 @@ interface TabChangeEvent extends CustomEvent {
   imports: [
     CommonModule,
     TranslocoModule,
+    DxToolbarModule,
     SharedUserInterfaceMepGridModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -65,9 +66,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   });
 
   constructor() {
-    defineCustomElements(window);
-    this.setupSubscriptions();
-
+	  this.setupSubscriptions();
     effect(() => {
       const activeId = this.activeTabId();
       if (activeId) {
@@ -86,7 +85,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.loadTabs();
-    this.loadBreakdownItems();
+	this.loadBreakdownItems();
     this.initializeGridOptions();
   }
 
@@ -162,7 +161,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
     this.tabs.set(updatedTabs);
     this.activeTabId.set(newActiveTabId);
-    this.loadBreakdownItems();
+	this.loadBreakdownItems();
   }
 
   private loadBreakdownItems(): void {
