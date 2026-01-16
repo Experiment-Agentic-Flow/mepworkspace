@@ -39,6 +39,30 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
    - On validation failure: STOP, report specific issues, exit with remediation steps
    - On validation success: Proceed to PRD Writer (Spike)
 
+## Example Snippet (how to call Subagent for Spike Planning)
+
+```typescript
+const spikeContext = await runSubagent({
+  description: "Spike Experiments Plan",
+  prompt: `Consume Requirement Brief: <brief text>. Output: timeboxed experiments (hours/days) with measurable success criteria, minimal prototype file paths, data samples to validate, failure modes to test, and recommended next steps (Stories/Tasks).`
+});
+```
+
+See `.github/agents/_shared/subagent-invocation-guide.md` for invocation best practices including error handling and output integration.
+
+## User Interaction Policy
+
+- **Automated Steps**: No user confirmation required for analysis/generation
+- **External Operations**: Confirmation may be required for external tool usage if policy mandates
+
+## Error Handling & Rules
+
+- **Requirement Brief unavailable**: Use semantic search and workspace structure for fallback. Annotate sections based on fallback mapping.
+- **Missing tools**: Use `nx_mcp` alternatives or manual instruction file references. Document fallback approach.
+- **Backend discovery fails**: Document limitation in Technical Context under "Open Questions" and flag for manual API review.
+- **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patterns.
+- Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed.
+
 ## Output
 
 - Spike Research Doc skeleton suitable for PRD writer, including:

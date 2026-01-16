@@ -31,6 +31,23 @@ The Spike PRD MUST follow this exact structure and be saved as `PRD-{JIRA_KEY}-S
 - Include Backend Service Dependencies if applicable (from Technical Context)
 - Provide minimal repro steps to allow engineers to validate spike results
 
+## User Interaction Policy
+
+- **Automated Steps**: No user confirmation required for Spike PRD generation
+- **External Operations**: Confirmation may be required for external tool usage (e.g., git operations) if policy mandates
+
+## Error Handling & Rules
+
+- **Required inputs missing**: Abort and report which sections of Requirement Brief or Technical Context are unavailable.
+- **Validation failures**: Return missing sections and remediation steps.
+- **Template sections unavailable**: Use best-effort structure and document which sections could not be fully populated.
+- Do NOT fabricate experimental steps or success criteria not present in Technical Context; add to "Open Questions" in PRD instead.
+
+## Output Format
+
+- Markdown Spike PRD file (`PRD-{JIRA_KEY}-Spike.md`)
+- Validation summary (quality score, missing sections if any)
+
 **Quality Gates**:
 
 - Timebox explicitly specified

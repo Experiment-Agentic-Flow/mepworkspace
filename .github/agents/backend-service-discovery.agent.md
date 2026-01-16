@@ -363,21 +363,33 @@ See [backend-service-discovery/examples/](../skills/backend-service-discovery/ex
 
 ## Integration with Tech Researcher Agents
 
-This agent is invoked by:
-- `tech-researcher.agent.md` (Step 2.5)
-- `tech-researcher-epic.agent.md` (Step 3.5)
-- `tech-researcher-spike.agent.md` (Step 3.5)
+This agent is invoked by Tech Researcher variants in Step 3: Backend Service Discovery of their workflows:
+- `tech-researcher.agent.md` (Step 3)
+- `tech-researcher-epic.agent.md` (Step 3)
+- `tech-researcher-spike.agent.md` (Step 3)
 
-**Invocation Pattern**:
+**Invocation Pattern** (per `.github/agents/_shared/subagent-invocation-guide.md`):
+
 ```typescript
-// From Tech Researcher workflow
-runSubagent({
-  description: "Backend Service Discovery",
-  prompt: `Discover backend services required for: {feature description}. 
-           Affected libraries: {affected libs}. 
-           Return complete "Backend Service Dependencies" section with real Swagger data.`
-})
+// Example invocation with error handling
+let backendServices: string;
+try {
+  backendServices = await runSubagent({
+    description: "Backend Service Discovery",
+    prompt: `Discover backend services required for: {feature description}. 
+             Affected libraries: {affected libs}. 
+             Return complete "Backend Service Dependencies" section with real Swagger data, 
+             including service URLs, endpoints, DTOs, and authentication requirements.`
+  });
+  // Embed result in Technical Context
+  const technicalContext = `...\n${backendServices}\n...`;
+} catch (error) {
+  // Handle discovery failure per error-handling-guidelines.md
+  // Return error report with remediation steps (service availability, OAuth, manual review)
+}
 ```
+
+For detailed invocation guidance, error handling patterns, and output integration, see `.github/agents/_shared/subagent-invocation-guide.md` and `.github/agents/_shared/error-handling-guidelines.md`.
 
 ## Constraints
 
