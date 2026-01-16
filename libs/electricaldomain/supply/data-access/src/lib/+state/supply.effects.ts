@@ -78,7 +78,7 @@ export class SupplyEffects {
               Activity: "Apply command has been called for supply",
               Level: "Item",
               ProjectId: action.projectId,
-              SupplyId: action.supplyId,
+              ComponentId: action.supplyId,
               Type: "Supply"
             };
             this.aptrinsicService.aptrinsicTrack("ED_Supply_Changes_Applied", aptrinsicParams);

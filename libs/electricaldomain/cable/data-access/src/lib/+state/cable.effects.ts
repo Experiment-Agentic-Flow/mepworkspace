@@ -86,7 +86,7 @@ this.actions$.pipe(
               Activity: "Apply command has been called for cable",
               Level: "Item",
               ProjectId: action.projectId,
-              CableId: action.cableId,
+              ComponentId: action.cableId,
               Type: "Cable"
             };
             this.aptrinsicService.aptrinsicTrack("ED_Cable_Changes_Applied", aptrinsicParams);

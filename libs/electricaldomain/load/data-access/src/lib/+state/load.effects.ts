@@ -74,7 +74,7 @@ export class LoadEffects {
               Activity: "Apply command has been called for load",
               Level: "Item",
               ProjectId: action.projectId,
-              LoadId: action.loadId,
+              ComponentId: action.loadId,
               Type: "Load"
             };
             this.aptrinsicService.aptrinsicTrack("ED_Load_Changes_Applied", aptrinsicParams);
