@@ -194,7 +194,8 @@
   },
   "selectionRectangleButtons": {
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "removeAndClear": "Remove selection area and clear associated results"
   },
   "endPoint": {
     "endPointName": "Endpoint name",
