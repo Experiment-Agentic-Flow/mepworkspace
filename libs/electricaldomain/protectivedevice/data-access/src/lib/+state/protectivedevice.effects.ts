@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
