@@ -4,6 +4,7 @@ import { MockService } from 'ng-mocks';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import Config from '../config/config';
 import { FabricPdfRenderer } from './fabric-pdf-renderer';
+import { fabric } from 'fabric';
 
 describe('PdfRenderer', () => {
   let pdfLoader: PdfLoader;

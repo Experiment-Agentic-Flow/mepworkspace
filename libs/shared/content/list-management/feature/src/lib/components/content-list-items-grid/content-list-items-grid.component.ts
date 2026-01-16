@@ -131,13 +131,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.isReadonlyContentList = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
 
     runInInjectionContext(this.environmentInjector, () => {
-      effect(
-        () => {
-          this.selectedListId.set(this.contentListFacade.selectedList()?.id);
-          this.mepGrid?.dxGrid?.instance.cancelEditData();
-          this.reloadGrid();
-        }
-      );
+      effect(() => {
+        this.selectedListId.set(this.contentListFacade.selectedList()?.id);
+        this.mepGrid?.dxGrid?.instance.cancelEditData();
+        this.reloadGrid();
+      });
 
       this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.reloadGrid();
@@ -235,6 +233,20 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showSanitizedDataCellNotification,
     });
+
+    this.gridOptions.onEditorPreparing = (e) => {
+      if (e.parentType === 'dataRow' && e.editorName === 'dxTextBox') {
+        const defaultValueChangeHandler = e.editorOptions.onValueChanged;
+        
+        e.editorOptions.onValueChanged = (args) => {
+          if (typeof args.value === 'string') {
+            const trimmedValue = args.value.trim();
+            args.value = trimmedValue;
+            defaultValueChangeHandler(args);
+          }
+        };
+      }
+    };
   }
 
   // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
@@ -314,8 +326,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
         itemClicked: () => {
-          this.addItemClicked.emit(true),
-          this.mepGridApi.deactivateReordering();
+          this.addItemClicked.emit(true), this.mepGridApi.deactivateReordering();
         },
       }),
       getPrimaryToolbarItem({

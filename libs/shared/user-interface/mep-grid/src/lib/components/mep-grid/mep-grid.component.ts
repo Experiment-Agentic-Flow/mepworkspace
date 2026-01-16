@@ -79,7 +79,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   onRowMoved = output<RowMove>();
   readonly onDxGridInitialized = output<InitializedEvent>();
 
-  isGroupingApplied = false;
+  isGroupingApplied = signal(false);
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
@@ -188,6 +188,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowValid: this.mepGridRowEditingService.isRowValid,
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
+      isGroupingApplied: this.isGroupingApplied,
       focusLastEditedCell: () => this.mepGridRowEditingService.focusLastEditedCell(this.dxGrid),
       deactivateReordering: () => {
         this.isRowOrderingActive.set(false);
@@ -773,15 +774,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private onGroupingSelectionsChanged() {
+    this.isGroupingApplied.set(this.groupByColumns.length > 0);
     if (this.gridOptions.grouping.onGroupingSelectionChanged) {
       this.gridOptions.grouping.onGroupingSelectionChanged(this.groupByColumns);
     }
   }
 
   private setCustomComponentsGroupingApplied() {
-    this.isGroupingApplied = this.groupByColumns.length > 0;
     this.customCellTemplateComponents.forEach((component) => {
-      component.instance.isGroupingApplied = this.isGroupingApplied;
+      component.instance.isGroupingApplied = this.isGroupingApplied();
     });
   }
 
@@ -795,9 +796,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         )
         .sort((column1: Column, column2: Column) => column1.groupIndex - column2.groupIndex)
         .map((column: Column) => column.name);
+      this.isGroupingApplied.set(this.groupByColumns.length > 0);
       this.setCustomComponentsGroupingApplied();
 
-      if (this.isGroupingApplied) {
+      if (this.isGroupingApplied()) {
         this.onGroupingSelectionsChanged();
       }
     }

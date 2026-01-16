@@ -1,4 +1,4 @@
-import { Component, Input, signal, SimpleChange } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -22,6 +22,7 @@ import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
+import { BehaviorSubject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 
@@ -37,7 +38,9 @@ class MockWbsSelectComponent {
 }
 
 describe('EditAssemblyPanelComponent', () => {
-  const assemblyFacade = MockService(AssemblyFacade);
+  const assemblyFacade = MockService(AssemblyFacade, {
+    hasUnsavedChanges$: of(false),
+  });
   const estimatesApi = MockService(EstimatesApi, {
     get currency() {
       return signal(null);
@@ -127,7 +130,7 @@ describe('EditAssemblyPanelComponent', () => {
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     const component = fixture.componentInstance;
-    component.editItem = { assemblyCategory: 'Assembly' } as any;
+    component.assembly = { assemblyCategory: 'Assembly' } as any;
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
@@ -140,7 +143,7 @@ describe('EditAssemblyPanelComponent', () => {
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     const component = fixture.componentInstance;
-    component.editItem = { assemblyCategory: 'Designation' } as any;
+    component.assembly = { assemblyCategory: 'Designation' } as any;
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
@@ -157,7 +160,7 @@ describe('EditAssemblyPanelComponent', () => {
       const component = fixture.componentInstance;
 
       const testDrawingId = 'test-drawing-id-123';
-      component.editItem = { drawingId: testDrawingId } as any;
+      component.assembly = { drawingId: testDrawingId } as any;
       fixture.detectChanges();
 
       const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
@@ -175,7 +178,7 @@ describe('EditAssemblyPanelComponent', () => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
 
-      component.editItem = { id: 'some-id' } as any;
+      component.assembly = { id: 'some-id' } as any;
       fixture.detectChanges();
 
       const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
@@ -218,7 +221,7 @@ describe('EditAssemblyPanelComponent', () => {
     it('should use WbsSelectComponent and have title on true and useSuggestedTags on false', () => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
-      component.editItem = { assemblyCategory: 'Designation' } as any;
+      component.assembly = { assemblyCategory: 'Designation' } as any;
       fixture.detectChanges();
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
@@ -240,7 +243,7 @@ describe('EditAssemblyPanelComponent', () => {
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
-      component.editItem = { assemblyCategory: 'Assembly' } as any; // Not a Designation
+      component.assembly = { assemblyCategory: 'Assembly' } as any; // Not a Designation
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
@@ -269,7 +272,7 @@ describe('EditAssemblyPanelComponent', () => {
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
-      component.editItem = { assemblyCategory: 'Designation' } as any;
+      component.assembly = { assemblyCategory: 'Designation' } as any;
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
@@ -281,7 +284,7 @@ describe('EditAssemblyPanelComponent', () => {
     });
   });
 
-  describe('Disable Save', () => {
+  describe('Disable/Enable Save', () => {
     it('should disable the save button when first loaded', fakeAsync(() => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const takeoffForm = { setErrors: () => {} };
@@ -292,6 +295,26 @@ describe('EditAssemblyPanelComponent', () => {
       tick(101);
 
       expect(takeoffForm.setErrors).toHaveBeenCalled();
+    }));
+
+    it('should enable the save button when any unsaved changes exist', fakeAsync(() => {
+      const changesSubject = new BehaviorSubject<boolean>(false);
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+      assemblyFacade.hasUnsavedChanges$ = changesSubject.asObservable();
+
+      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      
+      fixture.componentInstance.assembly = { assemblyCategory: 'Designation' } as any;
+      fixture.detectChanges();
+      const takeoffForm = { setErrors: jest.fn() };
+      fixture.componentInstance.detailComponent = { takeoffForm } as any;
+      tick(101);
+
+      changesSubject.next(true);
+      tick(); 
+
+      expect(takeoffForm.setErrors).toHaveBeenCalledTimes(2);
+      expect(takeoffForm.setErrors).toHaveBeenLastCalledWith(null);
     }));
   });
 
@@ -325,7 +348,7 @@ describe('EditAssemblyPanelComponent', () => {
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     const component = fixture.componentInstance;
-    component.editItem = { assemblyCategory: 'Designation' } as any;
+    component.assembly = { assemblyCategory: 'Designation' } as any;
     fixture.detectChanges();
 
     expect(hcuiWbsApi.setSelectedTags).toHaveBeenCalledWith(selectedTags);
