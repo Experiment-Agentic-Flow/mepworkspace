@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, pairwise, switchMap, withLatestFrom, filter } from 'rxjs/operators';
+import { catchError, filter, map, pairwise, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { checkAndCoerceNumber, getClientApplicationName, isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import {
   ApplyResponse,
@@ -20,8 +22,6 @@ import * as SupplyActions from './supply.actions';
 import { SupplyFacade } from './supply.facade';
 import { FaultCurrent, GetFaultLevelsRequest, NominalVoltage, PowerFactor, Re, SupplyEntity, ViewSupply, Xe, Ze } from './supply.models';
 import { SupplyService } from './supply.services';
-import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Injectable()
 export class SupplyEffects {
@@ -72,7 +72,18 @@ export class SupplyEffects {
       ofType(SupplyActions.updateSupply),
       switchMap((action) => {
         return this.supplyService.updateSupply(action.projectId, action.supplyId, action.viewSupply).pipe(
-          map((response: ApplyResponse) => SupplyActions.updateSupplySuccess({ applyResponse: response })),
+          map((response: ApplyResponse) => {
+            const aptrinsicParams = {
+              AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+              Activity: "Apply command has been called for supply",
+              Level: "Item",
+              ProjectId: action.projectId,
+              SupplyId: action.supplyId,
+              Type: "Supply"
+            };
+            this.aptrinsicService.aptrinsicTrack("ED_Supply_Changes_Applied", aptrinsicParams);
+            return SupplyActions.updateSupplySuccess({ applyResponse: response }) 
+          }),
           catchError((error) => {
             console.log(error);
 
