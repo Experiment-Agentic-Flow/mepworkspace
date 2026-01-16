@@ -1,19 +1,29 @@
-<div class="wbs-tabs-container">
-  <modus-tabs
-    [tabs]="translatedTabs()"
-    size="small"
-    (tabChange)="onTabChange($event)"
-  ></modus-tabs>
+<div class="wbs-tabs-container" *transloco="let t">
+  <dx-toolbar class="wbs-dx-toolbar">
+    @for (tab of tabs(); track tab.id) {
+      <dxi-item [template]="tab.id + 'Template'" location="before"></dxi-item>
+      <div *dxTemplate="let data of tab.id + 'Template'">
+        <a
+          [id]="tab.id"
+          class="btn btn-light trimble-icon-anchor toolbar-button"
+          [class.active]="activeTabId() === tab.id"
+          (click)="onTabClick(tab.id)"
+        >
+          <span class="toolbar-tab-text">{{ t(tab.labelKey) }}</span>
+        </a>
+      </div>
+    }
+  </dx-toolbar>
 
   <div class="tab-content">
-    @if (activeTabId()) {
-      <div class="tab-panel">
+    @for (tab of tabs(); track tab.id) {
+      <div [id]="tab.id + 'Container'" [hidden]="activeTabId() !== tab.id" class="tab-panel">
         <!-- TODO: Implement WBS-specific content components:
              - Display hierarchical WBS tree structure
              - Show cost allocation data for the selected WBS level
              - Enable drill-down navigation through WBS hierarchy
              - Integrate with cost-allocation-grid for data synchronization -->
-        <p>Content for {{ activeTabId() }} tab will be displayed here</p>
+        <p>Content for {{ tab.id }} tab will be displayed here</p>
       </div>
     }
   </div>

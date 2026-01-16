@@ -1,18 +1,14 @@
-import { Component, OnInit, signal, computed, inject, effect } from '@angular/core';
+import { Component, OnInit, signal, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 
 interface WbsTab {
   id: string;
   labelKey: string;
   active: boolean;
-}
-
-interface TabChangeEvent extends CustomEvent {
-  detail: string;
 }
 
 @Component({
@@ -22,7 +18,8 @@ interface TabChangeEvent extends CustomEvent {
   standalone: true,
   imports: [
     CommonModule,
-    TranslocoModule
+    TranslocoModule,
+    DxToolbarModule
   ]
 })
 export class CostAllocationWbsTabsComponent implements OnInit {
@@ -34,17 +31,7 @@ export class CostAllocationWbsTabsComponent implements OnInit {
   tabs = signal<WbsTab[]>([]);
   activeTabId = signal<string | null>(null);
 
-  translatedTabs = computed(() => {
-    const currentTabs = this.tabs();
-    return currentTabs.map(tab => ({
-      ...tab,
-      label: this.translocoService.translate(tab.labelKey)
-    }));
-  });
-
   constructor() {
-    defineCustomElements(window);
-
     effect(() => {
       const activeId = this.activeTabId();
       if (activeId) {
@@ -102,15 +89,13 @@ export class CostAllocationWbsTabsComponent implements OnInit {
       ?? defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
-  onTabChange(event: TabChangeEvent): void {
-    const newActiveTabId = event.detail;
-
+  onTabClick(tabId: string): void {
     const updatedTabs = this.tabs().map(tab => ({
       ...tab,
-      active: tab.id === newActiveTabId
+      active: tab.id === tabId
     }));
 
     this.tabs.set(updatedTabs);
-    this.activeTabId.set(newActiveTabId);
+    this.activeTabId.set(tabId);
   }
 }
