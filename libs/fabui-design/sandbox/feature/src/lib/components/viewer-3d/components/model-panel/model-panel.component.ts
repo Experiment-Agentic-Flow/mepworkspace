@@ -1,12 +1,12 @@
 import { Component, signal, output, input, ViewChild, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcFloatingPanelComponent, PanelMode } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcSidePanelComponent, PanelMode } from '@hcworkspace/fabui-design/ui-components';
 import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 
 /**
- * ModelPanelComponent - Thin wrapper around FloatingPanel + ModelPanelContentComponent
- * Maintains backward compatibility while using the new FloatingPanel architecture
+ * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
+ * Maintains backward compatibility while using the new SidePanel architecture
  * Supports both floating and docked modes
  */
 @Component({
@@ -14,11 +14,11 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcFloatingPanelComponent,
+    ModusWcSidePanelComponent,
     ModelPanelContentComponent
   ],
   template: `
-    <modus-wc-floating-panel
+    <modus-wc-side-panel
       [mode]="mode()"
       [position]="position()"
       [isOpen]="isOpen"
@@ -41,7 +41,7 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
         (closeRequested)="onCloseRequested()"
         (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
         (projectSelected)="projectSelected.emit($event)" />
-    </modus-wc-floating-panel>
+    </modus-wc-side-panel>
   `,
   styles: []
 })
@@ -63,7 +63,7 @@ export class ModelPanelComponent {
   layoutChanged = output<PanelPosition>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
 
-  // Header actions for FloatingPanel
+  // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
     return [
       {
@@ -105,7 +105,7 @@ export class ModelPanelComponent {
   }
 
   /**
-   * Handle panel closed event from FloatingPanel
+   * Handle panel closed event from SidePanel
    */
   onPanelClosed(): void {
     this.isOpen.set(false);
@@ -120,14 +120,14 @@ export class ModelPanelComponent {
   }
 
   /**
-   * Handle layout changed from FloatingPanel
+   * Handle layout changed from SidePanel
    */
   onLayoutChanged(layout: PanelPosition): void {
     this.layoutChanged.emit(layout);
   }
 
   /**
-   * Handle resize changed from FloatingPanel
+   * Handle resize changed from SidePanel
    */
   onResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {
     this.resizeChanged.emit(event);

@@ -1,7 +1,7 @@
-// Floating Panel Component Styles
+// Side Panel Component Styles
 // Supports both floating (absolute positioned) and docked (edge-attached) modes
 
-.modus-floating-panel {
+.modus-side-panel {
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -286,7 +286,7 @@
 // ============================================
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {
-  .modus-floating-panel {
+  .modus-side-panel {
     background: var(--modus-wc-color-base-100, #252a2e);
     
     &.mode-floating {
@@ -338,7 +338,7 @@
 // MOBILE RESPONSIVE
 // ============================================
 @media (max-width: 768px) {
-  .modus-floating-panel {
+  .modus-side-panel {
     &.mode-floating {
       left: 0.5rem !important;
       right: 0.5rem !important;

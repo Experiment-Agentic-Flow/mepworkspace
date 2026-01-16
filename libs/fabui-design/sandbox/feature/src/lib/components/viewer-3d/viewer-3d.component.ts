@@ -5,7 +5,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { BomPanelComponent } from './components/bom-panel/bom-panel.component';
 import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { ModusWcFloatingPanelComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcSidePanelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -17,7 +17,7 @@ import {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, ModusWcFloatingPanelComponent, BomPanelComponent],
+  imports: [CommonModule, ModelPanelComponent, ModusWcSidePanelComponent, BomPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -32,7 +32,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
-  @ViewChild(ModusWcFloatingPanelComponent) bomPanel?: ModusWcFloatingPanelComponent;
+  @ViewChild(ModusWcSidePanelComponent) bomPanel?: ModusWcSidePanelComponent;
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -56,7 +56,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // Track viewer background color based on theme
   // Updated dynamically via ngAfterViewInit by reading CSS variable
   viewerBackgroundColor = signal<string>('#f9fafb');
-  
+
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
@@ -141,7 +141,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       });
     }
     
-    // Update settings panel container (floating panel on right)
+    // Update settings panel container (side panel on right)
     const settingsPanelContainer = Array.from(viewerContainer.querySelectorAll('div')).find((div: Element) => {
       const htmlEl = div as HTMLElement;
       const style = htmlEl.getAttribute('style') || '';
@@ -268,20 +268,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       // Update localStorage with new value
       localStorage.setItem('bom-panel-layout', mappedLayout);
     }
-    
-    // Also check for resizable-side-panel-layout (new component's key)
-    const newLayout = localStorage.getItem('resizable-side-panel-layout') as PanelPosition | null;
-    if (newLayout && ['top', 'bottom', 'left', 'right'].includes(newLayout)) {
-      this.bomPanelLayout.set(newLayout);
-    }
-    
-    // Auto-open the Project Data panel on page load
-    setTimeout(() => {
-      if (this.modelPanel && !this.modelPanel.isOpen()) {
-        this.modelPanel.open();
-        console.log('📂 Auto-opened Project Data panel');
-      }
-    }, 500); // Small delay to ensure panel is initialized
   }
   
   ngAfterViewInit(): void {
@@ -490,7 +476,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   onBomLayoutToggled(layout: PanelPosition): void {
     this.bomPanelLayout.set(layout);
     // Update localStorage with new layout (keep both keys for compatibility)
-    localStorage.setItem('resizable-side-panel-layout', layout);
+    // Save layout preference - map PanelPosition to 'side' | 'bottom' for BomPanelComponent
+    const bomLayout = layout === 'right' || layout === 'left' ? 'side' : 'bottom';
+    localStorage.setItem('bom-panel-layout', bomLayout);
     localStorage.setItem('modus-panel-bom-panel-layout', layout);
   }
   
@@ -515,7 +503,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     const panelPosition: PanelPosition = layout === 'side' ? 'right' : 'bottom';
     this.bomPanelLayout.set(panelPosition);
     // Update localStorage
-    localStorage.setItem('resizable-side-panel-layout', panelPosition);
+    localStorage.setItem('bom-panel-layout', layout);
   }
 
   onAssembliesButtonClick(): void {

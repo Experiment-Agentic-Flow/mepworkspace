@@ -30,7 +30,7 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 - **Tabs** (`modus-wc-tabs`) - Tab navigation component
 - **Accordion** (`modus-wc-accordion`) - Expandable accordion sections
 - **Collapse** (`modus-wc-collapse`) - Collapsible content sections
-- **Floating Panel** (`modus-wc-floating-panel`) - Resizable, draggable panel with floating or docked modes
+- **Side Panel** (`modus-wc-side-panel`) - Resizable, draggable panel with floating or docked modes
 
 #### Overlays & Modals
 - **Modal** (`modus-wc-modal`) - Modal dialog component
@@ -226,11 +226,11 @@ export class MyComponent {
 </modus-wc-tooltip>
 ```
 
-### Floating Panel
+### Side Panel
 
 ```html
-<!-- Floating panel over content -->
-<modus-wc-floating-panel
+<!-- Side panel over content -->
+<modus-wc-side-panel
   mode="floating"
   position="left"
   [isOpen]="panelOpen"
@@ -240,10 +240,10 @@ export class MyComponent {
   [collapsible]="true"
   (panelClose)="onClose()">
   <div>Panel content here</div>
-</modus-wc-floating-panel>
+</modus-wc-side-panel>
 
 <!-- Docked panel at edge (replaces ResizableSidePanel) -->
-<modus-wc-floating-panel
+<modus-wc-side-panel
   mode="docked"
   position="right"
   [isOpen]="bomOpen"
@@ -257,13 +257,13 @@ export class MyComponent {
   (panelDetached)="onDetached()"
   (panelAttached)="onAttached()">
   <div>BOM content here</div>
-</modus-wc-floating-panel>
+</modus-wc-side-panel>
 ```
 
 **Migration from ResizableSidePanel:**
 
-The Floating Panel component is a drop-in replacement for `ResizableSidePanelComponent`. Simply change:
-- `fabui-resizable-side-panel` → `modus-wc-floating-panel`
+The Side Panel component is a drop-in replacement for `ResizableSidePanelComponent`. Simply change:
+- `fabui-resizable-side-panel` → `modus-wc-side-panel`
 - `panelLayout` → `position`
 - Add `mode="docked"` (default for docked behavior)
 - `[isOpen]` remains the same (WritableSignal)

@@ -781,21 +781,21 @@
   </div>
   }
 
-  @if (isComponentVisible('floating-panel')) {
+  @if (isComponentVisible('side-panel')) {
   <div class="demo-section">
-    <h2>Floating Panel</h2>
+    <h2>Side Panel</h2>
     <div class="demo-group">
       <p>A unified panel component supporting both floating (absolute positioned over content) and docked (edge-attached) modes. Features include resizing, dragging (floating mode), collapsing, and multi-position placement.</p>
     </div>
     <div class="demo-group">
-      <h3>Floating Panel Demo</h3>
+      <h3>Side Panel Demo</h3>
       <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
         <modus-wc-button 
           color="primary" 
           variant="fill" 
           size="md" 
-          (buttonClick)="toggleFloatingPanel()">
-          {{ floatingPanelOpen() ? 'Close' : 'Open' }} Panel
+          (buttonClick)="toggleSidePanel()">
+          {{ sidePanelOpen() ? 'Close' : 'Open' }} Panel
         </modus-wc-button>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
           <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Mode:</span>
@@ -803,46 +803,46 @@
             color="secondary" 
             variant="outlined" 
             size="sm" 
-            (buttonClick)="floatingPanelMode.set('floating')">
+            (buttonClick)="sidePanelMode.set('floating')">
             Floating
           </modus-wc-button>
           <modus-wc-button 
             color="secondary" 
             variant="outlined" 
             size="sm" 
-            (buttonClick)="floatingPanelMode.set('docked')">
+            (buttonClick)="sidePanelMode.set('docked')">
             Docked
           </modus-wc-button>
         </div>
-        @if (floatingPanelMode() === 'floating') {
+        @if (sidePanelMode() === 'floating') {
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
             <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('left')">
+              (buttonClick)="sidePanelPosition.set('left')">
               Left
             </modus-wc-button>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('right')">
+              (buttonClick)="sidePanelPosition.set('right')">
               Right
             </modus-wc-button>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('top')">
+              (buttonClick)="sidePanelPosition.set('top')">
               Top
             </modus-wc-button>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('bottom')">
+              (buttonClick)="sidePanelPosition.set('bottom')">
               Bottom
             </modus-wc-button>
           </div>
@@ -853,36 +853,36 @@
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('right')">
+              (buttonClick)="sidePanelPosition.set('right')">
               Right
             </modus-wc-button>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('left')">
+              (buttonClick)="sidePanelPosition.set('left')">
               Left
             </modus-wc-button>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('top')">
+              (buttonClick)="sidePanelPosition.set('top')">
               Top
             </modus-wc-button>
             <modus-wc-button 
               color="secondary" 
               variant="outlined" 
               size="sm" 
-              (buttonClick)="floatingPanelPosition.set('bottom')">
+              (buttonClick)="sidePanelPosition.set('bottom')">
               Bottom
             </modus-wc-button>
                   </div>
                 }
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                   <modus-wc-switch
-                    [checked]="floatingPanelAllowDetach()"
-                    (switchClick)="floatingPanelAllowDetach.set(!floatingPanelAllowDetach())"
+                    [checked]="sidePanelAllowDetach()"
+                    (switchClick)="sidePanelAllowDetach.set(!sidePanelAllowDetach())"
                     ariaLabel="Enable detach functionality">
                   </modus-wc-switch>
                   <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Enable Detach</span>
@@ -894,55 +894,55 @@
                   <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
                   <p style="font-size: 0.875rem; margin: 0;">Watch how the panel affects this content</p>
                 </div>
-                <modus-wc-floating-panel
-                  [mode]="floatingPanelMode()"
-                  [position]="floatingPanelPosition()"
-                  [isOpen]="floatingPanelOpen"
+                <modus-wc-side-panel
+                  [mode]="sidePanelMode()"
+                  [position]="sidePanelPosition()"
+                  [isOpen]="sidePanelOpen"
                   title="Floating Panel Demo"
-                  [headerActions]="floatingPanelHeaderActions"
+                  [headerActions]="sidePanelHeaderActions"
                   [resizable]="true"
-                  [draggable]="floatingPanelMode() === 'floating'"
+                  [draggable]="sidePanelMode() === 'floating'"
                   [collapsible]="false"
-                  [allowDetach]="floatingPanelAllowDetach()"
+                  [allowDetach]="sidePanelAllowDetach()"
                   detachedUrl="/sandbox/ui-components-detached"
                   [minWidth]="300"
                   [maxWidth]="800"
                   [minHeight]="200"
                   [maxHeight]="600"
-                  [defaultWidth]="floatingPanelWidth()"
-                  [defaultHeight]="floatingPanelHeight()"
-                  panelId="demo-floating-panel"
-                  (panelClose)="onFloatingPanelClose()"
-                  (panelCollapse)="onFloatingPanelCollapse($event)"
-                  (sizeChange)="onFloatingPanelSizeChange($event)"
+                  [defaultWidth]="sidePanelWidth()"
+                  [defaultHeight]="sidePanelHeight()"
+                  panelId="demo-side-panel"
+                  (panelClose)="onSidePanelClose()"
+                  (panelCollapse)="onSidePanelCollapse($event)"
+                  (sizeChange)="onSidePanelSizeChange($event)"
                   (panelDetached)="alert('Panel detached!')"
                   (panelAttached)="alert('Panel attached!')">
           <div style="padding: 1.5rem;">
             <h4 style="margin-top: 0;">Panel Content</h4>
-            <p>This is a {{ floatingPanelMode() }} panel positioned at the {{ floatingPanelPosition() }}.</p>
+            <p>This is a {{ sidePanelMode() }} panel positioned at the {{ sidePanelPosition() }}.</p>
             <p><strong>Features:</strong></p>
             <ul>
               <li>Resizable - drag the handle to resize</li>
-              @if (floatingPanelMode() === 'floating') {
+              @if (sidePanelMode() === 'floating') {
                 <li>Draggable - drag from header to reposition</li>
               }
               <li>Collapsible - click the collapse button</li>
               <li>Multi-position - supports all 4 positions</li>
             </ul>
-            <p>Current size: <strong>{{ floatingPanelWidth() }}px × {{ floatingPanelHeight() }}px</strong></p>
-            <p>Collapsed: <strong>{{ floatingPanelCollapsed() ? 'Yes' : 'No' }}</strong></p>
+            <p>Current size: <strong>{{ sidePanelWidth() }}px × {{ sidePanelHeight() }}px</strong></p>
+            <p>Collapsed: <strong>{{ sidePanelCollapsed() ? 'Yes' : 'No' }}</strong></p>
             <div style="margin-top: 1rem;">
               <modus-wc-button color="primary" variant="outlined" size="sm" (buttonClick)="alert('Button clicked!')">
                 Test Button
               </modus-wc-button>
             </div>
           </div>
-        </modus-wc-floating-panel>
+        </modus-wc-side-panel>
       </div>
     </div>
     <div class="demo-group">
       <h3>Usage Example</h3>
-      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-floating-panel
+      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-side-panel
   mode="floating"
   position="left"
   [isOpen]="panelOpen"
@@ -953,7 +953,7 @@
   [collapsible]="true"
   (panelClose)="onClose()"&gt;
   &lt;div&gt;Panel content here&lt;/div&gt;
-&lt;/modus-wc-floating-panel&gt;</code></pre>
+&lt;/modus-wc-side-panel&gt;</code></pre>
     </div>
   </div>
   }
@@ -1158,95 +1158,6 @@
           </div>
           }
 
-          @if (isComponentVisible('resizable-side-panel')) {
-          <div class="demo-section">
-            <h2>Resizable Side Panel</h2>
-            <div class="demo-group">
-              <p>A resizable side panel component that can be positioned on any side (top, bottom, left, right) with drag-to-resize functionality.</p>
-            </div>
-            <div class="demo-group">
-              <h3>Resizable Panel Demo</h3>
-              <div style="margin-bottom: 1rem;">
-                <modus-wc-button 
-                  color="primary" 
-                  variant="fill" 
-                  size="md" 
-                  (buttonClick)="toggleResizablePanel()"
-                  style="margin-right: 0.5rem; margin-bottom: 0.5rem;">
-                  {{ resizablePanelOpen() ? 'Close' : 'Open' }} Panel
-                </modus-wc-button>
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-                  <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Layout:</span>
-                  <modus-wc-button 
-                    color="secondary" 
-                    variant="outlined" 
-                    size="sm" 
-                    (buttonClick)="resizablePanelLayout.set('right')">
-                    Right
-                  </modus-wc-button>
-                  <modus-wc-button 
-                    color="secondary" 
-                    variant="outlined" 
-                    size="sm" 
-                    (buttonClick)="resizablePanelLayout.set('left')">
-                    Left
-                  </modus-wc-button>
-                  <modus-wc-button 
-                    color="secondary" 
-                    variant="outlined" 
-                    size="sm" 
-                    (buttonClick)="resizablePanelLayout.set('top')">
-                    Top
-                  </modus-wc-button>
-                  <modus-wc-button 
-                    color="secondary" 
-                    variant="outlined" 
-                    size="sm" 
-                    (buttonClick)="resizablePanelLayout.set('bottom')">
-                    Bottom
-                  </modus-wc-button>
-                </div>
-              </div>
-              <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
-                <!-- Centered text to visualize panel effect -->
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none; z-index: 1;">
-                  <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
-                  <p style="font-size: 0.875rem; margin: 0;">Watch how the panel pushes this content</p>
-                </div>
-                <fabui-resizable-side-panel
-                  #resizablePanel
-                  [isOpen]="resizablePanelOpen"
-                  [panelLayout]="resizablePanelLayout()"
-                  [minWidth]="300"
-                  [maxWidth]="800"
-                  [minHeight]="200"
-                  [maxHeight]="600"
-                  [defaultWidth]="resizablePanelWidth()"
-                  [defaultHeight]="resizablePanelHeight()"
-                  [allowDetach]="true"
-                  detachedUrl="/sandbox/ui-components-detached"
-                  (layoutChanged)="onResizablePanelLayoutChange($event)"
-                  (resizeChanged)="onResizablePanelResize($event)"
-                  (panelDetached)="onResizablePanelDetached()"
-                  (panelAttached)="onResizablePanelAttached()">
-                  <fabui-side-panel-header
-                    title="Panel Content"
-                    badgeText="{{ resizablePanelWidth() }}px × {{ resizablePanelHeight() }}px"
-                    [showBadge]="true"
-                    [isDetached]="resizablePanelIsDetached()"
-                    [actions]="resizablePanelHeaderActions">
-                  </fabui-side-panel-header>
-                  <div style="padding: 1.5rem;">
-                    <p>This is a resizable side panel. Drag the handle to resize.</p>
-                    <p>Current layout: <strong>{{ resizablePanelLayout() }}</strong></p>
-                    <p>Width: <strong>{{ resizablePanelWidth() }}px</strong></p>
-                    <p>Height: <strong>{{ resizablePanelHeight() }}px</strong></p>
-                  </div>
-                </fabui-resizable-side-panel>
-              </div>
-            </div>
-          </div>
-          }
 
           @if (isComponentVisible('stat-cards')) {
           <div class="demo-section">

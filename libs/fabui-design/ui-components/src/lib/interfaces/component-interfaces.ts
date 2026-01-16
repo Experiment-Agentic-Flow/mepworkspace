@@ -22,7 +22,7 @@ export interface FormComponentProps extends BaseComponentProps {
   errorText?: string;
 }
 
-// Floating Panel Types
+// Side Panel Types
 export type PanelMode = 'floating' | 'docked';
 export type PanelPosition = 'top' | 'bottom' | 'left' | 'right';
 
