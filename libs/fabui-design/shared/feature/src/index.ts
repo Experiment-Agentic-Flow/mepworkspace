@@ -11,3 +11,5 @@ export * from './lib/components/filter-panel/filter-panel.component';
 export * from './lib/components/filter-panel/filter-panel.models';
 export * from './lib/components/filter-panel/filter-section/filter-section.component';
 export * from './lib/components/filter-panel/active-filters-bar/active-filters-bar.component';
+
+export { ResizableSidePanelComponent, PanelPosition } from './lib/components/resizable-side-panel/resizable-side-panel.component';

@@ -1,0 +1,60 @@
+<div class="mini-sidenav">
+  <ul class="mini-nav-list">
+    @for (item of navItems(); track item.id) {
+      <li class="mini-nav-item">
+        @if (item.children && item.children.length > 0) {
+          <button
+            type="button"
+            class="mini-nav-link mini-parent"
+            [class.expanded]="isMenuExpanded()(item.id)"
+            (click)="toggleMenu(item.id)"
+            [attr.aria-expanded]="isMenuExpanded()(item.id)"
+            [attr.aria-controls]="'submenu-' + item.id">
+            <modus-wc-icon
+              [name]="item.icon"
+              size="sm"
+              [decorative]="false"
+              class="nav-icon">
+            </modus-wc-icon>
+            <span class="nav-label">{{ item.label }}</span>
+            <i 
+              class="modus-icons submenu-icon"
+              [attr.aria-hidden]="true">
+              {{ isMenuExpanded()(item.id) ? 'caret_up' : 'caret_down' }}
+            </i>
+          </button>
+
+          @if (isMenuExpanded()(item.id)) {
+            <ul class="mini-nav-submenu" id="submenu-{{ item.id }}">
+              @for (child of item.children; track child.id) {
+                <li class="mini-nav-item">
+                  <button
+                    type="button"
+                    class="mini-nav-link mini-child"
+                    [class.active]="activeSection() === child.id"
+                    (click)="setActiveSection(child.id)">
+                    <span class="nav-label">{{ child.label }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <button
+            type="button"
+            class="mini-nav-link"
+            [class.active]="activeSection() === item.id"
+            (click)="setActiveSection(item.id)">
+            <modus-wc-icon
+              [name]="item.icon"
+              size="sm"
+              [decorative]="false"
+              class="nav-icon">
+            </modus-wc-icon>
+            <span class="nav-label">{{ item.label }}</span>
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</div>

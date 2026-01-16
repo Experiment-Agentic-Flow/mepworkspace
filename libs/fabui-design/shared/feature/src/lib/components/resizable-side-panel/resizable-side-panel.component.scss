@@ -1,0 +1,206 @@
+.resizable-side-panel {
+  position: relative;
+  flex-shrink: 0;
+  background: var(--modus-wc-color-base-100, #ffffff);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  
+  // Right panel layout (default) - absolutely positioned on right
+  &.layout-right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  // Left panel layout - absolutely positioned on left
+  &.layout-left {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  // Bottom panel layout - absolutely positioned at bottom
+  &.layout-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  // Top panel layout - absolutely positioned at top
+  &.layout-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// Resize Handle
+.resize-handle {
+  position: absolute;
+  background: transparent;
+  z-index: 100;
+  display: flex;
+  transition: background 0.2s;
+  
+  &:hover {
+    .resize-indicator {
+      background: var(--modus-wc-color-primary, #0063a3);
+    }
+  }
+  
+  // Right panel: handle on the left edge
+  .layout-right & {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+    align-items: center;
+    justify-content: center;
+    
+    .resize-indicator {
+      width: 3px;
+      height: 40px;
+      background: var(--modus-wc-color-base-300, #d1d5db);
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+  }
+  
+  // Left panel: handle on the right edge
+  .layout-left & {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+    align-items: center;
+    justify-content: center;
+    
+    .resize-indicator {
+      width: 3px;
+      height: 40px;
+      background: var(--modus-wc-color-base-300, #d1d5db);
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+  }
+  
+  // Bottom panel: handle on the top edge
+  .layout-bottom & {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: ns-resize;
+    align-items: center;
+    justify-content: center;
+    
+    .resize-indicator {
+      width: 40px;
+      height: 3px;
+      background: var(--modus-wc-color-base-300, #d1d5db);
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+  }
+  
+  // Top panel: handle on the bottom edge
+  .layout-top & {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: ns-resize;
+    align-items: center;
+    justify-content: center;
+    
+    .resize-indicator {
+      width: 40px;
+      height: 3px;
+      background: var(--modus-wc-color-base-300, #d1d5db);
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+  }
+}
+
+// Panel Content
+.panel-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-height: 0; // Allow flexbox to shrink below content size
+  
+  // Ensure child components fill the container
+  > * {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .resizable-side-panel {
+    background: var(--modus-wc-color-base-100, #252a2e);
+    
+    &.layout-right {
+      box-shadow: -4px 0 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    &.layout-left {
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    &.layout-bottom {
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    &.layout-top {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+  }
+  
+  .resize-handle {
+    .resize-indicator {
+      background: var(--modus-wc-color-base-300, #464b52);
+    }
+    
+    &:hover {
+      .resize-indicator {
+        background: var(--modus-wc-color-primary, #4da6ff);
+      }
+    }
+  }
+}
+
+// Mobile responsive
+@media (max-width: 768px) {
+  .resizable-side-panel {
+    width: 100% !important;
+    max-width: 100vw;
+  }
+  
+  .resize-handle {
+    display: none;
+  }
+}

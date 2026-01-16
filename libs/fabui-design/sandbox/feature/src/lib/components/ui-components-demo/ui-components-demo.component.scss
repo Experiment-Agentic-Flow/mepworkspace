@@ -2,9 +2,11 @@
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 0;
-  height: 100%;
-  overflow-y: auto;
+  min-height: 100%;
   position: relative;
+  // Create sticky positioning context for fixed header
+  display: flex;
+  flex-direction: column;
 }
 
 // Fixed Header Container - Contains page header
@@ -15,6 +17,8 @@
   background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
+  // Use actual measured height (125px) for accurate positioning
+  --header-container-height: 125px;
 }
 
 // Scrollable Content Area
@@ -22,6 +26,82 @@
   padding: 0 2rem 3rem 2rem;
   position: relative;
   z-index: 1;
+}
+
+// Components Layout
+.components-layout {
+  display: flex;
+  gap: 2rem;
+  width: 100%;
+}
+
+// Side Navigation - Sticky positioning relative to header
+.components-nav {
+  flex-shrink: 0;
+  width: 260px;
+  position: sticky;
+  top: var(--header-container-height, 125px); // Stick below the fixed header container (use actual height)
+  align-self: flex-start;
+  max-height: calc(100vh - 56px - var(--header-container-height, 125px)); // Viewport height minus navbar (56px) minus header container
+  overflow-y: auto;
+  z-index: 4; // Above category headers (z-index: 3) but below fixed header (z-index: 5)
+  
+  @media (max-width: 1200px) {
+    width: 220px;
+  }
+  
+  @media (max-width: 1024px) {
+    width: 200px;
+  }
+}
+
+// Main Content Area
+.components-main {
+  flex: 1;
+  min-width: 0; // Prevent flex item from overflowing
+}
+
+// Category Section
+.category-section {
+  margin-bottom: 3rem;
+
+  .category-header {
+    position: sticky;
+    top: var(--header-container-height, 125px); // Stick below the fixed header container (use actual height)
+    z-index: 3; // Below sidenav (z-index: 4) and fixed header (z-index: 5) but above content
+    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    margin-bottom: 1.5rem;
+    padding: 1rem 0 0.75rem 0; // Add top padding for spacing
+    border-bottom: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--modus-wc-color-base-content, #171c1e);
+      margin: 0;
+    }
+
+    .category-description {
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      margin: 0;
+      font-style: italic;
+    }
+
+    .component-count {
+      margin-left: auto;
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      background-color: var(--modus-wc-color-base-200, #f3f4f6);
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.25rem;
+      font-weight: 500;
+    }
+  }
 }
 
 // Page Header - Standard layout
@@ -149,6 +229,24 @@
     }
   }
   
+  .category-section .category-header {
+    background-color: var(--modus-wc-color-base-page, #171c1e);
+    border-bottom-color: var(--modus-wc-color-base-300, #464b52);
+    
+    h2 {
+      color: var(--modus-wc-color-base-content, #f1f1f6);
+    }
+    
+    .category-description {
+      color: var(--modus-wc-color-base-content-secondary, #b7b9c3);
+    }
+    
+    .component-count {
+      background-color: var(--modus-wc-color-base-200, #353a40);
+      color: var(--modus-wc-color-base-content-secondary, #b7b9c3);
+    }
+  }
+  
   .demo-section {
     background: var(--modus-wc-color-base-100, #252a2e);
     
@@ -179,6 +277,18 @@
 
   .scrollable-content {
     padding: 0 1rem 2rem 1rem;
+  }
+  
+  .components-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .components-nav {
+    width: 100%;
+    order: -1; // Move nav to top on mobile
+    position: relative; // Reset sticky on mobile
+    max-height: none;
   }
   
   .demo-section {

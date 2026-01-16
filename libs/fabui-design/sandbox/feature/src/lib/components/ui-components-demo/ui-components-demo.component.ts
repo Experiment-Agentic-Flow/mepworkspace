@@ -31,8 +31,13 @@ import {
   FilterPanelConfig, 
   FilterChangeEvent,
   FilterSelectAllEvent,
-  ActiveFilterChip
+  ActiveFilterChip,
+  ResizableSidePanelComponent,
+  SidePanelHeaderComponent,
+  CardComponent
 } from '@hcworkspace/fabui-design/shared/feature';
+import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.component';
+import { ProjectListStatsComponent } from 'libs/fabui-design/projects/feature/src/lib/components/project-list-stats/project-list-stats.component';
 
 @Component({
   selector: 'fabui-ui-components-demo',
@@ -62,11 +67,142 @@ import {
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
     FilterPanelComponent,
+    MiniSidenavComponent,
+    ResizableSidePanelComponent,
+    SidePanelHeaderComponent,
+    CardComponent,
+    ProjectListStatsComponent,
   ],
   templateUrl: './ui-components-demo.component.html',
   styleUrls: ['./ui-components-demo.component.scss'],
 })
 export class UiComponentsDemoComponent {
+  // Navigation state
+  activeComponentSection = signal<string>('atoms');
+
+  // Navigation items
+  componentsNavItems: NavItem[] = [
+    {
+      id: 'atoms',
+      label: 'Atoms',
+      icon: 'science',
+      children: [
+        { id: 'button', label: 'Button', icon: '' },
+        { id: 'text-input', label: 'Text Input', icon: '' },
+        { id: 'select', label: 'Select', icon: '' },
+        { id: 'switch', label: 'Switch', icon: '' },
+        { id: 'textarea', label: 'Textarea', icon: '' },
+        { id: 'checkbox', label: 'Checkbox', icon: '' },
+        { id: 'radio', label: 'Radio', icon: '' },
+        { id: 'number-input', label: 'Number Input', icon: '' },
+        { id: 'date', label: 'Date', icon: '' },
+        { id: 'badge', label: 'Badge', icon: '' },
+        { id: 'chip', label: 'Chip', icon: '' },
+        { id: 'icon', label: 'Icon', icon: '' },
+        { id: 'progress', label: 'Progress', icon: '' },
+        { id: 'skeleton', label: 'Skeleton', icon: '' },
+        { id: 'loader', label: 'Loader', icon: '' },
+        { id: 'alert', label: 'Alert', icon: '' },
+        { id: 'tabs', label: 'Tabs', icon: '' },
+        { id: 'accordion', label: 'Accordion', icon: '' },
+        { id: 'collapse', label: 'Collapse', icon: '' },
+        { id: 'modal', label: 'Modal', icon: '' },
+        { id: 'tooltip', label: 'Tooltip', icon: '' },
+        { id: 'tag-badge', label: 'Tag Badge', icon: '' },
+        { id: 'label-badge', label: 'Label Badge', icon: '' },
+        { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
+      ],
+    },
+    {
+      id: 'molecules',
+      label: 'Molecules',
+      icon: 'widgets',
+      children: [
+        { id: 'side-panel-header', label: 'Side Panel Header', icon: '' },
+        { id: 'resizable-side-panel', label: 'Resizable Side Panel', icon: '' },
+        { id: 'stat-cards', label: 'Stat Cards', icon: '' },
+        { id: 'mini-sidenav', label: 'Mini Sidenav', icon: '' },
+        { id: 'filter-panel', label: 'Filter Panel', icon: '' },
+        { id: 'card', label: 'Card', icon: '' },
+      ],
+    },
+  ];
+
+  // Component catalog for filtering
+  components: Array<{ id: string; name: string; category: 'atom' | 'molecule' }> = [
+    // Atoms
+    { id: 'button', name: 'Button', category: 'atom' },
+    { id: 'text-input', name: 'Text Input', category: 'atom' },
+    { id: 'select', name: 'Select', category: 'atom' },
+    { id: 'switch', name: 'Switch', category: 'atom' },
+    { id: 'textarea', name: 'Textarea', category: 'atom' },
+    { id: 'checkbox', name: 'Checkbox', category: 'atom' },
+    { id: 'radio', name: 'Radio', category: 'atom' },
+    { id: 'number-input', name: 'Number Input', category: 'atom' },
+    { id: 'date', name: 'Date', category: 'atom' },
+    { id: 'badge', name: 'Badge', category: 'atom' },
+    { id: 'chip', name: 'Chip', category: 'atom' },
+    { id: 'icon', name: 'Icon', category: 'atom' },
+    { id: 'progress', name: 'Progress', category: 'atom' },
+    { id: 'skeleton', name: 'Skeleton', category: 'atom' },
+    { id: 'loader', name: 'Loader', category: 'atom' },
+    { id: 'alert', name: 'Alert', category: 'atom' },
+    { id: 'tabs', name: 'Tabs', category: 'atom' },
+    { id: 'accordion', name: 'Accordion', category: 'atom' },
+    { id: 'collapse', name: 'Collapse', category: 'atom' },
+    { id: 'modal', name: 'Modal', category: 'atom' },
+    { id: 'tooltip', name: 'Tooltip', category: 'atom' },
+    { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
+    { id: 'label-badge', name: 'Label Badge', category: 'atom' },
+    { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
+    // Molecules
+    { id: 'side-panel-header', name: 'Side Panel Header', category: 'molecule' },
+    { id: 'resizable-side-panel', name: 'Resizable Side Panel', category: 'molecule' },
+    { id: 'stat-cards', name: 'Stat Cards', category: 'molecule' },
+    { id: 'mini-sidenav', name: 'Mini Sidenav', category: 'molecule' },
+    { id: 'filter-panel', name: 'Filter Panel', category: 'molecule' },
+    { id: 'card', name: 'Card', category: 'molecule' },
+  ];
+
+  onComponentSectionChange(sectionId: string): void {
+    this.activeComponentSection.set(sectionId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private getComponentCategory(componentId: string): 'atom' | 'molecule' | null {
+    const component = this.components.find(c => c.id === componentId);
+    return component ? component.category : null;
+  }
+
+  shouldShowCategoryHeader(category: 'atom' | 'molecule'): boolean {
+    const activeSection = this.activeComponentSection();
+    // Show header if category is selected OR if any component in that category is selected
+    if (activeSection === category || activeSection === `${category}s`) {
+      return true;
+    }
+    // Check if the active section is a component in this category
+    const componentCategory = this.getComponentCategory(activeSection);
+    return componentCategory !== null && componentCategory === category;
+  }
+
+  getCategoryComponentCount(category: 'atom' | 'molecule'): number {
+    return this.components.filter(c => c.category === category).length;
+  }
+
+  isComponentVisible(componentId: string): boolean {
+    const activeSection = this.activeComponentSection();
+    const componentCategory = this.getComponentCategory(componentId);
+    
+    // If a category is selected, show all components in that category
+    if (activeSection === 'atoms' || activeSection === 'molecules') {
+      const targetCategory = activeSection === 'atoms' ? 'atom' : 'molecule';
+      return componentCategory === targetCategory;
+    }
+    
+    // If a specific component is selected, show only that component
+    return componentId === activeSection;
+  }
+
   // Form state
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -101,6 +237,12 @@ export class UiComponentsDemoComponent {
   activeTabIndex = signal(0);
   progressValue = signal(45);
 
+  // Molecule demo state
+  resizablePanelOpen = signal(false);
+  resizablePanelLayout = signal<'top' | 'bottom' | 'left' | 'right'>('right');
+  resizablePanelWidth = signal(500);
+  resizablePanelHeight = signal(400);
+
   @ViewChild('demoModal') demoModal?: ModusWcModalComponent;
 
   // Tabs data
@@ -119,7 +261,12 @@ export class UiComponentsDemoComponent {
     { id: 'tab4', label: 'Disabled', disabled: true },
   ];
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder) {
+    // #region agent log
+    const compClass = this.constructor as any;
+    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'ui-components-demo.component.ts:139',message:'UiComponentsDemoComponent constructor called',data:{className:compClass.name,hasStandalone:!!compClass.ɵcmp?.standalone,hasComponentDef:!!compClass.ɵcmp},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+    // #endregion
+  }
 
   onButtonClick() {
     this.buttonClickCount.update(count => count + 1);
@@ -322,4 +469,108 @@ export class UiComponentsDemoComponent {
     });
     this.filterConfig.set({ ...config });
   }
+
+  // Resizable Panel handlers
+  onResizablePanelLayoutChange(layout: 'top' | 'bottom' | 'left' | 'right'): void {
+    this.resizablePanelLayout.set(layout);
+  }
+
+  onResizablePanelResize(event: { width?: number; height?: number; layout: 'top' | 'bottom' | 'left' | 'right' }): void {
+    if (event.width !== undefined) {
+      this.resizablePanelWidth.set(event.width);
+    }
+    if (event.height !== undefined) {
+      this.resizablePanelHeight.set(event.height);
+    }
+  }
+
+  toggleResizablePanel(): void {
+    this.resizablePanelOpen.update(open => !open);
+  }
+
+  // Side Panel Header actions
+  sidePanelHeaderActions = [
+    { icon: 'refresh', title: 'Refresh', action: () => this.onSidePanelRefresh() },
+    { icon: 'close', title: 'Close', action: () => this.onSidePanelClose() }
+  ];
+
+  sidePanelHeaderActionsNoBadge = [
+    { icon: 'settings', title: 'Settings', action: () => this.onSidePanelSettings() }
+  ];
+
+  onSidePanelRefresh(): void {
+    alert('Refresh clicked');
+  }
+
+  onSidePanelClose(): void {
+    alert('Close clicked');
+  }
+
+  onSidePanelSettings(): void {
+    alert('Settings clicked');
+  }
+
+  // Mini sidenav demo state
+  miniSidenavDemoActiveSection = signal('item1');
+
+  // Handler for mini sidenav demo
+  onMiniSidenavDemoChange(sectionId: string): void {
+    this.miniSidenavDemoActiveSection.set(sectionId);
+  }
+
+  // Interactive demo state
+  interactiveDemoActiveSection = signal('overview');
+
+  interactiveDemoNavItems: NavItem[] = [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: 'dashboard',
+      children: [
+        { id: 'overview', label: 'Overview', icon: '' },
+        { id: 'projects', label: 'Projects', icon: '' },
+      ],
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: 'settings',
+      children: [
+        { id: 'settings', label: 'General', icon: '' },
+        { id: 'reports', label: 'Reports', icon: '' },
+      ],
+    },
+  ];
+
+  onInteractiveDemoSectionChange(sectionId: string): void {
+    this.interactiveDemoActiveSection.set(sectionId);
+  }
+
+  // Sample card data for Card component demo
+  sampleCards = signal([
+    {
+      id: '1',
+      name: 'Sample Project 1',
+      description: 'A sample project for demonstration',
+      statusText: 'Active',
+      statusColor: 'success',
+      priorityText: 'High',
+      priorityColor: 'danger',
+      completion: 75,
+      location: 'Building A',
+      tags: ['urgent', 'fabrication'],
+    },
+    {
+      id: '2',
+      name: 'Sample Project 2',
+      description: 'Another sample project',
+      statusText: 'Planning',
+      statusColor: 'warning',
+      priorityText: 'Medium',
+      priorityColor: 'secondary',
+      completion: 30,
+      location: 'Building B',
+      tags: ['design'],
+    },
+  ]);
 }

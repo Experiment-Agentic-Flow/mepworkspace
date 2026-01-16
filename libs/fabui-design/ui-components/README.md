@@ -4,16 +4,36 @@ Custom Angular component library that replicates Modus 2.0 Web Components functi
 
 ## Components
 
-### Available Components
+### Available Components (22 Total)
 
+#### Form Controls
 - **Button** (`modus-wc-button`) - All variants, colors, and sizes
 - **Text Input** (`modus-wc-text-input`) - With label, helper text, error states
-- **Select** (`modus-wc-select`) - Dropdown with keyboard navigation
-- **Switch** (`modus-wc-switch`) - Toggle switch
 - **Textarea** (`modus-wc-textarea`) - Multi-line text input
+- **Number Input** (`modus-wc-number-input`) - With increment/decrement buttons
+- **Select** (`modus-wc-select`) - Dropdown with keyboard navigation
 - **Checkbox** (`modus-wc-checkbox`) - With indeterminate state
 - **Radio** (`modus-wc-radio`) - Radio button with group support
-- **Number Input** (`modus-wc-number-input`) - With increment/decrement buttons
+- **Switch** (`modus-wc-switch`) - Toggle switch
+- **Date** (`modus-wc-date`) - Date picker input
+
+#### Display Components
+- **Badge** (`modus-wc-badge`) - Status badges with colors and variants
+- **Chip** (`modus-wc-chip`) - Removable chips with icons
+- **Icon** (`modus-wc-icon`) - Icon component with Modus icon set
+- **Progress** (`modus-wc-progress`) - Progress bars and indicators
+- **Skeleton** (`modus-wc-skeleton`) - Loading placeholders
+- **Loader** (`modus-wc-loader`) - Spinner/loading indicator
+- **Alert** (`modus-wc-alert`) - Alert messages with types
+
+#### Navigation & Layout
+- **Tabs** (`modus-wc-tabs`) - Tab navigation component
+- **Accordion** (`modus-wc-accordion`) - Expandable accordion sections
+- **Collapse** (`modus-wc-collapse`) - Collapsible content sections
+
+#### Overlays & Modals
+- **Modal** (`modus-wc-modal`) - Modal dialog component
+- **Tooltip** (`modus-wc-tooltip`) - Tooltip popover component
 
 ## Installation
 
@@ -85,6 +105,124 @@ export class MyComponent {
   (switchClick)="onToggle($event)"
   ariaLabel="Enable feature">
 </modus-wc-switch>
+```
+
+### Date
+
+```html
+<modus-wc-date
+  [value]="selectedDate"
+  (valueChange)="onDateChange($event)"
+  label="Select date"
+  placeholder="MM/DD/YYYY">
+</modus-wc-date>
+```
+
+### Badge
+
+```html
+<modus-wc-badge color="success" size="md">Active</modus-wc-badge>
+<modus-wc-badge color="primary" size="md" variant="counter">1,234</modus-wc-badge>
+```
+
+### Chip
+
+```html
+<modus-wc-chip
+  [value]="chipValue"
+  (chipClick)="onChipClick($event)"
+  (remove)="onRemove($event)">
+  Label Text
+</modus-wc-chip>
+```
+
+### Icon
+
+```html
+<modus-wc-icon name="home" size="24"></modus-wc-icon>
+```
+
+### Progress
+
+```html
+<modus-wc-progress [max]="100" [value]="progressValue"></modus-wc-progress>
+```
+
+### Skeleton
+
+```html
+<modus-wc-skeleton width="200px" height="20px"></modus-wc-skeleton>
+```
+
+### Loader
+
+```html
+<modus-wc-loader size="large"></modus-wc-loader>
+```
+
+### Alert
+
+```html
+<modus-wc-alert type="info" dismissible="true">
+  This is an informational message
+</modus-wc-alert>
+```
+
+### Tabs
+
+```html
+<modus-wc-tabs
+  [tabs]="[
+    { id: 'tab1', label: 'Tab 1' },
+    { id: 'tab2', label: 'Tab 2' }
+  ]"
+  [activeTabId]="activeTab"
+  (tabChange)="onTabChange($event)">
+</modus-wc-tabs>
+```
+
+### Accordion
+
+```html
+<modus-wc-accordion>
+  <modus-wc-accordion-item header="Section 1" expanded="true">
+    Content for section 1
+  </modus-wc-accordion-item>
+  <modus-wc-accordion-item header="Section 2">
+    Content for section 2
+  </modus-wc-accordion-item>
+</modus-wc-accordion>
+```
+
+### Collapse
+
+```html
+<modus-wc-collapse [expanded]="isExpanded">
+  <div slot="header">Click to expand</div>
+  <div slot="body">Collapsible content here</div>
+</modus-wc-collapse>
+```
+
+### Modal
+
+```html
+<modus-wc-modal
+  [visible]="showModal"
+  (close)="onModalClose()"
+  header-text="Modal Title">
+  <div slot="body">Modal content</div>
+  <div slot="footer">
+    <modus-wc-button (buttonClick)="onModalClose()">Close</modus-wc-button>
+  </div>
+</modus-wc-modal>
+```
+
+### Tooltip
+
+```html
+<modus-wc-tooltip text="Tooltip message" position="top">
+  <modus-wc-button>Hover me</modus-wc-button>
+</modus-wc-tooltip>
 ```
 
 ## Features

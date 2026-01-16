@@ -209,10 +209,24 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'sandbox/settings',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/settings/settings-page.component').then(
-        (m) => m.SettingsPageComponent
-      ),
+    loadComponent: () => {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app.routes.ts:211',message:'Settings route loader called',data:{path:'sandbox/settings'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      return import('libs/fabui-design/sandbox/feature/src/lib/components/settings/settings-page.component').then(
+        (m) => {
+          // #region agent log
+          fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app.routes.ts:214',message:'Settings module loaded',data:{moduleKeys:Object.keys(m),hasSettingsPageComponent:!!m.SettingsPageComponent,componentName:m.SettingsPageComponent?.name},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+          // #endregion
+          return m.SettingsPageComponent;
+        }
+      ).catch((err) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app.routes.ts:214',message:'Settings import error',data:{error:err.message,stack:err.stack,name:err.name},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+        // #endregion
+        throw err;
+      });
+    },
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -245,10 +259,24 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'sandbox/ui-components',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo-page.component').then(
-        (m) => m.UiComponentsDemoPageComponent
-      ),
+    loadComponent: () => {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app.routes.ts:248',message:'Route loader called for ui-components (direct-import-v2)',data:{path:'sandbox/ui-components'},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
+      return import('libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo.component').then(
+        (m) => {
+          // #region agent log
+          fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app.routes.ts:250',message:'Module loaded directly (v2)',data:{moduleKeys:Object.keys(m),hasUiComponentsDemoComponent:!!m.UiComponentsDemoComponent,componentName:m.UiComponentsDemoComponent?.name,componentType:typeof m.UiComponentsDemoComponent},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'B'})}).catch(()=>{});
+          // #endregion
+          return m.UiComponentsDemoComponent;
+        }
+      ).catch((err) => {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app.routes.ts:250',message:'Import error (v2)',data:{error:err.message,stack:err.stack},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'C'})}).catch(()=>{});
+        // #endregion
+        throw err;
+      });
+    },
     canActivate: [canActivateWithValidAuthentication],
     data: {
       topBarElements: {

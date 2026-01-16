@@ -41,7 +41,7 @@
   width: 2.75rem;
   height: 1.5rem;
   background-color: var(--modus-wc-color-base-300, #e0e1e9);
-  border: 1px solid #000000;
+  border: 1px solid transparent;
   border-radius: 0.75rem;
   @include transition();
   display: flex;
@@ -84,4 +84,7 @@
 :host-context([data-theme='modus-classic-dark']) {
   // CSS variables will handle most changes automatically
   // Add any component-specific dark mode adjustments here if needed
+  .modus-switch-track {
+    border-color: var(--modus-wc-color-base-500, #b3b6c2);
+  }
 }
