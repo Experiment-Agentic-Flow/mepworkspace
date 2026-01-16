@@ -9,8 +9,15 @@ import { User } from '../models/user.model';
 import * as DataAccessActions from './actions';
 import { fabQuery } from './selectors';
 
+export interface ApiErrors {
+  title: string;
+  errors: KeyValue<string, string[]>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DataAccessFacade {
+  public readonly apiErrors = signal<ApiErrors>(null);
+
   public readonly picklistsRead = signal<boolean>(false);
   public readonly locationRegionPicklist$: Observable<KeyValue<string, string>[]>;
   public readonly projectTypePicklist$: Observable<KeyValue<string, string>[]>;
@@ -71,6 +78,10 @@ export class DataAccessFacade {
   public getPicklists(listNames: string[]): void {
     this.picklistsRead.set(true);
     this.store.dispatch(DataAccessActions.getPicklists({ listNames }));
+  }
+
+  public clearApiErrors(): void {
+    this.apiErrors.set(null);
   }
 
   // *** IMPORTANT ***
