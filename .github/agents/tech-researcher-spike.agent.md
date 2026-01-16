@@ -19,16 +19,21 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 ## Workflow
 
 1. Consume Requirement Brief (including issueType: Spike).
+
 2. Search for similar implementations and lightweight experiments.
-  2.5. **REQUIRED** Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
+
+3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
    - Follow invocation pattern in `.github/instructions/backend-discovery-invocation.instructions.md`
    - Apply Spike variant instructions (include sample request/response examples for validation)
    - Embed complete "Backend Service Dependencies" section in Technical Context
    - On unavailability: Document limitation and flag for manual API review
    - **Reference**: `.github/instructions/backend-discovery-invocation.instructions.md`
-3. Produce an experiments plan with timeboxed tasks and measurable success criteria.
-4. Return Technical Context and recommended next steps (Stories/Tasks) — do NOT create Jira issues by default.
-5. **Validation Gate** (REQUIRED - Pre-PRD Check):
+
+4. Produce an experiments plan with timeboxed tasks and measurable success criteria.
+
+5. Return Technical Context and recommended next steps (Stories/Tasks) — do NOT create Jira issues by default.
+
+6. **Validation Gate** (**REQUIRED** - Pre-PRD Check):
    - Use template from `.github/agents/_shared/validation-gate.template.md`
    - Verify backend service documentation is accurate and complete (not templated/assumed)
    - On validation failure: STOP, report specific issues, exit with remediation steps

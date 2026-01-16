@@ -47,7 +47,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      - Aggregate results into an `epicChildren` array and a `childContexts` mapping to append to the Requirement Brief.
      - If the search fails or returns partial data, note this in `Open Questions`.
 
-3.5. **REQUIRED Document Content Extraction (HARD STOP)**:
+4. **REQUIRED**: Document Content Extraction (HARD STOP):
    - Detect all Google Doc/Presentation URLs from attachments, description, comments, and custom fields
    - For each Google document found:
      - Use `google-docs-extraction` skill for automated extraction
@@ -78,9 +78,9 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
    **Cannot proceed with Requirement Brief generation until documents are extracted.**
    ```
 
-4. Identify personas and actors referenced in the ticket text.
+5. Identify personas and actors referenced in the ticket text.
 
-5. Produce:
+6. Produce:
    - Problem statement (1–2 sentences derived from summary + description)
    - 3–6 user stories (convert listed requirements / acceptance criteria into user-story form)
    - Functional requirements (numbered, testable)
@@ -89,7 +89,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
    - In-scope / Out-of-scope bullets
    - Open questions (explicit, numbered)
 
-6. Provide a short implementation impact note (which teams/libraries may be affected) based only on labels/components if present.
+7. Provide a short implementation impact note (which teams/libraries may be affected) based only on labels/components if present.
 
 ## User Interaction Policy
 - No user confirmation required for automated analysis steps.
