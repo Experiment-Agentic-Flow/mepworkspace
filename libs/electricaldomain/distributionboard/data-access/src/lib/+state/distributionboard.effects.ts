@@ -72,7 +72,7 @@ export class DistributionBoardEffects {
                   Activity: "Apply command has been called for distribution board",
                   Level: "Item",
                   ProjectId: action.projectId,
-                  DistributionBoardId: action.dbId,
+                  ComponentId: action.dbId,
                   Type: "Distribution Board"
                 };
                 this.aptrinsicService.aptrinsicTrack("ED_DistributionBoard_Changes_Applied", aptrinsicParams);
