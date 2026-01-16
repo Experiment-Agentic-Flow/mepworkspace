@@ -1,0 +1,19 @@
+@if (isOpen && isOpen()) {
+  <div class="resizable-side-panel" 
+       [class.layout-top]="panelLayout === 'top'"
+       [class.layout-bottom]="panelLayout === 'bottom'"
+       [class.layout-left]="panelLayout === 'left'"
+       [class.layout-right]="panelLayout === 'right'"
+       [style.width.px]="isHorizontalLayout() ? panelWidth() : null"
+       [style.height.px]="isVerticalLayout() ? panelHeight() : null">
+    <!-- Resize Handle -->
+    <div class="resize-handle" (mousedown)="onResizeStart($event)">
+      <div class="resize-indicator"></div>
+    </div>
+    
+    <!-- Panel Content -->
+    <div class="panel-content">
+      <ng-content></ng-content>
+    </div>
+  </div>
+}

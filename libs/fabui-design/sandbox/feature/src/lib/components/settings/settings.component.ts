@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
-import { SettingsLayoutComponent, NavItem } from '../settings-layout';
+import { MiniSidenavComponent, type NavItem } from '../mini-sidenav/mini-sidenav.component';
 import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
@@ -330,7 +330,7 @@ interface TemplateField {
     LabelBadgeComponent,
     StatusBadgeComponent,
     CountBadgeComponent,
-    SettingsLayoutComponent,
+    MiniSidenavComponent,
   ],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],

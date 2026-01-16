@@ -6,11 +6,19 @@
   </fabui-project-settings-header>
 
   <!-- Settings Layout with Side Navigation -->
-  <fabui-settings-layout
-    [navItems]="navItems"
-    [activeSection]="activeSection()"
-    [initialExpandedMenus]="['project-details', 'advanced']"
-    (activeSectionChange)="setActiveSection($event)">
+  <div class="settings-layout">
+    <!-- Side Navigation -->
+    <nav class="settings-nav">
+      <fabui-mini-sidenav
+        [navItems]="navItems"
+        [activeSection]="activeSection()"
+        [initialExpandedMenus]="['project-details', 'advanced']"
+        (activeSectionChange)="setActiveSection($event)">
+      </fabui-mini-sidenav>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="settings-main">
       
       <!-- General Section -->
       @if (activeSection() === 'general') {
@@ -363,7 +371,7 @@
           </div>
         </div>
       }
-      
-  </fabui-settings-layout>
+    </main>
+  </div>
 </div>
 

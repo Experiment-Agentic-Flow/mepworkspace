@@ -10,11 +10,19 @@
   </div>
 
   <!-- Settings Layout with Side Navigation -->
-  <fabui-settings-layout
-    [navItems]="navItems"
-    [activeSection]="activeSection()"
-    [initialExpandedMenus]="['general']"
-    (activeSectionChange)="setActiveSection($event)">
+  <div class="settings-layout">
+    <!-- Side Navigation -->
+    <nav class="settings-nav">
+      <fabui-mini-sidenav
+        [navItems]="navItems"
+        [activeSection]="activeSection()"
+        [initialExpandedMenus]="['general']"
+        (activeSectionChange)="setActiveSection($event)">
+      </fabui-mini-sidenav>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="settings-main">
       <!-- Profile Section -->
       @if (activeSection() === 'profile') {
         <div class="content-section">
@@ -3219,7 +3227,8 @@
           </div>
         </div>
       }
-  </fabui-settings-layout>
+    </main>
+  </div>
 
   <!-- Tag Create/Edit Modal -->
   <fabui-modal

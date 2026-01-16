@@ -4,8 +4,8 @@
     <div class="page-header">
       <div class="header-content">
         <div>
-          <h1>Modusy UI Components Demo</h1>
-          <p class="subtitle">Testing all Modusy UI components and their variations</p>
+          <h1>UI Components Library</h1>
+          <p class="subtitle">Atomic Design System - Atoms & Molecules</p>
         </div>
       </div>
     </div>
@@ -13,8 +13,29 @@
 
   <!-- Scrollable Content -->
   <div class="scrollable-content">
+    <div class="components-layout">
+      <!-- Side Navigation -->
+      <nav class="components-nav">
+        <fabui-mini-sidenav
+          [navItems]="componentsNavItems"
+          [activeSection]="activeComponentSection()"
+          [initialExpandedMenus]="['atoms', 'molecules']"
+          (activeSectionChange)="onComponentSectionChange($event)">
+        </fabui-mini-sidenav>
+      </nav>
 
-  <div class="demo-section">
+      <!-- Main Content Area -->
+      <main class="components-main">
+        @if (shouldShowCategoryHeader('atom')) {
+          <div class="category-section">
+            <div class="category-header">
+              <h2>Atoms</h2>
+              <p class="category-description">Basic building blocks - the smallest functional units</p>
+              <span class="component-count">{{ getCategoryComponentCount('atom') }} components</span>
+            </div>
+
+            @if (isComponentVisible('button')) {
+            <div class="demo-section">
     <h2>Buttons</h2>
     <div class="demo-group">
       <h3>Variants</h3>
@@ -66,7 +87,9 @@
       <p><strong>Button clicks:</strong> {{ buttonClickCount() }}</p>
     </div>
   </div>
+            }
 
+  @if (isComponentVisible('text-input')) {
   <div class="demo-section">
     <h2>Text Input</h2>
     <div class="demo-group">
@@ -108,7 +131,9 @@
       </modus-wc-text-input>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('select')) {
   <div class="demo-section">
     <h2>Select Dropdown</h2>
     <div class="demo-group">
@@ -143,7 +168,9 @@
       </modus-wc-select>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('switch')) {
   <div class="demo-section">
     <h2>Switch Toggle</h2>
     <div class="demo-group">
@@ -173,7 +200,9 @@
       </modus-wc-switch>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('textarea')) {
   <div class="demo-section">
     <h2>Textarea</h2>
     <div class="demo-group">
@@ -208,7 +237,9 @@
       </modus-wc-textarea>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('checkbox')) {
   <div class="demo-section">
     <h2>Checkbox</h2>
     <div class="demo-group">
@@ -239,7 +270,9 @@
       </modus-wc-checkbox>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('radio')) {
   <div class="demo-section">
     <h2>Radio Buttons</h2>
     <div class="demo-group">
@@ -288,7 +321,9 @@
 
     <p><strong>Selected:</strong> {{ radioValue() }}</p>
   </div>
+  }
 
+  @if (isComponentVisible('number-input')) {
   <div class="demo-section">
     <h2>Number Input</h2>
     <div class="demo-group">
@@ -326,7 +361,9 @@
 
     <p><strong>Current value:</strong> {{ numberValue() }}</p>
   </div>
+  }
 
+  @if (isComponentVisible('date')) {
   <div class="demo-section">
     <h2>Date Input</h2>
     <div class="demo-group">
@@ -361,7 +398,9 @@
 
     <p><strong>Selected date:</strong> {{ dateValue() || 'None' }}</p>
   </div>
+  }
 
+  @if (isComponentVisible('badge')) {
   <div class="demo-section">
     <h2>Badge</h2>
     <div class="demo-group">
@@ -404,7 +443,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('progress')) {
   <div class="demo-section">
     <h2>Progress Bar</h2>
     <div class="demo-group">
@@ -441,7 +482,9 @@
       <p style="margin-top: 8px;"><strong>Value:</strong> {{ progressValue() }}%</p>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('alert')) {
   <div class="demo-section">
     <h2>Alert</h2>
     <div class="demo-group">
@@ -469,7 +512,9 @@
       </modus-wc-alert>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('icon')) {
   <div class="demo-section">
     <h2>Icon</h2>
     <div class="demo-group">
@@ -499,7 +544,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('loader')) {
   <div class="demo-section">
     <h2>Loader</h2>
     <div class="demo-group">
@@ -522,7 +569,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('skeleton')) {
   <div class="demo-section">
     <h2>Skeleton</h2>
     <div class="demo-group">
@@ -570,7 +619,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('accordion')) {
   <div class="demo-section">
     <h2>Accordion</h2>
     <div class="demo-group">
@@ -631,7 +682,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('tabs')) {
   <div class="demo-section">
     <h2>Tabs</h2>
     <div class="demo-group">
@@ -665,7 +718,9 @@
       </modus-wc-tabs>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('chip')) {
   <div class="demo-section">
     <h2>Chip</h2>
     <div class="demo-group">
@@ -701,7 +756,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('tooltip')) {
   <div class="demo-section">
     <h2>Tooltip</h2>
     <div class="demo-group">
@@ -722,7 +779,9 @@
       </div>
     </div>
   </div>
+  }
 
+  @if (isComponentVisible('modal')) {
   <div class="demo-section">
     <h2>Modal</h2>
     <div class="demo-group">
@@ -750,6 +809,16 @@
       </div>
     </modus-wc-modal>
   </div>
+  }
+
+  @if (isComponentVisible('collapse')) {
+  <div class="demo-section">
+    <h2>Collapse</h2>
+    <div class="demo-group">
+      <p>Collapse component is demonstrated within the Accordion section above.</p>
+    </div>
+  </div>
+  }
 
   <div class="demo-section">
     <h2>Reactive Forms Integration</h2>
@@ -869,9 +938,282 @@
       </div>
     </form>
   </div>
+        </div>
+      }
 
-  <!-- Filter Panel Demo Section -->
-  <div class="demo-section">
+      @if (shouldShowCategoryHeader('molecule')) {
+        <div class="category-section">
+          <div class="category-header">
+            <h2>Molecules</h2>
+            <p class="category-description">Composite components built from atoms</p>
+            <span class="component-count">{{ getCategoryComponentCount('molecule') }} components</span>
+          </div>
+
+          @if (isComponentVisible('side-panel-header')) {
+          <div class="demo-section">
+            <h2>Side Panel Header</h2>
+            <div class="demo-group">
+              <p>A header component for side panels with title, badge, and action buttons.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Basic Side Panel Header</h3>
+              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff);">
+                <fabui-side-panel-header
+                  title="Items"
+                  badgeText="1,234 items"
+                  [showBadge]="true"
+                  [actions]="sidePanelHeaderActions">
+                </fabui-side-panel-header>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Without Badge</h3>
+              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff);">
+                <fabui-side-panel-header
+                  title="Settings"
+                  [showBadge]="false"
+                  [actions]="sidePanelHeaderActionsNoBadge">
+                </fabui-side-panel-header>
+              </div>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('resizable-side-panel')) {
+          <div class="demo-section">
+            <h2>Resizable Side Panel</h2>
+            <div class="demo-group">
+              <p>A resizable side panel component that can be positioned on any side (top, bottom, left, right) with drag-to-resize functionality.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Resizable Panel Demo</h3>
+              <div style="margin-bottom: 1rem;">
+                <modus-wc-button 
+                  color="primary" 
+                  variant="fill" 
+                  size="md" 
+                  (buttonClick)="toggleResizablePanel()"
+                  style="margin-right: 0.5rem; margin-bottom: 0.5rem;">
+                  {{ resizablePanelOpen() ? 'Close' : 'Open' }} Panel
+                </modus-wc-button>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                  <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Layout:</span>
+                  <modus-wc-button 
+                    color="secondary" 
+                    variant="outlined" 
+                    size="sm" 
+                    (buttonClick)="resizablePanelLayout.set('right')">
+                    Right
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    variant="outlined" 
+                    size="sm" 
+                    (buttonClick)="resizablePanelLayout.set('left')">
+                    Left
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    variant="outlined" 
+                    size="sm" 
+                    (buttonClick)="resizablePanelLayout.set('top')">
+                    Top
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    variant="outlined" 
+                    size="sm" 
+                    (buttonClick)="resizablePanelLayout.set('bottom')">
+                    Bottom
+                  </modus-wc-button>
+                </div>
+              </div>
+              <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+                <fabui-resizable-side-panel
+                  [isOpen]="resizablePanelOpen"
+                  [panelLayout]="resizablePanelLayout()"
+                  [minWidth]="300"
+                  [maxWidth]="800"
+                  [minHeight]="200"
+                  [maxHeight]="600"
+                  [defaultWidth]="resizablePanelWidth()"
+                  [defaultHeight]="resizablePanelHeight()"
+                  (layoutChanged)="onResizablePanelLayoutChange($event)"
+                  (resizeChanged)="onResizablePanelResize($event)">
+                  <div style="padding: 1.5rem;">
+                    <h3 style="margin-top: 0;">Panel Content</h3>
+                    <p>This is a resizable side panel. Drag the handle to resize.</p>
+                    <p>Current layout: <strong>{{ resizablePanelLayout() }}</strong></p>
+                    <p>Width: <strong>{{ resizablePanelWidth() }}px</strong></p>
+                    <p>Height: <strong>{{ resizablePanelHeight() }}px</strong></p>
+                  </div>
+                </fabui-resizable-side-panel>
+              </div>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('stat-cards')) {
+          <div class="demo-section">
+            <h2>Stat Cards</h2>
+            <div class="demo-group">
+              <p>Statistics cards component for displaying key metrics and data points.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Stat Cards Demo</h3>
+              <fabui-project-list-stats
+                [initialLoad]="false"
+                [loading]="false"
+                [activeProjectsCount]="42"
+                [totalProjects]="100"
+                [averageCompletion]="65">
+              </fabui-project-list-stats>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('mini-sidenav')) {
+          <div class="demo-section">
+            <h2>Mini Sidenav</h2>
+            <div class="demo-group">
+              <p>A compact side navigation component with expandable/collapsible menu items. This component is used in the navigation on this page.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Basic Mini Sidenav</h3>
+              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff); max-width: 300px;">
+                <fabui-mini-sidenav
+                  [navItems]="[
+                    {
+                      id: 'section1',
+                      label: 'Section 1',
+                      icon: 'home',
+                      children: [
+                        { id: 'item1', label: 'Item 1', icon: '' },
+                        { id: 'item2', label: 'Item 2', icon: '' }
+                      ]
+                    },
+                    {
+                      id: 'section2',
+                      label: 'Section 2',
+                      icon: 'settings',
+                      children: [
+                        { id: 'item3', label: 'Item 3', icon: '' }
+                      ]
+                    }
+                  ]"
+                  [activeSection]="miniSidenavDemoActiveSection()"
+                  [initialExpandedMenus]="['section1']"
+                  (activeSectionChange)="onMiniSidenavDemoChange($event)">
+                </fabui-mini-sidenav>
+              </div>
+            </div>
+
+            <div class="demo-group">
+              <h3>Interactive Example - Sidenav Controlling Page Content</h3>
+              <p>This example demonstrates how the mini sidenav interacts with page content. Click items in the sidenav to see the content change.</p>
+              <div style="display: flex; gap: 1.5rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1.5rem; background: var(--modus-wc-color-base-100, #fff); min-height: 400px;">
+                <!-- Side Navigation -->
+                <nav style="flex-shrink: 0; width: 240px;">
+                  <fabui-mini-sidenav
+                    [navItems]="interactiveDemoNavItems"
+                    [activeSection]="interactiveDemoActiveSection()"
+                    [initialExpandedMenus]="['dashboard']"
+                    (activeSectionChange)="onInteractiveDemoSectionChange($event)">
+                  </fabui-mini-sidenav>
+                </nav>
+
+                <!-- Content Area -->
+                <main style="flex: 1; padding: 1rem; background: var(--modus-wc-color-base-page, #f9fafb); border-radius: 0.375rem;">
+                  @if (interactiveDemoActiveSection() === 'overview') {
+                    <div>
+                      <h3 style="margin-top: 0; color: var(--modus-wc-color-base-content, #171c1e);">Overview</h3>
+                      <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">This is the Overview page content. It shows a high-level summary of your data.</p>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79); margin-bottom: 0.5rem;">Total Items</div>
+                          <div style="font-size: 1.5rem; font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e);">1,234</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79); margin-bottom: 0.5rem;">Active</div>
+                          <div style="font-size: 1.5rem; font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e);">856</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79); margin-bottom: 0.5rem;">Completed</div>
+                          <div style="font-size: 1.5rem; font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e);">378</div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else if (interactiveDemoActiveSection() === 'projects') {
+                    <div>
+                      <h3 style="margin-top: 0; color: var(--modus-wc-color-base-content, #171c1e);">Projects</h3>
+                      <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Manage and view all your projects here.</p>
+                      <div style="margin-top: 1.5rem;">
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); margin-bottom: 0.75rem;">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.25rem;">Project Alpha</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Status: Active • Progress: 75%</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); margin-bottom: 0.75rem;">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.25rem;">Project Beta</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Status: Planning • Progress: 30%</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.25rem;">Project Gamma</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Status: Completed • Progress: 100%</div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else if (interactiveDemoActiveSection() === 'settings') {
+                    <div>
+                      <h3 style="margin-top: 0; color: var(--modus-wc-color-base-content, #171c1e);">Settings</h3>
+                      <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Configure your application settings.</p>
+                      <div style="margin-top: 1.5rem;">
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); margin-bottom: 0.75rem;">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.5rem;">General Settings</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Configure general application preferences</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); margin-bottom: 0.75rem;">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.5rem;">Notifications</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Manage notification preferences</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.5rem;">Security</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Security and privacy settings</div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else if (interactiveDemoActiveSection() === 'reports') {
+                    <div>
+                      <h3 style="margin-top: 0; color: var(--modus-wc-color-base-content, #171c1e);">Reports</h3>
+                      <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">View and generate reports.</p>
+                      <div style="margin-top: 1.5rem;">
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); margin-bottom: 0.75rem;">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.25rem;">Monthly Report</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Generated: January 2024</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); margin-bottom: 0.75rem;">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.25rem;">Performance Report</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Generated: December 2023</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--modus-wc-color-base-100, #fff); border-radius: 0.375rem; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                          <div style="font-weight: 600; color: var(--modus-wc-color-base-content, #171c1e); margin-bottom: 0.25rem;">Analytics Report</div>
+                          <div style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Generated: November 2023</div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div>
+                      <h3 style="margin-top: 0; color: var(--modus-wc-color-base-content, #171c1e);">Welcome</h3>
+                      <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Select an item from the navigation menu to view its content.</p>
+                    </div>
+                  }
+                </main>
+              </div>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('filter-panel')) {
+          <div class="demo-section">
     <h2>Filter Panel</h2>
     <div class="demo-group">
       <p>A reusable, configuration-based filter panel component that can be used in side panels, modals, or any container.</p>
@@ -897,6 +1239,32 @@
         <pre>{{ filterConfig() | json }}</pre>
       </div>
     </div>
-  </div>
+          </div>
+          }
+
+          @if (isComponentVisible('card')) {
+          <div class="demo-section">
+            <h2>Card</h2>
+            <div class="demo-group">
+              <p>A card component for displaying content in grid, list, or table layouts.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Card Grid View</h3>
+              <fabui-card
+                [cards]="sampleCards()"
+                viewMode="grid"
+                [showEnhancedCards]="true"
+                tableTitle="Project"
+                (cardClicked)="alert('Card clicked: ' + $event.name)"
+                (settingsClicked)="alert('Settings clicked: ' + $event.name)"
+                (quickViewClicked)="alert('Quick view clicked: ' + $event.name)">
+              </fabui-card>
+            </div>
+          </div>
+          }
+        </div>
+      }
+      </main>
+    </div>
   </div>
 </div>

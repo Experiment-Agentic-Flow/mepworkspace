@@ -12,7 +12,7 @@ import {
   MODUS_SEMANTIC_COLORS 
 } from '../../services/tag-standards.service';
 import { TagBadgeComponent, UsageCountBadgeComponent, CountBadgeComponent, StatusBadgeComponent } from '../tag-badge';
-import { SettingsLayoutComponent, NavItem } from '../settings-layout';
+import { MiniSidenavComponent, type NavItem } from '../mini-sidenav/mini-sidenav.component';
 import { ProjectSettingsHeaderComponent } from './project-settings-header/project-settings-header.component';
 import { GeneralSectionComponent } from './sections/general-section/general-section.component';
 import { LocationSectionComponent } from './sections/location-section/location-section.component';
@@ -231,7 +231,7 @@ interface Project {
     UsageCountBadgeComponent,
     CountBadgeComponent,
     StatusBadgeComponent,
-    SettingsLayoutComponent,
+    MiniSidenavComponent,
     ProjectSettingsHeaderComponent,
     GeneralSectionComponent,
     LocationSectionComponent,
