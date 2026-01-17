@@ -1,4 +1,4 @@
-import { Component, signal, output, HostListener, ElementRef, inject, computed } from '@angular/core';
+import { Component, signal, output, input, effect, HostListener, ElementRef, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -41,7 +41,6 @@ import {
     ModusWcProgressComponent,
     ModusWcTextInputComponent,
     ModusWcBadgeComponent,
-    ModusWcTabsComponent,
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,
     AssembliesTabComponent,
@@ -52,35 +51,15 @@ import {
   styleUrls: ['./model-panel-content.component.scss'],
 })
 export class ModelPanelContentComponent {
-  // Current active tab
-  activeTab = signal<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
+  // Current active view (from parent component)
+  activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
   
   // Filter state
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
   
-  // Active filter count for tab badge
+  // Active filter count for tab badge (kept for potential future use)
   activeFilterCount = computed(() => {
     return countActiveFilterCategories(this.filterState());
-  });
-  
-  // Tab definitions for Modus tabs component
-  tabs = computed(() => {
-    const filterCount = this.activeFilterCount();
-    const filterLabel = filterCount > 0 ? `Filters (${filterCount})` : 'Filters';
-    
-    return [
-      { id: 'models', label: 'Models', icon: 'view_in_ar' },
-      { id: 'assemblies', label: 'Assemblies', icon: 'inventory_2' },
-      { id: 'workPackages', label: 'Work Pkg.', icon: 'work' },
-      { id: 'filters', label: filterLabel, icon: 'filter_list' }
-    ];
-  });
-  
-  // Active tab index for Modus tabs (0-based)
-  activeTabIndex = computed(() => {
-    const tabId = this.activeTab();
-    const index = this.tabs().findIndex(tab => tab.id === tabId);
-    return index >= 0 ? index : 0;
   });
   
   // Model visibility states (modelId -> visible)
@@ -169,6 +148,25 @@ export class ModelPanelContentComponent {
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
+    // Effect to handle side effects when view changes
+    effect(() => {
+      const view = this.activeView();
+      
+      // Load BOM data when switching to filters tab if not already loaded
+      if (view === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
+        setTimeout(() => {
+          if (this.activeView() === 'filters' && this.bomParts().length === 0) {
+            this.loadBOM();
+          }
+        }, 0);
+      }
+      
+      // Auto-generate preview when switching to assemblies tab with selection
+      if (view === 'assemblies' && this.selectedElementCount() > 0) {
+        this.generatePreview();
+      }
+    });
+    
     // Subscribe to assembly facade observables
     this.assemblyFacade.allAssemblies$
       .pipe(takeUntilDestroyed())
@@ -325,30 +323,14 @@ export class ModelPanelContentComponent {
   }
 
   /**
-   * Handle tab change from Modus tabs component
+   * Switch tab (kept for backward compatibility, but view is now controlled by parent)
+   * This method now only handles side effects, not view state
+   * Side effects are handled by the effect in constructor
    */
-  onTabChange(event: CustomEvent<{ previousTab: number; newTab: number }>): void {
-    const newIndex = event.detail.newTab;
-    const tab = this.tabs()[newIndex];
-    if (tab) {
-      this.switchTab(tab.id as 'models' | 'assemblies' | 'workPackages' | 'filters');
-    }
-  }
-  
   switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'filters'): void {
-    this.activeTab.set(tab);
-    // Load BOM data when switching to filters tab if not already loaded
-    if (tab === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
-      setTimeout(() => {
-        if (this.activeTab() === 'filters' && this.bomParts().length === 0) {
-          this.loadBOM();
-        }
-      }, 0);
-    }
-    if (tab === 'assemblies' && this.selectedElementCount() > 0) {
-      // Auto-generate preview when switching to assemblies tab with selection
-      this.generatePreview();
-    }
+    // View is now controlled by parent component via activeView input
+    // Side effects are handled by the effect in constructor
+    // This method is kept for backward compatibility with existing code
   }
   
   /**

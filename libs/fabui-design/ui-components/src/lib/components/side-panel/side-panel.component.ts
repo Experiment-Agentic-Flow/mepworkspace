@@ -67,6 +67,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   panelWidth = signal<number>(this.defaultWidth());
   panelHeight = signal<number>(this.defaultHeight());
   isCollapsed = signal<boolean>(false);
+  isClosing = signal<boolean>(false);
   floatingX = signal<number>(this.floatingOffsetX());
   floatingY = signal<number>(this.floatingOffsetY());
   isDetached = signal<boolean>(false);
@@ -101,7 +102,15 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
     if (this.isCollapsed()) {
       classes.push('collapsed');
     }
+    if (this.isClosing()) {
+      classes.push('closing');
+    }
     return classes.join(' ');
+  });
+  
+  // Show panel if open OR closing (to allow closing animation)
+  shouldShowPanel = computed(() => {
+    return this.isOpen()() || this.isClosing();
   });
 
   panelStyles = computed(() => {
@@ -478,8 +487,15 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
 
   // Close handler
   onClose(): void {
-    this.panelClose.emit();
-    this.isOpen().set(false);
+    // Start closing animation
+    this.isClosing.set(true);
+    
+    // Wait for animation to complete before actually closing
+    setTimeout(() => {
+      this.panelClose.emit();
+      this.isOpen().set(false);
+      this.isClosing.set(false);
+    }, 300); // Match animation duration
   }
 
   // LocalStorage helpers

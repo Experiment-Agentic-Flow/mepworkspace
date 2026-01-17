@@ -6,8 +6,8 @@
   align-items: center;
   gap: 4px;
   padding: 6px;
-  background: var(--modus-bg-color, #ffffff);
-  border: 1px solid var(--modus-border-color, #e0e1e9);
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   position: absolute;
   z-index: 100;
   box-sizing: border-box;
@@ -62,7 +62,7 @@
     .item-label {
       font-size: 10px;
       line-height: 1.2;
-      color: var(--modus-text-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       white-space: nowrap;
     }
   }
@@ -94,13 +94,13 @@
   border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
-  color: var(--modus-text-color, #252a2e);
+  color: var(--modus-wc-color-base-content, #252a2e);
   background: transparent;
   border: none;
   outline: none;
   
   &:hover:not(.disabled) {
-    background-color: var(--modus-hover-bg, #f1f1f6);
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
   }
   
   &:focus-visible {
@@ -108,15 +108,15 @@
   }
   
   &:active:not(.disabled) {
-    background-color: var(--modus-active-bg, #e0e1e9);
+    background-color: var(--modus-wc-color-base-300, #e0e1e9);
   }
   
   &.active {
-    background-color: var(--modus-primary-light, #e8f4fc);
-    color: var(--modus-primary-color, #0063a3);
+    background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+    color: var(--modus-wc-color-primary, #0063a3);
     
     &:hover {
-      background-color: var(--modus-primary-light-hover, #d1e9f7);
+      background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
     }
   }
   
@@ -136,7 +136,7 @@
 .toolbar-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--modus-border-color, #e0e1e9);
+  background-color: var(--modus-wc-color-base-300, #e0e1e9);
   margin: 0 4px;
   flex-shrink: 0;
 }
@@ -156,8 +156,8 @@
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
   .floating-toolbar {
-    background: var(--modus-bg-dark, #171c1e);
-    border-color: var(--modus-border-dark, #464b52);
+    background: var(--modus-wc-color-base-100, #1e1e1e);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     
     &.elevated {
@@ -170,31 +170,31 @@
   }
   
   .toolbar-item {
-    color: var(--modus-text-dark, #f1f1f6);
+    color: var(--modus-wc-color-base-content, #e8e8e8);
     
     &:hover:not(.disabled) {
-      background-color: var(--modus-hover-bg-dark, #252a2e);
+      background-color: var(--modus-wc-color-base-200, #2a2a2a);
     }
     
     &:active:not(.disabled) {
-      background-color: var(--modus-active-bg-dark, #353a40);
+      background-color: var(--modus-wc-color-base-300, #3a3a3a);
     }
     
     &.active {
-      background-color: var(--modus-primary-dark, #1a4d73);
-      color: var(--modus-primary-light, #90cdf4);
+      background-color: var(--modus-wc-color-primary-dark, #1a4d73);
+      color: var(--modus-wc-color-primary-light, #4da6ff);
       
       &:hover {
-        background-color: var(--modus-primary-dark-hover, #1f5a85);
+        background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
       }
     }
   }
   
   .toolbar-divider {
-    background-color: var(--modus-border-dark, #464b52);
+    background-color: var(--modus-wc-color-base-300, #3a3a3a);
   }
   
   .item-label {
-    color: var(--modus-text-secondary-dark, #90939f);
+    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
   }
 }

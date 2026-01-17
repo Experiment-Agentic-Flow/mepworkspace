@@ -108,6 +108,7 @@
   width: 250px;
   background-color: var(--modus-wc-color-base-100, #fff);
   box-shadow: var(--fab-shadow-md);
+  border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   overflow-y: auto;
   overflow-x: hidden;
   transition: width 0.3s ease, min-width 0.3s ease, transform 0.3s ease;

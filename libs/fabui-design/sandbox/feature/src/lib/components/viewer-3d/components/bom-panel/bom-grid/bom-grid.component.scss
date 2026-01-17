@@ -31,7 +31,7 @@ $danger-color: #da212c;
   align-items: flex-start; // Changed to flex-start for accordion
   gap: 8px;
   padding: 8px 12px;
-  background: var(--modus-wc-color-base-200, #f9fafb);
+  background: var(--modus-wc-color-base-page, #f9fafb);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
@@ -1249,6 +1249,7 @@ $danger-color: #da212c;
       .dx-datagrid-header-panel {
         width: 100%;
         padding: 0 8px !important;
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
         
         .dx-toolbar {
           width: 100% !important;

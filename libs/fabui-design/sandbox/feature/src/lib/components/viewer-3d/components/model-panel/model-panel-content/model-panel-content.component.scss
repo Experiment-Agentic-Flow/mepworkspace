@@ -4,6 +4,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  background: var(--modus-wc-color-base-page, #f9fafb);
 }
 
 // Panel header styles are now in the side-panel-header component
@@ -12,7 +13,7 @@
 .project-selector-container {
   position: relative;
   padding: 0.75rem 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--modus-wc-color-base-page, #f9fafb);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   flex-shrink: 0;
 }
@@ -334,7 +335,7 @@ modus-wc-tabs {
   align-items: center;
   justify-content: space-between;
   padding: 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--modus-wc-color-base-page, #f9fafb) !important;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   position: sticky;
   top: 0;
@@ -425,7 +426,7 @@ modus-wc-tabs {
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--modus-wc-color-base-page, #f9fafb);
     border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     
     modus-wc-text-input {
@@ -458,12 +459,12 @@ modus-wc-tabs {
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem 1rem;
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--modus-wc-color-base-page, #f9fafb);
     border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
     transition: background 0.2s ease;
     
     &:hover {
-      background: var(--modus-wc-color-base-page, #f9fafb);
+      background: var(--modus-wc-color-base-200, #f1f1f6);
     }
     
     &.loaded {
