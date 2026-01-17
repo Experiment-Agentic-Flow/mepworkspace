@@ -54,11 +54,11 @@
     <!-- More Filters Button -->
     <modus-wc-button
       class="filter-button"
-      [variant]="showFilterPanel() ? 'fill' : 'outlined'"
-      [color]="showFilterPanel() ? 'primary' : 'tertiary'"
+      [variant]="filterPanelOpen() ? 'fill' : 'outlined'"
+      [color]="filterPanelOpen() ? 'primary' : 'tertiary'"
       size="md"
       ariaLabel="More Filters"
-      (buttonClick)="toggleFilterPanel()">
+      (buttonClick)="onFilterButtonClick()">
       <i class="modus-icons">filter</i>
       @if (activeFilterCount() > 0) {
         <modus-wc-badge color="primary" size="small" style="margin-left: 8px;">
@@ -88,99 +88,4 @@
       }
     </span>
   </div>
-  
-  <!-- Expandable Filter Panel -->
-  @if (showFilterPanel()) {
-    <div class="filter-panel">
-      <div class="filter-panel-grid">
-        <!-- Status Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Status</label>
-          <modus-wc-select
-            [options]="statusOptions"
-            [value]="selectedStatus()"
-            (valueChange)="onStatusFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- Priority Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Priority</label>
-          <modus-wc-select
-            [options]="priorityOptions"
-            [value]="selectedPriority()"
-            (valueChange)="onPriorityFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- Project Type Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Project Type</label>
-          <modus-wc-select
-            [options]="projectTypeOptions"
-            [value]="selectedProjectType()"
-            (valueChange)="onProjectTypeFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- Due Date Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Due Date</label>
-          <modus-wc-select
-            [options]="dueDateOptions"
-            [value]="selectedDueDate()"
-            (valueChange)="onDueDateFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- General Contractor Filter -->
-        <div class="filter-field">
-          <label class="filter-label">General Contractor</label>
-          <modus-wc-select
-            [options]="generalContractorOptions()"
-            [value]="selectedGeneralContractor()"
-            (valueChange)="onGeneralContractorFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- Project Manager Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Project Manager</label>
-          <modus-wc-select
-            [options]="projectManagerOptions()"
-            [value]="selectedProjectManager()"
-            (valueChange)="onProjectManagerFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- Shop Foreman Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Shop Foreman</label>
-          <modus-wc-select
-            [options]="shopForemanOptions()"
-            [value]="selectedShopForeman()"
-            (valueChange)="onShopForemanFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-
-        <!-- Site Superintendent Filter -->
-        <div class="filter-field">
-          <label class="filter-label">Site Superintendent</label>
-          <modus-wc-select
-            [options]="siteSuperintendentOptions()"
-            [value]="selectedSiteSuperintendent()"
-            (valueChange)="onSiteSuperintendentFilterChange($event)"
-            size="md">
-          </modus-wc-select>
-        </div>
-      </div>
-    </div>
-  }
 </div>

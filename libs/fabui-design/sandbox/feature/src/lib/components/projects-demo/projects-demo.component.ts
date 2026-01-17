@@ -26,6 +26,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { LabelBadgeComponent } from '../tag-badge';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
+import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
@@ -47,6 +48,7 @@ interface SelectOption {
     ModalComponent,
     CardComponent,
     ProjectsFilterComponent,
+    ProjectsFilterPanelComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcBadgeComponent,
     ModusWcButtonComponent,
@@ -104,6 +106,10 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Quick View state
   quickViewProject = signal<Project | null>(null);
+  
+  // Filter panel state
+  filterPanelOpen = signal<boolean>(false);
+  filterPanelWidth = signal<number>(320);
 
   // Pagination state for lazy loading
   currentPage = signal(1);
@@ -528,9 +534,20 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     let filtered = this.projects();
     const filterState = this.currentFilterState();
 
+    // Helper function to check if a value matches filter (supports both single and multi-select)
+    const matchesFilter = (value: any, filterValue: string | string[]): boolean => {
+      if (filterValue === 'all' || (Array.isArray(filterValue) && filterValue.length === 0)) {
+        return true;
+      }
+      if (Array.isArray(filterValue)) {
+        return filterValue.includes(value);
+      }
+      return value === filterValue;
+    };
+
     // Apply status filter
     if (filterState.selectedStatus !== 'all') {
-      filtered = filtered.filter((p) => p.status === filterState.selectedStatus);
+      filtered = filtered.filter((p) => matchesFilter(p.status, filterState.selectedStatus));
     }
 
     // Apply hide completed filter
@@ -540,16 +557,16 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Apply priority filter
     if (filterState.selectedPriority !== 'all') {
-      filtered = filtered.filter((p) => p.priority === filterState.selectedPriority);
+      filtered = filtered.filter((p) => matchesFilter(p.priority, filterState.selectedPriority));
     }
     
     // Apply project type filter
     if (filterState.selectedProjectType !== 'all') {
-      filtered = filtered.filter((p) => p.projectType === filterState.selectedProjectType);
+      filtered = filtered.filter((p) => matchesFilter(p.projectType, filterState.selectedProjectType));
     }
     
     // Apply due date filter
-    if (filterState.selectedDueDate !== 'all') {
+    if (filterState.selectedDueDate !== 'all' && !Array.isArray(filterState.selectedDueDate)) {
       const now = new Date();
       filtered = filtered.filter((p) => {
         if (!p.estimatedCompletion) return false;
@@ -571,26 +588,51 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
             return true;
         }
       });
+    } else if (Array.isArray(filterState.selectedDueDate) && filterState.selectedDueDate.length > 0) {
+      const now = new Date();
+      const dueDateFilters = filterState.selectedDueDate as string[]; // Type assertion after Array.isArray check
+      filtered = filtered.filter((p) => {
+        if (!p.estimatedCompletion) return false;
+        const dueDate = new Date(p.estimatedCompletion);
+        
+        return dueDateFilters.some((dateFilter: string) => {
+          switch (dateFilter) {
+            case 'overdue':
+              return dueDate < now;
+            case 'this-week':
+              const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+              return dueDate >= now && dueDate <= weekFromNow;
+            case 'this-month':
+              const monthFromNow = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+              return dueDate >= now && dueDate <= monthFromNow;
+            case 'this-quarter':
+              const quarterFromNow = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
+              return dueDate >= now && dueDate <= quarterFromNow;
+            default:
+              return false;
+          }
+        });
+      });
     }
     
     // Apply general contractor filter
     if (filterState.selectedGeneralContractor !== 'all') {
-      filtered = filtered.filter((p) => p.generalContractor === filterState.selectedGeneralContractor);
+      filtered = filtered.filter((p) => matchesFilter(p.generalContractor, filterState.selectedGeneralContractor));
     }
     
     // Apply project manager filter
     if (filterState.selectedProjectManager !== 'all') {
-      filtered = filtered.filter((p) => p.projectManager === filterState.selectedProjectManager);
+      filtered = filtered.filter((p) => matchesFilter(p.projectManager, filterState.selectedProjectManager));
     }
     
     // Apply shop foreman filter
     if (filterState.selectedShopForeman !== 'all') {
-      filtered = filtered.filter((p) => p.foreman === filterState.selectedShopForeman);
+      filtered = filtered.filter((p) => matchesFilter(p.foreman, filterState.selectedShopForeman));
     }
     
     // Apply site superintendent filter
     if (filterState.selectedSiteSuperintendent !== 'all') {
-      filtered = filtered.filter((p) => p.superintendent === filterState.selectedSiteSuperintendent);
+      filtered = filtered.filter((p) => matchesFilter(p.superintendent, filterState.selectedSiteSuperintendent));
     }
     
     // Apply tags filter
@@ -669,6 +711,24 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   
   // Handler for filter changes from child component
+  // Filter panel toggle
+  onFilterPanelToggle(): void {
+    this.filterPanelOpen.update(value => !value);
+  }
+  
+  // Filter panel change handler
+  onFilterPanelChange(filterState: ProjectsFilterState): void {
+    this.currentFilterState.set(filterState);
+    this.applyFilters();
+  }
+  
+  // Filter panel resize handler
+  onFilterPanelResizeChanged(event: { width?: number; height?: number; layout: any }): void {
+    if (event.width !== undefined) {
+      this.filterPanelWidth.set(event.width);
+    }
+  }
+  
   onFilterChange(filterState: ProjectsFilterState): void {
     this.currentFilterState.set(filterState);
     this.applyFilters();

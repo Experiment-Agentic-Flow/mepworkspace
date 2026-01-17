@@ -16,6 +16,14 @@ $select-icon-padding: 2.5rem;
 $transition-speed: 0.2s;
 $transition-easing: ease;
 
+// Component host - needs position relative for absolute positioned children
+:host {
+  display: block;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
 // Page Container
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);
@@ -23,6 +31,11 @@ $transition-easing: ease;
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
   position: relative;
+  transition: margin-left 0.3s ease;
+  
+  &.filter-panel-open {
+    // Margin will be set dynamically via inline style
+  }
 }
 
 // Fixed Header Container - Contains page header, stats, and filter toolbar
