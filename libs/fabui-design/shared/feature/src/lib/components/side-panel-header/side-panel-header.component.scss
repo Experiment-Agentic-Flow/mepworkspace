@@ -1,19 +1,13 @@
 // Side Panel Header Styles
 // Reusable header component for all side panels
 
-$primary-color: #0063a3;
-$secondary-color: #6a6e79;
-$success-color: #1e8e3e;
-$warning-color: #e49325;
-$danger-color: #da212c;
-
 .side-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: var(--modus-wc-color-base-100, #fff);
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+  background: var(--modus-wc-color-base-page, #f9fafb);
+  border-bottom: none;
   flex-shrink: 0;
   gap: 16px;
   min-height: 57px;
@@ -31,15 +25,14 @@ $danger-color: #da212c;
       font-weight: 600;
       color: var(--modus-wc-color-base-content, #252a2e);
       white-space: nowrap;
-      // Ensure text color adapts to dark mode
     }
     
     .item-count-badge {
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
-      background: $primary-color;
-      color: white;
+      background: var(--modus-wc-color-primary, #0063a3);
+      color: var(--modus-wc-color-base-100, #fff);
       font-size: 12px;
       font-weight: 600;
       border-radius: 12px;
@@ -157,6 +150,53 @@ $danger-color: #da212c;
   button i {
     color: var(--modus-wc-color-primary, #0063a3) !important;
     font-size: 16px !important;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .side-panel-header {
+    background: var(--modus-wc-color-base-100, #1e1e1e);
+    border-bottom: none;
+    
+    .header-left {
+      .panel-title {
+        color: var(--modus-wc-color-base-content, #e8e8e8);
+      }
+      
+      .item-count-badge {
+        background: var(--modus-wc-color-primary, #0063a3);
+        color: var(--modus-wc-color-base-100, #fff);
+      }
+    }
+    
+    .header-actions {
+      modus-wc-button.header-btn {
+        --modus-wc-button-icon-color: var(--modus-wc-color-primary, #4da6ff);
+        --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #3a3a3a);
+        --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #3a3a3a);
+        
+        ::ng-deep i.modus-icons {
+          color: var(--modus-wc-color-primary, #4da6ff) !important;
+        }
+      }
+    }
+  }
+  
+  :host ::ng-deep .side-panel-header .header-actions modus-wc-button.header-btn {
+    --modus-wc-button-color: var(--modus-wc-color-primary, #4da6ff);
+    --modus-wc-button-icon-color: var(--modus-wc-color-primary, #4da6ff);
+    --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    
+    i.modus-icons,
+    .modus-icons,
+    i,
+    button i.modus-icons,
+    button .modus-icons,
+    button i {
+      color: var(--modus-wc-color-primary, #4da6ff) !important;
+    }
   }
 }
 

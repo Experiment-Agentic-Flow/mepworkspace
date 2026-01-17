@@ -4,9 +4,6 @@
   <div class="bom-panel-header">
     <div class="header-left">
       <h2 class="panel-title">Bill of Materials</h2>
-      @if (!bomLoading()) {
-        <span class="item-count-badge">{{ itemCount() | number }} items</span>
-      }
     </div>
     <div class="header-actions">
       @if (!isDetached()) {

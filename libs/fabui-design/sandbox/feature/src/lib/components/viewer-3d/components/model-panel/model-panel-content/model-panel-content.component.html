@@ -1,25 +1,16 @@
-<!-- Project Selector -->
-<fabui-model-panel-project-selector
-  [projects]="tcProjects()"
-  [selectedProject]="selectedProject()"
-  [loadingProjects]="loadingProjects()"
-  (projectSelected)="onProjectSelected($event)">
-</fabui-model-panel-project-selector>
-
-<!-- Tabs -->
-<div class="tabs-wrapper">
-  <modus-wc-tabs
-    [activeTabIndex]="activeTabIndex()"
-    [tabs]="tabs()"
-    size="sm"
-    customClass="full-width-tabs"
-    (tabChange)="onTabChange($event)">
-  </modus-wc-tabs>
-</div>
+<!-- Project Selector - only visible in Models view -->
+@if (activeView() === 'models') {
+  <fabui-model-panel-project-selector
+    [projects]="tcProjects()"
+    [selectedProject]="selectedProject()"
+    [loadingProjects]="loadingProjects()"
+    (projectSelected)="onProjectSelected($event)">
+  </fabui-model-panel-project-selector>
+}
 
 <!-- Tab Content -->
 <div class="panel-content">
-  @switch (activeTab()) {
+  @switch (activeView()) {
     @case ('models') {
       <fabui-models-tab
         [modelFiles]="getModelFiles()"

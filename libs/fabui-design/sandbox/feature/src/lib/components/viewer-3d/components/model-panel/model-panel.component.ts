@@ -23,16 +23,17 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
     <!-- Sliding unit containing panel + toolbar -->
     <div class="sliding-unit" 
          [class.panel-open]="isOpen()"
-         [class.animations-enabled]="animationsEnabled()"
+         [class.animations-enabled]="animationsEnabled() || isClosing()"
+         [class.closing]="isClosing()"
          [style.transform]="slideTransform()">
       <!-- Side Panel -->
       <div class="panel-area" [style.width.px]="panelWidth()">
-        @if (isOpen()) {
+        @if (shouldShowPanel()) {
           <modus-wc-side-panel
             [mode]="mode()"
             [position]="position()"
             [isOpen]="isOpen"
-            [title]="'Project Data'"
+            [title]="panelTitle()"
             [headerActions]="headerActions()"
             [resizable]="true"
             [draggable]="mode() === 'floating'"
@@ -48,6 +49,7 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
             (resizeChanged)="onResizeChanged($event)">
             <fabui-model-panel-content
               #content
+              [activeView]="activeView()"
               (closeRequested)="onCloseRequested()"
               (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
               (projectSelected)="projectSelected.emit($event)" />
@@ -75,9 +77,9 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
       display: block;
       position: absolute;
       top: 0;
-      left: 8px;
+      left: 0;
       height: 100%;
-      z-index: 1000;
+      z-index: 1001;
       pointer-events: none;
       /* Don't clip - allow content to overflow */
       overflow: visible;
@@ -93,19 +95,23 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
       /* No transition by default - prevents animation on page load */
       pointer-events: none;
       position: relative;
-      z-index: 1000;
+      z-index: 1001;
     }
     
     .sliding-unit.animations-enabled {
       /* Enable transition only after initial render */
-      transition: transform 0.3s ease-out;
+      transition: transform 0.3s ease-in-out;
+    }
+    
+    .sliding-unit.closing {
+      transition: transform 0.3s ease-in;
     }
 
     .panel-area {
       height: 100%;
       flex-shrink: 0;
       position: relative;
-      z-index: 1000;
+      z-index: 1001;
       pointer-events: auto;
     }
 
@@ -116,8 +122,17 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
       transform: none !important;
       flex-shrink: 0;
       z-index: 1001;
-      margin-left: 8px;
+      margin-left: 0;
       pointer-events: auto;
+      
+      // Override toolbar styles to make it look like a handle
+      ::ng-deep .floating-toolbar {
+        border-radius: 0 8px 8px 0 !important; // Only round right side
+        border-left: none !important; // No left border - flush with edge
+        margin-left: 0 !important;
+        box-shadow: none !important; // Remove shadow so it doesn't appear on panel
+        background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
     }
 
     :host ::ng-deep modus-wc-side-panel {
@@ -128,6 +143,53 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
     :host ::ng-deep .modus-side-panel {
       position: relative !important;
       animation: none !important;
+      z-index: 1001 !important; // Ensure panel is in front
+      background: var(--modus-wc-color-base-page, #f9fafb) !important; // Gray background to match toolbar
+      
+      // Update panel content background
+      .panel-content {
+        background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
+      
+      // Update panel header background
+      .panel-header {
+        background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
+    }
+    
+    // Update side panel header component within the panel
+    :host ::ng-deep fabui-side-panel-header {
+      .side-panel-header {
+        background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
+    }
+    
+    :host ::ng-deep .modus-side-panel {
+    }
+    
+    // Update project selector and other child components
+    :host ::ng-deep fabui-model-panel-content {
+      background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      
+      .project-selector-container {
+        background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
+      
+      // Update content headers in all tabs
+      .content-header {
+        background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
+    }
+    
+    // Target content headers directly in tab components
+    :host ::ng-deep fabui-models-tab .content-header,
+    :host ::ng-deep fabui-assemblies-tab .content-header,
+    :host ::ng-deep fabui-work-packages-tab .content-header,
+    :host ::ng-deep fabui-filters-tab .content-header {
+      background: var(--modus-wc-color-base-page, #f9fafb) !important;
+    }
+    
+    :host ::ng-deep fabui-model-panel-content {
     }
   `]
 })
@@ -152,18 +214,27 @@ export class ModelPanelComponent implements AfterViewInit {
   
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
+  isClosing = signal<boolean>(false);
+  
+  // Active view state
+  activeView = signal<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
   
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(374);
   
   // Computed transform based on panel state and width
-  // When closed: offset by panel width + gap (8px) so toolbar stays at 8px from edge
+  // When closed: offset by panel width so toolbar stays at 0px from edge
   slideTransform = computed(() => {
-    if (this.isOpen()) {
+    if (this.isOpen() && !this.isClosing()) {
       return 'translateX(0)';
     }
-    // Account for the 8px margin between panel and toolbar
-    return `translateX(-${this.panelWidth() + 8}px)`;
+    // Slide panel off-screen, toolbar stays at left edge
+    return `translateX(-${this.panelWidth()}px)`;
+  });
+  
+  // Show panel if open OR closing (to allow closing animation)
+  shouldShowPanel = computed(() => {
+    return this.isOpen() || this.isClosing();
   });
   
   // Output events
@@ -174,14 +245,46 @@ export class ModelPanelComponent implements AfterViewInit {
   layoutChanged = output<PanelPosition>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
 
-  // Toolbar items - only Project Data button (BOM moved to top-right toolbar)
+  // Panel title based on active view
+  panelTitle = computed(() => {
+    switch (this.activeView()) {
+      case 'models': return 'Project Data';
+      case 'assemblies': return 'Assemblies';
+      case 'workPackages': return 'Work Packages';
+      case 'filters': return 'Filters';
+      default: return 'Project Data';
+    }
+  });
+
+  // Toolbar items - Project Data, Assemblies (Spools), Work Packages, and Filters buttons
   toolbarItems = computed<FloatingToolbarItem[]>(() => [
     {
       id: 'master-data',
       icon: 'master_data',
       label: 'Project Data',
       tooltip: 'Project Data',
-      active: this.isOpen()
+      active: this.isOpen() && this.activeView() === 'models'
+    },
+    {
+      id: 'assemblies',
+      icon: 'bolt',
+      label: 'Assemblies',
+      tooltip: 'Assemblies',
+      active: this.isOpen() && this.activeView() === 'assemblies'
+    },
+    {
+      id: 'work-packages',
+      icon: 'package',
+      label: 'Work Packages',
+      tooltip: 'Work Packages',
+      active: this.isOpen() && this.activeView() === 'workPackages'
+    },
+    {
+      id: 'filters',
+      icon: 'filter_list',
+      label: 'Filters',
+      tooltip: 'Filters',
+      active: this.isOpen() && this.activeView() === 'filters'
     }
   ]);
 
@@ -223,16 +326,30 @@ export class ModelPanelComponent implements AfterViewInit {
    * Close the panel
    */
   close(): void {
-    this.isOpen.set(false);
-    this.closed.emit();
+    // Start closing animation
+    this.isClosing.set(true);
+    
+    // Wait for animation to complete before actually closing
+    setTimeout(() => {
+      this.isOpen.set(false);
+      this.isClosing.set(false);
+      this.closed.emit();
+    }, 300); // Match animation duration
   }
 
   /**
    * Handle panel closed event from SidePanel
    */
   onPanelClosed(): void {
-    this.isOpen.set(false);
-    this.closed.emit();
+    // Start closing animation
+    this.isClosing.set(true);
+    
+    // Wait for animation to complete before actually closing
+    setTimeout(() => {
+      this.isOpen.set(false);
+      this.isClosing.set(false);
+      this.closed.emit();
+    }, 300); // Match animation duration
   }
 
   /**
@@ -261,10 +378,42 @@ export class ModelPanelComponent implements AfterViewInit {
 
   /**
    * Handle toolbar item click
+   * If clicking an already active button, close the panel
+   * Otherwise, open panel and switch to that view
    */
   onToolbarItemClick(item: FloatingToolbarItem): void {
     if (item.id === 'master-data') {
-      this.toggle();
+      // Toggle panel and set view to models
+      if (this.isOpen() && this.activeView() === 'models') {
+        this.close();
+      } else {
+        this.activeView.set('models');
+        this.open();
+      }
+    } else if (item.id === 'assemblies') {
+      // If already open and showing assemblies, close it; otherwise open and switch to assemblies
+      if (this.isOpen() && this.activeView() === 'assemblies') {
+        this.close();
+      } else {
+        this.activeView.set('assemblies');
+        this.open();
+      }
+    } else if (item.id === 'work-packages') {
+      // If already open and showing work packages, close it; otherwise open and switch to work packages
+      if (this.isOpen() && this.activeView() === 'workPackages') {
+        this.close();
+      } else {
+        this.activeView.set('workPackages');
+        this.open();
+      }
+    } else if (item.id === 'filters') {
+      // If already open and showing filters, close it; otherwise open and switch to filters
+      if (this.isOpen() && this.activeView() === 'filters') {
+        this.close();
+      } else {
+        this.activeView.set('filters');
+        this.open();
+      }
     }
   }
 
@@ -278,6 +427,7 @@ export class ModelPanelComponent implements AfterViewInit {
   }
 
   openAssembliesTab(): void {
+    this.activeView.set('assemblies');
     this.open();
     setTimeout(() => {
       this.contentComponent?.openAssembliesTab();
@@ -285,6 +435,7 @@ export class ModelPanelComponent implements AfterViewInit {
   }
 
   openAssembliesCreate(): void {
+    this.activeView.set('assemblies');
     this.open();
     setTimeout(() => {
       this.contentComponent?.openAssembliesCreate();

@@ -197,7 +197,10 @@
   // ============================================
   &.collapsed {
     .panel-content {
-      display: none;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
     }
     
     .panel-header {
@@ -205,28 +208,55 @@
     }
   }
   
+  // Panel content transition for expand/collapse
+  .panel-content {
+    max-height: 1000px; // Large enough for most content
+    opacity: 1;
+    transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+  }
+  
   // ============================================
   // ANIMATIONS
   // ============================================
   &.mode-floating {
     animation: slideInFloating 0.3s ease-out;
+    
+    &.closing {
+      animation: slideOutFloating 0.3s ease-in;
+    }
   }
   
   &.mode-docked {
     &.position-right {
       animation: slideInRight 0.3s ease-out;
+      
+      &.closing {
+        animation: slideOutRight 0.3s ease-in;
+      }
     }
     
     &.position-left {
       animation: slideInLeft 0.3s ease-out;
+      
+      &.closing {
+        animation: slideOutLeft 0.3s ease-in;
+      }
     }
     
     &.position-bottom {
       animation: slideInBottom 0.3s ease-out;
+      
+      &.closing {
+        animation: slideOutBottom 0.3s ease-in;
+      }
     }
     
     &.position-top {
       animation: slideInTop 0.3s ease-out;
+      
+      &.closing {
+        animation: slideOutTop 0.3s ease-in;
+      }
     }
   }
 }
@@ -278,6 +308,53 @@
   }
   to {
     transform: translateY(0);
+  }
+}
+
+@keyframes slideOutFloating {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slideOutBottom {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slideOutTop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
   }
 }
 

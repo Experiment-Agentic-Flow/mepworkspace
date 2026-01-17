@@ -30,22 +30,23 @@
           toolbar-position="floating"
           fit-to-view="true">
         </tc-fab-viewer-3d>
-        
-        <!-- Top-Right Toolbar (BOM button) -->
-        <modus-wc-floating-toolbar
-          class="top-right-toolbar"
-          [items]="topRightToolbarItems()"
-          position="top-right"
-          orientation="vertical"
-          [compact]="true"
-          [showLabels]="false"
-          [draggable]="false"
-          [offsetX]="8"
-          [offsetY]="12"
-          (itemClick)="onTopRightToolbarItemClick($event)">
-        </modus-wc-floating-toolbar>
       </div>
     </div>
+    
+    <!-- Top-Right Toolbar (BOM button) - Fixed to viewer container, stays in place when panel expands -->
+    <modus-wc-floating-toolbar
+      class="top-right-toolbar"
+      [class.hidden]="bomPanelOpen()"
+      [items]="topRightToolbarItems()"
+      position="top-right"
+      orientation="vertical"
+      [compact]="true"
+      [showLabels]="false"
+      [draggable]="false"
+      [offsetX]="8"
+      [offsetY]="12"
+      (itemClick)="onTopRightToolbarItemClick($event)">
+    </modus-wc-floating-toolbar>
     
     <!-- BOM Panel (pushes viewer when open) -->
     <modus-wc-side-panel

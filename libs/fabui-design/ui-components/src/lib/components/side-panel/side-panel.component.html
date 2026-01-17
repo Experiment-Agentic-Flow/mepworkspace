@@ -1,4 +1,4 @@
-@if (isOpen()()) {
+@if (shouldShowPanel()) {
   <div 
     #panelElement
     class="modus-side-panel"
@@ -36,10 +36,8 @@
     }
     
     <!-- Panel Content -->
-    @if (!isCollapsed()) {
-      <div class="panel-content">
-        <ng-content></ng-content>
-      </div>
-    }
+    <div class="panel-content" [class.collapsed]="isCollapsed()">
+      <ng-content></ng-content>
+    </div>
   </div>
 }

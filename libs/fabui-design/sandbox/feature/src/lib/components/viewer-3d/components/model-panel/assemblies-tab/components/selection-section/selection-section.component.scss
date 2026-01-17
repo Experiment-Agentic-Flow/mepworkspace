@@ -1,13 +1,32 @@
 // Modusy collapse wrapper
 :host {
   display: block;
-  margin: 12px;
+  width: 100%;
+  margin: 12px 0;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 
-// Override collapse header content to match selection-section style
+// Override collapse to fill container width
 ::ng-deep modus-wc-collapse {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  
+  .modus-collapse {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+  }
+  
   .modus-collapse-header-content {
     width: 100%;
+  }
+  
+  .modus-collapse-content {
+    width: 100%;
+    box-sizing: border-box;
   }
 }
 
