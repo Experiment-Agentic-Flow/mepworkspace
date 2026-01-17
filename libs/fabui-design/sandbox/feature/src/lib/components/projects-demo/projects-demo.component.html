@@ -1,5 +1,19 @@
 <!-- FAB-6: Enhanced Projects UI with granular feature flags -->
-<div class="page-container" [class.with-sidebar]="quickViewProject()">
+<!-- Filter Side Panel -->
+@if (filterPanelOpen()) {
+  <fabui-projects-filter-panel
+    #filterPanel
+    [isOpen]="filterPanelOpen"
+    [projects]="projects()"
+    [currentFilterState]="currentFilterState()"
+    (filterChange)="onFilterPanelChange($event)"
+    (closed)="filterPanelOpen.set(false)"
+    (resizeChanged)="onFilterPanelResizeChanged($event)" />
+}
+<div class="page-container" 
+     [class.with-sidebar]="quickViewProject()" 
+     [class.filter-panel-open]="filterPanelOpen()"
+     [style.margin-left.px]="filterPanelOpen() ? filterPanelWidth() : 0">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header -->
@@ -103,7 +117,8 @@
         [showViewToggle]="showViewToggle"
         (filterChange)="onFilterChange($event)"
         (viewModeChange)="onViewModeChange($event)"
-        (sortChange)="onSortChange($event)">
+        (sortChange)="onSortChange($event)"
+        (filterPanelToggle)="onFilterPanelToggle()">
       </fabui-projects-filter>
     }
   </div>

@@ -1,0 +1,80 @@
+.filter-panel-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--modus-wc-color-base-page, #f9fafb);
+}
+
+.filter-sections {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.filter-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+}
+
+.filter-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  
+  modus-wc-checkbox {
+    ::ng-deep {
+      label {
+        font-size: 0.875rem;
+        color: var(--modus-wc-color-base-content, #252a2e);
+      }
+    }
+  }
+}
+
+.filter-actions {
+  padding-top: 1rem;
+  border-top: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  margin-top: auto;
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  .filter-panel-content {
+    background: var(--modus-wc-color-base-page, #171c1e);
+  }
+  
+  .filter-section-title {
+    color: var(--modus-wc-color-base-content, #e8eaed);
+    border-bottom-color: var(--modus-wc-color-base-300, #3a3f47);
+  }
+  
+  .filter-checkboxes {
+    modus-wc-checkbox {
+      ::ng-deep {
+        label {
+          color: var(--modus-wc-color-base-content, #e8eaed);
+        }
+      }
+    }
+  }
+  
+  .filter-actions {
+    border-top-color: var(--modus-wc-color-base-300, #3a3f47);
+  }
+}

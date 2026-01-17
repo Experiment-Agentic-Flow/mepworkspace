@@ -1,11 +1,11 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcChipComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ActiveFilterChip } from '../filter-panel.models';
 
 /**
  * Active filters bar component
- * Displays removable chips for all active filters
+ * Displays removable chips for all active filters in an accordion
  */
 @Component({
   selector: 'fabui-active-filters-bar',
@@ -22,11 +22,18 @@ export class ActiveFiltersBarComponent {
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
   
+  // State for accordion expand/collapse (closed by default)
+  readonly isExpanded = signal<boolean>(false);
+  
   onChipRemove(chip: ActiveFilterChip): void {
     this.chipRemoved.emit(chip);
   }
   
   onClearAll(): void {
     this.clearAll.emit();
+  }
+  
+  toggleExpanded(): void {
+    this.isExpanded.update(v => !v);
   }
 }

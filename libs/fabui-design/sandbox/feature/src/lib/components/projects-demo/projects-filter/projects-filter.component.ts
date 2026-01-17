@@ -16,14 +16,14 @@ interface SelectOption {
 // Filter state interface
 export interface ProjectsFilterState {
   searchTerm: string;
-  selectedStatus: string;
-  selectedPriority: string;
-  selectedProjectType: string;
-  selectedDueDate: string;
-  selectedGeneralContractor: string;
-  selectedProjectManager: string;
-  selectedShopForeman: string;
-  selectedSiteSuperintendent: string;
+  selectedStatus: string | string[]; // Support both single and multi-select
+  selectedPriority: string | string[]; // Support both single and multi-select
+  selectedProjectType: string | string[]; // Support both single and multi-select
+  selectedDueDate: string | string[]; // Support both single and multi-select
+  selectedGeneralContractor: string | string[]; // Support both single and multi-select
+  selectedProjectManager: string | string[]; // Support both single and multi-select
+  selectedShopForeman: string | string[]; // Support both single and multi-select
+  selectedSiteSuperintendent: string | string[]; // Support both single and multi-select
   selectedTags: string[];
   hideCompleted: boolean;
   sortBy: string;
@@ -72,6 +72,10 @@ export class ProjectsFilterComponent {
   
   // UI state signals
   showFilterPanel = signal(false);
+  filterPanelOpen = signal(false);
+  
+  // Output for filter panel toggle
+  readonly filterPanelToggle = output<void>();
   
   // Computed signal for active filter count
   activeFilterCount = computed(() => {
@@ -199,6 +203,11 @@ export class ProjectsFilterComponent {
   // Filter panel toggle
   toggleFilterPanel(): void {
     this.showFilterPanel.update((value) => !value);
+  }
+  
+  // Filter button click handler - emits event to parent to open side panel
+  onFilterButtonClick(): void {
+    this.filterPanelToggle.emit();
   }
   
   // Clear all filters

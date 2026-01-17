@@ -1,6 +1,6 @@
 <div class="filter-panel">
   <!-- Active Filters Bar -->
-  @if (currentConfig().showActiveFiltersBar !== false && activeChips().length > 0) {
+  @if (currentConfig().showActiveFiltersBar !== false) {
     <fabui-active-filters-bar
       [activeChips]="activeChips()"
       (chipRemoved)="onChipRemoved($event)"

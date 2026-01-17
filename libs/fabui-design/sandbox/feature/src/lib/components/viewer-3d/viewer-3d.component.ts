@@ -56,21 +56,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // Track model panel width and open state for layout purposes
   modelPanelWidth = signal<number>(374); // Default width matches panel defaultWidth
   modelPanelOpen = signal<boolean>(false);
+  
   viewerAnimationsEnabled = signal<boolean>(false); // Disabled on load, enabled after first render
   
-  // Computed margin for viewer when model panel is open
+  // Computed margin for viewer when panels are open
   // Toolbar always overlays the viewer (no margin for toolbar)
   // Only add margin for the panel content when open
   viewerLeftMargin = computed(() => {
+    let margin = 0;
     if (this.modelPanelOpen()) {
-      // Only panel width + small gap - toolbar overlays
-      return this.modelPanelWidth() + 8;
+      margin += this.modelPanelWidth() + 8;
     }
-    // No margin when closed - toolbar overlays the viewer
-    return 0;
+    return margin;
   });
   
-  // Top-right toolbar items (BOM button)
+  // Top-right toolbar items (BOM button only)
   topRightToolbarItems = computed<FloatingToolbarItem[]>(() => [
     {
       id: 'clipboard-planning',

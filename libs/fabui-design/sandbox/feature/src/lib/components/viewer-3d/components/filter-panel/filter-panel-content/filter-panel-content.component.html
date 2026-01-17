@@ -1,0 +1,134 @@
+<div class="filter-panel-content">
+  <div class="filter-sections">
+    <!-- Status Filter -->
+    <div class="filter-section">
+      <h3 class="filter-section-title">Status</h3>
+      <div class="filter-checkboxes">
+        @for (option of statusOptions; track option.value) {
+          <modus-wc-checkbox
+            [label]="option.label"
+            [checked]="isSelected(selectedStatus(), option.value)"
+            (checkboxClick)="onStatusChange(option.value, $event.detail.checked)">
+          </modus-wc-checkbox>
+        }
+      </div>
+    </div>
+
+    <!-- Priority Filter -->
+    <div class="filter-section">
+      <h3 class="filter-section-title">Priority</h3>
+      <div class="filter-checkboxes">
+        @for (option of priorityOptions; track option.value) {
+          <modus-wc-checkbox
+            [label]="option.label"
+            [checked]="isSelected(selectedPriority(), option.value)"
+            (checkboxClick)="onPriorityChange(option.value, $event.detail.checked)">
+          </modus-wc-checkbox>
+        }
+      </div>
+    </div>
+
+    <!-- Project Type Filter -->
+    <div class="filter-section">
+      <h3 class="filter-section-title">Project Type</h3>
+      <div class="filter-checkboxes">
+        @for (option of projectTypeOptions; track option.value) {
+          <modus-wc-checkbox
+            [label]="option.label"
+            [checked]="isSelected(selectedProjectType(), option.value)"
+            (checkboxClick)="onProjectTypeChange(option.value, $event.detail.checked)">
+          </modus-wc-checkbox>
+        }
+      </div>
+    </div>
+
+    <!-- Due Date Filter -->
+    <div class="filter-section">
+      <h3 class="filter-section-title">Due Date</h3>
+      <div class="filter-checkboxes">
+        @for (option of dueDateOptions; track option.value) {
+          <modus-wc-checkbox
+            [label]="option.label"
+            [checked]="isSelected(selectedDueDate(), option.value)"
+            (checkboxClick)="onDueDateChange(option.value, $event.detail.checked)">
+          </modus-wc-checkbox>
+        }
+      </div>
+    </div>
+
+    <!-- General Contractor Filter -->
+    @if (generalContractorOptions().length > 0) {
+      <div class="filter-section">
+        <h3 class="filter-section-title">General Contractor</h3>
+        <div class="filter-checkboxes">
+          @for (option of generalContractorOptions(); track option.value) {
+            <modus-wc-checkbox
+              [label]="option.label"
+              [checked]="isSelected(selectedGeneralContractor(), option.value)"
+              (checkboxClick)="onGeneralContractorChange(option.value, $event.detail.checked)">
+            </modus-wc-checkbox>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Project Manager Filter -->
+    @if (projectManagerOptions().length > 0) {
+      <div class="filter-section">
+        <h3 class="filter-section-title">Project Manager</h3>
+        <div class="filter-checkboxes">
+          @for (option of projectManagerOptions(); track option.value) {
+            <modus-wc-checkbox
+              [label]="option.label"
+              [checked]="isSelected(selectedProjectManager(), option.value)"
+              (checkboxClick)="onProjectManagerChange(option.value, $event.detail.checked)">
+            </modus-wc-checkbox>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Shop Foreman Filter -->
+    @if (shopForemanOptions().length > 0) {
+      <div class="filter-section">
+        <h3 class="filter-section-title">Shop Foreman</h3>
+        <div class="filter-checkboxes">
+          @for (option of shopForemanOptions(); track option.value) {
+            <modus-wc-checkbox
+              [label]="option.label"
+              [checked]="isSelected(selectedShopForeman(), option.value)"
+              (checkboxClick)="onShopForemanChange(option.value, $event.detail.checked)">
+            </modus-wc-checkbox>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Site Superintendent Filter -->
+    @if (siteSuperintendentOptions().length > 0) {
+      <div class="filter-section">
+        <h3 class="filter-section-title">Site Superintendent</h3>
+        <div class="filter-checkboxes">
+          @for (option of siteSuperintendentOptions(); track option.value) {
+            <modus-wc-checkbox
+              [label]="option.label"
+              [checked]="isSelected(selectedSiteSuperintendent(), option.value)"
+              (checkboxClick)="onSiteSuperintendentChange(option.value, $event.detail.checked)">
+            </modus-wc-checkbox>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Clear All Button -->
+  <div class="filter-actions">
+    <modus-wc-button
+      variant="outlined"
+      color="secondary"
+      size="md"
+      (buttonClick)="clearAllFilters()">
+      Clear All Filters
+    </modus-wc-button>
+  </div>
+</div>
