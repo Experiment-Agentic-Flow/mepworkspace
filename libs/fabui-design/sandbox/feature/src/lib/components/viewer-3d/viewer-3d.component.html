@@ -29,6 +29,29 @@
           toolbar-position="floating"
           fit-to-view="true">
         </tc-fab-viewer-3d>
+        
+        <!-- Empty state overlay - shown when no model is loaded -->
+        @if (!hasLoadedModel()) {
+          <div class="viewer-empty-state">
+            <div class="empty-state-content">
+              <div class="empty-state-icon">
+                <i class="modus-icons" aria-hidden="true">cube</i>
+              </div>
+              <h3 class="empty-state-title">No Model Loaded</h3>
+              <p class="empty-state-description">
+                You can load a model from the side panel.
+              </p>
+              <button 
+                type="button"
+                class="panel-reference-button"
+                (click)="openProjectDataPanel()"
+                aria-label="Open Project Data panel">
+                <i class="modus-icons" aria-hidden="true">master_data</i>
+                Project Data
+              </button>
+            </div>
+          </div>
+        }
       </div>
     </div>
     

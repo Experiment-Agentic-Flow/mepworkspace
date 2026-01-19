@@ -553,3 +553,93 @@ tc-fab-viewer-3d {
     text-align: center;
   }
 }
+
+// Empty state overlay for 3D viewer when no model is loaded
+.viewer-empty-state {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  z-index: 50; // Above canvas but below toolbar and panels
+}
+
+.empty-state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 400px;
+  padding: 2rem;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--modus-wc-color-base-200, #e8e8e8);
+  
+  i.modus-icons {
+    font-size: 40px;
+    color: var(--modus-wc-color-gray-5, #90939f);
+  }
+}
+
+.empty-state-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.empty-state-description {
+  margin: 0 0 1rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+}
+
+.panel-reference-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-primary, #0063a3);
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #f0f0f0);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, rgba(0, 99, 163, 0.25));
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:active {
+    background-color: var(--modus-wc-color-base-300, #e0e1e3);
+  }
+  
+  i.modus-icons {
+    font-size: 18px;
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+}

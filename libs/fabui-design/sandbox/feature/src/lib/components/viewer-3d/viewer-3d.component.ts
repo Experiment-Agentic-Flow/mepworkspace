@@ -50,6 +50,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   modelPanelWidth = signal<number>(374); // Default width matches panel defaultWidth
   modelPanelOpen = signal<boolean>(false);
   
+  // Track if any model is currently loaded in the viewer
+  // Shows empty state when false
+  hasLoadedModel = signal<boolean>(false);
+  
   viewerAnimationsEnabled = signal<boolean>(false); // Disabled on load, enabled after first render
   
   // Computed margin for viewer when panels are open
@@ -437,17 +441,24 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
             // DOM manipulation breaks responsive toolbar behavior
             // this.addAssemblyButtonToToolbar();
             
-            // Log models (getModels returns an array directly, not a Promise)
-            try {
-              const models = this.viewerInstance.getModels();
-              if (models && Array.isArray(models)) {
-                console.log(`📦 ${models.length} model(s) available:`, models.map((m: any) => m.modelId));
-              } else {
-                console.log('📦 No models loaded yet');
-              }
-            } catch (e) {
-              console.warn('⚠️ Could not get models:', e);
-            }
+                    // Log models (getModels returns an array directly, not a Promise)
+                    try {
+                      const models = this.viewerInstance.getModels();
+                      if (models && Array.isArray(models)) {
+                        const nonMarkupModels = models.filter((m: any) => !m.modelId.includes('markup'));
+                        console.log(`📦 ${nonMarkupModels.length} model(s) available:`, nonMarkupModels.map((m: any) => m.modelId));
+                        
+                        // Update hasLoadedModel based on existing models
+                        if (nonMarkupModels.length > 0) {
+                          this.hasLoadedModel.set(true);
+                          console.log(`✅ Models already loaded - hiding empty state`);
+                        }
+                      } else {
+                        console.log('📦 No models loaded yet');
+                      }
+                    } catch (e) {
+                      console.warn('⚠️ Could not get models:', e);
+                    }
           } else {
             console.warn('   ⚠️ web3d-viewer element found but getModels() not available yet');
           }
@@ -472,6 +483,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
 
   onLayersButtonClick(): void {
     this.modelPanel?.toggle();
+  }
+
+  /**
+   * Opens the Project Data panel from the empty state
+   */
+  openProjectDataPanel(): void {
+    this.modelPanel?.open();
   }
 
   onModelPanelResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {
@@ -1023,6 +1041,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         
         console.log(`✅ Model loaded successfully:`, model);
         
+        // Update loaded model state - model is now loaded
+        this.hasLoadedModel.set(true);
+        
         // Load assembly data for this model
         console.log(`📦 Loading assembly data for model: ${modelId}`);
         this.assemblyFacade.loadAssemblyData(modelId);
@@ -1066,6 +1087,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           
           // Clean up tracking
           this.loadedTCModels.delete(modelId);
+          
+          // Check if any models remain loaded
+          const remainingModels = this.viewerInstance.getModels();
+          const nonMarkupRemaining = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
+          if (nonMarkupRemaining.length === 0) {
+            this.hasLoadedModel.set(false);
+            console.log(`📭 No models remaining - showing empty state`);
+          }
         } else {
           console.warn(`⚠️ No model found to unload with ID: ${modelId}`);
         }
