@@ -94,7 +94,10 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     selectedStatus: 'all',
     selectedPriority: 'all',
     selectedProjectType: 'all',
+    selectedBuildingType: 'all',
     selectedDueDate: 'all',
+    selectedAssignedShop: 'all',
+    selectedCompany: 'all',
     selectedGeneralContractor: 'all',
     selectedProjectManager: 'all',
     selectedShopForeman: 'all',
@@ -563,6 +566,21 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     // Apply project type filter
     if (filterState.selectedProjectType !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.projectType, filterState.selectedProjectType));
+    }
+    
+    // Apply building type filter
+    if (filterState.selectedBuildingType !== 'all') {
+      filtered = filtered.filter((p) => matchesFilter(p.buildingType, filterState.selectedBuildingType));
+    }
+    
+    // Apply assigned shop filter
+    if (filterState.selectedAssignedShop !== 'all') {
+      filtered = filtered.filter((p) => matchesFilter(p.assignedShop, filterState.selectedAssignedShop));
+    }
+    
+    // Apply company filter
+    if (filterState.selectedCompany !== 'all') {
+      filtered = filtered.filter((p) => matchesFilter(p.company, filterState.selectedCompany));
     }
     
     // Apply due date filter - handle date range (from/to dates)
