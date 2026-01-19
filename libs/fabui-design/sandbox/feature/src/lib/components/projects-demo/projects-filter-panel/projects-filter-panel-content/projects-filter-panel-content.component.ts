@@ -1,15 +1,20 @@
 import { Component, signal, output, computed, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FilterPanelComponent, FilterPanelConfig, FilterChangeEvent, FilterSelectAllEvent, ActiveFilterChip } from '@hcworkspace/fabui-design/shared/feature';
+import { FilterPanelConfig, FilterChangeEvent, FilterSelectAllEvent, ActiveFilterChip, ActiveFiltersBarComponent, FilterSectionComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterState } from '../../projects-filter/projects-filter.component';
+import { ModusWcDateComponent, ModusWcCollapseComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
   standalone: true,
   imports: [
     CommonModule,
-    FilterPanelComponent
+    ModusWcDateComponent,
+    ModusWcCollapseComponent,
+    ActiveFiltersBarComponent,
+    FilterSectionComponent,
+    ModusWcTextInputComponent
   ],
   templateUrl: './projects-filter-panel-content.component.html',
   styleUrls: ['./projects-filter-panel-content.component.scss']
@@ -25,6 +30,13 @@ export class ProjectsFilterPanelContentComponent {
   
   // Internal filter state - tracks selected values per section
   private filterState = signal<Record<string, string[]>>({});
+  
+  // Date range state for Due Date filter
+  readonly dueDateFrom = signal<string | null>(null);
+  readonly dueDateTo = signal<string | null>(null);
+  
+  // Main search term
+  readonly mainSearchTerm = signal<string>('');
   
   // Filter panel configuration - computed from projects and current filter state
   filterConfig = computed<FilterPanelConfig>(() => {
@@ -89,19 +101,7 @@ export class ProjectsFilterPanelContentComponent {
       expanded: false
     });
     
-    // Due Date Filter
-    sections.push({
-      id: 'dueDate',
-      title: 'Due Date',
-      options: [
-        { value: 'overdue', label: 'Overdue', count: this.countOverdue(projects) },
-        { value: 'this-week', label: 'Due This Week', count: this.countDueThisWeek(projects) },
-        { value: 'this-month', label: 'Due This Month', count: this.countDueThisMonth(projects) },
-        { value: 'this-quarter', label: 'Due This Quarter', count: this.countDueThisQuarter(projects) },
-      ],
-      selectedValues: this.filterState()[`dueDate`] || (filterState?.selectedDueDate && filterState.selectedDueDate !== 'all' ? [filterState.selectedDueDate] : []),
-      expanded: false
-    });
+    // Due Date Filter - removed from sections, handled separately with date inputs
     
     // General Contractor Filter
     const generalContractors = this.getUniqueValues(projects, 'generalContractor');
@@ -309,6 +309,8 @@ export class ProjectsFilterPanelContentComponent {
   
   onClearAll(): void {
     this.filterState.set({});
+    this.dueDateFrom.set(null);
+    this.dueDateTo.set(null);
     this.emitFilterChange();
   }
   
@@ -322,12 +324,22 @@ export class ProjectsFilterPanelContentComponent {
       return values; // Return the full array for multi-select support
     };
     
+    // Handle date range - convert to array format for compatibility
+    const fromDate = this.dueDateFrom();
+    const toDate = this.dueDateTo();
+    let selectedDueDate: string | string[] = 'all';
+    if (fromDate || toDate) {
+      selectedDueDate = [fromDate || '', toDate || ''].filter(d => d).length > 0 
+        ? [fromDate || '', toDate || ''].filter(d => d) 
+        : 'all';
+    }
+    
     const filterState: ProjectsFilterState = {
       searchTerm: this.currentFilterState()?.searchTerm || '',
       selectedStatus: toFilterValue(state['status']),
       selectedPriority: toFilterValue(state['priority']),
       selectedProjectType: toFilterValue(state['projectType']),
-      selectedDueDate: toFilterValue(state['dueDate']),
+      selectedDueDate: selectedDueDate,
       selectedGeneralContractor: toFilterValue(state['generalContractor']),
       selectedProjectManager: toFilterValue(state['projectManager']),
       selectedShopForeman: toFilterValue(state['shopForeman']),
@@ -337,5 +349,147 @@ export class ProjectsFilterPanelContentComponent {
       sortBy: this.currentFilterState()?.sortBy || 'number',
     };
     this.filterChange.emit(filterState);
+  }
+  
+  // Date range change handlers
+  onDueDateFromChange(event: CustomEvent): void {
+    const value = event.detail?.value || event.detail || null;
+    this.dueDateFrom.set(value);
+    this.emitFilterChange();
+  }
+  
+  onDueDateToChange(event: CustomEvent): void {
+    const value = event.detail?.value || event.detail || null;
+    this.dueDateTo.set(value);
+    this.emitFilterChange();
+  }
+  
+  // Computed: Check if date range filter is active
+  readonly hasDateRangeFilter = computed(() => {
+    return !!(this.dueDateFrom() || this.dueDateTo());
+  });
+  
+  // Computed: Visible sections based on search (including Due Date)
+  readonly visibleSections = computed(() => {
+    const config = this.filterConfig();
+    const search = this.mainSearchTerm().toLowerCase().trim();
+    
+    if (!search || !config.showMainSearch) {
+      return config.sections.map(s => ({ ...s, visible: s.visible !== false }));
+    }
+    
+    return config.sections.map(section => {
+      const titleMatch = section.title.toLowerCase().includes(search);
+      const optionMatch = section.options.some(opt => 
+        opt.label.toLowerCase().includes(search) ||
+        opt.value.toLowerCase().includes(search)
+      );
+      
+      return {
+        ...section,
+        visible: (section.visible !== false) && (titleMatch || optionMatch)
+      };
+    });
+  });
+  
+  // Computed: Should show Due Date section based on search
+  readonly showDueDateSection = computed(() => {
+    const search = this.mainSearchTerm().toLowerCase().trim();
+    if (!search) return true;
+    return 'due date'.includes(search) || 'date'.includes(search);
+  });
+  
+  // Computed: Status section
+  readonly statusSection = computed(() => {
+    return this.filterConfig().sections.find(s => s.id === 'status');
+  });
+  
+  // Computed: Priority section
+  readonly prioritySection = computed(() => {
+    return this.filterConfig().sections.find(s => s.id === 'priority');
+  });
+  
+  // Computed: Other sections (excluding status and priority)
+  readonly otherSections = computed(() => {
+    return this.visibleSections().filter(s => s.id !== 'status' && s.id !== 'priority');
+  });
+  
+  // Computed: All active chips including date range
+  readonly allActiveChips = computed<ActiveFilterChip[]>(() => {
+    const config = this.filterConfig();
+    const chips: ActiveFilterChip[] = [];
+    
+    // Add chips from filter panel sections
+    config.sections.forEach(section => {
+      section.selectedValues.forEach(value => {
+        if (section.unassignedValue && value === section.unassignedValue) {
+          return;
+        }
+        
+        const option = section.options.find(opt => opt.value === value);
+        const displayLabel = option?.label || value;
+        const formatter = config.labelFormatters?.[section.id];
+        const finalLabel = formatter ? formatter(displayLabel) : displayLabel;
+        
+        chips.push({
+          id: `${section.id}-${value}`,
+          sectionId: section.id,
+          value: value,
+          displayLabel: finalLabel,
+          color: config.chipColors?.[section.id] || 'tertiary'
+        });
+      });
+    });
+    
+    // Add date range chips
+    const fromDate = this.dueDateFrom();
+    const toDate = this.dueDateTo();
+    
+    if (fromDate) {
+      const fromDateObj = new Date(fromDate);
+      const formattedFrom = fromDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      chips.push({
+        id: 'dueDate-from',
+        sectionId: 'dueDate',
+        value: 'from',
+        displayLabel: `From: ${formattedFrom}`,
+        color: config.chipColors?.['dueDate'] || 'tertiary'
+      });
+    }
+    
+    if (toDate) {
+      const toDateObj = new Date(toDate);
+      const formattedTo = toDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      chips.push({
+        id: 'dueDate-to',
+        sectionId: 'dueDate',
+        value: 'to',
+        displayLabel: `To: ${formattedTo}`,
+        color: config.chipColors?.['dueDate'] || 'tertiary'
+      });
+    }
+    
+    return chips;
+  });
+  
+  // Handle chip removal (including date range chips)
+  onChipRemovedCustom(chip: ActiveFilterChip): void {
+    if (chip.sectionId === 'dueDate') {
+      // Handle date range chip removal
+      if (chip.value === 'from') {
+        this.dueDateFrom.set(null);
+      } else if (chip.value === 'to') {
+        this.dueDateTo.set(null);
+      }
+      this.emitFilterChange();
+    } else {
+      // Delegate to regular chip removal handler
+      this.onChipRemoved(chip);
+    }
+  }
+  
+  // Handle clear all (including date range)
+  onClearAllCustom(): void {
+    this.onClearAll();
   }
 }
