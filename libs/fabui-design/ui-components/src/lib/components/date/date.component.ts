@@ -1,21 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, forwardRef, input, output, signal } from '@angular/core';
+import { Component, computed, effect, forwardRef, input, output, signal, untracked } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import { DxDateBoxModule } from 'devextreme-angular';
+import { ValueChangedEvent } from 'devextreme/ui/date_box';
 import { ComponentSize } from '../../interfaces/component-interfaces';
-
-type DateFormat =
-  | 'dd-mm-yyyy'
-  | 'dd/mm/yyyy'
-  | 'mm-dd-yyyy'
-  | 'mm/dd/yyyy'
-  | 'yyyy-mm-dd'
-  | 'yyyy/mm/dd';
 
 @Component({
   selector: 'modus-wc-date',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DxDateBoxModule],
   templateUrl: './date.component.html',
   styleUrls: ['./date.component.scss'],
   providers: [
@@ -27,55 +20,120 @@ type DateFormat =
   ],
 })
 export class ModusWcDateComponent implements ControlValueAccessor {
-  value = input<string | Date | null>('');
-  label = input<string>('');
-  placeholder = input<string>('');
-  helperText = input<string>('');
-  errorText = input<string>('');
-  size = input<ComponentSize>('md');
-  disabled = input<boolean>(false);
-  readonly = input<boolean>(false);
-  required = input<boolean>(false);
-  min = input<string | undefined>(undefined);
-  max = input<string | undefined>(undefined);
-  format = input<DateFormat>('yyyy-mm-dd');
+  // Inputs
+  readonly label = input<string>('');
+  readonly placeholder = input<string>('');
+  readonly helperText = input<string>('');
+  readonly errorText = input<string>('');
+  readonly size = input<ComponentSize>('md');
+  readonly disabled = input<boolean>(false);
+  readonly readonly = input<boolean>(false);
+  readonly required = input<boolean>(false);
+  readonly min = input<Date | string | undefined>(undefined);
+  readonly max = input<Date | string | undefined>(undefined);
+  readonly showClearButton = input<boolean>(false);
+  readonly value = input<string | Date | null>(null);
 
-  internalValue = signal<string>('');
-  internalDisabled = signal<boolean>(false);
-  private lastEmittedValue: string | null = null;
-  private readonly dateFormatPipe = new ModusWcDateFormatPipe();
+  // Internal state - use Date for DevExtreme compatibility
+  readonly internalValue = signal<Date | null>(null);
+  readonly internalDisabled = signal<boolean>(false);
 
-  valueChange = output<CustomEvent>();
+  // Output
+  readonly valueChange = output<CustomEvent>();
 
-  private onChange = (value: string) => {};
+  // ControlValueAccessor callbacks
+  private onChange = (value: string | null) => {};
   private onTouched = () => {};
 
-  isDisabled = computed(() => this.disabled() || this.internalDisabled());
+  // Date display format based on locale
+  readonly dateDisplayFormat: string;
+  readonly datePlaceholder: string;
 
-  inputClasses = computed(() => {
-    const classes: string[] = ['modus-date-input', 'modus-wc-date-input'];
+  constructor() {
+    // Detect locale for date format
+    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+    
+    // Sync value input with internal state (only when value input changes externally)
+    effect(() => {
+      const valueInput = this.value();
+      
+      // Parse the input value
+      const parsedInput = valueInput !== null && valueInput !== undefined 
+        ? this.parseToDate(valueInput) 
+        : null;
+      
+      // Get current internal value time for comparison (untracked to avoid circular updates)
+      const currentInternal = untracked(() => this.internalValue());
+      const currentTime = currentInternal?.getTime() ?? null;
+      const inputTime = parsedInput?.getTime() ?? null;
+      
+      // Only update if the values are actually different
+      if (currentTime !== inputTime) {
+        this.internalValue.set(parsedInput);
+      }
+    });
+  }
+
+  // Computed properties
+  readonly isDisabled = computed(() => this.disabled() || this.internalDisabled());
+  readonly hasError = computed(() => !!this.errorText());
+
+  readonly inputClasses = computed(() => {
+    const classes: string[] = ['modus-styled-datebox'];
     classes.push(`modus-date-input--${this.size()}`);
     if (this.isDisabled()) classes.push('modus-date-input--disabled');
     if (this.readonly()) classes.push('modus-date-input--readonly');
-    if (this.errorText()) classes.push('modus-date-input--error');
+    if (this.hasError()) classes.push('modus-date-input--error');
     return classes.join(' ');
   });
 
-  hasError = computed(() => !!this.errorText());
+  readonly computedMin = computed(() => {
+    const min = this.min();
+    if (!min) return undefined;
+    if (min instanceof Date) return min;
+    if (typeof min === 'string') {
+      const date = new Date(min);
+      return isNaN(date.getTime()) ? undefined : date;
+    }
+    return undefined;
+  });
 
-  onInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    const value = target.value ?? '';
-    this.internalValue.set(value);
-    this.lastEmittedValue = value;
-    this.onChange(value);
+  readonly computedMax = computed(() => {
+    const max = this.max();
+    if (!max) return undefined;
+    if (max instanceof Date) return max;
+    if (typeof max === 'string') {
+      const date = new Date(max);
+      return isNaN(date.getTime()) ? undefined : date;
+    }
+    return undefined;
+  });
 
+  // Event handler for DevExtreme value changes
+  onValueChanged(event: ValueChangedEvent): void {
+    const dateValue = event.value as Date | null;
+    
+    // Update internal state
+    this.internalValue.set(dateValue);
+    
+    // Format as ISO date string for form compatibility
+    const dateString = dateValue ? this.formatDateToISO(dateValue) : null;
+    
+    // Notify form control
+    this.onChange(dateString);
+    
+    // Emit custom event for template binding
     const customEvent = new CustomEvent('valueChange', {
       bubbles: true,
       cancelable: true,
-      detail: { value, target: { value } },
+      detail: {
+        value: dateString,
+        dateValue: dateValue,
+        target: { value: dateString },
+      },
     });
-
     this.valueChange.emit(customEvent);
   }
 
@@ -83,15 +141,18 @@ export class ModusWcDateComponent implements ControlValueAccessor {
     this.onTouched();
   }
 
+  // ControlValueAccessor implementation
   writeValue(value: string | Date | null): void {
-    const displayValue = this.toDisplayValue(value);
-    if (displayValue !== this.lastEmittedValue) {
-      this.internalValue.set(displayValue);
-      this.lastEmittedValue = displayValue;
+    const dateValue = this.parseToDate(value);
+    // Only update if different to avoid triggering unnecessary updates
+    const currentTime = this.internalValue()?.getTime() ?? null;
+    const newTime = dateValue?.getTime() ?? null;
+    if (currentTime !== newTime) {
+      this.internalValue.set(dateValue);
     }
   }
 
-  registerOnChange(fn: (value: string) => void): void {
+  registerOnChange(fn: (value: string | null) => void): void {
     this.onChange = fn;
   }
 
@@ -103,28 +164,22 @@ export class ModusWcDateComponent implements ControlValueAccessor {
     this.internalDisabled.set(isDisabled);
   }
 
-  constructor() {
-    effect(() => {
-      const inputValue = this.value();
-      const displayValue = this.toDisplayValue(inputValue);
-      const currentValue = this.internalValue();
-      if (displayValue !== currentValue && displayValue !== this.lastEmittedValue) {
-        this.internalValue.set(displayValue);
-        this.lastEmittedValue = displayValue;
-      }
-    });
+  // Helper: Parse input value to Date
+  private parseToDate(value: string | Date | null): Date | null {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    if (typeof value === 'string') {
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? null : date;
+    }
+    return null;
   }
 
-  private toDisplayValue(value: string | Date | null): string {
-    if (!value) {
-      return '';
-    }
-
-    const formatted = this.dateFormatPipe.transform(value, this.format(), 'datepicker');
-    if (formatted) {
-      return formatted;
-    }
-
-    return typeof value === 'string' ? value : '';
+  // Helper: Format Date to ISO string (yyyy-mm-dd)
+  private formatDateToISO(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

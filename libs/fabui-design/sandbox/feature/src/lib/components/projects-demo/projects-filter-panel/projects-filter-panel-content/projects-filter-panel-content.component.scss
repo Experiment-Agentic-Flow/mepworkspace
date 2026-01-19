@@ -5,6 +5,27 @@
   padding: 1rem;
   overflow-y: auto;
   background: var(--modus-wc-color-base-page, #f9fafb);
+  gap: 0.5rem;
+}
+
+.main-search {
+  margin-bottom: 0.5rem;
+}
+
+.filter-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.date-range-section {
+  padding: 0.75rem 0;
+}
+
+.date-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .filter-sections {

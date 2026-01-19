@@ -9,26 +9,33 @@
   }
 
   <div class="modus-date-input-container">
-    <input
-      type="text"
-      [class]="inputClasses()"
+    <dx-date-box
+      [ngClass]="inputClasses()"
       [value]="internalValue()"
-      (input)="onInput($event)"
-      [placeholder]="placeholder() || format()"
+      type="date"
+      [displayFormat]="dateDisplayFormat"
+      [useMaskBehavior]="false"
+      [showClearButton]="showClearButton()"
+      pickerType="calendar"
+      applyValueMode="instantly"
+      [openOnFieldClick]="true"
       [disabled]="isDisabled()"
-      [readonly]="readonly()"
-      [required]="required()"
-      [attr.min]="min() || null"
-      [attr.max]="max() || null"
-      [attr.aria-label]="label() || placeholder() || null"
-      [attr.aria-required]="required() ? 'true' : null"
-      [attr.aria-invalid]="hasError() ? 'true' : null"
-      (blur)="onBlur()"
-    />
+      [readOnly]="readonly()"
+      [min]="computedMin()"
+      [max]="computedMax()"
+      [isValid]="true"
+      [validationStatus]="hasError() ? 'invalid' : 'valid'"
+      [validationMessageMode]="'none'"
+      [inputAttr]="{ placeholder: placeholder() || datePlaceholder }"
+      (onValueChanged)="onValueChanged($event)"
+      (onBlur)="onBlur()">
+      <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
+    </dx-date-box>
   </div>
 
   @if (errorText()) {
     <div class="modus-date-input-error">
+      <i class="modus-icons">error</i>
       {{ errorText() }}
     </div>
   } @else if (helperText()) {

@@ -565,54 +565,41 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
       filtered = filtered.filter((p) => matchesFilter(p.projectType, filterState.selectedProjectType));
     }
     
-    // Apply due date filter
-    if (filterState.selectedDueDate !== 'all' && !Array.isArray(filterState.selectedDueDate)) {
-      const now = new Date();
-      filtered = filtered.filter((p) => {
-        if (!p.estimatedCompletion) return false;
-        const dueDate = new Date(p.estimatedCompletion);
-        
-        switch (filterState.selectedDueDate) {
-          case 'overdue':
-            return dueDate < now;
-          case 'this-week':
-            const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-            return dueDate >= now && dueDate <= weekFromNow;
-          case 'this-month':
-            const monthFromNow = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
-            return dueDate >= now && dueDate <= monthFromNow;
-          case 'this-quarter':
-            const quarterFromNow = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
-            return dueDate >= now && dueDate <= quarterFromNow;
-          default:
-            return true;
-        }
-      });
-    } else if (Array.isArray(filterState.selectedDueDate) && filterState.selectedDueDate.length > 0) {
-      const now = new Date();
-      const dueDateFilters = filterState.selectedDueDate as string[]; // Type assertion after Array.isArray check
-      filtered = filtered.filter((p) => {
-        if (!p.estimatedCompletion) return false;
-        const dueDate = new Date(p.estimatedCompletion);
-        
-        return dueDateFilters.some((dateFilter: string) => {
-          switch (dateFilter) {
-            case 'overdue':
-              return dueDate < now;
-            case 'this-week':
-              const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-              return dueDate >= now && dueDate <= weekFromNow;
-            case 'this-month':
-              const monthFromNow = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
-              return dueDate >= now && dueDate <= monthFromNow;
-            case 'this-quarter':
-              const quarterFromNow = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
-              return dueDate >= now && dueDate <= quarterFromNow;
-            default:
-              return false;
+    // Apply due date filter - handle date range (from/to dates)
+    if (filterState.selectedDueDate !== 'all' && Array.isArray(filterState.selectedDueDate) && filterState.selectedDueDate.length > 0) {
+      const dateRange = filterState.selectedDueDate as string[];
+      const fromDate = dateRange[0] ? new Date(dateRange[0]) : null;
+      const toDate = dateRange[1] ? new Date(dateRange[1]) : null;
+      
+      // Only apply filter if at least one date is set
+      if (fromDate || toDate) {
+        filtered = filtered.filter((p) => {
+          if (!p.estimatedCompletion) return false;
+          const dueDate = new Date(p.estimatedCompletion);
+          
+          // Set time to start of day for proper comparison
+          const dueDateStart = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
+          
+          if (fromDate && toDate) {
+            // Both dates specified - range filter
+            const fromDateStart = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+            const toDateEnd = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+            toDateEnd.setHours(23, 59, 59, 999); // End of day
+            return dueDateStart >= fromDateStart && dueDateStart <= toDateEnd;
+          } else if (fromDate) {
+            // Only from date - filter dates >= fromDate
+            const fromDateStart = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+            return dueDateStart >= fromDateStart;
+          } else if (toDate) {
+            // Only to date - filter dates <= toDate
+            const toDateEnd = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+            toDateEnd.setHours(23, 59, 59, 999); // End of day
+            return dueDateStart <= toDateEnd;
           }
+          
+          return true;
         });
-      });
+      }
     }
     
     // Apply general contractor filter

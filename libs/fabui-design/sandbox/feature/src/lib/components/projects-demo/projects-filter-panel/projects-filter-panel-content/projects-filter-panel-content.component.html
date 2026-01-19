@@ -1,7 +1,102 @@
-<fabui-filter-panel
-  [config]="filterConfig()"
-  (filterChanged)="onFilterChange($event)"
-  (selectAllChanged)="onSelectAll($event)"
-  (chipRemoved)="onChipRemoved($event)"
-  (clearAll)="onClearAll()">
-</fabui-filter-panel>
+<div class="filter-panel-content">
+  <!-- Active Filters Bar (includes date range chips) -->
+  @if (filterConfig().showActiveFiltersBar !== false) {
+    <fabui-active-filters-bar
+      [activeChips]="allActiveChips()"
+      (chipRemoved)="onChipRemovedCustom($event)"
+      (clearAll)="onClearAllCustom()">
+    </fabui-active-filters-bar>
+  }
+  
+  <!-- Main Search -->
+  @if (filterConfig().showMainSearch !== false) {
+    <div class="main-search">
+      <modus-wc-text-input
+        [placeholder]="filterConfig().mainSearchPlaceholder || 'Search filters...'"
+        [value]="mainSearchTerm()"
+        (valueChange)="mainSearchTerm.set($event.detail?.value ?? $event.detail ?? '')"
+        [includeSearchIcon]="true"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+  }
+  
+  <!-- Filter Sections -->
+  <div class="filter-sections">
+    <!-- Status Filter -->
+    @if (statusSection(); as status) {
+      <fabui-filter-section
+        [title]="status.title"
+        [options]="status.options"
+        [selectedValues]="status.selectedValues"
+        [showSearch]="false"
+        [expanded]="true"
+        (selectionChanged)="onFilterChange({ sectionId: 'status', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'status', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'status', selectAll: false })">
+      </fabui-filter-section>
+    }
+    
+    <!-- Priority Filter -->
+    @if (prioritySection(); as priority) {
+      <fabui-filter-section
+        [title]="priority.title"
+        [options]="priority.options"
+        [selectedValues]="priority.selectedValues"
+        [showSearch]="false"
+        [expanded]="true"
+        (selectionChanged)="onFilterChange({ sectionId: 'priority', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'priority', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'priority', selectAll: false })">
+      </fabui-filter-section>
+    }
+    
+    <!-- Due Date Range Section (after Priority) -->
+    @if (showDueDateSection()) {
+      <modus-wc-collapse
+        [expanded]="false"
+        [bordered]="false"
+        [options]="{
+          title: hasDateRangeFilter() ? 'Due Date ●' : 'Due Date',
+          size: 'sm'
+        }">
+        <div class="date-range-section">
+          <div class="date-inputs">
+            <modus-wc-date
+              label="From"
+              placeholder="Select start date"
+              [value]="dueDateFrom()"
+              (valueChange)="onDueDateFromChange($event)"
+              size="sm">
+            </modus-wc-date>
+            
+            <modus-wc-date
+              label="To"
+              placeholder="Select end date"
+              [value]="dueDateTo()"
+              [min]="dueDateFrom() || undefined"
+              (valueChange)="onDueDateToChange($event)"
+              size="sm">
+            </modus-wc-date>
+          </div>
+        </div>
+      </modus-wc-collapse>
+    }
+    
+    <!-- Other Filter Sections -->
+    @for (section of otherSections(); track section.id) {
+      @if (section.visible !== false && section.options.length > 0) {
+        <fabui-filter-section
+          [title]="section.title"
+          [options]="section.options"
+          [selectedValues]="section.selectedValues"
+          [showSearch]="section.showSearch ?? (section.options.length > 15)"
+          [expanded]="section.expanded ?? false"
+          (selectionChanged)="onFilterChange({ sectionId: section.id, value: $event.value, selected: $event.selected })"
+          (selectAll)="onSelectAll({ sectionId: section.id, selectAll: true })"
+          (deselectAll)="onSelectAll({ sectionId: section.id, selectAll: false })">
+        </fabui-filter-section>
+      }
+    }
+  </div>
+</div>
