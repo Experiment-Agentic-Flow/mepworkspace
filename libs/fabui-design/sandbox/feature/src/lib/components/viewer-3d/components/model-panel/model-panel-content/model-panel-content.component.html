@@ -66,5 +66,9 @@
         (filterChanged)="onFilterChanged($event)">
       </fabui-filters-tab>
     }
+    
+    @case ('bom') {
+      <!-- BOM is handled directly in model-panel component, not here -->
+    }
   }
 </div>

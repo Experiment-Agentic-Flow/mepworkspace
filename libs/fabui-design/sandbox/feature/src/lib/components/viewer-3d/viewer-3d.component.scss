@@ -7,12 +7,6 @@
   flex-direction: row; // Default: Side-by-side layout
   position: relative;
   overflow: hidden;
-  transition: flex-direction 0.3s ease;
-  
-  // Bottom panel layout
-  &.bom-layout-bottom {
-    flex-direction: column;
-  }
 }
 
 // Row container for Model Panel and Viewer (wraps them when BOM is at bottom)
@@ -88,42 +82,8 @@
 // The model panel is now absolutely positioned and doesn't participate in flex layout
 .viewer-row-container {
   position: relative; // Needed for absolute positioning of model panel
-  
-  fabui-model-panel {
-    // Don't participate in flex layout - panel is absolutely positioned with its own sliding behavior
-    // Host styles in the component handle positioning (left: 8px, etc.)
-  }
 }
 
-// Top-right toolbar positioning - fixed to viewer container, stays in place, behind panel
-.top-right-toolbar {
-  position: absolute !important; // Override any relative positioning
-  top: 0 !important;
-  right: 0 !important;
-  bottom: auto !important;
-  left: auto !important;
-  z-index: 900 !important; // Much lower than panel (1001) so it stays behind
-  pointer-events: auto;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-  
-  // Hide when BOM panel is open
-  &.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  
-  // Ensure toolbar positions relative to viewer-page-container, not viewer-main-area
-  // Override any z-index from the floating toolbar component (default is 100)
-  ::ng-deep modus-wc-floating-toolbar {
-    z-index: 900 !important;
-  }
-  
-  ::ng-deep .floating-toolbar {
-    position: absolute !important;
-    z-index: 900 !important; // Ensure inner toolbar also has lower z-index
-  }
-}
 
 tc-fab-viewer-3d {
   flex: 1;

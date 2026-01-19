@@ -20,6 +20,17 @@ $danger-color: #da212c;
   }
 }
 
+// Badges container (when header is hidden)
+.bom-panel-badges {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--modus-wc-color-base-page, #f9fafb);
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+  flex-shrink: 0;
+}
+
 // Header
 .bom-panel-header {
   display: flex;
@@ -211,10 +222,23 @@ $danger-color: #da212c;
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  position: relative; // Create stacking context for dropdowns
   
   fabui-bom-grid {
     display: block;
     height: 100%;
+  }
+  
+  // Ensure select dropdowns can escape overflow containers
+  modus-wc-select {
+    // The select component will automatically switch to fixed positioning
+    // when it detects overflow containers, but we need to ensure proper z-index
+    ::ng-deep .modus-select-dropdown {
+      // Ensure dropdown has high z-index when using fixed positioning
+      &[style*="position: fixed"] {
+        z-index: 10001 !important; // Higher than side panel (typically 1000-1001)
+      }
+    }
   }
 }
 

@@ -45,7 +45,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() itemsHighlighted = new EventEmitter<string[]>();
   @Output() panelDetached = new EventEmitter<void>();
   @Output() closeRequested = new EventEmitter<void>();
-  @Output() layoutToggled = new EventEmitter<'side' | 'bottom'>();
 
   // State
   bomItems = signal<BOMItem[]>([]);
@@ -59,6 +58,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedItems = signal<BOMItem[]>([]);
   isDetached = signal(false);
   autoSelectEnabled = signal(true);
+  
+  // Input to control whether to show header (when embedded in model panel, header is handled by parent)
+  @Input() showHeader: boolean = true;
   
   // Data load info
   dataLoadTime = signal<number>(0);
@@ -363,13 +365,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedItem.set(item);
     this.itemSelected.emit(item);
     
-    // Auto-select in 3D viewer if enabled
+    // Sync select in 3D viewer if enabled
     if (this.autoSelectEnabled() && item.revitElementIds?.length) {
-      console.log('✅ Auto-select is enabled, highlighting elements...');
+      console.log('✅ Sync select is enabled, highlighting elements...');
       this.highlightElementsIn3D(item.revitElementIds);
     } else {
       if (!this.autoSelectEnabled()) {
-        console.log('⚠️ Auto-select is disabled');
+        console.log('⚠️ Sync select is disabled');
       }
       if (!item.revitElementIds?.length) {
         console.log('⚠️ No revitElementIds found for item');
@@ -723,12 +725,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Close panel (for side panel mode)
   closePanel(): void {
     this.closeRequested.emit();
-  }
-  
-  // Toggle panel layout between side and bottom
-  toggleLayout(): void {
-    const newLayout = this.panelLayout === 'side' ? 'bottom' : 'side';
-    this.layoutToggled.emit(newLayout);
   }
   
   // Handle messages from other windows

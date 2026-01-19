@@ -52,7 +52,7 @@ import {
 })
 export class ModelPanelContentComponent {
   // Current active view (from parent component)
-  activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
+  activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom'>('models');
   
   // Filter state
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
@@ -327,7 +327,7 @@ export class ModelPanelContentComponent {
    * This method now only handles side effects, not view state
    * Side effects are handled by the effect in constructor
    */
-  switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'filters'): void {
+  switchTab(tab: 'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom'): void {
     // View is now controlled by parent component via activeView input
     // Side effects are handled by the effect in constructor
     // This method is kept for backward compatibility with existing code

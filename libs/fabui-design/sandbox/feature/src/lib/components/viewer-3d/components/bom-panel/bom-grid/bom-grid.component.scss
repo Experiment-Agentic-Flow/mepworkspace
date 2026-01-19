@@ -40,6 +40,18 @@ $danger-color: #da212c;
     width: 100%;
     flex: 1;
     min-width: 0;
+    
+    // Ensure select dropdowns can escape accordion overflow
+    modus-wc-select {
+      position: relative; // Ensure select has positioning context
+      
+      ::ng-deep .modus-select-dropdown {
+        // When dropdown uses fixed positioning (detected overflow), ensure high z-index
+        &[style*="position: fixed"] {
+          z-index: 10001 !important; // Higher than side panel and accordion
+        }
+      }
+    }
   }
   
   // Override collapse toggle button icon to use tune icon
@@ -183,6 +195,12 @@ $danger-color: #da212c;
     display: flex;
     align-items: center;
     gap: 6px;
+    
+    // Ensure switch aligns properly with label
+    modus-wc-switch {
+      display: flex;
+      align-items: center;
+    }
   }
   
   .option-label {
@@ -190,6 +208,7 @@ $danger-color: #da212c;
     font-weight: 500;
     color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     white-space: nowrap;
+    line-height: 20px; // Match switch height for proper vertical alignment
   }
   
   
