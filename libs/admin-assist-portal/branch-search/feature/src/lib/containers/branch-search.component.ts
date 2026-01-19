@@ -78,12 +78,12 @@ export class BranchSearchComponent implements OnInit {
       let request = {
         pagination: { 
           pageNumber: 1, 
-          pageSize: 100 
-        }, //set a default pagination because the grid doesn`t exist
+          pageSize: 25 
+        },
         sortBy: { 
           property: SortByPropertyEnum.CompanyName, 
           direction: SortDirectionEnum.Asc 
-        }, //set a default sorting because the grid doesn`t exist
+        },
         companyType: TypeEnum.Distributor,
         companyStatus: this.statusControl?.value,
         companyHierarchyLevel:this.branchTypeControl?.value,

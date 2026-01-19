@@ -3,9 +3,11 @@ import { ADMIN_ASSIST_FEATURE_KEY, AdminAssistState } from "./admin-assist.reduc
 
 const getAdminAssistState = createFeatureSelector<AdminAssistState>(ADMIN_ASSIST_FEATURE_KEY);
 const getDistributorSummary = createSelector(getAdminAssistState, (state: AdminAssistState) => state.distributorSummary);
+const getCompanySearchRequest = createSelector(getAdminAssistState, (state: AdminAssistState) => state.companySearchRequest);
 const getCompanySearchResults = createSelector(getAdminAssistState, (state: AdminAssistState) => state.companySearchResults);
 
 export const adminAssistQuery = { 
-    getDistributorSummary,
-    getCompanySearchResults
+  getDistributorSummary,
+  getCompanySearchRequest,
+  getCompanySearchResults
 };

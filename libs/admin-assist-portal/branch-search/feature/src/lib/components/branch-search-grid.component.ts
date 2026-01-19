@@ -2,11 +2,13 @@ import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/
 import { BranchSearchGridConfig } from './configuration/branch-search-grid-config';
 import { BranchSearchGridColumnDefinition } from './configuration/branch-search-grid-column-definition';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, Subject, takeUntil } from 'rxjs';
+import { filter, Subject, take, takeUntil } from 'rxjs';
 import { BranchSearchTranslocoLoadService } from '../services/branch-search-transloco-load.service';
 import { StateService } from '../application-services/state.service';
 import { ColumnChooserConfigModel, SectionModel } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { SearchDistributorBranches, SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
+import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 
 @Component({
   selector: 'mep-branch-search-grid',
@@ -55,6 +57,7 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.pager.visible = true;
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
   }
 
   setupDataSource() {
@@ -95,7 +98,77 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  onPageChange(pageNumber: number) {
+    this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
+      const request: SearchDistributorBranches = {
+        ...cachedRequest,
+        pagination: { ...cachedRequest.pagination, pageNumber: pageNumber }
+      };
+
+      this.stateService.searchDistributorBranches(request);
+      this.setupDataSource();
+    });
+  }
+
+  onPageSizeChange(pageSize: number) {
+    this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
+      const request: SearchDistributorBranches = {
+        ...cachedRequest,
+        pagination: { ...cachedRequest.pagination, pageSize: pageSize }
+      };
+
+      this.stateService.searchDistributorBranches(request);
+      this.setupDataSource();
+    });
+  }
+
+  onOptionChanged(e) {
+    if (e.name === "sortOrder" || e.name === "sortIndex" || (e.fullName && e.fullName.includes("sortOrder"))) {
+      const sortedColumn = e.component.getVisibleColumns().find(c => c.sortOrder);
+
+      if (sortedColumn) {
+        const dataField = sortedColumn.dataField;
+        const sortByField = this.getSortFieldByDataField(dataField);
+        const sortOrder = sortedColumn.sortOrder === 'asc' ? SortDirectionEnum.Asc : SortDirectionEnum.Desc;
+
+        this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
+          const request: SearchDistributorBranches = {
+            ...cachedRequest,
+            sortBy: { property: sortByField, direction: sortOrder }
+          };
+        
+          this.stateService.searchDistributorBranches(request);
+          this.setupDataSource();
+        });
+      }
+    } 
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  private getSortFieldByDataField(dataField: string): SortByPropertyEnum {
+    let rv: SortByPropertyEnum;
+
+    switch (dataField) {
+      case 'tsoCompanyId':
+        rv = SortByPropertyEnum.TsoCompanyId;
+        break;
+      case 'tsoParentCompanyId':
+        rv = SortByPropertyEnum.TsoParentCompanyId;
+        break;
+      case 'companyName':
+        rv = SortByPropertyEnum.CompanyName;
+        break;
+      case 'companyStatus':
+        rv = SortByPropertyEnum.CompanyStatus;
+        break;
+      case 'companyType':
+        rv = SortByPropertyEnum.CompanyHierarchyLevel;
+        break;
+    }
+
+    return rv;
   }
 }

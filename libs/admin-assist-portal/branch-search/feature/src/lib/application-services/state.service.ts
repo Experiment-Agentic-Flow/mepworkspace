@@ -3,6 +3,7 @@ import { CompanySearchResults, CompanySummary, SearchDistributorBranches } from 
 
 export abstract class StateService {
   abstract isSearchDistributorBranchesFailure$: Observable<void>;
+  abstract companySearchRequest$: Observable<SearchDistributorBranches>;
   abstract companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
 
   abstract searchDistributorBranches(request: SearchDistributorBranches);

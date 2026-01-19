@@ -9,7 +9,7 @@
         </div>
         
         <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
-        <mep-grid-pagination [totalItems]="totalItems" [totalPages]="totalPages"></mep-grid-pagination>
+        <mep-grid-pagination [totalItems]="totalItems" [totalPages]="totalPages" (pageChangeEvent)="onPageChange($event)" (pageSizeChangeEvent)="onPageSizeChange($event)"></mep-grid-pagination>
     </div>
 </div>
 

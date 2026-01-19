@@ -194,7 +194,7 @@ export class BranchSearchGridColumnDefinition {
       name: 'status',
       minWidth: 100,
       visible: true,
-      allowSorting: false,
+      allowSorting: true,
       allowResizing: true,
       allowFiltering: false,
       allowReordering: true,
