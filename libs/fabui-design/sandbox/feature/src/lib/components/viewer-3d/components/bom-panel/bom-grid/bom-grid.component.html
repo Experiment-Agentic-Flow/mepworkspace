@@ -30,12 +30,26 @@
             
             <!-- Link to 3D Toggle -->
             <div class="option-group">
-              <label class="option-label">Link to 3D</label>
-              <modus-wc-switch
-                size="sm"
-                [checked]="autoSelectEnabled"
-                (switchClick)="onAutoSelectToggle($event)">
-              </modus-wc-switch>
+              <div 
+                class="link-to-3d-content"
+                (mouseenter)="onLinkTo3DMouseEnter()"
+                (mouseleave)="onLinkTo3DMouseLeave()">
+                <modus-wc-tooltip 
+                  #linkTo3DTooltip
+                  text="Link the selection to the 3d object selection"
+                  variant="toolbar"
+                  position="right"
+                  [disabled]="true">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <label class="option-label">Link to 3D</label>
+                    <modus-wc-switch
+                      size="sm"
+                      [checked]="autoSelectEnabled"
+                      (switchClick)="onAutoSelectToggle($event)">
+                    </modus-wc-switch>
+                  </div>
+                </modus-wc-tooltip>
+              </div>
             </div>
             
             <!-- Column Chooser Button -->

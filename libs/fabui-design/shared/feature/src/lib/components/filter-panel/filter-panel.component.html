@@ -38,7 +38,7 @@
             [options]="section.options"
             [selectedValues]="section.selectedValues"
             [showSearch]="section.showSearch ?? (section.options.length > 15)"
-            [expanded]="section.expanded ?? true"
+            [expanded]="section.expanded ?? false"
             (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
             (selectAll)="onSectionSelectAll(section.id, true)"
             (deselectAll)="onSectionSelectAll(section.id, false)">

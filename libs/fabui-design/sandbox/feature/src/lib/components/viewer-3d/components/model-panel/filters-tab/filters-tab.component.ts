@@ -400,7 +400,7 @@ export class FiltersTabComponent {
         options: this.disciplineOptions(),
         selectedValues: state.disciplines,
         showSearch: this.disciplineOptions().length > 15,
-        expanded: true,
+        expanded: false,
         visible: true
       });
     }
@@ -413,7 +413,7 @@ export class FiltersTabComponent {
         options: this.categoryOptions(),
         selectedValues: state.categories,
         showSearch: this.categoryOptions().length > 15,
-        expanded: true,
+        expanded: false,
         visible: true
       });
     }
@@ -426,7 +426,7 @@ export class FiltersTabComponent {
         options: this.statusOptions(),
         selectedValues: state.statuses,
         showSearch: this.statusOptions().length > 15,
-        expanded: true,
+        expanded: false,
         visible: true
       });
     }
@@ -439,7 +439,7 @@ export class FiltersTabComponent {
         options: this.workPackageOptions(),
         selectedValues: this.selectedWorkPackageValues(),
         showSearch: this.workPackageOptions().length > 15,
-        expanded: true,
+        expanded: false,
         visible: true,
         unassignedValue: '__unassigned__',
         includeUnassigned: state.includeUnassignedWorkPackage
@@ -454,7 +454,7 @@ export class FiltersTabComponent {
         options: this.assemblyOptions(),
         selectedValues: this.selectedAssemblyValues(),
         showSearch: this.assemblyOptions().length > 15,
-        expanded: true,
+        expanded: false,
         visible: true,
         unassignedValue: '__unassigned__',
         includeUnassigned: state.includeUnassignedAssembly

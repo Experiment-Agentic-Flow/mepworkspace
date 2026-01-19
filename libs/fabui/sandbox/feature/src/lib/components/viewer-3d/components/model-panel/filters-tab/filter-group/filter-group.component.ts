@@ -212,7 +212,7 @@ export class FilterGroupComponent {
   readonly selectionChanged = output<string[]>();
   
   // Local state
-  expanded = signal(true);
+  expanded = signal(false);
   searchTerm = signal('');
   
   // Computed: Selected count

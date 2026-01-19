@@ -201,6 +201,12 @@ $danger-color: #da212c;
       display: flex;
       align-items: center;
     }
+    
+    .link-to-3d-content {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
   }
   
   .option-label {
@@ -210,6 +216,7 @@ $danger-color: #da212c;
     white-space: nowrap;
     line-height: 20px; // Match switch height for proper vertical alignment
   }
+  
   
   
   // Collapse toggle button

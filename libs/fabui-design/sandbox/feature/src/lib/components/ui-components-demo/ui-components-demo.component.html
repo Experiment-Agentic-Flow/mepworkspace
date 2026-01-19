@@ -782,6 +782,27 @@
         </modus-wc-tooltip>
       </div>
     </div>
+    
+    <div class="demo-group">
+      <h3>Variants</h3>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 2rem;">
+        <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Default Variant</span>
+          <modus-wc-tooltip text="Default tooltip with dark background" position="top" variant="default">
+            <modus-wc-button color="primary" variant="outlined" size="md">Hover me</modus-wc-button>
+          </modus-wc-tooltip>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Toolbar Variant</span>
+          <modus-wc-tooltip text="Toolbar tooltip with light background" position="top" variant="toolbar">
+            <modus-wc-button color="primary" variant="outlined" size="md">Hover me</modus-wc-button>
+          </modus-wc-tooltip>
+        </div>
+      </div>
+      <p style="margin-top: 1rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79); font-size: 0.875rem;">
+        The toolbar variant uses a light gray background with dark text, matching the style used in toolbar tooltips.
+      </p>
+    </div>
   </div>
   }
 

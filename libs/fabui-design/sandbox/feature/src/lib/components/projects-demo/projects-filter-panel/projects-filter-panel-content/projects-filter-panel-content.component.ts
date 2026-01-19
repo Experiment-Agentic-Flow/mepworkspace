@@ -58,7 +58,7 @@ export class ProjectsFilterPanelContentComponent {
         { value: ProjectStatus.Completed, label: 'Completed', count: statusCounts[ProjectStatus.Completed] || 0 },
       ],
       selectedValues: this.filterState()[`status`] || (filterState?.selectedStatus && filterState.selectedStatus !== 'all' ? [filterState.selectedStatus] : []),
-      expanded: true
+      expanded: false
     });
     
     // Priority Filter
@@ -73,7 +73,7 @@ export class ProjectsFilterPanelContentComponent {
         { value: ProjectPriority.Critical, label: 'Critical', count: priorityCounts[ProjectPriority.Critical] || 0 },
       ],
       selectedValues: this.filterState()[`priority`] || (filterState?.selectedPriority && filterState.selectedPriority !== 'all' ? [filterState.selectedPriority] : []),
-      expanded: true
+      expanded: false
     });
     
     // Project Type Filter

@@ -1,7 +1,7 @@
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, effect } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, OnInit, OnDestroy, ViewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
 import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
@@ -21,12 +21,14 @@ import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
     ModusWcChipComponent,
+    ModusWcTooltipComponent,
   ],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
 })
-export class BomGridComponent implements OnInit {
+export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
+  @ViewChild('linkTo3DTooltip', { static: false }) linkTo3DTooltip?: ModusWcTooltipComponent;
   
   // Inputs
   @Input() set items(value: BOMItem[]) {
@@ -66,6 +68,10 @@ export class BomGridComponent implements OnInit {
   @Output() itemsSelected = new EventEmitter<BOMItem[]>();
   @Output() autoSelectToggled = new EventEmitter<boolean>();
   @Output() exportRequested = new EventEmitter<'csv' | 'excel'>();
+  
+  // Tooltip state for "Link to 3D" toggle
+  linkTo3DTooltipVisible = signal(false);
+  private linkTo3DTooltipTimeout: ReturnType<typeof setTimeout> | null = null;
   @Output() createAssemblyRequested = new EventEmitter<BOMItem[]>();
   @Output() createWorkPackageRequested = new EventEmitter<BOMItem[]>();
   @Output() dataLoadCountChanged = new EventEmitter<number>();
@@ -586,6 +592,46 @@ export class BomGridComponent implements OnInit {
     const checked = event?.detail?.checked ?? event?.target?.checked ?? !this.autoSelectEnabled;
     this.autoSelectEnabled = checked; // Update local state
     this.autoSelectToggled.emit(checked);
+  }
+  
+  // Hover explanation handlers for "Link to 3D" toggle
+  onLinkTo3DMouseEnter(): void {
+    // Clear any existing timeout
+    if (this.linkTo3DTooltipTimeout) {
+      clearTimeout(this.linkTo3DTooltipTimeout);
+    }
+    
+    // Show hover explanation after 2 seconds (2000ms) - similar to toolbar
+    this.linkTo3DTooltipTimeout = setTimeout(() => {
+      this.linkTo3DTooltipVisible.set(true);
+      // Enable and manually show the tooltip after delay
+      if (this.linkTo3DTooltip) {
+        // Use setTimeout to ensure the tooltip component has processed the disabled change
+        setTimeout(() => {
+          this.linkTo3DTooltip!.manualShow();
+        }, 0);
+      }
+    }, 2000);
+  }
+  
+  onLinkTo3DMouseLeave(): void {
+    // Clear timeout and hide hover explanation
+    if (this.linkTo3DTooltipTimeout) {
+      clearTimeout(this.linkTo3DTooltipTimeout);
+      this.linkTo3DTooltipTimeout = null;
+    }
+    this.linkTo3DTooltipVisible.set(false);
+    // Manually hide the tooltip
+    if (this.linkTo3DTooltip) {
+      this.linkTo3DTooltip.manualHide();
+    }
+  }
+  
+  ngOnDestroy(): void {
+    // Clean up hover explanation timeout on destroy
+    if (this.linkTo3DTooltipTimeout) {
+      clearTimeout(this.linkTo3DTooltipTimeout);
+    }
   }
   
   onDataLoadCountChange(event: any): void {
