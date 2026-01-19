@@ -243,6 +243,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     spyOn(subject, 'linkAnnotationGroup').and.callThrough();
 
-    expect(subject.linkAnnotationGroup).toThrow('linkAnnotationGroup is not implemented');
+    expect(subject.linkAnnotationGroup).toThrowError('linkAnnotationGroup is not implemented');
   });
 });
