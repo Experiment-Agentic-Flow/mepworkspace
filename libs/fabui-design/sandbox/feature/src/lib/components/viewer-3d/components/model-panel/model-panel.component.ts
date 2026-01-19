@@ -53,8 +53,12 @@ import { BomPanelComponent } from '../bom-panel/bom-panel.component';
               <fabui-model-panel-content
                 #content
                 [activeView]="activeView()"
+                [modelVisibility]="modelVisibilityState()"
+                [modelLoading]="modelLoadingState()"
                 (closeRequested)="onCloseRequested()"
                 (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
+                (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
+                (modelLoadingStateChanged)="modelLoadingState.set($event)"
                 (projectSelected)="projectSelected.emit($event)" />
             } @else {
               <fabui-bom-panel
@@ -227,6 +231,14 @@ export class ModelPanelComponent implements AfterViewInit {
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(374);
   
+  // Model visibility states - lifted to panel level to persist across view switches
+  // (modelId -> visible)
+  modelVisibilityState = signal<Map<string, boolean>>(new Map());
+  
+  // Loading states for each model - lifted to panel level to persist across view switches
+  // (modelId -> isLoading)
+  modelLoadingState = signal<Map<string, boolean>>(new Map());
+  
   // Computed transform based on panel state and width
   // When closed: offset by panel width so toolbar stays at 0px from edge
   slideTransform = computed(() => {
@@ -307,7 +319,9 @@ export class ModelPanelComponent implements AfterViewInit {
     const actions: SidePanelHeaderAction[] = [];
     
     // For BOM view, add detach and refresh buttons
-    if (this.activeView() === 'bom' && this.bomComponent && !this.bomComponent.isDetached()) {
+    // Note: bomComponent may not be available during initial computed run,
+    // but will be available when user clicks the action
+    if (this.activeView() === 'bom') {
       actions.push({
         icon: 'window_dock_undock',
         title: 'Open in new window',
@@ -470,13 +484,15 @@ export class ModelPanelComponent implements AfterViewInit {
     }
   }
 
-  // Delegate methods to content component for backward compatibility
+  // Model visibility and loading state - now managed at panel level for persistence
   get modelVisibility() {
-    return this.contentComponent?.modelVisibility ?? signal(new Map());
+    return this.modelVisibilityState;
   }
 
   setModelLoading(modelId: string, isLoading: boolean): void {
-    this.contentComponent?.setModelLoading(modelId, isLoading);
+    const newLoadingMap = new Map(this.modelLoadingState());
+    newLoadingMap.set(modelId, isLoading);
+    this.modelLoadingState.set(newLoadingMap);
   }
 
   openAssembliesTab(): void {
