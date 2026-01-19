@@ -11,6 +11,7 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   selector: 'mep-typical-dropdown',
   templateUrl: './typical-dropdown.component.html',
   styleUrl: './typical-dropdown.component.scss',
+  standalone: true,
   imports: [CommonModule, DxDropDownButtonModule, TypicalSelectionBaseComponent],
 })
 export class TypicalDropdownComponent {
@@ -31,8 +32,8 @@ export class TypicalDropdownComponent {
     this.dropDownButton.instance.close();
   }
 
-  onItemClick(e: any) {
-    this.typicalsApiService.addItemsToTypical(e.itemData.id.toString(), this.itemIdsToAdd);
+  onItemClick(e: number) {
+    this.typicalsApiService.addItemsToTypical(e.toString(), this.itemIdsToAdd);
     this.dropDownButton.instance.close();
   }
 
