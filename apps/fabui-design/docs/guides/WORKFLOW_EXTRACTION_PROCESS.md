@@ -18,6 +18,9 @@
 8. [Quality Assurance](#quality-assurance)
 9. [Troubleshooting](#troubleshooting)
 
+**Related Guides:**
+- [Gherkin Syntax Guide](./GHERKIN_SYNTAX_GUIDE.md) - Quick reference for Gherkin syntax and best practices
+
 ---
 
 ## Overview
@@ -52,7 +55,9 @@ flowchart TD
     
     subgraph extract [Extraction Phase]
         D --> E[Group into Workflow Categories]
-        E --> F[Write Gherkin Scenarios]
+        E --> E1[Clean Up Code to Match UI]
+        E1 --> E2[Verify Implementation Completeness]
+        E2 --> F[Write Gherkin Scenarios]
         F --> G[Document Data Models]
         G --> H[Create Summary Table]
     end
@@ -61,12 +66,20 @@ flowchart TD
         H --> I[Quality Checklist Review]
         I --> J{Meets Standards?}
         J -->|No| F
-        J -->|Yes| K[Finalize Document]
+        J -->|Yes| K[Save to workflow-extractions folder]
+    end
+    
+    subgraph stories [User Story Generation]
+        K --> L[Group Related Scenarios]
+        L --> M[Define Personas]
+        M --> N[Write User Stories]
+        N --> O[Add Acceptance Criteria]
+        O --> P[Save User Stories Doc]
     end
     
     subgraph handoff [Handoff Phase]
-        K --> L[Deliver to Gemini Gem]
-        L --> M[Generate User Stories]
+        P --> Q[Deliver to Gemini Gem]
+        Q --> R[PRD Generation]
     end
 ```
 
@@ -75,6 +88,12 @@ flowchart TD
 ## Pre-Extraction Checklist
 
 Before starting the extraction, ensure you have:
+
+- [ ] **Running application (MANDATORY)**
+  - Dev server running (`nx serve fabui-design`)
+  - Feature accessible in browser
+  - You have visually verified each UI element exists
+  - **Do NOT rely solely on code - always verify in running app**
 
 - [ ] **Access to the codebase**
   - Component files (`.component.ts`, `.component.html`)
@@ -235,6 +254,8 @@ User selects item → selection = [item1]
 ---
 
 ## Scenario Writing Guidelines
+
+> **Quick Reference:** For detailed Gherkin syntax rules and examples, see the [Gherkin Syntax Guide](./GHERKIN_SYNTAX_GUIDE.md).
 
 ### Gherkin Structure
 
@@ -413,16 +434,32 @@ Each category:
 - ❌ Implementation details (code snippets, technical notes)
 - ❌ High-level flows (only granular scenarios)
 
+### Output Folder Structure
+
+**IMPORTANT:** All workflow extraction deliverables MUST be saved in the `workflow-extractions` folder:
+
+```
+apps/[app-name]/docs/
+└── workflow-extractions/
+    ├── README.md
+    ├── [FEATURE]_WORKFLOW_EXTRACTION.md
+    └── [FEATURE]_USER_STORIES.md
+```
+
+**Base Location:** `apps/[app-name]/docs/workflow-extractions/`
+
 ### File Naming
 
-**Format:** `[FEATURE]_WORKFLOW_EXTRACTION.md`
+| Document Type | Format | Example |
+|--------------|--------|---------|
+| Workflow Extraction | `[FEATURE]_WORKFLOW_EXTRACTION.md` | `BOM_WORKFLOW_EXTRACTION.md` |
+| User Stories | `[FEATURE]_USER_STORIES.md` | `BOM_USER_STORIES.md` |
 
 **Examples:**
-- `BOM_WORKFLOW_EXTRACTION.md`
-- `ASSEMBLY_CREATION_WORKFLOW_EXTRACTION.md`
-- `WORK_PACKAGE_MANAGEMENT_WORKFLOW_EXTRACTION.md`
-
-**Location:** `apps/[app-name]/docs/`
+- `workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`
+- `workflow-extractions/BOM_USER_STORIES.md`
+- `workflow-extractions/ASSEMBLY_CREATION_WORKFLOW_EXTRACTION.md`
+- `workflow-extractions/WORK_PACKAGE_MANAGEMENT_WORKFLOW_EXTRACTION.md`
 
 ---
 
@@ -472,6 +509,89 @@ Use the template file for consistent structure:
 
 ---
 
+## Step 5: Verify Implementation Completeness
+
+**CRITICAL:** Before documenting a feature, you MUST verify it in the **RUNNING APPLICATION**, not just by reading code. Code can exist but not be visible in the actual UI.
+
+### Step 5a: Run the Application (MANDATORY)
+
+1. **Start the dev server**
+   ```bash
+   nx serve fabui-design
+   ```
+
+2. **Navigate to the feature being documented**
+   - Open the feature in the browser
+   - Visually confirm each UI element you plan to document actually appears
+
+3. **Verify each UI element exists in the running app**
+   - If a UI element exists in code but NOT in the running app, **do NOT document it**
+   - Code may be hidden by CSS, conditional rendering, or feature flags
+   - Only document what users can actually see and interact with
+
+### Step 5b: Check Code Quality
+
+1. **Look for placeholder implementations**
+   - Check for `// TODO:` comments in event handlers
+   - Check for `alert()` calls that are the only implementation
+   - Verify handlers don't just log to console (`console.log()` only)
+   - Ensure click handlers have actual business logic
+
+2. **Verify feature completeness**
+   - Click handlers should trigger real functionality (dialogs, API calls, state changes)
+   - Not just show alerts or log messages
+   - Features should be testable and observable
+
+### What to Exclude
+
+- ❌ **UI elements that exist in code but are NOT visible in the running app**
+- ❌ UI elements with only `alert()` implementations
+- ❌ Handlers with `// TODO: Implement` comments
+- ❌ Placeholder features that don't actually work
+- ❌ Buttons that exist in UI but have no real functionality
+- ❌ Features hidden by CSS (`display: none`, `visibility: hidden`)
+
+### What to Include
+
+- ✅ **Only features visible and functional in the running application**
+- ✅ UI elements that trigger real business logic
+- ✅ Features that provide observable outcomes
+- ✅ Complete workflows that users can actually use
+
+### Examples
+
+**Exclude (code exists but not visible in UI):**
+```html
+<!-- This may be in the template but hidden by CSS or conditional rendering -->
+<div class="summary-bar">
+  <span>{{ summary().totalItems }}</span>
+</div>
+```
+
+**Exclude (placeholder implementation):**
+```typescript
+onCreateAssemblyRequested(items: BOMItem[]): void {
+  console.log('Create assembly from items:', items);
+  // TODO: Implement assembly creation dialog
+  alert(`Create assembly from ${items.length} selected items`);
+}
+```
+
+**Include (visible and functional):**
+```typescript
+exportToCSV(): void {
+  const csv = this.generateCSV(this.filteredItems());
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `bom-export-${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
+}
+```
+
+---
+
 ## Quality Assurance
 
 ### Pre-Submission Checklist
@@ -507,6 +627,140 @@ Before handing off to the Gemini gem, verify:
 2. **Peer Review:** Have a developer review for technical accuracy
 3. **PM Review:** Have a PM review for completeness and clarity
 4. **Final Check:** Verify all scenarios are testable and observable
+
+---
+
+## User Story Generation (Final Step - Step 8)
+
+After completing and reviewing the workflow extraction, generate user stories.
+
+### Step 1: Group Related Scenarios
+
+Combine 1-7 related scenarios into a single user story:
+- Scenarios that support the same user goal
+- Scenarios that are sequential steps in a workflow
+- Scenarios that cover variations of the same action
+
+**Example:**
+- Scenarios 6.1-6.7 (Select BOM Items) → US-12: Select BOM Items
+
+### Step 2: Define Personas
+
+Identify who performs each set of actions:
+
+| Persona | Description | Typical Goals |
+|---------|-------------|---------------|
+| Project Manager | Oversees project planning | Review data, organize materials, export reports |
+| VDC Designer | Works with 3D models | Verify BOM against models, spatial verification |
+| Shop Floor Worker | Executes fabrication tasks | Track progress, view pick lists |
+| Field Installer | Installs at job site | View installation data, report issues |
+
+### Step 3: Write User Stories
+
+Use this format:
+
+```markdown
+### US-X: [Story Title]
+
+**As a** [Persona]  
+**I want to** [Action/Goal]  
+**So that** [Benefit/Outcome]
+
+**Acceptance Criteria:**
+- [ ] [Criterion from GIVEN/WHEN/THEN]
+- [ ] [Another criterion]
+
+**Related Scenarios:** X.Y, X.Z
+```
+
+### Step 4: Extract Acceptance Criteria
+
+Convert Gherkin scenarios to acceptance criteria:
+
+**From Scenario:**
+```gherkin
+GIVEN the BOM panel is open with items loaded
+WHEN I click the "Export" button
+THEN a CSV file is downloaded
+AND the filename includes a date stamp
+```
+
+**To Acceptance Criteria:**
+- [ ] When I click the "Export" button, a CSV file is downloaded
+- [ ] The filename includes a date stamp (e.g., "bom-export-2026-01-19.csv")
+
+### Step 5: Categorize Stories
+
+Group user stories by functional area:
+
+1. **Viewing & Display** - Opening, viewing, displaying
+2. **Search & Discovery** - Finding items
+3. **Filtering & Organization** - Narrowing data
+4. **Data Organization** - Grouping, sorting
+5. **Selection & Actions** - Selecting for actions
+6. **Customization** - Configuring UI
+7. **Integration** - Cross-system sync
+8. **Data Export** - Exporting data
+9. **Workflow Actions** - Creating entities
+10. **User Experience** - State, persistence
+
+### Step 6: Assign Priority
+
+- **High** - Core functionality for basic operation
+- **Medium** - Enhances productivity
+- **Low** - Nice-to-have improvements
+
+### Step 7: Create Summary Table
+
+```markdown
+| # | User Story | Persona | Priority | Scenarios |
+|---|------------|---------|----------|-----------|
+| US-1 | View BOM Panel | Project Manager | High | 1 |
+| US-2 | Search Items | Project Manager | High | 2 |
+...
+| **Total** | | | | **47** |
+```
+
+### User Stories Document Structure
+
+```markdown
+# [Feature] User Stories
+
+**Generated From:** `[FEATURE]_WORKFLOW_EXTRACTION.md`  
+**Date:** [Date]  
+**Total Scenarios:** [Count]  
+**User Stories:** [Count]
+
+---
+
+## Table of Contents
+[Categories with links]
+
+---
+
+## [Category 1]
+
+### US-1: [Title]
+[Story content]
+
+---
+
+## Summary
+[Summary table]
+
+---
+
+## Personas
+[Persona definitions]
+```
+
+### Output Location
+
+Save user stories to: `apps/[app-name]/docs/workflow-extractions/[FEATURE]_USER_STORIES.md`
+
+### Example
+
+See: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
 
 ---
 
@@ -556,10 +810,11 @@ Before handing off to the Gemini gem, verify:
 
 ## Additional Resources
 
+- **Gherkin Syntax Guide:** `apps/fabui-design/docs/guides/GHERKIN_SYNTAX_GUIDE.md` - Quick reference for Gherkin syntax
 - **Cursor Rule:** `apps/fabui-design/.cursor/rules/workflow-extraction.mdc`
+- **Cursor Instructions:** `apps/fabui-design/.cursor/rules/workflow-extraction-instructions.mdc`
 - **Template:** `docs/templates/WORKFLOW_EXTRACTION_TEMPLATE.md`
-- **Example:** `apps/fabui-design/docs/BOM_WORKFLOW_EXTRACTION.md`
-- **GitHub Instructions:** `.github/instructions/workflow-extraction.instructions.md`
+- **Example:** `apps/fabui-design/docs/workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`
 
 ---
 
