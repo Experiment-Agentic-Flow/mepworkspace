@@ -8,8 +8,18 @@
             </modus-wc-tooltip>
         </div>
         
-        <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
-        <mep-grid-pagination [totalItems]="totalItems" [totalPages]="totalPages" (pageChangeEvent)="onPageChange($event)" (pageSizeChangeEvent)="onPageSizeChange($event)"></mep-grid-pagination>
+        <mep-grid 
+          [gridOptions]="gridOptions" 
+          [isLoadPanelDisabled]="true">
+        </mep-grid>
+
+        <mep-grid-pagination 
+          *ngIf="totalItems > 0"
+          [totalItems]="totalItems" 
+          [totalPages]="totalPages" 
+          (pageChangeEvent)="onPageChange($event)" 
+          (pageSizeChangeEvent)="onPageSizeChange($event)">
+        </mep-grid-pagination>
     </div>
 </div>
 
