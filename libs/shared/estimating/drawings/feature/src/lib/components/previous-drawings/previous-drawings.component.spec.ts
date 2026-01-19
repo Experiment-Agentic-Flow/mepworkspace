@@ -5,13 +5,13 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
-import { DownloadDrawingsComponent } from '../download-drawings/download-drawings.component';
 
 validateDevExtremeLicense();
 
@@ -34,7 +34,7 @@ describe('PreviousDrawingsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         PreviousDrawingsComponent,
-        MockComponent(DownloadDrawingsComponent),
+        MockComponent(ExportDrawingsComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(MEPGridComponent),

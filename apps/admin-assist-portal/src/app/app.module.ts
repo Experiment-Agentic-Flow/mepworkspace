@@ -34,6 +34,7 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
 import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
 import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
 import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
+import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -66,6 +67,10 @@ import { AdminAssistStateService } from "./module-services/admin-assist-state.se
     },
     { 
       provide: BranchSearchStateServiceInterface, 
+      useExisting: AdminAssistStateService 
+    }, 
+    {
+      provide: TransitionStateServiceInterface,
       useExisting: AdminAssistStateService 
     }
   ],
