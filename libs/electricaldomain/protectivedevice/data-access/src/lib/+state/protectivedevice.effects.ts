@@ -7,17 +7,17 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { AptrinsicService } from '../../../../../../shared/platform/gainsight/util/src';
 import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
+import { getClientApplicationName } from '../../../../../common/data-access/src/lib/common.functions';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { UiConfigReaderService } from '../../../../../common/directives/src/lib/services/uiconfigreader.services';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
-import { getClientApplicationName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Injectable()
 export class ProtectivedeviceEffects {
