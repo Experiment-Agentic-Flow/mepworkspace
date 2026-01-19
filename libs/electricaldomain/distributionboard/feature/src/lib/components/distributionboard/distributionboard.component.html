@@ -1,69 +1,71 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
-    <div style="width:100%">
-        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-            <span class="common-toolbar-text">{{t('distributionboard.window.headerTitle')}}</span>
-            <span class="common-toolbar-spacer"></span>
-        </mat-toolbar>
-    </div>
-    <div class="common-contentarea" style="width:100%">
-        <mat-sidenav-container class="common-side-nav-container">
-            <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav">
-                <mat-nav-list>
-                    <mat-list-item routerLink="details" 
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']"
-                        >
-                        <span [ngClass]="{ 'error':  hasDetailsValidationErrorsSignal() }">
-                            {{t('distributionboard.navigation.details')}}
+@if (distributionBoard$ | async; as distributionBoard) {
+    <div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
+        <div style="width:100%">
+            <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+                <span class="common-toolbar-text">{{t('distributionboard.window.headerTitle')}}</span>
+                <span class="common-toolbar-spacer"></span>
+            </mat-toolbar>
+        </div>
+        <div class="common-contentarea" style="width:100%">
+            <mat-sidenav-container class="common-side-nav-container">
+                <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav" [disableClose]="true">
+                    <mat-nav-list>
+                        <mat-list-item routerLink="details" 
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']"
+                            >
+                            <span [ngClass]="{ 'error':  hasDetailsValidationErrorsSignal() }">
+                                {{t('distributionboard.navigation.details')}}
+                            </span>
+                        </mat-list-item>
+                        <mat-list-item routerLink="boardloadingmethod" 
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']"
+                            >
+                            <span [ngClass]="{ 'error':  hasBoardLoadingMethodValidationErrorsSignal() }">
+                                {{t('distributionboard.navigation.boardLoadingMethod')}}
+                            </span>
+                        </mat-list-item>
+                        <mat-list-item  *uiconfig="'distributionboard.navigation.protection'" 
+                            routerLink="incomerprotection" 
+                            queryParamsHandling="merge"
+                            class="common-nav-list-item"
+                            [routerLinkActive]="['is-active']"
+                            >
+                            {{t('distributionboard.navigation.incomerProtection')}}
+                        </mat-list-item>
+                    </mat-nav-list>
+                </mat-sidenav>
+            
+                <mat-sidenav-content opened="true" class="common-side-nav-content">
+                    <router-outlet></router-outlet>
+                </mat-sidenav-content>
+            </mat-sidenav-container>
+        
+            <!-- Border -->
+            <!-- <div class="common-border"></div> -->
+        </div>
+        <div class="common-footer">
+            <div class="common-footer-button-container">
+                <button id="applyDistributionBoardChanges" class="common-footer-button" style="width: 100%;" 
+                (click)="saveDb(distributionBoard)" 
+                [disabled]="!isApplyEnabledSignal()"
+                (mouseenter)="onMouseOverApply()"
+                (mouseleave)="onMouseOutApply()">
+            
+                    @if (isApplying$ | async) {
+                        <span>
+                            <modus-spinner color="white" size=".5rem"></modus-spinner>
+                            &nbsp;{{t('distributionboard.window.applyingState')}}...
                         </span>
-                    </mat-list-item>
-                    <mat-list-item routerLink="boardloadingmethod" 
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']"
-                        >
-                        <span [ngClass]="{ 'error':  hasBoardLoadingMethodValidationErrorsSignal() }">
-                            {{t('distributionboard.navigation.boardLoadingMethod')}}
-                        </span>
-                    </mat-list-item>
-                    <mat-list-item  *uiconfig="'distributionboard.navigation.protection'" 
-                        routerLink="incomerprotection" 
-                        queryParamsHandling="merge"
-                        class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']"
-                        >
-                        {{t('distributionboard.navigation.incomerProtection')}}
-                    </mat-list-item>
-                </mat-nav-list>
-            </mat-sidenav>
-
-            <mat-sidenav-content opened="true" class="common-side-nav-content">
-                <router-outlet></router-outlet>
-            </mat-sidenav-content>
-        </mat-sidenav-container>
-
-        <!-- Border -->
-        <!-- <div class="common-border"></div> -->
-    </div>
-    <div class="common-footer">
-        <div class="common-footer-button-container">
-            <button id="applyDistributionBoardChanges" class="common-footer-button" style="width: 100%;" 
-            (click)="saveDb()" 
-            [disabled]="!isApplyEnabledSignal()"
-            (mouseenter)="onMouseOverApply()"
-            (mouseleave)="onMouseOutApply()">
-
-                @if (isApplying$ | async) {
-                    <span>
-                        <modus-spinner color="white" size=".5rem"></modus-spinner>
-                        &nbsp;{{t('distributionboard.window.applyingState')}}...
-                    </span>
-                }
-                @else {
-                    <span>{{t('distributionboard.window.applyBtn')}}</span>
-                }
-            </button>
+                    }
+                    @else {
+                        <span>{{t('distributionboard.window.applyBtn')}}</span>
+                    }
+                </button>
+            </div>
         </div>
     </div>
-</div>
+}

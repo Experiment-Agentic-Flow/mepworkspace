@@ -12,6 +12,7 @@ import {
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
   AnnotationSplitProcessor,
+  AutoBranchingManager,
   CanvasManager,
   ContextEventsProcessor,
   ContextInfo,
@@ -47,6 +48,7 @@ export class CanvasContextMenuComponent {
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
+    private autoBranchingManager: AutoBranchingManager,
     private canvasManager: CanvasManager,
     private contextEventsProcessor: ContextEventsProcessor,
     private contextProcessor: ContextProcessor,
@@ -212,7 +214,8 @@ export class CanvasContextMenuComponent {
     }
 
     const endPoints = this.sharedGraphicalTakeoffFacade.endPoints();
-    const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && x.id).filter((id) => Boolean(id));
+    const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && (x.id as string)).filter((id) => Boolean(id));
+
     const notSelectedEndPoints = endPoints.filter((ep) => !selectedObjectIds.includes(ep.annotationId));
 
     const connectToEndpointItem: ContextMenuItem = {
@@ -220,7 +223,6 @@ export class CanvasContextMenuComponent {
       text: this.translocoService.translate(`${featureScopeName}.contextMenu.connectToEndpoint`),
       callback: () => {},
     };
-
     if (notSelectedEndPoints.length > 0) {
       const endpointsItems: ContextMenuItem[] = [
         {
@@ -231,11 +233,19 @@ export class CanvasContextMenuComponent {
         },
       ];
 
+      const { lastContextMenuPointer } = contextInfo.objects.find((obj) => obj.lastContextMenuPointer);
+
       endpointsItems.push(
         ...notSelectedEndPoints.map((endPoint) => ({
           id: `connectToEndpoint-${endPoint.annotationId}`,
           text: endPoint.name,
-          callback: () => {},
+          callback: () => {
+            this.autoBranchingManager.connectPointsToEndpoint(
+              selectedObjectIds,
+              endPoint.annotationId,
+              lastContextMenuPointer
+            );
+          },
         }))
       );
 
@@ -245,11 +255,17 @@ export class CanvasContextMenuComponent {
         id: 'selectOnDrawing',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.selectOnDrawing`),
         iconClass: 'select-icon',
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.activateSelectEndpointMode(selectedObjectIds);
+        },
       });
       endpointsItems.push({
         id: 'newEndpoint',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.newEndpoint`),
         iconClass: 'new-endpoint-icon',
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing(selectedObjectIds);
+        },
       });
 
       connectToEndpointItem.items = endpointsItems;

@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+mep-grid {
+  min-height: 0;
+  overflow: hidden;
+}
+
+:host ::ng-deep #costAllocationGrid {
+  #noDataInfographic {
+    left: 40%;
+    top: 45%;
+
+    .infographic-content {
+      padding: 28px;
+      width: 460px;
+    }
+
+    .infographic-title {
+      margin-bottom: 15px;
+    }
+
+    .infographic-message {
+      text-align: center;
+    }
+  }
+}

@@ -223,7 +223,7 @@ cat .cursor/rules/fabui-architecture.mdc
 
 ### ⭐ Critical Rules for FAB UI
 
-1. **[FAB UI Architecture](./rules/fabui-architecture.mdc)** - Code goes in `libs/fabui/learning/`
+1. **[FAB UI Architecture](./rules/fabui-architecture.mdc)** - Code goes in `libs/fabui/sandbox/`
 2. **[NgRx State Management](./rules/ngrx-state-management.mdc)** - Always use Facade
 3. **[Modus 2.0 Components](./rules/modus-2.0-components.mdc)** - Use `ModusWc*` components
 4. **[FAB UI Modern Patterns](./rules/fabui-modern-patterns.mdc)** - Real-world examples
@@ -239,7 +239,7 @@ cat .cursor/rules/fabui-architecture.mdc
 
 ### ✅ Always Do
 
-- ✅ Put code in `libs/fabui/learning/`
+- ✅ Put code in `libs/fabui/sandbox/`
 - ✅ Use NgRx Facade pattern
 - ✅ Use modern control flow
 - ✅ Use Modus 2.0 (`ModusWc*`)

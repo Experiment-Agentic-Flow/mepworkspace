@@ -1,32 +1,41 @@
-<dx-list
-  #listComponent
-  [dataSource]="drawings"
-  height="calc(100% - 15px)"
-  [searchEnabled]="true"
-  searchExpr="name"
-  selectionMode="single"
-  (onItemClick)="onDrawingSelected($event)"
-  [(selectedItems)]="selectedDrawings"
-  keyExpr="id"
->
-  <div *dxTemplate="let item of 'item'">
-    <div *ngIf="item?.hasAiSchedule" class="designations-indicator">
-      <div class="schedule-number"></div>
-    </div>
-    <img
-      *ngIf="item?.imagePath || item?.pngPath"
-      class="img-border"
-      [src]="item.thumbnailPath"
-      [ngStyle]="{ transform: 'rotate(' + item.rotation + 'deg)' }"
-      [ngClass]="[item.rotation % 180 === 0 ? 'img-fill' : 'img-rotated']"
-    />
-    <div class="name-and-page">
-      <div class="drawing-name" title="{{ item.name }}">
-        {{ item.name }}
+<ng-container *transloco="let t; read: 'schedules.scheduleReader'">
+  <dx-list
+    #listComponent
+    [dataSource]="drawings"
+    height="calc(100% - 15px)"
+    [searchEnabled]="true"
+    searchExpr="name"
+    [searchEditorOptions]="{ 
+      placeholder: t('search'),
+      inputAttr: { 'aria-label': t('search') } 
+    }"
+    selectionMode="single"
+    (onItemClick)="onDrawingSelected($event)"
+    [(selectedItems)]="selectedDrawings"
+    keyExpr="id"
+  >
+    <div *dxTemplate="let item of 'item'">
+      @if (item?.hasAiSchedule) {
+        <div class="designations-indicator">
+          <div class="schedule-number"></div>
+        </div>
+      }
+      @if (item?.imagePath || item?.pngPath) {
+        <img
+          class="img-border"
+          [src]="item.thumbnailPath"
+          [ngStyle]="{ transform: 'rotate(' + item.rotation + 'deg)' }"
+          [ngClass]="[item.rotation % 180 === 0 ? 'img-fill' : 'img-rotated']"
+        />
+      }
+      <div class="name-and-page">
+        <div class="drawing-name" title="{{ item.name }}">
+          {{ item.name }}
+        </div>
+        <div class="page-number">
+          {{ item.pageNumber > 0 ? item.pageNumber : '01' }}
+        </div>
       </div>
-      <div class="page-number">
-        {{ item.pageNumber > 0 ? item.pageNumber : '01' }}
-      </div>
     </div>
-  </div>
-</dx-list>
+  </dx-list>
+</ng-container>

@@ -15,8 +15,6 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract showPointText$: Observable<string>;
-  abstract showSegmentLength$: Observable<boolean>;
-  abstract showVerticalLength$: Observable<string>;
 
   abstract deleteDrawingOverlay(drawingOverlayId: string);
   abstract getDrawingOverlays(estimateId: string);

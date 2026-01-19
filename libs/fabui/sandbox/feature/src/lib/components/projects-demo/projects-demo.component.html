@@ -1,0 +1,1373 @@
+<!-- FAB-6: Enhanced Projects UI with granular feature flags -->
+<div class="page-container">
+  <!-- Fixed Header Container -->
+  <div class="fixed-header-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>{{ 'projects.title' | transloco }}</h1>
+          <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
+        </div>
+        <div class="header-actions">
+          @if (showAdvancedModal) {
+            <!-- FAB_6_ADVANCED_MODAL: Enhanced "New Project" button -->
+            <modus-wc-button
+              class="new-project-btn"
+              color="primary"
+              size="md"
+              variant="fill"
+              (buttonClick)="openCreateModal()">
+              <i class="modus-icons button-icon">add</i>
+              <span class="button-text">{{ 'projects.newProject' | transloco }}</span>
+            </modus-wc-button>
+          } @else {
+            <!-- Simple "Create Project" button (fallback) -->
+            <modus-wc-button
+              color="primary"
+              size="md"
+              (buttonClick)="openCreateModal()">
+              Create Project
+            </modus-wc-button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- FAB_6_STATS_CARDS: Stats Cards Section -->
+    @if (showStatsCards) {
+      @if (initialLoad() && loading()) {
+        <!-- Skeleton Stats Cards -->
+        <div class="stats-grid">
+          @for (skeleton of [1,2,3]; track skeleton) {
+            <div class="stat-card-wrapper">
+              <div class="stat-card skeleton-stat-card">
+                <div class="skeleton-stat-icon"></div>
+                <div class="stat-content">
+                  <div class="skeleton-stat-value"></div>
+                  <div class="skeleton-stat-label"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Actual Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card-wrapper">
+            <div class="stat-card">
+              <div class="stat-icon active">
+                <i class="modus-icons">check_circle</i>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ activeProjectsCount }}</div>
+                <div class="stat-label">{{ 'projects.activeProjects' | transloco }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card-wrapper">
+            <div class="stat-card">
+              <div class="stat-icon assemblies">
+                <i class="modus-icons">view_list</i>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ totalProjects() * 12 }}</div>
+                <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card-wrapper">
+            <div class="stat-card">
+              <div class="stat-icon completion">
+                <i class="modus-icons">check_circle</i>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ averageCompletion }}%</div>
+                <div class="stat-label">{{ 'projects.avgCompletion' | transloco }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
+    @if (showFiltersToolbar) {
+    <div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()">
+    <div class="filter-toolbar-main">
+      <!-- FAB_6_VIEW_TOGGLE: View Toggle -->
+      @if (showViewToggle) {
+      <div class="view-toggle-group">
+        <modus-wc-button
+          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Grid view"
+          (buttonClick)="onViewModeChange('grid')">
+          <i class="modus-icons">view_grid</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Compact list view"
+          (buttonClick)="onViewModeChange('list')">
+          <i class="modus-icons">view_list</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Table view"
+          (buttonClick)="onViewModeChange('table')">
+          <i class="modus-icons">table_chart</i>
+        </modus-wc-button>
+    </div>
+      }
+
+      <!-- Quick Search Input -->
+      <div class="search-input-wrapper">
+        <i class="modus-icons search-icon">search</i>
+        <modus-wc-text-input
+          placeholder="Search projects..."
+          [value]="searchTerm()"
+          (valueChange)="onSearchInputChange($event)"
+          (inputChange)="onSearchInputChange($event)">
+        </modus-wc-text-input>
+      </div>
+
+      <!-- Sort By - Hidden in table view as table has its own sorting -->
+      @if (viewMode() !== 'table') {
+        <div class="custom-dropdown">
+          <button
+            type="button"
+            class="filter-dropdown-trigger"
+            (click)="toggleSortDropdown()">
+            <i class="modus-icons trigger-icon">sort</i>
+            <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
+            <i class="modus-icons expand-icon">
+              @if (showSortDropdown()) {
+                expand_less
+              } @else {
+                expand_more
+              }
+            </i>
+          </button>
+          @if (showSortDropdown()) {
+            <div class="dropdown-menu">
+              @for (option of sortOptions; track option.value) {
+                <div
+                  class="dropdown-item"
+                  [class.selected]="sortBy() === option.value"
+                  (click)="selectSort(option.value)">
+                  {{ option.label }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Hide Completed Toggle -->
+      <div class="hide-completed-toggle">
+        <modus-wc-checkbox
+          label="Hide Completed"
+          [value]="hideCompleted()"
+          (inputChange)="toggleHideCompleted()">
+        </modus-wc-checkbox>
+      </div>
+
+      <!-- Project Count -->
+      <span class="count-text">
+        @if (totalProjects() > 0) {
+          Showing {{ filteredCount }} of {{ totalProjects() }} projects
+        } @else {
+          {{ filteredCount }} projects
+        }
+      </span>
+    </div>
+  </div>
+    }
+  </div>
+  <!-- End Fixed Header Container -->
+
+  <!-- Scrollable Content Area -->
+  <div class="scrollable-content">
+
+  <!-- Initial Loading with Skeleton -->
+  @if (initialLoad() && loading()) {
+    <!-- Grid View Skeleton -->
+    @if (viewMode() === 'grid') {
+      <div class="projects-grid">
+        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          <div class="skeleton-card">
+            <div class="skeleton-thumbnail"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-title"></div>
+              <div class="skeleton-text"></div>
+              <div class="skeleton-text short"></div>
+              <div class="skeleton-badges">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- List View Skeleton -->
+    @if (viewMode() === 'list') {
+      <div class="projects-grid list-view">
+        @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+          <div class="skeleton-list-card">
+            <div class="skeleton-list-thumbnail"></div>
+            <div class="skeleton-list-content">
+              <div class="skeleton-list-title"></div>
+              <div class="skeleton-list-text"></div>
+              <div class="skeleton-list-badges">
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+                <div class="skeleton-badge"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Table View Skeleton -->
+    @if (viewMode() === 'table') {
+      <div class="skeleton-table">
+        @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+          <div class="skeleton-table-row">
+            <div class="skeleton-table-cell small"></div>
+            <div class="skeleton-table-cell medium"></div>
+            <div class="skeleton-table-cell large"></div>
+            <div class="skeleton-table-cell medium"></div>
+            <div class="skeleton-table-cell small"></div>
+            <div class="skeleton-table-cell small"></div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Projects Grid/List/Table -->
+  @if (!initialLoad()) {
+    <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
+      <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
+        tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
+      </fabui-card>
+
+      <!-- Empty State -->
+      @if (filteredProjects().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-content">
+            <i class="modus-icons empty-state-icon">search</i>
+            <h3>No projects found</h3>
+            <p>Try reloading app or</p>
+            <modus-wc-button
+              color="primary"
+              size="sm"
+              variant="outlined"
+              (buttonClick)="openCreateModal()">
+              Create New Project
+            </modus-wc-button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Loading More - Show skeleton cards for next page -->
+    @if (loadingMore() && !initialLoad()) {
+      <!-- Grid View Skeleton -->
+      @if (viewMode() === 'grid') {
+        <div class="projects-grid">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="skeleton-card">
+              <div class="skeleton-thumbnail"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-title"></div>
+                <div class="skeleton-text"></div>
+                <div class="skeleton-text short"></div>
+                <div class="skeleton-badges">
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- List View Skeleton -->
+      @if (viewMode() === 'list') {
+        <div class="projects-grid list-view">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="skeleton-list-card">
+              <div class="skeleton-list-thumbnail"></div>
+              <div class="skeleton-list-content">
+                <div class="skeleton-list-title"></div>
+                <div class="skeleton-list-text"></div>
+                <div class="skeleton-list-badges">
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                  <div class="skeleton-badge"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Table View Skeleton -->
+      @if (viewMode() === 'table') {
+        <div class="skeleton-table">
+          @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+            <div class="skeleton-table-row">
+              <div class="skeleton-table-cell small"></div>
+              <div class="skeleton-table-cell medium"></div>
+              <div class="skeleton-table-cell large"></div>
+              <div class="skeleton-table-cell medium"></div>
+              <div class="skeleton-table-cell small"></div>
+              <div class="skeleton-table-cell small"></div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- All Loaded Message -->
+    @if (!hasMore() && projects().length > 0) {
+      <div class="all-loaded-message">
+        <span>All {{ totalProjects() }} projects loaded</span>
+      </div>
+    }
+  }
+
+  <!-- Trimble Connect Browser Section -->
+  <!-- TODO: Re-enable when TrimbleConnectService is available -->
+  <!-- <div class="trimble-connect-section">
+    <fabui-trimble-connect-browser></fabui-trimble-connect-browser>
+  </div> -->
+  </div>
+  <!-- End Scrollable Content -->
+</div>
+
+<!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
+@if (showAdvancedModal) {
+<!-- Create Project Modal - Custom Modus-style Modal -->
+<fabui-modal
+  [visible]="showCreateModal()"
+  title="{{ 'projects.createNewProject' | transloco }}"
+  subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
+  width="900px"
+  (closed)="closeCreateModal()"
+  [closeOnBackdropClick]="false">
+
+  <!-- Modal Body Content -->
+  <div class="modal-body-content">
+      <!-- Tabs -->
+      <div class="modal-tabs">
+        <button
+          class="tab-button"
+          [class.active]="activeTab() === 'quick'"
+          (click)="switchTab('quick')">
+          {{ 'projects.quickCreate' | transloco }}
+        </button>
+        <button
+          [disabled]="!this.dataAccessFacade.sandboxMode()"
+          class="tab-button"
+          [class.active]="activeTab() === 'advanced'"
+          (click)="switchTab('advanced')">
+          {{ 'projects.advanced' | transloco }} Settings
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+          <!-- Quick Create Tab -->
+          @if (activeTab() === 'quick') {
+            <div class="tab-content quick-create-content">
+              <!-- General -->
+              <div class="form-section">
+                <h3 class="section-title">General</h3>
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="Project Name"
+                    placeholder="Enter project name"
+                    [value]="newProject().name"
+                    [required]="true"
+                    [feedback]="validationErrors().name ? { level: 'error', message: validationErrors().name } : undefined"
+                    (inputChange)="onModusInputChange('name', $event)"
+                  ></modus-wc-text-input>
+                </div>
+
+                <!-- Project Number Components -->
+                <div class="form-row form-row-three">
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="Prefix"
+                      placeholder="Prefix"
+                      [value]="newProject().prefix || ''"
+                      (inputChange)="onModusInputChange('prefix', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="Sequence"
+                      placeholder="Sequence"
+                      [value]="newProject().sequence || ''"
+                      [required]="true"
+                      [feedback]="validationErrors().sequence ? { level: 'error', message: validationErrors().sequence } : undefined"
+                      (inputChange)="onModusInputChange('sequence', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="Suffix"
+                      placeholder="Suffix"
+                      [value]="newProject().suffix || ''"
+                      (inputChange)="onModusInputChange('suffix', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <modus-wc-text-input
+                    class="project-number-field"
+                    label="Project Number"
+                    placeholder="Auto-generated from prefix-sequence-suffix"
+                    [value]="projectNumber()"
+                    [disabled]="true"
+                  ></modus-wc-text-input>
+                </div>
+
+                <!-- Project Photo -->
+                @if (dataAccessFacade.sandboxMode()) {
+                <div class="form-field">
+                  <modus-wc-input-label>Project Photo</modus-wc-input-label>
+                  <div class="photo-upload-container">
+                    <div class="photo-placeholder">
+                      @if (newProject().photoUrl) {
+                        <img [src]="newProject().photoUrl" alt="Project photo" class="photo-preview" />
+                      } @else {
+                        <svg class="photo-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V5H19V19Z" fill="currentColor"/>
+                          <path d="M14.5 11L11 15.51L8.5 12.5L5 17H19L14.5 11Z" fill="currentColor"/>
+                        </svg>
+                      }
+                    </div>
+                    <input
+                      #photoFileInput
+                      type="file"
+                      accept="image/*"
+                      style="display: none"
+                      (change)="onPhotoSelected($event)" />
+                    <button type="button" class="upload-button" (click)="photoFileInput.click()">Upload</button>
+                  </div>
+                  <p class="field-helper-text">A photo helps team members recognize the project</p>
+                </div>
+                }
+
+                <!-- Start Date & End Date (Two-Column Grid) -->
+                <div class="form-row form-row-two">
+                  <div class="form-field">
+                    <modus-wc-date
+                      label="Start Date"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
+                      [required]="true"
+                      [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : undefined"
+                      (inputChange)="onModusDateChange('startDate', $event)"
+                    ></modus-wc-date>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-date
+                      label="End Date"
+					  [format]="datePickerFormat()"
+					  [weekStartDay]="datePickerWeekStartDay()"
+                      [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
+                      [required]="true"
+                      [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : undefined"
+                      (inputChange)="onModusDateChange('estimatedCompletion', $event)"
+                    ></modus-wc-date>
+                  </div>
+                </div>
+
+                <!-- Project Type -->
+                <div class="form-field">
+                  <modus-wc-select
+                    label="Project Type"
+                    placeholder="Please select"
+                    [options]="projectTypeSelectOptions"
+                    [value]="newProject().projectType || ''"
+                    [required]="true"
+                    [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : undefined"
+                    (inputChange)="onModusSelectChange('projectType', $event)"
+                  ></modus-wc-select>
+                </div>
+              </div>
+
+              <!-- Project Location -->
+              <div class="form-section">
+                <h3 class="section-title">Project Location</h3>
+
+                <!-- Region / Location -->
+                <div class="form-field">
+                  <modus-wc-select
+                    label="Region / Location"
+                    placeholder="Please select"
+                    [options]="locationOptions"
+                    [value]="newProject().locationRegion || ''"
+                    [required]="true"
+                    [feedback]="validationErrors().locationRegion ? { level: 'error', message: validationErrors().locationRegion } : undefined"
+                    (inputChange)="onModusSelectChange('locationRegion', $event)"
+                  ></modus-wc-select>
+                </div>
+
+                <!-- Address Line 1 -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="Address Line 1"
+                    placeholder="Street address"
+                    [value]="newProject().addressLine1 || ''"
+                    (valueChange)="onModusTextInputChange('addressLine1', $event)"
+                  ></modus-wc-text-input>
+                </div>
+
+                <!-- Address Line 2 -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="Address Line 2"
+                    placeholder="Apartment, suite, unit, building, floor, etc."
+                    [value]="newProject().addressLine2 || ''"
+                    (valueChange)="onModusTextInputChange('addressLine2', $event)"
+                  ></modus-wc-text-input>
+                </div>
+
+                <!-- City and State (Two-Column Grid) -->
+                <div class="form-row form-row-two">
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="City"
+                      placeholder="City"
+                      [value]="newProject().city || ''"
+                      (valueChange)="onModusTextInputChange('city', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                  <div class="form-field">
+                    <modus-wc-text-input
+                      label="State / Province"
+                      placeholder="State or Province"
+                      [value]="newProject().state || ''"
+                      (valueChange)="onModusTextInputChange('state', $event)"
+                    ></modus-wc-text-input>
+                  </div>
+                </div>
+
+                <!-- ZIP / Postal Code -->
+                <div class="form-field">
+                  <modus-wc-text-input
+                    label="ZIP / Postal Code"
+                    placeholder="ZIP or Postal Code"
+                    [value]="newProject().postalCode || ''"
+                    (valueChange)="onModusTextInputChange('postalCode', $event)"
+                  ></modus-wc-text-input>
+                </div>
+              </div>
+
+              <!-- External System Integration -->
+              <div class="form-section">
+                <h3 class="section-title">External System Integration</h3>
+
+                <!-- ProjectSight Container -->
+                <div class="integration-container">
+                  <div class="integration-group">
+                    <label class="field-label-bold">
+                      <svg class="integration-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                      </svg>
+                      Project Sight
+                    </label>
+                    <div class="radio-group">
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="projectSightMode"
+                          value="create"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
+                          [checked]="newProject().projectSightMode === 'create'"
+                          (change)="onSelectChange('projectSightMode', $event)"
+                        />
+                        Create new Project Sight project
+                      </label>
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="projectSightMode"
+                          value="link"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
+                          [checked]="newProject().projectSightMode === 'link'"
+                          (change)="onSelectChange('projectSightMode', $event)"
+                        />
+                        Link to existing Project Sight project
+                      </label>
+                    </div>
+
+                    <!-- Conditional: Portfolio input when Create is selected -->
+                    @if (newProject().projectSightMode === 'create') {
+                      <div class="form-field form-field-spaced">
+                        <modus-wc-text-input
+                          label="Portfolio"
+                          placeholder="Select or enter portfolio name"
+                          [value]="newProject().projectSightPortfolio || ''"
+                          [required]="true"
+                          helper-text="Projects will be grouped in this portfolio for administration"
+                          (inputChange)="onModusInputChange('projectSightPortfolio', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    }
+
+                    <!-- Conditional: Project selector when Link is selected -->
+                    @if (newProject().projectSightMode === 'link') {
+                      <div class="conditional-field">
+                        <label class="field-label">Select Project</label>
+                        <div class="empty-state-box">
+                          <p class="empty-state-text">No Project Sight projects available</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Trimble Connect Container -->
+                <div class="integration-container">
+                  <div class="integration-group">
+                    <label class="field-label-bold">
+                      <svg class="integration-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6v2c-1.94 0-3.5 1.56-3.5 3.5h11c0-2.21-1.79-4-4-4h-.65zM19 20H6c-2.21 0-4-1.79-4-4h2c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2h2c0 2.21-1.79 4-4 4z"/>
+                      </svg>
+                      Trimble Connect
+                    </label>
+                    <div class="radio-group">
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="trimbleConnectMode"
+                          value="create"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
+                          [checked]="newProject().trimbleConnectMode === 'create'"
+                          (change)="onSelectChange('trimbleConnectMode', $event)"
+                        />
+                        Create new Trimble Connect project
+                      </label>
+                      <label class="radio-label">
+                        <input
+                          type="radio"
+                          name="trimbleConnectMode"
+                          value="link"
+                          [disabled]="!this.dataAccessFacade.sandboxMode()"
+                          [checked]="newProject().trimbleConnectMode === 'link'"
+                          (change)="onSelectChange('trimbleConnectMode', $event)"
+                        />
+                        Link to existing Trimble Connect project
+                      </label>
+                    </div>
+
+                    <!-- Conditional: Project selector when Link is selected -->
+                    @if (newProject().trimbleConnectMode === 'link') {
+                      <div class="conditional-field">
+                        <label class="field-label">Select Project</label>
+                        <div class="empty-state-box">
+                          <p class="empty-state-text">No Trimble Connect projects available</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Automatically sync user access -->
+                <div class="form-field">
+                  <modus-wc-checkbox
+                    label="Automatically sync user access"
+                    size="sm"
+                    [checked]="newProject().autoSyncAccess"
+                    (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $event)">
+                  </modus-wc-checkbox>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Advanced Settings Tab -->
+          @if (activeTab() === 'advanced') {
+            <div class="tab-content advanced-content">
+              <!-- Accordion Sections -->
+
+              <!-- 1. Project Identification -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('project-identification')"
+                  (click)="toggleAccordion('project-identification')">
+                  <span class="accordion-title">Project Identification</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('project-identification') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('project-identification')) {
+                  <div class="accordion-content">
+                    <div class="form-field">
+                      <modus-wc-textarea
+                        label="Description"
+                        placeholder="Enter project description"
+                        [value]="newProject().description"
+                        rows="3"
+                        (inputChange)="onModusInputChange('description', $event)"
+                      ></modus-wc-textarea>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Status</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().status"
+                          (change)="onSelectChange('status', $event)">
+                          <option [value]="ProjectStatus.Planning">Planning</option>
+                          <option [value]="ProjectStatus.Active">Active</option>
+                          <option [value]="ProjectStatus.OnHold">On Hold</option>
+                          <option [value]="ProjectStatus.Completed">Completed</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Priority</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().priority"
+                          (change)="onSelectChange('priority', $event)">
+                          <option [value]="ProjectPriority.Low">Low</option>
+                          <option [value]="ProjectPriority.Medium">Medium</option>
+                          <option [value]="ProjectPriority.High">High</option>
+                          <option [value]="ProjectPriority.Critical">Critical</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Building Type</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().buildingType || ''"
+                          (change)="onSelectChange('buildingType', $event)">
+                          <option value="">Select type</option>
+                          <option value="commercial">Commercial</option>
+                          <option value="industrial">Industrial</option>
+                          <option value="residential">Residential</option>
+                          <option value="infrastructure">Infrastructure</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Tags"
+                          placeholder="Comma-separated tags"
+                          [value]="newProject().tags?.join(', ') || ''"
+                          (inputChange)="onModusInputChange('tags', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 2. Materials & Budget -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('materials-budget')"
+                  (click)="toggleAccordion('materials-budget')">
+                  <span class="accordion-title">Materials & Budget</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('materials-budget') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('materials-budget')) {
+                  <div class="accordion-content">
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Primary Material</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().primaryMaterial || ''"
+                          (change)="onSelectChange('primaryMaterial', $event)">
+                          <option value="">Select material</option>
+                          <option value="steel">Steel</option>
+                          <option value="concrete">Concrete</option>
+                          <option value="aluminum">Aluminum</option>
+                          <option value="composite">Composite</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Material Type</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().materialType"
+                          (change)="onSelectChange('materialType', $event)">
+                          <option value="steel">Steel</option>
+                          <option value="piping">Piping</option>
+                          <option value="mechanical">Mechanical</option>
+                          <option value="mixed">Mixed</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-number-input
+                          label="Budget"
+                          placeholder="0"
+                          [value]="newProject().budget?.toString() || ''"
+                          [min]="0"
+                          [step]="1000"
+                          (valueChange)="onModusNumberChange('budget', $event)"
+                        ></modus-wc-number-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-number-input
+                          label="Team Size"
+                          placeholder="Team members"
+                          [value]="newProject().teamSize?.toString() || ''"
+                          [min]="1"
+                          (valueChange)="onModusNumberChange('teamSize', $event)"
+                        ></modus-wc-number-input>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-date
+                          label="Estimated Completion"
+                          [value]="newProject().estimatedCompletion"
+                          (inputChange)="onModusDateChange('estimatedCompletion', $event)"
+                        ></modus-wc-date>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-date
+                          label="Actual Completion"
+                          [value]="newProject().actualCompletion || ''"
+                          (inputChange)="onModusDateChange('actualCompletion', $event)"
+                        ></modus-wc-date>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 3. Key Contacts -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('key-contacts')"
+                  (click)="toggleAccordion('key-contacts')">
+                  <span class="accordion-title">Key Contacts</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('key-contacts') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('key-contacts')) {
+                  <div class="accordion-content">
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Foreman"
+                          placeholder="Foreman name"
+                          [value]="newProject().foreman || ''"
+                          (inputChange)="onModusInputChange('foreman', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Project Manager"
+                          placeholder="PM name"
+                          [value]="newProject().projectManager || ''"
+                          (inputChange)="onModusInputChange('projectManager', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Architect"
+                          placeholder="Architect name"
+                          [value]="newProject().architect || ''"
+                          (inputChange)="onModusInputChange('architect', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Construction Manager"
+                          placeholder="CM name"
+                          [value]="newProject().constructionManager || ''"
+                          (inputChange)="onModusInputChange('constructionManager', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Superintendent"
+                          placeholder="Superintendent name"
+                          [value]="newProject().superintendent || ''"
+                          (inputChange)="onModusInputChange('superintendent', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Field Engineer"
+                          placeholder="Engineer name"
+                          [value]="newProject().fieldEngineer || ''"
+                          (inputChange)="onModusInputChange('fieldEngineer', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 4. Customer Information -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('customer-information')"
+                  (click)="toggleAccordion('customer-information')">
+                  <span class="accordion-title">Customer Information</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('customer-information') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('customer-information')) {
+                  <div class="accordion-content">
+                    <div class="form-field">
+                      <modus-wc-text-input
+                        label="Contact Person"
+                        placeholder="Customer contact name"
+                        [value]="newProject().customerContactPerson || ''"
+                        (inputChange)="onModusInputChange('customerContactPerson', $event)"
+                      ></modus-wc-text-input>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Email"
+                          type="email"
+                          placeholder="customer@example.com"
+                          [value]="newProject().customerEmail || ''"
+                          (inputChange)="onModusInputChange('customerEmail', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Phone"
+                          type="tel"
+                          placeholder="(555) 555-5555"
+                          [value]="newProject().customerPhone || ''"
+                          (inputChange)="onModusInputChange('customerPhone', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 5. Shipping Details -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('shipping-details')"
+                  (click)="toggleAccordion('shipping-details')">
+                  <span class="accordion-title">Shipping Details</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('shipping-details') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('shipping-details')) {
+                  <div class="accordion-content">
+                    <div class="form-field">
+                      <modus-wc-text-input
+                        label="Street Address"
+                        placeholder="123 Main St"
+                        [value]="newProject().shippingStreetAddress || ''"
+                        (inputChange)="onModusInputChange('shippingStreetAddress', $event)"
+                      ></modus-wc-text-input>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="City"
+                          placeholder="City"
+                          [value]="newProject().shippingCity || ''"
+                          (inputChange)="onModusInputChange('shippingCity', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Province/State"
+                          placeholder="Province/State"
+                          [value]="newProject().shippingProvinceState || ''"
+                          (inputChange)="onModusInputChange('shippingProvinceState', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Postal Code"
+                          placeholder="12345"
+                          [value]="newProject().shippingPostalCode || ''"
+                          (inputChange)="onModusInputChange('shippingPostalCode', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Country</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().shippingCountry || 'Canada'"
+                          (change)="onSelectChange('shippingCountry', $event)">
+                          <option value="Canada">Canada</option>
+                          <option value="USA">United States</option>
+                          <option value="Mexico">Mexico</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Contact Person"
+                          placeholder="Contact name"
+                          [value]="newProject().shippingContactPerson || ''"
+                          (inputChange)="onModusInputChange('shippingContactPerson', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Contact Phone"
+                          type="tel"
+                          placeholder="(555) 555-5555"
+                          [value]="newProject().shippingContactPhone || ''"
+                          (inputChange)="onModusInputChange('shippingContactPhone', $event)"
+                        ></modus-wc-text-input>
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <modus-wc-textarea
+                        label="Special Instructions"
+                        placeholder="Enter special shipping instructions"
+                        rows="3"
+                        [value]="newProject().shippingSpecialInstructions || ''"
+                        (inputChange)="onModusInputChange('shippingSpecialInstructions', $event)"
+                      ></modus-wc-textarea>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 6. Contract Information -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('contract-information')"
+                  (click)="toggleAccordion('contract-information')">
+                  <span class="accordion-title">Contract Information</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('contract-information') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('contract-information')) {
+                  <div class="accordion-content">
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-date
+                          label="Contract Start Date"
+                          [value]="newProject().contractStartDate || ''"
+                          (inputChange)="onModusDateChange('contractStartDate', $event)"
+                        ></modus-wc-date>
+                      </div>
+                      <div class="form-field">
+                        <modus-wc-date
+                          label="Contract End Date"
+                          [value]="newProject().contractEndDate || ''"
+                          (inputChange)="onModusDateChange('contractEndDate', $event)"
+                        ></modus-wc-date>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <modus-wc-number-input
+                          label="Contract Value"
+                          placeholder="0"
+                          [value]="newProject().contractValue?.toString() || '0'"
+                          [min]="0"
+                          [step]="1000"
+                          (valueChange)="onModusNumberChange('contractValue', $event)"
+                        ></modus-wc-number-input>
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Contract Type</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().contractType || ''"
+                          (change)="onSelectChange('contractType', $event)">
+                          <option value="">Select type</option>
+                          <option value="fixed-price">Fixed Price</option>
+                          <option value="time-material">Time & Material</option>
+                          <option value="cost-plus">Cost Plus</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <modus-wc-textarea
+                        label="Contract Details"
+                        placeholder="Enter contract details"
+                        rows="3"
+                        [value]="newProject().contractDetails || ''"
+                        (inputChange)="onModusInputChange('contractDetails', $event)"
+                      ></modus-wc-textarea>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 7. Schedule Breakdown -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('schedule-breakdown')"
+                  (click)="toggleAccordion('schedule-breakdown')">
+                  <span class="accordion-title">Schedule Breakdown</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('schedule-breakdown') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('schedule-breakdown')) {
+                  <div class="accordion-content">
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Fabrication Start</label>
+                        <input
+                          type="date"
+                          class="field-input"
+                          [value]="newProject().fabricationStart || ''"
+                          (input)="onInputChange('fabricationStart', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Fabrication End</label>
+                        <input
+                          type="date"
+                          class="field-input"
+                          [value]="newProject().fabricationEnd || ''"
+                          (input)="onInputChange('fabricationEnd', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Assembly Start</label>
+                        <input
+                          type="date"
+                          class="field-input"
+                          [value]="newProject().assemblyStart || ''"
+                          (input)="onInputChange('assemblyStart', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Assembly End</label>
+                        <input
+                          type="date"
+                          class="field-input"
+                          [value]="newProject().assemblyEnd || ''"
+                          (input)="onInputChange('assemblyEnd', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">QA Start</label>
+                        <input
+                          type="date"
+                          class="field-input"
+                          [value]="newProject().qaStart || ''"
+                          (input)="onInputChange('qaStart', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">QA End</label>
+                        <input
+                          type="date"
+                          class="field-input"
+                          [value]="newProject().qaEnd || ''"
+                          (input)="onInputChange('qaEnd', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label class="field-label">Target Shipping Date</label>
+                      <input
+                        type="date"
+                        class="field-input"
+                        [value]="newProject().targetShippingDate || ''"
+                        (input)="onInputChange('targetShippingDate', $event)"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 8. Public Notary -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('public-notary')"
+                  (click)="toggleAccordion('public-notary')">
+                  <span class="accordion-title">Public Notary</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('public-notary') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('public-notary')) {
+                  <div class="accordion-content">
+                    <div class="form-field">
+                      <label class="field-label">Notary Name</label>
+                      <input
+                        type="text"
+                        class="field-input"
+                        placeholder="Notary name"
+                        [value]="newProject().notaryName || ''"
+                        (input)="onInputChange('notaryName', $event)"
+                      />
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">State</label>
+                        <input
+                          type="text"
+                          class="field-input"
+                          placeholder="State"
+                          [value]="newProject().notaryState || ''"
+                          (input)="onInputChange('notaryState', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">County</label>
+                        <input
+                          type="text"
+                          class="field-input"
+                          placeholder="County"
+                          [value]="newProject().notaryCounty || ''"
+                          (input)="onInputChange('notaryCounty', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label class="field-label">Commission Expires</label>
+                      <input
+                        type="date"
+                        class="field-input"
+                        [value]="newProject().notaryCommissionExpires || ''"
+                        (input)="onInputChange('notaryCommissionExpires', $event)"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 9. Additional Locations -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('additional-locations')"
+                  (click)="toggleAccordion('additional-locations')">
+                  <span class="accordion-title">Additional Locations</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('additional-locations') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('additional-locations')) {
+                  <div class="accordion-content">
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Province/State</label>
+                        <input
+                          type="text"
+                          class="field-input"
+                          placeholder="Province/State"
+                          [value]="newProject().additionalProvinceState || ''"
+                          (input)="onInputChange('additionalProvinceState', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Territory</label>
+                        <input
+                          type="text"
+                          class="field-input"
+                          placeholder="Territory"
+                          [value]="newProject().additionalTerritory || ''"
+                          (input)="onInputChange('additionalTerritory', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Region</label>
+                        <input
+                          type="text"
+                          class="field-input"
+                          placeholder="Region"
+                          [value]="newProject().additionalRegion || ''"
+                          (input)="onInputChange('additionalRegion', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label">Country</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().additionalCountry || 'Canada'"
+                          (change)="onSelectChange('additionalCountry', $event)">
+                          <option value="Canada">Canada</option>
+                          <option value="USA">United States</option>
+                          <option value="Mexico">Mexico</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- 10. Additional Notes -->
+              <div class="accordion-section">
+                <button
+                  class="accordion-header"
+                  [class.open]="isAccordionOpen('additional-notes')"
+                  (click)="toggleAccordion('additional-notes')">
+                  <span class="accordion-title">Additional Notes</span>
+                  <span class="accordion-icon">{{ isAccordionOpen('additional-notes') ? '−' : '+' }}</span>
+                </button>
+                @if (isAccordionOpen('additional-notes')) {
+                  <div class="accordion-content">
+                    <div class="form-field">
+                      <label class="field-label">Notes</label>
+                      <textarea
+                        class="field-input field-textarea"
+                        placeholder="Enter any additional notes"
+                        rows="5"
+                        [value]="newProject().notes || ''"
+                        (input)="onInputChange('notes', $event)"
+                      ></textarea>
+                    </div>
+                  </div>
+                }
+              </div>
+
+            </div>
+          }
+  </div>
+
+  <!-- Footer Actions -->
+  <modus-wc-button
+    footer
+    color="secondary"
+    size="sm"
+    (buttonClick)="closeCreateModal()">
+    Cancel
+  </modus-wc-button>
+  <modus-wc-button
+    footer
+    color="primary"
+    size="sm"
+    (buttonClick)="createProject()">
+    Create Project
+  </modus-wc-button>
+</fabui-modal>
+}

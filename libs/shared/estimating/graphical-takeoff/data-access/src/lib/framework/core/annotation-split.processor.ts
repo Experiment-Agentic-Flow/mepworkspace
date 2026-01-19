@@ -212,9 +212,6 @@ export class AnnotationSplitProcessor implements OnDestroy {
     //change that lines length to handle the point that was added
     if (newGroup.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects([...newGroup, ...selectedAnnotationGroup], {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.split,
       });
     }
@@ -237,9 +234,6 @@ export class AnnotationSplitProcessor implements OnDestroy {
     // only save if there is both an original group that was split and a new group that denotes what annotations were split
     if (newGroup.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects([...objectsToSplit, ...newGroup], {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.split,
       });
     }
@@ -301,9 +295,6 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.updateOrdinalValues(groupTwo);
 
     this.annotationSaveProcessor.saveAnnotationObjects([...groupOne, ...groupTwo], {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.split,
     });
 

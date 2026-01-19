@@ -43,7 +43,8 @@ export class TakeoffContentService {
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId)
               );
               estimateLineItem.assemblyType =
-                estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null;
+                estimateLineItem.assemblyType ??
+                (estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null);
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
           );
@@ -71,7 +72,8 @@ export class TakeoffContentService {
         material: contentItem.material,
         color: contentItem.color,
         finish: contentItem.finish,
-        upc: contentItem.itemProps?.upc
+        upc: contentItem.itemProps?.upc,
+        tsi: contentItem.itemProps?.tsi
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,

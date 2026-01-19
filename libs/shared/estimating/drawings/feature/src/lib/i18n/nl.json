@@ -171,6 +171,16 @@
       "cannotDeleteDrawing": "U kunt de geselecteerde tekening(en) niet verwijderen omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Verwijder alle annotaties van de tekening om de tekening te kunnen verwijderen"
     },
     "setScale": "Schaal instellen",
+    "connectSync": {
+      "uploadIndividualDrawingsToConnect": "Upload individuele tekeningen naar Trimble Connect",
+      "importingMultiPagePdfsResultsInSeparateDrawings": "Het importeren van PDF's met meerdere pagina's resulteert in afzonderlijke tekeningen. Door afzonderlijke tekeningen weer toe te voegen aan Trimble Connect, kunt u ze in verschillende mappen ordenen.",
+      "totalCountDrawingWillBeUploaded": "{{ totalCount }} tekeningen zullen worden geüpload.",
+      "allDrawingsAreAlreadyIndividuallyInConnect": "Alle tekeningen zijn al afzonderlijk geüpload naar het Trimble Connect-project.",
+      "doneCountOutOfTotalCountUploaded": "{{ doneCount }} van {{ totalCount }} zijn geüpload.",
+      "totalCountUploaded": "{{ totalCount }} zijn geüpload.",
+      "failCountFailedToUpload": "{{ failCount }} is het niet gelukt om te uploaden.",
+      "publishWithAnnotationsToTrimbleConnect": "Publiceren met annotaties naar Trimble Connect"
+    },
     "versionDrawings": "Versie tekeningen",
     "cannotSetScaleMultipleDrawings": {
       "message": "U kunt de schaal niet instellen voor de geselecteerde tekening(en) omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Deselecteer de tekeningen die annotaties bevatten om de schaal in te stellen voor meerdere tekeningen",
@@ -243,15 +253,62 @@
     "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
   },
   "downloadDrawings": {
-    "downloadDrawings": "Tekeningen downloaden",
-    "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
+    "title": "Tekeningen downloaden",
+    "selectDetailsToInclude": "Selecteer welke details u wilt opnemen in de gedownloade tekeningen.",
+    "horizontalLengths": "Horizontale lengtes",
     "verticalLengths": "Verticale lengtes",
+    "drawingLegend": "Tekeninglegende",
     "cancel": "Annuleren",
-    "download": "Download"
+    "submitButtonText": "Downloaden"
+  },
+  "publishDrawings": {
+    "title": "Publiceren met annotaties naar Trimble Connect",
+    "selectDetailsToInclude": "Selecteer welke details u wilt opnemen in de gepubliceerde tekeningen.",
+    "horizontalLengths": "Horizontale lengtes",
+    "verticalLengths": "Verticale lengtes",
+    "drawingLegend": "Tekeninglegende",
+    "cancel": "Annuleren",
+    "submitButtonText": "Publiceren",
+    "drawingsWithAnnotationsFolderName": "Tekeningen met annotaties"
   },
   "schedules": {
     "title": "Scan schema's",
     "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",
     "processSchedulesButtonText": "Klaar"
+  },
+  "scheduleCategories": {
+    "Communications": "Communicatie",
+    "ConduitsAndRaceways": "Buizen en goten",
+    "ControlsAndSensors": "Bedieningselementen en sensoren",
+    "Dampers": "Dempers",
+    "Ductwork": "Kanaalwerk",
+    "ExpansionTanks": "Expansievaten",
+    "FansAndBlowers": "Fans en blowers",
+    "Filters": "Filters",
+    "FireAlarm": "Brandalarm",
+    "FireProtectionSystems": "Brandbeveiligingssystemen",
+    "Fittings": "Fittingen",
+    "GrillesAndDiffusers": "Roosters en diffusers",
+    "HeatExchangers": "Warmtewisselaars",
+    "HvacSystems": "HVAC-systemen",
+    "Insulation": "Isolatie",
+    "ScheduleLightingFixtures": "Verlichtingsarmaturen",
+    "MechanicalEquipment": "Werktuigbouwkundige apparatuur",
+    "Meters": "Meters",
+    "MotorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
+    "MotorsAndControls": "Motoren en bedieningselementen",
+    "OutletsAndReceptacles": "Stopcontacten",
+    "PipingSystems": "Leidingsystemen",
+    "PlumbingFixtures": "Loodgieterswerk",
+    "PowerDistributionEquipment": "Apparatuur voor stroomdistributie",
+    "Pumps": "Pompen",
+    "Security": "Beveiliging",
+    "SwitchesAndSensors": "Schakelaars en sensoren",
+    "TanksAndStorage": "Vaten en opslag",
+    "TerminalUnits": "Eindeenheden",
+    "TrapsAndDrains": "Sifonnen en afvoeren",
+    "Valves": "Kleppen",
+    "VentsAndLouvers": "Ventilatieopeningen en lamellen",
+    "Uncategorized": "Ongecategoriseerd"
   }
 }

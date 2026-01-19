@@ -98,7 +98,7 @@ export class SelectionRectangleButtonsComponent {
       this.selectionRectangleService.cancelSelectionRectangle(this.buttonItem().selectionRectangle.id);
     }
 
-    this.onCancel.emit();
+    this.onCancel.emit(this.buttonItem().selectionRectangle.itemId);
   }
 
   showButtonPanel(selectionRectangle: SelectionRectangle): void {
@@ -109,7 +109,7 @@ export class SelectionRectangleButtonsComponent {
     if (this.isDesignationCreated) {
       leftPosition = selectionRectangle.rectCoords.bl.x;
     } else {
-      leftPosition = (selectionRectangle.rectCoords.bl.x + halfWidth) - 28;
+      leftPosition = selectionRectangle.rectCoords.bl.x + halfWidth;
     }
 
     const topPosition = selectionRectangle.rectCoords.bl.y;

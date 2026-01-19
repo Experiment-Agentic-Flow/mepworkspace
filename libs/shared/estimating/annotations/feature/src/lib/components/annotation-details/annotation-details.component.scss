@@ -152,6 +152,12 @@
 
       tbody {
         tr {
+          transition: background-color 0.2s ease;
+
+          &:hover {
+            background-color: $col_blue_pale;
+          }
+
           td {
             padding: $spacing-02;
             border: 1px solid $col_neutral_gray_2;
@@ -181,6 +187,7 @@
                 flex-shrink: 0;
                 color: $col_trimble_blue;
                 margin-left: auto;
+                cursor: pointer;
               }
             }
           }

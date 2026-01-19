@@ -233,13 +233,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _lengthHelper.SetIsometricLengthAnnotationQuantity("50");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedLengthCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("50.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("500.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [Then(@"the estimator deletes the iso run")]
@@ -339,12 +338,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
-      _lengthHelper.SetIsometricLengthAnnotationQuantity("100");
       _graphicalTakeoffIsometricPage.WaitForInvisibilityOfIsometricLengthInputDialog();
       _waitHelper.PowerNap("large");
       Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("100.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("500.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [Then(@"the estimator pastes the iso run on a scaled drawing")]

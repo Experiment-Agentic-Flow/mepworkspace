@@ -137,7 +137,7 @@ describe('CommonCellTemplatesComponent', () => {
     }));
 
     describe('isCellManuallyChanged', () => {
-      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+      it('should add cell manually changed class if cell value manually changed', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
@@ -152,37 +152,12 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
         expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-      }));
-
-      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-        const fixture = TestBed.createComponent(WrapperComponent);
-        const component = fixture.componentInstance;
-        component.dataSource = [
-          {
-            itemDescription: 'itemDescription',
-          },
-        ];
-        component.columns = [
-          {
-            dataField: 'itemDescription',
-            cellTemplate: 'defaultCell',
-          },
-        ];
-        component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = true;
-        fixture.detectChanges();
-        tick(100);
-
-        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
       }));
 
       it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
@@ -200,7 +175,6 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => false };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
@@ -280,7 +254,7 @@ describe('CommonCellTemplatesComponent', () => {
     }));
 
     describe('isCellManuallyChanged', () => {
-      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+      it('should add cell manually changed class if cell value manually changed', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
@@ -295,37 +269,12 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
         expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-      }));
-
-      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-        const fixture = TestBed.createComponent(WrapperComponent);
-        const component = fixture.componentInstance;
-        component.dataSource = [
-          {
-            unitPrice: 1.1234,
-          },
-        ];
-        component.columns = [
-          {
-            dataField: 'unitPrice',
-            cellTemplate: 'precisionOneCell',
-          },
-        ];
-        component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = true;
-        fixture.detectChanges();
-        tick(100);
-
-        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
       }));
 
       it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
@@ -343,7 +292,6 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => false };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
@@ -423,7 +371,7 @@ describe('CommonCellTemplatesComponent', () => {
     }));
 
     describe('isCellManuallyChanged', () => {
-      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+      it('should add cell manually changed class if cell value manually changed', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
@@ -438,37 +386,12 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
         expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-      }));
-
-      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-        const fixture = TestBed.createComponent(WrapperComponent);
-        const component = fixture.componentInstance;
-        component.dataSource = [
-          {
-            unitPrice: 1.1234,
-          },
-        ];
-        component.columns = [
-          {
-            dataField: 'unitPrice',
-            cellTemplate: 'precisionTwoCell',
-          },
-        ];
-        component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = true;
-        fixture.detectChanges();
-        tick(100);
-
-        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
       }));
 
       it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
@@ -486,7 +409,6 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => false };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
@@ -566,7 +488,7 @@ describe('CommonCellTemplatesComponent', () => {
     }));
 
     describe('isCellManuallyChanged', () => {
-      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+      it('should add cell manually changed class if cell value manually changed', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
@@ -581,37 +503,12 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
         expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-      }));
-
-      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-        const fixture = TestBed.createComponent(WrapperComponent);
-        const component = fixture.componentInstance;
-        component.dataSource = [
-          {
-            labor: 1.1234,
-          },
-        ];
-        component.columns = [
-          {
-            dataField: 'labor',
-            cellTemplate: 'precisionThreeCell',
-          },
-        ];
-        component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = true;
-        fixture.detectChanges();
-        tick(100);
-
-        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
       }));
 
       it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
@@ -629,7 +526,6 @@ describe('CommonCellTemplatesComponent', () => {
           },
         ];
         component.extensionMethods = { isCellManuallyChanged: () => false };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 

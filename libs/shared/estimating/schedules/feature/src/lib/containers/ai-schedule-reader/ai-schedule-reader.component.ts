@@ -16,6 +16,7 @@ import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedu
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
 import { CommonModule } from '@angular/common';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 
 @Component({
@@ -42,7 +43,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 })
 export class AiScheduleReaderComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
-  @Output() processButtonClicked = new EventEmitter<AISchedule>();
+  @Output() processButtonClicked = new EventEmitter<AISchedule[]>();
   @Input() showInProgressSpinner: boolean = false;
   @Input() title: string = '';
   @Input() description: string = '';
@@ -63,10 +64,9 @@ export class AiScheduleReaderComponent {
   processSchedulesButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
   noResultsFound: boolean = false;
-  scheduleLoaded: boolean = false;
   currentSchedule: AISchedule = null;
   aiSchedules: AISchedule[] = null;
-
+  
   constructor(
     private schedulesFacade: SchedulesFacade,
     private authenticateApi: AuthenticateApi,
@@ -78,18 +78,9 @@ export class AiScheduleReaderComponent {
     this.resetReader();
 
     effect(() => {
-      // Capture current schedule prior to processing the schedule
-      const currentSchedule = this.schedulesFacade.currentSchedule();
-      if (currentSchedule) {
-        this.currentSchedule = currentSchedule;
-      }
-    });
-
-    effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
       const aiSchedules = this.schedulesFacade.aiSchedules();
 
-      this.scheduleLoaded = false;
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
       this.aiSchedules = null;
@@ -101,13 +92,11 @@ export class AiScheduleReaderComponent {
         
         if (aiSchedulesFiltered.length > 0) {
           this.aiSchedules = aiSchedulesFiltered;
-          this.scheduleLoaded = true;
           this.processSchedulesButtonDisabled = false;
           this.noResultsFound = false;
           this.getAiSchedulesSuccess = true;
         } else {
           this.noResultsFound = true;
-          this.scheduleLoaded = false;
         }
       }
     });
@@ -126,6 +115,19 @@ export class AiScheduleReaderComponent {
       .subscribe(([estimateId, jobStyles, selectedEstimate]) => {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
       });
+
+    this.sharedGraphicalTakeoffApi.loadedDrawingId$
+      .pipe(
+        takeUntilDestroyed()
+      )
+      .subscribe((loadedDrawingId) => {
+        if (loadedDrawingId) {
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            { name: MiscFabricGroupType.selectionRectangle },
+            false
+          );
+        }
+      });
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -133,6 +135,7 @@ export class AiScheduleReaderComponent {
   }
 
   onCancelButtonClicked(e) {
+    this.resetReader();
     this.onClosePopUp();
   }
 
@@ -157,15 +160,16 @@ export class AiScheduleReaderComponent {
     }, this.forceUniqueScheduleNames);
   }
 
-  onSelectionRectangleCancel() {
-    this.schedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
+  onSelectionRectangleCancel(itemId: string) {
+    this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, itemId);
   }
 
   onProcessSchedulesButtonClicked(e) {
-   this.processButtonClicked.emit(this.currentSchedule);
+    this.processButtonClicked.emit(this.schedulesFacade.aiSchedules());
   }
 
   onClosePopUp() {
+    this.resetReader();
     this.cancelButtonClicked.emit();
   }
 

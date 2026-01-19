@@ -7,13 +7,13 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { Column } from 'devextreme/ui/data_grid';
-import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { CountLengthCellTemplateComponent, DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
 import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { MockService } from 'ng-mocks';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -31,8 +31,8 @@ describe('TypicalItemsGridColumnDefinition', () => {
     const drawingsApiStub = {
       allActiveDrawings$: EMPTY,
     };
-    const wbsColumnFactory =  MockService(WbsColumnFactory)
-
+    const wbsColumnFactory = MockService(WbsColumnFactory);
+    
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -45,6 +45,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
       ],
       providers: [
         TypicalItemsGridColumnDefinition,
+        QuantityColumnFactory,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },

@@ -23,7 +23,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
           br: { x: 300, y: 300 }
-        }
+        },
+        itemId: 'item-id'
       },
     aiScheduleSuccess: false,
     noResultsFound: false,
@@ -214,7 +215,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith('test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
     });
 
     it('should reset the Selection Rectangle Color and cancel loading on Cancel button click if loading is in progress', () => {
@@ -230,7 +231,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE, 'test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
       expect(component.isLoading).toBe(false);
     });
   });
@@ -251,7 +252,7 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       component.showButtonPanel(mockAnnotation);
 
-      expect(component.buttonPanelPosition.left).toBe('222px'); //  200 + ((300 - 200) / 2) - 28)
+      expect(component.buttonPanelPosition.left).toBe('250px'); //  200 + ((300 - 200) / 2))
       expect(component.buttonPanelPosition.top).toBe('300px');
       expect(component.displayButtonPanel).toBe(true);
     });
@@ -286,6 +287,56 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       expect(component.displayButtonPanel).toBe(false);
       expect(component.isDesignationCreated).toBe(false);
+    });
+  });
+
+  describe('Confirm button rendering', () => {
+    it('should render confirm with translated text when not loading and designation not created', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = false;
+      component.isDesignationCreated = false;
+      fixture.detectChanges();
+
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      expect(confirmButton).toBeTruthy();
+      expect(confirmButton.textContent.trim()).toBeTruthy();
+    });
+
+    it('should not render confirm when loading', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = true;
+      component.isDesignationCreated = false;
+      fixture.detectChanges();
+
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      expect(confirmButton).toBeFalsy();
+    });
+
+    it('should not render confirm when designation is created', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = false;
+      component.isDesignationCreated = true;
+      fixture.detectChanges();
+
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      expect(confirmButton).toBeFalsy();
+    });
+
+    it('should call onOkButtonClicked when confirm is clicked', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = false;
+      component.isDesignationCreated = false;
+      fixture.detectChanges();
+
+      jest.spyOn(component, 'onOkButtonClicked');
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      confirmButton.click();
+
+      expect(component.onOkButtonClicked).toHaveBeenCalled();
     });
   });
 

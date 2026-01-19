@@ -27,17 +27,15 @@ export class SpreadsheetClipboard {
     this.browserClipboard = new BrowserClipboard();
 
     window.addEventListener("focus", () => this.appGotFocus());
-    window.addEventListener("blur", () => this.appLostFocus());    
-
-    // when we first create the TWINE clipboard, let's go right out and see if there is anything on the Browser clipboard
-    this.readFromBrowserClipboard();    
+    
+    if (document.hasFocus()) { // Only read from clipboard if document is focused to avoid NotAllowedError
+      // when we first create the TWINE clipboard, let's go right out and see if there is anything on the Browser clipboard
+      this.readFromBrowserClipboard();
+    }
   }
 
   private appGotFocus() {
     this.readFromBrowserClipboard();
-  }
-
-  private appLostFocus() {
   }
 
   get clipboardRawTextEntry(): string {
@@ -232,10 +230,12 @@ export class SpreadsheetClipboard {
   }
 
   public writeToBrowserClipboard () {
-    if ( ! this.browserClipboard.canReadText)
-        return;
-    if ( ! this.browserClipboard.canWriteText)
-        return;
+    if (!this.browserClipboard.canReadText()) {
+      return;
+    }
+    if (!this.browserClipboard.canWriteText()) {
+      return;
+    }
 
     this.browserClipboard.writeText(this.clipboardAsText).then(() => { 
       // the browser clipboard API does funny things to CR and LF, so read back data and 
@@ -252,9 +252,10 @@ export class SpreadsheetClipboard {
     });
   }
 
-  public readFromBrowserClipboard(){
-    if ( ! this.browserClipboard.canReadText)
-        return;
+  public readFromBrowserClipboard() {    
+    if (!this.browserClipboard.canReadText()) {
+      return;
+    }
     
     this.browserClipboard.readText().then((data) => {
       if (data) {
@@ -331,35 +332,34 @@ export class BrowserClipboard {
     }
 
     private canDo(propName: string): boolean {
+      // Check if document has focus before attempting to read clipboard
+      if (!document.hasFocus()) {
+          return false;
+      }
+
       return this.hasClipboard && typeof (navigator.clipboard[propName]) === "function"; 
     }
 
-    get canReadText(): boolean { 
+    public canReadText(): boolean { 
         return this.canDo('readText');
     }
     
-    get canWriteText(): boolean { 
+    public canWriteText(): boolean { 
         return this.canDo('writeText');
     }
     
-    get canRead(): boolean { 
-        return this.canDo('read');
-    }
-
-    get canWrite(): boolean { 
-        return this.canDo('write');
-    }
-
     readText(): Promise<string> {
-        if ( ! this.canReadText)
+        if (!this.canReadText()) {
             return Promise.reject(new Error(this.errorUnsupported));
+        }
     
         return navigator.clipboard["readText"]();
     }
 
-    writeText(data: string): Promise<void> {
-        if ( ! this.canWriteText)
+    writeText(data: string): Promise<void> {;
+        if (!this.canWriteText()) {
             return Promise.reject(new Error(this.errorUnsupported));
+        }
 
         return navigator.clipboard["writeText"](data);
     }

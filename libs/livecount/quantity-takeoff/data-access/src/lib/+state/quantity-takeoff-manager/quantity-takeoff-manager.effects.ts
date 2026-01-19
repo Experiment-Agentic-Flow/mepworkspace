@@ -2,13 +2,17 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeoff-batch-modification-request.interface';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -16,23 +20,45 @@ export class QuantityTakeoffManagerEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
   delete3DTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
-      concatMap((action) =>
-        this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
-          map(() => {
-            // Set quantityTakeoffIds to undefined - annotation linking not applicable for 3D takeoffs
-            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
+      concatMap(({ id, parentToUpdate }) => {
+        const deleteRequest: ChangeSetUpdateRequest = {
+          id,
+          estimateId: this.estimatesApi.selectedEstimateId(),
+          parentId: parentToUpdate?.id ?? null,
+          isDeleted: true,
+        };
+
+        return this.quantityTakeoffService.updateTakeoffItem(deleteRequest).pipe(
+          concatMap(async (result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to delete 3D takeoff entry'),
+              });
+            }
+            
+            // API succeeded - now perform OPFS cleanup
+            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+            
+            if (!opfsSuccess) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to update OPFS after 3D takeoff deletion'),
+              });
+            }
+            
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
           }),
           catchError((error) => {
             return of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error }));
           })
-        )
-      )
+        );
+      })
     )
   );
 
@@ -192,7 +218,7 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.addTakeoffEntry),
       switchMap(({ manualTakeoffEntries, parentToUpdate }) =>
-        this.quantityTakeoffService.addManualTakeoffEntries(manualTakeoffEntries).pipe(
+        this.quantityTakeoffService.applyTakeoffChanges({ itemsToUpsert: manualTakeoffEntries }).pipe(
           switchMap(async (apiSuccess) => {
             if (!apiSuccess) {
               return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
@@ -230,22 +256,223 @@ export class QuantityTakeoffManagerEffects {
   deleteManualTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.deleteManualTakeoff),
-      switchMap(({ id }) =>
-        this.quantityTakeoffService.deleteManualTakeoffEntry(id).pipe(
-          map((result) => {
+      concatMap(({ id, parentToUpdate }) => {
+        // Build the request for the API
+        // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
+        const itemsToUpsert = 
+          parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId
+            ? [parentToUpdate]
+            : undefined;
+        
+        const request: ManualTakeoffBatchModificationRequest = {
+          idToDelete: id,
+          itemsToUpsert
+        };
+        
+        return this.quantityTakeoffService.applyTakeoffChanges(request).pipe(
+          concatMap(async (result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
                 error: new Error('Failed to delete manual takeoff entry'),
               });
             }
-            // Set quantityTakeoffIds to undefined for now
-            // In the future, quantityTakeoffIds should be set to relevant ids 
-            // when implementing annotation delete as part of manual takeoff deletion
-            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: undefined });
+            
+            // API succeeded - now perform OPFS cleanup with parent update
+            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+            
+            if (!opfsSuccess) {
+              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+                error: new Error('Failed to update OPFS after manual takeoff deletion'),
+              });
+            }
+            
+            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
-        )
-      )
+        );
+      })
     )
   );
+
+  updateTakeoffEntry$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.updateTakeoffEntry),
+      concatMap(({ itemToUpdate, propertyName, parentToUpdate }) => {
+        // Determine API call based on item origin
+        const apiCall$ = this.buildUpdateApiCall(itemToUpdate, propertyName, parentToUpdate);
+        
+        return apiCall$.pipe(
+          concatMap(async (result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.updateTakeoffEntryFailure({
+                error: new Error('Failed to update takeoff entry'),
+              });
+            }
+            
+            // API succeeded - now update OPFS
+            const opfsSuccess = await this.updateOPFSAfterEntryUpdate(itemToUpdate, propertyName, parentToUpdate);
+            
+            if (!opfsSuccess) {
+              return QuantityTakeoffManagerAction.updateTakeoffEntryFailure({
+                error: new Error('Failed to update OPFS after takeoff entry update'),
+              });
+            }
+            
+            return QuantityTakeoffManagerAction.updateTakeoffEntrySuccess({ result: true });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.updateTakeoffEntryFailure({ error })))
+        );
+      })
+    )
+  );
+
+  /**
+   * Builds the appropriate API call based on item origin (manual vs 3D model)
+   */
+  private buildUpdateApiCall(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    const isManualTakeoff = itemToUpdate.origin === OriginType.manual;
+    
+    if (isManualTakeoff) {
+      return this.buildManualTakeoffUpdateRequest(itemToUpdate, propertyName, parentToUpdate);
+    } else {
+      return this.build3DModelUpdateRequest(itemToUpdate, propertyName);
+    }
+  }
+
+  /**
+   * Builds API request for manual takeoff updates using applyTakeoffChanges
+   */
+  private buildManualTakeoffUpdateRequest(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    const request: ManualTakeoffBatchModificationRequest = {
+      itemPatches: [
+        {
+          id: itemToUpdate.id,
+          field: propertyName,
+          updatedValue: itemToUpdate[propertyName]
+        }
+      ]
+    };
+    
+    // If a parent exists with a manual origin (and no jobModelId), include it for updates (element edits)
+    if (parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId) {
+      request.itemPatches.push({
+        id: parentToUpdate.id,
+        field: propertyName,
+        updatedValue: parentToUpdate[propertyName]
+      });
+    }
+    
+    return this.quantityTakeoffService.applyTakeoffChanges(request);
+  }
+
+  /**
+   * Builds API request for 3D model takeoff updates using updateTakeoffItem
+   * Note: The 3D model API expects all changeset values as serialized strings,
+   * unlike the manual takeoff API which accepts typed primitives
+   */
+  private build3DModelUpdateRequest(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string
+  ): Observable<boolean> {
+    const propertyValue = itemToUpdate[propertyName];
+    const rawValue = this.extractPrimitiveValue(propertyValue);
+    const serializedValue = typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue);
+
+    // 3D model changeset API expects string representation
+    // Numbers are JSON.stringified, strings are passed as-is
+    const changeSetRequest: ChangeSetUpdateRequest = {
+      id: itemToUpdate.id,
+      estimateId: itemToUpdate.estimateId,
+      parentId: itemToUpdate.parentId ?? null,
+      changeset: {
+        fieldName: propertyName,
+        value: serializedValue,
+      },
+    };
+    
+    return this.quantityTakeoffService.updateTakeoffItem(changeSetRequest);
+  }
+
+  /**
+   * Extracts primitive value from PropertyDetail or returns the value as-is
+   */
+  private extractPrimitiveValue(propertyValue: any): string | number {
+    if (propertyValue && typeof propertyValue === 'object' && 'value' in propertyValue) {
+      return propertyValue.value;
+    }
+    return propertyValue;
+  }
+
+  /**
+   * Updates OPFS after successful API call, including parent updates if applicable
+   */
+  private async updateOPFSAfterEntryUpdate(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ): Promise<boolean> {
+    const isElement = !!itemToUpdate.parentId;
+    
+    // Update the item/element itself
+    const itemUpdateSuccess = await this.updateItemInOPFS(itemToUpdate, propertyName, isElement);
+    if (!itemUpdateSuccess) {
+      return false;
+    }
+    
+    // If itemType changed on a parent, propagate to children
+    if (!isElement && propertyName === 'itemType') {
+      const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        itemToUpdate.id,
+        propertyName,
+        itemToUpdate[propertyName]
+      );
+      
+      if (!propagateSuccess) {
+        return false;
+      }
+    }
+    
+    // Update parent if provided (element edits)
+    if (parentToUpdate && isElement) {
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(
+        parentToUpdate.id,
+        propertyName,
+        parentToUpdate[propertyName]
+      );
+    }
+    
+    return true;
+  }
+
+  /**
+   * Updates a single item or element in OPFS
+   */
+  private async updateItemInOPFS(
+    item: ConnectFileItem,
+    propertyName: string,
+    isElement: boolean
+  ): Promise<boolean> {
+    if (isElement) {
+      return await this.quantityTakeoffOPFSService.updateEstimateElement(
+        item.id,
+        item.parentId,
+        propertyName,
+        item[propertyName]
+      );
+    } else {
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(
+        item.id,
+        propertyName,
+        item[propertyName]
+      );
+    }
+  }
 }

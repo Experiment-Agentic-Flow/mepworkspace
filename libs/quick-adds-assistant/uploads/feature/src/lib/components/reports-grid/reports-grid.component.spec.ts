@@ -1,10 +1,21 @@
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { ReportsGridComponent } from './reports-grid.component';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade, UploadsService } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import { ReportTypes } from '@hcworkspace/quick-adds-assistant/uploads/model';
+
+// Shared mocks for scroll event tests
+const scrollHandler = jest.fn();
+// Mock scrollable with on method
+const scrollable = {
+  on: jest.fn((event, handler) => {
+    if (event === 'scroll') {
+      scrollHandler.mockImplementation(handler);
+    }
+  })
+};
+
 import { Store } from '@ngrx/store';
 
 describe('ReportsGridComponent', () => {
@@ -40,6 +51,7 @@ describe('ReportsGridComponent', () => {
       clearResultUploads: jest.fn(),
       cancelResultUpload: jest.fn(),
       selectResultUploads: jest.fn(),
+      deleteFromTrainingData: jest.fn(),
     };
     uploadsService = {
       downloadFile: jest.fn(),
@@ -67,6 +79,7 @@ describe('ReportsGridComponent', () => {
         refresh: jest.fn(),
         deselectAll: jest.fn(),
         updateDimensions: jest.fn(),
+        getScrollable: jest.fn(),
       },
     } as unknown as DxDataGridComponent;
     fixture.detectChanges();
@@ -103,19 +116,24 @@ describe('ReportsGridComponent', () => {
   });
 
   it('should open confirmation popup and store id/name when cancel() is called', () => {
+    // Use spy to mock the private pipe
+    const pipeSpy = jest
+      .spyOn<any, any>(component['resultFileNamesPipe'], 'transform')
+      .mockImplementation((names: string[] | undefined) => (Array.isArray(names) ? names.join(',') : String(names)));
     const event = {
-      data: { id: 1, fileName: 'test' },
+      data: { id: 1, fileNames: ['test'] },
     };
     expect(component.showConfirmationPopup).toBeFalsy();
     component.cancel(event as any);
     expect(component.showConfirmationPopup).toBe(true);
-    expect(component.cancelResultId).toBe(1);
-    expect(component.cancelResultName).toBe('test');
+    expect(component.selectedReportId).toBe(1);
+    expect(component.selectedReportName).toBe('test');
+    pipeSpy.mockRestore();
   });
 
   it('should call cancelResultUpload with stored id/name and hide popup when cancelFileProcessing() is called', () => {
-    component.cancelResultId = 1;
-    component.cancelResultName = 'test';
+    component.selectedReportId = 1;
+    component.selectedReportName = 'test';
     component.showConfirmationPopup = true;
     component.cancelFileProcessing();
     expect(uploadsFacade.cancelResultUpload).toHaveBeenCalledWith(1, 'test');
@@ -357,5 +375,64 @@ describe('ReportsGridComponent', () => {
     expect(checkbox.classList.remove).toHaveBeenCalledWith('dx-state-disabled');
     expect(secondRowElement.style.pointerEvents).toBeUndefined();
     jest.useRealTimers();
+  });
+
+  it('should close menu and clear selectedReportId if already open in openMenuForRow', () => {
+    component.selectedReportId = 1;
+    component.isMenuVisible = true;
+    component.openMenuForRow(1, ['file.csv']);
+    expect(component.isMenuVisible).toBe(false);
+    expect(component.selectedReportId).toBeNull();
+  });
+
+  it('should open menu and set selectedReportId and selectedReportName in openMenuForRow', () => {
+    component.selectedReportId = 2;
+    component.isMenuVisible = false;
+    component.ngOnInit();
+    component.openMenuForRow(3, ['file1.csv']);
+    expect(component.selectedReportId).toBe(3);
+    expect(component.selectedReportName).toBe('file1.csv');
+    expect(component.isMenuVisible).toBe(true);
+  });
+
+  it('should clear selectedReportId if menu is not visible in onMenuHidden', () => {
+    component.selectedReportId = 5;
+    component.isMenuVisible = false;
+    component.onMenuHidden();
+    expect(component.selectedReportId).toBeNull();
+  });
+
+  it('should call deleteFromTrainingData and clear selectedReportId in onMenuItemClick', () => {
+    component.selectedReportId = 42;
+    component.selectedReportName = 'file.csv';
+    component.onMenuItemClick();
+    expect(uploadsFacade.deleteFromTrainingData).toHaveBeenCalledWith(42, 'file.csv');
+    expect(component.selectedReportId).toBeNull();
+  });
+
+  it('should call openMenuForRow with correct arguments in showMenu', () => {
+    const openMenuForRowSpy = jest.spyOn(component, 'openMenuForRow');
+    const event = { data: { id: 123, fileNames: ['a.csv', 'b.csv'] } } as any;
+    component.showMenu(event);
+    expect(openMenuForRowSpy).toHaveBeenCalledWith(123, ['a.csv', 'b.csv']);
+  });
+
+  it('should attach scroll event to scrollable in onContentReady and close menu on scroll', () => {
+    component.dataGrid = {
+      instance: {
+        getVisibleRows: () => [],
+        getRowIndexByKey: () => 0,
+        getRowElement: () => [],
+        getScrollable: () => scrollable,
+      },
+    } as any;
+
+    component.isMenuVisible = true;
+    component.selectedReportId = 123;
+    component.onContentReady({ component: component.dataGrid.instance, element: document.createElement('div') });
+
+    scrollHandler();
+    expect(component.isMenuVisible).toBe(false);
+    expect(component.selectedReportId).toBeNull();
   });
 });

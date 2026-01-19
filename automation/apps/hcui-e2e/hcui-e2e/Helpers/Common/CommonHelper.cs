@@ -19,7 +19,6 @@ using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core.Helpers;
@@ -91,7 +90,6 @@ namespace hcui_e2e.Helpers.Common
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private TradeServiceHelper _tradeServiceHelper;
     private SummaryHelper _summaryHelper;
     private SummaryPage _summaryPage;
@@ -164,7 +162,7 @@ namespace hcui_e2e.Helpers.Common
     ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       FavoritesListsPage NewFavoritesListsPage,
-      ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
+      ProjectHelper projectHelper,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
       ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper, TypicalsHelper typicalsHelper,
@@ -203,7 +201,6 @@ namespace hcui_e2e.Helpers.Common
       _spinner = spinners;
       _summaryHelper = summaryHelper;
       _summaryPage = summaryPage;
-      _takeoffOptionsPage = takeoffOptionsPage;
       _tradeServiceHelper = tradeServiceHelper;
       _userSettingsHelper = userSettingsHelper;
       _waitHelper = waitHelper;
@@ -251,12 +248,14 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsAfterTakeoffAssemblyLibrary()
     {
       _projectHelper.DeleteAllProjects();
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.DeleteAllFolders();
     }
 
     public void CommonStepsBeforeTakeoffAssemblyLibrary()
     {
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
@@ -1244,10 +1243,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void NavigateToFavoritesPageAndAddItem(EstimateLineItemData searchItem, bool assemblyItem = false)
     {
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
+      _favoritesListsPage.ClickMenuMyContent();
       _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
       _navigationMenuPage.ClickFavoritesListsMenu();
       _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
@@ -1256,10 +1252,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem, bool addMoreItems = false)
     {
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
+      _favoritesListsPage.ClickMenuMyContent();
       _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
       _navigationMenuPage.ClickFavoritesListsMenu();
       _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
@@ -1276,13 +1269,10 @@ namespace hcui_e2e.Helpers.Common
 
     public void SelectMenuFromMyContent(string menu)
     {
-      if (_newFavoritesListsPage.IsMyContentMenuCollapsed())
-      {
-        _newFavoritesListsPage.ClickMyContentMenu();
-      }
+      _newFavoritesListsPage.ClickMyContentMenu();
 
       Dictionary<string, Action> menuActions = new Dictionary<string, Action>
-    {
+      {
         { "Item Library", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();

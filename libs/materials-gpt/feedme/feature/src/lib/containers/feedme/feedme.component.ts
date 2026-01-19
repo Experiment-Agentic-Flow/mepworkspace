@@ -10,7 +10,10 @@ import {
   getFailedUploadsFileNames,
   getIsDeleted,
   MaterialsGptUploadsFacade,
-  getDeleteFileName,
+  getSelectedFileName,
+  getIsDownloading,
+  getFailedToDownloadFile,
+  getFailedToPreviewFile,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
@@ -25,6 +28,7 @@ import { EmptyPageComponent } from '../../components/empty-page/empty-page.compo
 import { RefreshUploadsComponent } from '../../components/refresh-uploads/refresh-uploads.component';
 import { ToastComponent } from '../../components/toast/toast.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DxTooltipModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-feedme',
@@ -40,6 +44,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     RefreshUploadsComponent,
     ToastComponent,
     SidebarComponent,
+    DxTooltipModule,
   ],
 })
 export class FeedmeComponent implements OnInit {
@@ -53,10 +58,11 @@ export class FeedmeComponent implements OnInit {
   uploadingFileNames: string;
   successfulUploadsFileNames: string;
   failedUploadsFileNames: string;
-  deleteFileName: string;
+  selectedFileName: string;
   totalResultCount: number;
   loading: boolean;
   isMiniSidebar: boolean = false;
+  searchEnabled: boolean = false;
 
   constructor(
     private store: Store,
@@ -68,18 +74,22 @@ export class FeedmeComponent implements OnInit {
 
   ngOnInit(): void {
     this.loading = true;
+    this.uploadsFacade.resetUploadsGridSearch();
     this.uploadsFacade.loadCatalogSuppliers(this.catalogSuppliersPageSize, this.catalogSuppliersPageIndex);
     this.subscribeToLastLoaded();
     this.subscribeToUploadingFileNames();
     this.subscribeToSuccessfulUploadsFileNames();
     this.subscribeToFailedUploadsFileNames();
-    this.subscribeToDeleteFileName();
+    this.subscribeToSelectedFileName();
     this.subscribeToFilesUploading();
     this.subscribeToFilesUploaded();
     this.subscribeToFailedToLoadUploads();
     this.subscribeToFailedToUploadFiles();
     this.subscribeToDelete();
     this.subscribeToToggleSidebar();
+    this.subscribeToDownload();
+    this.subscribeToFailedToDownload();
+    this.subscribeToFailedToPreview();
   }
 
   private subscribeToLastLoaded(): void {
@@ -139,13 +149,13 @@ export class FeedmeComponent implements OnInit {
       });
   }
 
-  private subscribeToDeleteFileName(): void {
+  private subscribeToSelectedFileName(): void {
     this.store
-      .select(getDeleteFileName)
+      .select(getSelectedFileName)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((fileName) => {
         if (fileName) {
-          this.deleteFileName = fileName;
+          this.selectedFileName = fileName;
         }
       });
   }
@@ -201,7 +211,7 @@ export class FeedmeComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isDeleted) => {
         if (isDeleted) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.deleteFileName);
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Deleted, this.selectedFileName);
           this.showToastNotification = true;
           this.reloadUploads();
         }
@@ -212,6 +222,48 @@ export class FeedmeComponent implements OnInit {
     this.sidebarFacade.toggleSidebar$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toggleSidebar) => {
       this.isMiniSidebar = toggleSidebar;
     });
+  }
+
+  private subscribeToDownload(): void {
+    this.store
+      .select(getIsDownloading)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDownloading) => {
+        if (isDownloading) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Downloading, this.selectedFileName);
+          this.showToastNotification = true;
+        }
+      });
+  }
+
+  private subscribeToFailedToDownload(): void {
+    this.store
+      .select(getFailedToDownloadFile)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((failedToDownloadFile) => {
+        if (failedToDownloadFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.DownloadingFailed,
+            this.selectedFileName
+          );
+          this.showToastNotification = true;
+        }
+      });
+  }
+
+  private subscribeToFailedToPreview(): void {
+    this.store
+      .select(getFailedToPreviewFile)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((failedToPreviewFile) => {
+        if (failedToPreviewFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.PreviewFailed,
+            this.selectedFileName
+          );
+          this.showToastNotification = true;
+        }
+      });
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {
@@ -225,5 +277,10 @@ export class FeedmeComponent implements OnInit {
   setTotalResultCount(totalResultCount: number): void {
     this.totalResultCount = totalResultCount;
     this.loading = false;
+  }
+
+  toggleSearch(): void {
+    this.searchEnabled = !this.searchEnabled;
+    this.uploadsFacade.toggleUploadsGridSearch();
   }
 }

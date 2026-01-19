@@ -2,6 +2,7 @@ export * from './lib/api-services/shared-estimating-graphical-takeoff-feature.ap
 export * from './lib/application-services/state.service';
 export * from './lib/components/add-endpoint/add-endpoint.component';
 export * from './lib/components/add-image/add-image.component';
+export * from './lib/components/auto-branching-route-selector/auto-branching-route-selector.component';
 export * from './lib/components/calibrate-scale/calibrate-scale.component';
 export * from './lib/components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';

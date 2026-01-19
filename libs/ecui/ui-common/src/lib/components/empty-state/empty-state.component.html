@@ -16,9 +16,6 @@
               @if (innerText) {
                 <div class="row empty-state-text" [style.max-width]="maxTextWidth">{{innerText}}</div>
               }
-              @if (innerHtml) {
-                <div class="row empty-state-text" [style.max-width]="maxTextWidth" [innerHtml]="innerHtml"></div>
-              }
             </div>
           </td>
         }
@@ -29,9 +26,6 @@
             <div class="empty-state-title" [style.width]="titleWidth">{{title}}</div>
             @if (innerText) {
               <div class="empty-state-text" [style.max-width]="maxTextWidth">{{innerText}}</div>
-            }
-            @if (innerHtml) {
-              <div class="empty-state-text" [style.max-width]="maxTextWidth" [innerHtml]="innerHtml"></div>
             }
           </td>
         </tr>

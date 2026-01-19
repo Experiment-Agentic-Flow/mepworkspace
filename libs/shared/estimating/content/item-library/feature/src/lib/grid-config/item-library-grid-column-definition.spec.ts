@@ -1,13 +1,22 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { WritableSignal, signal } from '@angular/core';
+import { MockService } from 'ng-mocks';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
 
-  beforeEach(waitForAsync(() => {
+  let mockFeatureFlagsSignal: WritableSignal<boolean>;
+  const mockFeatureFlagsApi = MockService(FeatureFlagsApi);
+
+  beforeEach(() => {
+    mockFeatureFlagsSignal = signal(false);
+    mockFeatureFlagsApi.getFlagStatus = jest.fn(() => mockFeatureFlagsSignal);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -18,11 +27,19 @@ describe('ItemLibraryGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [ItemLibraryGridColumnDefinition],
+      providers: [
+        ItemLibraryGridColumnDefinition,
+        {
+          provide: FeatureFlagsApi,
+          useValue: mockFeatureFlagsApi,
+        },
+      ],
     });
 
-    subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-  }));
+    TestBed.runInInjectionContext(() => {
+      subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+    });
+  });
 
   const getColumn = (dataField: string) => {
     return subject.getNAColumns().find((col) => col.dataField === dataField);
@@ -613,6 +630,189 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should not hide the column', () => {
       const column = getColumn(measureType);
       expect(column.allowHiding).toBeFalsy();
+    });
+  });
+
+  describe('Price code', () => {
+    const upcCodeField = 'itemProps.upc';
+    const tsiCodeField = 'itemProps.tsi';
+
+    describe('UPC Code (NA)', () => {
+      it('should not be included in NA columns when supplier pricing is not enabled', () => {
+        const columns = subject.getNAColumns();
+        const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+        expect(upcColumn).toBeUndefined();
+      });
+
+      describe('When supplier pricing is enabled', () => {
+        let enabledSubject: ItemLibraryGridColumnDefinition;
+
+        beforeEach(() => {
+          mockFeatureFlagsSignal.set(true);
+          // Get a fresh instance from TestBed with the updated signal
+          enabledSubject = TestBed.inject(ItemLibraryGridColumnDefinition);
+        });
+
+        it('should be included in NA columns', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+          expect(upcColumn).toBeDefined();
+        });
+
+        it('should have a translated caption', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+          expect(upcColumn).toEqual(
+            expect.objectContaining({
+              caption: 'itemLibrary.columns.priceCode',
+            })
+          );
+        });
+
+        it('should be editable', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+          expect(upcColumn).toEqual(
+            expect.objectContaining({
+              allowEditing: true,
+            })
+          );
+        });
+
+        it('should be positioned after priceQuantity column', () => {
+          const columns = enabledSubject.getNAColumns();
+          const priceQuantityIndex = columns.findIndex((col) => col.dataField === 'itemProps.priceQuantity');
+          const upcCodeIndex = columns.findIndex((col) => col.dataField === upcCodeField);
+          expect(upcCodeIndex).toBe(priceQuantityIndex + 1);
+        });
+
+        it('should trim leading and trailing spaces from value', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+          const newData = {} as any;
+          upcColumn.setCellValue(newData, '  UPC123  ', {});
+          expect(newData.itemProps.upc).toBe('UPC123');
+        });
+
+        it('should handle non-string values without trimming', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+          const newData = {} as any;
+          const numericValue = 12345;
+          upcColumn.setCellValue(newData, numericValue, {});
+          expect(newData.itemProps.upc).toBe(12345);
+        });
+
+        it('should handle null values', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+          const newData = {} as any;
+          upcColumn.setCellValue(newData, null, {});
+          expect(newData.itemProps.upc).toBeNull();
+        });
+
+        it('should display a validation message when the value for upc code is to long', () => {
+          const columns = enabledSubject.getNAColumns();
+          const upcColumn = columns.find((col) => col.dataField === upcCodeField);
+
+          expect(upcColumn).toEqual(
+            expect.objectContaining({
+              validationRules: [
+                { type: 'stringLength', max:20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+              ],
+            })
+          );
+        });
+      });
+    });
+
+    describe('TSI Code (UK)', () => {
+      it('should not be included in UK columns when supplier pricing is not enabled', () => {
+        const columns = subject.getUKColumns();
+        const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+        expect(tsiColumn).toBeUndefined();
+      });
+
+      describe('When supplier pricing is enabled', () => {
+        let enabledSubject: ItemLibraryGridColumnDefinition;
+
+        beforeEach(() => {
+          mockFeatureFlagsSignal.set(true);
+          // Get a fresh instance from TestBed with the updated signal
+          enabledSubject = TestBed.inject(ItemLibraryGridColumnDefinition);
+        });
+
+        it('should be included in UK columns when supplier pricing is enabled', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+          expect(tsiColumn).toBeDefined();
+        });
+
+        it('should have a translated caption', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+          expect(tsiColumn).toEqual(
+            expect.objectContaining({
+              caption: 'itemLibrary.columns.priceCode',
+            })
+          );
+        });
+
+        it('should be editable', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+          expect(tsiColumn).toEqual(
+            expect.objectContaining({
+              allowEditing: true,
+            })
+          );
+        });
+
+        it('should be positioned after priceQuantity column', () => {
+          const columns = enabledSubject.getUKColumns();
+          const priceQuantityIndex = columns.findIndex((col) => col.dataField === 'itemProps.priceQuantity');
+          const tsiCodeIndex = columns.findIndex((col) => col.dataField === tsiCodeField);
+          expect(tsiCodeIndex).toBe(priceQuantityIndex + 1);
+        });
+
+        it('should trim leading and trailing spaces from value', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+          const newData = {} as any;
+          tsiColumn.setCellValue(newData, '  TSI456  ', {});
+          expect(newData.itemProps.tsi).toBe('TSI456');
+        });
+
+        it('should handle non-string values without trimming', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+          const newData = {} as any;
+          const numericValue = 98765;
+          tsiColumn.setCellValue(newData, numericValue, {});
+          expect(newData.itemProps.tsi).toBe(98765);
+        });
+
+        it('should handle null values', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+          const newData = {} as any;
+          tsiColumn.setCellValue(newData, null, {});
+          expect(newData.itemProps.tsi).toBeNull();
+        });
+
+        it('should display a validation message when the value for tsi code is to long', () => {
+          const columns = enabledSubject.getUKColumns();
+          const tsiColumn = columns.find((col) => col.dataField === tsiCodeField);
+
+          expect(tsiColumn).toEqual(
+            expect.objectContaining({
+              validationRules: [
+                { type: 'stringLength', max: 20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+              ],
+            })
+          );
+        });
+      });
     });
   });
 });

@@ -121,6 +121,7 @@ export interface ConnectFileProcessingRequest {
   Items: ConnectFileItem[];
   groupBy: Array<keyof ConnectFileItem>;
   modelId: string;
+  estimateId: string;
   isMetricJob: boolean;
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
@@ -134,6 +135,7 @@ export interface ConnectFileProcessingRequest {
 export interface ConnectFileDataProcessingRequest {
   modelsList: Model3D[]; // Model metadata with grouping configuration
   isMetricJob: boolean; // Whether the job uses metric units
+  estimateId: string; // Estimate ID for the processing request
   connectFilesData: Record<string, ConnectFileItem[]>; // Connect files data mapped by connect file ID
   psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]; // PSet definitions for all connect files
   changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate

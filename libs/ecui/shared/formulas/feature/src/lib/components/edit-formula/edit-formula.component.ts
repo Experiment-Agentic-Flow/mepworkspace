@@ -6,7 +6,6 @@ import { ActivatedRoute } from '@angular/router';
 import { RepositoryByKey, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { Guid } from 'guid-typescript';
-import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AutoCompleteComponent, EmptyStateData, TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
@@ -16,8 +15,7 @@ import { MoreKeys } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaRepository, FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -187,10 +185,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
             this.nameLogic.setInitialValue(this.formula.name, false);
             this.variables = this.formula.variables;
 
-            if (this.formula.isNew) {
-              this.selectFormulaNameText();
-            }
-
             this.formulaForCalculator = this.getFormulaForCalculator();
 
             //fix variableTypes from string to number
@@ -254,7 +248,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.emptyStateData = new EmptyStateData();
     this.emptyStateData.icon = "empty-variable-member.svg";
     this.emptyStateData.title = this.translation.translate("editFormula.emptyCard.noVariable1");
-    this.emptyStateData.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+    this.emptyStateData.innerText = this.translation.translate("editFormula.emptyCard.noVariable2");
   }  
 
 
@@ -291,13 +285,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.variables = [...this.formula.variables];
     this.updateVariable = false;
 
-    this.formulaRepository.add(this.formula).subscribe(
-      data => {
-        // this.formula = data as FormulaDto;
+      this.formulaRepository.add(this.formula).subscribe((resultDto) => {
+        // nothing we need to do with this resultDto
       }
-      // ,error => {
-      //   console.log("Error updating formula", error);
-      // }
     );
   }
 
@@ -354,7 +344,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     return typeof value === "string" ? value : "";
   }
 
-  onChangedVariableChoices(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }[]) {
+  onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }[]) {
     this.saveFormula();
   }
 

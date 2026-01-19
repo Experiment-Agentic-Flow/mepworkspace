@@ -4,7 +4,6 @@ import {
   DimensionVertexAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import 'fabric';
 import { DecorationSpecialTypes } from './common/fabric.common-decoration-props';
 import { FabricObject, FabricObjectWith } from './fabric.object';
 import { MiscFabricType } from './fabric.type';
@@ -37,6 +36,10 @@ declare global {
        */
       resizeToScale(): void;
       _requestRerender(): void;
+      /**
+       * The last pointer position where the context menu was opened (undefined if never opened).
+       */
+      lastContextMenuPointer?: { x: number; y: number };
     }
     interface IUtilAnimation {
       cancelAnimFrame(animFrameId);
@@ -146,10 +149,12 @@ declare global {
       _isSelectionKeyPressed(e: Event);
       cancelSelection(this: MepCanvas);
 
+      // For the methods below we override the types to use FabricObject
       add(...object: FabricObject[]): this;
       getObjects<T extends FabricObject['type']>(type?: T): FabricObjectWith<'type', T>[];
       getActiveObject(): FabricObject;
       getActiveObjects(): FabricObject[];
+      forEachObject(callback: (element: FabricObject, index: number, array: Object[]) => void, context?: any): this;
     }
 
     export interface IAmorphousVertexOptions extends IObjectOptions {

@@ -32,10 +32,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Implement Welcome Page Explore Our Services Section [CONHI-63447](https://jira.trimble.tools/browse/CONHI-63447)
 
 ## [2025.7.0] [11/19/2025]
-- Refactor Distributor Summary Caching Strategy [CONHI-64482](https://jira.trimble.tools/browse/CONHI-64482)
+- Refactor Distributor Summary Caching Strategy (Backend to Frontend) [CONHI-64482](https://jira.trimble.tools/browse/CONHI-64482)
 
 ## [2025.8.0] [11/21/2025]
 - UI Implement Admin Assist Branch Search Component [CONHI-63670](https://jira.trimble.tools/browse/CONHI-63670)
 
-## [2025.9.0] [12/02/2025]
-- UI Implement Admin Assist Branch Search Results Grid [CONHI-63673](https://jira.trimble.tools/browse/CONHI-63673)
+## [2025.9.0] [12/10/2025]
+- Add HTML IDs to Admin Assist Login Page for Test Automation [CONHI-64755](https://jira.trimble.tools/browse/CONHI-64755)
+- Add HTML IDs to Admin Assist Welcome Page for Test Automation [CONHI-64749](https://jira.trimble.tools/browse/CONHI-64749)
+
+## [2025.10.0] [01/16/2026]
+- Replace Hero and Footer Images with SVGs – Admin Assist Welcome Page [CONHI-65479](https://jira.trimble.tools/browse/CONHI-65479)

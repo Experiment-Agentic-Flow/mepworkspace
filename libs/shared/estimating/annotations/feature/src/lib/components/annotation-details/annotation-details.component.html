@@ -232,14 +232,28 @@
           </thead>
           <tbody>
             @for (measurement of measurementsFollowingPathway(); track measurement.id) {
-              <tr>
+              <tr (mouseenter)="onMeasurementHover(measurement.id)" (mouseleave)="onMeasurementLeave()">
                 <td>
-                  <span class="description-with-icon">
+                  <div class="description-with-icon">
                     <span class="description-text">{{ measurement.description }}</span>
-                    @if (measurement.isLinked) {
-                      <svg-icon class="linked-icon" [src]="annotationIconSrc"></svg-icon>
+                    @if (measurement.id === hoverMeasurementId) {
+                      <svg-icon
+                        id="measurementFollowingPathwayIconId"
+                        class="linked-icon"
+                        [src]="annotationIconSrc"
+                        (click)="onSelectAnnotationGroup(measurement.id)"
+                      ></svg-icon>
                     }
-                  </span>
+                  </div>
+                  <dx-tooltip
+                    target="#measurementFollowingPathwayIconId"
+                    position="top"
+                    showEvent="dxhoverstart"
+                    hideEvent="dxhoverend"
+                    [hideOnOutsideClick]="false"
+                  >
+                    <div>{{ t('selectOnDrawing') }}</div>
+                  </dx-tooltip>
                 </td>
                 <td>{{ measurement.isLinked ? t('yes') : t('no') }}</td>
                 <td>

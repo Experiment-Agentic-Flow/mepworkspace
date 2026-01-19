@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { FormulaService } from './formula.service';
-import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaDto, FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
@@ -12,7 +12,7 @@ describe(FormulaService.name, () => {
     name: string = '',
     variables: Variable[] = [],
       unit: string = '',
-    formulaMetaData: string = '',
+    formulaMetaData = new FormulaMetaData(),
     formulaDefinition: string = ''): FormulaDto => ({
       id: id,
       name: name || `name-${id}`,

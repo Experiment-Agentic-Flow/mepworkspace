@@ -1,18 +1,18 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SchedulesActions from './schedules.actions';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 
 export const SCHEDULES_FEATURE_KEY = 'schedules';
 
 export interface SchedulesState {
   aiSchedules: AISchedule[];
+  aiSchedulesCreated: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   currentSchedule: AISchedule;
   aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
   forceUniqueScheduleNames: boolean;
-
 }
 
 export interface SchedulesPartialState {
@@ -21,6 +21,7 @@ export interface SchedulesPartialState {
 
 export const initialState: SchedulesState = {
   aiSchedules: [],
+  aiSchedulesCreated: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   currentSchedule: null,
@@ -111,9 +112,12 @@ const schedulesReducer = createReducer(
       return schedule;
     });
 
+    const currentSchedule = updatedSchedules.find((s) => s.id === action.scheduleId) || state.currentSchedule;
+
     return {
       ...state,
       aiSchedules: [...updatedSchedules],
+      currentSchedule: { ...currentSchedule },
     };
   }),
   on(SchedulesActions.updateScheduleCategory, (state, action) => {
@@ -132,8 +136,8 @@ const schedulesReducer = createReducer(
       aiSchedules: [...updatedSchedules],
     };
   }),
-   on(SchedulesActions.createAiDesignationsCancelled, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
+  on(SchedulesActions.createAiDesignationCancelled, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.id !== action.itemId);
 
     const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
       (drawingId) => drawingId !== action.drawingId
@@ -147,19 +151,35 @@ const schedulesReducer = createReducer(
     };
   }),
  
-  on(SchedulesActions.createAiDesignationsSuccess, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
+  on(
+    SchedulesActions.createAiDesignationsSuccess, 
+    SchedulesActions.createAiDesignationsFailed,
+    (state, action) => {
+      const foundSchedule = state.aiSchedules.find((schedule) => schedule.name === action.description);
+      
+      if (!foundSchedule) {
+        return state;
+      }
 
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered],
-      showAISchedulesPreviewPanel: false,
-    };
-  }),
+      const updatedSchedule = {
+        ...foundSchedule,
+        status: action.type === SchedulesActions.createAiDesignationsSuccess.type
+          ? AIScheduleStatus.success
+          : AIScheduleStatus.failure,
+      };
+
+      return {
+        ...state,
+        aiSchedulesCreated: [...state.aiSchedulesCreated, updatedSchedule],
+        showAISchedulesPreviewPanel: false,
+      };
+    }
+  ),
   on(SchedulesActions.deleteAllSchedules, (state) => {
     return {
       ...state,
       aiSchedules: [],
+      aiSchedulesCreated: [],
       showAISchedulesPreviewPanel: false,
     };
   }),
