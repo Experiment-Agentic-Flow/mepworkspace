@@ -1,0 +1,210 @@
+# [FEATURE NAME] Feature Workflow Extraction
+
+**Purpose:** Source document for user story generation via Gemini gem  
+**Detail Level:** Granular (step-by-step UI interactions)  
+**Format:** Gherkin-style scenarios  
+**Source:** Derived from current implementation in `[app/library path]`
+
+---
+
+## Table of Contents
+
+<!-- Update this list as you add workflow categories -->
+1. [Category Name 1](#1-category-name-1)
+2. [Category Name 2](#2-category-name-2)
+3. [Category Name 3](#3-category-name-3)
+<!-- Add more categories as needed -->
+
+---
+
+## 1. CATEGORY NAME 1
+
+### 1.1 First Scenario Title
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action]
+THEN [expected outcome]
+AND [additional outcomes if applicable]
+```
+
+### 1.2 Second Scenario Title
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action]
+THEN [expected outcome]
+```
+
+<!-- Add more scenarios as needed -->
+
+---
+
+## 2. CATEGORY NAME 2
+
+### 2.1 First Scenario Title
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action]
+THEN [expected outcome]
+```
+
+### 2.2 Second Scenario Title
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action]
+THEN [expected outcome]
+```
+
+<!-- Add more scenarios as needed -->
+
+---
+
+## 3. CATEGORY NAME 3
+
+### 3.1 First Scenario Title
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action]
+THEN [expected outcome]
+```
+
+<!-- Add more scenarios as needed -->
+
+---
+
+## Summary
+
+| # | Workflow | Scenarios |
+|---|----------|-----------|
+| 1 | Category Name 1 | [count] |
+| 2 | Category Name 2 | [count] |
+| 3 | Category Name 3 | [count] |
+| **Total** | | **[total count] scenarios** |
+
+---
+
+## Data Model Reference
+
+### [PrimaryModelName] Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `fieldName` | string | Description of what this field represents |
+| `anotherField` | number | Description of what this field represents |
+| `enumField` | EnumType | Description of what this field represents |
+
+### [EnumType] Values
+
+- `value1` - Description of what this value means
+- `value2` - Description of what this value means
+- `value3` - Description of what this value means
+
+### [RelatedModelName] Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `relatedField` | string | Description of what this field represents |
+
+---
+
+## Notes
+
+<!-- Optional: Add any additional context, edge cases, or special considerations -->
+
+---
+
+## Instructions for Using This Template
+
+1. **Replace placeholders:**
+   - `[FEATURE NAME]` - Name of the feature being documented
+   - `[app/library path]` - Path to the implementation (e.g., `fabui-design/sandbox/feature`)
+   - `[Category Name X]` - Descriptive names for workflow categories
+   - `[count]` - Number of scenarios in each category
+   - `[total count]` - Total number of scenarios
+
+2. **Add workflow categories:**
+   - Identify logical groupings of user interactions
+   - Common categories: View, Search, Filter, Select, Create, Export, Configure, etc.
+   - Number categories sequentially (1, 2, 3...)
+
+3. **Write scenarios:**
+   - Each scenario = ONE user action
+   - Use granular detail (specific UI elements, exact actions)
+   - Follow GIVEN/WHEN/THEN structure
+   - Wrap each scenario in gherkin code blocks
+
+4. **Document data models:**
+   - Extract relevant interfaces/types from code
+   - List all fields with types and descriptions
+   - Document enum values with explanations
+   - Include related types that appear in workflows
+
+5. **Update summary table:**
+   - Count scenarios per category
+   - Calculate total
+   - Ensure accuracy
+
+6. **Review quality:**
+   - Check granularity (one action per scenario)
+   - Verify specificity (named UI elements)
+   - Ensure observability (visible outcomes)
+   - Validate completeness (all major interactions)
+
+---
+
+## Scenario Writing Tips
+
+### GIVEN Clause
+- Describe current state and preconditions
+- Be specific about what's loaded/visible/available
+- Use multiple GIVEN clauses for complex setups
+
+### WHEN Clause
+- Describe the exact user action
+- Name specific UI elements (button labels, field names)
+- Include the type of interaction (click, type, select, drag)
+
+### THEN Clause
+- Describe observable outcomes
+- Focus on what the user SEES or EXPERIENCES
+- Include visual changes, data updates, state changes
+
+### Example Pattern
+
+```gherkin
+GIVEN the [feature] is open with [data] loaded
+WHEN I click the "[Button Label]" button
+THEN [specific outcome occurs]
+AND [additional observable change]
+```
+
+---
+
+## Common Workflow Categories Reference
+
+When identifying workflows, consider these common patterns:
+
+1. **View/Display** - Opening panels, viewing data, displaying information
+2. **Search** - Text search, filtering by criteria
+3. **Filter** - Dropdown filters, multi-select filters, clear filters
+4. **Group** - Grouping data, expand/collapse groups
+5. **Sort** - Column sorting, multi-column sorting
+6. **Select** - Single select, multi-select, select all, group selection
+7. **Column Configuration** - Show/hide columns, reorder, resize
+8. **Synchronization** - Cross-component sync, bidirectional updates
+9. **Panel Operations** - Resize, detach, close, minimize
+10. **Export** - Export data in various formats
+11. **Create** - Create new entities from selections
+12. **State Persistence** - Save/restore state, localStorage
+13. **Navigation** - Routing, page transitions
+14. **Validation** - Form validation, error handling
+
+---
+
+**Template Version:** 1.0  
+**Last Updated:** January 2026  
+**Reference:** See `docs/guides/WORKFLOW_EXTRACTION_PROCESS.md` for detailed guidance
