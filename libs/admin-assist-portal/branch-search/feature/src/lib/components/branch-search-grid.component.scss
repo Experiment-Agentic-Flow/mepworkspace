@@ -30,6 +30,10 @@
 }
 
 :host ::ng-deep {
+  #mepGrid {
+    max-width: fit-content !important;
+  }
+  
   modus-wc-dropdown-menu.modus-wc-dropdown-menu:hover {
     background-color: transparent;
   }

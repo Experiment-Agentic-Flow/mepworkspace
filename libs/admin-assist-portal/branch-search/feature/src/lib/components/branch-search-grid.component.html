@@ -1,27 +1,25 @@
-<div class="container-fluid h-100" *transloco="let t; read: 'branchSearch'">
-    <div class="mep-grid mep-grid-list">
-        <div class="toolbar-container">
-            <span class="title">{{ t('gridTitle') }}</span>
+<div class="mep-grid mep-grid-list" *transloco="let t; read: 'branchSearch'">
+  <div class="toolbar-container">
+    <span class="title">{{ t('gridTitle') }}</span>
 
-            <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
-                <img class="toolbar-icon" (click)="openColumnChooser()" [src]="'assets/icons/column-chooser-icon.svg'">
-            </modus-wc-tooltip>
-        </div>
+    <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
+        <img class="toolbar-icon" (click)="openColumnChooser()" [src]="'assets/icons/column-chooser-icon.svg'">
+    </modus-wc-tooltip>
+  </div>
         
-        <mep-grid 
-          [gridOptions]="gridOptions" 
-          [isLoadPanelDisabled]="true">
-        </mep-grid>
-
-        <mep-grid-pagination 
-          *ngIf="totalItems > 0"
-          [totalItems]="totalItems" 
-          [totalPages]="totalPages" 
-          (pageChangeEvent)="onPageChange($event)" 
-          (pageSizeChangeEvent)="onPageSizeChange($event)">
-        </mep-grid-pagination>
-    </div>
+  <mep-grid 
+    [gridOptions]="gridOptions" 
+    [isLoadPanelDisabled]="true">
+  </mep-grid>
 </div>
+
+<mep-grid-pagination 
+  *ngIf="totalItems > 0"
+  [totalItems]="totalItems" 
+  [totalPages]="totalPages" 
+  (pageChangeEvent)="onPageChange($event)" 
+  (pageSizeChangeEvent)="onPageSizeChange($event)">
+</mep-grid-pagination>
 
 <!-- Column Chooser -->
 <mep-column-chooser [openModalEvent]="openColumnChooserEvent"></mep-column-chooser>
