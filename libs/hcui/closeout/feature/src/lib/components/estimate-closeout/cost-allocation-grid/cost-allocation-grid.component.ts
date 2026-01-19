@@ -47,6 +47,31 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     this.itemCountChanged.emit(mockData.length);
   }
 
+  getAllocationStatusClass(status: string): string {
+    if (!status || status === 'All') {
+      return '';
+    }
+    const statusMap: Record<string, string> = {
+      'Allocated': 'status-allocated',
+      'PartlyAllocated': 'status-partly-allocated',
+      'NotAllocated': 'status-not-allocated'
+    };
+    return statusMap[status] || '';
+  }
+
+  getAllocationStatusText(status: string): string {
+    if (!status || status === 'All') {
+      return '';
+    }
+    const scope = 'closeoutFeature.costAllocationGrid.filters';
+    const textMap: Record<string, string> = {
+      'Allocated': this.translocoService.translate(`${scope}.allocated`),
+      'PartlyAllocated': this.translocoService.translate(`${scope}.partlyAllocated`),
+      'NotAllocated': this.translocoService.translate(`${scope}.notAllocated`)
+    };
+    return textMap[status] || status;
+  }
+
   ngAfterViewInit(): void {
     // Use MutationObserver to detect when infographic appears in DOM
     const observer = new MutationObserver(() => {
@@ -76,7 +101,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
-    const allocationStatuses = ['Allocated', 'PartlyAllocated', 'NotAllocated', 'All'];
     const descriptions = [
       'Labor costs - General',
       'Equipment rental',
@@ -111,13 +135,43 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
         cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
       };
 
-      // Add allocation status for each WBS column
-      wbsTrees.forEach((tree) => {
-        const dataField = tree.name === 'Work Breakdown'
-          ? 'workBreakdown1'
-          : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
-        item[dataField] = allocationStatuses[i % allocationStatuses.length];
-      });
+      // Generate realistic allocation patterns:
+      // ~30% fully allocated, ~30% not allocated, ~40% partly allocated
+      const rand = Math.random();
+
+      if (rand < 0.3) {
+        // Fully allocated - all WBS columns are "Allocated"
+        wbsTrees.forEach((tree) => {
+          const dataField = tree.name === 'Work Breakdown'
+            ? 'workBreakdown1'
+            : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          item[dataField] = 'Allocated';
+        });
+      } else if (rand < 0.6) {
+        // Not allocated - all WBS columns are "NotAllocated"
+        wbsTrees.forEach((tree) => {
+          const dataField = tree.name === 'Work Breakdown'
+            ? 'workBreakdown1'
+            : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          item[dataField] = 'NotAllocated';
+        });
+      } else {
+        // Partly allocated - mix of statuses across WBS columns
+        wbsTrees.forEach((tree) => {
+          const dataField = tree.name === 'Work Breakdown'
+            ? 'workBreakdown1'
+            : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+
+          const statusRand = Math.random();
+          if (statusRand < 0.4) {
+            item[dataField] = 'Allocated';
+          } else if (statusRand < 0.7) {
+            item[dataField] = 'PartlyAllocated';
+          } else {
+            item[dataField] = 'NotAllocated';
+          }
+        });
+      }
 
       mockData.push(item);
     }
