@@ -62,11 +62,11 @@ export class ModelPanelContentComponent {
     return countActiveFilterCategories(this.filterState());
   });
   
-  // Model visibility states (modelId -> visible)
-  modelVisibility = signal<Map<string, boolean>>(new Map());
+  // Model visibility states - received from parent to persist across view switches
+  modelVisibility = input<Map<string, boolean>>(new Map());
   
-  // Loading states for each model (modelId -> isLoading)
-  modelLoading = signal<Map<string, boolean>>(new Map());
+  // Loading states for each model - received from parent to persist across view switches
+  modelLoading = input<Map<string, boolean>>(new Map());
   
   // Trimble Connect project selection state  
   tcProjects = signal<ProjectResponse[]>([]);
@@ -100,6 +100,8 @@ export class ModelPanelContentComponent {
   // Output events
   closeRequested = output<void>();
   modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
+  modelVisibilityStateChanged = output<Map<string, boolean>>();
+  modelLoadingStateChanged = output<Map<string, boolean>>();
   projectSelected = output<ProjectResponse>();
 
   private store = inject(Store);
@@ -502,9 +504,10 @@ export class ModelPanelContentComponent {
     
     console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
     
+    // Emit loading state change to parent (state is now managed at parent level)
     const newLoadingMap = new Map(this.modelLoading());
     newLoadingMap.set(modelId, true);
-    this.modelLoading.set(newLoadingMap);
+    this.modelLoadingStateChanged.emit(newLoadingMap);
     
     this.modelVisibilityChanged.emit({ 
       modelId, 
@@ -583,13 +586,14 @@ export class ModelPanelContentComponent {
   }
 
   /**
-   * Set loading state for a model (called by parent component)
+   * Set loading state for a model - emits change to parent
+   * Note: State is now managed at parent level for persistence across view switches
    */
   setModelLoading(modelId: string, isLoading: boolean): void {
     const currentMap = this.modelLoading();
     const newMap = new Map(currentMap);
     newMap.set(modelId, isLoading);
-    this.modelLoading.set(newMap);
+    this.modelLoadingStateChanged.emit(newMap);
   }
 
   /**
