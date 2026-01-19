@@ -168,11 +168,13 @@
   }
 
   .element-items {
-    max-height: 180px;
+    // max-height is set dynamically via [style.max-height] binding in the component
+    // to expand based on the number of selected elements (max 4 visible = 180px)
     overflow-y: auto;
     border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     border-radius: 6px;
     background: var(--modus-wc-color-base-page, #f9fafb);
+    transition: max-height 0.2s ease;
 
     &::-webkit-scrollbar {
       width: 6px;

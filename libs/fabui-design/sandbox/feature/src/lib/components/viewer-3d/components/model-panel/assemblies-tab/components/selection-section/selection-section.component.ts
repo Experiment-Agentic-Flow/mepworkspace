@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { Component, input, output, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcCollapseComponent } from '@hcworkspace/fabui-design/ui-components';
 import { AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
@@ -109,7 +109,7 @@ export interface SelectedElement {
                   </modus-wc-button>
                 </div>
               </div>
-              <div class="element-items">
+              <div class="element-items" [style.max-height]="elementListMaxHeight()" [attr.data-count]="selectedCount()">
                 @for (element of elements(); track element.id) {
                   <div class="element-item" [class.checked]="element.checked">
                     <modus-wc-checkbox
@@ -184,6 +184,32 @@ export class SelectionSectionComponent {
       checked: checkState.get(id) ?? true,
     }));
   });
+
+  // Dynamic max-height based on element count
+  // Expands to show actual elements, max 4 visible
+  readonly elementListMaxHeight = computed(() => {
+    const count = this.selectedCount();
+    if (count === 0) return '180px';
+    
+    // 4 elements visible at ~45px each = 180px max
+    const heightPerElement = 45;
+    const maxVisibleElements = 4;
+    const calculatedHeight = count * heightPerElement;
+    const maxHeight = maxVisibleElements * heightPerElement; // 180px
+    
+    // Expand with content but cap at 4 elements visible
+    const finalHeight = Math.min(calculatedHeight, maxHeight);
+    return `${finalHeight}px`;
+  });
+
+  constructor() {
+    // Debug effect to see what's happening
+    effect(() => {
+      const count = this.selectedCount();
+      const height = this.elementListMaxHeight();
+      console.log(`Selection changed: ${count} elements, height: ${height}`);
+    });
+  }
 
   toggleExpand(): void {
     this.isExpanded.update(v => !v);
