@@ -131,41 +131,6 @@ export class BomGridComponent implements OnInit {
     'length', 'weight', 'totalWeight', 'workPackageName', 'status'
   ]));
   
-  // Category options
-  categoryOptions = [
-    { value: 'all', label: 'All Categories' },
-    { value: 'Pipe', label: 'Pipe' },
-    { value: 'Fitting', label: 'Fitting' },
-    { value: 'Valve', label: 'Valve' },
-    { value: 'Flange', label: 'Flange' },
-    { value: 'Support', label: 'Support' },
-    { value: 'Structural Column', label: 'Structural Column' },
-    { value: 'Structural Framing', label: 'Structural Framing' },
-    { value: 'Structural Connection', label: 'Structural Connection' },
-    { value: 'Plate', label: 'Plate' },
-    { value: 'Fastener', label: 'Fastener' },
-  ];
-  
-  // Status options
-  statusOptions = [
-    { value: 'all', label: 'All Statuses' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'validated', label: 'Validated' },
-    { value: 'approved', label: 'Approved' },
-    { value: 'fabricated', label: 'Fabricated' },
-    { value: 'shipped', label: 'Shipped' },
-    { value: 'installed', label: 'Installed' },
-  ];
-  
-  // Group options
-  groupOptions = [
-    { value: 'none', label: 'No Grouping' },
-    { value: 'category', label: 'Category' },
-    { value: 'workPackage', label: 'Work Package' },
-    { value: 'spool', label: 'Assembly' },
-    { value: 'assembly', label: 'Sub-Assembly' },
-  ];
-  
   // Load size options
   loadSizeOptions = [
     { value: '100', label: 'Loading: 100 items' },

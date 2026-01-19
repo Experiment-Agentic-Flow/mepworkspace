@@ -1,0 +1,319 @@
+---
+description: Extract implementation workflows into Gherkin scenarios for Gemini gem user story generation
+globs: ["**/docs/**"]
+alwaysApply: false
+---
+
+# Workflow Extraction Process Instructions
+
+This instruction defines a standardized process for extracting implementation workflows from existing features and converting them into Gherkin-style scenarios. These scenarios serve as input for the Gemini gem to generate user stories and PRD documentation.
+
+## Purpose
+
+Transform completed feature implementations into structured documentation that bridges development work and product management needs:
+
+- **Input:** Existing implementation code (components, services, templates)
+- **Output 1:** Workflow extraction document (`[FEATURE]_WORKFLOW_EXTRACTION.md`)
+- **Output 2:** User stories document (`[FEATURE]_USER_STORIES.md`)
+
+## When to Use
+
+Apply this process when:
+
+- Feature implementation is complete and tested
+- Documentation is needed for user story generation
+- PM/Design wants to create PRD from prototype
+- Preparing documentation for a new feature release
+
+## Process Overview
+
+```
+1. Identify Feature Components → 2. Analyze Interactions → 3. Map to Workflows
+                                                                    ↓
+                                                        4. Clean Up Code
+                                                                    ↓
+7. Generate Summary ← 6. Document Data Models ← 5. Write Gherkin Scenarios
+         ↓
+8. Generate User Stories
+```
+
+### Step 1: Identify Feature Components
+
+Locate and catalog all relevant code:
+
+- Main component files (`.component.ts`, `.component.html`)
+- Related services and facades
+- Model/interface definitions
+- State management (signals, observables, NgRx)
+
+### Step 2: Analyze Component Interactions
+
+Document how the feature works:
+
+- `@Input()` and `@Output()` decorators
+- Event handlers (`onClick`, `onChange`, etc.)
+- User interaction points in templates
+- State flow and data propagation
+
+### Step 3: Map UI Interactions to Workflows
+
+Group related interactions into categories:
+
+1. **View/Display** - Opening panels, viewing data
+2. **Search** - Text search, filtering
+3. **Filter** - Dropdown filters, multi-select
+4. **Group** - Grouping data, expand/collapse
+5. **Sort** - Column sorting
+6. **Select** - Single/multi-select, select all
+7. **Column Configuration** - Show/hide, reorder
+8. **Synchronization** - Cross-component sync
+9. **Panel Operations** - Resize, detach, close
+10. **Export** - Export data in various formats
+11. **Create** - Create new entities
+12. **State Persistence** - Save/restore state
+
+### Step 4: Clean Up Code to Match Current UI
+
+**CRITICAL:** Before writing Gherkin scenarios, clean up the code to ensure it accurately reflects what's actually in the UI. This prevents documenting features that were removed or never implemented.
+
+1. **Compare code to actual UI**
+   - Review component template (`.component.html`) to see what UI elements actually exist
+   - Test the feature in browser to verify current behavior
+   - Identify discrepancies between code and UI
+
+2. **Identify unused code**
+   - Look for unused options arrays (e.g., `categoryOptions`, `statusOptions`) not referenced in templates
+   - Find unused event handlers without corresponding UI elements
+   - Check for commented-out code or dead code paths
+   - Look for signals/properties that are never used
+
+3. **Remove dead code**
+   - Delete unused options arrays
+   - Remove unused event handlers (unless part of planned feature)
+   - Clean up unused imports
+   - Remove commented-out code blocks
+
+4. **Verify functionality**
+   - Ensure all UI interactions still work after cleanup
+   - Test filter chips, buttons, and other interactive elements
+   - Verify state management still works
+
+5. **Document architectural decisions**
+   - Note if filtering happens via external components (e.g., Filter Panel)
+   - Document if features were intentionally removed vs. never implemented
+   - Record architectural patterns (e.g., dual-filter system, state services)
+
+**Example:** If UI uses external Filter Panel but component has unused `categoryOptions` and `statusOptions` arrays, remove those. If filter chips use handlers like `onCategoryFilterChange`, keep those since they're used by chips.
+
+### Step 5: Write Gherkin Scenarios
+
+Format each interaction as a granular scenario:
+
+```gherkin
+GIVEN [precondition/current state]
+WHEN [specific user action - be granular]
+THEN [expected outcome]
+AND [additional outcomes]
+```
+
+**Naming Convention:** `X.Y Title` where X = category number, Y = scenario sequence
+
+**Key Rules:**
+
+- Each scenario = ONE user action
+- Use specific UI element names (button labels, field names)
+- THEN clauses describe visible, observable outcomes
+- Wrap in gherkin code blocks
+
+For detailed Gherkin syntax, see: `apps/fabui-design/docs/guides/GHERKIN_SYNTAX_GUIDE.md`
+
+### Step 6: Document Data Models
+
+Create reference tables for:
+
+- Interfaces/types used in the feature
+- Field names, types, and descriptions
+- Enum values and their meanings
+
+### Step 7: Generate Summary Table
+
+```markdown
+| # | Workflow | Scenarios |
+|---|----------|-----------|
+| 1 | Category Name | N |
+| **Total** | | **X scenarios** |
+```
+
+### Step 8: Generate User Stories
+
+Convert scenarios to user stories:
+
+```markdown
+### US-X: [Story Title]
+
+**As a** [Persona]  
+**I want to** [Action/Goal]  
+**So that** [Benefit/Outcome]
+
+**Acceptance Criteria:**
+- [ ] [Criterion from GIVEN/WHEN/THEN]
+
+**Related Scenarios:** X.Y, X.Z
+```
+
+## Output File Structure
+
+**IMPORTANT:** All workflow extraction deliverables MUST be saved in the `workflow-extractions` folder:
+
+```
+apps/[app-name]/docs/
+└── workflow-extractions/
+    ├── README.md
+    ├── [FEATURE]_WORKFLOW_EXTRACTION.md
+    └── [FEATURE]_USER_STORIES.md
+```
+
+### Workflow Extraction Document
+
+**Location:** `apps/[app-name]/docs/workflow-extractions/[FEATURE]_WORKFLOW_EXTRACTION.md`
+
+Required sections:
+
+1. **Header Metadata** - Purpose, detail level, format, source
+2. **Table of Contents** - Links to workflow categories
+3. **Workflow Categories** - Numbered sections with scenarios
+4. **Summary Table** - Scenario counts
+5. **Data Model Reference** - Types, interfaces, enums
+
+### User Stories Document
+
+**Location:** `apps/[app-name]/docs/workflow-extractions/[FEATURE]_USER_STORIES.md`
+
+Required sections:
+
+1. **Header** - Generated from, date, counts
+2. **Table of Contents** - Links to story categories
+3. **User Stories** - Grouped by functional area
+4. **Summary Table** - Story/scenario mapping
+5. **Personas** - Role definitions
+
+### File Naming Convention
+
+| Document Type | Format | Example |
+|--------------|--------|---------|
+| Workflow Extraction | `[FEATURE]_WORKFLOW_EXTRACTION.md` | `BOM_WORKFLOW_EXTRACTION.md` |
+| User Stories | `[FEATURE]_USER_STORIES.md` | `BOM_USER_STORIES.md` |
+
+## Quality Checklist
+
+Before finalizing, verify:
+
+- [ ] **Granularity:** Each scenario = ONE user action
+- [ ] **Completeness:** All major interactions covered
+- [ ] **Clarity:** GIVEN/WHEN/THEN clauses are unambiguous
+- [ ] **Specificity:** UI elements named specifically
+- [ ] **Observability:** THEN clauses describe visible outcomes
+- [ ] **Data Models:** All relevant types documented
+- [ ] **Formatting:** All scenarios in gherkin code blocks
+- [ ] **Naming:** Scenario titles follow X.Y format
+- [ ] **Links:** Table of contents links work
+- [ ] **Summary:** Tables accurate
+
+## Example Scenario Patterns
+
+### Simple Action
+
+```gherkin
+GIVEN the BOM panel is open with items loaded
+WHEN I click the "Export" button in the toolbar
+THEN a CSV file is downloaded with current BOM data
+AND the filename includes a date stamp
+```
+
+### Form Input
+
+```gherkin
+GIVEN the BOM panel is open
+WHEN I type "HSS" into the search input field
+THEN the grid filters to show only items matching "HSS"
+AND the summary bar updates
+AND a search filter chip appears showing "Search: HSS"
+```
+
+### Filter Chip Removal
+
+```gherkin
+GIVEN the BOM panel is open with items loaded
+AND multiple filters are active (Category: Pipe, Status: Approved)
+WHEN I click the close button (X) on the "Category: Pipe" filter chip
+THEN the Category filter is removed
+AND the grid updates to show items matching remaining filters
+AND the "Category: Pipe" chip disappears from the active filters bar
+```
+
+### Conditional Behavior
+
+```gherkin
+GIVEN the BOM panel is open
+AND the "Auto-Select" toggle is enabled
+WHEN I select items in the BOM grid
+THEN the corresponding elements highlight in the 3D Viewer
+
+GIVEN the BOM panel is open
+AND the "Auto-Select" toggle is disabled
+WHEN I select items in the BOM grid
+THEN elements do NOT highlight in the 3D Viewer
+```
+
+## Personas Reference
+
+| Persona | Description | Typical Goals |
+|---------|-------------|---------------|
+| Project Manager | Oversees project planning | Review data, organize materials, export reports |
+| VDC Designer | Works with 3D models | Verify BOM against models, spatial verification |
+| Shop Floor Worker | Executes fabrication tasks | Track progress, view pick lists |
+| Field Installer | Installs at job site | View installation data, report issues |
+
+## Priority Guidelines
+
+- **High** - Core functionality for basic operation
+- **Medium** - Enhances productivity and efficiency
+- **Low** - Nice-to-have improvements
+
+## Integration with PRD Workflow
+
+This workflow extraction process feeds into the PRD creation workflow:
+
+```
+Prototype → Implementation → Code Cleanup → Workflow Extraction → Gemini Gem → User Stories → PRD
+```
+
+## References
+
+### Templates
+
+- Workflow extraction template: `apps/fabui-design/docs/templates/WORKFLOW_EXTRACTION_TEMPLATE.md`
+- User stories template: `apps/fabui-design/docs/templates/USER_STORIES_TEMPLATE.md`
+
+### Examples
+
+- Workflow extraction example: `apps/fabui-design/docs/workflow-extractions/BOM_WORKFLOW_EXTRACTION.md`
+- User stories example: `apps/fabui-design/docs/workflow-extractions/BOM_USER_STORIES.md`
+
+### Detailed Documentation
+
+- Process guide: `apps/fabui-design/docs/guides/WORKFLOW_EXTRACTION_PROCESS.md`
+- Gherkin syntax guide: `apps/fabui-design/docs/guides/GHERKIN_SYNTAX_GUIDE.md` - Quick reference for Gherkin syntax and best practices
+- Cursor rule: `apps/fabui-design/.cursor/rules/workflow-extraction.mdc`
+
+## Command Usage
+
+To invoke workflow extraction via AI assistant:
+
+```
+"Extract workflows from [feature-name]"
+"Create workflow document for [component-path]"
+"Generate user stories from [workflow-extraction-doc]"
+```
+
+The AI will use the Cursor rule and templates to produce standardized output.

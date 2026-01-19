@@ -117,6 +117,37 @@ THEN [expected outcome]
 
 ---
 
+## Next Step: Generate User Stories
+
+After completing this workflow extraction, generate user stories using the companion template.
+
+### Output Location
+
+**IMPORTANT:** Save this file and the user stories file in the `workflow-extractions` folder:
+
+```
+apps/[app-name]/docs/
+└── workflow-extractions/
+    ├── [FEATURE]_WORKFLOW_EXTRACTION.md  ← This file
+    └── [FEATURE]_USER_STORIES.md         ← User stories file
+```
+
+**Workflow extraction file:** `docs/workflow-extractions/[FEATURE]_WORKFLOW_EXTRACTION.md`
+**User stories file:** `docs/workflow-extractions/[FEATURE]_USER_STORIES.md`
+
+### Process
+
+1. Group related scenarios into user stories (1-7 scenarios per story)
+2. Identify personas (Project Manager, VDC Designer, etc.)
+3. Write stories in "As a / I want to / So that" format
+4. Extract acceptance criteria from GIVEN/WHEN/THEN
+5. Assign priority (High/Medium/Low)
+6. Create summary table
+
+**See:** `docs/guides/WORKFLOW_EXTRACTION_PROCESS.md` for detailed instructions
+
+---
+
 ## Instructions for Using This Template
 
 1. **Replace placeholders:**

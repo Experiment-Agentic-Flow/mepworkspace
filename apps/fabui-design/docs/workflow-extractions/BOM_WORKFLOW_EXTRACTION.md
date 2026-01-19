@@ -11,18 +11,15 @@
 
 1. [View BOM Data](#1-view-bom-data)
 2. [Search BOM Items](#2-search-bom-items)
-3. [Filter BOM Items](#3-filter-bom-items)
-4. [Group BOM Items](#4-group-bom-items)
-5. [Sort BOM Items](#5-sort-bom-items)
-6. [Select BOM Items](#6-select-bom-items)
-7. [Column Configuration](#7-column-configuration)
-8. [3D Viewer Synchronization](#8-3d-viewer-synchronization)
-9. [Panel Operations](#9-panel-operations)
-10. [Export BOM Data](#10-export-bom-data)
-11. [Create Assembly from Selection](#11-create-assembly-from-selection)
-12. [Create Work Package from Selection](#12-create-work-package-from-selection)
-13. [Toolbar Collapse/Expand](#13-toolbar-collapseexpand)
-14. [State Persistence](#14-state-persistence)
+3. [Group BOM Items](#3-group-bom-items)
+4. [Sort BOM Items](#4-sort-bom-items)
+5. [Select BOM Items](#5-select-bom-items)
+6. [Column Configuration](#6-column-configuration)
+7. [3D Viewer Synchronization](#7-3d-viewer-synchronization)
+8. [Panel Operations](#8-panel-operations)
+9. [Export BOM Data](#9-export-bom-data)
+10. [Toolbar Accordion](#10-toolbar-accordion)
+11. [State Persistence](#11-state-persistence)
 
 ---
 
@@ -35,7 +32,7 @@ GIVEN I am viewing the 3D Viewer page
 WHEN I click the "BOM" button in the toolbar
 THEN the BOM panel opens on the right side of the screen
 AND the panel displays a data grid with BOM items
-AND the panel shows a summary bar with total items, quantity, and weight
+AND the panel shows a summary bar displaying: Items count, Total Qty, and Total Weight
 ```
 
 ### 1.2 View BOM Item Details
@@ -47,14 +44,77 @@ THEN I can see the following columns: Part Number, Name, Category, Quantity, Siz
 AND each row displays values for the corresponding BOM item
 ```
 
-### 1.3 View Summary Statistics
+### 1.3 View Loading State
+
+```gherkin
+GIVEN I am viewing the 3D Viewer page
+WHEN I click the "BOM" button in the toolbar
+AND BOM data is being fetched from the server
+THEN a loading indicator is displayed with "Loading BOM data..." message
+AND the grid area shows the progress indicator
+```
+
+### 1.4 View Error State
+
+```gherkin
+GIVEN the BOM panel is open
+WHEN BOM data fails to load (e.g., network error, server error)
+THEN an error message is displayed with an error icon
+AND the error message describes the issue
+AND a "Retry" button is available
+```
+
+### 1.5 Retry Loading BOM Data
+
+```gherkin
+GIVEN the BOM panel is showing an error state
+WHEN I click the "Retry" button
+THEN the system attempts to reload the BOM data
+AND the loading indicator is displayed
+AND if successful, the grid displays the BOM items
+```
+
+### 1.6 Refresh BOM Data
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
-WHEN I view the summary section
-THEN I can see the total number of items
-AND I can see the total quantity across all items
-AND I can see the total weight in pounds
+WHEN I click the "Refresh" button in the panel header
+THEN the BOM data is reloaded from the server
+AND the loading indicator may briefly appear
+AND the grid updates with the latest BOM data
+```
+
+### 1.7 View Column Summary Statistics
+
+```gherkin
+GIVEN the BOM panel is open with items loaded
+WHEN I view the BOM grid
+THEN the column headers display summary statistics for numeric columns:
+  | Column       | Summary Type | Example Display    |
+  | Quantity     | Sum          | "Σ 1,234"          |
+  | Weight       | Sum          | "Σ 5,678.50 kg"    |
+  | Total Weight | Sum          | "Σ 12,345.00 kg"   |
+  | Length       | Sum          | "Σ 890.25 m"       |
+AND the summary values update automatically when:
+  - The grid data is filtered (via search or Filter Panel)
+  - Items are grouped (showing group-level summaries)
+  - The data is refreshed
+```
+
+### 1.8 View Group Summary Statistics
+
+```gherkin
+GIVEN the BOM panel is open with items loaded
+AND items are grouped by a column (e.g., Category)
+WHEN I view a group header row
+THEN the group header displays the group value and item count
+AND the group header shows aggregated summary values for numeric columns:
+  | Column       | Display                          |
+  | Quantity     | Sum of quantities in that group  |
+  | Weight       | Sum of weights in that group     |
+  | Total Weight | Sum of total weights in group    |
+  | Length       | Sum of lengths in that group     |
+AND I can compare group totals to the overall column header totals
 ```
 
 ---
@@ -68,7 +128,8 @@ GIVEN the BOM panel is open with items loaded
 WHEN I click in the search input field in the toolbar
 AND I type "HSS" into the search field
 THEN the grid filters to show only items where Part Number, Name, Family Name, Work Package Name, Spool Name, or Material contains "HSS"
-AND the summary statistics update to reflect the filtered results
+AND the summary bar updates to reflect the filtered results (Items, Total Qty, Total Weight)
+AND a search filter chip appears in the active filters bar showing "Search: HSS"
 ```
 
 ### 2.2 Clear Search
@@ -76,99 +137,31 @@ AND the summary statistics update to reflect the filtered results
 ```gherkin
 GIVEN I have an active search filter applied
 WHEN I clear the text in the search input field
-THEN the grid displays all items (subject to other active filters)
-AND the summary statistics update to reflect the full dataset
+OR I click the close button (X) on the search filter chip
+THEN the search filter is removed
+AND the grid displays all items (subject to other active filters)
+AND the summary bar updates to reflect the results
+AND the search filter chip disappears from the active filters bar
 ```
 
 ---
 
-## 3. FILTER BOM ITEMS
+## 3. GROUP BOM ITEMS
 
-### 3.1 Filter by Category
-
-```gherkin
-GIVEN the BOM panel is open with items loaded
-WHEN I click the "Category" dropdown in the toolbar
-THEN a dropdown menu displays with options: All Categories, Pipe, Fitting, Valve, Flange, Support, Structural Column, Structural Framing, Structural Connection, Plate, Fastener
-WHEN I select "Pipe"
-THEN the grid filters to show only items with category "Pipe"
-AND the summary statistics update to reflect the filtered results
-```
-
-### 3.2 Filter by Status
+### 3.1 Group by Dragging Column to Group Panel
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
-WHEN I click the "Status" dropdown in the toolbar
-THEN a dropdown menu displays with options: All Statuses, Pending, Validated, Approved, Fabricated, Shipped, Installed
-WHEN I select "Approved"
-THEN the grid filters to show only items with status "Approved"
-AND the summary statistics update to reflect the filtered results
-```
-
-### 3.3 Filter by Work Package
-
-```gherkin
-GIVEN the BOM panel is open with items loaded
-AND work packages exist in the system
-WHEN I click the "Work Package" dropdown in the toolbar
-THEN a dropdown menu displays with "All Work Packages" and a list of available work packages
-WHEN I select "Work Package A"
-THEN the grid filters to show only items assigned to "Work Package A"
-AND the summary statistics update to reflect the filtered results
-```
-
-### 3.4 Filter by Assembly (Spool)
-
-```gherkin
-GIVEN the BOM panel is open with items loaded
-AND assemblies exist in the system
-WHEN I click the "Assembly" dropdown in the toolbar
-THEN a dropdown menu displays with "All Assemblies" and a list of available assemblies
-WHEN I select "Assembly-001"
-THEN the grid filters to show only items assigned to "Assembly-001"
-AND the summary statistics update to reflect the filtered results
-```
-
-### 3.5 Apply Multiple Filters
-
-```gherkin
-GIVEN the BOM panel is open with items loaded
-WHEN I select "Pipe" from the Category dropdown
-AND I select "Approved" from the Status dropdown
-THEN the grid filters to show only items that match BOTH criteria (Pipe AND Approved)
-AND the summary statistics update to reflect the combined filter results
-```
-
-### 3.6 Clear All Filters
-
-```gherkin
-GIVEN I have multiple filters applied (category, status, work package)
-WHEN I click the "Clear Filters" button
-THEN all filter dropdowns reset to their "All" state
-AND the search field is cleared
-AND the grid displays all items
-AND the grouping is removed
-```
-
----
-
-## 4. GROUP BOM ITEMS
-
-### 4.1 Group by Category
-
-```gherkin
-GIVEN the BOM panel is open with items loaded
-WHEN I click the "Group By" dropdown in the toolbar
-THEN a dropdown menu displays with options: No Grouping, Category, Work Package, Assembly, Sub-Assembly
-WHEN I select "Category"
-THEN the grid groups items by their category
-AND each group header shows the category name
+AND no grouping is currently applied
+WHEN I drag a column header (e.g., "Category") to the group panel area above the grid
+THEN the grid groups items by that column
+AND a group chip appears in the group panel showing the grouped column name
+AND each group header shows the column value (e.g., category name)
 AND each group header shows the count of items in that group
 AND group headers are collapsible
 ```
 
-### 4.2 Expand/Collapse Group
+### 3.2 Expand/Collapse Group
 
 ```gherkin
 GIVEN the BOM grid is grouped by Category
@@ -179,7 +172,7 @@ WHEN I click the collapse arrow on an expanded group header
 THEN the group collapses to hide the items
 ```
 
-### 4.3 Remove Grouping via Group Panel
+### 3.3 Remove Grouping via Group Panel
 
 ```gherkin
 GIVEN the BOM grid is grouped by Category
@@ -187,24 +180,25 @@ AND a group chip is visible in the group panel area
 WHEN I click the "X" close button on the group chip
 THEN the grouping is removed
 AND the grid displays items in a flat list
-AND the "Group By" dropdown resets to "No Grouping"
+AND the group chip disappears from the group panel
 ```
 
-### 4.4 Drag Column to Group Panel
+### 4.4 Change Grouping by Dragging Different Column
 
 ```gherkin
-GIVEN the BOM panel is open with items loaded
-AND no grouping is currently applied
-WHEN I drag a column header (e.g., "Work Package") to the group panel area above the grid
-THEN the grid groups items by that column
-AND a group chip appears in the group panel showing the grouped column name
+GIVEN the BOM grid is already grouped by Category
+AND a group chip for "Category" is visible in the group panel
+WHEN I drag a different column header (e.g., "Work Package") to the group panel area
+THEN the previous grouping is replaced
+AND the grid groups items by the new column (Work Package)
+AND the group chip updates to show the new grouped column name
 ```
 
 ---
 
-## 5. SORT BOM ITEMS
+## 4. SORT BOM ITEMS
 
-### 5.1 Sort by Column (Ascending)
+### 4.1 Sort by Column (Ascending)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -213,7 +207,7 @@ THEN the grid sorts by that column in ascending order
 AND a sort indicator (up arrow) appears in the column header
 ```
 
-### 5.2 Sort by Column (Descending)
+### 4.2 Sort by Column (Descending)
 
 ```gherkin
 GIVEN the BOM grid is sorted by "Part Number" in ascending order
@@ -222,7 +216,7 @@ THEN the grid sorts by that column in descending order
 AND the sort indicator changes to a down arrow
 ```
 
-### 5.3 Clear Sort
+### 4.3 Clear Sort
 
 ```gherkin
 GIVEN the BOM grid is sorted by a column
@@ -234,9 +228,9 @@ AND the grid returns to its default order
 
 ---
 
-## 6. SELECT BOM ITEMS
+## 5. SELECT BOM ITEMS
 
-### 6.1 Select Single Item (Row Click)
+### 5.1 Select Single Item (Row Click)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -245,7 +239,7 @@ THEN the item is emitted as "selected item" (for viewer highlighting)
 AND the row is visually highlighted
 ```
 
-### 6.2 Select Single Item (Checkbox)
+### 5.2 Select Single Item (Checkbox)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -255,7 +249,7 @@ AND the checkbox shows as checked
 AND the selection count updates in the action bar (if visible)
 ```
 
-### 6.3 Select Multiple Items
+### 5.3 Select Multiple Items
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -267,7 +261,7 @@ AND all three checkboxes show as checked
 AND the selection count shows "3 items selected"
 ```
 
-### 6.4 Select All Items
+### 5.4 Select All Items
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -277,7 +271,7 @@ AND all row checkboxes show as checked
 AND the header checkbox shows as checked
 ```
 
-### 6.5 Deselect All Items
+### 5.5 Deselect All Items
 
 ```gherkin
 GIVEN all items are selected
@@ -287,7 +281,7 @@ AND all row checkboxes show as unchecked
 AND the header checkbox shows as unchecked
 ```
 
-### 6.6 Select Group (All Children)
+### 5.6 Select Group (All Children)
 
 ```gherkin
 GIVEN the BOM grid is grouped by Category
@@ -298,7 +292,7 @@ AND all 10 row checkboxes show as checked
 AND the group header checkbox shows as checked
 ```
 
-### 6.7 Partial Group Selection (Indeterminate State)
+### 5.7 Partial Group Selection (Indeterminate State)
 
 ```gherkin
 GIVEN the BOM grid is grouped by Category
@@ -310,9 +304,9 @@ AND only the 3 selected row checkboxes show as checked
 
 ---
 
-## 7. COLUMN CONFIGURATION
+## 6. COLUMN CONFIGURATION
 
-### 7.1 Open Column Chooser
+### 6.1 Open Column Chooser
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -323,7 +317,7 @@ AND visible columns are shown in one section
 AND hidden columns are shown in another section (or indicated differently)
 ```
 
-### 7.2 Hide a Column
+### 6.2 Hide a Column
 
 ```gherkin
 GIVEN the Column Chooser modal is open
@@ -333,7 +327,7 @@ THEN the "Material" column is removed from the grid
 AND the Column Chooser updates to show "Material" as hidden
 ```
 
-### 7.3 Show a Hidden Column
+### 6.3 Show a Hidden Column
 
 ```gherkin
 GIVEN the Column Chooser modal is open
@@ -343,7 +337,7 @@ THEN the "Description" column appears in the grid
 AND the Column Chooser updates to show "Description" as visible
 ```
 
-### 7.4 Close Column Chooser
+### 6.4 Close Column Chooser
 
 ```gherkin
 GIVEN the Column Chooser modal is open
@@ -352,7 +346,7 @@ THEN the Column Chooser modal closes
 AND the grid reflects any column visibility changes made
 ```
 
-### 7.5 Reorder Columns (Drag and Drop)
+### 6.5 Reorder Columns (Drag and Drop)
 
 ```gherkin
 GIVEN the BOM panel is open with columns displayed
@@ -361,7 +355,7 @@ THEN the "Category" column moves to the new position
 AND the grid re-renders with the new column order
 ```
 
-### 7.6 Resize a Column
+### 6.6 Resize a Column
 
 ```gherkin
 GIVEN the BOM panel is open with columns displayed
@@ -374,9 +368,9 @@ AND adjacent columns adjust accordingly
 
 ---
 
-## 8. 3D VIEWER SYNCHRONIZATION
+## 7. 3D VIEWER SYNCHRONIZATION
 
-### 8.1 BOM Selection → Viewer Highlight (Auto-Select ON)
+### 7.1 BOM Selection → Viewer Highlight (Auto-Select ON)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -387,7 +381,7 @@ THEN the corresponding elements are highlighted in the 3D Viewer
 AND the Viewer selection count badge updates
 ```
 
-### 8.2 Viewer Selection → BOM Highlight (Auto-Select ON)
+### 7.2 Viewer Selection → BOM Highlight (Auto-Select ON)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -398,7 +392,7 @@ AND the selected rows are visually highlighted
 AND the row checkboxes show as checked
 ```
 
-### 8.3 Disable Auto-Select
+### 7.3 Disable Auto-Select
 
 ```gherkin
 GIVEN the BOM panel is open
@@ -409,7 +403,7 @@ AND subsequent BOM selections do NOT highlight elements in the 3D Viewer
 AND subsequent Viewer selections do NOT select items in the BOM grid
 ```
 
-### 8.4 Enable Auto-Select
+### 7.4 Enable Auto-Select
 
 ```gherkin
 GIVEN the BOM panel is open
@@ -421,9 +415,9 @@ AND BOM ↔ Viewer selection synchronization is restored
 
 ---
 
-## 9. PANEL OPERATIONS
+## 8. PANEL OPERATIONS
 
-### 9.1 Resize Panel
+### 8.1 Resize Panel
 
 ```gherkin
 GIVEN the BOM panel is open
@@ -436,7 +430,7 @@ AND the minimum panel width is 300px
 AND the maximum panel width is 1200px
 ```
 
-### 9.2 Detach Panel to New Window
+### 8.2 Detach Panel to New Window
 
 ```gherkin
 GIVEN the BOM panel is open in the main viewer
@@ -447,7 +441,7 @@ AND the BOM panel closes in the main viewer
 AND the new window syncs selection state with the main viewer via BroadcastChannel
 ```
 
-### 9.3 Close Detached Window
+### 8.3 Close Detached Window
 
 ```gherkin
 GIVEN the BOM panel is open in a detached window
@@ -456,7 +450,7 @@ THEN the detached window closes
 AND the main viewer detects the window closure
 ```
 
-### 9.4 Cross-Window Selection Sync
+### 8.4 Cross-Window Selection Sync
 
 ```gherkin
 GIVEN the BOM panel is open in a detached window
@@ -466,17 +460,17 @@ THEN the corresponding BOM items are selected in the detached window
 AND the selection is highlighted in both windows
 ```
 
-### 9.5 Cross-Window Filter Sync
+### 8.5 Cross-Window State Sync
 
 ```gherkin
 GIVEN the BOM panel is open in a detached window
-WHEN I change the Category filter to "Valve" in the detached window
-THEN the filter is applied in the detached window
-AND the same filter is synced to any other open BOM panel windows
-AND the grid filters update in all synchronized windows
+WHEN I change the grid state in the detached window (search term, grouping, or sorting)
+THEN the state change is applied in the detached window
+AND the same state is synced to any other open BOM panel windows via BroadcastChannel
+AND the grid updates in all synchronized windows to reflect the changes
 ```
 
-### 9.6 Close Panel
+### 8.6 Close Panel
 
 ```gherkin
 GIVEN the BOM panel is open in the main viewer
@@ -487,9 +481,9 @@ AND the 3D Viewer expands to fill the available space
 
 ---
 
-## 10. EXPORT BOM DATA
+## 9. EXPORT BOM DATA
 
-### 10.1 Export to CSV
+### 9.1 Export to CSV
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
@@ -503,71 +497,57 @@ AND the filename includes a date stamp (e.g., "bom-export-2026-01-19.csv")
 
 ---
 
-## 11. CREATE ASSEMBLY FROM SELECTION
+## 10. TOOLBAR ACCORDION
 
-### 11.1 Initiate Create Assembly
+### 10.1 Expand Toolbar Accordion
 
 ```gherkin
 GIVEN the BOM panel is open
-AND I have selected 5 BOM items via checkboxes
-WHEN I click the "Create Assembly" action button
-THEN a dialog/action is triggered to create an assembly from the 5 selected items
-AND the selected items are passed to the assembly creation process
+AND the toolbar accordion is collapsed (showing only the search input)
+WHEN I click on the accordion header or expand icon
+THEN the accordion expands to reveal additional toolbar options
+AND I can see: Data Load Size selector, Sync Select toggle, Column Chooser button, and Export button
+```
+
+### 10.2 Collapse Toolbar Accordion
+
+```gherkin
+GIVEN the BOM panel is open
+AND the toolbar accordion is expanded showing all options
+WHEN I click on the accordion header or collapse icon
+THEN the accordion collapses to show only the search input
+AND the additional toolbar options are hidden
 ```
 
 ---
 
-## 12. CREATE WORK PACKAGE FROM SELECTION
+## 11. STATE PERSISTENCE
 
-### 12.1 Initiate Create Work Package
-
-```gherkin
-GIVEN the BOM panel is open
-AND I have selected 10 BOM items via checkboxes
-WHEN I click the "Create Work Package" action button
-THEN a dialog/action is triggered to create a work package from the 10 selected items
-AND the selected items are passed to the work package creation process
-```
-
----
-
-## 13. TOOLBAR COLLAPSE/EXPAND
-
-### 13.1 Collapse Toolbar
-
-```gherkin
-GIVEN the BOM panel is open
-AND the toolbar is expanded showing all filter controls
-WHEN I click the toolbar collapse button
-THEN the toolbar collapses to a minimal state
-AND the collapse state is saved to localStorage
-```
-
-### 13.2 Expand Toolbar
-
-```gherkin
-GIVEN the BOM panel is open
-AND the toolbar is collapsed
-WHEN I click the toolbar expand button
-THEN the toolbar expands to show all filter controls
-AND the expand state is saved to localStorage
-```
-
----
-
-## 14. STATE PERSISTENCE
-
-### 14.1 Persist Grid State on Page Refresh
+### 11.1 Persist Grid State on Page Refresh
 
 ```gherkin
 GIVEN I have the BOM panel open
-AND I have applied filters (Category: Pipe, Status: Approved)
-AND I have set grouping (Group By: Work Package)
+AND I have applied filters via the Filter Panel (Category: Pipe, Status: Approved)
+AND I have set grouping by dragging "Work Package" column to the group panel
+AND I have applied a search term "HSS"
 WHEN I refresh the browser page
 AND I reopen the BOM panel
-THEN the previously applied filters are restored
+THEN the previously applied filters are restored via BomStateService
 AND the grouping is restored
-AND the toolbar collapse state is restored
+AND the search term is restored
+AND the grid state is synchronized across all open BOM panel windows via BroadcastChannel
+```
+
+### 11.2 Multi-Window State Synchronization
+
+```gherkin
+GIVEN I have the BOM panel open in the main viewer window
+AND I have applied filters and grouping
+WHEN I detach the BOM panel to a new window
+THEN the new window receives the current state via BroadcastChannel
+AND both windows show the same filters, grouping, and search term
+WHEN I change filters in one window
+THEN the other window automatically updates to reflect the changes
 ```
 
 ---
@@ -576,21 +556,18 @@ AND the toolbar collapse state is restored
 
 | # | Workflow | Scenarios |
 |---|----------|-----------|
-| 1 | View BOM Data | 3 |
+| 1 | View BOM Data | 8 |
 | 2 | Search BOM Items | 2 |
-| 3 | Filter BOM Items | 6 |
-| 4 | Group BOM Items | 4 |
-| 5 | Sort BOM Items | 3 |
-| 6 | Select BOM Items | 7 |
-| 7 | Column Configuration | 6 |
-| 8 | 3D Viewer Synchronization | 4 |
-| 9 | Panel Operations | 6 |
-| 10 | Export BOM Data | 1 |
-| 11 | Create Assembly | 1 |
-| 12 | Create Work Package | 1 |
-| 13 | Toolbar Collapse/Expand | 2 |
-| 14 | State Persistence | 1 |
-| **Total** | | **47 scenarios** |
+| 3 | Group BOM Items | 4 |
+| 4 | Sort BOM Items | 3 |
+| 5 | Select BOM Items | 7 |
+| 6 | Column Configuration | 6 |
+| 7 | 3D Viewer Synchronization | 4 |
+| 8 | Panel Operations | 6 |
+| 9 | Export BOM Data | 1 |
+| 10 | Toolbar Accordion | 2 |
+| 11 | State Persistence | 2 |
+| **Total** | | **45 scenarios** |
 
 ---
 
@@ -610,6 +587,8 @@ AND the toolbar collapse state is restored
 | `quantity` | number | Number of pieces |
 | `length` | number | Length in project units |
 | `size` | string | Display size (e.g., "6\"") |
+| `diameter` | number | Pipe/fitting diameter |
+| `angle` | number | Fitting angle in degrees |
 | `weight` | number | Unit weight in lb |
 | `totalWeight` | number | Calculated: weight × quantity |
 | `status` | BOMItemStatus | pending, validated, approved, etc. |
@@ -617,7 +596,17 @@ AND the toolbar collapse state is restored
 | `workPackageName` | string | Work package display name |
 | `spoolId` | string | Associated assembly/spool |
 | `spoolName` | string | Assembly display name |
+| `assemblyName` | string | Sub-assembly name |
 | `revitElementIds` | string[] | 3D viewer element mapping |
+| `materialSpecification` | string | Detailed material specification |
+| `upcCode` | string | UPC code for procurement |
+| `alpriserCode` | string | Alpriser procurement code |
+| `tapDimensioning` | number | Tap distance in inches |
+| `phase` | string | Project phase |
+| `area` | string | Building area |
+| `floor` | string | Floor level |
+| `zone` | string | Zone designation |
+| `suite` | string | Suite/room |
 
 ### BOMCategory Values
 
