@@ -1,0 +1,184 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
+import { from, lastValueFrom, mergeMap } from 'rxjs';
+import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
+
+@Component({
+  selector: 'mep-connect-drawings-sync-menu',
+  imports: [DxContextMenuModule, DxTooltipModule, TranslocoDirective, ExportDrawingsComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <dx-context-menu
+      *transloco="let t; prefix: 'drawingsFeature.newDrawingList.connectSync'"
+      width="auto"
+      [target]="target()"
+      [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
+      showEvent="click"
+    >
+      <dxi-item [onClick]="uploadIndividualDrawingsToTrimbleConnect">
+        <div class="menu-item" data-test-id="uploadIndividualDrawingsToConnect">
+          <div class="icon multiple-drawing-upload"></div>
+
+          <span>{{ t('uploadIndividualDrawingsToConnect') }}</span>
+
+          <div #helpIcon class="icon help-outlined"></div>
+        </div>
+        <dx-tooltip [target]="helpIcon" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'" style="max-width: 256px; text-wrap: wrap">
+            {{ t('importingMultiPagePdfsResultsInSeparateDrawings') }}
+          </div>
+        </dx-tooltip>
+      </dxi-item>
+      <dxi-item [onClick]="publishWithAnnotationsToTrimbleConnect" [disabled]="!hasSelectedDrawings()">
+        <div class="menu-item" data-test-id="publishWithAnnotationsToConnect">
+          <div class="icon annotation"></div>
+
+          <span>{{ t('publishWithAnnotationsToTrimbleConnect') }}</span>
+        </div>
+      </dxi-item>
+    </dx-context-menu>
+
+    @if (showPublishDialog()) {
+      <mep-export-drawings [mode]="'publishToConnect'" [drawings]="selectedDrawings()" (done)="onPublishDialogDone()" />
+    }
+  `,
+  styleUrl: './connect-drawings-sync-menu.component.scss',
+})
+export class ConnectDrawingsSyncMenuComponent {
+  private readonly drawingsFacade = inject(DrawingsFacade);
+  private readonly logger = inject(Logger);
+  private readonly mepToastService = inject(MepToastService);
+  private readonly projectFilesFacade = inject(ProjectFilesFacade);
+  private readonly projectsApi = inject(ProjectsApi);
+  private readonly translocoService = inject(TranslocoService);
+
+  /** The target element that the menu is attached to. */
+  readonly target = input.required<string | Element>();
+
+  readonly selectedDrawings = input.required<Drawing[]>();
+  readonly hasSelectedDrawings = computed(() => this.selectedDrawings().length > 0);
+  readonly showPublishDialog = signal(false);
+
+  publishWithAnnotationsToTrimbleConnect = async () => {
+    this.showPublishDialog.set(true);
+  };
+
+  onPublishDialogDone = () => {
+    this.showPublishDialog.set(false);
+  };
+
+  uploadIndividualDrawingsToTrimbleConnect = async () => {
+    // arrow function to preserve 'this' context
+
+    const selectedProject = this.projectsApi.selectedProject();
+    const existingFilesAndFolders = this.projectsApi.filesAndFolders();
+
+    const drawings = this.drawingsFacade.allActiveDrawings();
+    const drawingsToSync = drawings.filter((drawing) => {
+      if (!drawing.pngPath) {
+        return false;
+      }
+
+      if (!drawing.connectFileId) {
+        return true;
+      }
+
+      const fileStillExistsInConnect = existingFilesAndFolders.some((item) => item.id === drawing.connectFileId);
+      if (!fileStillExistsInConnect) {
+        return true;
+      }
+
+      const multipleDrawingsAreAssociatedWithTheSameConnectFile = drawings.some((otherDrawing) => {
+        return otherDrawing.id !== drawing.id && otherDrawing.connectFileId === drawing.connectFileId;
+      });
+      return multipleDrawingsAreAssociatedWithTheSameConnectFile;
+    });
+
+    if (drawingsToSync.length === 0) {
+      this.mepToastService.success(this.translate('allDrawingsAreAlreadyIndividuallyInConnect'));
+      return;
+    }
+
+    this.mepToastService.info(this.translate('totalCountDrawingWillBeUploaded', { totalCount: drawingsToSync.length }));
+
+    let successCount = 0;
+    let failedCount = 0;
+
+    const syncDrawing = async (drawing: Drawing) => {
+      try {
+        // 1. get drawing file (download from S3)
+        const blob = await fetch(drawing.pdfPath || drawing.pngPath).then((res) => res.blob());
+
+        const drawingTitle = this.getDrawingTitle(drawing);
+        const extension = drawing.pdfPath ? 'pdf' : 'png';
+        const drawingFileName = this.replaceIllegalFilenameCharacters(`${drawingTitle}.${extension}`);
+
+        const file = new File([blob], drawingFileName, { type: blob.type });
+
+        // 2. upload drawing file to Connect
+        const existingFolderId =
+          drawing.connectFileId && existingFilesAndFolders.find((item) => item.id === drawing.connectFileId)?.pid;
+        const uploadFolderId = existingFolderId || selectedProject.rootId;
+
+        const uploadResult = await this.projectFilesFacade.uploadFileToConnect(file, uploadFolderId);
+
+        // 3. update drawing with new Connect file id
+        const connectFileId = await uploadResult.connectFileIdPromise;
+        // known issue: patch is not awaited here, so potential failures are not shown to the user
+        this.drawingsFacade.patchDrawing(drawing.id, { connectFileId });
+
+        // 4. notify progress/success
+        successCount++;
+        if (successCount + failedCount < drawingsToSync.length) {
+          this.mepToastService.info(
+            this.translate('doneCountOutOfTotalCountUploaded', {
+              doneCount: successCount,
+              totalCount: drawingsToSync.length,
+            })
+          );
+        }
+      } catch (e) {
+        this.logger.error('Error uploading individual drawing to Trimble Connect.', e);
+        failedCount++;
+      }
+
+      if (successCount + failedCount === drawingsToSync.length) {
+        this.projectsApi.getFilesAndFolders();
+
+        if (failedCount > 0) {
+          this.mepToastService.error(this.translate('failCountFailedToUpload', { failCount: failedCount }));
+        } else {
+          this.mepToastService.success(this.translate('totalCountUploaded', { totalCount: successCount }));
+        }
+      }
+    };
+
+    const maxConcurrentCount = 20;
+    await lastValueFrom(from(drawingsToSync).pipe(mergeMap((drawing) => syncDrawing(drawing), maxConcurrentCount)));
+  };
+
+  private getDrawingTitle(drawing: Drawing) {
+    return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+  }
+
+  private replaceIllegalFilenameCharacters(filename: string): string {
+    let result = encodeURIComponent(filename);
+    result = this.stringReplaceAll(result, '%20', ' '); // space is ok, add it back after encoding
+    return result;
+  }
+
+  private stringReplaceAll(str: string, search: string, replacement: string): string {
+    return str.split(search).join(replacement);
+  }
+
+  private translate(key: string, params?: Record<string, any>): string {
+    return this.translocoService.translate(`drawingsFeature.newDrawingList.connectSync.${key}`, params);
+  }
+}

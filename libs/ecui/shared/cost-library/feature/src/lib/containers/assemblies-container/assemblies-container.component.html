@@ -27,7 +27,7 @@
 
     <div class="row">
       <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
-        <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+        <div class="container items-container-wbs-height">
           <div id="wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
             @if (displayedWbsItems?.length > 0) {
               <twineworkspace-estimate-wbs-item-container
@@ -44,7 +44,7 @@
                 [isHorizontal]="false"
                 maxTextWidth="320px"
                 [title]="emptyStateDataForWbsItems.title"
-                [innerHtml]="emptyStateDataForWbsItems.innerHtml">
+                [innerText]="emptyStateDataForWbsItems.innerText">
               </twineworkspace-empty-state>
             }
           </div>
@@ -56,7 +56,7 @@
         <div class="row">
           <div class="column-header-row pl-5 col centerVertical">
             <div class="row w-100 h-100">
-              <div id="header1" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
+              <div id="header1" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="code"
                   label="{{ 'costLibrary.createAssembly.assemblyCodeColumnLabel' | transloco }}"
@@ -65,7 +65,7 @@
                 ></sorting-column-header>
               </div>
 
-              <div id="header2" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
+              <div id="header2" class="col-6 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="description"
                   label="{{ 'costLibrary.createAssembly.assemblyNameColumnLabel' | transloco }}"
@@ -74,7 +74,7 @@
                 ></sorting-column-header>
               </div>
 
-              <div id="header3" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
+              <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="formulaDefinition"
                   label="{{ 'costLibrary.createAssembly.formulaColumnLabel' | transloco }}"
@@ -83,7 +83,7 @@
                 ></sorting-column-header>
               </div>
 
-              <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
+              <div id="header4" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="unit"
                   label="{{ 'costLibrary.createAssembly.unitColumnLabel' | transloco }}"
@@ -96,9 +96,9 @@
               <div class="column-header-cell" style="width: 40px">&nbsp;</div>
             </div>
           </div>
-          <div class="container" [style.height]="'calc(100vh - 270px)'" style="overflow:auto;">
+          <div class="container items-container-height">
             @if (assemblyRows?.length > 0) {
-              @for (assembly of assemblyRows; track assembly) {
+              @for (assembly of assemblyRows; track assembly.id) {
                 <div
                   id="assembly-row"
                   class="row assembly-row centerVertical pl-5"
@@ -118,7 +118,7 @@
                       <div
                         id="assembly-code"
                         style="width: 10px;"
-                        class="col-3 useEllipses assembly-cell "
+                        class="col-2 useEllipses assembly-cell "
                         [title]="assembly.code"
                         (click)="navigateToAssembly(assembly.id)"
                         >
@@ -127,7 +127,7 @@
                       <div
                         id="assembly-description"
                         style="width: 10px;"
-                        class="col-3 useEllipses assembly-cell"
+                        class="col-6 useEllipses assembly-cell"
                         [title]="assembly.description"
                         (click)="navigateToAssembly(assembly.id)"
                         >
@@ -136,7 +136,7 @@
                       <div
                         id="assembly-formulaDefinition"
                         style="width: 10px;"
-                        class="col-3 useEllipses assembly-cell"
+                        class="col-2 useEllipses assembly-cell"
                         [title]="assembly.formulaDefinition"
                         (click)="navigateToAssembly(assembly.id)"
                         >
@@ -145,7 +145,7 @@
                       <div
                         id="assembly-unit"
                         style="width: 10px;"
-                        class="col-3 useEllipses assembly-cell"
+                        class="col-2 useEllipses assembly-cell"
                         [title]="assembly.unit"
                         (click)="navigateToAssembly(assembly.id)"
                         >
@@ -165,7 +165,7 @@
                 iconWidth="154px"
                 [isHorizontal]="false"
                 [title]="emptyStateData.title"
-                [innerHtml]="emptyStateData.innerHtml">
+                [innerText]="emptyStateData.innerText">
               </twineworkspace-empty-state>
             }
           </div>

@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   Input,
   OnDestroy,
@@ -17,10 +18,10 @@ import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimatin
 import {
   PointTexts,
   PolarSettings,
+  SegmentLengths,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -30,6 +31,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { IntervalUtils } from './interval-utils';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 
 @Component({
   selector: 'mep-canvas',
@@ -38,6 +40,13 @@ import { IntervalUtils } from './interval-utils';
   standalone: false,
 })
 export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly canvasManager = inject(CanvasManager);
+  private readonly logger = inject(Logger);
+  private readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
+  private readonly sharedGraphicalTakeoffSettingsApi = inject(SharedGraphicalTakeoffSettingsApi);
+  private readonly stateService = inject(StateService);
+  private readonly translocoService = inject(TranslocoService);
+
   @Input() userSettings: {
     userId: string;
     userName: string;
@@ -73,16 +82,8 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   private canvasMaxZoomLevel: number;
 
-  constructor(
-    private annotationReverter: AnnotationReverter,
-    public canvasManager: CanvasManager,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    intervalUtils: IntervalUtils
-  ) {
-    stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
+  constructor() {
+    this.stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
 
@@ -92,12 +93,12 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
       });
 
-    intervalUtils.intervalUntilDestroyed(() => {
+    inject(IntervalUtils).intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
     }, 1000);
 
     this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.setCanvasViewPort();
+      this.setCanvasViewport();
     });
 
     effect(() => {
@@ -113,16 +114,16 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.canvasManager.loadAnnotations(annotationGroups);
       });
     });
+
+    this.sharedGraphicalTakeoffFacade.reloadAnnotationsOnCanvas$.subscribe(() => {
+      this.canvasManager.loadAnnotations(this.annotationGroups());
+    });
   }
 
   ngOnInit() {
-    let showVerticalLength;
-
-    this.stateService.showVerticalLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedVerticalLength) => {
-      showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-    });
-
     setTimeout(() => {
+      const { showVerticalLength, showSegmentLength } = this.sharedGraphicalTakeoffSettingsApi.canvasSettings();
+
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
         activeUserId: this.userSettings ? this.userSettings.userId : '',
@@ -130,26 +131,17 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        showAdderAndElevation: showVerticalLength,
+        showVerticalLengths: showVerticalLength === VerticalLengths.showAlways ? 'always' : 'whenSelected',
+        showHorizontalLengths: showSegmentLength === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never',
         perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
         areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
         stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 
-      this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
-        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
-      });
-
       this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
         const showPointText = selectedPointText === PointTexts.showAlways;
         this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-      });
-
-      this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.canvasManager.clearSelection();
-        this.canvasManager.bindConnectedObjects();
-        this.canvasManager.bindObjectDecorations();
       });
 
       combineLatest([
@@ -176,8 +168,21 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
     return snapAngles;
   }
 
-  handleResize() {
-    this.onCanvasResize();
+  onCanvasContainerResize() {
+    this.scheduleSetCanvasViewport();
+  }
+
+  onCanvasContextLost(ev: Event) {
+    // Log error so that we can track it in LogRocket. We may change this to warning or lower in the future.
+    const id = (ev.target as HTMLElement)?.id;
+    this.logger.error(`Canvas context lost for ${id}.`);
+  }
+
+  onCanvasContextRestored(ev: Event) {
+    const id = (ev.target as HTMLElement)?.id;
+    this.logger.log(`Canvas context restored for ${id}.`);
+
+    this.scheduleSetCanvasViewport();
   }
 
   ngAfterViewInit() {
@@ -197,14 +202,14 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
     this.canvasManager.teardown();
   }
 
-  onCanvasResize() {
+  private scheduleSetCanvasViewport() {
     clearTimeout(this.resizeId);
     this.resizeId = setTimeout(() => {
-      this.setCanvasViewPort();
+      this.setCanvasViewport();
     }, 100);
   }
 
-  setCanvasViewPort() {
+  setCanvasViewport() {
     this.currentViewport = this.calculateCanvasSize();
     this.canvasManager.setViewport(this.currentViewport);
   }

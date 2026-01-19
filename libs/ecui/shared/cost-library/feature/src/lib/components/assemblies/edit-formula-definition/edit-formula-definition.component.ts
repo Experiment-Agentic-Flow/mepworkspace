@@ -56,7 +56,7 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
         this.unitLogic.value = this.unit;
     }
 
-    @Input('formulaMetaData') set setMetaData(metaData: string | FormulaMetaData) {
+    @Input('formulaMetaData') set setMetaData(metaData: FormulaMetaData) {
         const formulaMetaData = new FormulaMetaData(metaData);
         if (formulaMetaData.errors.length) {
             this.errorMessage = formulaMetaData.errors.join("\r\n");

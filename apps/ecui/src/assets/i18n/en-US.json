@@ -49,6 +49,7 @@
   "no": "No",
   "emptyArray": "(None)",
   "noneItem": "(None)",
+  "codeAndDescriptionSeparator": " - ",
   "copyOf": "Copy of [[name]]",
   "copyCountOf": "Copy [[count]] of [[name]]",
   "loadingProgressText": "Loading...",
@@ -60,7 +61,7 @@
   "enterOptionalFieldDisplayNamePlaceholder": "Optional {{fieldDisplayName}}",
   "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "No rows to display",
-  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
+  "emptyStateNoRowsText": "Click the 'Create' button to create a new row.",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -89,7 +90,7 @@
     "stepTwo": "Step 2: Set up how to map from the file to the data fields that you are trying to create",
     "importFileName": "Import File Name",
     "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
-    "instructions": "The list on the left maps <i>Columns from your data</i> detected in your import file to <i>Import into Fields</i>. Select a row in the left list, then select a <i>List of all Fields</i> row and click the <i>Assign</i> '&lt;&lt;' button (or double-click the row). This will create the mapping.  Select a row in the left list and click the <i>Remove</i> '&gt;&gt;' button (or double-click it) to unassign it.",
+    "instructions": "The list on the left maps 'Columns from your data' detected in your import file to 'Import into Fields'. Select a row in the left list, then select a 'List of all Fields' row and click the 'Assign' button (or double-click the row).  This will create the mapping.  Select a row in the left list and click the 'Remove' button (or double-click it) to unassign it.",
     "importFieldsMandatory": "Missing mandatory fields: {{fieldNames}}"
   },
   "gridOptions": {
@@ -144,7 +145,7 @@
     "title": "System-Level Work Breakdown Structure",
     "title-est": "Estimate-Level Work Breakdown Structure",
     "emptyStateNoRowsTitle": "No WBS Items to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new WBS Item.",
+    "emptyStateNoRowsText": "Click the 'Add Level 1' button to create a new WBS Item.",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in this WBS Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
@@ -286,7 +287,6 @@
         "formulas": "Formulas"
       },
       "modalPopup": {
-        "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-level Table",
         "cantDeleteWbsTitle": "Cannot Delete System-Level Work Breakdown Structure",
         "cantDeleteWbsDescription": "The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deleted.",
         "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-Level Table",
@@ -315,12 +315,12 @@
     "title": "Key Quantity Types",
     "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Key Quantity Types",
-    "addButton": "Add Key Quantity Type",
+    "addButton": "Add",
     "loadFailed": "Key Quantity Types failed to load.",
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
     "emptyStateNoRowsTitle": "No Key Quantity Types to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
+    "emptyStateNoRowsText": "Click the 'Add' button to add a new Key Quantity Type.",
     "emptyStateLoadErrorTitle": "Failed to load the Key Quantity Types",
     "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "Loading the Key Quantity Types",
@@ -341,7 +341,7 @@
     "loadFailed": "Work Breakdown Structures failed to load.",
     "addSuccess": "Work Breakdown Structure successfully added.",
     "emptyStateNoRowsTitle": "There are no Work Breakdown Structures to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Work Breakdown Structure.",
+    "emptyStateNoRowsText": "Click the 'Add' button to add a new Work Breakdown Structure.",
     "emptyStateLoadErrorTitle": "Failed to load the list of Work Breakdown Structures",
     "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "Loading the list of Work Breakdown Structures",
@@ -357,14 +357,14 @@
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Cost Types",
-    "addButton": "Add Cost Type",
+    "addButton": "Add",
     "loadFailed": "Cost Types failed to load.",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
     "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
     "emptyStateNoRowsTitle": "There are no Cost Types to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Cost Type.",
+    "emptyStateNoRowsText": "Click the 'Add' button to add a new Cost Type.",
     "emptyStateLoadErrorTitle": "Failed to load the Cost Types",
     "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "Loading the Cost Types",
@@ -710,7 +710,7 @@
     },
     "assembliesContainer": {
       "emptyStateNoRowsTitle": "No Assemblies to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;Create&nbsp;&nbsp;</span> to create a new Assembly.",
+      "emptyStateNoRowsText": "Click the 'Create' button to create a new Assembly.",
       "deleteSuccess": "Assembly successfully deleted",
       "duplicateSuccess": "Assembly successfully duplicated",
       "duplicateFailure": "Assembly duplication Failed"
@@ -787,7 +787,7 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items to display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsText": "Click the 'Create' button to create a new Item, or utilize your existing database file by clicking the 'Import' button."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -885,7 +885,9 @@
     "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
     "missingWBS": "Missing WBS",
-    "totalsPage": "Totals"
+    "totalsPage": "Totals",
+    "selectedItemsExceedsMax": "More than the maximum of ({{itemCountLimit}}) items were selected. Please refine your selection to see the change history.",
+    "historyServiceLoadRequestFailed": "Failed to load change history."
   },
   "changeHistoryChangeType": {
     "add": "Added",
@@ -957,13 +959,13 @@
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
     "showLink": "Show linked Annotation",
+    "autoUpdateCheckboxLabel": "Auto-Update Linked Items",
     "autoLinkCountVariablePlaceholder": "Auto-Link Count... ",
     "autoLinkLengthVariablePlaceholder": "Auto-Link Length... ",
     "autoLinkAreaVariablePlaceholder": "Auto-Link Area... ",
     "autoLinkVariableMismatchToolPlaceholder": "Choose other Tool... ",
     "autoLinkVariableNoToolPlaceholder": "Choose a Tool... ",
     "autoLinkCheckboxLabel": "Auto-Link",
-    "selectedAnnotationTurnsOffAutoLink": "Note: Selecting an annotation turned Auto-Link off",
     "linked": "Linked",
     "emptyStateNoItemTitle": "No Estimate Item is selected",
     "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
@@ -999,6 +1001,7 @@
     "noItemsWithLinkedMeasurements": "None of the selected items have linked measurements.",
     "exceptionEncounteredWhileRetrievingMeasurements": "Error encountered while retrieving the linked measurements:",
     "operationSuccessful": "Successfully updated {{successfullyUpdatedPasesCount}} of {{passesWithOutOfSyncMeasurementsCount}} passes for {{estimateItemsWithOutOfSyncMeasurementsCount}} items with out-of-sync measurements.",
+    "exceptionEncounteredWhileUpdatingFromLinkedMeasurement": "Error encountered while updating from linked measurements:",
     "confirmLongRunningOperationTitle": "Confirm long running operation",
     "confirmLongRunningOperationMessage": "This operation will update up to {{selectedItemsSize}} estimate items with linked measurements. This may take a few minutes. Do you want to proceed?"
   },
@@ -1973,6 +1976,8 @@
         "disallowedCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
         "mixedDataTypes1": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
         "mixedDataTypes2": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",
+        "mixedDataTypesUnit": "If any Unit fields are selected, then all the selected fields must be Units.  The '{{fieldName}}' cell on row {{rowNumber}} is a Unit and the '{{fieldName2}}' cell on row {{rowNumber2}} is not a Unit",
+        "noModifiableCells": "There are no modifiable cells.",
         "readonlyCell": "The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
         "nonEditableCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
@@ -2125,7 +2130,8 @@
     "customerRequired": "Customer is required",
     "chooseYourCompany": "Choose Your Company",
     "company": "Company",
-    "continue": "Continue"
+    "continue": "Continue",
+    "license": "License"
   },
   "menu": {
     "takeoff": "Takeoff"
@@ -2172,7 +2178,7 @@
       "title": "Databases",
       "labor": {
         "emptyStateNoRowsTitle": "No Labor Databases to display",
-        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
+        "emptyStateNoRowsText": "Click the 'Create' button to create a new Labor Database.",
 
         "title": "Labor Databases",
         "titleForCreate": "Create new Labor Database",
@@ -2180,7 +2186,7 @@
       },
       "equipment": {
         "emptyStateNoRowsTitle": "No Equipment Databases to display",
-        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Equipment Database.",
+        "emptyStateNoRowsText": "Click the 'Create' button to create a new Equipment Database.",
 
         "title": "Equipment Databases",
         "titleForCreate": "Create new Equipment Database",
@@ -2189,7 +2195,7 @@
     },
     "rateTables": {
       "emptyStateNoRowsTitle": "No Rate Tables to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+      "emptyStateNoRowsText": "Click the 'Create' button to create a new Rate Table.",
 
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
@@ -2198,7 +2204,7 @@
     },
     "blends": {
       "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+      "emptyStateNoRowsText": "Click the 'Create' button to create a new Blended Rate Table.",
 
       "title": "Blends",
       "titleForCreate": "Create New Blend",
@@ -2206,7 +2212,7 @@
     },
     "crews": {
       "emptyStateNoRowsTitle": "No Crews to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+      "emptyStateNoRowsText": "Click the 'Create' button to create a new Crew.",
 
       "title": "Crews",
       "titleForCreate": "Create New Crew",
@@ -2215,7 +2221,7 @@
     },
     "trades": {
       "emptyStateNoRowsTitle": "No Trades to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+      "emptyStateNoRowsText": "Click the 'Create' button to create a new Trade.",
 
       "title": "Trades",
       "titleForCreate": "Create New Trade",

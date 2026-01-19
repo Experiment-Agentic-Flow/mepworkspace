@@ -11,6 +11,7 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `AnnotationsApiService`
@@ -67,6 +68,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   );
 
   readonly updateHelper = this.annotationsFacade.updateHelper;
+
+  readonly pendingAnnotationGroups = toSignal(this.annotationsFacade.pendingAnnotationGroupsById$);
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -140,6 +143,10 @@ export class AnnotationsApiService implements AnnotationsApi {
     groups.forEach((group) => {
       this.annotationsFacade.setPendingAnnotationGroup(group);
     });
+  }
+
+  commitPendingAnnotationGroupById(groupId: string): void {
+    this.annotationsFacade.commitPendingAnnotationGroupById(groupId);
   }
 
   discardPendingAnnotationGroups(groupIds: string[]): void {

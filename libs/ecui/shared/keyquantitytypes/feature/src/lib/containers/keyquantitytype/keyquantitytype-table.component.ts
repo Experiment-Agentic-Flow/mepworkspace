@@ -1,8 +1,7 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
+import { Component, OnInit, OnDestroy, AfterViewChecked, signal } from "@angular/core";
 import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
-
 import {
   SnackbarService,
   SnackbarEntryMessageType,
@@ -15,7 +14,6 @@ import {
   TableValidateInputField,
   TableGetRowInfo,
   FindState,
-  FindCommandNames,
   TitleBarService,
   TitleBarMode,
   ComboTitleComponent,
@@ -47,7 +45,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   keyQuantityTypesLoadError: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;
-  disableCreateButton: boolean;
+  disableCreateButton = signal<boolean>(false);
   
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
@@ -134,14 +132,14 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       if (this.keyQuantityTypesLoadError) {
           this.emptyStateData.title = this.translate("emptyStateLoadErrorTitle");
           const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if (this.keyQuantityTypesLoaded) {
           this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+          this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
       } else {
           this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadingText");
+          this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
           this.emptyStateData.icon = EmptyStateData.noIcon;
       }
   }
@@ -338,11 +336,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   disableTableCreateButton(isErrorExists: boolean) {
-    if (isErrorExists) {
-      this.disableCreateButton = true;
-    } else if (!isErrorExists) {
-      this.disableCreateButton = false;
-    }
+    this.disableCreateButton.set(isErrorExists);
   }
 
   showSnackbar(

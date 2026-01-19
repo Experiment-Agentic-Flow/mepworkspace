@@ -26,10 +26,22 @@
         "message": "You have included some items in your pricing request that cannot currently be priced (i.e. estimate items, item library items, older takeoffs, or model based estimating takeoffs). These will be omitted from the pricing requests.",
         "continue": "Continue",
         "cancel": "Cancel"
+      },
+      "unsupportedItemsWithoutPriceCodeWarning": {
+        "title": "Confirmation",
+        "message": "You have included some items in your pricing request that cannot currently be priced (i.e. estimate items, custom items without price code, older takeoffs, or model based estimating takeoffs). These will be omitted from the pricing requests.",
+        "continue": "Continue",
+        "cancel": "Cancel"
       }
     },
     "installationType": "Installation Type",
-    "designation": "Designation"
+    "designation": "Designation",
+    "confirmEditDialog":{
+      "title": "Save changes",
+      "message": "You are making changes in a grouped view. Changes will be applied to all instances of this item regardless of grouping.",
+      "cancelButton": "Cancel",
+      "saveChangesButton": "Save Changes"
+    }
   },
   "CheckingPrices": "Checking for updated prices",
   "ApplyingPrices": "Applying updated prices",

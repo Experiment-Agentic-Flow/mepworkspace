@@ -1,29 +1,22 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   QuantityTakeoffFacade,
-  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
   OriginType,
-  QuantityAnnotationType,
-  QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
@@ -32,11 +25,8 @@ import { By } from '@angular/platform-browser';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;
-  let canvasManager: CanvasManager;
-  let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
   let stateService: StateService;
   let quantityTakeoffFacade: QuantityTakeoffFacade;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
@@ -55,23 +45,9 @@ describe('TakeoffContainerComponent', () => {
     });
     spyOnAllFunctions(autocountFacade);
 
-    canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
-
     quantityTakeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffCommitted$: EMPTY,
-      quantityTakeoffCancelled$: EMPTY,
-      quantityTakeoffItem$: of(newItem),
-      quantityTakeoffPanelOpened$: of(false),
     });
     spyOnAllFunctions(quantityTakeoffFacade);
-
-    quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
-      activeQuantityChanged$: EMPTY,
-      takeoffItemQuantitiesDetails$: EMPTY,
-      quantityValueCleared$: EMPTY,
-    });
-    spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -79,14 +55,6 @@ describe('TakeoffContainerComponent', () => {
       loadAnnotationsForDrawing: jest.fn(),
     });
     spyOnAllFunctions(stateService);
-
-    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      get cancelRunSuccess$() {
-        return EMPTY;
-      },
-      takeoffInProgressQty: signal(undefined),
-      startTakeoff: jest.fn(),
-    });
 
     let guidIndex = 0;
     jest.spyOn(Guid, 'create').mockImplementation(
@@ -124,11 +92,8 @@ describe('TakeoffContainerComponent', () => {
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: CanvasManager, useValue: canvasManager },
         { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
         { provide: StateService, useValue: stateService },
-        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -153,19 +118,6 @@ describe('TakeoffContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show spinner initially when quantity takeoff is loading', () => {
-    const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.isQuantityTakeoffLoading = signal(true);
-
-    createComponent();
-    fixture.detectChanges();
-
-    const spinnerDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(spinnerDirective.mepSpinner).toBeTruthy();
-    expect(spinnerDirective.mepSpinnerPosition).toEqual('centre');
-    expect(spinnerDirective.mepSpinnerSize).toEqual('small');
-  });
-
   it('should be configured to load the component with the newly calculated canvas and bottom panel sizes based on the locally stored split size', () => {
     const localStorageService = TestBed.inject(LocalStorageService);
     jest.spyOn(localStorageService, 'get').mockReturnValue(50);
@@ -188,31 +140,6 @@ describe('TakeoffContainerComponent', () => {
     expect(component.showIframeHider).toBeFalsy();
     expect(localStorageSpy).toHaveBeenCalledExactlyOnceWith(component.splitSizeStorageKey, 65);
     expect(component.newGridHeight).toBe(65);
-  });
-
-  it('should collapse bottom panel on side panel open', () => {
-    createComponent();
-    const event = { element: { nativeElement: { id: 'split area' } } };
-    component.splitArea = <any>[event];
-    component.splitComponent = { unit: 'percent' } as any;
-
-    component.onPanelOpenStateChange(true);
-    expect(component.isSplitDisabled).toBeTrue();
-    expect(component.isBottomPanelOpen).toBeFalse();
-    expect(component.splitComponent.unit).toEqual('pixel');
-    expect(component.bottomPanelSplitSize).toEqual(46);
-  });
-
-  it('should expand bottom panel on side panel close', () => {
-    createComponent();
-    const event = { element: { nativeElement: { id: 'split area' } } };
-    component.splitArea = <any>[event];
-    component.splitComponent = { unit: 'pixel' } as any;
-
-    component.onPanelOpenStateChange(false);
-    expect(component.isSplitDisabled).toBeFalse();
-    expect(component.isBottomPanelOpen).toBeTrue();
-    expect(component.splitComponent.unit).toEqual('percent');
   });
 
   describe('showBottomPanel$', () => {

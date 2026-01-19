@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -7,6 +8,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelectionOptions,
   FILE_TYPE,
   FOLDER_TYPE,
@@ -50,7 +52,6 @@ import {
   editDrawingNameAndNumber,
   editDrawingNameAndNumberError,
   editDrawingNameAndNumberSuccess,
-  editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
@@ -65,6 +66,9 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
+  patchDrawing,
+  patchDrawingError,
+  patchDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -129,6 +133,7 @@ describe('DrawingsEffects', () => {
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
       ] as Drawing[]),
+      allActiveDrawings: signal([]),
       selectedId$: EMPTY,
       drawingOverlays$: of([]),
       editDrawingScale: jest.fn(),
@@ -929,7 +934,7 @@ describe('DrawingsEffects', () => {
   });
 
   describe('editDrawingNameAndNumber$', () => {
-    it('should call updateDrawing with correct params', () => {
+    it('should patch drawing name and number', () => {
       actions$ = hot('a', {
         a: editDrawingNameAndNumber({
           drawingId: 'drawingId',
@@ -940,12 +945,38 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      const updateSpy = jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('a|', {}));
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingNameAndNumber$).toSatisfyOnFlush(() => {
-        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new name', 'new numberText');
+        expect(drawingsService.patchDrawing).toHaveBeenCalledWith('drawingId', {
+          name: 'new name',
+          numberText: 'new numberText',
+        } as DrawingPatch);
+      });
+    });
+
+    it('should patch with null number if given empty string - scenario of HON-33074', () => {
+      actions$ = hot('a', {
+        a: editDrawingNameAndNumber({
+          drawingId: 'drawingId',
+          newName: 'new name',
+          oldName: 'old name',
+          newNumberText: '',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNameAndNumber$).toSatisfyOnFlush(() => {
+        expect(drawingsService.patchDrawing).toHaveBeenCalledWith('drawingId', {
+          name: 'new name',
+          numberText: null,
+        } as DrawingPatch);
       });
     });
 
@@ -960,7 +991,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('a|', {}));
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingNameAndNumber$).toBeObservable(
@@ -985,7 +1016,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingNameAndNumber$).toBeObservable(
@@ -1010,7 +1041,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
@@ -1035,12 +1066,14 @@ describe('DrawingsEffects', () => {
       });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingVersionText').mockReturnValue(cold('a|', {}));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingVersionText$).toSatisfyOnFlush(() => {
-        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new versionText');
+        expect(drawingsServiceStub.patchDrawing).toHaveBeenCalledWith('drawingId', {
+          versionText: 'new versionText',
+        } as DrawingPatch);
       });
     });
 
@@ -1054,7 +1087,7 @@ describe('DrawingsEffects', () => {
       });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingVersionText').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingVersionText$).toBeObservable(
@@ -1072,7 +1105,7 @@ describe('DrawingsEffects', () => {
       });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingVersionText').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
@@ -1083,40 +1116,6 @@ describe('DrawingsEffects', () => {
         expect(mepToastService.error).toHaveBeenCalled();
         expect(translocoSpy).toHaveBeenCalledTimes(1);
       });
-    });
-  });
-
-  describe('editDrawingOrder$', () => {
-    it('it should call the drawings service to update the order with the correct values', async () => {
-      actions$ = of(editDrawingOrder({ id: 'drawing-a', newValue: 2, oldValue: 1 }));
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingOrder').mockReturnValue(of({}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const result = await firstValueFrom(subject.editDrawingOrder$);
-
-      expect(result.type).toEqual('[Drawings] Edit Drawing Order Success');
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
-    });
-
-    it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', async () => {
-      actions$ = of(editDrawingOrder({ id: 'drawing-a', newValue: 2, oldValue: 1 }));
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingOrder').mockReturnValue(throwError(() => new Error('😥')));
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const result = await firstValueFrom(subject.editDrawingOrder$);
-
-      expect(result.type).toEqual('[Drawings] Edit Drawing Order Error');
-      expect((result as EditDrawingOrderError).id).toEqual('drawing-a');
-      expect((result as EditDrawingOrderError).oldValue).toEqual(1);
-      expect(mepToastService.error).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1205,22 +1204,22 @@ describe('DrawingsEffects', () => {
       actions$ = of(setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').mockReturnValue(of({}));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(of({}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const result = await firstValueFrom(subject.updateDrawingAIScaleDetectionStatus$);
 
       expect(result.type).toEqual('[Drawings] Set Scale Detection Verified Success');
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', true);
+      expect(drawingsServiceStub.patchDrawing).toHaveBeenCalledWith('drawing-a', {
+        isScaleDetectionVerified: true,
+      } as DrawingPatch);
     });
 
     it('it should call the toast service when an error occurs and emit an error action', async () => {
       actions$ = of(setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest
-        .spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus')
-        .mockReturnValue(throwError(() => new Error('😥')));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(throwError(() => new Error('😥')));
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
@@ -1267,20 +1266,20 @@ describe('DrawingsEffects', () => {
       actions$ = of(editDrawingRotation({ drawingId: 'drawing-a', newRotation: 2, oldRotation: 1 }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingRotation').mockReturnValue(of({}));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(of({}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const result = await firstValueFrom(subject.editDrawingRotation$);
 
       expect(result.type).toEqual('[Drawings] Edit Drawing Rotation Success');
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
+      expect(drawingsServiceStub.patchDrawing).toHaveBeenCalledWith('drawing-a', { rotation: 2 } as DrawingPatch);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', async () => {
       actions$ = of(editDrawingRotation({ drawingId: 'drawing-a', newRotation: 2, oldRotation: 1 }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingRotation').mockReturnValue(throwError(() => new Error('😥')));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(throwError(() => new Error('😥')));
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
@@ -1296,6 +1295,64 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('patchDrawing$', () => {
+    it('happy', () => {
+      actions$ = hot('a', {
+        a: patchDrawing({ drawingId: 'drawing-id', patch: { connectFileId: 'test-connect-file-id' } }),
+      });
+
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('a|', {}));
+
+      const subject = TestBed.inject(DrawingsEffects);
+
+      expect(subject.patchDrawing$).toBeObservable(
+        hot('a', {
+          a: patchDrawingSuccess(),
+        })
+      );
+      expect(subject.patchDrawing$).toSatisfyOnFlush(() => {
+        expect(drawingsService.patchDrawing).toHaveBeenCalledWith('drawing-id', {
+          connectFileId: 'test-connect-file-id',
+        } as DrawingPatch);
+      });
+    });
+
+    it('error', () => {
+      actions$ = hot('a', {
+        a: patchDrawing({ drawingId: 'drawing-id', patch: { connectFileId: 'test-connect-file-id' } }),
+      });
+
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('#|', '😥'));
+
+      const subject = TestBed.inject(DrawingsEffects);
+
+      expect(subject.patchDrawing$).toBeObservable(
+        hot('a', {
+          a: patchDrawingError(),
+        })
+      );
+    });
+  });
+
+  describe('patchDrawingError$', () => {
+    it('should reload drawings from server', () => {
+      actions$ = hot('a', { a: patchDrawingError() });
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockImplementation(
+        signal([
+          {
+            estimateId: 'test-estimate-id',
+          },
+        ] as Drawing[])
+      );
+
+      const subject = TestBed.inject(DrawingsEffects);
+
+      expect(subject.patchDrawingError$).toBeObservable(
+        hot('a', { a: refreshDrawings({ estimateId: 'test-estimate-id' }) })
+      );
+    });
+  });
+
   describe('editDrawingMatrix$', () => {
     it('it should call the drawings service to update the matrix', async () => {
       actions$ = of(
@@ -1306,7 +1363,7 @@ describe('DrawingsEffects', () => {
       );
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingMatrix').mockReturnValue(of({}));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(of({}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const result = await firstValueFrom(subject.editDrawingMatrix$);
@@ -1314,7 +1371,16 @@ describe('DrawingsEffects', () => {
       expect(result.type).toEqual('[Drawings] Edit Drawing Matrix Success');
       expect((result as EditDrawingMatrixSuccess).drawingId).toEqual('drawing-a');
       expect((result as EditDrawingMatrixSuccess).matrix).toEqual({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      expect(drawingsServiceStub.patchDrawing).toHaveBeenCalledWith('drawing-a', {
+        transformMatrix: {
+          a: 1,
+          b: 2,
+          c: 3,
+          d: 4,
+          tx: 5,
+          ty: 6,
+        },
+      } as DrawingPatch);
     });
 
     it('it should call the toast service when an error occurs and emit an error action', async () => {
@@ -1326,7 +1392,7 @@ describe('DrawingsEffects', () => {
       );
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingMatrix').mockReturnValue(throwError(() => new Error('😥')));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(throwError(() => new Error('😥')));
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
@@ -1372,7 +1438,7 @@ describe('DrawingsEffects', () => {
 
   describe('saveLegend$', () => {
     it('should dispatch saveLegendSuccess on success', () => {
-      jest.spyOn(drawingsService, 'saveLegend').mockImplementation(() => {
+      jest.spyOn(drawingsService, 'patchDrawing').mockImplementation(() => {
         return of({});
       });
       actions$ = hot('-a-|', { a: saveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend }) });
@@ -1387,7 +1453,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should dispatch saveDocumentToConvertError on error', () => {
-      jest.spyOn(drawingsService, 'saveLegend').mockReturnValue(cold('#', {}, '😢'));
+      jest.spyOn(drawingsService, 'patchDrawing').mockReturnValue(cold('#', {}, '😢'));
       actions$ = hot('-a-|', { a: saveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend }) });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -1405,12 +1471,12 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: editDrawingStatus({ drawingId: 'drawingId', newStatus: 1, oldStatus: 2 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingStatus').mockReturnValue(cold('a|', {}));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingStatus$).toSatisfyOnFlush(() => {
-        expect(updateSpy).toHaveBeenCalledWith('drawingId', 1);
+        expect(drawingsServiceStub.patchDrawing).toHaveBeenCalledWith('drawingId', { status: 1 } as DrawingPatch);
       });
     });
 
@@ -1418,7 +1484,7 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: editDrawingStatus({ drawingId: 'drawingId', newStatus: 1, oldStatus: 2 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingStatus').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingStatus$).toBeObservable(
@@ -1430,7 +1496,7 @@ describe('DrawingsEffects', () => {
       actions$ = of(editDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingStatus').mockReturnValue(throwError(() => new Error('😥')));
+      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(throwError(() => new Error('😥')));
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();

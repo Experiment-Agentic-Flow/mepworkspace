@@ -314,6 +314,47 @@ describe('ToolbarTemplatesComponent', () => {
       component = fixture.componentInstance;
     });
 
+    it('should add .hidden class to container when hideItem$ emits true', () => {
+      const hiddenButton = {
+        id: 'hiddenButtonId',
+        template: 'customAction',
+        hideItem$: of(true),
+      };
+      component.toolbarItems = [hiddenButton];
+      fixture.detectChanges();
+
+      const containerElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonIdContainer'
+      ) as HTMLElement;
+      expect(containerElement).toBeTruthy();
+      expect(containerElement.className).toContain('hidden');
+      const hiddenButtonElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonId'
+      ) as HTMLButtonElement;
+      expect(hiddenButtonElement).toBeNull();
+    });
+
+    it('should add .hidden class to container when isVisible is false', () => {
+      const hiddenButton = {
+        id: 'hiddenButtonId',
+        template: 'customAction',
+        useSignals: true,
+        isVisible: signal(false),
+      };
+      component.toolbarItems = [hiddenButton];
+      fixture.detectChanges();
+
+      const containerElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonIdContainer'
+      ) as HTMLElement;
+      expect(containerElement).toBeTruthy();
+      expect(containerElement.className).toContain('hidden');
+      const hiddenButtonElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonId'
+      ) as HTMLButtonElement;
+      expect(hiddenButtonElement).toBeNull();
+    });
+
     describe('Button with custom css', () => {
       const customCssButton = {
         id: 'cssButtonId',

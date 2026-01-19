@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
-import { OriginTypeTranslated, PsetDefinition, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginTypeTranslated,
+  PsetDefinition,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -30,7 +34,11 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-    getItemTypes: () => <any>{},
+    getItemTypes: () => [
+      { id: 'door', name: 'Door' },
+      { id: 'window', name: 'Window' },
+      { id: 'wall', name: 'Wall' }
+    ],
     updateTakeoffItem: jest.fn(() => of(true)),
   });
 
@@ -156,7 +164,7 @@ describe('TakeoffItemGridConfig', () => {
   it('should provide the columns to the grid', () => {
     const dataFields = ['itemDescription', 'itemType', 'origin', 'documentName', 'count'];
     ['12345', '67890'].forEach((model) => {
-     dataFields.push(...mockActiveProperties.map((prop) => `${prop.propertyName},${prop.pSetName}_${model}`));
+      dataFields.push(...mockActiveProperties.map((prop) => `${prop.propertyName},${prop.pSetName}_${model}`));
     });
     const config = TestBed.inject(TakeoffItemGridConfig);
 
@@ -860,26 +868,28 @@ describe('TakeoffItemGridConfig', () => {
 
   describe('updateActivePropertiesInModelsList', () => {
     let config: TakeoffItemGridConfig;
+    let activatedDate: Date;
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
+      activatedDate = new Date();
       config[`modelsList`] = [
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           id: 'model3',
           activeProperties: [
-            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ] as any[];
@@ -894,6 +904,7 @@ describe('TakeoffItemGridConfig', () => {
               propertyName: 'Length',
               pSetName: 'Dimensions',
               propertyType: PropertyType.LengthMeasure,
+              activatedDate,
             } as PsetDefinition,
           ],
         },
@@ -904,6 +915,7 @@ describe('TakeoffItemGridConfig', () => {
               propertyName: 'Material',
               pSetName: 'Properties',
               propertyType: PropertyType.StringValue,
+              activatedDate,
             } as PsetDefinition,
           ],
         },
@@ -915,19 +927,19 @@ describe('TakeoffItemGridConfig', () => {
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           id: 'model3',
           activeProperties: [
-            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ]);
@@ -938,7 +950,7 @@ describe('TakeoffItemGridConfig', () => {
         {
           jobModelId: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
       ];
@@ -949,19 +961,19 @@ describe('TakeoffItemGridConfig', () => {
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           id: 'model3',
           activeProperties: [
-            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ]);
@@ -980,7 +992,7 @@ describe('TakeoffItemGridConfig', () => {
         {
           jobModelId: 'nonexistent',
           activeProperties: [
-            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
       ]);

@@ -14,7 +14,7 @@ import {
   UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
@@ -107,7 +107,6 @@ export class CanvasManager {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
     private annotationsApi: AnnotationsApi,
-    private annotationSerializer: AnnotationSerializer,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -215,7 +214,8 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    showAdderAndElevation?: boolean;
+    showVerticalLengths?: Decoration['showVerticalLengths'];
+    showHorizontalLengths?: Decoration['showHorizontalLengths'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -251,7 +251,8 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    this.decoration.showAdderAndElevation = options.showAdderAndElevation !== false;
+    this.decoration.showVerticalLengths = options.showVerticalLengths;
+    this.decoration.showHorizontalLengths = options.showHorizontalLengths;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
@@ -314,10 +315,6 @@ export class CanvasManager {
       this.canvasToolHandlersProvider.getForegroundCanvasToolHandlers()
     );
     this.canvasToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolHandlersProvider.getMainCanvasToolHandlers());
-  }
-
-  setShowSegmentLength(segmentLength: boolean) {
-    Config.showSegmentLength = segmentLength !== false;
   }
 
   teardown() {
@@ -617,11 +614,7 @@ export class CanvasManager {
       }
     });
 
-    const ungroupedAnnotations: UngroupedAnnotation[] = annotationGroups
-      .map((group) => this.annotationSerializer.ungroup(group))
-      .reduce((prev, current) => [...prev, ...current], []);
-
-    this.sharedGraphicalTakeoffFacade.annotationsLoaded(ungroupedAnnotations);
+    this.sharedGraphicalTakeoffFacade.annotationGroupsLoaded(annotationGroups);
   }
 
   private getActiveObjectIds(): string[] {
@@ -799,9 +792,6 @@ export class CanvasManager {
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
       this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.updateWorkspaceScale,
       });
       this.bindObjectDecorations();
@@ -830,9 +820,6 @@ export class CanvasManager {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
     this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.updateWorkspaceScale,
     });
     this.bindObjectDecorations();
@@ -1028,7 +1015,6 @@ export class CanvasManager {
 
     if (resultsToSave.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects(resultsToSave, {
-        isNew: true,
         actionType: ActionType.createGroup,
       });
     }

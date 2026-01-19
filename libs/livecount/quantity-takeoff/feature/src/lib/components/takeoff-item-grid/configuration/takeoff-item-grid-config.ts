@@ -18,7 +18,7 @@ import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
   loadTakeoffManager,
-  QuantityTakeoffPartialState,
+  QuantityTakeoffManagerState,
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -30,6 +30,7 @@ import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { cloneDeep } from 'lodash';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -59,7 +60,7 @@ export class TakeoffItemGridConfig {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private store: Store<QuantityTakeoffPartialState>,
+    private store: Store<QuantityTakeoffManagerState>,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
     private estimatesApi: EstimatesApi
@@ -75,7 +76,11 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    // Initialize item types with translated display names for dropdown
+    this.itemTypes = this.quantityTakeoffService.getItemTypes().map((item) => ({
+      id: item.id,
+      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${item.name}`),
+    }));
     this.quantityTakeoffItemDetailColumns = [
       this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,
@@ -267,22 +272,27 @@ export class TakeoffItemGridConfig {
   getAllApplicableColumns(): MEPColumnOptions[] {
     const active3DProperties = this.modelsList?.reduce((result, model) => {
       if (model?.activeProperties?.length) {
+        const cloneActiveProperties = cloneDeep(model.activeProperties);
         return [
           ...result,
-          ...model.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`)
-          ),
+          ...cloneActiveProperties.map((prop) => ({
+            columnOption: this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`),
+            activatedDate: new Date(prop.activatedDate),
+          })),
         ];
       }
       return result;
     }, []);
+
+    active3DProperties.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
+
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
+      ...active3DProperties.map((prop) => prop.columnOption),
     ];
   }
 

@@ -2,7 +2,7 @@
     *ngIf="{settings: cableThermalInsulation$ | async, opts: cableThermalInsulationOptions$ | async, calcValue: calculatedCi$ | async } as cableThermalIns">
     <div *ngIf="cableThermalIns.settings !== undefined && cableThermalIns.opts !== undefined && cableThermalIns.opts.distance.available">
         <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container">
+            <div class="correction-factor-sub-container cable-distance-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container"
                      style="width: 240px; line-height: 32px; padding: 0px;" [class.disabled] = "!isInputEnabledSignal()">
                     <div class="label-container">
@@ -24,11 +24,11 @@
                             />
                     </div>
                     <label *ngIf="!checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance)"
-                        class="sub-text error">{{t('cable.details.errors.distance',
+                        class="sub-text error error-text">{{t('cable.details.errors.distance',
                         {min:cableThermalIns.opts.distance.minValue | number, max: cableThermalIns.opts.distance.maxValue | number})}}</label>
                 </div>
 
-                <div class="modus-text-input correction-factor-label-inputtext-container override-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container override-container" style="padding-top: 18px;">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px; line-height: 32px;">Ci</label>
                         <div class="correction-factor-override-button-container">
@@ -56,7 +56,7 @@
                                     />
                             </div>
                             <label *ngIf="!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)"
-                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+                                class="sub-text error error-text">{{t('cable.details.errors.overriddenDeratingFactor',
                                 {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue | number,
                                 max:cableThermalIns.opts.overrideCi.maxValue | number})}}
                             </label>

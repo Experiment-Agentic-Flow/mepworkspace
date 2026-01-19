@@ -1,6 +1,5 @@
 export * from './lib/annotation-quantity.processor';
 export * from './lib/annotation-update.helper';
-export * from './lib/annotation.serializer';
 export * from './lib/canvas/annotation.object.info';
 export * from './lib/config/annotation-constants';
 export * from './lib/object.validator';

@@ -6,7 +6,7 @@
       </div>
 
       <div slot="end">
-        <div class="custom-user-icon" (click)="toggleProfileUserMenu()">
+        <div id="userProfile" class="custom-user-icon" (click)="toggleProfileUserMenu()">
           <modus-wc-avatar
             alt="{{ userCard.avatarAlt }}"
             imgSrc="{{ userCard.avatarSrc }}"
@@ -23,6 +23,7 @@
 
           <div class="avatar-container">
             <modus-wc-avatar
+              id="userAvatar"
               alt="{{ userCard.avatarAlt }}"
               imgSrc="{{ userCard.avatarSrc }}"
               initials="{{ userCard.initials }}"
@@ -33,21 +34,21 @@
 
           <div class="custom-user-menu-header">
             <modus-wc-tooltip [content]="userCard.name" position="bottom">
-              <label class="user-name truncate-text">{{ userCard.name }}</label>
+              <label id="userName" class="user-name truncate-text">{{ userCard.name }}</label>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip [content]="userCard.email" position="bottom">
-              <label class="user-email truncate-text">{{ userCard.email }}</label>
+              <label id="userEmail" class="user-email truncate-text">{{ userCard.email }}</label>
             </modus-wc-tooltip>
 
-            <label class="link" (click)="onMyTrimbleClick()">{{ t('manageMyTrimble') }}</label>
+            <label id="manageUserId" class="link" (click)="onMyTrimbleClick()">{{ t('manageMyTrimble') }}</label>
           </div>
-          
+
           <div class="menu-item">
             <span class="menu-item-icon">
               <modus-wc-icon name="sign_out" size="16px"></modus-wc-icon>
             </span>
-            <label class="underline-text" (click)="onSignOutClick()">{{ t('signOut') }}</label>
+            <label id="signOut" class="underline-text" (click)="onSignOutClick()">{{ t('signOut') }}</label>
           </div>
 
           <div class="footer-container">
@@ -58,28 +59,30 @@
     </modus-wc-navbar>
 
     <div class="main-content-row">
-      <modus-wc-side-navigation 
-        class="side-navigation" 
-        collapse-on-click-outside="true" 
-        max-width="256px" 
-        mode="overlay" 
+      <modus-wc-side-navigation
+        class="side-navigation"
+        collapse-on-click-outside="true"
+        max-width="256px"
+        mode="overlay"
         target-content=".panel-content"
         [expanded]="expanded"
         (expandedChange)="onExpandedChange($event)">
 
         <modus-wc-menu size="lg">
           <modus-wc-tooltip [content]="t('home')" position="right">
-            <modus-wc-menu-item 
+            <modus-wc-menu-item
+              id="home"
               [ngClass]="{ 'custom-width': !expanded }"
-              [label]="expanded ? t('home') : ''" 
-              [selected]="selectedPath === adminAssistPortalRoutes.Home" 
+              [label]="expanded ? t('home') : ''"
+              [selected]="selectedPath === adminAssistPortalRoutes.Home"
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.Home)">
                 <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
           <modus-wc-tooltip [content]="t('branchSearch')" position="right">
-            <modus-wc-menu-item 
+            <modus-wc-menu-item
+              id="branchSearch"
               [ngClass]="{ 'custom-width': !expanded }"
               [label]="expanded ? t('branchSearch') : ''" 
               [selected]="

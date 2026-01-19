@@ -11,13 +11,18 @@ export interface UploadsState {
   uploadingFileNames: string;
   successfulUploadsFileNames?: string;
   failedUploadsFileNames?: string;
-  deleteFileName: string;
+  selectedFileName: string;
   reloadFileUploadsGrid: boolean;
   fileUploads: Paginated<UploadFile>;
   failedToLoadUploads: boolean;
   failedToUploadFiles: boolean;
   isDeleted: boolean;
   catalogSuppliers?: Paginated<CatalogSupplier>;
+  toggleUploadsGridSearch: boolean;
+  isDownloading: boolean;
+  previewFile: ArrayBuffer | null;
+  failedToDownloadFile: boolean;
+  failedToPreviewFile: boolean;
 }
 
 export interface UploadsPartialState {
@@ -31,7 +36,7 @@ export const initialState: UploadsState = {
   uploadingFileNames: null,
   successfulUploadsFileNames: null,
   failedUploadsFileNames: null,
-  deleteFileName: null,
+  selectedFileName: null,
   reloadFileUploadsGrid: false,
   fileUploads: {
     items: [],
@@ -53,6 +58,11 @@ export const initialState: UploadsState = {
     pageNumber: null,
     pageSize: null,
   },
+  toggleUploadsGridSearch: false,
+  isDownloading: false,
+  previewFile: null,
+  failedToDownloadFile: false,
+  failedToPreviewFile: false,
 };
 
 const emptyStateCopy: UploadsState = {
@@ -61,7 +71,7 @@ const emptyStateCopy: UploadsState = {
   uploadingFileNames: null,
   successfulUploadsFileNames: null,
   failedUploadsFileNames: null,
-  deleteFileName: null,
+  selectedFileName: null,
   lastLoadedAt: null,
   reloadFileUploadsGrid: false,
   fileUploads: {
@@ -84,6 +94,11 @@ const emptyStateCopy: UploadsState = {
     pageNumber: null,
     pageSize: null,
   },
+  toggleUploadsGridSearch: false,
+  isDownloading: false,
+  previewFile: null,
+  failedToDownloadFile: false,
+  failedToPreviewFile: false,
 };
 
 const emptyPaginatedState = {
@@ -191,7 +206,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.deleteFile, (state, action) => ({
     ...state,
     isDeleted: false,
-    deleteFileName: action.fileName,
+    selectedFileName: action.fileName,
   })),
   on(UploadsActions.deleteFileSuccess, (state) => ({
     ...state,
@@ -230,6 +245,61 @@ export const uploadsReducer = createReducer(
       catalogSuppliers: emptyPaginatedState,
     };
   }),
+  on(UploadsActions.toggleUploadsGridSearch, (state) => {
+    return {
+      ...state,
+      toggleUploadsGridSearch: !state.toggleUploadsGridSearch,
+    };
+  }),
+  on(UploadsActions.resetUploadsGridSearch, (state) => {
+    return {
+      ...state,
+      toggleUploadsGridSearch: false,
+    };
+  }),
+  on(UploadsActions.downloadFile, (state, action) => {
+    return {
+      ...state,
+      isDownloading: true,
+      selectedFileName: action.fileName,
+      failedToDownloadFile: false,
+    };
+  }),
+  on(UploadsActions.downloadFileFailure, (state, action) => {
+    return {
+      ...state,
+      isDownloading: false,
+      failedToDownloadFile: true,
+    };
+  }),
+  on(UploadsActions.downloadFileSuccess, (state, action) => {
+    return {
+      ...state,
+      isDownloading: false,
+    };
+  }),
+  on(UploadsActions.previewFile, (state, action) => {
+    return {
+      ...state,
+      failedToPreviewFile: false,
+    };
+  }),
+  on(UploadsActions.previewFileSuccess, (state, action) => {
+    return {
+      ...state,
+      previewFile: action.fileBytes,
+    };
+  }),
+  on(UploadsActions.previewFileFailure, (state) => {
+    return {
+      ...state,
+      failedToPreviewFile: true,
+    };
+  }),
+  on(UploadsActions.clearPreviewFile, (state) => ({
+    ...state,
+    previewFile: null,
+  })),
   on(UploadsActions.resetState, () => {
     return emptyStateCopy;
   })

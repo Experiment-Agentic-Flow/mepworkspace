@@ -22,6 +22,7 @@ import {
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
   AnnotationSplitProcessor,
+  AutoBranchingManager,
   CanvasManager,
   ContextEventsProcessor,
   ContextInfo,
@@ -49,6 +50,7 @@ describe('CanvasContextMenuComponent', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationsApi: AnnotationsApi;
   let annotationSplitProcessor: AnnotationSplitProcessor;
+  let autoBranchingManager: AutoBranchingManager;
   let canvasManager: CanvasManager;
   let contextEventsProcessor: ContextEventsProcessor;
   let contextProcessor: ContextProcessor;
@@ -98,6 +100,9 @@ describe('CanvasContextMenuComponent', () => {
 
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
+    autoBranchingManager = MockService(AutoBranchingManager);
+    spyOnAllFunctions(autoBranchingManager);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canLinkToEstimating: signal(false),
@@ -174,6 +179,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
+        { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ContextEventsProcessor, useValue: contextEventsProcessor },
         { provide: ContextProcessor, useValue: contextProcessor },
@@ -239,7 +245,7 @@ describe('CanvasContextMenuComponent', () => {
       describe('if contextInfo is returned', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
-          contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
+          contextInfo = { objects: [{ id: 'test', lastContextMenuPointer: { x: 10, y: 20 } }] } as ContextInfo;
           (contextEventsProcessor.onContextMenu as jest.Mock).mockReturnValue(contextInfo);
         });
 
@@ -888,7 +894,7 @@ describe('CanvasContextMenuComponent', () => {
               item.callback();
 
               expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({
-                objects: [{ id: 'test' }],
+                objects: [{ id: 'test', lastContextMenuPointer: { x: 10, y: 20 } }],
                 selectedObject: selectedObject,
               } as ContextInfo);
             });
@@ -1152,12 +1158,62 @@ describe('CanvasContextMenuComponent', () => {
                 id: 'selectOnDrawing',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
                 iconClass: 'select-icon',
+                callback: expect.any(Function),
               });
               expect(submenuItems[4]).toEqual({
                 id: 'newEndpoint',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
                 iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
               });
+            });
+
+            it('should activate select endpoint mode when selectOnDrawing is clicked', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest
+                .spyOn(sharedGraphicalTakeoffFacade, 'endPoints')
+                .mockImplementation(signal([{ annotationId: 'endpointId', name: 'endpointName' }]));
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
+                { id: 'selectedObjectId2' } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const selectOnDrawingItem = item.items.find((subItem) => subItem.id === 'selectOnDrawing');
+              expect(selectOnDrawingItem).toBeDefined();
+
+              selectOnDrawingItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateSelectEndpointMode).toHaveBeenCalledWith([
+                'selectedObjectId1',
+                'selectedObjectId2',
+              ]);
+            });
+
+            it('should activate create new endpoint mode when newEndpoint is clicked', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest
+                .spyOn(sharedGraphicalTakeoffFacade, 'endPoints')
+                .mockImplementation(signal([{ annotationId: 'endpointId', name: 'endpointName' }]));
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
+                { id: 'selectedObjectId2' } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const newEndpointItem = item.items.find((subItem) => subItem.id === 'newEndpoint');
+              expect(newEndpointItem).toBeDefined();
+
+              newEndpointItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing).toHaveBeenCalledWith([
+                'selectedObjectId1',
+                'selectedObjectId2',
+              ]);
             });
 
             it('should exclude the selected endpoints from the submenu items', () => {
@@ -1171,7 +1227,7 @@ describe('CanvasContextMenuComponent', () => {
               jest.spyOn(sharedGraphicalTakeoffFacade, 'endPoints').mockImplementation(signal(endPoints));
 
               contextInfo.objects = [
-                { id: 'test-selected-object-id2' } as FabricObject,
+                { id: 'test-selected-object-id2', lastContextMenuPointer: { x: 10, y: 20 } } as FabricObject,
                 { id: 'test-selected-object-id4' } as FabricObject,
               ];
 
@@ -1216,6 +1272,34 @@ describe('CanvasContextMenuComponent', () => {
               expect(item).toBeDefined();
               expect(item.disabled).toBeTrue();
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+            });
+
+            it('should connect the selected objects to endpoint', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'endPoints').mockImplementation(
+                signal([
+                  { annotationId: 'endpointId', name: 'endpointName' },
+                  { annotationId: 'otherEndpointId', name: 'otherEndpointName' },
+                ])
+              );
+              const lastContextMenuPointer = { x: 10, y: 20 };
+              contextInfo.objects = [
+                { id: 'otherEndpointId', lastContextMenuPointer } as FabricObject,
+                { id: 'countId' } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              expect(item).toBeDefined();
+
+              const endpointItem = item.items.find((subItem) => subItem.id === 'connectToEndpoint-endpointId');
+
+              endpointItem.callback();
+              expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(
+                ['otherEndpointId', 'countId'],
+                'endpointId',
+                lastContextMenuPointer
+              );
             });
           });
         });

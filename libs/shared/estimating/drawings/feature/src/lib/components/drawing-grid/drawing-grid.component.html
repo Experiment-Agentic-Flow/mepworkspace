@@ -149,16 +149,17 @@
   </dx-popup>
 
   @if (drawingsToDownload(); as _drawingsToDownload) {
-    <mep-download-drawings [drawings]="_drawingsToDownload" (done)="drawingsToDownload.set(undefined)" />
+    <mep-export-drawings [drawings]="_drawingsToDownload" (done)="drawingsToDownload.set(undefined)" />
   }
 
   <dx-context-menu
     [dataSource]="scalesMenuData"
     width="auto"
     target="#setScaleOnDrawingsMenuButton"
+    [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
     showEvent="click"
     (onItemClick)="setScaleOnSelectedDrawings($event, mepGrid.dxGrid.selectedRowKeys)"
-    (onItemRendered)="onItemRendered($event)"
+    (onItemRendered)="onScalesMenuItemRendered($event)"
   >
     <div *dxTemplate="let item of 'item'">
       <div class="menu-item" [style]="item.cssStyle">
@@ -190,6 +191,8 @@
       </div>
     </div>
   </dx-popup>
+
+  <mep-connect-drawings-sync-menu target="#connectDrawingsSyncMenuButton" [selectedDrawings]="selectedDrawings" />
 
   <mep-version-drawings-progress-dialog
     [isVisible]="isProgressDialogVisible"

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, AfterViewChecked, ViewChild, Input, ElementRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
+import { cloneDeep } from 'lodash';
 import {
   LibraryDataDto,
   LibraryData as LibraryDataVM,
@@ -70,7 +71,6 @@ import {
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
-  UserAppDataViewModel,
   UserDataModelValue,
  } from '@hcworkspace/ecui/ui-common-model';
 import {
@@ -141,7 +141,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   addAssembly = false;
   creatingItem = false;
-  userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   hideItems: boolean;
   assemblyToggleItem = new AssemblyToggleItem();
   assemblyData = new Assembly();
@@ -337,12 +336,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     });
 
     this.userAppSettingManager
-    .getSettings()
+    .getSettingByKeys(FieldPath.nameof<UserDataModelValue>('itemsOrAssembliesSelections'))
     .pipe(take(1))
-    .subscribe((userDataModelValue) => {
-      this.itemsOrAssembliesSelections = userDataModelValue?.itemsOrAssembliesSelections ?? [];
+    .subscribe((settings: UserAppSettingsCostLibraryItemsOrAssemblies[]) => {
+      this.itemsOrAssembliesSelections = Array.isArray(settings) ? cloneDeep(settings) : [];
       const itemsOrAssemblies = this.itemsOrAssembliesSelections?.find(
         (i) => i.selectedCostLibraryId === this.costLibraryId );
+        
       if (itemsOrAssemblies) {
         this.itemSelected = itemsOrAssemblies.itemsSelected;
         this.searchState.matchCase = itemsOrAssemblies.search?.matchCase ?? false;
@@ -357,7 +357,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
       this.loadLibraries = false;
-      this.costLibraries = costLibraries.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+      this.costLibraries = [...costLibraries].sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
       this.initMergeDropdown();
     });
 
@@ -447,7 +447,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           this.titleBarService.titleBarMode = TitleBarMode.CostLibrary;
           this.titleBarService.setTitleBarItem(this.library);
 
-          this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
+          this.selectedChipWbsHierarchies = [...this.library.wbsHierarchies];
           if ( ! this.selectedChipWbsHierarchies.some(wh => wh.id === this.browseByWbsHierarchyId))
             this.browseByWbsHierarchyId = this.selectedChipWbsHierarchies.length ? this.selectedChipWbsHierarchies[0].id : "";
 
@@ -921,7 +921,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
         this._chipWbsHierarchies = undefined;
 
         // we are making an assumption here that newly added chips are set to "selected" when added
-        this.selectedChipWbsHierarchies.push(addMe);
+        this.selectedChipWbsHierarchies = [...this.selectedChipWbsHierarchies, addMe];
         // For expanded row to resize tabs
         this.tabResize = true;
 
@@ -976,7 +976,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.removeWbsHierarchyIds.push(ids[0]);
     this.costLibraryService.removeWbs(this.library.id, ids).subscribe(
       (data: LibraryDataDto) => {
-        this.selectedChipWbsHierarchies.findAndRemove((wh) => wh.id === id);
+        this.selectedChipWbsHierarchies = this.selectedChipWbsHierarchies.filter((wh) => wh.id !== id);
         this.chipPanelService.chipRemoved.emit({ panelId: 'panelWbsTypes', dataId: id });
         if (data) {
           this.library.lastModified = data.lastModified;
@@ -1433,9 +1433,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
-    const userDataModelValue = {} as UserDataModelValue;
-    userDataModelValue.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
-    this.userAppSettingManager.setSettingByKeys(userDataModelValue.itemsOrAssembliesSelections, FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
+    this.userAppSettingManager.setSettingByKeys(cloneDeep(this.itemsOrAssembliesSelections), FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
   }
   
   onKeyUpRadioButtonSelection(event: KeyboardEvent, radio: ItemsOrAssembliesRadio) {

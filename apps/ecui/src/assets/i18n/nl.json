@@ -49,6 +49,7 @@
   "no": "nl - No",
   "emptyArray": "nl - (None)",
   "noneItem": "nl - (None)",
+  "codeAndDescriptionSeparator": " - ",  
   "copyOf": "nl - Copy of [[name]]",
   "copyCountOf": "nl - Copy [[count]] of [[name]]",
   "loadingProgressText": "nl - Loading...",
@@ -60,7 +61,7 @@
   "enterOptionalFieldDisplayNamePlaceholder": "nl - Optional {{fieldDisplayName}}",
   "enterFieldDisplayNamePlaceholder": "nl - Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "nl - No rows to display",
-  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
+  "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new row.",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -89,7 +90,7 @@
     "stepTwo": "nl - Step 2: Set up how to map from the file to the data fields that you are trying to create",
     "importFileName": "nl - Import File Name",
     "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
-    "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it.",
+    "instructions": "nl - The list on the left maps 'Columns from your data' detected in your import file to 'Import into Fields'. Select a row in the left list, then select a 'List of all Fields' row and click the 'Assign' button (or double-click the row).  This will create the mapping.  Select a row in the left list and click the 'Remove' button (or double-click it) to unassign it.",
     "importFieldsMandatory": "nl - Missing mandatory fields: {{fieldNames}}"
   },
   "gridOptions": {
@@ -144,7 +145,7 @@
     "title": "WBS-systeemniveautabel",
     "title-est": "nl - Estimate WBS",
     "emptyStateNoRowsTitle": "nl - No Wbs Items to display",
-    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",
+    "emptyStateNoRowsText": "nl - Click the 'Add Level 1' button to create a new Wbs Item.",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
@@ -318,7 +319,7 @@
     "addSuccess": "nl - Key Quantity Type successfully added.",
     "deleteSuccess": "nl - Key Quantity Type successfully deleted",
     "emptyStateNoRowsTitle": "nl - No Key Quantity Types to display",
-    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
+    "emptyStateNoRowsText": "nl - Click the 'Add' button to add a new Key Quantity Type.",
     "emptyStateLoadErrorTitle": "nl - Failed to load the Key Quantity Types",
     "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "nl - Loading the Key Quantity Types",
@@ -335,11 +336,11 @@
     "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Work Breakdown Structures",
     "deleteSuccess": "nl - Work Breakdown Structure successfully deleted",
-    "addButton": "nl - Add Work Breakdown Structure",
+    "addButton": "nl - Add",
     "loadFailed": "nl - Work Breakdown Structures failed to load.",
     "addSuccess": "nl - Work Breakdown Structure successfully added.",
     "emptyStateNoRowsTitle": "nl - There are no Work Breakdown Structures to display",
-    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Work Breakdown Structure.",
+    "emptyStateNoRowsText": "nl - Click the 'Add' button to create a new Work Breakdown Structure.",
     "emptyStateLoadErrorTitle": "nl - Failed to load the list of Work Breakdown Structures",
     "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "nl - Loading the list of Work Breakdown Structures",
@@ -355,14 +356,14 @@
     "title": "xx - Kostentypen systeemniveautabel",
     "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Cost Types",
-    "addButton": "Toevoegen\t",
+    "addButton": "Toevoegen",
     "loadFailed": "nl - Cost Types failed to load.",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
     "duplicateSuccess": "nl - Cost Type successfully duplicated",
     "reorderError": "nl - An error occured while changing the order of cost types.",
     "emptyStateNoRowsTitle": "nl - There are no Cost Types to display",
-    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Cost Type.",
+    "emptyStateNoRowsText": "nl - Click the 'Add' button to add a new Cost Type.",
     "emptyStateLoadErrorTitle": "nl - Failed to load the Cost Types",
     "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "nl - Loading the Cost Types",
@@ -782,7 +783,7 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items to display",
-    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsText": "nl - Click the 'Create' button to create a new Item, or utilize your existing database file  by clicking the 'Import' button."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -880,7 +881,9 @@
     "rowNumberPrefix": "nl - Row [[value]] - ",
     "to": "nl - to",
     "missingWBS": "nl - Missing WBS",
-    "totalsPage": "nl - Totals"
+    "totalsPage": "nl - Totals",
+    "selectedItemsExceedsMax": "nl - More than the maximum of ({{itemCountLimit}}) items were selected. Please refine your selection to see the change history.",
+    "historyServiceLoadRequestFailed": "nl - Failed to load change history."
   },
   "changeHistoryChangeType": {
     "add": "nl - Added",
@@ -952,6 +955,7 @@
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",
+    "autoUpdateCheckboxLabel": "nl - Auto-Update Linked Items",    
     "autoLinkCountVariablePlaceholder": "nl - Auto-Link Count... ",
     "autoLinkLengthVariablePlaceholder": "nl - Auto-Link Length... ",
     "autoLinkAreaVariablePlaceholder": "nl - Auto-Link Area... ",
@@ -993,6 +997,7 @@
     "noItemsWithLinkedMeasurements": "nl - None of the selected items have linked measurements.",
     "exceptionEncounteredWhileRetrievingMeasurements": "nl - Error encountered while retrieving the linked measurements:",
     "operationSuccessful": "nl - Successfully updated {{successfullyUpdatedPasesCount}} of {{passesWithOutOfSyncMeasurementsCount}} passes for {{estimateItemsWithOutOfSyncMeasurementsCount}} items with out-of-sync measurements.",
+    "exceptionEncounteredWhileUpdatingFromLinkedMeasurement": "nl - Error encountered while updating from linked measurements:",
     "confirmLongRunningOperationTitle": "nl - Confirm long running operation",
     "confirmLongRunningOperationMessage": "nl - This operation will update up to {{selectedItemsSize}} estimate items with linked measurements. This may take a few minutes. Do you want to proceed?"
   },
@@ -1956,6 +1961,8 @@
         "disallowedCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
         "mixedDataTypes1": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
         "mixedDataTypes2": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",        
+        "mixedDataTypesUnit": "nl - If any Unit fields are selected, then all the selected fields must be Units.  The '{{fieldName}}' cell on row {{rowNumber}} is a Unit and the '{{fieldName2}}' cell on row {{rowNumber2}} is not a Unit",
+        "noModifiableCells": "nl - There are no modifiable cells.",
         "readonlyCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
         "nonEditableCell": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
@@ -2100,7 +2107,8 @@
     "customerRequired": "nl - Customer is required",
     "chooseYourCompany": "nl - Choose Your Company",
     "company": "nl - Company",
-    "continue": "nl - Continue"
+    "continue": "nl - Continue",
+    "license": "nl - License"
   },
   "menu": {
     "takeoff": "nl - Takeoff"
@@ -2148,7 +2156,7 @@
       "title": "nl - Databases",
       "labor": {
         "emptyStateNoRowsTitle": "nl - No Labor Databases to display",
-        "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
+        "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Labor Database.",
 
         "title": "nl - Labor Databases",
         "titleForCreate": "nl - Create new Labor Database",
@@ -2156,7 +2164,7 @@
       },
       "equipment": {
         "emptyStateNoRowsTitle": "nl - No Equipment Databases to display",
-        "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Equipment Database.",
+        "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Equipment Database.",
 
         "title": "nl - Equipment Databases",
         "titleForCreate": "nl - Create new Equipment Database",
@@ -2165,7 +2173,7 @@
     },
     "rateTables": {
       "emptyStateNoRowsTitle": "nl - No Rate Tables to display",
-      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+      "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Rate Table.",
 
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
@@ -2174,7 +2182,7 @@
     },
     "blends": {
       "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
-      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+      "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Blended Rate Table.",
 
       "title": "nl - Blends",
       "titleForCreate": "nl - Create New Blend",
@@ -2182,7 +2190,7 @@
     },
     "crews": {
       "emptyStateNoRowsTitle": "nl - No Crews to display",
-      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+      "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Crew.",
 
       "title": "nl - Crews",
       "titleForCreate": "nl - Create New Crew",
@@ -2191,7 +2199,7 @@
     },
     "trades": {
       "emptyStateNoRowsTitle": "nl - No Trades to display",
-      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+      "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Trade.",
 
       "title": "nl - Trades",
       "titleForCreate": "nl - Create New Trade",

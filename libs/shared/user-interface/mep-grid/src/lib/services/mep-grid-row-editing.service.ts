@@ -78,7 +78,7 @@ export class MepGridRowEditingService {
         // This change is to make minValue = minValue and not minValue | null.
         if (this.editingOptions.enforceMinValue) {
           const minValue = e.editorOptions?.min;
-          if (args.value === null && minValue) {
+          if (args.value === null && minValue != null && minValue !== undefined) {
             args.value = minValue;
           }
         }

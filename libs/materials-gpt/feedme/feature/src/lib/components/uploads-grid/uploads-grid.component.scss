@@ -3,8 +3,6 @@
 .grid-container {
   .status-data-row,
   .document-type-data-row {
-    min-width: 300px;
-    max-width: 600px;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -27,10 +25,6 @@
   .failed {
     color: $col_red_dark;
   }
-  .uploaded-at {
-    max-width: 400px;
-    min-width: 200px;
-  }
 }
 
 .files-count {
@@ -40,10 +34,34 @@
   margin-bottom: 12px;
 }
 
-.delete-img {
+.delete-img,
+.download-img,
+.preview-img {
   cursor: pointer;
+}
+
+.download-img,
+.preview-img {
+  margin-right: 18px;
 }
 
 .hidden {
   display: none;
+}
+
+.action-pair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+}
+
+.action-data-row {
+  justify-content: end;
+  display: flex;
+  margin-right: 8px;
+}
+
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }

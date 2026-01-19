@@ -2,7 +2,9 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { FabuiDataAccessModule } from '@hcworkspace/fabui/learning/data-access';
+import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui/projects/data-access';
+import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
+import { ApiErrorsComponent } from '@hcworkspace/fabui/shared/feature';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -13,12 +15,20 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedLegacyUtilsCommonModule,
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
+import {
+  PROJECTS_FEATURE_KEY,
+  ProjectsConfig,
+  ProjectsEffects,
+  initialState as projectsInitialState,
+  reducer as projectsReducer,
+} from '@hcworkspace/shared/platform/projects/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
@@ -36,6 +46,8 @@ import { FabuiLayoutComponent } from './layout/fabui-layout.component';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
+import { projectsConfig } from './module-configs/projects.config';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
@@ -54,23 +66,33 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedLegacyUtilsCommonModule,
     RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
+    StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     FabuiDataAccessModule,
-    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects]),
+    FabuiProjectsDataAccessModule,
+    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, ProjectsEffects]),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,
     TranslocoLocaleModule,
     FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
+    ConnectionInterruptedComponent, // Network connection status
+    ApiErrorsComponent,
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorHandlingInterceptorService,
+      multi: true,
+    },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,

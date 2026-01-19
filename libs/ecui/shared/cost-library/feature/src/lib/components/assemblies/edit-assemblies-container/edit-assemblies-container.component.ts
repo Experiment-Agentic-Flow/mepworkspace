@@ -13,7 +13,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { VariableUtilities } from '../../variables/variable-utilities';
 import {
   FieldPath,
   TranslationLanguageChanged,  
@@ -25,13 +24,14 @@ import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMemberType, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../item-row';
+import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'edit-assemblies-container',
@@ -48,11 +48,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   @Input() library: LibraryData;
   @Input() isDisableButton = false;
 
-  private sidePanelHeight = signal(800);
+  protected sidePanelHeight = signal(800);
   @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
 
-  // Watch out there's another @Input("assembly")
   @Input() assembly: Assembly;
+  @Output() assemblyChange: EventEmitter<Assembly> = new EventEmitter<Assembly>();
   @Output() wbsLoaded = new EventEmitter<boolean>();
   assemblyMember: AssemblyMember;
   assemblyMembers: AssemblyMember[] = [];
@@ -101,6 +101,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   formulaForCalculator: Formula;  
   private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
+  protected ButtonTypes = ButtonTypes;
 
   getFormulaForCalculator() {
     if (this.assembly){
@@ -206,17 +207,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       if (this.assembly.formulaDefinition === undefined) 
         this.assembly.formulaDefinition = "";
       if (this.assembly.formulaMetaData === undefined) 
-        this.assembly.formulaMetaData = "";
+        this.assembly.formulaMetaData = new FormulaMetaData();
 
       if (this.assembly.variables) {
-        // fix broken variables
-        this.assembly.variables.forEach(variable => {
-          // if (variable.variableType === undefined || variable.variableType == AssemblyVariableType.Dimensional) {
-          //   variable.variableType = AssemblyVariableType.Dimensional;
-          // }
-        });
-
-        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
         this.assemblyVariables = this.assembly.variables.sort(item => item.order);
       }
 
@@ -268,10 +261,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   constructor(
     private translation: TranslocoService,
-    //private readonly unitsFacade: UnitsFacade,
     private readonly unitRepository: UnitRepository,
     private assembliesFacade: AssembliesFacade,
     private formulaEngineManager: FormulaEngineManager,
+    private assemblyFormulaRepository: AssemblyFormulaRepository,
     private readonly _snackbarService: SnackbarService,
     private readonly titleBarService: TitleBarService,
     private router: Router,
@@ -304,12 +297,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.emptyStateDataVariables = new EmptyStateData();
     this.emptyStateDataVariables.icon = "empty-variable-member.svg";
     this.emptyStateDataVariables.title = this.translation.translate("editFormula.emptyCard.noVariable1");
-    this.emptyStateDataVariables.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+    this.emptyStateDataVariables.innerText = this.translation.translate("editFormula.emptyCard.noVariable2");
 
     this.emptyStateDataMembers = new EmptyStateData();
     this.emptyStateDataMembers.icon = "empty-variable-member.svg";
     this.emptyStateDataMembers.title = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers1"); 
-    this.emptyStateDataMembers.innerHtml = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers2");
+    this.emptyStateDataMembers.innerText = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers2");
   }  
 
   ngOnDestroy() {
@@ -498,7 +491,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.saveAssembly();    
   }
 
-  onChangeVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
+  onChangedVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
     let validate = false;
     let assemblyChanged = false;
     let assemblyMembersChanged = false;
@@ -527,18 +520,22 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         newName
       );
       let variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
-      if(variableIndex > -1) formulaMetaData.variablesUsed[variableIndex] = newName;
+      if (variableIndex > -1) {
+        formulaMetaData.variablesUsed[variableIndex] = newName;
+      }
 
       if (this.assembly.formulaDefinition !== formulaDefinition) {
         assemblyChanged = true;
         this.assembly.formulaDefinition = formulaDefinition;
-        this.assembly.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+        this.assembly.formulaMetaData = new FormulaMetaData(formulaMetaData);
       }
 
       if (this.assemblyMembers) {
         this.assemblyMembers.forEach(member => {
           formulaMetaData = new FormulaMetaData(member.formulaMetaData);
-          if (formulaMetaData.hasDefinitionError) validate = true;
+          if (formulaMetaData.hasDefinitionError) {
+            validate = true;
+          }
 
           formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(
             this.assemblyVariables,
@@ -549,12 +546,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             newName
           );
           variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
-          if(variableIndex > -1) formulaMetaData.variablesUsed[variableIndex] = newName;
+          if (variableIndex > -1) {
+            formulaMetaData.variablesUsed[variableIndex] = newName;
+          }
 
           if (member.formulaDefinition !== formulaDefinition) {
             assemblyMembersChanged = true;
             member.formulaDefinition = formulaDefinition;
-            member.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+            member.formulaMetaData = new FormulaMetaData(formulaMetaData);
           }
         });
       }
@@ -632,7 +631,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // }
 
   public saveAssembly() {
-    this.formulaEngineManager.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
+    this.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
     if (this.assembly) 
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     if (this.assembly?.variables) 
@@ -664,14 +663,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.saveAssembly();
   }
 
-  collapseWbsLists(dummy: any) {
+  collapseWbsLists() {
     this.collapseChildWbsLists.next(1);
   }
 
   // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
   // ones are not applied, but the set properties are applied.
   onFormulaDefinitionChanged(changes: FormulaDefinitionChanges, isAddItem?: boolean) {
-    let formula: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string };
+    let formula: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData };
     let validate = false;    
     this.formulaDefinitionChanges = changes;
     if (changes) {
@@ -690,7 +689,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         }
         
         if (changes.formulaMetaData != undefined) {
-          formula.formulaMetaData = FormulaMetaData.forDto(changes.formulaMetaData);
+          formula.formulaMetaData = new FormulaMetaData(changes.formulaMetaData);
           formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
           if ( ! formulaMetaData.hasDefinitionError) 
             this.saveAssembly();
@@ -766,7 +765,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   assemblyMemberDelete(member: AssemblyMember) {
     if (member.id)
-        this.formulaEngineManager.assemblyFormulaRepository?.deleteAssemblyMemberById(member.id);
+        this.assemblyFormulaRepository.deleteAssemblyMemberById(member.id);
 
     const index = this.assemblyMembers.indexOf(this.deleteDefinedMember);
     this.assemblyMembers.splice(index, 1);
@@ -1006,7 +1005,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // Ideally, we do not need to do any validation inless a formula has references to other formulas, but
   // only once everything is fully in place on the service side, include formulaMetaData
   doFormulaValidate(
-    value: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string },
+    value: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData },
     andSave: boolean, isAddItem?: boolean
   ): void {
     const formula = new Formula();
@@ -1024,7 +1023,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       formulaMetaData.errors = result.errors?.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
       if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError)
         formulaMetaData = null;
-      value.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+      value.formulaMetaData = new FormulaMetaData(formulaMetaData);
       if (andSave && !isAddItem) 
         this.saveAssembly();
 
@@ -1035,7 +1034,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   // Ideally, we do not need to do any validation inless a formula has references to other formulas, but
   // only once everything is fully in place on the service side, include formulaMetaData
   doFormulasValidate(
-    values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string }[],
+    values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData }[],
     formulaVariables: Variable[]
   ): void {
     values.forEach(value => {
@@ -1054,7 +1053,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         formulaMetaDataNew.errors = result.errors?.map(e =>
           FormulaEngineManager.errorMessagesToString(e, this.translation)
         );
-         value.formulaMetaData = FormulaMetaData.forDto(formulaMetaDataNew);
+
+        value.formulaMetaData = new FormulaMetaData(formulaMetaDataNew);
         if (!formulaMetaDataNew.isSame(formulaMetaDataOld)) {
           this.saveAssembly();
           this.formulaForCalculator = this.getFormulaForCalculator();    
@@ -1096,7 +1096,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   doAssemblyValidate(assembly: Assembly): void {
-    const values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string }[] = [];
+    const values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: FormulaMetaData }[] = [];
     values.push(assembly);
     if (this.assemblyMembers)
       this.assemblyMembers.forEach(member => values.push(member));
@@ -1116,8 +1116,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.assembly.members.forEach(assemblyMember => {
         if (assemblyMember.formulaDefinition === undefined) 
           assemblyMember.formulaDefinition = "";
+
         if (assemblyMember.formulaMetaData === undefined) 
-          assemblyMember.formulaMetaData = "";
+          assemblyMember.formulaMetaData = new FormulaMetaData();
 
         // fix broken members
         if (assemblyMember.memberType === undefined) {

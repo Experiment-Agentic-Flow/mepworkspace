@@ -19,7 +19,6 @@ export class QuantityTakeoffManagerFacade {
   isTakeoffManagerLoaded$ = this.store.select(quantityTakeoffManagerQuery.getTakeoffManagerLoaded);
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
-  quantityTakeoffIdsForDeletion$ = this.store.select(quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
@@ -52,6 +51,16 @@ export class QuantityTakeoffManagerFacade {
       map(() => ({ isSuccess: false }))
     )
   );
+  updateTakeoffEntryResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.updateTakeoffEntrySuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.updateTakeoffEntryFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
   private destroy$ = new Subject<void>();
   constructor(
     private store: Store<any>,
@@ -70,12 +79,12 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
 
-  resetQuantityTakeoffIdsAndIsTakeoffItemDeleted() {
-    this.store.dispatch(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
+  resetIsTakeoffItemDeleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffItemDeleted());
   }
 
-  deleteQuantityTakeoffItem(deleteRequest: ChangeSetUpdateRequest) {
-    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ deleteRequest }));
+  deleteQuantityTakeoffItem(id: string, parentToUpdate?: ConnectFileItem) {
+    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ id, parentToUpdate }));
   }
 
   setCurrentGridState(gridState: any) {
@@ -130,8 +139,22 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate }));
   }
 
-  deleteManualTakeoff(id: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id }));
+  deleteManualTakeoff(id: string, parentToUpdate?: ConnectFileItem) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id, parentToUpdate }));
+  }
+
+  updateTakeoffEntry(
+    itemToUpdate: ConnectFileItem,
+    propertyName: string,
+    parentToUpdate?: ConnectFileItem
+  ) {
+    this.store.dispatch(
+      quantityTakeoffManagerAction.updateTakeoffEntry({ 
+        itemToUpdate,
+        propertyName,
+        parentToUpdate 
+      })
+    );
   }
 
   elementResetCompleted() {

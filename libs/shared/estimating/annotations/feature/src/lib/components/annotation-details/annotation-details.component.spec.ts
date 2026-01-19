@@ -62,6 +62,7 @@ describe('AnnotationDetailsComponent', () => {
       selectedAnnotationSegmentDetails: signal(undefined),
       selectedAnnotationSegmentsCount: signal({ countedSegments: 0, totalCount: 0 }),
       scheduleAnnotationGroupUpdate: jest.fn(),
+      clearSelectedAnnotations: jest.fn(),
       updateHelper: MockService(AnnotationUpdateHelper, {
         updateGroup_setCircleCounted: jest.fn(),
         updateGroup_setLineCounted: jest.fn(),
@@ -88,6 +89,12 @@ describe('AnnotationDetailsComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
+      highlightMeasurementOnHover: jest.fn().mockName('highlightMeasurementOnHover').mockImplementation(),
+      clearMeasurementHighlight: jest.fn().mockName('clearMeasurementHighlight').mockImplementation(),
+      selectAnnotationsByMeasurementIdsOnDrawing: jest
+        .fn()
+        .mockName('selectAnnotationsByMeasurementIdsOnDrawing')
+        .mockImplementation(),
     });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
@@ -1334,12 +1341,14 @@ describe('AnnotationDetailsComponent', () => {
         .spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway')
         .mockReturnValue([followingGroup1, followingGroup2, followingGroup3]);
 
-      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockImplementation((group: AnnotationGroup) => {
-        if (group.id === 'following-1') return { countedLength: 100 } as any;
-        if (group.id === 'following-2') return { countedLength: 200 } as any;
-        if (group.id === 'following-3') return { countedLength: 300 } as any;
-        return {} as any;
-      });
+      jest
+        .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
+        .mockImplementation((group: AnnotationGroup) => {
+          if (group.id === 'following-1') return { countedLength: 100 } as any;
+          if (group.id === 'following-2') return { countedLength: 200 } as any;
+          if (group.id === 'following-3') return { countedLength: 300 } as any;
+          return {} as any;
+        });
 
       createComponent();
 
@@ -1387,7 +1396,9 @@ describe('AnnotationDetailsComponent', () => {
 
       jest.spyOn(pathwayIntersectionHelper, 'getMeasurementsFollowingPathway').mockReturnValue([followingGroup]);
 
-      jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({ countedLength: 150 } as any);
+      jest
+        .spyOn(annotationQuantityProcessor, 'getMeasurementQuantities')
+        .mockReturnValue({ countedLength: 150 } as any);
 
       createComponent();
 
@@ -1414,6 +1425,75 @@ describe('AnnotationDetailsComponent', () => {
 
       expect(pathwayIntersectionHelper.getMeasurementsFollowingPathway).toHaveBeenCalled();
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('onMeasurementHover', () => {
+    it('should call sharedGraphicalTakeoffApi.highlightMeasurementOnHover', () => {
+      createComponent();
+
+      const measurementId = 'measurement-123';
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+
+      component.onMeasurementHover(measurementId);
+
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+    });
+
+    it('should call API method when called multiple times', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+
+      component.onMeasurementHover('measurement-1');
+      component.onMeasurementHover('measurement-2');
+
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
+      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
+    });
+  });
+
+  describe('onMeasurementLeave', () => {
+    it('should call sharedGraphicalTakeoffApi.clearMeasurementHighlight', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+
+      component.onMeasurementLeave();
+
+      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledWith();
+    });
+
+    it('should handle multiple leave calls', () => {
+      createComponent();
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+
+      component.onMeasurementLeave();
+      component.onMeasurementLeave();
+
+      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('onSelectAnnotationGroup()', () => {
+    it('should select measurement on current drawing', () => {
+      jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(
+        signal({
+          id: 'drawing-Id',
+          scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } },
+        } as Drawing)
+      );
+
+      const measurementId = 'measurementId';
+      createComponent().onSelectAnnotationGroup(measurementId);
+
+      expect(sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing).toHaveBeenCalledExactlyOnceWith(
+        [measurementId],
+        'drawing-Id',
+        false
+      );
     });
   });
 

@@ -408,10 +408,10 @@ describe('Estimate Line Item Summary Service', () => {
       expect(sendData.estimateId).toEqual('test-estimate-id');
     });
 
-    const testCases = [{ propertyName: 'netPrice' }, { propertyName: 'labor' }];
+    const testCases = [{ propertyName: 'netPrice' }, { propertyName: 'labor' }, { propertyName: 'discountMultiplier' }, { propertyName: 'supplier' }];
     testCases.forEach((testCase) => {
       describe(testCase.propertyName, () => {
-        it('should add updated items itemId, sizeString, replacedId to request and set the key to empty array', () => {
+        it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
           const options = { data: {} };
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
           const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
@@ -422,8 +422,8 @@ describe('Estimate Line Item Summary Service', () => {
             groupKeys: ['testKey'],
           });
 
-          const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id' };
-          const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z' };
+          const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id', isDesignation: true };
+          const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
           jest.spyOn(datasourceConfig.dataSource, 'items').mockReturnValue([updateItem, otherItem]);
 
           const beforeSendOptions: any = {
@@ -439,6 +439,50 @@ describe('Estimate Line Item Summary Service', () => {
           expect(beforeSendOptions.data.itemId).toEqual('item-id');
           expect(beforeSendOptions.data.sizeString).toEqual('size');
           expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+          expect(beforeSendOptions.data.isDesignation).toEqual(true);
+        });
+      });
+    });
+
+    testCases.forEach((testCase) => {
+      describe(testCase.propertyName, () => {
+        it('should add grouped updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+          const options = { data: {} };
+          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+          const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+          var datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
+            estimateId: 'test-estimate-id',
+            authorizationToken: 'test-token',
+            groupKeys: ['testKey'],
+          });
+
+          const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id', isDesignation: true };
+          const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+          const groupedItem: GroupItem = {
+            key: 'group-key',
+            items: [updateItem, otherItem]
+          };
+          const emptyGroupedItem: GroupItem = {
+            key: 'group-key-empty',
+            items: null
+          };
+          jest.spyOn(datasourceConfig.dataSource, 'items').mockReturnValue([groupedItem, emptyGroupedItem]);
+
+          const beforeSendOptions: any = {
+            headers: {},
+            data: {
+              key: JSON.stringify([1, 2]),
+              values: JSON.stringify({ [testCase.propertyName]: 1 }),
+            },
+          };
+          createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+          expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+          expect(beforeSendOptions.data.itemId).toEqual('item-id');
+          expect(beforeSendOptions.data.sizeString).toEqual('size');
+          expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+          expect(beforeSendOptions.data.isDesignation).toEqual(true);
         });
       });
     });
@@ -454,15 +498,15 @@ describe('Estimate Line Item Summary Service', () => {
         groupKeys: ['testKey'],
       });
 
-      const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id' };
-      const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z' };
+      const updateItem = { id: [1, 2], itemId: 'item-id', sizeString: 'size', replacedId: 'replace-id', isDesignation: true };
+      const otherItem = { id: [3, 4], itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
       jest.spyOn(datasourceConfig.dataSource, 'items').mockReturnValue([updateItem, otherItem]);
 
       const beforeSendOptions: any = {
         headers: {},
         data: {
           key: JSON.stringify([1, 2]),
-          values: JSON.stringify({ discountMultiplier: 1 }),
+          values: JSON.stringify({ catalogNumber: "catalog number" }),
         },
       };
       createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
@@ -471,6 +515,7 @@ describe('Estimate Line Item Summary Service', () => {
       expect(beforeSendOptions.data.itemId).toBeUndefined();
       expect(beforeSendOptions.data.sizeString).toBeUndefined;
       expect(beforeSendOptions.data.alternateReplacedId).toBeUndefined();
+      expect(beforeSendOptions.data.isDesignation).toBeUndefined();
     });
   });
 });

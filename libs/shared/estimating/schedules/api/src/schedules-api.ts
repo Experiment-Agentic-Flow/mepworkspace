@@ -2,6 +2,8 @@ import { Observable } from "rxjs";
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Signal } from "@angular/core";
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+
 
 
 /**
@@ -11,10 +13,16 @@ export abstract class SchedulesApi {
  
   createAiDesignationsSuccess$: Observable<{drawingId: string}>;
 
+  createAiDesignationsFailed$: Observable<{ correlationId: string, description: string, errorMessage: string }>;
+
    /**
    * Currently selected thumbnail drawing for Schedules as an Observable.
    */
   aiSelectedDrawing: Signal<Drawing | undefined>;
+
+  aiSchedules: Signal<AISchedule[]>;
+
+  aiSchedulesCreated: Signal<AISchedule[]>;
 
   /**
    * Currently selected thumbnail drawing for Schedules as a signal.
@@ -24,8 +32,16 @@ export abstract class SchedulesApi {
   abstract scheduleDrawingSelected(drawing: Drawing | null);
 
   abstract deleteAllSchedules();
-
-  abstract createAiDesignationsAndContentList(estimateId: string, designations: any[], contentList: ContentList, listCategories: string, drawingId: string);
+  
+  abstract createAiDesignationsAndContentList(
+    estimateId: string,
+    listCategories: string,
+    schedules: Array<{
+      designations: any[];
+      contentList: ContentList;
+      drawingId: string;
+    }>
+  ): void;
 
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
  

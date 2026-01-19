@@ -50,13 +50,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "2,547.01",
+    "NetPrice": "2,712.57",
     "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "254.70",
+    "TotalPrice": "271.26",
     "TotalLabor": "5.000"
   },
   // 3
@@ -70,8 +70,8 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Length": "10.00",
-    "Price": "681.97",
-    "DiscountMultiplier": "1.000",
+    "Price": "1,279.62",
+    "DiscountMultiplier": "0.533",
     "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
@@ -130,13 +130,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "998.09",
+    "Price": "1,028.03",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "998.09",
+    "NetPrice": "1,028.03",
     "Labor": "7.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "99.81",
+    "TotalPrice": "102.80",
     "TotalLabor": "0.700"
   },
   // 7
@@ -150,8 +150,8 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Length": "10.00",
-    "Price": "681.97",
-    "DiscountMultiplier": "1.000",
+    "Price": "1,279.62",
+    "DiscountMultiplier": "0.533",
     "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
@@ -170,13 +170,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "40.00",
-    "Price": "38.35",
+    "Price": "41.40",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "38.35",
+    "NetPrice": "41.40",
     "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "15.34",
+    "TotalPrice": "16.56",
     "TotalLabor": "3.200"
   },
   // 9
@@ -189,13 +189,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "30.00",
-    "Price": "33.67",
+    "Price": "38.19",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.67",
+    "NetPrice": "38.19",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "1,010.10",
+    "TotalPrice": "1,145.70",
     "TotalLabor": "1.200"
   },
   // 10
@@ -208,13 +208,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "696.56",
+    "Price": "739.00",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "696.56",
+    "NetPrice": "739.00",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "6,965.60",
+    "TotalPrice": "7,390.00",
     "TotalLabor": "11.000"
   },
   // 11
@@ -247,13 +247,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "4.00",
-    "Price": "701.86",
+    "Price": "747.48",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "701.86",
+    "NetPrice": "747.48",
     "Labor": "3.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "28.07",
+    "TotalPrice": "29.90",
     "TotalLabor": "0.120"
   },
   // 13
@@ -286,13 +286,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Length": "66.00",
-    "Price": "610.38",
+    "Price": "2,966.26",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "610.38",
+    "NetPrice": "2,966.26",
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "40.29",
+    "TotalPrice": "195.77",
     "TotalLabor": "0.340"
   },
   // 15
@@ -305,13 +305,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Length": "11.00",
-    "Price": "413.04",
+    "Price": "2,007.38",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "413.04",
+    "NetPrice": "2,007.38",
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "4.54",
+    "TotalPrice": "22.08",
     "TotalLabor": "0.047"
   },
   // 16
@@ -343,13 +343,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "40.00",
-    "Price": "0.00",
-    "DiscountMultiplier": "",
-    "NetPrice": "0.00",
+    "Price": "564.00",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "564.00",
     "Labor": "1.600",
-    "PriceUnit": "100",
+    "PriceUnit": "1",
     "LaborUnit": "100",
-    "TotalPrice": "0.00",
+    "TotalPrice": "22,560.00",
     "TotalLabor": "0.640"
   },
   // 18
@@ -362,13 +362,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "20.00",
-    "Price": "416.48",
+    "Price": "443.56",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "416.48",
+    "NetPrice": "443.56",
     "Labor": "19.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "83.30",
+    "TotalPrice": "88.71",
     "TotalLabor": "3.800"
   },
   // 19
@@ -415,7 +415,7 @@
   {
     // Summary Edit Item details for NetPrice
     // USElec Trade Service
-    "ItemType": "Diecast Aluminum Device Box",
+    "ItemType": "",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -423,7 +423,7 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "0.001",
     "NetPrice": "2.54",
     "Labor": "0.500",
@@ -440,7 +440,7 @@
   {
     //Summary Edit Item details for DiscountMultiplier
     // USElec Trade Service
-    "ItemType": "Diecast Aluminum Device Box",
+    "ItemType": "",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -448,22 +448,22 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "0.001",
-    "NetPrice": "2.55",
+    "NetPrice": "2.71",
     "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "0.25",
+    "TotalPrice": "0.27",
     "TotalLabor": "5.000",
     "UpdatedDiscountMultiplier": "0.001",
-    "TotalPriceInFooter": "$0.25"
+    "TotalPriceInFooter": "$0.27"
   },
   // 23
   {
     // Summary Edit Item details for Labor
     // USElec Trade Service
-    "ItemType": "Diecast Aluminum Device Box",
+    "ItemType": "",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "Size": "2\" D x 1/2\"",
@@ -471,23 +471,23 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "2,547.01",
+    "Price": "2,712.57",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "2,547.01",
+    "NetPrice": "2,712.57",
     "Labor": "5.000",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "254.70",
+    "TotalPrice": "271.26",
     "TotalLabor": "50.000",
-    "TotalPriceInFooter": "$254.70"
+    "TotalPriceInFooter": "$271.26"
   },
   // 24
   // Summary Group by Drawing - Count only assembly item under No drawing grouping
   {
     "DrawingName": "No drawing",
-    "TotalPrice": "7,991.04",
+    "TotalPrice": "8,552.26",
     "TotalLabor": "15.400",
-    "TotalPriceInFooter": "$7,991.04",
+    "TotalPriceInFooter": "$8,552.26",
     "TotalLaborInFooter": "15.400"
   },
   // 25
@@ -518,13 +518,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "64.00",
-    "Price": "38.35",
+    "Price": "41.40",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "38.35",
+    "NetPrice": "41.40",
     "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "24.55",
+    "TotalPrice": "26.49",
     "TotalLabor": "5.120"
   },
   // 28
@@ -537,13 +537,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "48.00",
-    "Price": "33.67",
+    "Price": "38.19",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.67",
+    "NetPrice": "38.19",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "1,616.16",
+    "TotalPrice": "1,833.12",
     "TotalLabor": "1.920"
   },
   // 29
@@ -556,13 +556,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Count": "16.00",
-    "Price": "696.56",
+    "Price": "739.00",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "696.56",
+    "NetPrice": "739.00",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "11,144.96",
+    "TotalPrice": "11,824.00",
     "TotalLabor": "17.600"
   },
   // 30
@@ -576,13 +576,13 @@
     "Supplier": "",
     "QuoteRequest": "QuoteName",
     "Count": "40.00",
-    "Price": "38.35",
+    "Price": "41.40",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "38.35",
+    "NetPrice": "41.40",
     "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "15.34",
+    "TotalPrice": "16.56",
     "TotalLabor": "3.200"
   },
   // 31
@@ -595,13 +595,13 @@
     "Supplier": "",
     "QuoteRequest": "QuoteName",
     "Count": "30.00",
-    "Price": "33.67",
+    "Price": "38.19",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.67",
+    "NetPrice": "38.19",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "1,010.10",
+    "TotalPrice": "1,145.70",
     "TotalLabor": "1.200"
   },
   // 32
@@ -614,13 +614,13 @@
     "Supplier": "",
     "QuoteRequest": "QuoteName",
     "Count": "10.00",
-    "Price": "696.56",
+    "Price": "739.00",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "696.56",
+    "NetPrice": "739.00",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "6,965.60",
+    "TotalPrice": "7,390.00",
     "TotalLabor": "11.000"
   },
   // 33
@@ -726,15 +726,15 @@
   // Summary Group by Manufacturer - Count only assembly Graphical Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "1,616.16",
+    "TotalPrice": "1,833.12",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,785.67",
+    "TotalPriceInFooter": "$13,683.61",
     "TotalLaborInFooter": "24.640"
   },
   // 45
   {
     "Manufacturer": "GE",
-    "TotalPrice": "11,144.96",
+    "TotalPrice": "11,824.00",
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
@@ -742,7 +742,7 @@
   // 46
   {
     "Manufacturer": "Powers Fasteners",
-    "TotalPrice": "24.55",
+    "TotalPrice": "26.49",
     "TotalLabor": "5.120",
     "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
@@ -751,15 +751,15 @@
   // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "1,010.10",
+    "TotalPrice": "1,145.70",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,991.04",
+    "TotalPriceInFooter": "$8,552.26",
     "TotalLaborInFooter": "15.400"
   },
   // 48
   {
     "Manufacturer": "GE",
-    "TotalPrice": "6,965.60",
+    "TotalPrice": "7,390.00",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -767,7 +767,7 @@
   // 49
   {
     "Manufacturer": "Powers Fasteners",
-    "TotalPrice": "15.34",
+    "TotalPrice": "16.56",
     "TotalLabor": "3.200",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -776,15 +776,15 @@
   // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
     "ItemType": "Anchors",
-    "TotalPrice": "15.34",
+    "TotalPrice": "16.56",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,991.04",
+    "TotalPriceInFooter": "$8,552.26",
     "TotalLaborInFooter": "15.400"
   },
   // 51
   {
     "ItemType": "Fuses",
-    "TotalPrice": "1,010.10",
+    "TotalPrice": "1,145.70",
     "TotalLabor": "1.200",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -792,7 +792,7 @@
   // 52
   {
     "ItemType": "Safety Switches",
-    "TotalPrice": "6,965.60",
+    "TotalPrice": "7,390.00",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -801,15 +801,15 @@
   // Summary Group by Item Type - Count only assembly Graphical Takeoff
   {
     "ItemType": "Anchors",
-    "TotalPrice": "24.55",
+    "TotalPrice": "26.49",
     "TotalLabor": "5.120",
-    "TotalPriceInFooter": "$12,785.67",
+    "TotalPriceInFooter": "$13,683.61",
     "TotalLaborInFooter": "24.640"
   },
   // 54
   {
     "ItemType": "Fuses",
-    "TotalPrice": "1,616.16",
+    "TotalPrice": "1,833.12",
     "TotalLabor": "1.920",
     "TotalPriceInFooter": "$12,785.67",
     "TotalLaborInFooter": "24.640"
@@ -817,7 +817,7 @@
   // 55
   {
     "ItemType": "Safety Switches",
-    "TotalPrice": "11,144.96",
+    "TotalPrice": "11,824.00",
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,785.67",
     "TotalLaborInFooter": "24.640"
@@ -868,7 +868,7 @@
   //  Summary Group by Material - Value as Aluminum
   {
     "Material": "Aluminum",
-    "TotalPrice": "254.70",
+    "TotalPrice": "271.26",
     "TotalLabor": "5.000",
     "TotalPriceInFooter": "$282.32",
     "TotalLaborInFooter": "5.204"
@@ -879,24 +879,24 @@
     "Material": "Copper",
     "TotalPrice": "27.62",
     "TotalLabor": "0.204",
-    "TotalPriceInFooter": "$282.32",
+    "TotalPriceInFooter": "$298.88",
     "TotalLaborInFooter": "5.204"
   },
   // 60
   //  Summary Group by Material Graphical - Value as Aluminum
   {
     "Material": "Aluminum",
-    "TotalPrice": "50.94",
+    "TotalPrice": "54.25",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$92.59",
-    "TotalLaborInFooter": "1.308"
+    "TotalPriceInFooter": "$78.94",
+    "TotalLaborInFooter": "1.182"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "41.65",
-    "TotalLabor": "0.308"
+    "TotalPrice": "24.69",
+    "TotalLabor": "0.182"
   },
   // 62
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
@@ -1039,9 +1039,9 @@
     "Source": "Trade Service",
     "Labor": "12.000",
     "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "30.32",
-    "TotalLabor": "0.480",
+    "LaborUnit": "",
+    "TotalPrice": "",
+    "TotalLabor": "",
     "TotalPriceInFooter": "$30.32"
   },
   // 68 Amend labour then retakeoff trade service item with NECA labor

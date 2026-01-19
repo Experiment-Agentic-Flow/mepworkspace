@@ -1,0 +1,336 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
+import { FSObject } from 'trimble-connect-sdk';
+import { ConnectDrawingsSyncMenuComponent } from './connect-drawings-sync-menu.component';
+
+describe('ConnectDrawingsSyncMenuComponent', () => {
+  let drawingsFacade: DrawingsFacade;
+  let mepToastService: MepToastService;
+  let projectFilesFacade: ProjectFilesFacade;
+  let projectsApi: ProjectsApi;
+
+  beforeEach(async () => {
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveDrawings: signal([]),
+      patchDrawing: jest.fn(),
+    });
+
+    mepToastService = MockService(MepToastService, {
+      error: jest.fn(),
+      info: jest.fn(),
+      success: jest.fn(),
+    });
+
+    projectFilesFacade = MockService(ProjectFilesFacade, {});
+
+    projectsApi = MockService(ProjectsApi, {
+      selectedProject: signal(undefined),
+      filesAndFolders: signal([]),
+      getFilesAndFolders: jest.fn(),
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [
+        ConnectDrawingsSyncMenuComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              drawingsFeature: {
+                newDrawingList: {
+                  connectSync: {
+                    allDrawingsAreAlreadyIndividuallyInConnect: 'All drawings already uploaded.',
+                    totalCountDrawingWillBeUploaded: '{{totalCount}} drawings will be uploaded.',
+                    failCountFailedToUpload: '{{failCount}} drawings failed to upload.',
+                    doneCountOutOfTotalCountUploaded: '{{doneCount}}/{{totalCount}} drawings uploaded.',
+                    totalCountUploaded: '{{totalCount}} drawings uploaded.',
+                  },
+                },
+              },
+            },
+          },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        MockModule(DxContextMenuModule),
+        MockModule(DxTooltipModule),
+      ],
+      providers: [
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: MepToastService, useValue: mepToastService },
+        { provide: ProjectFilesFacade, useValue: projectFilesFacade },
+        { provide: ProjectsApi, useValue: projectsApi },
+      ],
+    }).compileComponents();
+  });
+
+  let component: ConnectDrawingsSyncMenuComponent;
+  let fixture: ComponentFixture<ConnectDrawingsSyncMenuComponent>;
+
+  beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent(inputs: { target: string | Element; selectedDrawings?: Drawing[] }) {
+    fixture = TestBed.createComponent(ConnectDrawingsSyncMenuComponent);
+    fixture.componentRef.setInput('target', inputs.target);
+    fixture.componentRef.setInput('selectedDrawings', inputs.selectedDrawings ?? []);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    return component;
+  }
+
+  describe('uploadIndividualDrawingsToTrimbleConnect', () => {
+    it('happy', async () => {
+      // ARRANGE
+      const selectedProject = {
+        rootId: 'test-project-root-id',
+      } as ProjectResponse;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [
+        { id: 'single-connect-file-id', pid: 'single-connect-folder-id' },
+        { id: 'multiple-connect-file-id', pid: 'multiple-connect-folder-id' },
+      ] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        { id: 'drawing-id_without-png-file', name: 'without png file' },
+        {
+          id: 'drawing-id_without-connect-file',
+          name: 'without connect file',
+          pngPath: 'test-png_without-connect-file',
+        },
+        {
+          id: 'drawing-id_with-deleted-connect-file',
+          name: 'deleted connect file',
+          pngPath: 'test-png_with-deleted-connect-file',
+          connectFileId: 'deleted-connect-file-id',
+        },
+        {
+          id: 'drawing-id_with-single-connect-file',
+          name: 'single connect file',
+          pngPath: 'test-png_id_with-single-connect-file',
+          connectFileId: 'single-connect-file-id',
+        },
+        {
+          id: 'drawing-id_with-multiple-connect-file-1',
+          numberText: 'M.1',
+          name: 'multiple / connect file 1',
+          pdfPath: 'test-pdf_id_with-multiple-connect-file-1',
+          pngPath: 'test-png_id_with-multiple-connect-file-1',
+          connectFileId: 'multiple-connect-file-id',
+        },
+        {
+          id: 'drawing-id_with-multiple-connect-file-2',
+          numberText: 'M.2',
+          name: 'multiple / connect file 2',
+          pdfPath: 'test-pdf_id_with-multiple-connect-file-2',
+          pngPath: 'test-png_id_with-multiple-connect-file-2',
+          connectFileId: 'multiple-connect-file-id',
+        },
+      ] as Drawing[];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      globalThis.fetch = jest.fn().mockImplementation((url: string) => {
+        return Promise.resolve({
+          blob: () => Promise.resolve(new Blob([`file content from ${url}`], { type: 'application/octet-stream' })),
+        });
+      });
+
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockImplementation(async (file: File, folderId: string) => {
+        const connectFileId = `new-file_${file.name}_to-folder_${folderId}`;
+        return { connectFileIdPromise: Promise.resolve(connectFileId) };
+      });
+
+      // ACT
+      createComponent({ target: '#testTargetId' });
+      await component.uploadIndividualDrawingsToTrimbleConnect();
+
+      // ASSERT
+      expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
+      expect(mepToastService.error).not.toHaveBeenCalled();
+
+      expect(mepToastService.info).toHaveBeenCalledWith('4 drawings will be uploaded.');
+      expect(mepToastService.info).toHaveBeenCalledWith('1/4 drawings uploaded.');
+      expect(mepToastService.info).toHaveBeenCalledWith('2/4 drawings uploaded.');
+      expect(mepToastService.info).toHaveBeenCalledWith('3/4 drawings uploaded.');
+      expect(mepToastService.info).not.toHaveBeenCalledWith('4/4 drawings uploaded.');
+      expect(mepToastService.success).toHaveBeenCalledWith('4 drawings uploaded.');
+
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledTimes(4);
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_without-connect-file', {
+        connectFileId: 'new-file_without connect file.png_to-folder_test-project-root-id',
+      });
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_with-deleted-connect-file', {
+        connectFileId: 'new-file_deleted connect file.png_to-folder_test-project-root-id',
+      });
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_with-multiple-connect-file-1', {
+        connectFileId: 'new-file_M.1 - multiple %2F connect file 1.pdf_to-folder_multiple-connect-folder-id',
+      });
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_with-multiple-connect-file-2', {
+        connectFileId: 'new-file_M.2 - multiple %2F connect file 2.pdf_to-folder_multiple-connect-folder-id',
+      });
+
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalledAfter(jest.spyOn(drawingsFacade, 'patchDrawing'));
+    });
+
+    it('should show success toast and return early if there are no drawings to sync', async () => {
+      // ARRANGE
+      const selectedProject = {} as ProjectResponse;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [{ id: 'connect-file-id_1' }] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        {
+          id: 'drawing-id_1',
+          name: 'drawing 1',
+          pngPath: 'test-png_1',
+          connectFileId: 'connect-file-id_1',
+        },
+      ] as Drawing[];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      // ACT
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      await component.uploadIndividualDrawingsToTrimbleConnect();
+
+      // ASSERT
+      expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
+      expect(mepToastService.error).not.toHaveBeenCalled();
+      expect(mepToastService.info).not.toHaveBeenCalled();
+
+      expect(mepToastService.success).toHaveBeenCalledWith('All drawings already uploaded.');
+      expect(projectsApi.getFilesAndFolders).not.toHaveBeenCalled();
+    });
+
+    it('should show error toast if some uploads fail, but still show progress for those that succeed', async () => {
+      const selectedProject = {
+        rootId: 'test-project-root-id',
+      } as ProjectResponse;
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
+      const filesAndFolders = [] as FSObject[];
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
+      const allActiveDrawings = [
+        {
+          id: 'drawing-id_1',
+          name: 'drawing 1',
+          pngPath: 'test-png_1',
+        },
+        {
+          id: 'drawing-id_2',
+          name: 'drawing 2',
+          pngPath: 'test-png_2',
+        },
+        {
+          id: 'drawing-id_3',
+          name: 'drawing 3',
+          pngPath: 'test-png_3',
+        },
+        {
+          id: 'drawing-id_4',
+          name: 'drawing 4',
+          pngPath: 'test-png_4',
+        },
+      ] as Drawing[];
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
+
+      globalThis.fetch = jest.fn().mockImplementation((url: string) => {
+        return Promise.resolve({
+          blob: () => Promise.resolve(new Blob([`file content from ${url}`], { type: 'application/octet-stream' })),
+        });
+      });
+
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockImplementation(async (file: File, folderId: string) => {
+        if (file.name.includes('drawing 2')) {
+          return Promise.reject(new Error('Upload failed for drawing 2'));
+        }
+        if (file.name.includes('drawing 4')) {
+          return Promise.reject(new Error('Upload failed for drawing 4'));
+        }
+        const connectFileId = `new-file_${file.name}_to-folder_${folderId}`;
+        return { connectFileIdPromise: Promise.resolve(connectFileId) };
+      });
+
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      await component.uploadIndividualDrawingsToTrimbleConnect();
+
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledTimes(2);
+
+      expect(mepToastService.info).toHaveBeenCalledWith('4 drawings will be uploaded.');
+      expect(mepToastService.info).toHaveBeenCalledWith('1/4 drawings uploaded.');
+      expect(mepToastService.info).not.toHaveBeenCalledWith('2/4 drawings uploaded.');
+      expect(mepToastService.info).not.toHaveBeenCalledWith('3/4 drawings uploaded.');
+      expect(mepToastService.info).not.toHaveBeenCalledWith('4/4 drawings uploaded.');
+      expect(mepToastService.success).not.toHaveBeenCalled();
+      expect(mepToastService.error).toHaveBeenCalledWith('2 drawings failed to upload.');
+
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledTimes(2);
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_1', {
+        connectFileId: 'new-file_drawing 1.png_to-folder_test-project-root-id',
+      });
+      expect(drawingsFacade.patchDrawing).toHaveBeenCalledWith('drawing-id_3', {
+        connectFileId: 'new-file_drawing 3.png_to-folder_test-project-root-id',
+      });
+      expect(drawingsFacade.patchDrawing).not.toHaveBeenCalledWith('drawing-id_2', expect.anything());
+      expect(drawingsFacade.patchDrawing).not.toHaveBeenCalledWith('drawing-id_4', expect.anything());
+
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalledAfter(jest.spyOn(drawingsFacade, 'patchDrawing'));
+    });
+  });
+
+  describe('hasSelectedDrawings', () => {
+    it('should return false when no drawings are selected', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      expect(component.hasSelectedDrawings()).toBe(false);
+    });
+
+    it('should return true when drawings are selected', () => {
+      const selectedDrawings = [
+        { id: 'drawing-id_1', name: 'drawing 1' },
+        { id: 'drawing-id_2', name: 'drawing 2' },
+      ] as Drawing[];
+
+      createComponent({ target: '#testTargetId', selectedDrawings });
+
+      expect(component.hasSelectedDrawings()).toBe(true);
+    });
+  });
+
+  describe('publishWithAnnotationsToTrimbleConnect', () => {
+    it('should set showPublishDialog to true when called', async () => {
+      const selectedDrawings = [{ id: 'drawing-id_1', name: 'drawing 1' }] as Drawing[];
+      createComponent({ target: '#testTargetId', selectedDrawings });
+
+      expect(component.showPublishDialog()).toBe(false);
+
+      await component.publishWithAnnotationsToTrimbleConnect();
+
+      expect(component.showPublishDialog()).toBe(true);
+    });
+  });
+
+  describe('onPublishDialogDone', () => {
+    it('should set showPublishDialog to false when called', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      component.showPublishDialog.set(true);
+
+      expect(component.showPublishDialog()).toBe(true);
+      component.onPublishDialogDone();
+
+      expect(component.showPublishDialog()).toBe(false);
+    });
+  });
+});

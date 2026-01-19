@@ -214,6 +214,7 @@ describe('TakeoffContentService', () => {
           laborType: LaborUnits.TrimbleLabor,
           itemProps: {
             upc: 'item-upc',
+            tsi: 'item-tsi',
           }
         } as ContentItem;
       };
@@ -242,6 +243,7 @@ describe('TakeoffContentService', () => {
                 color: 'color',
                 finish: 'finish',
                 upc: 'item-upc',
+                tsi: 'item-tsi',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',
@@ -522,6 +524,34 @@ describe('TakeoffContentService', () => {
         expect.objectContaining({
           drawingId: 'active-drawing-id',
           assemblyType: null,
+        })
+      );
+    });
+
+    it('should set the assemblyType to estimateLineItem.assemblyType when it exists', () => {
+      contentProviderFactory.contentProviders$ = of(<any>[
+        {
+          providerKey: Catalog.Custom,
+          getContentDetails() {
+            return of({
+              assemblyType: AssemblyType.Count,
+              children: [
+                { id: 'child-1' },
+                { id: 'child-2' },
+              ],
+            });
+          },
+        },
+      ]);
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+
+      const subject = TestBed.inject(TakeoffContentService);
+      subject.prepareContentForTakeoff('item-id', Catalog.Custom);
+
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          drawingId: 'active-drawing-id',
+          assemblyType: AssemblyType.Count,
         })
       );
     });

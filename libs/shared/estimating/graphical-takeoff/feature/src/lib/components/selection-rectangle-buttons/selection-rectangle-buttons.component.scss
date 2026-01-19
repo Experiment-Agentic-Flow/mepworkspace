@@ -12,26 +12,12 @@
   height: 32px;
   z-index: 1000;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transform: translateX(-50%);
   
   &.success {
     background-color: #ebf5ec; /* Equivalent to #349C44 with 0.1 opacity on white */
     border: 1px solid $col_green;
-  }
-}
-
-.check-icon {
-  font-size: $font-size-18;
-  color: $col_green;
-  margin-right: 4px;
-  cursor: pointer;
-  
-  &:hover {
-    opacity: 0.8;
-    transform: scale(1.05);
-  }
-  
-  &:active {
-    transform: scale(0.95);
+    transform: none;
   }
 }
 
@@ -82,4 +68,17 @@
   white-space: nowrap;
   display: inline-block;
   vertical-align: middle;
+}
+
+.confirm-button {
+  color: $col_trimble_blue;
+  font-weight: 600;
+  font-size: 12px;
+  margin-left: 8px;
+  margin-right: 4px;
+  
+  &:hover {
+    cursor: pointer;
+    text-decoration: underline;
+  }
 }

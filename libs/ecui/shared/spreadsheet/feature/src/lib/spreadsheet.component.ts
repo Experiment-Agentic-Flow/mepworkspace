@@ -167,9 +167,11 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
     //this.viewState.invalidateGrid();
 
-    if (!this.gridSettings) {
-      this.gridSettings = {gridOptions};
-    }
+    // Create a new object to avoid mutating read-only properties
+    this.gridSettings = {
+      ...this.gridSettings,
+      gridOptions
+    };
 
     this.gridSettings.gridOptions = gridOptions;
 
@@ -923,7 +925,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if ((twCol && this.columnUsesCustomEditor(twCol)) && !event.ctrlKey && !event.shiftKey)
     {
-      if ( ! this.customEditorIsActive && event.key === KeyboardEventKey.Space) {
+      if (!this.customEditorIsActive && event.key === KeyboardEventKey.Space) {
         //this is to stop the flexgrid from scrolling down when the space bar is pressed on a units or formula cell
         event.stopPropagation();
         event.preventDefault();
