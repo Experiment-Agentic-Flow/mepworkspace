@@ -1075,7 +1075,7 @@ describe('SummaryGridComponent', () => {
       expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
-    it('should cancel netPrice edit for designation items', () => {
+    it('should cancel netPrice edit for designation items having assemblyType other than Count', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -1083,7 +1083,24 @@ describe('SummaryGridComponent', () => {
       const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
-        row: { data: { isDesignation: true } },
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Length } },
+        component: { cancelEditData: cancelEditDataMock },
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(cancelEditDataMock).toHaveBeenCalled();
+    });
+
+    it('should cancel netPrice edit for designation items having assemblyType Count but but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
         component: { cancelEditData: cancelEditDataMock },
       };
 
@@ -1118,6 +1135,28 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: false } },
+        component: { cancelEditData: cancelEditDataMock },
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should not cancel netPrice edit for designation items having assemblyType Count', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
         component: { cancelEditData: cancelEditDataMock },
       };
 
