@@ -50,13 +50,15 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.getGridOptions();
 
     this.gridOptions.wordWrapEnabled = true;
-    this.gridOptions.height = '100%';
+    this.gridOptions.height = '33vh';
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.pager.visible = true;
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.showColumnLines = true;
+    this.gridOptions.showRowLines = true;
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
   }
 
