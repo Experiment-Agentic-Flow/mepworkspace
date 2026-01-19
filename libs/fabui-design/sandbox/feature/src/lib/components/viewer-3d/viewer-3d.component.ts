@@ -58,7 +58,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   viewerLeftMargin = computed(() => {
     let margin = 0;
     if (this.modelPanelOpen()) {
-      margin += this.modelPanelWidth() + 8;
+      margin += this.modelPanelWidth();
     }
     return margin;
   });
