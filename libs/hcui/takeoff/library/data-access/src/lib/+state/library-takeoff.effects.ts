@@ -130,6 +130,7 @@ export class LibraryTakeoffEffects {
             color: state.color,
             finish: state.finish,
             upc: state.upc,
+            tsi: state.tsi,
           },
           priceOrigin: state.priceOrigin,
           discountMultiplier: state.discountMultiplier,

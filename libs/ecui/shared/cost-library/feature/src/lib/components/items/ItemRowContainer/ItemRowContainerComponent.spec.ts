@@ -31,7 +31,7 @@ import {
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
-import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
+import { ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -77,7 +77,6 @@ describe(ItemRowContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent
       ],
       imports: [
         FormsModule, HttpClientModule, RouterTestingModule, 

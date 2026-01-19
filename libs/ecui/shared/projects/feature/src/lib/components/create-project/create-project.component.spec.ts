@@ -698,12 +698,12 @@ describe('CreateProjectComponent', () => {
     expect(component.validateArchitectBlur()).toBeFalsy();
   });
 
-  it('on getInnerHtmlById', () => {
+  it('on getInnerTextById', () => {
     const dummyElement = document.createElement('id');
-    expect(component.getInnerHtmlById('id')).toBe('???');
+    expect(component.getInnerTextById('id')).toBe('???');
 
     document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
-    expect(component.getInnerHtmlById('id')).toBe('');
+    expect(component.getInnerTextById('id')).toBe('');
   });
 
   it('tooltipArchitectCombo', () => {
