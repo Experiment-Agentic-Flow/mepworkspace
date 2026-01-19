@@ -183,7 +183,7 @@ AND the grid displays items in a flat list
 AND the group chip disappears from the group panel
 ```
 
-### 4.4 Change Grouping by Dragging Different Column
+### 3.4 Change Grouping by Dragging Different Column
 
 ```gherkin
 GIVEN the BOM grid is already grouped by Category
@@ -370,45 +370,45 @@ AND adjacent columns adjust accordingly
 
 ## 7. 3D VIEWER SYNCHRONIZATION
 
-### 7.1 BOM Selection → Viewer Highlight (Auto-Select ON)
+### 7.1 BOM Selection → Viewer Highlight (Link to 3D ON)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
-AND the "Auto-Select" toggle is enabled (ON)
+AND the "Link to 3D" toggle is enabled (ON)
 AND items have associated Revit Element IDs
 WHEN I select one or more items in the BOM grid
 THEN the corresponding elements are highlighted in the 3D Viewer
 AND the Viewer selection count badge updates
 ```
 
-### 7.2 Viewer Selection → BOM Highlight (Auto-Select ON)
+### 7.2 Viewer Selection → BOM Highlight (Link to 3D ON)
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
-AND the "Auto-Select" toggle is enabled (ON)
+AND the "Link to 3D" toggle is enabled (ON)
 WHEN I select elements in the 3D Viewer (by clicking on model elements)
 THEN the corresponding BOM items are selected in the grid
 AND the selected rows are visually highlighted
 AND the row checkboxes show as checked
 ```
 
-### 7.3 Disable Auto-Select
+### 7.3 Disable Link to 3D
 
 ```gherkin
 GIVEN the BOM panel is open
-AND the "Auto-Select" toggle is enabled (ON)
-WHEN I click the "Auto-Select" toggle to turn it OFF
+AND the "Link to 3D" toggle is enabled (ON)
+WHEN I click the "Link to 3D" toggle to turn it OFF
 THEN the toggle shows as disabled
 AND subsequent BOM selections do NOT highlight elements in the 3D Viewer
 AND subsequent Viewer selections do NOT select items in the BOM grid
 ```
 
-### 7.4 Enable Auto-Select
+### 7.4 Enable Link to 3D
 
 ```gherkin
 GIVEN the BOM panel is open
-AND the "Auto-Select" toggle is disabled (OFF)
-WHEN I click the "Auto-Select" toggle to turn it ON
+AND the "Link to 3D" toggle is disabled (OFF)
+WHEN I click the "Link to 3D" toggle to turn it ON
 THEN the toggle shows as enabled
 AND BOM ↔ Viewer selection synchronization is restored
 ```
@@ -506,7 +506,7 @@ GIVEN the BOM panel is open
 AND the toolbar accordion is collapsed (showing only the search input)
 WHEN I click on the accordion header or expand icon
 THEN the accordion expands to reveal additional toolbar options
-AND I can see: Data Load Size selector, Sync Select toggle, Column Chooser button, and Export button
+AND I can see: Data Load Size selector, Link to 3D toggle, Column Chooser button, and Export button
 ```
 
 ### 10.2 Collapse Toolbar Accordion

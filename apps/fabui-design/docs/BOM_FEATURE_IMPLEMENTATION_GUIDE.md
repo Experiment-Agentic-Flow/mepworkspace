@@ -849,7 +849,7 @@ Template structure:
     <!-- search input -->
     <!-- filter button with badge -->
     <!-- group by dropdown -->
-    <!-- auto-select toggle -->
+    <!-- Link to 3D toggle -->
     <!-- settings menu -->
   </div>
   
@@ -1323,7 +1323,7 @@ npx nx serve fabui
 ✅ Advanced filtering (status, system, spool status)
 ✅ Group by options (system, status, spool)
 ✅ Multi-select with checkboxes
-✅ Two-way sync with 3D viewer (auto-select toggle)
+✅ Two-way sync with 3D viewer (Link to 3D toggle)
 ✅ Create work package from selection
 ✅ Export selected items
 ✅ Minimize and close states
