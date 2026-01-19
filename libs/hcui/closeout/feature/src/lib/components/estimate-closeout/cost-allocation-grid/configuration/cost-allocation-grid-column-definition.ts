@@ -143,7 +143,6 @@ export class CostAllocationGridColumnDefinition {
             AllocationStatus.NotAllocated
           ]
         });
-        // Add custom cellTemplate for DevExtreme dxTemplate
         return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });
   }
