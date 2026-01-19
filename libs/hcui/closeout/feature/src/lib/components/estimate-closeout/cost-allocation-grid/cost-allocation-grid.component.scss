@@ -16,14 +16,50 @@ mep-grid {
     padding-right: 0;
   }
 
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    height: 32px;
+    padding: 0 8px;
+
+    .dx-template-wrapper {
+      display: flex;
+      align-items: center;
+    }
+  }
+
   .dx-datagrid-headers .dx-header-row td,
   .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell,
   .dx-datagrid .dx-datagrid-content tr.dx-data-row td.dx-editor-cell {
     background-color: colors.$col_neutral_gray_light;
 
-    > .dx-template-wrapper,
-    * {
+    > .dx-template-wrapper:not(:has(.allocation-status-chip)),
+    > :not(.allocation-status-chip) {
       background-color: colors.$col_neutral_gray_light;
+      height: 32px;
+    }
+  }
+
+  .allocation-status-chip {
+    display: inline-block;
+    padding: 0 4px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 16px;
+
+    &.status-allocated {
+      background-color: colors.$col_green_dark;
+      color: colors.$col_neutral_white;
+    }
+
+    &.status-partly-allocated {
+      background-color: colors.$col_trimble_brand_yellow;
+      color: colors.$col_neutral_white;
+    }
+
+    &.status-not-allocated {
+      background-color: colors.$col_neutral_gray_1;
+      color: colors.$col_trimble_brand_neutral_gray;
     }
   }
 
