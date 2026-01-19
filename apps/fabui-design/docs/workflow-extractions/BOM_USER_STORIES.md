@@ -179,11 +179,11 @@
 **So that** I can visually verify which items in the BOM correspond to elements in the 3D model
 
 **Acceptance Criteria:**
-- [ ] When Auto-Select is enabled and I select BOM items, corresponding elements highlight in the 3D viewer
-- [ ] When Auto-Select is enabled and I select elements in the 3D viewer, corresponding BOM items are selected
+- [ ] When Link to 3D is enabled and I select BOM items, corresponding elements highlight in the 3D viewer
+- [ ] When Link to 3D is enabled and I select elements in the 3D viewer, corresponding BOM items are selected
 - [ ] Viewer selection count badge updates when items are selected
-- [ ] I can toggle Auto-Select on/off to enable/disable synchronization
-- [ ] When Auto-Select is disabled, selections in BOM and viewer operate independently
+- [ ] I can toggle Link to 3D on/off to enable/disable synchronization
+- [ ] When Link to 3D is disabled, selections in BOM and viewer operate independently
 
 **Related Scenarios:** 7.1, 7.2, 7.3, 7.4
 
