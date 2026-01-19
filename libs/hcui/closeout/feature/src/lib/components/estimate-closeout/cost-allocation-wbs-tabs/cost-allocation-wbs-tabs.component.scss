@@ -18,10 +18,6 @@
     &:hover:not(.active) {
       background-color: $col_blue_pale;
     }
-
-    .toolbar-tab-text {
-      font-weight: 700;
-    }
   }
 
   .tab-content {
@@ -33,14 +29,7 @@
   .tab-panel {
     display: flex;
     flex-direction: column;
-    gap: $spacing-03;
     height: 100%;
-  }
-
-  .takeoffs-indicator {
-    color: colors.$col_green;
-    font-size: 1.2rem;
-    font-weight: bold;
   }
 }
 
@@ -49,12 +38,15 @@
     padding-right: 0;
   }
 
+  .dx-scrollable-scrollbars-alwaysvisible > .dx-scrollable-wrapper > .dx-scrollable-container > .dx-scrollable-content {
+    padding-bottom: 0;
+  }
+
   .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell,
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.dx-editor-cell {
+  .dx-datagrid-content .dx-data-row td.read-only-cell,
+  .dx-datagrid-content .dx-data-row td.dx-editor-cell {
     background-color: colors.$col_neutral_gray_light;
 
-    > .dx-template-wrapper,
     * {
       background-color: colors.$col_neutral_gray_light;
     }
@@ -86,9 +78,7 @@
       font-weight: 600;
       position: absolute;
       right: 16px;
-      left: 0;
       text-align: right;
-      white-space: nowrap;
     }
   }
 }
