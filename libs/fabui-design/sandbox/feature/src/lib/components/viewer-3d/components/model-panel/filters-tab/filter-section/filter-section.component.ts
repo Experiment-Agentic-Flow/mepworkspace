@@ -17,7 +17,7 @@ export class FilterSectionComponent {
   readonly options = input<FilterOption[]>([]);
   readonly selectedValues = input<string[]>([]);
   readonly showSearch = input<boolean>(false); // Only show search if > 15 items
-  readonly expanded = input<boolean>(true); // Default to expanded
+  readonly expanded = input<boolean>(false); // Default to collapsed
   
   // Outputs
   readonly selectionChanged = output<{ value: string; selected: boolean }>();

@@ -30,7 +30,7 @@
         [options]="status.options"
         [selectedValues]="status.selectedValues"
         [showSearch]="false"
-        [expanded]="true"
+        [expanded]="status.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'status', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'status', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'status', selectAll: false })">
@@ -44,7 +44,7 @@
         [options]="priority.options"
         [selectedValues]="priority.selectedValues"
         [showSearch]="false"
-        [expanded]="true"
+        [expanded]="priority.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'priority', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'priority', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'priority', selectAll: false })">
