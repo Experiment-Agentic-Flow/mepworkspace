@@ -12,9 +12,7 @@ mep-cost-allocation-grid {
 
 #costAlocationBottom {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
+  flex-direction: column;
   height: 100%;
   color: $col_gray_10;
 
@@ -23,11 +21,12 @@ mep-cost-allocation-grid {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 440px;
-    height: 133px;
+    max-width: 440px;
+    min-height: 133px;
     background-color: $col_gray_light;
     border-radius: 25px;
-    padding: 8px;
+    padding: $spacing-04;
+    margin: auto;
 
     .wbs-cost-allocation-title {
       font-size: 18px;
