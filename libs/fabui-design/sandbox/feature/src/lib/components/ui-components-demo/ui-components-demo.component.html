@@ -450,10 +450,12 @@
     <h2>Progress Bar</h2>
     <div class="demo-group">
       <h3>Colors</h3>
-      <modus-wc-progress [value]="progressValue()" color="primary" style="margin-bottom: 1rem;"></modus-wc-progress>
-      <modus-wc-progress [value]="progressValue()" color="success" style="margin-bottom: 1rem;"></modus-wc-progress>
-      <modus-wc-progress [value]="progressValue()" color="warning" style="margin-bottom: 1rem;"></modus-wc-progress>
-      <modus-wc-progress [value]="progressValue()" color="danger" style="margin-bottom: 1rem;"></modus-wc-progress>
+      <div class="progress-bars-container">
+        <modus-wc-progress [value]="progressValue()" color="primary"></modus-wc-progress>
+        <modus-wc-progress [value]="progressValue()" color="success"></modus-wc-progress>
+        <modus-wc-progress [value]="progressValue()" color="warning"></modus-wc-progress>
+        <modus-wc-progress [value]="progressValue()" color="danger"></modus-wc-progress>
+      </div>
     </div>
 
     <div class="demo-group">
@@ -468,8 +470,10 @@
 
     <div class="demo-group">
       <h3>Sizes</h3>
-      <modus-wc-progress [value]="50" color="primary" size="default" style="margin-bottom: 1rem;"></modus-wc-progress>
-      <modus-wc-progress [value]="50" color="primary" size="small"></modus-wc-progress>
+      <div class="progress-bars-container">
+        <modus-wc-progress [value]="50" color="primary" size="default"></modus-wc-progress>
+        <modus-wc-progress [value]="50" color="primary" size="small"></modus-wc-progress>
+      </div>
     </div>
 
     <div class="demo-group">

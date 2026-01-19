@@ -101,7 +101,56 @@ export class ProjectsFilterPanelContentComponent {
       expanded: false
     });
     
+    // Building Type Filter
+    const buildingTypeCounts = this.countByField(projects, 'buildingType');
+    sections.push({
+      id: 'buildingType',
+      title: 'Building Type',
+      options: [
+        { value: 'Commercial', label: 'Commercial', count: buildingTypeCounts['Commercial'] || 0 },
+        { value: 'Industrial', label: 'Industrial', count: buildingTypeCounts['Industrial'] || 0 },
+        { value: 'Residential', label: 'Residential', count: buildingTypeCounts['Residential'] || 0 },
+        { value: 'Infrastructure', label: 'Infrastructure', count: buildingTypeCounts['Infrastructure'] || 0 },
+      ],
+      selectedValues: this.filterState()[`buildingType`] || (filterState?.selectedBuildingType && filterState.selectedBuildingType !== 'all' ? (Array.isArray(filterState.selectedBuildingType) ? filterState.selectedBuildingType : [filterState.selectedBuildingType]) : []),
+      expanded: false
+    });
+    
     // Due Date Filter - removed from sections, handled separately with date inputs
+    
+    // Assigned Shop Filter
+    const assignedShops = this.getUniqueValues(projects, 'assignedShop');
+    if (assignedShops.length > 0) {
+      const shopCounts = this.countByField(projects, 'assignedShop');
+      sections.push({
+        id: 'assignedShop',
+        title: 'Assigned Shop',
+        options: assignedShops.map(s => ({
+          value: s,
+          label: s,
+          count: shopCounts[s] || 0
+        })),
+        selectedValues: this.filterState()[`assignedShop`] || (filterState?.selectedAssignedShop && filterState.selectedAssignedShop !== 'all' ? (Array.isArray(filterState.selectedAssignedShop) ? filterState.selectedAssignedShop : [filterState.selectedAssignedShop]) : []),
+        expanded: false
+      });
+    }
+    
+    // Company Filter
+    const companies = this.getUniqueValues(projects, 'company');
+    if (companies.length > 0) {
+      const companyCounts = this.countByField(projects, 'company');
+      sections.push({
+        id: 'company',
+        title: 'Company',
+        options: companies.map(c => ({
+          value: c,
+          label: c,
+          count: companyCounts[c] || 0
+        })),
+        selectedValues: this.filterState()[`company`] || (filterState?.selectedCompany && filterState.selectedCompany !== 'all' ? (Array.isArray(filterState.selectedCompany) ? filterState.selectedCompany : [filterState.selectedCompany]) : []),
+        expanded: false
+      });
+    }
     
     // General Contractor Filter
     const generalContractors = this.getUniqueValues(projects, 'generalContractor');
@@ -180,7 +229,10 @@ export class ProjectsFilterPanelContentComponent {
         'status': 'primary',
         'priority': 'secondary',
         'projectType': 'tertiary',
+        'buildingType': 'tertiary',
         'dueDate': 'tertiary',
+        'assignedShop': 'tertiary',
+        'company': 'tertiary',
         'generalContractor': 'tertiary',
         'projectManager': 'tertiary',
         'shopForeman': 'tertiary',
@@ -339,7 +391,10 @@ export class ProjectsFilterPanelContentComponent {
       selectedStatus: toFilterValue(state['status']),
       selectedPriority: toFilterValue(state['priority']),
       selectedProjectType: toFilterValue(state['projectType']),
+      selectedBuildingType: toFilterValue(state['buildingType']),
       selectedDueDate: selectedDueDate,
+      selectedAssignedShop: toFilterValue(state['assignedShop']),
+      selectedCompany: toFilterValue(state['company']),
       selectedGeneralContractor: toFilterValue(state['generalContractor']),
       selectedProjectManager: toFilterValue(state['projectManager']),
       selectedShopForeman: toFilterValue(state['shopForeman']),

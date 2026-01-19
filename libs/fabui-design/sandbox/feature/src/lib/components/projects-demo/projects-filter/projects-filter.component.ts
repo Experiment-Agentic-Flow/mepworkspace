@@ -20,6 +20,9 @@ export interface ProjectsFilterState {
   selectedPriority: string | string[]; // Support both single and multi-select
   selectedProjectType: string | string[]; // Support both single and multi-select
   selectedDueDate: string | string[]; // Support both single and multi-select
+  selectedBuildingType: string | string[]; // Support both single and multi-select
+  selectedAssignedShop: string | string[]; // Support both single and multi-select
+  selectedCompany: string | string[]; // Support both single and multi-select
   selectedGeneralContractor: string | string[]; // Support both single and multi-select
   selectedProjectManager: string | string[]; // Support both single and multi-select
   selectedShopForeman: string | string[]; // Support both single and multi-select
@@ -61,7 +64,10 @@ export class ProjectsFilterComponent {
   selectedStatus = signal<string>('all');
   selectedPriority = signal<string>('all');
   selectedProjectType = signal<string>('all');
+  selectedBuildingType = signal<string>('all');
   selectedDueDate = signal<string>('all');
+  selectedAssignedShop = signal<string>('all');
+  selectedCompany = signal<string>('all');
   selectedGeneralContractor = signal<string>('all');
   selectedProjectManager = signal<string>('all');
   selectedShopForeman = signal<string>('all');
@@ -84,7 +90,10 @@ export class ProjectsFilterComponent {
     if (this.selectedStatus() !== 'all') count++;
     if (this.selectedPriority() !== 'all') count++;
     if (this.selectedProjectType() !== 'all') count++;
+    if (this.selectedBuildingType() !== 'all') count++;
     if (this.selectedDueDate() !== 'all') count++;
+    if (this.selectedAssignedShop() !== 'all') count++;
+    if (this.selectedCompany() !== 'all') count++;
     if (this.selectedGeneralContractor() !== 'all') count++;
     if (this.selectedProjectManager() !== 'all') count++;
     if (this.selectedShopForeman() !== 'all') count++;
@@ -216,7 +225,10 @@ export class ProjectsFilterComponent {
     this.selectedStatus.set('all');
     this.selectedPriority.set('all');
     this.selectedProjectType.set('all');
+    this.selectedBuildingType.set('all');
     this.selectedDueDate.set('all');
+    this.selectedAssignedShop.set('all');
+    this.selectedCompany.set('all');
     this.selectedGeneralContractor.set('all');
     this.selectedProjectManager.set('all');
     this.selectedShopForeman.set('all');
@@ -304,7 +316,10 @@ export class ProjectsFilterComponent {
       selectedStatus: this.selectedStatus(),
       selectedPriority: this.selectedPriority(),
       selectedProjectType: this.selectedProjectType(),
+      selectedBuildingType: this.selectedBuildingType(),
       selectedDueDate: this.selectedDueDate(),
+      selectedAssignedShop: this.selectedAssignedShop(),
+      selectedCompany: this.selectedCompany(),
       selectedGeneralContractor: this.selectedGeneralContractor(),
       selectedProjectManager: this.selectedProjectManager(),
       selectedShopForeman: this.selectedShopForeman(),
