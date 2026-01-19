@@ -603,6 +603,8 @@ export class UiComponentsDemoComponent {
   floatingToolbarCompact = signal(false);
   floatingToolbarShowLabels = signal(false);
   floatingToolbarDraggable = signal(false);
+  floatingToolbarDocked = signal(false);
+  floatingToolbarVariant = signal<'white' | 'light-gray' | 'gray'>('white');
   floatingToolbarActiveItems = signal<Set<string>>(new Set(['layers']));
 
   onFloatingToolbarItemClick(item: FloatingToolbarItem): void {

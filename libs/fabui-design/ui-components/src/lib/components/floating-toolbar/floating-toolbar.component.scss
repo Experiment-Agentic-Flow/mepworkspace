@@ -82,6 +82,69 @@
     opacity: 0.9;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   }
+  
+  // Background variants
+  &.variant-white {
+    background: var(--modus-wc-color-base-100, #fff);
+  }
+  
+  &.variant-light-gray {
+    background: var(--modus-wc-color-base-page, #f9fafb);
+  }
+  
+  &.variant-gray {
+    background: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+  
+  // Docked mode - attached to edge of container
+  &.docked {
+    position: absolute;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    z-index: 10;
+    
+    // Docked to LEFT edge (left-center or custom position with x=0)
+    &.position-left-center,
+    &.position-custom.orientation-vertical {
+      border-radius: 0 8px 8px 0 !important; // Round only right side
+      padding: 6px 6px 6px 6px !important; // Add padding on left side for spacing from edge
+      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+    
+    // Docked to RIGHT edge
+    &.position-right-center {
+      border-radius: 8px 0 0 8px !important; // Round only left side
+      padding: 6px 6px 6px 6px !important; // Add padding on right side for spacing from edge
+      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+    
+    // Docked to TOP edge (any top position)
+    &.position-top-left,
+    &.position-top-center,
+    &.position-top-right {
+      border-radius: 0 0 8px 8px !important; // Round only bottom side
+      padding: 6px 6px 6px 6px !important; // Add padding on top for spacing from edge
+      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+    
+    // Docked to BOTTOM edge
+    &.position-bottom-left,
+    &.position-bottom-center,
+    &.position-bottom-right {
+      border-radius: 8px 8px 0 0 !important; // Round only top side
+      padding: 6px 6px 6px 6px !important; // Add padding on bottom for spacing from edge
+      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+  }
 }
 
 .toolbar-item {
@@ -196,5 +259,22 @@
   
   .item-label {
     color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+  }
+  
+  .floating-toolbar.docked {
+    box-shadow: none;
+  }
+  
+  // Background variants for dark mode
+  .floating-toolbar.variant-white {
+    background: var(--modus-wc-color-base-100, #1e1e1e);
+  }
+  
+  .floating-toolbar.variant-light-gray {
+    background: var(--modus-wc-color-base-page, #252a2e);
+  }
+  
+  .floating-toolbar.variant-gray {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
   }
 }

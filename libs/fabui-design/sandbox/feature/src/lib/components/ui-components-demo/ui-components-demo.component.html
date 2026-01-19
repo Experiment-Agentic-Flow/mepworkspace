@@ -797,6 +797,10 @@
           [compact]="floatingToolbarCompact()"
           [showLabels]="floatingToolbarShowLabels()"
           [draggable]="floatingToolbarDraggable()"
+          [docked]="floatingToolbarDocked()"
+          [variant]="floatingToolbarVariant()"
+          [offsetX]="floatingToolbarDocked() ? 0 : 8"
+          [offsetY]="floatingToolbarDocked() ? 0 : 16"
           (itemClick)="onFloatingToolbarItemClick($event)"
           (positionChange)="onFloatingToolbarPositionChange($event)">
         </modus-wc-floating-toolbar>
@@ -824,6 +828,12 @@
         <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('horizontal')">Horizontal</modus-wc-button>
         <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('vertical')">Vertical</modus-wc-button>
       </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+        <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Background:</span>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('white')">White</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('light-gray')">Light Gray</modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('gray')">Gray</modus-wc-button>
+      </div>
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
         <modus-wc-switch
           [checked]="floatingToolbarCompact()"
@@ -843,16 +853,35 @@
           label="Draggable"
           ariaLabel="Toggle draggable">
         </modus-wc-switch>
+        <modus-wc-switch
+          [checked]="floatingToolbarDocked()"
+          (switchClick)="floatingToolbarDocked.set(!floatingToolbarDocked())"
+          label="Docked"
+          ariaLabel="Toggle docked mode">
+        </modus-wc-switch>
       </div>
     </div>
     <div class="demo-group">
       <h3>Usage Example</h3>
-      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-floating-toolbar
+      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;!-- Standard Floating Toolbar --&gt;
+&lt;modus-wc-floating-toolbar
   [items]="toolbarItems"
   position="top-left"
   orientation="horizontal"
   [draggable]="true"
   [compact]="false"
+  (itemClick)="onToolbarItemClick($event)"&gt;
+&lt;/modus-wc-floating-toolbar&gt;
+
+&lt;!-- Docked Toolbar (attached to edge) --&gt;
+&lt;modus-wc-floating-toolbar
+  [items]="toolbarItems"
+  position="right-center"
+  orientation="vertical"
+  [docked]="true"
+  [offsetX]="0"
+  [offsetY]="0"
+  [compact]="true"
   (itemClick)="onToolbarItemClick($event)"&gt;
 &lt;/modus-wc-floating-toolbar&gt;</code></pre>
     </div>

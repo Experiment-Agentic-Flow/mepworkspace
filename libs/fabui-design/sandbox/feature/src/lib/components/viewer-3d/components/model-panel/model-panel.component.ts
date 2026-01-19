@@ -66,6 +66,8 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
         [compact]="true"
         [showLabels]="false"
         [draggable]="false"
+        [docked]="true"
+        [variant]="'light-gray'"
         [customX]="0"
         [customY]="null"
         (itemClick)="onToolbarItemClick($event)">
@@ -124,15 +126,6 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
       z-index: 1001;
       margin-left: 0;
       pointer-events: auto;
-      
-      // Override toolbar styles to make it look like a handle
-      ::ng-deep .floating-toolbar {
-        border-radius: 0 8px 8px 0 !important; // Only round right side
-        border-left: none !important; // No left border - flush with edge
-        margin-left: 0 !important;
-        box-shadow: none !important; // Remove shadow so it doesn't appear on panel
-        background: var(--modus-wc-color-base-page, #f9fafb) !important;
-      }
     }
 
     :host ::ng-deep modus-wc-side-panel {

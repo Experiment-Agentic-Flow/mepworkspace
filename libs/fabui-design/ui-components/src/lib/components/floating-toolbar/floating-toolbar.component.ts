@@ -12,12 +12,37 @@ export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation } from '../../
  * Custom Modus Floating Toolbar Component
  * A floating toolbar that can be positioned anywhere on the screen
  * 
+ * Features:
+ * - Multiple positioning options (top-left, top-right, bottom-left, bottom-right, center positions, custom)
+ * - Horizontal or vertical orientation
+ * - Compact mode for smaller buttons
+ * - Optional labels below icons
+ * - Draggable (can be repositioned by user)
+ * - Rounded corners (optional)
+ * - Elevated shadow (optional)
+ * - Docked mode (attaches to container edge like side panel toolbar)
+ * - Background variants (white, light-gray, gray)
+ * 
  * Usage:
  * ```html
+ * <!-- Standard Floating Toolbar -->
  * <modus-wc-floating-toolbar
  *   [items]="toolbarItems"
  *   position="top-left"
  *   orientation="horizontal"
+ *   (itemClick)="onToolbarItemClick($event)">
+ * </modus-wc-floating-toolbar>
+ * 
+ * <!-- Docked Toolbar (attached to container edge) -->
+ * <modus-wc-floating-toolbar
+ *   [items]="toolbarItems"
+ *   position="custom"
+ *   orientation="vertical"
+ *   [docked]="true"
+ *   [variant]="'light-gray'"
+ *   [customX]="0"
+ *   [customY]="null"
+ *   [compact]="true"
  *   (itemClick)="onToolbarItemClick($event)">
  * </modus-wc-floating-toolbar>
  * ```
@@ -43,6 +68,8 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   showLabels = input<boolean>(false);
   rounded = input<boolean>(true);
   elevated = input<boolean>(true);
+  docked = input<boolean>(false);
+  variant = input<'white' | 'light-gray' | 'gray'>('white');
   ariaLabel = input<string>('Floating toolbar');
   
   // Outputs
@@ -67,6 +94,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
     
     classes.push(`position-${this.position()}`);
     classes.push(`orientation-${this.orientation()}`);
+    classes.push(`variant-${this.variant()}`);
     
     if (this.compact()) {
       classes.push('compact');
@@ -82,6 +110,10 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
     
     if (this.elevated()) {
       classes.push('elevated');
+    }
+    
+    if (this.docked()) {
+      classes.push('docked');
     }
     
     if (this.draggable()) {
