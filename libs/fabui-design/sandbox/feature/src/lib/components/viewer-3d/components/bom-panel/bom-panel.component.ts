@@ -209,6 +209,10 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       viewerType: viewerInstance?.constructor?.name || 'unknown'
     });
     
+    // Log detailed viewer debug info
+    const debugInfo = this.viewerIntegration.getViewerDebugInfo();
+    console.log('🔍 Viewer Debug Info:', debugInfo);
+    
     // If no viewer instance, try to find and connect it manually
     if (!viewerInstance) {
       console.warn('⚠️ No viewer instance found, attempting manual connection...');
@@ -222,25 +226,61 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private attemptManualViewerConnection(): void {
     // Try to find the web3d-viewer element
-    const tcFabViewer = document.querySelector('tc-fab-viewer-3d');
+    const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
     if (!tcFabViewer) {
       console.error('❌ Cannot find tc-fab-viewer-3d element');
       return;
     }
     
-    const web3dViewer = tcFabViewer.querySelector('web3d-viewer');
+    console.log('🔍 Found tc-fab-viewer-3d element, exploring APIs...');
+    console.log('  Methods:', Object.keys(tcFabViewer).filter(k => typeof tcFabViewer[k] === 'function').slice(0, 20));
+    console.log('  Properties:', Object.keys(tcFabViewer).filter(k => typeof tcFabViewer[k] !== 'function').slice(0, 20));
+    
+    const web3dViewer = tcFabViewer.querySelector('web3d-viewer') as any;
     if (!web3dViewer) {
       console.error('❌ Cannot find web3d-viewer element inside tc-fab-viewer-3d');
       return;
     }
     
+    console.log('🔍 Found web3d-viewer element, exploring APIs...');
+    console.log('  Methods:', Object.keys(web3dViewer).filter(k => typeof web3dViewer[k] === 'function').slice(0, 30));
+    console.log('  Properties:', Object.keys(web3dViewer).filter(k => typeof web3dViewer[k] !== 'function').slice(0, 20));
+    
     // Check if it has the viewer API
-    if (typeof (web3dViewer as any).getModels === 'function') {
+    if (typeof web3dViewer.getModels === 'function') {
       console.log('✅ Found web3d-viewer with API, connecting to ViewerIntegration...');
+      
+      // Also log model information
+      const models = web3dViewer.getModels() || [];
+      console.log('📦 Models in viewer:', models.length);
+      for (const model of models) {
+        const modelId = model.modelId || model.id;
+        console.log(`  Model: ${modelId}`, {
+          hasRoot: !!model.root,
+          entityCount: model.entityCount || model.objectCount || 'unknown',
+          methods: Object.keys(model).filter(k => typeof model[k] === 'function').slice(0, 15)
+        });
+      }
+      
       this.viewerIntegration.setViewerInstance(web3dViewer, 'manual-connection');
     } else {
       console.error('❌ web3d-viewer found but getModels() not available');
     }
+    
+    // Also try to connect the tc-fab-viewer-3d directly in case it has different APIs
+    if (tcFabViewer.select || tcFabViewer.selectObjects || tcFabViewer.setSelection) {
+      console.log('🔍 tc-fab-viewer-3d has selection APIs:');
+      console.log('  select:', typeof tcFabViewer.select);
+      console.log('  selectObjects:', typeof tcFabViewer.selectObjects);
+      console.log('  setSelection:', typeof tcFabViewer.setSelection);
+    }
+  }
+  
+  /**
+   * Get the tc-fab-viewer-3d element for direct API access
+   */
+  private getTcFabViewer(): any {
+    return document.querySelector('tc-fab-viewer-3d');
   }
   
   ngOnDestroy(): void {
@@ -345,24 +385,128 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Handle multiple items selection
   onItemsSelected(items: BOMItem[]): void {
+    console.log('📋 BomPanelComponent: onItemsSelected called', {
+      itemCount: items.length,
+      itemIds: items.map(i => i.id).slice(0, 5),
+      autoSelectEnabled: this.autoSelectEnabled()
+    });
+    
     this.selectedItems.set(items);
     
     // Sync selection to BomStateService for cross-window communication
     const itemIds = items.map(item => item.id);
     this.bomStateService.updateSelection(itemIds);
     
-    // Collect all element IDs from selected items
-    if (this.autoSelectEnabled() && items.length > 0) {
-      const elementIds: string[] = [];
-      items.forEach(item => {
-        if (item.revitElementIds) {
-          elementIds.push(...item.revitElementIds);
-        }
-      });
-      if (elementIds.length > 0) {
-        this.highlightElementsIn3D(elementIds);
-        this.itemsHighlighted.emit(elementIds);
+    // Sync selection to 3D viewer
+    if (items.length > 0) {
+      this.selectInViewer(items);
+    } else {
+      // Clear viewer selection when BOM selection is cleared
+      console.log('📋 BomPanelComponent: Clearing viewer selection (no items)');
+      this.assemblyFacade.setSelectedElements([]);
+    }
+  }
+  
+  /**
+   * Select elements in the 3D viewer based on BOM items
+   * Uses real element IDs if available, otherwise tries to get random elements from the viewer
+   */
+  private async selectInViewer(items: BOMItem[]): Promise<void> {
+    console.log('🔍 BomPanelComponent: selectInViewer called', {
+      itemCount: items.length,
+      items: items.map(i => ({ id: i.id, revitElementIds: i.revitElementIds })).slice(0, 3)
+    });
+    
+    // First, try to use real element IDs from the BOM items
+    let elementIds: string[] = [];
+    items.forEach(item => {
+      if (item.revitElementIds) {
+        elementIds.push(...item.revitElementIds);
       }
+    });
+    
+    // If we have real element IDs, use them
+    if (elementIds.length > 0) {
+      console.log('📋 BomPanelComponent: Using real element IDs', elementIds.slice(0, 5));
+      this.assemblyFacade.setSelectedElements(elementIds);
+      
+      // Try multiple selection approaches
+      console.log('🎯 Attempting to select in viewer...');
+      
+      // Method 1: Try selectElementsInViewer (standard API approach)
+      let success = await this.viewerIntegration.selectElementsInViewer(elementIds);
+      
+      if (!success) {
+        // Method 2: Try simulateViewerSelection (workaround approach)
+        console.log('🔄 Standard selection failed, trying simulation...');
+        success = await this.viewerIntegration.simulateViewerSelection(elementIds);
+      }
+      
+      if (!success && this.autoSelectEnabled()) {
+        // Method 3: Try highlighting as fallback
+        console.log('🔄 Simulation failed, trying highlighting...');
+        this.highlightElementsIn3D(elementIds);
+      }
+      
+      if (success) {
+        console.log('✅ Viewer selection succeeded');
+      } else {
+        console.warn('⚠️ All viewer selection methods failed - check console for viewer API details');
+      }
+      
+      this.itemsHighlighted.emit(elementIds);
+      return;
+    }
+    
+    // FAKE MODE: Try to get available elements from the viewer and select some
+    console.log('🎭 FAKE MODE: No real element IDs on BOM items, trying to get elements from viewer...');
+    
+    const availableIds = await this.viewerIntegration.getAvailableElementIds();
+    console.log('🎭 FAKE MODE: Available viewer IDs:', availableIds.length);
+    
+    if (availableIds.length > 0) {
+      // Select a proportional number of random elements
+      const numToSelect = Math.min(items.length * 2, availableIds.length, 10);
+      
+      // Use a hash of BOM item IDs for consistent "random" selection
+      const hash = items.map(i => i.id).join('').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      const startIndex = hash % availableIds.length;
+      
+      const selectedIds: string[] = [];
+      for (let i = 0; i < numToSelect; i++) {
+        const idx = (startIndex + i) % availableIds.length;
+        selectedIds.push(availableIds[idx]);
+      }
+      
+      console.log('🎭 FAKE MODE: Selected real viewer elements', {
+        total: availableIds.length,
+        selected: selectedIds.length,
+        ids: selectedIds.slice(0, 5)
+      });
+      
+      // Update facade
+      this.assemblyFacade.setSelectedElements(selectedIds);
+      
+      // Try multiple selection approaches
+      let success = await this.viewerIntegration.selectElementsInViewer(selectedIds);
+      
+      if (!success) {
+        success = await this.viewerIntegration.simulateViewerSelection(selectedIds);
+      }
+      
+      if (!success && this.autoSelectEnabled()) {
+        this.highlightElementsIn3D(selectedIds);
+      }
+      
+      this.itemsHighlighted.emit(selectedIds);
+    } else {
+      // Fallback: generate fake IDs (viewer badge will update but no visual selection)
+      console.log('🎭 FAKE MODE: No viewer elements available');
+      console.log('⚠️ The viewer may not have a model loaded, or the model has no selectable entities');
+      console.log('💡 Try loading a model first by using the Model Panel on the left');
+      
+      const fakeIds = items.map(item => `fake-element-${item.id}`);
+      this.assemblyFacade.setSelectedElements(fakeIds);
     }
   }
   
@@ -412,7 +556,28 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     
-    // Use the ViewerIntegrationService to highlight elements
+    // Try tc-fab-viewer-3d element directly (it might have wrapper APIs)
+    const tcFabViewer = this.getTcFabViewer();
+    if (tcFabViewer) {
+      console.log('🔍 Trying tc-fab-viewer-3d APIs directly...');
+      
+      // Try various selection/highlight methods on the wrapper
+      const methods = ['select', 'selectObjects', 'setSelection', 'highlight', 'highlightObjects'];
+      for (const method of methods) {
+        if (typeof tcFabViewer[method] === 'function') {
+          console.log(`  Found tcFabViewer.${method}(), trying...`);
+          try {
+            tcFabViewer[method](elementIds);
+            console.log(`✅ tcFabViewer.${method}() called`);
+            return;
+          } catch (e) {
+            console.log(`  ${method} failed:`, e);
+          }
+        }
+      }
+    }
+    
+    // Fallback: Use the ViewerIntegrationService to highlight elements
     this.viewerIntegration.highlightElements(elementIds, '#0063a3'); // Modus primary blue
   }
   
@@ -768,10 +933,45 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       elementIdsCount: elementIds.length
     });
     
-    const matchingItems = items.filter(item => {
+    // First try to find real matches
+    let matchingItems = items.filter(item => {
       if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
       return item.revitElementIds.some(id => elementIds.includes(id));
     });
+    
+    // Check if these are fake element IDs generated by BOM selection
+    // If so, don't re-select BOM items (avoid loop)
+    const isFakeBomSelection = elementIds.some(id => id.startsWith('fake-element-'));
+    if (isFakeBomSelection) {
+      console.log('🎭 FAKE MODE: Detected fake element IDs from BOM selection, skipping BOM re-selection');
+      return;
+    }
+    
+    // FAKE MODE: If no real matches found, select proportional random BOM items
+    // This allows testing the viewer-BOM interaction without real element mapping
+    if (matchingItems.length === 0 && items.length > 0) {
+      console.log('🎭 FAKE MODE: No real matches, selecting random BOM items to simulate interaction');
+      
+      // Select 1-5 items based on how many viewer elements were selected
+      const numToSelect = Math.min(Math.max(1, Math.ceil(elementIds.length / 2)), 5, items.length);
+      
+      // Use a simple hash of element IDs to get consistent "random" selection
+      // This ensures the same viewer selection always selects the same BOM items
+      const hash = elementIds.join('').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      const startIndex = hash % items.length;
+      
+      matchingItems = [];
+      for (let i = 0; i < numToSelect; i++) {
+        const idx = (startIndex + i) % items.length;
+        matchingItems.push(items[idx]);
+      }
+      
+      console.log('🎭 FAKE MODE: Selected items', {
+        numSelected: matchingItems.length,
+        itemIds: matchingItems.map(i => i.id),
+        itemNames: matchingItems.map(i => i.name)
+      });
+    }
     
     console.log('🔄 BomPanelComponent: Matching items found', {
       matchingCount: matchingItems.length,
@@ -796,13 +996,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
           elementIds,
           itemIds,
         });
-      }
-    } else {
-      console.log(`🔄 Viewer selection has no matching BOM items (${elementIds.length} elements selected)`);
-      
-      // Still forward to detached window to clear selection there (legacy postMessage)
-      if (this.detachedWindow && !this.detachedWindow.closed) {
-        this.sendMessage('VIEWER_SELECTION', { elementIds });
       }
     }
   }
@@ -839,137 +1032,4 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
   
-  // ============================================================================
-  // Viewer Element Linking (for testing)
-  // ============================================================================
-  
-  /**
-   * Link currently selected viewer elements to currently selected BOM items
-   * This maps real 3D viewer element IDs to BOM items for testing the integration
-   */
-  linkViewerElementsToBomItems(): void {
-    const viewerElementIds = this.viewerSelectedElementIds();
-    const selectedBomItems = this.selectedItems();
-    
-    if (viewerElementIds.length === 0 || selectedBomItems.length === 0) {
-      console.warn('⚠️ Cannot link: Need both viewer elements and BOM items selected');
-      return;
-    }
-    
-    console.log('🔗 Linking viewer elements to BOM items', {
-      viewerElementIds,
-      bomItemIds: selectedBomItems.map(i => i.id)
-    });
-    
-    // Distribute viewer elements across selected BOM items
-    const elementsPerItem = Math.ceil(viewerElementIds.length / selectedBomItems.length);
-    
-    // Update each selected BOM item with viewer element IDs
-    const updatedItems = this.bomItems().map(item => {
-      const selectedIndex = selectedBomItems.findIndex(s => s.id === item.id);
-      if (selectedIndex === -1) {
-        return item; // Not selected, keep as is
-      }
-      
-      // Calculate which viewer elements go to this item
-      const startIdx = selectedIndex * elementsPerItem;
-      const endIdx = Math.min(startIdx + elementsPerItem, viewerElementIds.length);
-      const assignedElementIds = viewerElementIds.slice(startIdx, endIdx);
-      
-      console.log(`🔗 Assigning ${assignedElementIds.length} elements to ${item.partNumber}:`, assignedElementIds);
-      
-      return {
-        ...item,
-        revitElementIds: assignedElementIds
-      };
-    });
-    
-    // Update the BOM items
-    this.bomItems.set(updatedItems);
-    
-    // Clear selections after linking
-    this.selectedItems.set([]);
-    this.assemblyFacade.setSelectedElements([]);
-    
-    console.log('✅ Linked viewer elements to BOM items. Now select elements in the viewer to test!');
-    
-    // Show success feedback
-    alert(`Linked ${viewerElementIds.length} viewer elements to ${selectedBomItems.length} BOM items.\n\nNow try selecting elements in the 3D viewer - the matching BOM items should auto-select!`);
-  }
-  
-  /**
-   * Clear all selections (BOM and viewer)
-   */
-  clearAllSelections(): void {
-    this.selectedItems.set([]);
-    this.assemblyFacade.setSelectedElements([]);
-    this.bomStateService.updateSelection([]);
-    this.bomStateService.updateViewerSelection([]);
-    console.log('🧹 Cleared all selections');
-  }
-  
-  /**
-   * Simulate viewer selection using the revitElementIds from selected BOM items
-   * This allows testing the viewer-to-BOM sync without an actual 3D viewer
-   */
-  simulateViewerSelectionFromBom(): void {
-    const selectedBomItems = this.selectedItems();
-    
-    if (selectedBomItems.length === 0) {
-      console.warn('⚠️ No BOM items selected to simulate viewer selection');
-      return;
-    }
-    
-    // Collect all revitElementIds from selected BOM items
-    const elementIds: string[] = [];
-    selectedBomItems.forEach(item => {
-      if (item.revitElementIds && item.revitElementIds.length > 0) {
-        elementIds.push(...item.revitElementIds);
-      }
-    });
-    
-    if (elementIds.length === 0) {
-      console.warn('⚠️ Selected BOM items have no revitElementIds - cannot simulate viewer selection');
-      alert('Selected BOM items have no linked viewer elements.\n\nTry linking some viewer elements first, or select items that already have revitElementIds.');
-      return;
-    }
-    
-    console.log('🎯 Simulating viewer selection from BOM items', {
-      bomItemCount: selectedBomItems.length,
-      elementIds: elementIds,
-      bomItemIds: selectedBomItems.map(i => i.id),
-      autoSelectEnabled: this.autoSelectEnabled()
-    });
-    
-    // Store the item IDs we expect to be re-selected
-    const expectedItemIds = selectedBomItems.map(i => i.id);
-    
-    // Clear BOM selection first (so we can see the round-trip)
-    this.selectedItems.set([]);
-    this.bomStateService.updateSelection([]);
-    
-    console.log('🔄 Cleared BOM selection, now dispatching viewer selection...');
-    
-    // Dispatch to facade - this simulates the 3D viewer selection
-    // The subscription to assemblyFacade.selectedElementIds$ will pick this up
-    // and call onViewerSelectionChanged, which will re-select the matching BOM items
-    this.assemblyFacade.setSelectedElements(elementIds);
-    
-    // Check after a delay if selection happened
-    setTimeout(() => {
-      const currentSelection = this.selectedItems();
-      console.log('🔍 Post-simulation check:', {
-        expectedItemIds,
-        actualSelectedIds: currentSelection.map(i => i.id),
-        viewerElementIds: this.viewerSelectedElementIds(),
-        autoSelectEnabled: this.autoSelectEnabled()
-      });
-      
-      if (currentSelection.length === 0) {
-        console.warn('⚠️ Selection did not round-trip. Check if autoSelectEnabled is true.');
-      }
-    }, 500);
-    
-    console.log('✅ Simulated viewer selection dispatched');
-  }
 }

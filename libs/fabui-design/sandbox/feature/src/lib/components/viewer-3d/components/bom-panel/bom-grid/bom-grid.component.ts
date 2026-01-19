@@ -1019,6 +1019,73 @@ export class BomGridComponent implements OnInit {
     if (dataField) {
       grid.columnOption(dataField, 'groupIndex', 0);
     }
+    
+    // Add close buttons to group panel items after a small delay
+    setTimeout(() => this.addCloseButtonsToGroupPanelItems(), 100);
+  }
+  
+  /**
+   * Add close buttons to group panel items to allow removing from grouping
+   */
+  private addCloseButtonsToGroupPanelItems(): void {
+    const groupPanelItems = document.querySelectorAll('.dx-group-panel-item');
+    
+    groupPanelItems.forEach((item: Element) => {
+      // Check if close button already exists
+      if (item.querySelector('.group-panel-close-btn')) {
+        return;
+      }
+      
+      // Create close button
+      const closeBtn = document.createElement('span');
+      closeBtn.className = 'group-panel-close-btn modus-icons';
+      closeBtn.textContent = 'close';
+      closeBtn.title = 'Remove from grouping';
+      closeBtn.style.cssText = `
+        margin-left: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        opacity: 0.7;
+        transition: opacity 0.15s;
+        vertical-align: middle;
+      `;
+      
+      // Hover effect
+      closeBtn.addEventListener('mouseenter', () => {
+        closeBtn.style.opacity = '1';
+      });
+      closeBtn.addEventListener('mouseleave', () => {
+        closeBtn.style.opacity = '0.7';
+      });
+      
+      // Click handler to remove grouping
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        
+        // Get the column name from the group panel item
+        const columnName = item.textContent?.replace('close', '').trim();
+        
+        // Clear grouping
+        if (this.dataGrid?.instance) {
+          this.dataGrid.instance.clearGrouping();
+          this.groupBy.set('none');
+          
+          // Emit state change
+          this.emitGridState();
+        }
+      });
+      
+      item.appendChild(closeBtn);
+    });
+  }
+  
+  /**
+   * Called when grid content is ready - add close buttons to group panel items
+   */
+  onContentReady(e: any): void {
+    // Add close buttons to any existing group panel items
+    setTimeout(() => this.addCloseButtonsToGroupPanelItems(), 50);
   }
   
   // Get all child row keys for a group

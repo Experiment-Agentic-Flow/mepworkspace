@@ -308,6 +308,509 @@ export class ViewerIntegrationService {
     this.assemblyFacade.setSelectedElements(elementIds);
   }
 
+  /**
+   * Programmatically select elements in the 3D viewer
+   * This tries various viewer APIs to make elements appear selected
+   */
+  async selectElementsInViewer(elementIds: string[]): Promise<boolean> {
+    const viewer = this.viewerInstance();
+    
+    console.log('🎯 [ViewerIntegration] selectElementsInViewer called:', {
+      elementIds: elementIds.slice(0, 5),
+      count: elementIds.length,
+      hasViewer: !!viewer
+    });
+    
+    if (!viewer) {
+      console.warn('⚠️ No viewer instance available');
+      return false;
+    }
+
+    // Log available viewer APIs for debugging
+    console.log('🔍 Exploring viewer APIs:');
+    const viewerMethods = Object.keys(viewer).filter(k => typeof viewer[k] === 'function');
+    const viewerProps = Object.keys(viewer).filter(k => typeof viewer[k] !== 'function');
+    console.log('  - Methods:', viewerMethods.slice(0, 30));
+    console.log('  - Properties:', viewerProps.slice(0, 20));
+    
+    if (viewer.selection) {
+      console.log('  - viewer.selection:', viewer.selection);
+      console.log('  - viewer.selection type:', typeof viewer.selection);
+      if (typeof viewer.selection === 'object') {
+        const selMethods = Object.keys(viewer.selection).filter(k => typeof viewer.selection[k] === 'function');
+        const selProps = Object.keys(viewer.selection).filter(k => typeof viewer.selection[k] !== 'function');
+        console.log('    - selection methods:', selMethods);
+        console.log('    - selection properties:', selProps);
+      }
+    }
+
+    try {
+      // Try various viewer selection APIs
+      if (viewer.select && typeof viewer.select === 'function') {
+        console.log('🔄 Trying viewer.select()...');
+        await viewer.select(elementIds);
+        console.log('✅ Used viewer.select() API');
+        return true;
+      }
+      
+      if (viewer.setSelection && typeof viewer.setSelection === 'function') {
+        console.log('🔄 Trying viewer.setSelection()...');
+        await viewer.setSelection(elementIds);
+        console.log('✅ Used viewer.setSelection() API');
+        return true;
+      }
+      
+      if (viewer.selectObjects && typeof viewer.selectObjects === 'function') {
+        console.log('🔄 Trying viewer.selectObjects()...');
+        await viewer.selectObjects(elementIds);
+        console.log('✅ Used viewer.selectObjects() API');
+        return true;
+      }
+      
+      if (viewer.selection && typeof viewer.selection.set === 'function') {
+        console.log('🔄 Trying viewer.selection.set()...');
+        await viewer.selection.set(elementIds);
+        console.log('✅ Used viewer.selection.set() API');
+        return true;
+      }
+      
+      if (viewer.selection && typeof viewer.selection.select === 'function') {
+        console.log('🔄 Trying viewer.selection.select()...');
+        await viewer.selection.select(elementIds);
+        console.log('✅ Used viewer.selection.select() API');
+        return true;
+      }
+      
+      if (viewer.selection && typeof viewer.selection.add === 'function') {
+        console.log('🔄 Trying viewer.selection.add()...');
+        await viewer.selection.add(elementIds);
+        console.log('✅ Used viewer.selection.add() API');
+        return true;
+      }
+
+      // Try to access models and select on them
+      const models = viewer.getModels?.() || viewer.models;
+      console.log('📦 Models in viewer:', models?.length || 0);
+      
+      if (models && models.length > 0) {
+        for (const model of models) {
+          const modelId = model.modelId || model.id;
+          console.log(`  - Model ${modelId}:`, {
+            hasSelect: typeof model.select === 'function',
+            hasSetSelection: typeof model.setSelection === 'function',
+            hasAddToSelection: typeof model.addToSelection === 'function',
+            methods: Object.keys(model).filter(k => typeof model[k] === 'function').slice(0, 20)
+          });
+          
+          if (model.select && typeof model.select === 'function') {
+            console.log(`🔄 Trying model.select() on ${modelId}...`);
+            await model.select(elementIds);
+            console.log('✅ Used model.select() API');
+            return true;
+          }
+          if (model.setSelection && typeof model.setSelection === 'function') {
+            console.log(`🔄 Trying model.setSelection() on ${modelId}...`);
+            await model.setSelection(elementIds);
+            console.log('✅ Used model.setSelection() API');
+            return true;
+          }
+          if (model.addToSelection && typeof model.addToSelection === 'function') {
+            console.log(`🔄 Trying model.addToSelection() on ${modelId}...`);
+            await model.addToSelection(elementIds);
+            console.log('✅ Used model.addToSelection() API');
+            return true;
+          }
+        }
+        
+        // Try model-specific selection with model ID prefix
+        // The viewer might expect element IDs in format "modelId-entityId"
+        const firstModel = models[0];
+        const modelId = firstModel.modelId || firstModel.id;
+        if (modelId) {
+          console.log('🔄 Trying selection with model-prefixed IDs...');
+          const prefixedIds = elementIds.map(id => `${modelId}-${id}`);
+          
+          if (viewer.selection && viewer.selection.selectedModels instanceof Map) {
+            // Try direct manipulation of selection map
+            console.log('🔄 Trying to manipulate viewer.selection.selectedModels directly...');
+            
+            // Parse numeric entity IDs from the element IDs
+            const numericIds = elementIds
+              .map(id => {
+                const match = id.match(/(\d+)/);
+                return match ? parseInt(match[1], 10) : null;
+              })
+              .filter((n): n is number => n !== null);
+            
+            if (numericIds.length > 0) {
+              console.log('  Numeric IDs extracted:', numericIds.slice(0, 10));
+              
+              // Try to add to selection map and dispatch event
+              try {
+                viewer.selection.selectedModels.set(modelId, numericIds);
+                console.log('  Updated selectedModels map');
+                
+                // Try to dispatch a selection change event
+                if (viewer.dispatchEvent && typeof viewer.dispatchEvent === 'function') {
+                  viewer.dispatchEvent(new CustomEvent('selection', { 
+                    detail: { count: numericIds.length, origin: 'api' }
+                  }));
+                  console.log('✅ Dispatched selection event');
+                  return true;
+                }
+              } catch (e) {
+                console.warn('  Failed to manipulate selection map:', e);
+              }
+            }
+          }
+        }
+      }
+
+      // Last resort: Try to use the tc-fab-viewer-3d wrapper element
+      const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
+      if (tcFabViewer) {
+        console.log('🔄 Trying tc-fab-viewer-3d wrapper...');
+        
+        const wrapperMethods = Object.keys(tcFabViewer)
+          .filter(k => typeof tcFabViewer[k] === 'function')
+          .filter(k => k.toLowerCase().includes('select') || k.toLowerCase().includes('highlight'));
+        console.log('  Selection/highlight methods:', wrapperMethods);
+        
+        for (const method of wrapperMethods) {
+          console.log(`  Trying tcFabViewer.${method}()...`);
+          try {
+            tcFabViewer[method](elementIds);
+            console.log(`✅ tcFabViewer.${method}() succeeded`);
+            return true;
+          } catch (e) {
+            console.log(`    ${method} failed:`, e);
+          }
+        }
+      }
+
+      console.warn('⚠️ No working selection API found on viewer');
+      console.warn('💡 TIP: The viewer may not support programmatic selection, or a model needs to be loaded first.');
+      return false;
+    } catch (error) {
+      console.warn('⚠️ Error selecting elements in viewer:', error);
+      return false;
+    }
+  }
+  
+  /**
+   * Get information about the current viewer state for debugging
+   */
+  getViewerDebugInfo(): Record<string, any> {
+    const viewer = this.viewerInstance();
+    if (!viewer) {
+      return { status: 'no viewer instance' };
+    }
+    
+    const models = viewer.getModels?.() || [];
+    const modelInfo = models.map((m: any) => ({
+      id: m.modelId || m.id,
+      entityCount: m.entityCount || m.objectCount || 'unknown',
+      hasRoot: !!m.root
+    }));
+    
+    const selectionInfo = viewer.selection ? {
+      type: typeof viewer.selection,
+      hasSelectedModels: viewer.selection?.selectedModels instanceof Map,
+      selectedModelsSize: viewer.selection?.selectedModels?.size || 0,
+      methods: Object.keys(viewer.selection || {}).filter(k => typeof viewer.selection[k] === 'function')
+    } : 'no selection object';
+    
+    return {
+      viewerType: viewer.constructor?.name || 'unknown',
+      hasGetModels: typeof viewer.getModels === 'function',
+      modelCount: models.length,
+      models: modelInfo,
+      selection: selectionInfo,
+      viewerMethods: Object.keys(viewer).filter(k => typeof viewer[k] === 'function').slice(0, 30)
+    };
+  }
+
+  /**
+   * Get all available element IDs from the viewer (for fake selection)
+   */
+  async getAvailableElementIds(): Promise<string[]> {
+    const viewer = this.viewerInstance();
+    console.log('🔍 [ViewerIntegration] getAvailableElementIds called, hasViewer:', !!viewer);
+    
+    if (!viewer) {
+      console.warn('⚠️ No viewer instance');
+      return [];
+    }
+
+    try {
+      // Log available viewer APIs
+      console.log('🔍 Exploring viewer for object ID APIs:');
+      const relevantMethods = Object.keys(viewer)
+        .filter(k => typeof viewer[k] === 'function')
+        .filter(k => k.toLowerCase().includes('object') || 
+                    k.toLowerCase().includes('entity') || 
+                    k.toLowerCase().includes('element') ||
+                    k.toLowerCase().includes('id') ||
+                    k.toLowerCase().includes('all'));
+      console.log('  Relevant methods:', relevantMethods);
+      
+      // Try various ways to get element IDs
+      if (viewer.getAllObjectIds && typeof viewer.getAllObjectIds === 'function') {
+        const ids = await viewer.getAllObjectIds();
+        console.log('✅ Got element IDs via getAllObjectIds:', ids?.length || 0, ids?.slice(0, 5));
+        return ids || [];
+      }
+      
+      if (viewer.getObjectIds && typeof viewer.getObjectIds === 'function') {
+        const ids = await viewer.getObjectIds();
+        console.log('✅ Got element IDs via getObjectIds:', ids?.length || 0, ids?.slice(0, 5));
+        return ids || [];
+      }
+      
+      if (viewer.getAllEntityIds && typeof viewer.getAllEntityIds === 'function') {
+        const ids = await viewer.getAllEntityIds();
+        console.log('✅ Got element IDs via getAllEntityIds:', ids?.length || 0, ids?.slice(0, 5));
+        return ids || [];
+      }
+
+      // Try to get from models
+      const models = viewer.getModels?.() || viewer.models;
+      console.log('📦 Checking models for IDs, count:', models?.length || 0);
+      
+      if (models && models.length > 0) {
+        const allIds: string[] = [];
+        for (const model of models) {
+          const modelId = model.modelId || model.id || 'unknown';
+          console.log(`  Checking model ${modelId}:`);
+          
+          // Log model methods for debugging
+          const modelMethods = Object.keys(model)
+            .filter(k => typeof model[k] === 'function')
+            .filter(k => k.toLowerCase().includes('object') || 
+                        k.toLowerCase().includes('entity') || 
+                        k.toLowerCase().includes('id') ||
+                        k.toLowerCase().includes('all'));
+          console.log(`    Relevant methods:`, modelMethods);
+          
+          let modelIds: any[] = [];
+          
+          if (model.getAllObjectIds && typeof model.getAllObjectIds === 'function') {
+            modelIds = await model.getAllObjectIds();
+            console.log(`    getAllObjectIds:`, modelIds?.length || 0);
+          } else if (model.getObjectIds && typeof model.getObjectIds === 'function') {
+            modelIds = await model.getObjectIds();
+            console.log(`    getObjectIds:`, modelIds?.length || 0);
+          } else if (model.getAllEntityIds && typeof model.getAllEntityIds === 'function') {
+            modelIds = await model.getAllEntityIds();
+            console.log(`    getAllEntityIds:`, modelIds?.length || 0);
+          } else if (model.getEntityIds && typeof model.getEntityIds === 'function') {
+            modelIds = await model.getEntityIds();
+            console.log(`    getEntityIds:`, modelIds?.length || 0);
+          } else if (model.objectIds) {
+            modelIds = model.objectIds;
+            console.log(`    objectIds property:`, modelIds?.length || 0);
+          } else if (model.entityIds) {
+            modelIds = model.entityIds;
+            console.log(`    entityIds property:`, modelIds?.length || 0);
+          }
+          
+          // Try to get entity count for iteration
+          if (modelIds.length === 0) {
+            const entityCount = model.entityCount || model.objectCount;
+            if (entityCount && entityCount > 0) {
+              console.log(`    Entity/object count: ${entityCount}, generating IDs...`);
+              // Generate IDs based on count
+              for (let i = 1; i <= Math.min(entityCount, 1000); i++) {
+                modelIds.push(i);
+              }
+            }
+          }
+          
+          // Convert to strings with model prefix
+          if (modelIds && modelIds.length > 0) {
+            const prefixedIds = modelIds.map((id: any) => `${modelId}-${id}`);
+            allIds.push(...prefixedIds);
+            console.log(`    Added ${prefixedIds.length} IDs with prefix, sample:`, prefixedIds.slice(0, 5));
+          }
+          
+          // Also try to traverse the model's scene graph
+          if (model.root && allIds.length === 0) {
+            console.log(`    Trying to traverse model.root...`);
+            const rootIds = this.traverseSceneGraph(model.root, modelId, 100);
+            if (rootIds.length > 0) {
+              allIds.push(...rootIds);
+              console.log(`    Got ${rootIds.length} IDs from scene graph traversal`);
+            }
+          }
+        }
+        
+        if (allIds.length > 0) {
+          console.log('✅ Got element IDs from models:', allIds.length, 'sample:', allIds.slice(0, 10));
+          return allIds;
+        }
+      }
+
+      console.warn('⚠️ Could not get element IDs from viewer');
+      return [];
+    } catch (error) {
+      console.warn('⚠️ Error getting element IDs:', error);
+      return [];
+    }
+  }
+  
+  /**
+   * Traverse scene graph to find entity IDs
+   */
+  private traverseSceneGraph(node: any, modelId: string, maxDepth: number): string[] {
+    const ids: string[] = [];
+    if (!node || maxDepth <= 0) return ids;
+    
+    try {
+      // Check if node has an ID
+      const nodeId = node.entityId || node.id || node.objectId;
+      if (nodeId !== undefined && nodeId !== null) {
+        ids.push(`${modelId}-${nodeId}`);
+      }
+      
+      // Traverse children
+      const children = node.children || node._children || [];
+      if (Array.isArray(children)) {
+        for (const child of children.slice(0, 50)) { // Limit children to prevent infinite loops
+          ids.push(...this.traverseSceneGraph(child, modelId, maxDepth - 1));
+          if (ids.length >= 1000) break; // Limit total
+        }
+      }
+    } catch (e) {
+      // Ignore traversal errors
+    }
+    
+    return ids;
+  }
+
+  /**
+   * Simulate a selection in the viewer by manipulating internal state
+   * This is a workaround when direct selection APIs are not available
+   */
+  async simulateViewerSelection(elementIds: string[]): Promise<boolean> {
+    const viewer = this.viewerInstance();
+    if (!viewer) {
+      console.warn('⚠️ [ViewerIntegration] simulateViewerSelection: No viewer');
+      return false;
+    }
+    
+    console.log('🎭 [ViewerIntegration] simulateViewerSelection:', elementIds.slice(0, 5));
+    
+    try {
+      // Get models to find a valid model ID
+      const models = viewer.getModels?.() || viewer.models || [];
+      if (models.length === 0) {
+        console.warn('⚠️ No models loaded');
+        return false;
+      }
+      
+      const firstModel = models[0];
+      const modelId = firstModel.modelId || firstModel.id;
+      console.log('  Using model:', modelId);
+      
+      // Parse element IDs to get numeric entity IDs
+      // Element IDs might be in format "modelId-entityId" or just numbers
+      const entityIds: number[] = [];
+      for (const id of elementIds) {
+        // Try to extract numeric part
+        const match = String(id).match(/(\d+)/);
+        if (match) {
+          entityIds.push(parseInt(match[1], 10));
+        }
+      }
+      
+      console.log('  Extracted entity IDs:', entityIds.slice(0, 10));
+      
+      if (entityIds.length === 0) {
+        // If no numeric IDs, generate some random ones for testing
+        console.log('  No numeric IDs found, generating random ones for demo...');
+        for (let i = 1; i <= Math.min(elementIds.length, 10); i++) {
+          entityIds.push(i * 100 + Math.floor(Math.random() * 100));
+        }
+        console.log('  Generated entity IDs:', entityIds);
+      }
+      
+      // Try to access the selection manager in various ways
+      const selectionManager = viewer.selection || viewer._selection || viewer.selectionManager;
+      
+      if (selectionManager) {
+        console.log('  Selection manager found:', typeof selectionManager);
+        console.log('    Methods:', Object.keys(selectionManager).filter(k => typeof selectionManager[k] === 'function'));
+        
+        // Try different selection APIs
+        const methods = ['select', 'add', 'set', 'setSelection', 'addSelection'];
+        for (const method of methods) {
+          if (typeof selectionManager[method] === 'function') {
+            console.log(`  Trying selectionManager.${method}()...`);
+            try {
+              await selectionManager[method](modelId, entityIds);
+              console.log(`✅ selectionManager.${method}() succeeded`);
+              return true;
+            } catch (e) {
+              console.log(`    ${method} failed:`, e);
+            }
+          }
+        }
+        
+        // Try with selectedModels map
+        if (selectionManager.selectedModels instanceof Map) {
+          console.log('  Trying to update selectedModels Map directly...');
+          selectionManager.selectedModels.set(modelId, entityIds);
+          
+          // Try to trigger UI update
+          if (typeof selectionManager.update === 'function') {
+            selectionManager.update();
+          }
+          if (typeof selectionManager.refresh === 'function') {
+            selectionManager.refresh();
+          }
+          if (typeof selectionManager.emit === 'function') {
+            selectionManager.emit('change');
+          }
+          
+          // Also try viewer-level refresh
+          if (typeof viewer.render === 'function') {
+            viewer.render();
+          }
+          if (typeof viewer.refresh === 'function') {
+            viewer.refresh();
+          }
+          
+          console.log('  Updated selectedModels Map and attempted refresh');
+          return true;
+        }
+      }
+      
+      // Try to call selection directly on the model
+      if (firstModel) {
+        console.log('  Trying model-level selection...');
+        const modelMethods = ['select', 'setSelection', 'addToSelection', 'selectEntities'];
+        for (const method of modelMethods) {
+          if (typeof firstModel[method] === 'function') {
+            console.log(`  Trying model.${method}()...`);
+            try {
+              await firstModel[method](entityIds);
+              console.log(`✅ model.${method}() succeeded`);
+              return true;
+            } catch (e) {
+              console.log(`    ${method} failed:`, e);
+            }
+          }
+        }
+      }
+      
+      console.warn('⚠️ Could not find working selection method');
+      return false;
+    } catch (error) {
+      console.warn('⚠️ Error in simulateViewerSelection:', error);
+      return false;
+    }
+  }
+
   // ============================================
   // ELEMENT QUERIES
   // ============================================
