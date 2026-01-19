@@ -6,5 +6,6 @@
     selectionMode="multiple"
     [selectNodesRecursive]="true"
     [selectByClick]="true"
-    (onItemCollapsed)="preventCollapse($event)"> 
-  ></dx-tree-view>
+    (onItemCollapsed)="preventCollapse($event)"
+    (onSelectionChanged)="onSelectionChanged($event)">
+  </dx-tree-view>

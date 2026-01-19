@@ -43,10 +43,12 @@ export const createAiDesignationsAndContentList = createAction(
   '[AI Designations] Create AI Designations',
   props<{
     estimateId: string;
-    designations: Designation[];
-    contentList: ContentList;
     listCategories: string;
-    drawingId: string;
+    schedules: Array<{
+      designations: Designation[];
+      contentList: ContentList;
+      drawingId: string;
+    }>;
   }>()
 );
 
@@ -56,12 +58,17 @@ export const createAiDesignationsAndContentListStarted = createAction(
 
 export const createAiDesignationsSuccess = createAction(
   '[AI Designations] Create AI Designations Success',
-  props<{ drawingId: string }>()
+  props<{ drawingId: string, description: string }>()
 );
 
-export const createAiDesignationsCancelled = createAction(
-  '[AI Designations] Create AI Designations Cancelled',
-  props<{ drawingId: string }>()
+export const createAiDesignationsFailed = createAction(
+  '[AI Designations] Create AI Designations Failed',
+  props<{ correlationId: string, description: string, errorMessage: string }>()
+);
+
+export const createAiDesignationCancelled = createAction(
+  '[AI Designations] Create AI Designation Cancelled',
+  props<{ drawingId: string; itemId: string }>()
 );
 
 export const deleteAllSchedules = createAction('[AI Designations] Delete All Schedules');

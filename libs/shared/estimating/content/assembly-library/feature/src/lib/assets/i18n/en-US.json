@@ -138,6 +138,7 @@
     "getAiDesignationsSuccess": "Designation entries successfully recognised.",
     "getAiDesignationsNoResultsFound": "No results were returned, please try defining a different area",
     "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
+    "createDesignationsFailed": "A problem occurred creating some or all designations, please check the saved results",
     "page": "page",
     "schedule": "Schedule"
   },

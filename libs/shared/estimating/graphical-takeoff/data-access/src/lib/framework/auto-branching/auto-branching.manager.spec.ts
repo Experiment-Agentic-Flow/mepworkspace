@@ -28,6 +28,7 @@ describe('AutoBranchingManager', () => {
 
     lengthTakeoffProcessor = MockService(LengthTakeoffProcessor, {
       createGroup: jest.fn(),
+      saveAnyPendingGroups: jest.fn(),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -164,12 +165,118 @@ describe('AutoBranchingManager', () => {
         jest
           .spyOn(annotationsApi, 'annotationGroups')
           .mockImplementation(signal([...counts, ...pathways, ...avoidanceAreas] as AnnotationGroup[]));
-        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue([
-          [
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+          allRoutes: [
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 4305.103979122144,
+                pathwayId: 'pathwayGroupId-1',
+                distanceToPathway: 1000,
+                points: [
+                  { x: -1288.640549318752, y: -283.4860546743887 },
+                  { x: -993.6617602153678, y: -283.4860546743887 },
+                  { x: -993.6617602153678, y: 283.2638689255192 },
+                  { x: -642.0390421626296, y: 283.2638689255192 },
+                  { x: -642.0390421626296, y: 134.1610041491411 },
+                  { x: -99.0313391007885, y: 134.1610041491411 },
+                  { x: -99.03133910078847, y: 553.5133636084427 },
+                  { x: 369.46375408586607, y: 553.5133636084427 },
+                  { x: 369.46375408586607, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 614.2321643519974 },
+                ],
+              },
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 4769.704649205114,
+                pathwayId: 'pathwayGroupId-2',
+                distanceToPathway: 1200,
+                points: [
+                  { x: -1288.640549318752, y: -283.4860546743887 },
+                  { x: -1288.640549318752, y: 890.1125007276626 },
+                  { x: 9.327775572801329, y: 890.1125007276626 },
+                  { x: -36.12676988174417, y: 1376.4761370912988 },
+                  { x: 822.9641392091648, y: 999.2034098185716 },
+                  { x: 822.9641392091648, y: 1486.4761370912988 },
+                  { x: 1603.8732301182558, y: 1486.4761370912988 },
+                  { x: 1603.8732301182558, y: 614.2321643519974 },
+                  { x: 1761.585208108646, y: 614.2321643519974 },
+                ],
+              },
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 4354.246712849497,
+                pathwayId: undefined,
+                distanceToPathway: undefined,
+                points: [
+                  { x: -1288.640549318752, y: -283.4860546743887 },
+                  { x: -1288.640549318752, y: 283.2638689255192 },
+                  { x: -372.5556144263603, y: 283.2638689255192 },
+                  { x: -372.5556144263603, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 614.2321643519974 },
+                ],
+              },
+            ],
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 3933.45099429526,
+                pathwayId: 'pathwayGroupId-1',
+                distanceToPathway: 800,
+                points: [
+                  { x: -1008.1489691164006, y: -192.32465004985585 },
+                  { x: -1008.1489691164006, y: 283.2638689255192 },
+                  { x: -642.0390421626296, y: 283.2638689255192 },
+                  { x: -642.0390421626296, y: 134.1610041491411 },
+                  { x: -99.0313391007885, y: 134.1610041491411 },
+                  { x: -99.03133910078847, y: 553.5133636084427 },
+                  { x: 369.46375408586607, y: 553.5133636084427 },
+                  { x: 369.46375408586607, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 614.2321643519974 },
+                ],
+              },
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 4398.05166437823,
+                pathwayId: 'pathwayGroupId-2',
+                distanceToPathway: 1100,
+                points: [
+                  { x: -1008.1489691164006, y: -192.32465004985585 },
+                  { x: -1008.1489691164006, y: 890.1125007276626 },
+                  { x: 9.327775572801329, y: 890.1125007276626 },
+                  { x: -36.12676988174417, y: 1376.4761370912988 },
+                  { x: 822.9641392091648, y: 999.2034098185716 },
+                  { x: 822.9641392091648, y: 1486.4761370912988 },
+                  { x: 1603.8732301182558, y: 1486.4761370912988 },
+                  { x: 1603.8732301182558, y: 614.2321643519974 },
+                  { x: 1761.585208108646, y: 614.2321643519974 },
+                ],
+              },
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 3982.593728022613,
+                pathwayId: undefined,
+                distanceToPathway: undefined,
+                points: [
+                  { x: -1008.1489691164006, y: -192.32465004985585 },
+                  { x: -1008.1489691164006, y: 283.2638689255192 },
+                  { x: -372.5556144263603, y: 283.2638689255192 },
+                  { x: -372.5556144263603, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 80.11250072766245 },
+                  { x: 1761.585208108646, y: 614.2321643519974 },
+                ],
+              },
+            ],
+          ],
+          smallestDistanceRoutes: [
             {
-              startPointCoords: { x: 0, y: 0 },
+              startPointCoords: { x: -1288.640549318752, y: -283.4860546743887 },
               length: 4305.103979122144,
               pathwayId: 'pathwayGroupId-1',
+              distanceToPathway: 1000,
               points: [
                 { x: -1288.640549318752, y: -283.4860546743887 },
                 { x: -993.6617602153678, y: -283.4860546743887 },
@@ -185,40 +292,10 @@ describe('AutoBranchingManager', () => {
               ],
             },
             {
-              startPointCoords: { x: 0, y: 0 },
-              length: 4769.704649205114,
-              pathwayId: 'pathwayGroupId-2',
-              points: [
-                { x: -1288.640549318752, y: -283.4860546743887 },
-                { x: -1288.640549318752, y: 890.1125007276626 },
-                { x: 9.327775572801329, y: 890.1125007276626 },
-                { x: -36.12676988174417, y: 1376.4761370912988 },
-                { x: 822.9641392091648, y: 999.2034098185716 },
-                { x: 822.9641392091648, y: 1486.4761370912988 },
-                { x: 1603.8732301182558, y: 1486.4761370912988 },
-                { x: 1603.8732301182558, y: 614.2321643519974 },
-                { x: 1761.585208108646, y: 614.2321643519974 },
-              ],
-            },
-            {
-              startPointCoords: { x: 0, y: 0 },
-              length: 4354.246712849497,
-              pathwayId: undefined,
-              points: [
-                { x: -1288.640549318752, y: -283.4860546743887 },
-                { x: -1288.640549318752, y: 283.2638689255192 },
-                { x: -372.5556144263603, y: 283.2638689255192 },
-                { x: -372.5556144263603, y: 80.11250072766245 },
-                { x: 1761.585208108646, y: 80.11250072766245 },
-                { x: 1761.585208108646, y: 614.2321643519974 },
-              ],
-            },
-          ],
-          [
-            {
-              startPointCoords: { x: 0, y: 0 },
+              startPointCoords: { x: -1008.1489691164006, y: -192.32465004985585 },
               length: 3933.45099429526,
               pathwayId: 'pathwayGroupId-1',
+              distanceToPathway: 800,
               points: [
                 { x: -1008.1489691164006, y: -192.32465004985585 },
                 { x: -1008.1489691164006, y: 283.2638689255192 },
@@ -232,37 +309,8 @@ describe('AutoBranchingManager', () => {
                 { x: 1761.585208108646, y: 614.2321643519974 },
               ],
             },
-            {
-              startPointCoords: { x: 0, y: 0 },
-              length: 4398.05166437823,
-              pathwayId: 'pathwayGroupId-2',
-              points: [
-                { x: -1008.1489691164006, y: -192.32465004985585 },
-                { x: -1008.1489691164006, y: 890.1125007276626 },
-                { x: 9.327775572801329, y: 890.1125007276626 },
-                { x: -36.12676988174417, y: 1376.4761370912988 },
-                { x: 822.9641392091648, y: 999.2034098185716 },
-                { x: 822.9641392091648, y: 1486.4761370912988 },
-                { x: 1603.8732301182558, y: 1486.4761370912988 },
-                { x: 1603.8732301182558, y: 614.2321643519974 },
-                { x: 1761.585208108646, y: 614.2321643519974 },
-              ],
-            },
-            {
-              startPointCoords: { x: 0, y: 0 },
-              length: 3982.593728022613,
-              pathwayId: undefined,
-              points: [
-                { x: -1008.1489691164006, y: -192.32465004985585 },
-                { x: -1008.1489691164006, y: 283.2638689255192 },
-                { x: -372.5556144263603, y: 283.2638689255192 },
-                { x: -372.5556144263603, y: 80.11250072766245 },
-                { x: 1761.585208108646, y: 80.11250072766245 },
-                { x: 1761.585208108646, y: 614.2321643519974 },
-              ],
-            },
           ],
-        ]);
+        });
 
         TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(
           ['startPointId-1', 'startPointId-2'],
@@ -314,44 +362,40 @@ describe('AutoBranchingManager', () => {
             ],
           ]
         );
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(2);
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenNthCalledWith(
-          1,
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
           [
-            { x: -1288.640549318752, y: -283.4860546743887 },
-            { x: -993.6617602153678, y: -283.4860546743887 },
-            { x: -993.6617602153678, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 134.1610041491411 },
-            { x: -99.0313391007885, y: 134.1610041491411 },
-            { x: -99.03133910078847, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 614.2321643519974 },
-          ],
-          'pending'
-        );
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenNthCalledWith(
-          2,
-          [
-            { x: -1008.1489691164006, y: -192.32465004985585 },
-            { x: -1008.1489691164006, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 283.2638689255192 },
-            { x: -642.0390421626296, y: 134.1610041491411 },
-            { x: -99.0313391007885, y: 134.1610041491411 },
-            { x: -99.03133910078847, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 553.5133636084427 },
-            { x: 369.46375408586607, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 80.11250072766245 },
-            { x: 1761.585208108646, y: 614.2321643519974 },
+            [
+              { x: -1288.640549318752, y: -283.4860546743887 },
+              { x: -993.6617602153678, y: -283.4860546743887 },
+              { x: -993.6617602153678, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 134.1610041491411 },
+              { x: -99.0313391007885, y: 134.1610041491411 },
+              { x: -99.03133910078847, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 614.2321643519974 },
+            ],
+            [
+              { x: -1008.1489691164006, y: -192.32465004985585 },
+              { x: -1008.1489691164006, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 283.2638689255192 },
+              { x: -642.0390421626296, y: 134.1610041491411 },
+              { x: -99.0313391007885, y: 134.1610041491411 },
+              { x: -99.03133910078847, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 553.5133636084427 },
+              { x: 369.46375408586607, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 80.11250072766245 },
+              { x: 1761.585208108646, y: 614.2321643519974 },
+            ],
           ],
           'pending'
         );
       });
     });
 
-    it('should prefer pathway route when lengths are similar (within tolerance)', () => {
+    it('should prefer pathway route when pathway is closer to start than endpoint', () => {
       const counts = [
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
@@ -368,47 +412,139 @@ describe('AutoBranchingManager', () => {
       ];
 
       jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
-      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue([
-        [
-          { startPointCoords: { x: 0, y: 0 }, length: 100, pathwayId: 'pathway-1', points: pathwayPoints },
-          { startPointCoords: { x: 0, y: 0 }, length: 99.5, pathwayId: undefined, points: orthogonalPoints },
+      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: 'pathway-1',
+              points: pathwayPoints,
+              distanceToPathway: 10,
+            },
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 141.42,
+              pathwayId: undefined,
+              distanceToPathway: undefined,
+              points: orthogonalPoints,
+            },
+          ],
         ],
-      ]);
+        // Direct distance from start (0,0) to endpoint (100,100) is ~141.42 (100^(2)+ 100^(2) = 20000 and sqrt(20000) = 141.42)
+        // Since distanceToPathway (10) < directDistance (141.42), pathway should be chosen
+        smallestDistanceRoutes: [
+          {
+            startPointCoords: { x: 0, y: 0 },
+            length: 100,
+            pathwayId: 'pathway-1',
+            points: pathwayPoints,
+            distanceToPathway: 10,
+          },
+        ],
+      });
 
       TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(pathwayPoints, 'pending');
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([pathwayPoints], 'pending');
     });
 
-    it('should prefer orthogonal route when significantly shorter than pathway', () => {
+    it('should prefer orthogonal route when endpoint is closer to start than pathway', () => {
       const counts = [
-        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
+        { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 10, top: 10 }] },
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
       ] as AnnotationGroup[];
 
       const pathwayPoints = [
         { x: 0, y: 0 },
         { x: 50, y: 50 },
-        { x: 100, y: 100 },
+        { x: 10, y: 10 },
       ];
       const orthogonalPoints = [
         { x: 0, y: 0 },
-        { x: 100, y: 100 },
+        { x: 10, y: 10 },
       ];
 
       jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
-      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue([
-        [
-          { startPointCoords: { x: 0, y: 0 }, length: 100, pathwayId: 'pathway-1', points: pathwayPoints },
-          { startPointCoords: { x: 0, y: 0 }, length: 95, pathwayId: undefined, points: orthogonalPoints },
+      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: 'pathway-1',
+              points: pathwayPoints,
+              distanceToPathway: 50,
+            },
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 14.14,
+              pathwayId: undefined,
+              distanceToPathway: undefined,
+              points: orthogonalPoints,
+            },
+          ],
         ],
-      ]);
+        // Direct distance from start (0,0) to endpoint (10,10) is ~14.14
+        // Since distanceToPathway (50) > directDistance (14.14), direct route should be chosen
+        smallestDistanceRoutes: [
+          {
+            startPointCoords: { x: 0, y: 0 },
+            length: 14.14,
+            pathwayId: undefined,
+            distanceToPathway: undefined,
+            points: orthogonalPoints,
+          },
+        ],
+      });
 
       TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(orthogonalPoints, 'pending');
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([orthogonalPoints], 'pending');
+    });
+
+    describe('when pointer is not provided', () => {
+      it('should save pending groups immediately', () => {
+        const counts = [
+          { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
+          { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
+        ] as AnnotationGroup[];
+
+        const points = [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ];
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+          allRoutes: [
+            [
+              {
+                startPointCoords: { x: 0, y: 0 },
+                length: 100,
+                pathwayId: 'pathway-1',
+                points,
+                distanceToPathway: 10,
+              },
+            ],
+          ],
+          smallestDistanceRoutes: [
+            {
+              startPointCoords: { x: 0, y: 0 },
+              length: 100,
+              pathwayId: 'pathway-1',
+              points,
+              distanceToPathway: 10,
+            },
+          ],
+        });
+
+        TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
+
+        expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).not.toHaveBeenCalled();
+      });
     });
   });
 });

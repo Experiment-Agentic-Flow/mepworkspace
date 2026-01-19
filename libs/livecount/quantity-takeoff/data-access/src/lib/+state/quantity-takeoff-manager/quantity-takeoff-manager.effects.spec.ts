@@ -14,7 +14,7 @@ import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, take, throwError } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { QUANTITY_TAKEOFF_FEATURE_KEY } from '../quantity-takeoff.reducer';
+import { QUANTITY_TAKEOFF_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effects';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';

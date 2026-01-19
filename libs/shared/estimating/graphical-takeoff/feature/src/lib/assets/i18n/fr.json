@@ -150,7 +150,7 @@
     "measurementSummary": "Aperçu des mesures",
     "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
-    "lassoNotInUseToolTip": "Activer la sélection rectangulaire pour sélectionner une table de planification",
+    "lassoNotInUseToolTip": "Activez la sélection rectangulaire pour sélectionner un tableau de planification",
     "lassoActiveToolTip": "Un seul horaire peut être sélectionné à la fois",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
@@ -194,7 +194,8 @@
   },
   "selectionRectangleButtons": {
     "cancel": "Annuler",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "removeAndClear": "Supprimer la zone de sélection et effacer les résultats associés"
   },
   "endPoint": {
     "endPointName": "Nom du point de terminaison",
@@ -209,6 +210,14 @@
     "orthogonalRoute": "Itinéraire orthogonale",
     "directRoute": "Itinéraire direct",
     "multipleRoutes": "Plusieurs itinéraires",
-    "orthogonalRoutes": "Voies orthogonales"
+    "orthogonalRoutes": "Voies orthogonales",
+    "snackbar": {
+      "selectEndpoint": "Sélectionnez le point de terminaison auquel vous souhaitez vous connecter.",
+      "cancelButton": "Annuler",
+      "createEndpointOnDrawing": "Dessinez et nommez le nouveau point de terminaison auquel vous souhaitez vous connecter."
+    },
+    "toast": {
+      "validEndPoint": "Veuillez sélectionner un point de terminaison valide. Le point sélectionné ne peut pas être un point de départ."
+    }
   }
 }

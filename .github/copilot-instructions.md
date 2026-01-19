@@ -52,7 +52,7 @@ All code must follow **Angular 20+** practices:
 
 ### Code Quality & Reviews
 
-All review commands utilize the dedicated Angular Reviewer chat mode (`angular-reviewer.chatmode.md`) which enforces:
+All review commands utilize the dedicated Angular Reviewer agent mode (`agents/angular-reviewer.agent.md`) which enforces:
 - Nx layering & architectural boundaries
 - Modern Angular 20+ patterns (standalone, signals, `@if/@for/@defer`)
 - RxJS hygiene & subscription management (`takeUntilDestroyed`)
@@ -75,9 +75,84 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 | `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
 | `/fix pr <id>` | Fix review comments on specific PR | Fetches PR review comments and applies fixes following Angular Reviewer best practices |
 
+### Workflow Automation
+
+| Command | Purpose | Mode Behavior |
+|---------|---------|---------------|
+| `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | Fetches Jira ticket → analyzes codebase → generates PRD → validates quality → creates branch → commits locally → prompts for push confirmation → updates Jira. Use `--push` flag to skip confirmation and auto-push. |
+
+#### AI-Powered PRD Generation
+
+The `/create-prd` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Product Requirements Documents (PRDs).
+
+**Usage**:
+```
+/create-prd HON-123
+```
+
+**What it does**:
+1. **Requirement Analysis** (Jira Analyst): Fetches Jira ticket details, extracts metadata, analyzes description/comments/attachments, automatically extracts content from attached Google Docs/Presentations using OAuth authentication, generates Requirement Brief with user stories and acceptance criteria
+2. **Route by Issue Type**: Determines workflow path based on issue type (Epic → specialized Epic agents, Spike → Spike agents, Story/Task → default agents)
+3. **Technical Research** (Tech Researcher variant):
+   - Uses Nx MCP tools to analyze monorepo structure and project dependencies
+   - Performs semantic search to find similar features and existing patterns
+   - Discovers backend service dependencies (APIs, Swagger specs, endpoints, authentication)
+   - Invokes Plan Agent for structured implementation breakdown
+   - Generates comprehensive Technical Context with file paths, commands, and DTOs
+4. **PRD Generation** (PRD Writer variant):
+   - Synthesizes Requirement Brief and Technical Context into formal PRD
+   - Applies Angular 20+ patterns and Nx layering conventions
+   - Creates appropriate PRD type: `PRD-{KEY}-Plan.md` (Story/Task), `PRD-{KEY}-Epic.md` (Epic), or `PRD-{KEY}-Spike.md` (Spike)
+   - Includes security analysis, testing strategy, and risk assessment
+5. **Quality Validation** (Angular Reviewer): Scans PRD for architectural violations, security issues, test adequacy, computes quality score
+6. **Git Operations** (Git Operator):
+   - Creates feature branch from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`, `epic/HON-123`, `spike/HON-123`)
+   - Commits PRD file locally with conventional commit message
+   - Prompts for push confirmation (default for all issue types; use `--push` flag to skip)
+7. **Jira Update** (Optional): Attaches PRD to ticket, adds comment with quality metrics, branch link, and complexity estimate
+
+**Example Workflow**:
+```
+User: /create-prd HON-456
+
+Copilot:
+✅ PRD Generation Complete
+
+Branch Created: feature/HON-456
+PRD File: PRD-HON-456-Plan.md
+Quality Score: 85/100
+Complexity: 8 story points
+Risk: Moderate
+
+View Branch: https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Ffeature%2FHON-456
+
+Next Steps:
+1. Review the PRD in the branch
+2. Discuss in grooming/planning session
+3. Begin implementation once approved
+```
+
+**PRD Contents Include**:
+- Overview (goal, success criteria, complexity estimate)
+- Background & context (business need, user story)
+- Functional & non-functional requirements (performance, security, accessibility)
+- Technical architecture (Nx library structure, component design, state management)
+- Implementation plan (step-by-step with file paths, code examples)
+- Security analysis (threat vectors, mitigation strategies)
+- Testing strategy (unit, integration, e2e tests)
+- Acceptance criteria checklist
+- Risk assessment & mitigation plan
+
+**Quality Gates**:
+- Score ≥80: ✅ Proceed (high quality, ready for review)
+- Score 60-79: ⚠️ Iterate (apply improvements, max 2 cycles)
+- Score <60: ❌ Abort (requires human review, may need ticket clarification)
+
+**Configuration**: See [`prompts/create-prd.prompt.md`](prompts/create-prd.prompt.md)
+
 #### Pull Request Reviews (Bitbucket)
 
-**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** with the following repository details:
+**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** using the Angular Reviewer agent mode (`agents/angular-reviewer.agent.md`) with the following repository details:
 - **Bitbucket Project:** `MP`
 - **Bitbucket Repository:** `mepworkspace`
 
@@ -85,13 +160,13 @@ All review commands utilize the dedicated Angular Reviewer chat mode (`angular-r
 
 When a user requests a PR review (e.g. `/review pr 1234`):
 1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
-2. Call the `get_diff` method to retrieve all file changes for the PR.
-3. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
-4. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling).
-5. Run Angular Reviewer rule set over each diff hunk (architecture, Angular patterns, signals/RxJS, performance, security, a11y, testing).
-6. Aggregate findings; deduplicate repeated violations (one generalized recommendation with examples).
-7. Compute Risk Score: `score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests` → classify (Low/Moderate/High/Critical).
-8. Output structured review using the response template defined in `angular-reviewer.chatmode.md` (Summary → Risk Matrix → Detailed Findings → Suggested Patches → Metrics → Follow-up).
+3. Call the `get_diff` method to retrieve all file changes for the PR.
+4. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
+5. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling).
+6. Run Angular Reviewer rule set over each diff hunk (architecture, Angular patterns, signals/RxJS, performance, security, a11y, testing).
+7. Aggregate findings; deduplicate repeated violations (one generalized recommendation with examples).
+8. Compute Risk Score: `score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests` → classify (Low/Moderate/High/Critical).
+9. Output structured review using the response template defined in `agents/angular-reviewer.agent.md` (Summary → Risk Matrix → Detailed Findings → Suggested Patches → Metrics → Follow-up).
 
 If the PR includes new services/components/effects without corresponding spec updates, flag as at least Medium severity (Testing) and include an action item.
 
@@ -121,7 +196,7 @@ When a user requests to fix review comments on a specific PR (e.g. `/fix pr 1234
 5. For each actionable comment:
    - Read the affected file(s) using `read_file` tool
    - Analyze the context and suggested fix
-   - **Apply fixes following Angular Reviewer principles** from `angular-reviewer.chatmode.md`
+   - **Apply fixes following Angular Reviewer principles** from `agents/angular-reviewer.agent.md`
    - Apply changes using `replace_string_in_file` or `insert_edit_into_file`
    - Validate with `get_errors` tool
 6. Provide summary of changes made and any items requiring manual intervention.

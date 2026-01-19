@@ -21,10 +21,19 @@ import { ASSEMBLY_TAKEOFF_FEATURE_KEY, AssemblyTakeoffState, initialState } from
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
+import { WbsUpdateGeneratorService } from '@hcworkspace/hcui/takeoff/shared/util';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
+import { signal } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
-
+  let mockWbsUpdateGenerator: WbsUpdateGeneratorService;
+  let mockHcuiWbsApi: HcuiWbsApi;
+  let mockEstimatesApi: EstimatesApi;
+  let storeMock: MockStore;
   beforeEach(() => {
     actions$ = new Subject();
 
@@ -32,6 +41,16 @@ describe('AssemblyTakeoffEffects', () => {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
+
+    let mockToastService = MockService(MepToastService);
+
+    mockWbsUpdateGenerator = MockService(WbsUpdateGeneratorService);
+    mockHcuiWbsApi = MockService(HcuiWbsApi, {
+      selectedTags: signal([]),
+    });
+    mockEstimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimate-123'),
+    });
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
@@ -52,16 +71,23 @@ describe('AssemblyTakeoffEffects', () => {
       ],
       providers: [
         AssemblyTakeoffEffects,
+        { provide: MepToastService, useFactory: () => mockToastService },
         { provide: AssembliesContentProviderFactory, useFactory: () => mockAssembliesContentProviderFactory },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
+        { provide: WbsUpdateGeneratorService, useFactory: () => mockWbsUpdateGenerator },
+        { provide: HcuiWbsApi, useFactory: () => mockHcuiWbsApi },
+        { provide: EstimatesApi, useFactory: () => mockEstimatesApi },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
     });
+
+    storeMock = TestBed.inject(MockStore);
   });
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+    jest.resetAllMocks();
   });
 
   const mockAssembly = () => {
@@ -297,135 +323,6 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
-  describe('loadRecommendedAssembly$', () => {
-    it('should load additional content details from the correct provider when an assembly has been selected for takeoff', () => {
-      const expectedProvider = {
-        providerKey: 'test-catalog',
-        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
-      };
-      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
-      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      effect.loadRecommendedAssembly$.subscribe();
-
-      // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{ id: '123' } };
-      actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-
-      // Assert
-      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
-    });
-
-    it('should set the annoationGroupId and the count to the number of annotations and the length to undefined', () => {
-      const assembly = mockAssembly();
-      const expectedProvider = {
-        providerKey: 'test-catalog',
-        getContentDetails: () => of({}),
-      };
-
-      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
-      const mockMapper = TestBed.inject(AssemblyMapperService);
-      jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
-
-      // Act
-      const selectedContent = {
-        catalog: 'test-catalog',
-        itemId: 'item-id-1',
-        annotationGroup: <any>{ id: '123', annotations: [{ id: 1 }, { id: 1 }] },
-      };
-      actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        AssemblyAction.assemblyLoaded({
-          assembly: <any>expect.objectContaining({ annotationGroupId: '123', count: 2, length: undefined }),
-        })
-      );
-    });
-
-    it('should set the annoationGroupId and the count to undefined if annotations group is null', () => {
-      const assembly = mockAssembly();
-      const expectedProvider = {
-        providerKey: 'test-catalog',
-        getContentDetails: () => of({}),
-      };
-
-      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
-      const mockMapper = TestBed.inject(AssemblyMapperService);
-      jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
-
-      // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: null };
-      actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        AssemblyAction.assemblyLoaded({
-          assembly: <any>expect.objectContaining({ annotationGroupId: undefined, count: undefined, length: undefined }),
-        })
-      );
-    });
-
-    it('should dispatch an assembly loaded action containing the assembly', () => {
-      const assembly = mockAssembly();
-      const expectedProvider = {
-        providerKey: 'test-catalog',
-        getContentDetails: () => of({}),
-      };
-
-      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
-      const mockMapper = TestBed.inject(AssemblyMapperService);
-      jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits: any[] = [];
-      effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
-
-      // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', annotationGroup: <any>{ id: '123' } };
-      actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-
-      // Assert
-      expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: assembly }));
-    });
-
-    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
-      const mockError = {
-        status: 0,
-        message: 'A error happened',
-      };
-      const expectedProvider = {
-        providerKey: 'test-catalog',
-        getContentDetails: () => {
-          return of(null);
-        },
-      };
-
-      jest.spyOn(expectedProvider, 'getContentDetails').mockReturnValue(throwError(mockError));
-
-      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
-      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
-
-      // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', annotationGroup: <any>{ id: '123' } };
-      actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-
-      // Assert
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError as any }));
-    });
-  });
-
   describe('loadAssemblyItem$', () => {
     const testCases = [
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }) },
@@ -451,7 +348,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
 
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: assemblyItem }));
       });
     });
 
@@ -637,145 +534,6 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
-  describe('editLineItem$', () => {
-    it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the assemblyTakeoff value if set', () => {
-      const testDrawingId = 'test-drawing-id';
-      const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
-        assemblyType: AssemblyType.LengthAndCount,
-        contentCatalog: Catalog.Assemblies,
-        annotationGroupId: '123',
-        assemblyItems: [
-          {
-            itemId: '1234',
-          },
-        ],
-      } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
-        count: 15,
-        length: 25,
-        id: '567',
-        catalog: Catalog.Custom,
-      } as any);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.editLineItem$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.takeoffEdited({ drawingId: testDrawingId }));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        expect.objectContaining(
-          TakeoffOrchestratorAction.editLineItem({
-            estimateLineItem: {
-              assemblyCount: 15,
-              assemblyLength: 25,
-              assemblyType: AssemblyType.LengthAndCount,
-              catalog: Catalog.Assemblies,
-              children: [expect.objectContaining({ itemId: '1234' })],
-              isAssembly: true,
-              annotationGroupId: '123',
-              id: '567',
-              drawingId: testDrawingId,
-            },
-          } as any)
-        )
-      );
-    });
-
-    it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the takeoff value if assembly takeoff catalog notset', () => {
-      const testDrawingId = 'drawing-id-from-action';
-      const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
-        assemblyType: AssemblyType.LengthAndCount,
-        contentCatalog: undefined,
-        annotationGroupId: '123',
-        assemblyItems: [
-          {
-            itemId: '1234',
-          },
-        ],
-      } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
-        count: 15,
-        length: 25,
-        id: '567',
-        catalog: Catalog.Custom,
-      } as any);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.editLineItem$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.takeoffEdited({ drawingId: testDrawingId }));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        expect.objectContaining(
-          TakeoffOrchestratorAction.editLineItem({
-            estimateLineItem: {
-              assemblyCount: 15,
-              assemblyLength: 25,
-              assemblyType: AssemblyType.LengthAndCount,
-              catalog: Catalog.Custom,
-              children: [expect.objectContaining({ itemId: '1234' })],
-              isAssembly: true,
-              annotationGroupId: '123',
-              id: '567',
-              drawingId: testDrawingId,
-            },
-          } as any)
-        )
-      );
-    });
-
-    it('should dispatch the takeoff orchestrator editLineItem action and set assembly count and length to undefined if not set', () => {
-      const testDrawingId = 'another-drawing-id';
-      const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
-        assemblyType: AssemblyType.LengthAndCount,
-        annotationGroupId: '123',
-        assemblyItems: [
-          {
-            itemId: '1234',
-          },
-        ],
-        contentCatalog: Catalog.Assemblies,
-      } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
-        count: null,
-        length: null,
-        id: '567',
-      } as any);
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.editLineItem$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssemblyAction.takeoffEdited({ drawingId: testDrawingId }));
-
-      // Assert
-      expect(emits[0]).toEqual(
-        expect.objectContaining(
-          TakeoffOrchestratorAction.editLineItem({
-            estimateLineItem: {
-              assemblyCount: undefined,
-              assemblyLength: undefined,
-              assemblyType: AssemblyType.LengthAndCount,
-              catalog: Catalog.Assemblies,
-              children: [expect.objectContaining({ itemId: '1234' })],
-              isAssembly: true,
-              annotationGroupId: '123',
-              id: '567',
-              drawingId: testDrawingId,
-            },
-          } as any)
-        )
-      );
-    });
-  });
-
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -877,21 +635,6 @@ describe('AssemblyTakeoffEffects', () => {
     }));
   });
 
-  describe('recommendedAssemblyTakeoffLoading$', () => {
-    it('should dispatch CoreTakeoffAction.contentLoading action when takeoffRecommendedAssembly is dispatched', fakeAsync(() => {
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{ id: '123' } };
-      const expectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.recommendedAssemblyTakeoffLoading$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(expectedContent));
-    }));
-  });
-
   describe('pricingAndLabourDetails$', () => {
     it('should dispatch pricingAndLabourDetails', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -949,7 +692,7 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 }) },
-      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null }) },
+      { action: AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: null }) },
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null }) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
@@ -1103,6 +846,298 @@ describe('AssemblyTakeoffEffects', () => {
         // Assert
         expect(emits[0]).toEqual(CoreTakeoffAction.generateNewItemId());
       }));
+    });
+  });
+
+  describe('updateAssemblyTakeoff$', () => {
+    let mockAssemblyState: AssemblyTakeoffState;
+      beforeEach(() => {
+        mockAssemblyState = {
+          assemblyChanges: {
+            headerUpdates: {},
+            newComponents: {},
+            componentUpdates: {},
+            deletedComponentIds: [],
+          },
+          originalAssembly: {},
+        } as any;
+
+        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
+      });
+    describe('successful update scenarios', () => {
+      it('should dispatch takeoffEditSuccess when update succeeds', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.updateAssemblyTakeoff$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(emits[0]).toEqual(CoreTakeoffAction.takeoffEditSuccess());
+      });
+
+      it('should toast on success', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+        const mockToastService = TestBed.inject(MepToastService);
+        jest.spyOn(mockToastService, 'success');
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.updateAssemblyTakeoff$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockToastService.success).toHaveBeenCalled();
+      });
+
+      it('should include header updates in the request', () => {
+        mockAssemblyState.assemblyChanges.headerUpdates = { description: 'Updated Description', count: 10, length: 5 };
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            headerUpdate: expect.objectContaining({
+              description: 'Updated Description',
+              count: 10,
+              length: 5,
+            }),
+          })
+        );
+      });
+
+      it('should include new components in the request', () => {
+        mockAssemblyState.assemblyChanges.newComponents = {
+          'id-1': { itemId: 'item-id-1', description: 'component-a' } as any,
+          'id-2': { itemId: 'item-id-2', description: 'component-b' } as any,
+        };
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { id: 'line-item-123' } as any);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const mockMapper = TestBed.inject(AssemblyMapperService);
+        jest.spyOn(mockMapper, 'mapAssemblyItemToNewAssemblyComponent').mockImplementation((assemblyItem) => {
+          return assemblyItem as any;
+        });
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            newComponents: expect.arrayContaining([
+              expect.objectContaining({ itemId: 'item-id-1', description: 'component-a' }),
+              expect.objectContaining({ itemId: 'item-id-2', description: 'component-b' }),
+            ]),
+          })
+        );
+      });
+
+      it('should include component updates in the request', () => {
+        mockAssemblyState.assemblyChanges.componentUpdates = {
+          'id-1': { lineItemId: 'id-1', itemFrequency: 1, itemQuantity: 2 },
+          'id-2': { lineItemId: 'id-2', itemFrequency: 3, itemQuantity: 4 },
+        };
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            componentUpdates: expect.arrayContaining([
+              { lineItemId: 'id-1', itemFrequency: 1, itemQuantity: 2 },
+              { lineItemId: 'id-2', itemFrequency: 3, itemQuantity: 4 },
+            ]),
+          })
+        );
+      });
+
+      it('should include deleted component IDs in the request', () => {
+        mockAssemblyState.assemblyChanges.deletedComponentIds = ['id-4', 'id-5'];
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            deletedComponentIds: expect.arrayContaining(['id-4', 'id-5']),
+          })
+        );
+      });
+
+      it('should include WBS updates in the request', () => {
+        mockAssemblyState.originalAssembly = { workBreakdown1: 'tag-x', workBreakdown2: 'tag-y' } as any;
+        const mockSelectedTags = [
+          { id: '101', treeName: 'WorkBreakdown1', nodeName: 'tag-a', forestId: '1', treeId: '1' },
+          { id: '102', treeName: 'WorkBreakdown2', nodeName: 'tag-b', forestId: '1', treeId: '3' },
+        ];
+        jest.spyOn(mockHcuiWbsApi, 'selectedTags').mockImplementation(() => mockSelectedTags as any);
+
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        let expectedUpdates = {
+          1: {
+            action: WbsUpdateAction.Set,
+            value: 'tag-a',
+            metadata: { categoryName: 'area', nodeId: '1', treeId: '2', forestId: '1' },
+          },
+          2: {
+            action: WbsUpdateAction.Set,
+            value: 'tag-b',
+            metadata: { categoryName: 'phase', nodeId: '2', treeId: '3', forestId: '1' },
+          },
+        };
+
+        jest.spyOn(mockWbsUpdateGenerator, 'generateWbsFieldUpdates').mockReturnValue(expectedUpdates);
+
+        const mockExtractedValues = new Map<number, string>([
+          [1, 'tag-a'],
+          [3, 'tag-b'],
+        ]);
+
+        jest.spyOn(mockWbsUpdateGenerator, 'extractWbsValues').mockReturnValue(mockExtractedValues);
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockWbsUpdateGenerator.generateWbsFieldUpdates).toHaveBeenCalledWith(
+          mockSelectedTags,
+          mockExtractedValues
+        );
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            headerUpdate: expect.objectContaining({
+              wbsUpdates: expectedUpdates,
+            }),
+          })
+        );
+      });
+
+      it('should include current estimate ID', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(mockEstimatesApi, 'selectedEstimateId').mockImplementation(() => 'estimate-123');
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            estimateId: 'estimate-123',
+          })
+        );
+      });
+
+      it('should include assembly line item ID', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(of({}));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        effects.updateAssemblyTakeoff$.subscribe();
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(assemblyTakeoffService.updateAssemblyTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            lineItemId: 'line-item-123',
+          })
+        );
+      });
+    });
+
+    describe('error handling scenarios', () => {
+      it('should dispatch takeoffEditFailure when API call fails', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff').mockReturnValue(throwError(() => new Error('test')));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.updateAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(emits[0].type).toEqual(CoreTakeoffAction.takeoffEditFailure.type);
+      });
+
+      it('should toast when API call fails', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        const mockToastService = TestBed.inject(MepToastService);
+        jest.spyOn(mockToastService, 'error');
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
+          .mockReturnValue(throwError(() => new Error('test')));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.updateAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockToastService.error).toHaveBeenCalled();
+      });
+
+      it('should NOT toast when API call fails with conflict error', () => {
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, mockAssemblyState);
+        const mockToastService = TestBed.inject(MepToastService);
+        jest.spyOn(mockToastService, 'error');
+        jest.spyOn(assemblyTakeoffService, 'updateAssemblyTakeoff')
+          .mockReturnValue(throwError(() => ({ status: 409})));
+
+        const effects = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effects.updateAssemblyTakeoff$.subscribe({ next: (action) => emits.push(action) });
+
+        // Act
+        actions$.next(AssemblyAction.takeoffEdited({ drawingId: 'drawing-123' }));
+
+        // Assert
+        expect(mockToastService.error).not.toHaveBeenCalled();
+      });
     });
   });
 });

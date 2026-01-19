@@ -89,6 +89,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       exportDrawings() {
         return Promise.resolve();
       },
+      exportDrawingsAsFiles() {
+        return Promise.resolve([]);
+      },
     });
     spyOnAllFunctions(exportService);
     (exportService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
@@ -654,6 +657,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
+  describe('exportDrawingsAsFiles', () => {
+    it('should call exportDrawingsAsFiles from the export service', async () => {
+      const exportService = TestBed.inject(ExportService);
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const mockFiles = [new File([], 'drawing.pdf')];
+      jest.spyOn(exportService, 'exportDrawingsAsFiles').mockResolvedValue(mockFiles);
+
+      const result = await api.exportDrawingsAsFiles(['drawing-id'], { includeVerticalLengths: true });
+
+      expect(exportService.exportDrawingsAsFiles).toHaveBeenCalledWith(['drawing-id'], {
+        includeVerticalLengths: true,
+      });
+      expect(result).toBe(mockFiles);
+    });
+  });
+
   describe('cancelSelectionRectangle()', () => {
     it('should call cancelSelectionRectangle from the selection rectangle service', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
@@ -729,6 +748,24 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.clearMeasurementHighlight();
 
       expect(sharedGraphicalTakeoffFacade.clearMeasurementHighlight).toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelSelectEndpointMode()', () => {
+    it('should call cancelSelectEndpointMode from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.cancelSelectEndpointMode();
+
+      expect(sharedGraphicalTakeoffFacade.cancelSelectEndpointMode).toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelCreateEndpointOnDrawing()', () => {
+    it('should call cancelCreateEndpointOnDrawing from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.cancelCreateEndpointOnDrawing();
+
+      expect(sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing).toHaveBeenCalled();
     });
   });
 });

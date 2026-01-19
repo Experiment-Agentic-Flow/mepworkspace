@@ -734,6 +734,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(disconnectedCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _linkedViewHelper.VerifyLinkedViewLinkText(selectPoint, continuationPoint1, "MultiPageDrawing1");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint3);
       Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());

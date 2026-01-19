@@ -1,0 +1,40 @@
+<form [formGroup]="form" class="wizard-home" novalidate>
+	<fieldset class="wizard-home__fieldset">
+		<legend class="wizard-home__legend">{{ formLabel }}</legend>
+		<div class="wizard-home__description">{{ formDescription }}</div>
+		<div class="wizard-home__options">
+			@for (option of options; track option.value) {
+				<label class="wizard-home__option" [class.wizard-home__option--selected]="isSelected(option.value)">
+					<input
+						type="radio"
+						formControlName="preference"
+						class="wizard-home__option-input"
+						name="preference"
+						[value]="option.value"
+					/>
+					<div class="wizard-home__option-body">
+            <div class="wizard-home__card-icon-large">
+              <i class="modus-icons">
+                @if (option.value === 'include') {
+                  link
+                } @else {
+                  add_circle
+                }
+              </i>
+            </div>
+            <h3 class="wizard-home__option-title">{{ option.label }}</h3>
+            <p class="wizard-home__option-text">{{ option.description }}</p>
+            <div class="wizard-home__card-features">
+              @for (feature of option.features; track feature) {
+                <div class="wizard-home__feature-item">
+                  <i class="modus-icons wizard-home__feature-icon">check_circle</i>
+                  <span>{{ feature }}</span>
+                </div>
+              }
+            </div>
+					</div>
+				</label>
+			}
+		</div>
+	</fieldset>
+</form>

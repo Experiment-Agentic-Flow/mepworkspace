@@ -9,6 +9,7 @@ import { DistributorSummary } from '../models/responses/distributor-summary.mode
 import { CompanySummary } from '../models/responses/company-summary.model';
 import { CompanySearchResults } from '../models/responses/company-search-results.model';
 import * as env from '../../environments/environment';
+import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
 
 describe('AdminAssistStateService', () => {
   let mockDistributorSummary = {
@@ -56,11 +57,16 @@ describe('AdminAssistStateService', () => {
       },
     };
 
+    const loginOrchestrationFacadeStub = {
+      getUserProfile: jest.fn(),
+    }
+
     TestBed.configureTestingModule({
       providers: [
         AdminAssistStateService,
         { provide: AdminAssistFacade, useFactory: () => adminAssistFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub },
+        { provide: LoginOrchestrationFacade, useFactory: () => loginOrchestrationFacadeStub },
       ],
     });
   });
@@ -123,6 +129,15 @@ describe('AdminAssistStateService', () => {
     subject.isSearchDistributorBranchesFailure$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(action);
+  });
+
+   it('should call getUserProfile operation from AdminAssistFacade', () => {
+    const loginOrchestrationFacade = TestBed.inject(LoginOrchestrationFacade);
+    jest.spyOn(loginOrchestrationFacade, 'getUserProfile');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.getUserProfile();
+    expect(loginOrchestrationFacade.getUserProfile).toHaveBeenCalled();
   });
 
   it('should call getDistributorSummary operation from AdminAssistFacade', () => {
