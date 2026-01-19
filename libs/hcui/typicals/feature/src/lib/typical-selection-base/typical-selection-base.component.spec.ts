@@ -24,6 +24,8 @@ describe('TypicalSelectionBaseComponent', () => {
 
     fixture = TestBed.createComponent(TypicalSelectionBaseComponent);
     component = fixture.componentInstance;
+    // Set required inputs before detectChanges
+    fixture.componentRef.setInput('typicalListSourceString', 'test-source');
     fixture.detectChanges();
   });
 
@@ -32,13 +34,13 @@ describe('TypicalSelectionBaseComponent', () => {
   });
 
   it('should emit listItemClick with event payload', () => {
-    const payload = { itemData: { id: 1, itemDescription: 'foo' } } as any;
+    const payload = { itemData: { id: 1, itemDescription: 'foo' } };
     jest.spyOn(component.listItemClick, 'emit');
 
-    component.onListItemClick(payload);
+    component.onListItemClick(payload as any);
 
     expect(component.listItemClick.emit).toHaveBeenCalledTimes(1);
-    expect(component.listItemClick.emit).toHaveBeenCalledWith(payload);
+    expect(component.listItemClick.emit).toHaveBeenCalledWith(1);
   });
 
   it('should emit createTypicalClick when footer button handler is called', () => {
@@ -49,9 +51,11 @@ describe('TypicalSelectionBaseComponent', () => {
     expect(component.createTypicalClick.emit).toHaveBeenCalledTimes(1);
   });
 
-  it('should expose sensible defaults for inputs', () => {
-    expect(component.listClass).toBe('typical-list');
-    expect(component.createButtonId).toBe('createTypicalButton');
+  it('should have typicalListSourceString set from input', () => {
+    expect(component.typicalListSourceString).toBe('test-source');
+  });
+
+  it('should have default value for showListTooltip', () => {
     expect(component.showListTooltip).toBe(false);
   });
 });

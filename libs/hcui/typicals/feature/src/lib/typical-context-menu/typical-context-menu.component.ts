@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 import DataSource from 'devextreme/data/data_source';
@@ -15,9 +25,10 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   templateUrl: './typical-context-menu.component.html',
   styleUrls: ['./typical-context-menu.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TypicalSelectionBaseComponent],
 })
-export class TypicalContextMenuComponent{
+export class TypicalContextMenuComponent implements OnInit, AfterViewInit {
   private cdr = inject(ChangeDetectorRef);
   private typicalsService = inject(TypicalsService);
   private typicalsApiService = inject(TypicalsApi);
@@ -33,13 +44,15 @@ export class TypicalContextMenuComponent{
   ngAfterViewInit(): void {
     if (this.existingTypicalItems) {
       this.existingTypicalItems.load().then(() => {
+        // Manual change detection required: DevExtreme DataSource.load() executes
+        // outside Angular's zone, so changes won't be detected automatically with OnPush
         this.cdr.detectChanges();
       });
     }
   }
 
-  onItemClick(e: any): void {
-    this.typicalsApiService.addItemsToTypical(e.itemData.id.toString(), this.itemIdsToAdd);
+  onItemClick(e: number): void {
+    this.typicalsApiService.addItemsToTypical(e.toString(), this.itemIdsToAdd);
   }
 
   onCreateTypicalClick(): void {

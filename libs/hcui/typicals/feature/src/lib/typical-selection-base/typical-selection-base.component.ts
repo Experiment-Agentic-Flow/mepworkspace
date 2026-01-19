@@ -4,6 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/t
 import { DxListModule, DxTooltipModule } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { featureScopeFactory } from '../transloco.scope';
+import { ItemClickEvent } from 'devextreme/ui/list';
 
 /**
  * Reusable typical base component.
@@ -25,15 +26,13 @@ import { featureScopeFactory } from '../transloco.scope';
 })
 export class TypicalSelectionBaseComponent {
   @Input() dataSource?: DataSource;
-  @Input() listClass = 'typical-list';
+  @Input({ required: true }) typicalListSourceString!: string;
   @Input() showListTooltip = false;
-  @Input() typicalListSourceString = '';
-  @Input() createButtonId = 'createTypicalButton';
-  @Output() listItemClick = new EventEmitter<any>();
+  @Output() listItemClick = new EventEmitter<number>();
   @Output() createTypicalClick = new EventEmitter<void>();
 
-  onListItemClick(e: any): void {
-    this.listItemClick.emit(e);
+  onListItemClick(e: ItemClickEvent): void {
+    this.listItemClick.emit(e.itemData.id);
   }
 
   onCreateTypicalClick(): void {

@@ -4,7 +4,7 @@
   </div>
   <div [id]="'typical' + typicalListSourceString + 'Content'">
     <dx-list
-      [id]="listClass"
+      [id]="'list' + typicalListSourceString + 'Id'"
       [dataSource]="dataSource"
       [noDataText]="t('noTypicalToDisplay')"
       paginated="true"
@@ -33,7 +33,12 @@
     </dx-list>
   </div>
   <div [id]="'typical' + typicalListSourceString + 'Footer'">
-    <button [id]="createButtonId" class="theme-button-ghost" type="button" (click)="onCreateTypicalClick()">
+    <button
+      [id]="'btn' + typicalListSourceString + 'Id'"
+      class="theme-button-ghost"
+      type="button"
+      (click)="onCreateTypicalClick()"
+    >
       <span>{{ t('createTypical') }}</span>
     </button>
   </div>

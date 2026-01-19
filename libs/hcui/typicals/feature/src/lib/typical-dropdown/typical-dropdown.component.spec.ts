@@ -49,11 +49,10 @@ describe('TypicalDropdownComponent', () => {
     const typicalsApiMock = TestBed.inject(TypicalsApi) as jest.Mocked<TypicalsApi>;
     typicalsApiMock.addItemsToTypical = jest.fn();
     jest.spyOn(component.dropDownButton.instance, 'close');
-    
-    const event = { itemData: { id: 123 } };
+
     component.itemIdsToAdd = ['itemId1', 'itemId2'];
 
-    component.onItemClick(event);
+    component.onItemClick(123);
 
     expect(typicalsApiMock.addItemsToTypical).toHaveBeenCalledWith('123', ['itemId1', 'itemId2']);
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();

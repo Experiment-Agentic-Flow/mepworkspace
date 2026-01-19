@@ -55,7 +55,7 @@ describe('TypicalContextMenuComponent', () => {
     it('should load data and trigger change detection when existingTypicalItems is defined', fakeAsync(() => {
       component.existingTypicalItems = mockDataSource;
       const cdrSpy = jest.spyOn(component['cdr'], 'detectChanges');
-      
+
       component.ngAfterViewInit();
       tick();
 
@@ -76,14 +76,10 @@ describe('TypicalContextMenuComponent', () => {
     it('should call addItemsToTypical with typical id and itemIdsToAdd', () => {
       const mockTypicalsApi = TestBed.inject(TypicalsApi) as jest.Mocked<TypicalsApi>;
       mockTypicalsApi.addItemsToTypical = jest.fn();
-      
+
       component.itemIdsToAdd = ['item1', 'item2', 'item3'];
-      const event = {
-        itemData: { id: 123, name: 'Test Typical' },
-      };
 
-      component.onItemClick(event);
-
+      component.onItemClick(123);
       expect(mockTypicalsApi.addItemsToTypical).toHaveBeenCalledWith('123', ['item1', 'item2', 'item3']);
     });
   });
