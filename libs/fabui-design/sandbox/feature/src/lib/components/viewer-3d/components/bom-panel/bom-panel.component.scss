@@ -47,6 +47,34 @@ $danger-color: #da212c;
       white-space: nowrap;
     }
     
+    // Ensure badges are vertically centered and consistent height
+    modus-wc-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+      
+      // Target the inner span to ensure consistent alignment
+      ::ng-deep span.modus-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        vertical-align: middle;
+        
+        // Icon inside badge styling
+        i.modus-icons,
+        .badge-icon {
+          display: inline-flex;
+          align-items: center;
+          vertical-align: middle;
+          line-height: 1;
+          font-size: 12px;
+          margin-right: 4px;
+        }
+      }
+    }
+    
     .item-count-badge {
       display: inline-flex;
       align-items: center;
@@ -175,38 +203,6 @@ $danger-color: #da212c;
   button i {
     color: var(--modus-wc-color-primary, #0063a3) !important;
     font-size: 16px !important;
-  }
-}
-
-// Link Toolbar
-.link-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #e8f4fd 0%, #d4e8f7 100%);
-  border-bottom: 1px solid var(--modus-wc-color-primary, #0063a3);
-  flex-shrink: 0;
-  
-  .link-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--modus-wc-color-primary, #0063a3);
-    flex: 1;
-    
-    .modus-icons {
-      font-size: 18px;
-    }
-  }
-  
-  modus-wc-button {
-    --modus-wc-button-height: 1.75rem;
-    --modus-wc-button-min-height: 1.75rem;
-    --modus-wc-button-padding: 0.25rem 0.75rem;
-    font-size: 12px;
   }
 }
 

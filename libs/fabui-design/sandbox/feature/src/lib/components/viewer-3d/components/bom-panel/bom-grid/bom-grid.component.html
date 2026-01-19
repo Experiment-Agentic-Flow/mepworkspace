@@ -176,7 +176,8 @@
       (onRowClick)="onRowClick($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
       (onRowPrepared)="onRowPrepared($event)"
-      (onOptionChanged)="onGridOptionChanged($event)">
+      (onOptionChanged)="onGridOptionChanged($event)"
+      (onContentReady)="onContentReady($event)">
       
       <!-- Scrolling - Virtual Mode for large datasets -->
       <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
@@ -195,7 +196,10 @@
       
       <!-- Grouping -->
       <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
-      <dxo-group-panel [visible]="true"></dxo-group-panel>
+      <dxo-group-panel 
+        [visible]="true"
+        [allowColumnDragging]="true">
+      </dxo-group-panel>
       
       <!-- Paging -->
       <dxo-paging [pageSize]="pageSize"></dxo-paging>

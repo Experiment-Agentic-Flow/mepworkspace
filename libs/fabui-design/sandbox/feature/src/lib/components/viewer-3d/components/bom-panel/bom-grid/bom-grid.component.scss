@@ -1311,15 +1311,39 @@ $danger-color: #da212c;
         }
         
         .dx-group-panel-item {
-          padding: 2px 6px;
+          display: inline-flex;
+          align-items: center;
+          padding: 2px 8px 2px 10px;
           font-size: 11px;
           margin: 2px 4px;
+          border-radius: 12px;
+          background-color: var(--modus-wc-color-primary, #0063a3);
+          color: white;
           
           // Hide sort and filter indicators
           .dx-column-indicators,
           .dx-sort,
           .dx-header-filter {
             display: none !important;
+          }
+          
+          // Close button styling
+          .group-panel-close-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'modus-icons' !important;
+            opacity: 0.8;
+            transition: opacity 0.15s;
+            color: white;
+            line-height: 1;
+            
+            &:hover {
+              opacity: 1;
+            }
           }
         }
       }
@@ -1683,9 +1707,16 @@ $danger-color: #da212c;
         }
         
         .dx-group-panel-item {
-          padding: 2px 5px;
+          display: inline-flex;
+          align-items: center;
+          padding: 2px 6px 2px 8px;
           font-size: 10px;
           margin: 1px 3px;
+          
+          .group-panel-close-btn {
+            font-size: 12px;
+            margin-left: 4px;
+          }
         }
       }
     }
