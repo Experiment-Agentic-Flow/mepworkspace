@@ -1,12 +1,12 @@
-import { Component, signal, computed, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, signal, computed, effect, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ViewerIntegrationService, AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
+import { ViewerIntegrationService, AssemblyFacade, BomStateService, BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
-import { generateMockBOMData } from './bom-mock-data';
+import { getMockBOMData } from './bom-mock-database';
 
 // Cross-window communication message types
 type MessageType = 'BOM_SELECT' | 'BOM_HIGHLIGHT' | 'BOM_DATA' | 'VIEWER_READY' | 'DETACH_REQUEST' | 'ATTACH_REQUEST' | 'VIEWER_SELECTION' | 'BOM_ITEM_CLICKED';
@@ -33,6 +33,7 @@ interface WindowMessage {
 export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
   private assemblyFacade = inject(AssemblyFacade);
+  private bomStateService = inject(BomStateService);
   
   @ViewChild(BomImportWizardComponent) importWizard?: BomImportWizardComponent;
 
@@ -63,6 +64,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   dataLoadTime = signal<number>(0);
   itemCount = signal<number>(0);
   
+  // Debug toolbar (enabled in dev for testing viewer selection)
+  viewerSelectedElementIds = signal<string[]>([]);
+  
   // Detached window reference
   private detachedWindow: Window | null = null;
   private messageHandlerBound = this.handleMessage.bind(this);
@@ -73,11 +77,105 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     this.assemblyFacade.selectedElementIds$
       .pipe(takeUntilDestroyed())
       .subscribe(elementIds => {
+        console.log('📡 BomPanelComponent: Facade subscription fired', {
+          elementIdsCount: elementIds.length,
+          elementIds: elementIds.slice(0, 5),
+          autoSelectEnabled: this.autoSelectEnabled()
+        });
+        
+        // Track viewer selection for debug toolbar
+        this.viewerSelectedElementIds.set(elementIds);
+        
+        // Sync to BomStateService for cross-window communication
+        this.bomStateService.updateViewerSelection(elementIds);
+        
         if (this.autoSelectEnabled()) {
+          console.log('📡 BomPanelComponent: Calling onViewerSelectionChanged...');
           this.onViewerSelectionChanged(elementIds);
+        } else {
+          console.warn('📡 BomPanelComponent: autoSelectEnabled is FALSE, skipping onViewerSelectionChanged');
         }
       });
+    
+    // Subscribe to BomStateService selection changes (from other windows)
+    // This handles selection sync from detached windows
+    effect(() => {
+      const selectedIds = this.bomStateService.selectedItemIds();
+      const items = this.bomItems(); // Access bomItems to make effect reactive to data changes
+      
+      console.log('🔄 BomPanelComponent: Selection sync effect triggered', {
+        selectedIds: selectedIds.length,
+        bomItemsCount: items.length,
+        isDetached: this.isDetached()
+      });
+      
+      if (selectedIds.length > 0 && items.length > 0) {
+        const matchingItems = items.filter(item => selectedIds.includes(item.id));
+        console.log('🔄 BomPanelComponent: Matching items found', {
+          selectedIdsCount: selectedIds.length,
+          matchingItemsCount: matchingItems.length,
+          selectedIds: selectedIds.slice(0, 5)
+        });
+        
+        if (matchingItems.length > 0) {
+          this.selectedItems.set(matchingItems);
+        } else {
+          console.warn('⚠️ BomPanelComponent: No matching items found for selected IDs', {
+            selectedIds: selectedIds.slice(0, 10),
+            availableItemIds: items.slice(0, 5).map(i => i.id)
+          });
+        }
+      } else {
+        if (selectedIds.length === 0) {
+          console.log('🔄 BomPanelComponent: Clearing selection (no selected IDs)');
+          this.selectedItems.set([]);
+        } else if (items.length === 0) {
+          console.warn('⚠️ BomPanelComponent: BOM items not loaded yet, cannot apply selection', {
+            selectedIds: selectedIds.slice(0, 5)
+          });
+        }
+      }
+    }, { allowSignalWrites: true });
+    
+    // Subscribe to BomStateService viewer selection changes (from other windows)
+    // When viewer selection comes from another window, update BOM selection to match
+    effect(() => {
+      const viewerElementIds = this.bomStateService.viewerSelectedElementIds();
+      
+      // Always update local viewerSelectedElementIds for the debug counter
+      // This ensures the counter stays in sync across all windows
+      this.viewerSelectedElementIds.set(viewerElementIds);
+      
+      // Only process BOM selection if we're in a detached window (main window handles viewer selection via facade)
+      if (this.isDetached() && viewerElementIds.length > 0 && this.autoSelectEnabled()) {
+        const items = this.bomItems();
+        const matchingItems = items.filter(item => {
+          if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
+          return item.revitElementIds.some(id => viewerElementIds.includes(id));
+        });
+        
+        if (matchingItems.length > 0) {
+          this.selectedItems.set(matchingItems);
+          this.bomStateService.updateSelection(matchingItems.map(i => i.id));
+        }
+      } else if (this.isDetached() && viewerElementIds.length === 0) {
+        // Clear selection when viewer selection is cleared
+        this.selectedItems.set([]);
+        this.bomStateService.updateSelection([]);
+      }
+    }, { allowSignalWrites: true });
+    
+    // Subscribe to BomStateService grid state changes (from other windows)
+    // This syncs filter/sort changes across windows
+    // The computed signal gridStateFromService will react to changes automatically
   }
+  
+  // Computed signal for grid state (reactive binding for template)
+  gridStateFromService = computed(() => {
+    const state = this.bomStateService.gridState();
+    console.log('🔄 BomPanelComponent: Grid state computed', state);
+    return state;
+  });
   
   ngOnInit(): void {
     // Listen for messages from parent window (if detached) or child window (if parent)
@@ -88,6 +186,12 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isDetached.set(true);
       // Notify parent that we're ready
       window.opener.postMessage({ type: 'VIEWER_READY' }, '*');
+      
+      // Request current state from other windows via BomStateService
+      // This ensures we get the latest filters/selection when opening
+      setTimeout(() => {
+        this.bomStateService.requestState();
+      }, 500); // Small delay to ensure BroadcastChannel is ready
     }
     
     // Load initial BOM data
@@ -150,8 +254,8 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // }
   }
   
-  // Load BOM data
-  loadBOM(itemCount: number = 1000): void {
+  // Load BOM data from static mock database
+  loadBOM(_itemCount?: number): void {
     this.bomLoading.set(true);
     this.bomError.set(null);
     
@@ -160,7 +264,8 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // Simulate async loading
     setTimeout(() => {
       try {
-        const { items, workPackages, assemblies, spools } = generateMockBOMData(itemCount);
+        // Use static mock database for consistent data across all windows
+        const { items, workPackages, assemblies, spools } = getMockBOMData();
         
         this.bomItems.set(items);
         this.workPackages.set(workPackages);
@@ -168,6 +273,28 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         this.spools.set(spools);
         this.itemCount.set(items.length);
         this.dataLoadTime.set(Math.round(performance.now() - startTime));
+        
+        console.log('📦 BomPanelComponent: Loaded static mock data', {
+          itemCount: items.length,
+          firstItemId: items[0]?.id,
+          lastItemId: items[items.length - 1]?.id
+        });
+        
+        // After BOM loads, check if there's a pending selection from BomStateService
+        // This handles the case where selection broadcast arrived before data loaded
+        setTimeout(() => {
+          const selectedIds = this.bomStateService.selectedItemIds();
+          if (selectedIds.length > 0 && items.length > 0) {
+            const matchingItems = items.filter(item => selectedIds.includes(item.id));
+            if (matchingItems.length > 0) {
+              console.log('🔄 BomPanelComponent: Re-applying selection after BOM load', {
+                selectedIdsCount: selectedIds.length,
+                matchingItemsCount: matchingItems.length
+              });
+              this.selectedItems.set(matchingItems);
+            }
+          }
+        }, 100);
         
         this.bomLoading.set(false);
         
@@ -220,6 +347,10 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   onItemsSelected(items: BOMItem[]): void {
     this.selectedItems.set(items);
     
+    // Sync selection to BomStateService for cross-window communication
+    const itemIds = items.map(item => item.id);
+    this.bomStateService.updateSelection(itemIds);
+    
     // Collect all element IDs from selected items
     if (this.autoSelectEnabled() && items.length > 0) {
       const elementIds: string[] = [];
@@ -238,6 +369,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Toggle auto-select
   onAutoSelectToggled(enabled: boolean): void {
     this.autoSelectEnabled.set(enabled);
+  }
+  
+  // Handle grid state changes from BomGridComponent
+  onGridStateChanged(state: BOMGridFilterState): void {
+    console.log('📥 BomPanelComponent: Grid state changed from grid', state);
+    // Sync to BomStateService for cross-window communication
+    this.bomStateService.updateGridState(state);
   }
   
   // Handle export request
@@ -381,7 +519,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // Focus the new window
     this.detachedWindow.focus();
     
-    // Send initial data once window loads
+    // Broadcast full state to the new window via BomStateService
+    // The detached window will receive this via BroadcastChannel
+    setTimeout(() => {
+      this.bomStateService.broadcastFullState();
+    }, 500); // Small delay to ensure BroadcastChannel is ready in new window
+    
+    // Send initial data once window loads (legacy postMessage - keep for compatibility)
     this.detachedWindow.addEventListener('load', () => {
       console.log('📦 Sending BOM data to detached window');
       this.sendMessage('BOM_DATA', { 
@@ -597,11 +741,20 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Handle selection changes from the viewer
   private onViewerSelectionChanged(elementIds: string[]): void {
+    console.log('🔄 BomPanelComponent: onViewerSelectionChanged called', {
+      elementIdsCount: elementIds.length,
+      elementIds: elementIds.slice(0, 5),
+      isDetached: this.isDetached(),
+      autoSelectEnabled: this.autoSelectEnabled()
+    });
+    
     if (elementIds.length === 0) {
       // Clear BOM selection when viewer selection is cleared
+      console.log('🔄 BomPanelComponent: Clearing selection (empty elementIds)');
       this.selectedItems.set([]);
+      this.bomStateService.updateSelection([]);
       
-      // Forward to detached window if open
+      // Forward to detached window if open (legacy postMessage - keep for compatibility)
       if (this.detachedWindow && !this.detachedWindow.closed) {
         this.sendMessage('VIEWER_SELECTION', { elementIds: [] });
       }
@@ -610,26 +763,44 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     
     // Find BOM items that match the selected element IDs
     const items = this.bomItems();
+    console.log('🔄 BomPanelComponent: Searching for matching BOM items', {
+      bomItemsCount: items.length,
+      elementIdsCount: elementIds.length
+    });
+    
     const matchingItems = items.filter(item => {
       if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
       return item.revitElementIds.some(id => elementIds.includes(id));
     });
     
+    console.log('🔄 BomPanelComponent: Matching items found', {
+      matchingCount: matchingItems.length,
+      itemIds: matchingItems.map(i => i.id).slice(0, 5)
+    });
+    
     if (matchingItems.length > 0) {
       this.selectedItems.set(matchingItems);
+      const itemIds = matchingItems.map(i => i.id);
+      
+      console.log('📤 BomPanelComponent: Updating BomStateService with selection', {
+        itemIdsCount: itemIds.length,
+        itemIds: itemIds.slice(0, 5)
+      });
+      this.bomStateService.updateSelection(itemIds);
+      
       console.log(`🔄 Viewer selection synced to BOM: ${matchingItems.length} items selected`);
       
-      // Forward viewer selection to detached window if open
+      // Forward viewer selection to detached window if open (legacy postMessage - keep for compatibility)
       if (this.detachedWindow && !this.detachedWindow.closed) {
         this.sendMessage('VIEWER_SELECTION', { 
           elementIds,
-          itemIds: matchingItems.map(i => i.id),
+          itemIds,
         });
       }
     } else {
       console.log(`🔄 Viewer selection has no matching BOM items (${elementIds.length} elements selected)`);
       
-      // Still forward to detached window to clear selection there
+      // Still forward to detached window to clear selection there (legacy postMessage)
       if (this.detachedWindow && !this.detachedWindow.closed) {
         this.sendMessage('VIEWER_SELECTION', { elementIds });
       }
@@ -666,5 +837,139 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     }
+  }
+  
+  // ============================================================================
+  // Viewer Element Linking (for testing)
+  // ============================================================================
+  
+  /**
+   * Link currently selected viewer elements to currently selected BOM items
+   * This maps real 3D viewer element IDs to BOM items for testing the integration
+   */
+  linkViewerElementsToBomItems(): void {
+    const viewerElementIds = this.viewerSelectedElementIds();
+    const selectedBomItems = this.selectedItems();
+    
+    if (viewerElementIds.length === 0 || selectedBomItems.length === 0) {
+      console.warn('⚠️ Cannot link: Need both viewer elements and BOM items selected');
+      return;
+    }
+    
+    console.log('🔗 Linking viewer elements to BOM items', {
+      viewerElementIds,
+      bomItemIds: selectedBomItems.map(i => i.id)
+    });
+    
+    // Distribute viewer elements across selected BOM items
+    const elementsPerItem = Math.ceil(viewerElementIds.length / selectedBomItems.length);
+    
+    // Update each selected BOM item with viewer element IDs
+    const updatedItems = this.bomItems().map(item => {
+      const selectedIndex = selectedBomItems.findIndex(s => s.id === item.id);
+      if (selectedIndex === -1) {
+        return item; // Not selected, keep as is
+      }
+      
+      // Calculate which viewer elements go to this item
+      const startIdx = selectedIndex * elementsPerItem;
+      const endIdx = Math.min(startIdx + elementsPerItem, viewerElementIds.length);
+      const assignedElementIds = viewerElementIds.slice(startIdx, endIdx);
+      
+      console.log(`🔗 Assigning ${assignedElementIds.length} elements to ${item.partNumber}:`, assignedElementIds);
+      
+      return {
+        ...item,
+        revitElementIds: assignedElementIds
+      };
+    });
+    
+    // Update the BOM items
+    this.bomItems.set(updatedItems);
+    
+    // Clear selections after linking
+    this.selectedItems.set([]);
+    this.assemblyFacade.setSelectedElements([]);
+    
+    console.log('✅ Linked viewer elements to BOM items. Now select elements in the viewer to test!');
+    
+    // Show success feedback
+    alert(`Linked ${viewerElementIds.length} viewer elements to ${selectedBomItems.length} BOM items.\n\nNow try selecting elements in the 3D viewer - the matching BOM items should auto-select!`);
+  }
+  
+  /**
+   * Clear all selections (BOM and viewer)
+   */
+  clearAllSelections(): void {
+    this.selectedItems.set([]);
+    this.assemblyFacade.setSelectedElements([]);
+    this.bomStateService.updateSelection([]);
+    this.bomStateService.updateViewerSelection([]);
+    console.log('🧹 Cleared all selections');
+  }
+  
+  /**
+   * Simulate viewer selection using the revitElementIds from selected BOM items
+   * This allows testing the viewer-to-BOM sync without an actual 3D viewer
+   */
+  simulateViewerSelectionFromBom(): void {
+    const selectedBomItems = this.selectedItems();
+    
+    if (selectedBomItems.length === 0) {
+      console.warn('⚠️ No BOM items selected to simulate viewer selection');
+      return;
+    }
+    
+    // Collect all revitElementIds from selected BOM items
+    const elementIds: string[] = [];
+    selectedBomItems.forEach(item => {
+      if (item.revitElementIds && item.revitElementIds.length > 0) {
+        elementIds.push(...item.revitElementIds);
+      }
+    });
+    
+    if (elementIds.length === 0) {
+      console.warn('⚠️ Selected BOM items have no revitElementIds - cannot simulate viewer selection');
+      alert('Selected BOM items have no linked viewer elements.\n\nTry linking some viewer elements first, or select items that already have revitElementIds.');
+      return;
+    }
+    
+    console.log('🎯 Simulating viewer selection from BOM items', {
+      bomItemCount: selectedBomItems.length,
+      elementIds: elementIds,
+      bomItemIds: selectedBomItems.map(i => i.id),
+      autoSelectEnabled: this.autoSelectEnabled()
+    });
+    
+    // Store the item IDs we expect to be re-selected
+    const expectedItemIds = selectedBomItems.map(i => i.id);
+    
+    // Clear BOM selection first (so we can see the round-trip)
+    this.selectedItems.set([]);
+    this.bomStateService.updateSelection([]);
+    
+    console.log('🔄 Cleared BOM selection, now dispatching viewer selection...');
+    
+    // Dispatch to facade - this simulates the 3D viewer selection
+    // The subscription to assemblyFacade.selectedElementIds$ will pick this up
+    // and call onViewerSelectionChanged, which will re-select the matching BOM items
+    this.assemblyFacade.setSelectedElements(elementIds);
+    
+    // Check after a delay if selection happened
+    setTimeout(() => {
+      const currentSelection = this.selectedItems();
+      console.log('🔍 Post-simulation check:', {
+        expectedItemIds,
+        actualSelectedIds: currentSelection.map(i => i.id),
+        viewerElementIds: this.viewerSelectedElementIds(),
+        autoSelectEnabled: this.autoSelectEnabled()
+      });
+      
+      if (currentSelection.length === 0) {
+        console.warn('⚠️ Selection did not round-trip. Check if autoSelectEnabled is true.');
+      }
+    }, 500);
+    
+    console.log('✅ Simulated viewer selection dispatched');
   }
 }
