@@ -175,7 +175,8 @@
       keyExpr="id"
       (onRowClick)="onRowClick($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
-      (onRowPrepared)="onRowPrepared($event)">
+      (onRowPrepared)="onRowPrepared($event)"
+      (onOptionChanged)="onGridOptionChanged($event)">
       
       <!-- Scrolling - Virtual Mode for large datasets -->
       <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>

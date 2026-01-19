@@ -1,9 +1,10 @@
-import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, OnInit, ViewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
 import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
+import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -38,6 +39,28 @@ export class BomGridComponent implements OnInit {
   @Input() autoSelectEnabled = true;
   @Input() itemCount = 1000; // Current data load size
   
+  // External selection input (from parent component - for viewer selection sync)
+  private _externalSelectedItems: BOMItem[] = [];
+  @Input() set externalSelectedItems(value: BOMItem[]) {
+    console.log('📥 BomGridComponent: externalSelectedItems setter called', {
+      newCount: value.length,
+      newIds: value.map(i => i.id).slice(0, 5),
+      prevCount: this._externalSelectedItems.length,
+      prevIds: this._externalSelectedItems.map(i => i.id).slice(0, 5)
+    });
+    
+    if (JSON.stringify(value.map(i => i.id).sort()) !== JSON.stringify(this._externalSelectedItems.map(i => i.id).sort())) {
+      console.log('📥 BomGridComponent: Selection changed, applying...');
+      this._externalSelectedItems = value;
+      this.applyExternalSelection(value);
+    } else {
+      console.log('📥 BomGridComponent: Selection unchanged, skipping');
+    }
+  }
+  get externalSelectedItems(): BOMItem[] {
+    return this._externalSelectedItems;
+  }
+  
   // Outputs
   @Output() itemSelected = new EventEmitter<BOMItem>();
   @Output() itemsSelected = new EventEmitter<BOMItem[]>();
@@ -47,6 +70,35 @@ export class BomGridComponent implements OnInit {
   @Output() createWorkPackageRequested = new EventEmitter<BOMItem[]>();
   @Output() dataLoadCountChanged = new EventEmitter<number>();
   @Output() importRequested = new EventEmitter<void>();
+  @Output() gridStateChanged = new EventEmitter<BOMGridFilterState>();
+  
+  // Input for external grid state (from BomStateService)
+  private _gridState: BOMGridFilterState | null = null;
+  private _lastAppliedStateString: string = '';
+  
+  @Input() set gridState(value: BOMGridFilterState | null) {
+    if (!value) return;
+    
+    // Always apply if it's different from what we last applied
+    // Use a more reliable comparison that includes all fields
+    const valueString = JSON.stringify(value);
+    if (valueString !== this._lastAppliedStateString) {
+      console.log('🔄 BomGridComponent: Applying external grid state', {
+        new: value,
+        old: this._gridState,
+        reason: 'state changed'
+      });
+      this._gridState = value;
+      this._lastAppliedStateString = valueString;
+      this.applyGridState(value);
+    } else {
+      console.log('⏭️ BomGridComponent: Skipping external grid state (unchanged)', value);
+    }
+  }
+  
+  get gridState(): BOMGridFilterState | null {
+    return this._gridState;
+  }
   
   // State
   private _items = signal<BOMItem[]>([]);
@@ -59,8 +111,15 @@ export class BomGridComponent implements OnInit {
   filterStatus = signal<BOMItemStatus | 'all'>('all');
   toolbarCollapsed = signal<boolean>(false);
   
+  // DevExtreme sort state
+  private sortColumn = signal<string | null>(null);
+  private sortDirection = signal<'asc' | 'desc'>('asc');
+  
   // Selection state for reactivity
   selectionUpdateTrigger = signal<number>(0);
+  
+  // Track if we're applying external state (to avoid circular updates)
+  private isApplyingExternalState = false;
   
   // Grid configuration
   pageSize = 50;
@@ -360,6 +419,138 @@ export class BomGridComponent implements OnInit {
     if (saved !== null) {
       this.toolbarCollapsed.set(saved === 'true');
     }
+    
+    // Emit grid state changes whenever filters/sort change
+    effect(() => {
+      // Access all state signals to trigger effect
+      this.searchTerm();
+      this.groupBy();
+      this.filterCategory();
+      this.filterWorkPackage();
+      this.filterSpool();
+      this.filterStatus();
+      this.sortColumn();
+      this.sortDirection();
+      
+      // Only emit if not applying external state (avoid circular updates)
+      if (!this.isApplyingExternalState) {
+        this.emitGridState();
+      }
+    });
+  }
+  
+  /**
+   * Apply external selection (from viewer or parent component)
+   * Programmatically selects rows in DevExtreme grid
+   */
+  private applyExternalSelection(items: BOMItem[]): void {
+    if (!this.dataGrid?.instance) {
+      // Grid not ready yet, try again after a short delay
+      setTimeout(() => this.applyExternalSelection(items), 100);
+      return;
+    }
+    
+    const grid = this.dataGrid.instance;
+    
+    // Get current selection to avoid unnecessary updates
+    const currentSelectedKeys = grid.getSelectedRowKeys();
+    const newSelectedKeys = items.map(item => item.id);
+    
+    // Check if selection actually changed
+    const currentKeysSet = new Set(currentSelectedKeys);
+    const newKeysSet = new Set(newSelectedKeys);
+    const keysEqual = currentKeysSet.size === newKeysSet.size && 
+                      [...currentKeysSet].every(key => newKeysSet.has(key));
+    
+    if (keysEqual) {
+      console.log('⏭️ BomGridComponent: Selection unchanged, skipping update');
+      return;
+    }
+    
+    console.log('🔄 BomGridComponent: Applying external selection', {
+      itemCount: items.length,
+      itemIds: items.map(i => i.id).slice(0, 5)
+    });
+    
+    // Clear current selection
+    grid.clearSelection();
+    
+    // Select new rows
+    if (newSelectedKeys.length > 0) {
+      grid.selectRows(newSelectedKeys, false); // false = replace selection
+    }
+    
+    // Update local selectedItems signal to match
+    this.selectedItems.set(items);
+    this.selectionUpdateTrigger.update(v => v + 1);
+  }
+  
+  /**
+   * Emit current grid state to parent
+   */
+  private emitGridState(): void {
+    const state: BOMGridFilterState = {
+      searchTerm: this.searchTerm(),
+      groupBy: this.groupBy(),
+      filterCategory: this.filterCategory(),
+      filterWorkPackage: this.filterWorkPackage(),
+      filterSpool: this.filterSpool(),
+      filterStatus: this.filterStatus(),
+      sortColumn: this.sortColumn(),
+      sortDirection: this.sortDirection()
+    };
+    console.log('📤 BomGridComponent: Emitting grid state', state);
+    this.gridStateChanged.emit(state);
+  }
+  
+  /**
+   * Apply grid state from external source (BomStateService)
+   */
+  private applyGridState(state: BOMGridFilterState): void {
+    this.isApplyingExternalState = true;
+    
+    try {
+      console.log('🔧 BomGridComponent: Applying grid state fields', {
+        searchTerm: state.searchTerm,
+        groupBy: state.groupBy,
+        filterCategory: state.filterCategory,
+        currentGroupBy: this.groupBy()
+      });
+      
+      if (state.searchTerm !== undefined) this.searchTerm.set(state.searchTerm);
+      
+      // Always apply groupBy, even if it's 'none' - this ensures grouping is cleared
+      if (state.groupBy !== undefined) {
+        const currentGroupBy = this.groupBy();
+        this.groupBy.set(state.groupBy);
+        
+        // Always call applyGrouping to ensure visual state matches signal state
+        // applyGrouping() handles 'none' by clearing grouping
+        this.applyGrouping();
+        
+        console.log('🔧 BomGridComponent: GroupBy changed', {
+          from: currentGroupBy,
+          to: state.groupBy
+        });
+      }
+      
+      if (state.filterCategory !== undefined) this.filterCategory.set(state.filterCategory);
+      if (state.filterWorkPackage !== undefined) this.filterWorkPackage.set(state.filterWorkPackage);
+      if (state.filterSpool !== undefined) this.filterSpool.set(state.filterSpool);
+      if (state.filterStatus !== undefined) this.filterStatus.set(state.filterStatus);
+      if (state.sortColumn !== undefined) this.sortColumn.set(state.sortColumn);
+      if (state.sortDirection !== undefined) this.sortDirection.set(state.sortDirection);
+      
+      // Apply DevExtreme sort if available
+      if (this.dataGrid?.instance && state.sortColumn) {
+        this.dataGrid.instance.columnOption(state.sortColumn, 'sortOrder', state.sortDirection);
+      }
+    } finally {
+      // Small delay to ensure all signal updates have propagated
+      setTimeout(() => {
+        this.isApplyingExternalState = false;
+      }, 0);
+    }
   }
   
   // Toggle toolbar collapsed state
@@ -373,32 +564,57 @@ export class BomGridComponent implements OnInit {
   onSearchChange(event: any): void {
     const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
     this.searchTerm.set(value);
+    // State change will be emitted via effect in ngOnInit
   }
   
   onCategoryFilterChange(event: any): void {
     const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterCategory.set(value as BOMCategory | 'all');
+    // State change will be emitted via effect in ngOnInit
   }
   
   onWorkPackageFilterChange(event: any): void {
     const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterWorkPackage.set(value);
+    // State change will be emitted via effect in ngOnInit
   }
   
   onSpoolFilterChange(event: any): void {
     const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterSpool.set(value);
+    // State change will be emitted via effect in ngOnInit
   }
   
   onStatusFilterChange(event: any): void {
     const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'all';
     this.filterStatus.set(value as BOMItemStatus | 'all');
+    // State change will be emitted via effect in ngOnInit
   }
   
   onGroupByChange(event: any): void {
     const value = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? 'none';
     this.groupBy.set(value);
     this.applyGrouping();
+    // State change will be emitted via effect in ngOnInit
+  }
+  
+  /**
+   * Handle DevExtreme grid option changes (sorting, etc.)
+   */
+  onGridOptionChanged(e: any): void {
+    if (e.name === 'sorting') {
+      const sortInfo = e.value;
+      if (Array.isArray(sortInfo) && sortInfo.length > 0) {
+        // Take first sort column (DevExtreme supports multiple)
+        const firstSort = sortInfo[0];
+        this.sortColumn.set(firstSort.selector || null);
+        this.sortDirection.set(firstSort.desc ? 'desc' : 'asc');
+      } else {
+        this.sortColumn.set(null);
+        this.sortDirection.set('asc');
+      }
+      // State change will be emitted via effect in ngOnInit
+    }
   }
   
   onAutoSelectToggle(event?: any): void {

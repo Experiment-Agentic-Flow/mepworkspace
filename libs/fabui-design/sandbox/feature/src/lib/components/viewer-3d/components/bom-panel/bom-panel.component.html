@@ -4,6 +4,17 @@
   <div class="bom-panel-header">
     <div class="header-left">
       <h2 class="panel-title">Bill of Materials</h2>
+      @if (selectedItems().length > 0) {
+        <modus-wc-badge color="secondary" size="sm">
+          {{ selectedItems().length }} selected
+        </modus-wc-badge>
+      }
+      @if (viewerSelectedElementIds().length > 0) {
+        <modus-wc-badge color="primary" size="sm" title="Elements selected in 3D viewer">
+          <i class="modus-icons" style="font-size: 12px; margin-right: 4px;">3d_rotation</i>
+          {{ viewerSelectedElementIds().length }} in viewer
+        </modus-wc-badge>
+      }
     </div>
     <div class="header-actions">
       @if (!isDetached()) {
@@ -67,6 +78,48 @@
     </div>
   </div>
   
+  <!-- Selection Action Toolbar - shows when BOM items are selected -->
+  @if (selectedItems().length > 0 && !isDetached()) {
+    <div class="link-toolbar">
+      @if (viewerSelectedElementIds().length > 0) {
+        <!-- Link mode: both BOM and viewer have selections -->
+        <span class="link-info">
+          <i class="modus-icons">link</i>
+          Link {{ viewerSelectedElementIds().length }} viewer elements to {{ selectedItems().length }} BOM items?
+        </span>
+        <modus-wc-button 
+          size="sm" 
+          variant="filled" 
+          color="primary"
+          (buttonClick)="linkViewerElementsToBomItems()">
+          Link Selection
+        </modus-wc-button>
+      } @else {
+        <!-- Simulate mode: only BOM items selected -->
+        <span class="link-info">
+          <i class="modus-icons">3d_rotation</i>
+          {{ selectedItems().length }} BOM items selected
+        </span>
+        <modus-wc-button 
+          size="sm" 
+          variant="filled" 
+          color="primary"
+          title="Simulate selecting these items' elements in the 3D viewer"
+          (buttonClick)="simulateViewerSelectionFromBom()">
+          <i class="modus-icons" style="font-size: 14px; margin-right: 4px;">visibility</i>
+          Simulate Viewer Select
+        </modus-wc-button>
+      }
+      <modus-wc-button 
+        size="sm" 
+        variant="outlined" 
+        color="secondary"
+        (buttonClick)="clearAllSelections()">
+        Clear
+      </modus-wc-button>
+    </div>
+  }
+  
   <!-- Content -->
   <div class="bom-panel-content">
     @if (bomLoading()) {
@@ -89,6 +142,8 @@
         [spools]="spools()"
         [autoSelectEnabled]="autoSelectEnabled()"
         [itemCount]="itemCount()"
+        [gridState]="gridStateFromService()"
+        [externalSelectedItems]="selectedItems()"
         (itemSelected)="onItemSelected($event)"
         (itemsSelected)="onItemsSelected($event)"
         (autoSelectToggled)="onAutoSelectToggled($event)"
@@ -96,7 +151,8 @@
         (createAssemblyRequested)="onCreateAssemblyRequested($event)"
         (createWorkPackageRequested)="onCreateWorkPackageRequested($event)"
         (dataLoadCountChanged)="reloadWithCount($event)"
-        (importRequested)="openImportWizard()">
+        (importRequested)="openImportWizard()"
+        (gridStateChanged)="onGridStateChanged($event)">
       </fabui-bom-grid>
     }
   </div>
