@@ -287,6 +287,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract exportDrawings(drawingIds: string[], options: ExportDrawingOptions): Promise<void>;
 
+  abstract exportDrawingsAsFiles(drawingIds: string[], options: ExportDrawingOptions): Promise<File[]>;
+
   abstract cancelSelectionRectangle(rectangleId: string): void;
 
   abstract cancelAllSelectionRectangles(): void;
