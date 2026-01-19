@@ -490,14 +490,14 @@ AND the summary statistics update to reflect the filtered results
 
 ```gherkin
 GIVEN the BOM panel is open with items loaded
-AND the "Auto-Select" toggle is enabled (ON)
+AND the "Link to 3D" toggle is enabled (ON)
 AND items have associated Revit Element IDs
 WHEN I select one or more items in the BOM grid
 THEN the corresponding elements are highlighted in the 3D Viewer
 AND the Viewer selection count badge updates
 
 GIVEN the BOM panel is open
-AND the "Auto-Select" toggle is disabled (OFF)
+AND the "Link to 3D" toggle is disabled (OFF)
 WHEN I select items in the BOM grid
 THEN the corresponding elements are NOT highlighted in the 3D Viewer
 ```
