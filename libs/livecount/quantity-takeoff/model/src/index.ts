@@ -1,6 +1,5 @@
 export * from './lib/quantity-annotation-type';
 export * from './lib/quantity-takeoff-item';
-export * from './lib/quantity-takeoff-item-details';
 export * from './lib/quantity-takeoff-item-quantities';
 export * from './lib/quantity-takeoff-item-type';
 export * from './lib/quantity-takeoff-item-type-category';

@@ -1,3 +1,23 @@
-<div class="cost-allocation-container hasBreadcrumbs">
-  <!-- Content will be added here -->
+<div class="cost-allocation-container">
+  <as-split
+    direction="vertical"
+    unit="percent"
+    [useTransition]="true"
+    (dragEnd)="onDragEnd($event)"
+  >
+    <as-split-area id="costAllocationGridSplitArea" [order]="1">
+      <mep-cost-allocation-grid (itemCountChanged)="gridItemCount.set($event)"></mep-cost-allocation-grid>
+    </as-split-area>
+    @if (showBottomPanel()) {
+      <as-split-area
+        id="costAlocationBottomPanelSplit"
+        [size]="bottomPanelSize"
+        [order]="2"
+      >
+        <div id="costAlocationBottom">
+          CostAlocationBottom
+        </div>
+      </as-split-area>
+    }
+  </as-split>
 </div>

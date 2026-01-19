@@ -1,5 +1,6 @@
-mode: 'agent'
-tools: ['codebase']
+---
+agent: 'agent'
+tools: ['vscode/runCommand', 'read', 'search', 'nx-mcp-server/*', 'gitkraken/*', 'agent']
 description: 'Guide for reviewing current branch changes versus develop'
 ---
 

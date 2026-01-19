@@ -22,8 +22,9 @@ export class ProjectsEffects {
             });
           }),
           catchError((error) => {
-            const userMsg = 'Error retrieving projects - ' + error.error?.title;
-            this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // const userMsg = 'Error retrieving projects - ' + error.error?.title;
+            // this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
             return of(ProjectsActions.getProjectsFailure({ error }));
           })
         )
@@ -41,8 +42,9 @@ export class ProjectsEffects {
             return ProjectsActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
-            const userMsg = 'Error creating project - ' + error.error?.title;
-            this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // const userMsg = 'Error creating project - ' + error.error?.title;
+            // this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(ProjectsActions.createProjectFailure({ error }));
           })
         )
@@ -61,8 +63,9 @@ export class ProjectsEffects {
             return ProjectsActions.deleteProjectSuccess({ project: projectClone });
           }),
           catchError((error) => {
-            const userMsg = 'Error deleting project - ' + error.error?.title;
-            this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // const userMsg = 'Error deleting project - ' + error.error?.title;
+            // this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
             return of(ProjectsActions.deleteProjectFailure({ error }));
           })
         );

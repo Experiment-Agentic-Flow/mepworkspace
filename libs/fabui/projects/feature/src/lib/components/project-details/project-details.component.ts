@@ -5,12 +5,21 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui/projects/models';
 import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
   imports: [CommonModule, ProjectDetailsSidebarComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],

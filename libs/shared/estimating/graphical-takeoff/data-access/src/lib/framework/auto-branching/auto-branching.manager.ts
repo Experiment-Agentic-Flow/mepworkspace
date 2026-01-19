@@ -16,6 +16,7 @@ export type AutoBranchingRoutesInfo = {
     points: Point[];
     length: number;
     startPointCoords: Point;
+    distanceToPathway: number;
   }[][];
   endpointCoords: Point;
   pointer: Point;
@@ -31,39 +32,40 @@ export class AutoBranchingManager {
   readonly lengthTakeoffProcessor = inject(LengthTakeoffProcessor);
   readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
 
-  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer: Point) {
+  /*
+   * Connect multiple start points to a single endpoint using auto-branching logic
+   * @param startPointIds - Array of IDs for the start point annotations
+   * @param endpointId - ID of the endpoint annotation
+   * @param pointer - Optional pointer coordinates for UI auto routing branching display, if the pointer is not set then the connection is finalized immediately.
+   */
+  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
     const { startPointsCoords, endpointCoords, pathways, avoidanceAreas } = this.getGeometryDataFromAnnotations(
       endpointId,
       startPointIds
     );
 
-    const allRoutes = this.autoBranchingProcessor.generateRoutesPerStartPoints(
+    const { allRoutes, smallestDistanceRoutes } = this.autoBranchingProcessor.generateRoutesPerStartPoints(
       startPointsCoords,
       endpointCoords,
       pathways,
       avoidanceAreas
     );
-    const smallestDistanceRoutes = allRoutes.map((routesPerStartPoint) => {
-      return routesPerStartPoint.reduce((smallest, current) => {
-        // if the distance of the route from pathway and the direct orthogonal distance is almost the same, go with
-        // pathway route
-        const tolerance = 1;
-        const currentScore = current.length + (!current.pathwayId ? tolerance : 0);
-        const smallestScore = smallest.length + (!smallest.pathwayId ? tolerance : 0);
-        return currentScore < smallestScore ? current : smallest;
+
+    this.lengthTakeoffProcessor.createGroup(
+      smallestDistanceRoutes.map((x) => x.points),
+      'pending'
+    );
+
+    if (pointer) {
+      this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
+        allRoutes,
+        endpointCoords,
+        pointer,
+        defaultRouteType: this.readRouteType(smallestDistanceRoutes),
       });
-    });
-
-    smallestDistanceRoutes.forEach(({ points }) => {
-      this.lengthTakeoffProcessor.createGroup(points, 'pending');
-    });
-
-    this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
-      allRoutes,
-      endpointCoords,
-      pointer,
-      defaultRouteType: this.readRouteType(smallestDistanceRoutes),
-    });
+    } else {
+      this.lengthTakeoffProcessor.saveAnyPendingGroups();
+    }
   }
 
   private readRouteType(
@@ -72,6 +74,7 @@ export class AutoBranchingManager {
       points: Point[];
       length: number;
       startPointCoords: Point;
+      distanceToPathway: number;
     }[]
   ): AutoBranchingRoutesInfo['defaultRouteType'] {
     const firstPathwayId = routes[0].pathwayId;

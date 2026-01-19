@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
-import { Observable, Subscription } from "rxjs";
+import { Observable, Subscription, combineLatest } from "rxjs";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { DataTypeUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { AdjustmentMethod, ConversionUnitKey, CostType } from "@hcworkspace/ecui/shared/cost-types/model";
@@ -21,6 +22,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } fr
 import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { LabEqCrewDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
     selector: "item-form-cost-row",
@@ -48,6 +50,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
     public columnInfos: any[];
     public includeJcc = true;
+    public featureEnableRateTables = false;
     public dataEntryLogics: DataEntryLogic[];
     public dataEntryLogicBlocks: DataEntryLogic[][];
     public label: string;
@@ -58,7 +61,8 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     
     constructor(public itemService: CostLibraryItemService,
         private readonly translation: TranslocoService,
-        private readonly _snackbarService: SnackbarService) {
+        private readonly _snackbarService: SnackbarService,
+        private readonly featureFlagsApi: FeatureFlagsApi) {
         this.prodUnits = [{ id: ConversionUnitKey.TimePerQty, name: "Time/Qty" },
         { id: ConversionUnitKey.QtyPerTime, name: "Qty/Time" }];
         this.label = "";
@@ -66,12 +70,21 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         this.columnInfos = [];
         this.dataEntryLogics = [];
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+
+        combineLatest([
+            this.featureFlagsApi.flagsLoaded$,
+            this.featureFlagsApi.featureFlagData$
+        ]).pipe(takeUntilDestroyed()).subscribe(([flagsLoaded, data]) => {
+            if (flagsLoaded && data) {
+                this.featureEnableRateTables = data.Twine_LaborRateTables ?? false;
+            }
+        });
     }
 
     languageChanged() {
         ItemFormCostRowColumns.languageChanged(this.translation);
         if (this.itemRow)  {
-            this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow);
+            this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow, this.featureEnableRateTables);
 
             this.dataEntryLogics.forEach(del => {
                 const ci = this.columnInfos.find(ci => ci.fieldName == del.dataEntryInfo.fieldName);
@@ -149,7 +162,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             this.label += " (" + this.costItem.costCenter.name + ")";
     }
 
-    private updateIdForLogics(){
+    private updateIdForLogics() {
         this.dataEntryLogics.forEach(logic => {
             logic.id = this.generateElementId(logic.dataEntryInfo.fieldName);
         });
@@ -183,7 +196,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             this.costType = this.costItem.costType;
             //this.costCenter = this.costItem.costCenter;
 
-            this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow);
+            this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow, this.featureEnableRateTables);
             //this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
             this.setLabel();
@@ -317,12 +330,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             ? this.itemRow.collections.labEqLaborRateTables.filter(rt => rt.databaseId === labEqDatabaseId)
             : [];
 
-        if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName")) {
+        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName")) {
             const labEqRateTableNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableName"));
             labEqRateTableNameLogic.setUpLabEqRateTables(rateTablesThisDb);
         }
 
-        if (! logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName")) {
+        if (!logic || logic.dataEntryInfo.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName")) {
             const labEqRateTableColumnNameLogic = logic ?? this.dataEntryLogics.find(entry => entry.dataEntryInfo.fieldName === EstimateCostItem.nameof("labEqRateTableColumnName"));
             const rateTable = rateTablesThisDb.find(rt => rt.name == labEqRateTableName);
 
@@ -408,8 +421,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (fieldName === FieldPath.nameof<EstimateCostItem>("conversionUnit"))
                       recalcChanges.fieldName = FieldPath.nameof<EstimateCostItem>("flags");
                     
-                    if (this.isLabEqFieldName(fieldName))
+                    if (this.isLabEqFieldName(fieldName) && this.featureEnableRateTables) {
                       this.setUpLabEqRateTableAutoCompletes();
+                    }
 
                     this.fieldChanged.emit(recalcChanges);
                 }
@@ -736,6 +750,28 @@ export class ItemFormCostRowColumns {
 
   static mapCostTypesToColumnsCache = new Map<string, any[]>();
 
+  static cloneForNoRateTables(origColInfos: { fieldName: string; dataEntryMode: DataEntryMode }[]) {
+        const labeqFieldNames: string[] = [
+            EstimateCostItem.nameof("labEqDatabaseName"),
+            EstimateCostItem.nameof("labEqRateTableName"),
+            EstimateCostItem.nameof("labEqRateTableColumnName")
+        ];
+
+        const filtered = origColInfos
+            .filter(ci => !labeqFieldNames.includes(ci.fieldName))
+            .map(ci => ({ ...ci }));
+
+        const codeIndex = filtered.findIndex(ci => ci.fieldName === EstimateCostItem.nameof("code"));
+        if (codeIndex >= 0) {
+            filtered[codeIndex] = {
+                ...filtered[codeIndex],
+                dataEntryMode: DataEntryMode.TextInput
+            };
+        }
+
+        return filtered;
+    }
+
   static languageChanged(translation: TranslocoService) {
         ItemFormCostRowColumns.mapCostTypesToColumnsCache = new Map<string, any[]>();
 
@@ -748,7 +784,7 @@ export class ItemFormCostRowColumns {
     }
 
     // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
-    static getColumnInfosForCostType(translation: TranslocoService, costType: CostType, itemRow: ItemRow): any[] {//ColumnInfo[] {
+    static getColumnInfosForCostType(translation: TranslocoService, costType: CostType, itemRow: ItemRow, featureEnableRateTables: boolean): any[] {
         const isCostLibrary = itemRow.item instanceof CLItem;
         const columnInfoKey = isCostLibrary ? costType.code + "CostLibrary" : costType.code + "Estimate";
         let columnInfos = ItemFormCostRowColumns.mapCostTypesToColumnsCache.get(columnInfoKey);
@@ -764,19 +800,38 @@ export class ItemFormCostRowColumns {
             if (ItemFormCostRowColumns.isMaterialCostType(costType))
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibMat;
             else if (ItemFormCostRowColumns.isLaborCostType(costType))
-                genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibLabor;
+              genericColInfos = featureEnableRateTables
+                  ? ItemFormCostRowColumns.genericColInfosCostLibLabor
+                  : ItemFormCostRowColumns.genericColInfosCostLibLabor.filter(ci => ci.fieldName !== ItemFormCostRowComponent.selectCrewButtonFieldName);
             else if (ItemFormCostRowColumns.isEquipmentCostType(costType))
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibEquipment;
           } else {
               genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
-              if (ItemFormCostRowColumns.isMaterialCostType(costType))
-                  genericColInfos = ItemFormCostRowColumns.genericColInfosEstMat;
-              else if (ItemFormCostRowColumns.isEquipmentCostType(costType))
-                  genericColInfos = ItemFormCostRowColumns.genericColInfosEstEquipment;
-          }
+              switch (costType.costCategory) {
+                    case CostCategory.Labor:
+                        genericColInfos = featureEnableRateTables
+                            ? ItemFormCostRowColumns.genericColInfosEst
+                            : ItemFormCostRowColumns.cloneForNoRateTables(ItemFormCostRowColumns.genericColInfosEst);
+                        break;
+                    case CostCategory.Material:
+                        genericColInfos = ItemFormCostRowColumns.genericColInfosEstMat;
+                        break;
+                    case CostCategory.Equipment:
+                        genericColInfos = ItemFormCostRowColumns.genericColInfosEstEquipment;
+                        break;
+                    default:
+                        //Fallback to generic columns
+                        genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
+                        break;
+              }
+        }   
 
         columnInfos = [];
         for (const genericColInfo of genericColInfos) {
+            // If the feature flag is enabled, exclude the select crew button for labor cost type
+            if (!featureEnableRateTables && genericColInfo.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName) {
+                continue;
+            }
             const columnInfo = { fieldDisplayName: ""};
             let fieldName: string = genericColInfo.fieldName;
             

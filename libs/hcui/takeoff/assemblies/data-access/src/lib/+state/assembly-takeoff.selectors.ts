@@ -33,3 +33,22 @@ export const getIsAllAbsoluteAssembly = createSelector(
   (state: AssemblyTakeoffState) => state.isAllAbsoluteAssembly
 );
 
+export const getHasUnsavedChanges = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
+  return (
+    !!state.assemblyChanges &&
+    (Object.keys(state.assemblyChanges.headerUpdates).length > 0 ||
+      Object.keys(state.assemblyChanges.newComponents).length > 0 ||
+      Object.keys(state.assemblyChanges.componentUpdates).length > 0 ||
+      state.assemblyChanges.deletedComponentIds.length > 0)
+  );
+});
+
+export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
+  var result =
+    !!state.assemblyChanges &&
+    (!!state.assemblyChanges.headerUpdates?.description ||
+      Object.keys(state.assemblyChanges.newComponents).length > 0 ||
+      Object.keys(state.assemblyChanges.componentUpdates).length > 0 ||
+      state.assemblyChanges.deletedComponentIds.length > 0);
+    return result;
+});

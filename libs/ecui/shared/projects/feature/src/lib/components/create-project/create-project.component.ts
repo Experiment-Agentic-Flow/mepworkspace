@@ -660,12 +660,12 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     );
   }
 
-  public getInnerHtmlById(id: string): string {
-    let innerHtml = '???';
+  public getInnerTextById(id: string): string {
+    let innerText = '???';
     const element = document.getElementById(id);
-    if (element) innerHtml = element.innerHTML;
+    if (element) innerText = element.innerText;
 
-    return innerHtml;
+    return innerText;
   }
 
   tooltipArchitectCombo(noItemsMessage: string): string {
