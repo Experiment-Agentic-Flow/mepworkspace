@@ -196,6 +196,16 @@
   overflow-y: auto;
   overflow-x: hidden;
   animation: slideDown 0.2s ease;
+  min-width: 200px; // Ensure minimum width for readability
+  white-space: nowrap; // Prevent text wrapping in options
+  
+  // When using fixed positioning (set via inline styles), ensure proper display
+  &[style*="position: fixed"] {
+    z-index: 10001 !important; // Higher than side panel
+    min-width: 200px !important;
+    max-width: 400px !important;
+    white-space: nowrap !important;
+  }
 }
 
 @keyframes slideDown {

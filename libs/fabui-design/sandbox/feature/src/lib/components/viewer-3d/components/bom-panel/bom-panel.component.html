@@ -1,7 +1,8 @@
 <!-- Enhanced BOM Panel -->
 <div class="bom-panel">
-  <!-- Header -->
-  <div class="bom-panel-header">
+  <!-- Header - only show when showHeader is true (detached mode) -->
+  @if (showHeader) {
+    <div class="bom-panel-header">
     <div class="header-left">
       <h2 class="panel-title">Bill of Materials</h2>
       @if (selectedItems().length > 0) {
@@ -18,17 +19,6 @@
     </div>
     <div class="header-actions">
       @if (!isDetached()) {
-        <modus-wc-button 
-          class="header-btn" 
-          size="sm"
-          button-style="borderless"
-          variant="icon"
-          color="primary"
-          [attr.title]="panelLayout === 'side' ? 'Move to bottom' : 'Move to side'" 
-          (buttonClick)="toggleLayout()">
-          <i class="modus-icons">window_side_panel</i>
-        </modus-wc-button>
-        
         <modus-wc-button 
           class="header-btn" 
           size="sm"
@@ -77,7 +67,7 @@
       }
     </div>
   </div>
-  
+  }
   
   <!-- Content -->
   <div class="bom-panel-content">

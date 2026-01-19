@@ -255,70 +255,86 @@ export class ModusWcSelectComponent implements ControlValueAccessor, AfterViewIn
     const dropdown = this.dropdownMenu.nativeElement;
     const buttonRect = button.getBoundingClientRect();
     
-    // Check if any parent has overflow hidden/auto/scroll
-    // Start from host element to catch all containers (more reliable)
+    // Check if any parent has overflow hidden/auto/scroll or a transform
+    // (CSS transforms create a new containing block for fixed positioning)
     let parent: HTMLElement | null = this.elementRef.nativeElement.parentElement;
     let hasOverflowContainer = false;
-    const overflowParents: Array<{tag: string, class: string, id: string}> = [];
+    let transformedAncestor: HTMLElement | null = null;
     
-    // Check host element's parent chain first (most reliable)
+    // Check host element's parent chain
     while (parent && parent !== document.body) {
       const style = window.getComputedStyle(parent);
       const overflow = style.overflow + style.overflowY + style.overflowX;
+      const transform = style.transform;
+      
       if (overflow.includes('hidden') || overflow.includes('auto') || overflow.includes('scroll')) {
         hasOverflowContainer = true;
-        overflowParents.push({
-          tag: parent.tagName,
-          class: parent.className || '',
-          id: parent.id || ''
-        });
       }
+      
+      // Check for transform (including translateX(0), translateY(0), etc.)
+      // CSS transforms create a new containing block for position: fixed
+      if (transform && transform !== 'none' && !transformedAncestor) {
+        transformedAncestor = parent;
+      }
+      
       parent = parent.parentElement;
     }
     
-    // Also check button's parent chain as fallback
-    if (!hasOverflowContainer) {
-      parent = button.parentElement;
-      while (parent && parent !== document.body) {
-        const style = window.getComputedStyle(parent);
-        const overflow = style.overflow + style.overflowY + style.overflowX;
-        if (overflow.includes('hidden') || overflow.includes('auto') || overflow.includes('scroll')) {
-          hasOverflowContainer = true;
-          overflowParents.push({
-            tag: parent.tagName,
-            class: parent.className || '',
-            id: parent.id || ''
-          });
-          break;
-        }
-        parent = parent.parentElement;
-      }
-    }
-    
-    if (hasOverflowContainer) {
+    if (hasOverflowContainer || transformedAncestor) {
       // Use fixed positioning to escape overflow containers
       dropdown.style.position = 'fixed';
-      dropdown.style.top = `${buttonRect.bottom + 4}px`;
-      dropdown.style.left = `${buttonRect.left}px`;
-      dropdown.style.width = `${buttonRect.width}px`;
-      dropdown.style.right = 'auto';
-      dropdown.style.zIndex = '10000';
+      dropdown.style.zIndex = '10001'; // Higher than side panel (z-index: 5-99)
       
-      // Ensure dropdown doesn't go off-screen
+      // If there's a transformed ancestor, position: fixed is relative to it
+      // So we need to calculate position relative to that ancestor
+      let top = buttonRect.bottom + 4;
+      let left = buttonRect.left;
+      
+      if (transformedAncestor) {
+        // When inside a transformed element, fixed positioning is relative to that element
+        // We need to calculate the position relative to the transformed ancestor
+        const ancestorRect = transformedAncestor.getBoundingClientRect();
+        
+        // Calculate the offset from the transformed ancestor
+        top = buttonRect.bottom - ancestorRect.top + 4;
+        left = buttonRect.left - ancestorRect.left;
+      }
+      
+      dropdown.style.top = `${top}px`;
+      dropdown.style.left = `${left}px`;
+      
+      // Use min-width to ensure dropdown is at least as wide as button, but can expand
+      dropdown.style.width = `${Math.max(buttonRect.width, 200)}px`; // Minimum 200px width
+      dropdown.style.minWidth = `${buttonRect.width}px`; // At least button width
+      dropdown.style.maxWidth = '400px'; // Maximum width to prevent excessive expansion
+      dropdown.style.right = 'auto';
+      
+      // Ensure dropdown doesn't go off-screen (use viewport coords for this check)
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
-      const dropdownRight = buttonRect.left + buttonRect.width;
-      const estimatedDropdownHeight = Math.min(300, this.filteredOptions().length * 40 + 16); // Estimate height
+      const estimatedDropdownHeight = Math.min(300, this.filteredOptions().length * 40 + 16);
       const dropdownBottom = buttonRect.bottom + 4 + estimatedDropdownHeight;
+      const dropdownWidth = Math.max(buttonRect.width, 200);
+      const dropdownRight = buttonRect.left + dropdownWidth;
       
       // Adjust if dropdown would go off right edge
-      if (dropdownRight > viewportWidth) {
-        dropdown.style.left = `${Math.max(0, viewportWidth - buttonRect.width)}px`;
+      if (dropdownRight > viewportWidth - 16) {
+        if (transformedAncestor) {
+          const ancestorRect = transformedAncestor.getBoundingClientRect();
+          dropdown.style.left = `${Math.max(16, viewportWidth - dropdownWidth - 16) - ancestorRect.left}px`;
+        } else {
+          dropdown.style.left = `${Math.max(16, viewportWidth - dropdownWidth - 16)}px`;
+        }
       }
       
       // Adjust if dropdown would go off bottom edge (flip upward)
       if (dropdownBottom > viewportHeight && buttonRect.top > estimatedDropdownHeight) {
-        dropdown.style.top = `${buttonRect.top - estimatedDropdownHeight - 4}px`;
+        if (transformedAncestor) {
+          const ancestorRect = transformedAncestor.getBoundingClientRect();
+          dropdown.style.top = `${buttonRect.top - ancestorRect.top - estimatedDropdownHeight - 4}px`;
+        } else {
+          dropdown.style.top = `${buttonRect.top - estimatedDropdownHeight - 4}px`;
+        }
       }
     } else {
       // Use absolute positioning (default) - reset any fixed positioning

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode } from '@hcworkspace/fabui-design/ui-components';
 import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
+import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -17,7 +18,8 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
     CommonModule,
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
-    ModelPanelContentComponent
+    ModelPanelContentComponent,
+    BomPanelComponent
   ],
   template: `
     <!-- Sliding unit containing panel + toolbar -->
@@ -47,12 +49,21 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
             (closed)="onPanelClosed()"
             (layoutChanged)="onLayoutChanged($event)"
             (resizeChanged)="onResizeChanged($event)">
-            <fabui-model-panel-content
-              #content
-              [activeView]="activeView()"
-              (closeRequested)="onCloseRequested()"
-              (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
-              (projectSelected)="projectSelected.emit($event)" />
+            @if (activeView() !== 'bom') {
+              <fabui-model-panel-content
+                #content
+                [activeView]="activeView()"
+                (closeRequested)="onCloseRequested()"
+                (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
+                (projectSelected)="projectSelected.emit($event)" />
+            } @else {
+              <fabui-bom-panel
+                #bomPanel
+                [panelLayout]="'side'"
+                [showHeader]="false"
+                (panelDetached)="onBomDetached()"
+                (closeRequested)="onCloseRequested()" />
+            }
           </modus-wc-side-panel>
         }
       </div>
@@ -188,6 +199,7 @@ import { ModelPanelContentComponent } from './model-panel-content/model-panel-co
 })
 export class ModelPanelComponent implements AfterViewInit {
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
+  @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
   
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
@@ -210,7 +222,7 @@ export class ModelPanelComponent implements AfterViewInit {
   isClosing = signal<boolean>(false);
   
   // Active view state
-  activeView = signal<'models' | 'assemblies' | 'workPackages' | 'filters'>('models');
+  activeView = signal<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom'>('models');
   
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(374);
@@ -237,6 +249,7 @@ export class ModelPanelComponent implements AfterViewInit {
   projectSelected = output<any>();
   layoutChanged = output<PanelPosition>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
+  bomDetached = output<void>(); // Emitted when BOM panel is detached
 
   // Panel title based on active view
   panelTitle = computed(() => {
@@ -245,11 +258,12 @@ export class ModelPanelComponent implements AfterViewInit {
       case 'assemblies': return 'Assemblies';
       case 'workPackages': return 'Work Packages';
       case 'filters': return 'Filters';
+      case 'bom': return 'Bill of Materials';
       default: return 'Project Data';
     }
   });
 
-  // Toolbar items - Project Data, Assemblies (Spools), Work Packages, and Filters buttons
+  // Toolbar items - Project Data, Assemblies (Spools), Work Packages, Filters, and BOM buttons
   toolbarItems = computed<FloatingToolbarItem[]>(() => [
     {
       id: 'master-data',
@@ -278,18 +292,47 @@ export class ModelPanelComponent implements AfterViewInit {
       label: 'Filters',
       tooltip: 'Filters',
       active: this.isOpen() && this.activeView() === 'filters'
+    },
+    {
+      id: 'bom',
+      icon: 'clipboard_planning',
+      label: 'Bill of Materials',
+      tooltip: 'Bill of Materials',
+      active: this.isOpen() && this.activeView() === 'bom'
     }
   ]);
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
-    return [
-      {
-        icon: 'close',
-        title: 'Close panel',
-        action: () => this.close()
-      }
-    ];
+    const actions: SidePanelHeaderAction[] = [];
+    
+    // For BOM view, add detach and refresh buttons
+    if (this.activeView() === 'bom' && this.bomComponent && !this.bomComponent.isDetached()) {
+      actions.push({
+        icon: 'window_dock_undock',
+        title: 'Open in new window',
+        action: () => {
+          this.bomComponent?.detachPanel();
+        }
+      });
+      
+      actions.push({
+        icon: 'refresh',
+        title: 'Refresh',
+        action: () => {
+          this.bomComponent?.loadBOM();
+        }
+      });
+    }
+    
+    // Always add close button
+    actions.push({
+      icon: 'close',
+      title: 'Close panel',
+      action: () => this.close()
+    });
+    
+    return actions;
   });
 
   /**
@@ -353,6 +396,15 @@ export class ModelPanelComponent implements AfterViewInit {
   }
 
   /**
+   * Handle BOM panel detach
+   */
+  onBomDetached(): void {
+    this.bomDetached.emit();
+    // Close the panel when BOM is detached
+    this.close();
+  }
+
+  /**
    * Handle layout changed from SidePanel
    */
   onLayoutChanged(layout: PanelPosition): void {
@@ -405,6 +457,14 @@ export class ModelPanelComponent implements AfterViewInit {
         this.close();
       } else {
         this.activeView.set('filters');
+        this.open();
+      }
+    } else if (item.id === 'bom') {
+      // If already open and showing BOM, close it; otherwise open and switch to BOM
+      if (this.isOpen() && this.activeView() === 'bom') {
+        this.close();
+      } else {
+        this.activeView.set('bom');
         this.open();
       }
     }

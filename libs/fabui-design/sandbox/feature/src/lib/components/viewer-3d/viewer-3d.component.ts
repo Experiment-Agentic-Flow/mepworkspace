@@ -3,9 +3,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
-import { BomPanelComponent } from './components/bom-panel/bom-panel.component';
 import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -17,7 +15,7 @@ import {
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, ModusWcSidePanelComponent, BomPanelComponent, ModusWcFloatingToolbarComponent],
+  imports: [CommonModule, ModelPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -32,7 +30,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
-  @ViewChild(ModusWcSidePanelComponent) bomPanel?: ModusWcSidePanelComponent;
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -48,10 +45,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // For now, defaults to Imperial (US standard for fabrication industry)
   // User can change units in the viewer settings panel, which will persist in localStorage
   currentProjectUnit = signal<string>('Imperial');
-  
-  // BOM panel state
-  bomPanelOpen = signal<boolean>(false);
-  bomPanelLayout = signal<PanelPosition>('right');
   
   // Track model panel width and open state for layout purposes
   modelPanelWidth = signal<number>(374); // Default width matches panel defaultWidth
@@ -69,26 +62,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     }
     return margin;
   });
-  
-  // Top-right toolbar items (BOM button only)
-  topRightToolbarItems = computed<FloatingToolbarItem[]>(() => [
-    {
-      id: 'clipboard-planning',
-      icon: 'clipboard_planning',
-      label: 'Bill of Materials',
-      tooltip: 'Bill of Materials',
-      active: this.bomPanelOpen()
-    }
-  ]);
-  
-  /**
-   * Handle top-right toolbar item click
-   */
-  onTopRightToolbarItemClick(item: FloatingToolbarItem): void {
-    if (item.id === 'clipboard-planning') {
-      this.onBomButtonClick();
-    }
-  }
   
   // Track viewer background color based on theme
   // Updated dynamically via ngAfterViewInit by reading CSS variable
@@ -295,16 +268,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     if (!this.show3DViewer()) {
       return;
     }
-    
-    // Load saved BOM panel layout preference and map old values
-    const savedLayout = localStorage.getItem('bom-panel-layout') as 'side' | 'bottom' | null;
-    if (savedLayout) {
-      // Map old 'side' to 'right', keep 'bottom' as is
-      const mappedLayout: PanelPosition = savedLayout === 'side' ? 'right' : 'bottom';
-      this.bomPanelLayout.set(mappedLayout);
-      // Update localStorage with new value
-      localStorage.setItem('bom-panel-layout', mappedLayout);
-    }
   }
   
   ngAfterViewInit(): void {
@@ -510,48 +473,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   onLayersButtonClick(): void {
     this.modelPanel?.toggle();
   }
-  
-  onBomButtonClick(): void {
-    this.bomPanelOpen.update(v => !v);
-  }
 
   onModelPanelResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {
     if (event.width) {
       this.modelPanelWidth.set(event.width);
     }
-  }
-  
-  onBomLayoutToggled(layout: PanelPosition): void {
-    this.bomPanelLayout.set(layout);
-    // Update localStorage with new layout (keep both keys for compatibility)
-    // Save layout preference - map PanelPosition to 'side' | 'bottom' for BomPanelComponent
-    const bomLayout = layout === 'right' || layout === 'left' ? 'side' : 'bottom';
-    localStorage.setItem('bom-panel-layout', bomLayout);
-    localStorage.setItem('modus-panel-bom-panel-layout', layout);
-  }
-  
-  onBomResizeChanged(event: { width?: number; height?: number; layout: PanelPosition }): void {
-    // Update viewer dimensions based on panel resize
-    // The viewer-main-area will automatically adjust due to flexbox and absolute positioning
-    // This handler can be used for any additional viewer resize logic if needed
-    if (this.viewerInstance && typeof this.viewerInstance.resize === 'function') {
-      // Trigger viewer resize if available
-      setTimeout(() => {
-        try {
-          this.viewerInstance.resize();
-        } catch (error) {
-          // Viewer resize not available or failed, ignore
-        }
-      }, 0);
-    }
-  }
-  
-  onBomPanelLayoutToggled(layout: 'side' | 'bottom'): void {
-    // Map BomPanelComponent's 'side' | 'bottom' to PanelPosition
-    const panelPosition: PanelPosition = layout === 'side' ? 'right' : 'bottom';
-    this.bomPanelLayout.set(panelPosition);
-    // Update localStorage
-    localStorage.setItem('bom-panel-layout', layout);
   }
 
   onAssembliesButtonClick(): void {
