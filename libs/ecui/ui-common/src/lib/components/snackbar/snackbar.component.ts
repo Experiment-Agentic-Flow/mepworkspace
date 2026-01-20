@@ -19,7 +19,6 @@ import { TranslocoPipe } from "@jsverse/transloco";
 export class SnackbarComponent implements OnInit {
     // Mainly for auto test
     @Input() id = "snackbar";
-    private spreadsheetDisplayed = false;
     private timerId: number;
 
     constructor(readonly service: SnackbarService, private router: Router) {
@@ -32,12 +31,6 @@ export class SnackbarComponent implements OnInit {
         router.events
             .pipe(filter(event => event instanceof NavigationStart))
             .subscribe((event: NavigationStart) => {
-                if (event.url.startsWith("/estimates/") || event.url.startsWith("/labor/ratetables/")) {
-                    this.spreadsheetDisplayed = true;
-                } else {
-                    this.spreadsheetDisplayed = false;
-                }
-                
                 // Hide when router switches, and clear entry in a central way
                 // TODO: Delayed calls like those from banner
                 if (this.service.entry && event.url.indexOf(this.service.entry.caller) === -1) {
@@ -50,7 +43,6 @@ export class SnackbarComponent implements OnInit {
     ngOnInit() {
         //The navigation event is not triggered when the page is refreshed
         const currentUrl = window.location.href;
-        this.spreadsheetDisplayed = currentUrl.includes('/estimates/') || currentUrl.includes('/labor/ratetables/');
     }
 
     // User clicks UNDO, RETRY, etc
@@ -89,10 +81,5 @@ export class SnackbarComponent implements OnInit {
         if (this.timerId)
             window.clearTimeout(this.timerId);
         this.timerId = undefined;
-    }
-
-    get heightFromBottom(): string {
-        //Use % in order to be responsive on any screen size
-        return this.spreadsheetDisplayed ? "14%" : "3.7%";
     }
 }
