@@ -45,18 +45,20 @@ export function adminAssistReducer(
       return {
         ...state,
         companySearchRequest: action.request,
-        companySearchResults: undefined
+        companySearchResults: null
       };
 
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranchesSuccess:
       return {
         ...state,
+        companySearchRequest: null,
         companySearchResults: action.companySearchResults
       };
 
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranchesFailure:
       return {
         ...state,
+        companySearchRequest: null,
         companySearchResults: null
       };
       

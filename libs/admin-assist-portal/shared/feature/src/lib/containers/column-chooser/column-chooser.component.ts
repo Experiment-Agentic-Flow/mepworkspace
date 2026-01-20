@@ -20,7 +20,9 @@ export class ColumnChooserComponent implements OnInit {
   isOpen: boolean = false;
   showToolTip: boolean = false;
   sections: Array<SectionModel> = new Array<SectionModel>();
-  mepGrid: MEPGridComponent
+  mepGrid: MEPGridComponent;
+
+  constructor() {}
 
   ngOnInit(): void {
     this.openModalEvent.subscribe((event) => {
