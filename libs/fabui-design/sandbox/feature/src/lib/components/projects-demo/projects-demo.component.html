@@ -115,6 +115,8 @@
         [filteredCount]="filteredCount()"
         [viewMode]="viewMode()"
         [showViewToggle]="showViewToggle"
+        [filterPanelOpenInput]="filterPanelOpen()"
+        [externalActiveFilterCount]="activeFilterCount()"
         (filterChange)="onFilterChange($event)"
         (viewModeChange)="onViewModeChange($event)"
         (sortChange)="onSortChange($event)"

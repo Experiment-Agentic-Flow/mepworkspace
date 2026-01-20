@@ -45,6 +45,7 @@ export interface FloatingToolbarItem {
   disabled?: boolean;
   active?: boolean;
   divider?: boolean;
+  badge?: number; // Optional badge count indicator
 }
 
 export type ToolbarPosition = 'top-left' | 'top-center' | 'top-right' | 

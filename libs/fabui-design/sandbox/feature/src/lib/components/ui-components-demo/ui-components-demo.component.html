@@ -84,6 +84,24 @@
     </div>
 
     <div class="demo-group">
+      <h3>Indicator</h3>
+      <p class="demo-description">Use the <code>indicator</code> property to show a green dot indicator (e.g., for active filters)</p>
+      <div class="button-row">
+        <modus-wc-button color="primary" variant="outlined" size="md" [indicator]="true">
+          <i class="modus-icons">filter</i>
+          Filters Active
+        </modus-wc-button>
+        <modus-wc-button color="tertiary" variant="outlined" size="md" [indicator]="true" iconOnly="true" ariaLabel="Filters">
+          <i class="modus-icons">filter</i>
+        </modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" [indicator]="true">
+          <i class="modus-icons">notifications</i>
+          Notifications
+        </modus-wc-button>
+      </div>
+    </div>
+
+    <div class="demo-group">
       <p><strong>Button clicks:</strong> {{ buttonClickCount() }}</p>
     </div>
   </div>

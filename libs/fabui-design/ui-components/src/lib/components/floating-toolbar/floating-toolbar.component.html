@@ -17,7 +17,13 @@
       (click)="onItemClick(item)"
       (keydown)="onKeyDown($event, item)">
       
-      <modus-wc-icon [name]="item.icon" [size]="compact() ? 'sm' : 'md'"></modus-wc-icon>
+      <div class="icon-wrapper" [class.filter-has-active]="item.id === 'filters' && item.badge !== undefined && item.badge > 0">
+        <modus-wc-icon [name]="item.icon" [size]="compact() ? 'sm' : 'md'"></modus-wc-icon>
+        
+        @if (item.badge !== undefined && item.badge > 0 && item.id !== 'filters') {
+          <span class="toolbar-badge">{{ item.badge }}</span>
+        }
+      </div>
       
       @if (showLabels()) {
         <span class="item-label">{{ item.label }}</span>

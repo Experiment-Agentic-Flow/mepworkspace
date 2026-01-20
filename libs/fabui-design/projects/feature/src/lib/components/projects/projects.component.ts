@@ -173,6 +173,20 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.filteredProjects().length;
   }
 
+  // Computed signal for active filter count (for badge indicator)
+  activeFilterCount = computed(() => {
+    let count = 0;
+    // Count search term
+    if (this.searchTerm() && this.searchTerm().trim().length > 0) count++;
+    // Count hide completed
+    if (this.hideCompleted()) count++;
+    // Count status filter (if not 'all')
+    if (this.selectedStatus() && this.selectedStatus() !== 'all') count++;
+    // Count priority filter (if not 'all')
+    if (this.selectedPriority() && this.selectedPriority() !== 'all') count++;
+    return count;
+  });
+
   // Stats computed properties
   get activeProjectsCount(): number {
     // Count active projects from the current loaded projects

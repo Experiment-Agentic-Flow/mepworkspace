@@ -57,14 +57,10 @@
       [variant]="filterPanelOpen() ? 'fill' : 'outlined'"
       [color]="filterPanelOpen() ? 'primary' : 'tertiary'"
       size="md"
+      [indicator]="activeFilterCount() > 0"
       ariaLabel="More Filters"
       (buttonClick)="onFilterButtonClick()">
       <i class="modus-icons">filter</i>
-      @if (activeFilterCount() > 0) {
-        <modus-wc-badge color="primary" size="small" style="margin-left: 8px;">
-          {{ activeFilterCount() }}
-        </modus-wc-badge>
-      }
     </modus-wc-button>
 
     <!-- Clear All Filters Button -->

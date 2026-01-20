@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, input, InputSignal, output, ViewChild } from '@angular/core';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
+import { Component, ElementRef, HostListener, input, InputSignal, output, ViewChild, computed } from '@angular/core';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface SelectOption {
   value: string;
@@ -21,8 +21,18 @@ export class ProjectListFilterComponent {
   searchTerm: InputSignal<string> = input.required<string>();
   sortBy: InputSignal<string> = input.required<string>();
   hideCompleted: InputSignal<boolean> = input.required<boolean>();
+  selectedStatus: InputSignal<string> = input<string>('all');
+  selectedPriority: InputSignal<string> = input<string>('all');
+  activeFilterCount: InputSignal<number> = input<number>(0);
   totalProjects: InputSignal<number> = input.required<number>();
   filteredCount: InputSignal<number> = input.required<number>();
+  
+  // Computed: Check if filters are active (either explicit count or filtered differs from total)
+  hasActiveFilters = computed(() => {
+    const explicitCount = this.activeFilterCount();
+    const hasFiltering = this.filteredCount() < this.totalProjects() && this.totalProjects() > 0;
+    return explicitCount > 0 || hasFiltering;
+  });
   showSortDropdown: InputSignal<boolean> = input.required<boolean>();
   sortOptions: InputSignal<SelectOption[]> = input.required<SelectOption[]>();
 

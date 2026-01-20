@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal, Signal } from '@angular/core';
 import {
   Project,
   ProjectPriority,
@@ -53,6 +53,8 @@ export class ProjectsFilterComponent {
   readonly filteredCount = input.required<number>();
   readonly viewMode = input.required<'grid' | 'list' | 'table'>();
   readonly showViewToggle = input<boolean>(true);
+  readonly filterPanelOpenInput = input<boolean>(false); // Input for filter panel open state from parent
+  readonly externalActiveFilterCount = input<number>(0); // Input for active filter count from parent
   
   // Outputs to parent
   readonly filterChange = output<ProjectsFilterState>();
@@ -78,13 +80,20 @@ export class ProjectsFilterComponent {
   
   // UI state signals
   showFilterPanel = signal(false);
-  filterPanelOpen = signal(false);
+  
+  // Computed filter panel open state (uses input from parent if provided, otherwise local)
+  filterPanelOpen = computed(() => this.filterPanelOpenInput());
   
   // Output for filter panel toggle
   readonly filterPanelToggle = output<void>();
   
-  // Computed signal for active filter count
+  // Computed signal for active filter count (uses external count if provided, otherwise local)
   activeFilterCount = computed(() => {
+    // If external count is provided, use it
+    const external = this.externalActiveFilterCount();
+    if (external > 0) return external;
+    
+    // Otherwise compute from local state
     let count = 0;
     if (this.searchTerm()) count++;
     if (this.selectedStatus() !== 'all') count++;

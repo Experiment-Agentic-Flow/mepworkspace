@@ -194,6 +194,71 @@
     align-items: center;
     justify-content: center;
   }
+  
+  .icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    &.filter-has-active::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--modus-wc-color-success, #1e8e5e);
+      border-radius: 50%;
+      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      z-index: 2;
+      pointer-events: none;
+    }
+  }
+  
+  .toolbar-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    background-color: var(--modus-wc-color-primary, #0063a3);
+    color: var(--modus-wc-color-base-100, #fff);
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    
+    // Ensure badge is visible even when item is active
+    .toolbar-item.active & {
+      background-color: var(--modus-wc-color-primary-dark, #004d7a);
+    }
+  }
+  
+  // Filter indicator dot (green circle) - shown when filters are active
+  .toolbar-item.filter-has-active {
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--modus-wc-color-success, #1e8e5e);
+      border-radius: 50%;
+      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      z-index: 2;
+    }
+  }
 }
 
 .toolbar-divider {
@@ -259,6 +324,21 @@
   
   .item-label {
     color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+  }
+  
+  .toolbar-badge {
+    background-color: var(--modus-wc-color-primary-light, #4da6ff);
+    color: var(--modus-wc-color-base-100, #fff);
+    
+    .toolbar-item.active & {
+      background-color: var(--modus-wc-color-primary, #0063a3);
+    }
+  }
+  
+  .icon-wrapper.filter-has-active::after {
+    .toolbar-item.active & {
+      border-color: var(--modus-wc-color-base-page, #f9fafb);
+    }
   }
   
   .floating-toolbar.docked {
