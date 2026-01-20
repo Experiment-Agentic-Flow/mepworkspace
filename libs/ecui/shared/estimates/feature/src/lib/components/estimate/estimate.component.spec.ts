@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -403,7 +404,8 @@ export async function estCompBeforeEachAsync() {
       LabEqTradeServiceStub.provide(),
       CrewServiceStub.provide(),
       RateTableServiceStub.provide(),
-    ],
+        provideZoneChangeDetection()
+      ],
   }).compileComponents();
 }
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { WbsHierarchyTableComponent, WbsMoreKeys } from './wbs-table.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -110,6 +111,7 @@ describe('WbsHierarchyTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
