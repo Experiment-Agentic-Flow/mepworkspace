@@ -101,7 +101,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/projects/projects-page.component').then(
+      import('@hcworkspace/fabui-design/projects/feature').then(
         (m) => m.ProjectsPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -119,7 +119,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/create',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/create-project-wizard/create-project-wizard-page.component').then(
+      import('@hcworkspace/fabui-design/projects/feature').then(
         (m) => m.CreateProjectWizardPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -138,7 +138,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:slug',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/project-details/project-details.component').then(
+      import('@hcworkspace/fabui-design/projects/feature').then(
         (m) => m.ProjectDetailsComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -156,7 +156,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:slug/settings',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/project-settings/project-settings.component').then(
+      import('@hcworkspace/fabui-design/projects/feature').then(
         (m) => m.ProjectSettingsComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -174,7 +174,7 @@ export const appRoutes: Route[] = [
   {
     path: 'settings',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/settings/settings-page.component').then(
+      import('@hcworkspace/fabui-design/settings/feature').then(
         (m) => m.SettingsPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -192,7 +192,7 @@ export const appRoutes: Route[] = [
   {
     path: 'viewer-3d',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
+      import('@hcworkspace/fabui-design/viewer-3d/feature').then(
         (m) => m.Viewer3dPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -210,7 +210,7 @@ export const appRoutes: Route[] = [
   {
     path: 'dev/viewer-3d',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
+      import('@hcworkspace/fabui-design/viewer-3d/feature').then(
         (m) => m.Viewer3dPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -228,138 +228,7 @@ export const appRoutes: Route[] = [
   {
     path: 'dev/ui-components',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo.component').then(
-        (m) => m.UiComponentsDemoComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  // Legacy sandbox routes - kept for backward compatibility
-  {
-    path: 'sandbox/projects/create',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/create-project-wizard/create-project-wizard-page.component').then(
-        (m) => m.CreateProjectWizardPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    canDeactivate: [canDeactivate],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  // Legacy sandbox routes - kept for backward compatibility
-  {
-    path: 'sandbox/projects',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/projects/projects-page.component').then(
-        (m) => m.ProjectsPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/projects/:slug',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/project-details/project-details.component').then(
-        (m) => m.ProjectDetailsComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/projects/:slug/settings',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/project-settings/project-settings.component').then(
-        (m) => m.ProjectSettingsComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  // Legacy sandbox routes - kept for backward compatibility
-  {
-    path: 'sandbox/settings',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/settings/settings-page.component').then(
-        (m) => m.SettingsPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  // Legacy sandbox routes - kept for backward compatibility
-  {
-    path: 'sandbox/viewer-3d',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
-        (m) => m.Viewer3dPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/ui-components',
-    loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/ui-components-demo/ui-components-demo.component').then(
+      import('@hcworkspace/fabui-design/shared/feature').then(
         (m) => m.UiComponentsDemoComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
@@ -377,7 +246,7 @@ export const appRoutes: Route[] = [
   {
     path: 'bom-detached',
     loadComponent: () =>
-      import('libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-detached-page/bom-detached-page.component').then(
+      import('@hcworkspace/fabui-design/viewer-3d/feature').then(
         (m) => m.BomDetachedPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],

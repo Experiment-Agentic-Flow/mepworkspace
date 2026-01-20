@@ -1,12 +1,10 @@
 <div class="project-details-container">
   <!-- Loading Overlay (always in DOM, controlled by visibility) -->
- <!-- @if (loading()) {
-    <div class="loading-container">
-      <modus-wc-progress [indeterminate]="true"></modus-wc-progress>
-      <p>Loading projects...</p>
-    </div>
-  } -->
-
+  <div class="page-loading" [class.visible]="loading() && !project()">
+    <div class="spinner"></div>
+    <p>Loading project...</p>
+  </div>
+  
   <!-- Error State -->
   @if (error() && !loading()) {
     <div class="page-error">
@@ -16,30 +14,1250 @@
       </modus-wc-button>
     </div>
   }
-
+  
   <!-- Main Content (always in DOM, controlled by visibility) -->
   @if (project(); as proj) {
     <div class="content-container" [class.hidden]="loading() && !project()">
       <!-- Content Wrapper (Left Column) -->
       <div class="content-wrapper">
-        <!-- Fixed Header Container -->
-        <div class="fixed-header-container">
-          <fabui-project-details-header
-            [projectName]="proj.name"
-            (backClicked)="onBackToProjects()"
-            (settingsClicked)="onNavigateToSettings()">
-          </fabui-project-details-header>
-        </div>
 
-        <!-- Scrollable Content Area -->
-        <div class="scrollable-content">
-          <!-- Project Details Main Content -->
-          <!-- Content will be added here as features are implemented -->
+      <!-- Fixed Header Container -->
+      <div class="fixed-header-container">
+      <!-- Page Header with Integrated Breadcrumb -->
+      <div class="page-header">
+        <div class="header-content">
+          <div class="header-title-section">
+            <!-- Back Button -->
+            <button 
+              class="back-button"
+              aria-label="Back to Projects"
+              (click)="onBackToProjects()">
+              <i class="modus-icons">arrow_back</i>
+            </button>
+            
+            <!-- Title -->
+            <div>
+              <h1 class="page-title">{{ proj.name }}</h1>
+              <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
+            </div>
+          </div>
+          
+          <!-- Settings Button -->
+          <div class="header-actions">
+            <button 
+              class="settings-button"
+              aria-label="Project Settings"
+              (click)="onNavigateToSettings()">
+              <i class="modus-icons">settings</i>
+            </button>
+          </div>
         </div>
       </div>
 
+            <!-- Tabs -->
+            <div class="tabs-container">
+              <div class="tabs">
+                <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Tab -->
+                @if (showCorsaViews()) {
+                  <button 
+                    class="tab" 
+                    [class.active]="activeTab() === 'corsa-views'" 
+                    (click)="onTabChange('corsa-views')">
+                    Corsa Views
+                  </button>
+                }
+                
+                <!-- Corsa_ProjectDetails_FilesTab: Files Tab -->
+                @if (showFilesTab()) {
+                  <button 
+                    class="tab" 
+                    [class.active]="activeTab() === 'files'" 
+                    (click)="onTabChange('files')">
+                    Files
+                  </button>
+                }
+                
+                <!-- Work Packages Tab -->
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'work-packages'" 
+                  (click)="onTabChange('work-packages')">
+                  Work Packages
+                </button>
+                
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'activity'" 
+                  (click)="onTabChange('activity')">
+                  Activity
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Toolbar for Files Tab -->
+      @if (activeTab() === 'files' && showFilesTab()) {
+        <div class="filter-toolbar">
+          <div class="filter-toolbar-main">
+            <!-- File Type Multi-Select Filter (always visible) -->
+            <div class="custom-dropdown">
+              <button 
+                type="button" 
+                class="filter-dropdown-trigger" 
+                (click)="toggleFileTypeDropdown()">
+                <i class="modus-icons trigger-icon">description</i>
+                <span class="trigger-label">{{ getFileTypeFilterLabel() }}</span>
+                <i class="modus-icons expand-icon">
+                  @if (showFileTypeDropdown()) {
+                    expand_less
+                  } @else {
+                    expand_more
+                  }
+                </i>
+              </button>
+              @if (showFileTypeDropdown()) {
+                <div class="dropdown-menu file-type-dropdown">
+                  @for (option of fileTypeOptions; track option.value) {
+                    <label class="dropdown-checkbox-item">
+                      <input 
+                        type="checkbox" 
+                        [checked]="isFileTypeSelected(option.value)"
+                        (change)="toggleFileType(option.value)"
+                      />
+                      <span class="checkbox-label">{{ option.label }}</span>
+                    </label>
+                  }
+                  @if (selectedFileTypes().length > 0) {
+                    <div class="dropdown-divider"></div>
+                    <button 
+                      type="button"
+                      class="dropdown-action" 
+                      (click)="clearFileTypeFilters()">
+                      Clear All
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- File Count (always visible) -->
+            <span class="count-text">{{ filteredFilesCount() }} of {{ totalFilesCount() }} files</span>
+
+            <!-- Spacer -->
+            <div style="flex: 1;"></div>
+            
+            <!-- Selection actions (shown when files are selected) -->
+            @if (selectedFilesInFilesTab() > 0) {
+              <div class="selection-actions">
+                <!-- Open 3D Models button (only show if 3D models are selected) -->
+          @if (selected3DModels() > 0) {
+            <modus-wc-button 
+              variant="fill" 
+              color="success" 
+              size="sm"
+              (buttonClick)="onLoadSelectedModelsIn3D()">
+              <i class="modus-icons">cube</i>
+              Open {{ selected3DModels() }} in 3D
+            </modus-wc-button>
+          }
+                
+                <!-- Open Documents in Reader button (only show if documents are selected) -->
+                @if (selectedDocuments() > 0) {
+                  <modus-wc-button 
+                    variant="outlined" 
+                    color="success" 
+                    size="sm"
+                    (buttonClick)="onOpenSelectedDocumentsInReader()">
+                    <i class="modus-icons">file</i>
+                    Open {{ selectedDocuments() }} in Reader
+                  </modus-wc-button>
+                }
+                
+                <!-- Clear Selection button -->
+                <modus-wc-button 
+                  variant="outlined" 
+                  color="secondary" 
+                  size="sm"
+                  (buttonClick)="onClearFileSelections()">
+                  Clear Selection
+                </modus-wc-button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Scrollable Content Area -->
+    <div class="scrollable-content">
+      <!-- Corsa Views Tab -->
+      <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
+      @if (activeTab() === 'corsa-views' && showCorsaViews()) {
+        <div class="corsa-views-section">
+          <div class="section-header">
+            <div class="header-left">
+              <i class="modus-icons section-icon">view_in_ar</i>
+              <h2 class="section-title">Corsa Views</h2>
+              <fabui-count-badge [count]="corsaViews().length" color="primary"></fabui-count-badge>
+            </div>
+            <modus-wc-button 
+              variant="outlined" 
+              color="primary" 
+              size="sm"
+              (buttonClick)="onCreateNewView()">
+              <i class="modus-icons">add</i>
+              New View
+            </modus-wc-button>
+          </div>
+
+          <!-- Loading Skeletons -->
+          @if (loading()) {
+            <div class="corsa-views-grid">
+              @for (i of [1, 2, 3, 4]; track i) {
+                <div class="corsa-view-card skeleton-card">
+                  <!-- Badges Skeleton - Top Right -->
+                  <div class="view-badges">
+                    <div class="skeleton skeleton-badge"></div>
+                    <div class="skeleton skeleton-badge"></div>
+                  </div>
+                  
+                  <!-- Card Header Skeleton -->
+                  <div class="view-card-header">
+                    <div class="skeleton skeleton-title"></div>
+                  </div>
+                  
+                  <!-- Model Thumbnails Skeleton -->
+                  <div class="view-thumbnails">
+                    @for (j of [1, 2, 3]; track j) {
+                      <div class="thumbnail-item">
+                        <div class="skeleton skeleton-thumbnail"></div>
+                        <div class="skeleton skeleton-label"></div>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- View Footer Skeleton -->
+                  <div class="view-footer">
+                    <div class="skeleton skeleton-date"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          
+          <!-- Actual Content -->
+          @if (!loading()) {
+            <div class="corsa-views-grid">
+              @for (view of corsaViews(); track view.id) {
+                <div 
+                  class="corsa-view-card"
+                  (click)="onCorsaViewClick(view)">
+                  
+                  <!-- Badges - Top Right -->
+                  <div class="view-badges">
+                    <fabui-count-badge [count]="view.modelIds.length" suffix="Models" color="primary"></fabui-count-badge>
+                    <fabui-count-badge [count]="view.workPackageCount" suffix="WP" color="secondary"></fabui-count-badge>
+                  </div>
+                  
+                  <!-- Card Header with Title -->
+                  <div class="view-card-header">
+                    <h3 class="view-name">{{ view.name }}</h3>
+                  </div>
+                  
+                  <!-- Model Thumbnails Grid (max 3 visible + more indicator) -->
+                  <div class="view-thumbnails">
+                    @for (modelName of getVisibleModels(view); track modelName) {
+                      <div class="thumbnail-item">
+                        <div class="thumbnail-preview">
+                          <i class="modus-icons">cube</i>
+                        </div>
+                        <span class="thumbnail-label">{{ modelName }}</span>
+                      </div>
+                    }
+                    @if (hasMoreModels(view)) {
+                      <div class="thumbnail-item more-models">
+                        <div class="thumbnail-preview">
+                          <span class="more-count">+{{ getAdditionalModelCount(view) }}</span>
+                        </div>
+                        <span class="thumbnail-label">More models</span>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- View Footer -->
+                  <div class="view-footer">
+                    <span class="view-date">Modified {{ formatDate(view.lastModified) }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Files Tab -->
+      <!-- Corsa_ProjectDetails_FilesTab: Files Content -->
+      @if (activeTab() === 'files' && showFilesTab()) {
+        <div class="files-section">
+          <!-- Files Accordions -->
+          @for (source of fileSources(); track source.name) {
+            <div class="file-source-accordion">
+              <!-- Accordion Header -->
+              <div class="accordion-header" (click)="toggleAccordion(source.name)">
+                <div class="accordion-header-left">
+                  @if (source.expanded) {
+                    <i class="modus-icons accordion-icon">expand_less</i>
+                  } @else {
+                    <i class="modus-icons accordion-icon">expand_more</i>
+                  }
+                  <i class="modus-icons source-icon">folder</i>
+                  <i class="modus-icons source-brand-icon" aria-hidden="true">cloud</i>
+                  <h3 class="accordion-title">{{ source.displayName }}</h3>
+                  <span class="item-count">
+                    {{ source.files.length }} files, {{ source.folders.length }} folders
+                  </span>
+                </div>
+                <div class="accordion-header-right" (click)="$event.stopPropagation()">
+                  <modus-wc-button 
+                    variant="outlined" 
+                    color="primary" 
+                    size="sm"
+                    (buttonClick)="onImportFromSource(source.name)">
+                    <i class="modus-icons">upload</i>
+                    {{ source.buttonText }}
+                  </modus-wc-button>
+                </div>
+              </div>
+
+              <!-- Accordion Content -->
+              @if (source.expanded) {
+                <div class="accordion-content">
+                  @let items = getFilteredItems(source);
+                  
+                  <!-- View Toggle and Breadcrumbs for this source (always visible) -->
+                  <div class="source-view-controls">
+                    <!-- Breadcrumbs (always visible, showing home icon at root) -->
+                    <div class="breadcrumb-nav">
+                      <button 
+                        type="button" 
+                        class="breadcrumb-item" 
+                        [class.active]="!isInSource(source.name)"
+                        (click)="onBreadcrumbClick(-1, source.name)">
+                        <i class="modus-icons">home</i>
+                      </button>
+                      @for (crumb of getBreadcrumbs(source.name); track crumb.id; let idx = $index) {
+                        <i class="modus-icons breadcrumb-separator">chevron_right</i>
+                        <button 
+                          type="button" 
+                          class="breadcrumb-item"
+                          [class.active]="idx === getBreadcrumbs(source.name).length - 1"
+                          (click)="onBreadcrumbClick(idx, source.name)">
+                          {{ crumb.name }}
+                        </button>
+                      }
+                    </div>
+                    
+                    <!-- Spacer -->
+                    <div style="flex: 1;"></div>
+                    
+                    <!-- View Toggle (always visible when feature flag enabled) -->
+                    @if (showViewToggle()) {
+                      <div class="view-toggle-group">
+                        <modus-wc-button
+                          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+                          color="tertiary"
+                          size="sm"
+                          ariaLabel="Grid view"
+                          (buttonClick)="viewMode.set('grid')">
+                          <i class="modus-icons">view_grid</i>
+                        </modus-wc-button>
+                        <modus-wc-button
+                          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+                          color="tertiary"
+                          size="sm"
+                          ariaLabel="List view"
+                          (buttonClick)="viewMode.set('list')">
+                          <i class="modus-icons">view_list</i>
+                        </modus-wc-button>
+                      </div>
+                    }
+                  </div>
+                  
+                  @if (items.folders.length === 0 && items.files.length === 0) {
+                    <div class="empty-state-small">
+                      <i class="modus-icons">folder_open</i>
+                      <p>No files or folders found</p>
+                    </div>
+                  } @else {
+
+                    <!-- Grid/List View for Files and Folders -->
+                    <!-- Folders Section -->
+                    @if (items.folders.length > 0) {
+                      <div class="folders-section">
+                        <div class="files-grid folders-grid" [class.list-view]="viewMode() === 'list'">
+                          @for (folder of items.folders; track folder.id) {
+                            <div 
+                              class="file-card folder-card" 
+                              (click)="onFolderClick(folder, source.name)">
+                              <!-- Folder Icon -->
+                              <div class="folder-icon">
+                                <i class="modus-icons">folder_closed</i>
+                              </div>
+                              
+                              <!-- Folder Content -->
+                              <div class="folder-info">
+                                <h3 class="folder-name">{{ folder.name }}</h3>
+                                <div class="folder-details">
+                                  <span class="folder-count">{{ folder.itemCount }} items</span>
+                                  <span class="folder-separator">•</span>
+                                  <span class="folder-date">{{ formatDate(folder.uploadDate) }}</span>
+                                </div>
+                              </div>
+                              
+                              <!-- Navigation Arrow -->
+                              <div class="folder-nav-arrow">
+                                <i class="modus-icons">arrow_forward</i>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                    
+                    <!-- Files Section -->
+                    @if (items.files.length > 0) {
+                      <div class="files-section-content">
+                        <div class="files-grid" [class.list-view]="viewMode() === 'list'">
+                          @for (file of items.files; track file.id) {
+                            <div 
+                              class="file-card model-card" 
+                              [class.selected]="file.selected"
+                              (click)="onFilesTabFileClick(file, source.name)">
+                              
+                              <!-- File Thumbnail with Gradient -->
+                              <div class="model-thumbnail">
+                                <div class="thumbnail-overlay">
+                                  <i class="modus-icons">{{ getFileIcon(file.type) }}</i>
+                                </div>
+                                <!-- Type Badge - Left Side -->
+                                <div class="card-badges">
+                                  <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
+                                </div>
+                                <!-- Selection Indicator - Top Right -->
+                                @if (file.selected) {
+                                  <div class="selection-indicator">
+                                    <i class="modus-icons">check_circle</i>
+                                  </div>
+                                }
+                              </div>
+
+                              <!-- File Content -->
+                              <div class="model-content">
+                                <h3 class="model-title">{{ file.name }}</h3>
+                                <p class="model-description">{{ file.version || 'Latest version' }}</p>
+
+                                <!-- Metadata -->
+                                <div class="model-meta">
+                                  <div class="meta-item">
+                                    <i class="modus-icons">person</i>
+                                    <span>{{ file.uploadedBy }}</span>
+                                  </div>
+                                  <div class="meta-item">
+                                    <i class="modus-icons">calendar_today</i>
+                                    <span>{{ formatDate(file.uploadDate) }}</span>
+                                  </div>
+                                  <div class="meta-item">
+                                    <i class="modus-icons">insert_drive_file</i>
+                                    <span>{{ formatFileSize(file.size) }}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <!-- Badge on Right (List View Only) -->
+                              <div class="list-badges">
+                                <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Work Packages Tab -->
+      @if (activeTab() === 'work-packages') {
+        <div class="work-packages-section">
+          <!-- Section Header -->
+          <div class="section-header">
+            <div class="header-left">
+              <i class="modus-icons section-icon">work</i>
+              <h2 class="section-title">Work Packages</h2>
+              <fabui-count-badge [count]="workPackages().length" color="primary"></fabui-count-badge>
+            </div>
+            <modus-wc-button 
+              variant="outlined" 
+              color="primary" 
+              size="sm"
+              (buttonClick)="onCreateWorkPackage()">
+              <i class="modus-icons">add</i>
+              New Work Package
+            </modus-wc-button>
+          </div>
+
+          <!-- Summary Section -->
+          <div class="wp-summary-section">
+            <div class="summary-header">
+              <i class="modus-icons">bar_chart</i>
+              <h3>Summary</h3>
+            </div>
+            <div class="stats-grid">
+              <!-- Total Assemblies Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon assemblies">
+                    <i class="modus-icons">group_items</i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalAllAssemblies() }}</div>
+                    <div class="stat-label">Total Assemblies</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Completed Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon completion">
+                    <i class="modus-icons">check_circle</i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalCompletedAssemblies() }}</div>
+                    <div class="stat-label">Complete</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Assigned Assemblies Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon active">
+                    <i class="modus-icons">visibility_on</i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalAssignedAssemblies() }}</div>
+                    <div class="stat-label">Assigned</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Unassigned Assemblies Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon warning">
+                    <i class="modus-icons">visibility_off</i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalUnassignedAssemblies() }}</div>
+                    <div class="stat-label">Unassigned</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overall Progress Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon progress">
+                    <i class="modus-icons">flag_finish</i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ overallProgressPercent() }}%</div>
+                    <div class="stat-label">Progress</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Work Package Status Breakdown -->
+            <div class="status-breakdown">
+              <div class="breakdown-header">
+                <span class="breakdown-label">Work Package Status:</span>
+              </div>
+              <div class="status-chips">
+                <fabui-status-chip status="complete" [count]="wpStatusCounts().Complete"></fabui-status-chip>
+                <fabui-status-chip status="in-review" [count]="wpStatusCounts()['In Review']"></fabui-status-chip>
+                <fabui-status-chip status="in-progress" [count]="wpStatusCounts()['In Progress']"></fabui-status-chip>
+                <fabui-status-chip status="not-started" [count]="wpStatusCounts()['Not Started']"></fabui-status-chip>
+                @if (wpStatusCounts()['On Hold'] > 0) {
+                  <fabui-status-chip status="on-hold" [count]="wpStatusCounts()['On Hold']"></fabui-status-chip>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters & Search Bar -->
+          <div class="filter-toolbar-main">
+            <!-- Search Input -->
+            <div class="search-input-wrapper">
+              <i class="modus-icons search-icon">search</i>
+              <modus-wc-text-input
+                placeholder="Search work packages..."
+                [value]="wpSearchTerm()"
+                (valueChange)="onWpSearchInputChange($event)">
+              </modus-wc-text-input>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="custom-dropdown">
+              <button
+                type="button"
+                class="filter-dropdown-trigger"
+                (click)="toggleWpStatusDropdown()">
+                <i class="modus-icons trigger-icon">filter_list</i>
+                <span class="trigger-label">{{ wpStatusFilter() === 'All' ? 'Status' : wpStatusFilter() }}</span>
+                <i class="modus-icons expand-icon">
+                  @if (showWpStatusDropdown()) {
+                    expand_less
+                  } @else {
+                    expand_more
+                  }
+                </i>
+              </button>
+              @if (showWpStatusDropdown()) {
+                <div class="dropdown-menu">
+                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'All'" (click)="onWpStatusFilterChange('All')">All Status</div>
+                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'Not Started'" (click)="onWpStatusFilterChange('Not Started')">Not Started</div>
+                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'In Progress'" (click)="onWpStatusFilterChange('In Progress')">In Progress</div>
+                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'In Review'" (click)="onWpStatusFilterChange('In Review')">In Review</div>
+                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'Complete'" (click)="onWpStatusFilterChange('Complete')">Complete</div>
+                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'On Hold'" (click)="onWpStatusFilterChange('On Hold')">On Hold</div>
+                </div>
+              }
+            </div>
+
+            <!-- Priority Filter -->
+            <div class="custom-dropdown">
+              <button
+                type="button"
+                class="filter-dropdown-trigger"
+                (click)="toggleWpPriorityDropdown()">
+                <i class="modus-icons trigger-icon">priority_high</i>
+                <span class="trigger-label">{{ wpPriorityFilter() === 'All' ? 'Priority' : wpPriorityFilter() }}</span>
+                <i class="modus-icons expand-icon">
+                  @if (showWpPriorityDropdown()) {
+                    expand_less
+                  } @else {
+                    expand_more
+                  }
+                </i>
+              </button>
+              @if (showWpPriorityDropdown()) {
+                <div class="dropdown-menu">
+                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'All'" (click)="onWpPriorityFilterChange('All')">All Priority</div>
+                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'High'" (click)="onWpPriorityFilterChange('High')">High</div>
+                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'Medium'" (click)="onWpPriorityFilterChange('Medium')">Medium</div>
+                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'Low'" (click)="onWpPriorityFilterChange('Low')">Low</div>
+                </div>
+              }
+            </div>
+
+            <!-- Results Count -->
+            <div class="results-count">
+              <span class="results-text">{{ filteredWorkPackages().length }} of {{ workPackages().length }} work packages</span>
+            </div>
+          </div>
+
+          <!-- Work Package Accordions -->
+          <div class="work-packages-accordions">
+            <!-- Empty State: No Work Packages at All -->
+            @if (workPackages().length === 0) {
+              <div class="empty-state">
+                <i class="modus-icons empty-icon">work_outline</i>
+                <h3 class="empty-title">No Work Packages Yet</h3>
+                <p class="empty-description">
+                  Get started by creating your first work package to organize assemblies for fabrication.
+                </p>
+                <modus-wc-button
+                  color="primary"
+                  size="md"
+                  (buttonClick)="onCreateWorkPackage()">
+                  <i class="modus-icons">add</i>
+                  Create Work Package
+                </modus-wc-button>
+              </div>
+            }
+
+            <!-- Empty State: Filters Return No Results -->
+            @if (workPackages().length > 0 && filteredWorkPackages().length === 0) {
+              <div class="empty-state">
+                <i class="modus-icons empty-icon">search_off</i>
+                <h3 class="empty-title">No Matching Work Packages</h3>
+                <p class="empty-description">
+                  Try adjusting your filters or search term to find what you're looking for.
+                </p>
+                <modus-wc-button
+                  variant="outlined"
+                  color="secondary"
+                  size="md"
+                  (buttonClick)="clearWpFilters()">
+                  <i class="modus-icons">clear</i>
+                  Clear All Filters
+                </modus-wc-button>
+              </div>
+            }
+
+            <!-- Work Package List -->
+            @for (wp of filteredWorkPackages(); track wp.id) {
+              <div class="wp-accordion" [class.status-complete]="wp.status === 'Complete'" [class.status-on-hold]="wp.status === 'On Hold'">
+                <!-- Accordion Header -->
+                <div 
+                  class="wp-accordion-header"
+                  (click)="toggleWorkPackage(wp)">
+                  <div class="wp-header-left">
+                    <i class="modus-icons expand-icon">
+                      {{ wp.expanded ? 'expand_less' : 'expand_more' }}
+                    </i>
+                    <div class="wp-header-info">
+                      <div class="wp-title-row">
+                        <h3 class="wp-name">{{ wp.name }}</h3>
+                        @if (wp.priority) {
+                          <span class="wp-priority-indicator" [class.priority-high]="wp.priority === 'High'" [class.priority-medium]="wp.priority === 'Medium'">
+                            @if (wp.priority === 'High') {
+                              <i class="modus-icons">priority_high</i>
+                            }
+                            {{ wp.priority }} Priority
+                          </span>
+                        }
+                      </div>
+                      <p class="wp-description">{{ wp.description }}</p>
+                      <!-- Progress Bar -->
+                      <div class="wp-progress-section">
+                        <div class="wp-progress-header">
+                          <span class="progress-label">Progress</span>
+                          <span class="progress-value">{{ wp.progress }}%</span>
+                        </div>
+                        <div class="wp-progress-bar">
+                          <div class="wp-progress-fill" [style.width.%]="wp.progress" [class.complete]="wp.progress === 100"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="wp-header-right" (click)="$event.stopPropagation()">
+                    <fabui-label-badge 
+                      [label]="wp.status" 
+                      [color]="getWorkPackageStatusColor(wp.status)">
+                    </fabui-label-badge>
+                    <div class="wp-meta-grid">
+                      <div class="meta-item">
+                        <i class="modus-icons">inventory_2</i>
+                        <span>{{ wp.assemblies.length }} Assemblies</span>
+                      </div>
+                      <div class="meta-item">
+                        <i class="modus-icons">person</i>
+                        <span>{{ wp.assignedTo }}</span>
+                      </div>
+                      <div class="meta-item">
+                        <i class="modus-icons">calendar_today</i>
+                        <span>{{ formatDate(wp.dueDate) }}</span>
+                      </div>
+                      @if (wp.estimatedHours) {
+                        <div class="meta-item">
+                          <i class="modus-icons">schedule</i>
+                          <span>{{ wp.estimatedHours }}h</span>
+                        </div>
+                      }
+                      @if (wp.dependencies && wp.dependencies.length > 0) {
+                        <div class="meta-item warning">
+                          <i class="modus-icons">link</i>
+                          <span>{{ wp.dependencies.length }} Dependencies</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Accordion Content (DevExtreme Grid) -->
+                @if (wp.expanded) {
+                  <div class="wp-accordion-content">
+                    <dx-data-grid
+                      [dataSource]="wp.assemblies"
+                      [showBorders]="true"
+                      [columnAutoWidth]="true"
+                      [hoverStateEnabled]="true"
+                      [allowColumnResizing]="true"
+                      columnResizingMode="widget">
+                      <dxo-paging [pageSize]="10"></dxo-paging>
+                      <dxo-pager 
+                        [showPageSizeSelector]="true"
+                        [allowedPageSizes]="[10, 25, 50]"
+                        [showInfo]="true">
+                      </dxo-pager>
+                      <dxo-search-panel [visible]="false"></dxo-search-panel>
+                      <dxo-filter-row [visible]="false"></dxo-filter-row>
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      
+                      <dxi-column 
+                        dataField="assemblyNumber" 
+                        [width]="120"
+                        headerCellTemplate="assemblyHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'assemblyHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">tag</i>
+                        <span style="vertical-align: middle;">Assembly #</span>
+                      </div>
+                      <dxi-column 
+                        dataField="name" 
+                        [width]="250"
+                        headerCellTemplate="nameHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'nameHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">description</i>
+                        <span style="vertical-align: middle;">Name</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="type" 
+                        [width]="120"
+                        headerCellTemplate="typeHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'typeHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">category</i>
+                        <span style="vertical-align: middle;">Type</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="quantity" 
+                        [width]="100"
+                        alignment="right"
+                        headerCellTemplate="quantityHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'quantityHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">format_list_numbered</i>
+                        <span style="vertical-align: middle;"># of Parts</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="nominalSize" 
+                        [width]="140"
+                        alignment="right"
+                        headerCellTemplate="nominalSizeHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'nominalSizeHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">straighten</i>
+                        <span style="vertical-align: middle;">Nominal Size</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="length" 
+                        [width]="120"
+                        alignment="right"
+                        headerCellTemplate="lengthHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'lengthHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">height</i>
+                        <span style="vertical-align: middle;">Length</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="pieceNumber" 
+                        [width]="100"
+                        headerCellTemplate="pieceNumberHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'pieceNumberHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">inventory</i>
+                        <span style="vertical-align: middle;">Piece #</span>
+                      </div>
+                      
+                      <!-- Status Column -->
+                      <dxi-column 
+                        dataField="status" 
+                        [width]="120"
+                        cellTemplate="statusCellTemplate"
+                        headerCellTemplate="statusHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'statusHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">speed</i>
+                        <span style="vertical-align: middle;">Status</span>
+                      </div>
+                      <div *dxTemplate="let assembly of 'statusCellTemplate'">
+                        <fabui-label-badge 
+                          [label]="assembly.data.status || 'Not Started'"
+                          [color]="getAssemblyStatusColor(assembly.data.status)">
+                        </fabui-label-badge>
+                      </div>
+                      
+                      <!-- Material Column -->
+                      <dxi-column 
+                        dataField="material" 
+                        [width]="120"
+                        headerCellTemplate="materialHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'materialHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">texture</i>
+                        <span style="vertical-align: middle;">Material</span>
+                      </div>
+                      
+                      <!-- Weight Column -->
+                      <dxi-column 
+                        dataField="weight" 
+                        [width]="100"
+                        alignment="right"
+                        headerCellTemplate="weightHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'weightHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">scale</i>
+                        <span style="vertical-align: middle;">Weight (lbs)</span>
+                      </div>
+                      
+                      <!-- Location Column -->
+                      <dxi-column 
+                        dataField="location" 
+                        [width]="120"
+                        headerCellTemplate="locationHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'locationHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">place</i>
+                        <span style="vertical-align: middle;">Location</span>
+                      </div>
+                      
+                      <!-- Priority Column -->
+                      <dxi-column 
+                        dataField="priority" 
+                        [width]="100"
+                        cellTemplate="priorityCellTemplate"
+                        headerCellTemplate="priorityHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'priorityHeaderTemplate'">
+                        <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">priority_high</i>
+                        <span style="vertical-align: middle;">Priority</span>
+                      </div>
+                      <div *dxTemplate="let assembly of 'priorityCellTemplate'">
+                        <span class="priority-badge priority-{{ assembly.data.priority?.toLowerCase() }}">
+                          @if (assembly.data.priority === 'High') {
+                            🔴
+                          } @else if (assembly.data.priority === 'Medium') {
+                            🟡
+                          } @else {
+                            ⚪
+                          }
+                          {{ assembly.data.priority || 'Medium' }}
+                        </span>
+                      </div>
+                      
+                      <!-- View Column -->
+                      <dxi-column 
+                        [width]="80"
+                        [allowFiltering]="false"
+                        [allowSorting]="false"
+                        cellTemplate="viewModelTemplate"
+                        headerCellTemplate="viewModelHeaderTemplate">
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'viewModelHeaderTemplate'">
+                        <span style="vertical-align: middle;">View</span>
+                      </div>
+                      <div *dxTemplate="let assembly of 'viewModelTemplate'">
+                        <modus-wc-button
+                          variant="icon-only"
+                          color="primary"
+                          size="sm"
+                          (buttonClick)="onViewModel(assembly.data)">
+                          <i class="modus-icons">cube</i>
+                        </modus-wc-button>
+                      </div>
+                    </dx-data-grid>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Unassigned Assemblies Accordion -->
+            @if (unassignedAssemblies().length > 0) {
+              <div class="wp-accordion unassigned-accordion">
+                <!-- Accordion Header -->
+                <div 
+                  class="wp-accordion-header"
+                  (click)="toggleUnassignedAccordion()">
+                  <div class="wp-header-left">
+                    <i class="modus-icons expand-icon">
+                      {{ unassignedExpanded() ? 'expand_less' : 'expand_more' }}
+                    </i>
+                    <div class="wp-header-info">
+                      <h3 class="wp-name">Unassigned Assemblies</h3>
+                      <p class="wp-description">Assemblies not yet assigned to any work package</p>
+                  </div>
+                </div>
+                <div class="wp-header-right" (click)="$event.stopPropagation()">
+                  <div class="wp-stats">
+                    <span class="stat-item">
+                      <i class="modus-icons">inventory_2</i>
+                      {{ unassignedAssemblies().length }} Assemblies
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accordion Content (DevExtreme Grid) -->
+              @if (unassignedExpanded()) {
+                <div class="wp-accordion-content">
+                  <dx-data-grid
+                    [dataSource]="unassignedAssemblies()"
+                    [showBorders]="true"
+                    [columnAutoWidth]="true"
+                    [hoverStateEnabled]="true"
+                    [allowColumnResizing]="true"
+                    columnResizingMode="widget">
+                    <dxo-paging [pageSize]="10"></dxo-paging>
+                    <dxo-pager 
+                      [showPageSizeSelector]="true"
+                      [allowedPageSizes]="[10, 25, 50]"
+                      [showInfo]="true">
+                    </dxo-pager>
+                    <dxo-search-panel [visible]="false"></dxo-search-panel>
+                    <dxo-filter-row [visible]="false"></dxo-filter-row>
+                    <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    
+                    <dxi-column 
+                      dataField="assemblyNumber" 
+                      [width]="120"
+                      headerCellTemplate="unassignedAssemblyHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedAssemblyHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">tag</i>
+                      <span style="vertical-align: middle;">Assembly #</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="name" 
+                      [width]="250"
+                      headerCellTemplate="unassignedNameHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedNameHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">description</i>
+                      <span style="vertical-align: middle;">Name</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="type" 
+                      [width]="120"
+                      headerCellTemplate="unassignedTypeHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedTypeHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">category</i>
+                      <span style="vertical-align: middle;">Type</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="quantity" 
+                      [width]="100"
+                      alignment="right"
+                      headerCellTemplate="unassignedQuantityHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedQuantityHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">format_list_numbered</i>
+                      <span style="vertical-align: middle;"># of Parts</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="nominalSize" 
+                      [width]="140"
+                      alignment="right"
+                      headerCellTemplate="unassignedNominalSizeHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedNominalSizeHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">straighten</i>
+                      <span style="vertical-align: middle;">Nominal Size</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="length" 
+                      [width]="120"
+                      alignment="right"
+                      headerCellTemplate="unassignedLengthHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedLengthHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">height</i>
+                      <span style="vertical-align: middle;">Length</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="pieceNumber" 
+                      [width]="100"
+                      headerCellTemplate="unassignedPieceNumberHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedPieceNumberHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">inventory</i>
+                      <span style="vertical-align: middle;">Piece #</span>
+                    </div>
+                    
+                    <!-- Status Column -->
+                    <dxi-column 
+                      dataField="status" 
+                      [width]="120"
+                      cellTemplate="unassignedStatusCellTemplate"
+                      headerCellTemplate="unassignedStatusHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedStatusHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">speed</i>
+                      <span style="vertical-align: middle;">Status</span>
+                    </div>
+                    <div *dxTemplate="let assembly of 'unassignedStatusCellTemplate'">
+                      <fabui-label-badge 
+                        [label]="assembly.data.status || 'Not Started'"
+                        [color]="getAssemblyStatusColor(assembly.data.status)">
+                      </fabui-label-badge>
+                    </div>
+                    
+                    <!-- Material Column -->
+                    <dxi-column 
+                      dataField="material" 
+                      [width]="120"
+                      headerCellTemplate="unassignedMaterialHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedMaterialHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">texture</i>
+                      <span style="vertical-align: middle;">Material</span>
+                    </div>
+                    
+                    <!-- Weight Column -->
+                    <dxi-column 
+                      dataField="weight" 
+                      [width]="100"
+                      alignment="right"
+                      headerCellTemplate="unassignedWeightHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedWeightHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">scale</i>
+                      <span style="vertical-align: middle;">Weight (lbs)</span>
+                    </div>
+                    
+                    <!-- Location Column -->
+                    <dxi-column 
+                      dataField="location" 
+                      [width]="120"
+                      headerCellTemplate="unassignedLocationHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedLocationHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">place</i>
+                      <span style="vertical-align: middle;">Location</span>
+                    </div>
+                    
+                    <!-- Priority Column -->
+                    <dxi-column 
+                      dataField="priority" 
+                      [width]="100"
+                      cellTemplate="unassignedPriorityCellTemplate"
+                      headerCellTemplate="unassignedPriorityHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedPriorityHeaderTemplate'">
+                      <i class="modus-icons" style="font-size: 18px; margin-right: 4px; vertical-align: middle;">priority_high</i>
+                      <span style="vertical-align: middle;">Priority</span>
+                    </div>
+                    <div *dxTemplate="let assembly of 'unassignedPriorityCellTemplate'">
+                      <span class="priority-badge priority-{{ assembly.data.priority?.toLowerCase() }}">
+                        @if (assembly.data.priority === 'High') {
+                          🔴
+                        } @else if (assembly.data.priority === 'Medium') {
+                          🟡
+                        } @else {
+                          ⚪
+                        }
+                        {{ assembly.data.priority || 'Medium' }}
+                      </span>
+                    </div>
+                    
+                    <!-- View Column -->
+                    <dxi-column 
+                      [width]="80"
+                      [allowFiltering]="false"
+                      [allowSorting]="false"
+                      cellTemplate="unassignedViewModelTemplate"
+                      headerCellTemplate="unassignedViewModelHeaderTemplate">
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedViewModelHeaderTemplate'">
+                      <span style="vertical-align: middle;">View</span>
+                    </div>
+                    <div *dxTemplate="let assembly of 'unassignedViewModelTemplate'">
+                      <modus-wc-button
+                        variant="icon-only"
+                        color="primary"
+                        size="sm"
+                        (buttonClick)="onViewModel(assembly.data)">
+                        <i class="modus-icons">cube</i>
+                      </modus-wc-button>
+                    </div>
+                  </dx-data-grid>
+                </div>
+              }
+              </div>
+            }
+
+            <!-- Empty State: All Assemblies Assigned -->
+            @if (unassignedAssemblies().length === 0 && workPackages().length > 0) {
+              <div class="empty-state success">
+                <i class="modus-icons empty-icon success">check_circle</i>
+                <h3 class="empty-title">All Assemblies Organized!</h3>
+                <p class="empty-description">
+                  Great work! All assemblies have been assigned to work packages.
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Activity Tab -->
+      <!-- Fallback: When Corsa Views tab is disabled -->
+      @if (activeTab() === 'corsa-views' && !showCorsaViews()) {
+        <div class="fallback-content">
+          <div class="fallback-message">
+            <i class="modus-icons fallback-icon">view_in_ar</i>
+            <h3>Corsa Views</h3>
+            <p>This feature is currently unavailable.</p>
+          </div>
+        </div>
+      }
+      
+      @if (activeTab() === 'activity') {
+        <div class="tab-content">
+          <div class="coming-soon">
+            <i class="modus-icons">schedule</i>
+            <h3>Activity Timeline</h3>
+            <p>View project activity history and recent changes</p>
+          </div>
+        </div>
+      }
+      </div>
+      </div>
+      
       <!-- Right Sidebar -->
-      <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
       <fabui-project-details-sidebar
         [project]="proj"
         [totalModels]="totalModels()"

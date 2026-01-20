@@ -16,6 +16,14 @@ $select-icon-padding: 2.5rem;
 $transition-speed: 0.2s;
 $transition-easing: ease;
 
+// Component host - needs position relative for absolute positioned children
+:host {
+  display: block;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
 // Page Container
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);
@@ -23,6 +31,11 @@ $transition-easing: ease;
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
   position: relative;
+  transition: margin-left 0.3s ease;
+  
+  &.filter-panel-open {
+    // Margin will be set dynamically via inline style
+  }
 }
 
 // Fixed Header Container - Contains page header, stats, and filter toolbar
@@ -143,12 +156,12 @@ $transition-easing: ease;
   background: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.5rem; // 8px
-  box-shadow: var(--fab-shadow-sm);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   padding: 0.75rem;
   transition: box-shadow 0.2s ease;
 
   &:hover {
-    box-shadow: var(--fab-shadow-md);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
 }
 
@@ -264,7 +277,7 @@ $transition-easing: ease;
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.5rem;
   margin-bottom: 1rem; // Reduced from 1.5rem for fixed header
-  box-shadow: var(--fab-shadow-sm);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: visible;
   width: 100%; // Ensure toolbar fills container
   box-sizing: border-box; // Include borders in width
@@ -310,17 +323,18 @@ $transition-easing: ease;
     [data-theme='modus-classic-dark'] {
       .view-toggle-group {
         modus-wc-button {
-          // Use CSS custom properties to override Modus WC button colors
-          --modus-wc-button-color: var(--modus-wc-color-base-content, #cbcdd6);
-          --modus-wc-button-border-color: var(--modus-wc-color-base-300, #464b52);
+          // Unselected buttons - subtle appearance
+          --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+          --modus-wc-button-border-color: transparent;
           --modus-wc-button-background-color: transparent;
-          --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #cbcdd6);
+          --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 
-          // Selected button (fill variant)
+          // Selected button (fill variant) - prominent appearance
           &[variant='fill'] {
-            --modus-wc-button-background-color: var(--modus-wc-color-base-200, #353a40);
-            --modus-wc-button-color: var(--modus-wc-color-base-content, #cbcdd6);
-            --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #cbcdd6);
+            --modus-wc-button-background-color: var(--modus-wc-color-primary, #0063a3);
+            --modus-wc-button-border-color: var(--modus-wc-color-primary, #0063a3);
+            --modus-wc-button-color: var(--modus-wc-color-white, #fff);
+            --modus-wc-button-icon-color: var(--modus-wc-color-white, #fff);
           }
 
           // Unselected button (outlined variant)
@@ -367,7 +381,7 @@ $transition-easing: ease;
       top: 50%;
       transform: translateY(-50%);
       font-size: $icon-size-medium; // 20px - match other icons
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       pointer-events: none;
       z-index: 2;
     }
@@ -425,8 +439,8 @@ $transition-easing: ease;
           }
 
           &:hover {
-            border-color: var(--modus-wc-color-primary, #0063a3) !important;
-            background-color: var(--modus-wc-color-base-page, #f9fafb) !important;
+            border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
+            background-color: #f9fafb !important;
           }
 
           &:focus {
@@ -499,7 +513,7 @@ $transition-easing: ease;
       min-width: $filter-select-min-width;
       height: $input-height;
       padding: $input-padding-vertical 0.75rem;
-      border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
+      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
       border-radius: $input-border-radius;
       font-size: $input-font-size;
       color: var(--modus-wc-color-base-content, #353a40);
@@ -512,7 +526,7 @@ $transition-easing: ease;
 
       .trigger-icon {
         font-size: $icon-size-medium;
-        color: var(--modus-wc-color-gray-6, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         flex-shrink: 0;
       }
 
@@ -525,7 +539,7 @@ $transition-easing: ease;
 
       .expand-icon {
         font-size: $icon-size-medium;
-        color: var(--modus-wc-color-gray-6, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         flex-shrink: 0;
         transition: transform $transition-speed $transition-easing;
       }
@@ -568,12 +582,12 @@ $transition-easing: ease;
         white-space: nowrap;
 
         &:hover {
-          background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+          background-color: var(--modus-wc-color-base-200, #e0e1e9);
           color: var(--modus-wc-color-base-content, #353a40);
         }
 
         &:active {
-          background-color: var(--modus-wc-color-gray-1, #cbcdd6);
+          background-color: var(--modus-wc-color-base-200, #cbcdd6);
         }
 
         &.selected {
@@ -597,7 +611,7 @@ $transition-easing: ease;
       top: 50%;
       transform: translateY(-50%);
       font-size: $icon-size-medium;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       pointer-events: none;
       z-index: 1;
     }
@@ -635,9 +649,9 @@ $transition-easing: ease;
       }
 
       &:disabled {
-        background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+        background-color: var(--modus-wc-color-base-200, #e0e1e9);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbcdd6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-        color: var(--modus-wc-color-gray-6, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         cursor: not-allowed;
         opacity: 0.6;
       }
@@ -689,9 +703,90 @@ $transition-easing: ease;
   .count-text {
     margin-left: auto;
     font-weight: 500;
-    color: var(--modus-wc-color-base-content-secondary, #585c65);
+    color: var(--modus-wc-color-gray-7, #585c65);
     font-size: 0.875rem;
     white-space: nowrap;
+  }
+}
+
+// Filter Panel - Expandable section below toolbar
+.filter-panel {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  border-top: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
+  padding: 1.5rem 2rem;
+  margin: 0;
+  animation: slideDown 0.2s ease-out;
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.filter-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-select {
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
+  border-radius: 4px;
+  background-color: var(--modus-wc-color-fill-input, #fff);
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #171c1e);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: var(--modus-wc-color-primary, #0063a3);
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, #cce7f5);
+  }
+}
+
+// Compact dropdown trigger for filter panel
+.filter-dropdown-trigger.compact {
+  height: 36px;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  
+  .trigger-label-compact {
+    font-size: 0.875rem;
+  }
+  
+  .expand-icon-compact {
+    font-size: 1.125rem;
   }
 }
 
@@ -836,7 +931,7 @@ $transition-easing: ease;
       display: block !important;
       font-size: 0.875rem;
       line-height: 1.4;
-      color: var(--modus-wc-color-base-content-secondary, #90939e);
+      color: var(--modus-wc-color-gray-6, #90939e);
       margin: 0;
       -webkit-line-clamp: 2;
       display: -webkit-box;
@@ -870,7 +965,7 @@ $transition-easing: ease;
 
             .detail-icon {
               font-size: 1rem;
-              color: var(--modus-wc-color-gray-6, #6a6e79);
+              color: var(--modus-wc-color-base-content-secondary, #6a6e79);
               flex-shrink: 0;
             }
 
@@ -1181,9 +1276,9 @@ $transition-easing: ease;
     transition: all 0.2s ease;
 
     &:hover {
-      background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-      color: var(--modus-wc-color-trimble-blue, #0063a3);
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      background-color: var(--modus-wc-color-primary-pale, #dcedf9);
+      color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
     }
   }
 }
@@ -1233,7 +1328,7 @@ $transition-easing: ease;
 
 .progress-label {
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
   font-size: 0.75rem;
 }
 
@@ -1645,7 +1740,7 @@ $transition-easing: ease;
 
     &:focus {
       outline: none;
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
       box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
     }
 
@@ -1750,7 +1845,7 @@ $transition-easing: ease;
 }
 
 .photo-icon {
-  color: var(--modus-wc-color-base-content-secondary, #90939f);
+  color: var(--modus-wc-color-gray-4, #90939f);
   width: 32px;
   height: 32px;
 }
@@ -1760,7 +1855,7 @@ $transition-easing: ease;
   border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
   border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
   background: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--modus-wc-color-gray-9, #353a40);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -1769,7 +1864,7 @@ $transition-easing: ease;
 
   &:hover {
     background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    border-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    border-color: var(--modus-wc-color-gray-6, #6a6e79);
   }
 
   &:focus {
@@ -2110,9 +2205,6 @@ $transition-easing: ease;
   overflow-y: auto;
   padding: 1.5rem;
 
-  background-color: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
-
   // ✅ Use standardized modal form alignment mixin
   @include modal-form-alignment;
 }
@@ -2240,7 +2332,7 @@ $transition-easing: ease;
 
     .section-subtitle {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       margin: 0;
     }
 
@@ -2261,7 +2353,7 @@ $transition-easing: ease;
 
     p {
       margin-top: 1rem;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-size: 0.875rem;
     }
   }
@@ -2344,6 +2436,17 @@ $transition-easing: ease;
         width: 100% !important;
         min-width: 1000px; // Minimum width before horizontal scroll kicks in
         border: none !important; // Remove outer border
+        background-color: var(--modus-wc-color-base-100, #fff) !important; // Explicit background for the grid container
+        color: var(--modus-wc-color-base-content, #252a2e) !important; // Default text color for the grid
+
+        // Force all DataGrid containers to use theme-aware backgrounds
+        &,
+        .dx-gridbase-container,
+        .dx-datagrid-headers,
+        .dx-datagrid-rowsview,
+        .dx-datagrid-content {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+        }
 
         // Remove vertical borders between columns
         .dx-datagrid-headers,
@@ -2360,16 +2463,23 @@ $transition-easing: ease;
           border-left: none !important;
           border-right: none !important;
           background-color: var(--modus-wc-color-base-200, #e8eaed) !important; // Theme-aware background
-          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
           position: -webkit-sticky !important;
           position: sticky !important;
           top: 0 !important; // Stick to top of its scroll container (scrollable-content)
           z-index: 1 !important; // Above table rows but below fixed header (z-index: 5)
 
+          // Force header row backgrounds
+          .dx-header-row,
+          .dx-header-row td {
+            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+          }
+
           .dx-datagrid-table {
             border-top: none !important;
             border-left: none !important;
             border-right: none !important;
+            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
           }
 
           .dx-row {
@@ -2414,11 +2524,21 @@ $transition-easing: ease;
 
         // Row styling
         .dx-datagrid-rowsview {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+
+          .dx-datagrid-content {
+            background-color: var(--modus-wc-color-base-100, #fff) !important;
+          }
+
+          .dx-datagrid-table {
+            background-color: var(--modus-wc-color-base-100, #fff) !important;
+          }
+
           .dx-row {
-            border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+            background-color: var(--modus-wc-color-base-100, #fff) !important; // Default row background
+            border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
             cursor: pointer;
             transition: background-color 0.15s ease;
-            background-color: var(--modus-wc-color-base-100, #fff) !important;
 
             &:hover {
               background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
@@ -2431,15 +2551,25 @@ $transition-easing: ease;
             td {
               padding: 0.875rem 1rem;
               font-size: 0.875rem;
-              color: var(--modus-wc-color-base-content, #464b52);
+              color: var(--modus-wc-color-base-content, #464b52) !important;
               vertical-align: middle;
+              background-color: var(--modus-wc-color-base-100, #fff) !important; // Ensure cell background matches row
+            }
+
+            // Force data row backgrounds
+            &.dx-data-row,
+            &.dx-data-row td {
               background-color: var(--modus-wc-color-base-100, #fff) !important;
             }
           }
 
           // Remove alternating row colors
           .dx-row-alt {
-            background-color: transparent;
+            background-color: transparent !important;
+
+            td {
+              background-color: transparent !important;
+            }
           }
         }
 
@@ -2447,39 +2577,33 @@ $transition-easing: ease;
         .dx-datagrid-pager {
           padding: 0.75rem 1rem;
           background-color: var(--modus-wc-color-base-100, #f5f6f8) !important;
-          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important; // Pager text color
 
           .dx-page-sizes {
             .dx-selection {
-              background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-              color: white;
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+              color: var(--modus-wc-color-white, white) !important;
             }
           }
 
           .dx-pages .dx-page {
+            color: var(--modus-wc-color-base-content, #252a2e) !important; // Page number color
             &.dx-selection {
-              background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-              color: white;
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+              color: var(--modus-wc-color-white, white) !important;
             }
           }
         }
 
         // Sorting icons
         .dx-sort {
-          color: var(--modus-wc-color-trimble-blue, #0063a3);
+          color: var(--modus-wc-color-primary, #0063a3) !important;
         }
 
         // Border styling
         .dx-datagrid-borders > .dx-datagrid-total-footer {
-          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-        }
-
-        // Ensure DataGrid container background is theme-aware
-        background-color: var(--modus-wc-color-base-100, #fff) !important;
-
-        // Ensure all cells have theme-aware backgrounds
-        .dx-datagrid-content {
-          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
         }
       }
     }
@@ -2495,17 +2619,6 @@ $transition-easing: ease;
 
   .skeleton-content {
     padding: 1rem;
-    
-    .skeleton-title {
-      height: 20px;
-      background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s ease-in-out infinite;
-      border-radius: 4px;
-      margin-bottom: 0.75rem;
-      width: 80%;
-    }
-    
     .table-tags {
       display: flex;
       flex-wrap: wrap;
@@ -2514,14 +2627,14 @@ $transition-easing: ease;
       max-height: 3rem; // Force tags into max 2 rows (~1.5rem per row)
       max-width: 220px; // Approximately 2 tags side by side before wrapping
       align-content: flex-start;
-      
+
       .custom-tag-badge {
         display: inline-block;
         padding: 0.25rem 0.5rem;
         font-size: 0.7rem;
         font-weight: 500;
         background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
-        color: var(--modus-wc-color-base-content, #464b52);
+        color: var(--modus-wc-color-gray-8, #464b52);
         border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
         border-radius: 1rem; // Pill shape (fully rounded)
         line-height: 1.2;
@@ -2747,6 +2860,139 @@ $transition-easing: ease;
             flex: 1;
             min-width: 200px;
           }
+        }
+      }
+    }
+  }
+}
+
+// Quick View Sidebar Styles
+.quick-view-sidebar {
+  position: fixed;
+  background: var(--modus-white, white);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+  z-index: 20; // Above content, below modals
+  overflow: hidden;
+  
+  // Mobile: Bottom sheet
+  @media (max-width: 767px) {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70vh;
+    max-height: 70vh;
+    border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    border-radius: 1rem 1rem 0 0;
+    animation: slideInUp 0.3s ease-out;
+  }
+  
+  // Medium+ screens: Side panel
+  @media (min-width: 768px) {
+    top: 56px; // Below navbar
+    right: 0;
+    width: 320px;
+    height: calc(100vh - 56px);
+    border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    animation: slideInRight 0.3s ease-out;
+  }
+  
+  .close-sidebar-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--modus-wc-color-gray-7, #6a6e79);
+    z-index: 10; // Above sidebar content
+    
+    i {
+      font-size: 1.25rem;
+    }
+    
+    &:hover {
+      background: var(--modus-wc-color-gray-0, #e0e1e9);
+    }
+    
+    &:active {
+      background: var(--modus-wc-color-gray-1, #cbcdd6);
+    }
+  }
+}
+
+// Backdrop for mobile quick view
+.page-container.with-sidebar {
+  @media (max-width: 767px) {
+    .quick-view-sidebar::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: -1;
+      animation: fadeIn 0.3s ease-out;
+    }
+  }
+}
+
+// Animations
+@keyframes slideInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Dark mode for quick view sidebar container
+::ng-deep {
+  [data-theme='modus-modern-dark'],
+  [data-theme='modus-classic-dark'] {
+    .quick-view-sidebar {
+      background: var(--modus-wc-color-base-100, #252a2e) !important;
+      border-left-color: var(--modus-wc-color-gray-7, #464b52) !important;
+      border-top-color: var(--modus-wc-color-gray-7, #464b52) !important;
+      
+      .close-sidebar-btn {
+        color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
+        
+        &:hover {
+          background: var(--modus-wc-color-gray-7, #464b52) !important;
+        }
+        
+        &:active {
+          background: var(--modus-wc-color-gray-6, #585c65) !important;
         }
       }
     }

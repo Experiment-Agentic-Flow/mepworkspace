@@ -4,6 +4,10 @@ export * from './lib/components/card/card.component';
 export * from './lib/components/tag-badge/tag-badge.component';
 export * from './lib/components/tag-badge/label-badge.component';
 export * from './lib/components/tag-badge/project-tag-badge.component';
+export * from './lib/components/tag-badge/usage-count-badge.component';
+export * from './lib/components/tag-badge/count-badge.component';
+export * from './lib/components/tag-badge/status-badge.component';
+export * from './lib/components/tag-badge/status-chip.component';
 
 export * from './lib/components/side-panel-header/side-panel-header.component';
 
@@ -15,3 +19,5 @@ export * from './lib/components/filter-panel/filter-summary/filter-summary.compo
 export * from './lib/components/filter-panel/quick-filters/quick-filters.component';
 export * from './lib/components/filter-panel/filter-presets/filter-presets.component';
 
+export * from './lib/components/mini-sidenav/mini-sidenav.component';
+export * from './lib/components/ui-components-demo/ui-components-demo.component';

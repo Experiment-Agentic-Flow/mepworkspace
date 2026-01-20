@@ -1,7 +1,6 @@
 <div class="sidebar">
-  <h3 class="sidebar-title">Project Details</h3>
   <div class="sidebar-content">
-    <!-- Project Info Box -->
+    <!-- Project Info -->
     <fabui-project-info-box
       [projectName]="project().name"
       [projectDescription]="project().description"
@@ -24,21 +23,25 @@
     <!-- Divider -->
     <div class="sidebar-divider"></div>
 
-    <!-- Project Details Section -->
+    <!-- Project Details -->
     <fabui-project-details-section
       [project]="project()"
       [projectManager]="projectManager()"
       [foreman]="foreman()">
     </fabui-project-details-section>
 
-    <!-- Project Tags -->
-    @if (projectTags().length > 0) {
-      <div class="sidebar-divider"></div>
-      <fabui-project-tags-section [projectTags]="projectTags()"></fabui-project-tags-section>
-    }
-
-    <!-- Metadata Section -->
+    <!-- Divider -->
     <div class="sidebar-divider"></div>
+
+    <!-- Project Tags -->
+    <fabui-project-tags-section
+      [projectTags]="projectTags()">
+    </fabui-project-tags-section>
+
+    <!-- Divider -->
+    <div class="sidebar-divider"></div>
+
+    <!-- Project Metadata -->
     <fabui-project-metadata-section
       [createdDate]="createdDate()"
       [lastModifiedDate]="lastModifiedDate()">

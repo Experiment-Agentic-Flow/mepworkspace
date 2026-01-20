@@ -8,7 +8,7 @@ type BadgeVariant = 'filled' | 'counter' | 'outlined';
 /**
  * Automatic label badge component
  * Displays a text label with correct badge styling
- *
+ * 
  * Usage:
  *   <fabui-label-badge label="PDF"></fabui-label-badge>
  *   <fabui-label-badge label="IFC" color="secondary"></fabui-label-badge>
@@ -33,3 +33,4 @@ export class LabelBadgeComponent {
   color = input<BadgeColor>('primary');
   variant = input<BadgeVariant | undefined>();
 }
+

@@ -7,7 +7,7 @@ import { TagCategory } from '@hcworkspace/fabui-design/shared/data-access';
  * Project Tag Badge Component
  * Automatically displays project tags (strings) with correct styling
  * Defaults to Custom category for string tags without category info
- *
+ * 
  * Usage:
  *   <fabui-project-tag-badge [tag]="tagName"></fabui-project-tag-badge>
  *   @for (tag of projectTags(); track tag) {
@@ -20,8 +20,8 @@ import { TagCategory } from '@hcworkspace/fabui-design/shared/data-access';
   imports: [CommonModule, TagBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <fabui-tag-badge
-      [name]="tag()"
+    <fabui-tag-badge 
+      [name]="tag()" 
       [category]="TagCategory.Custom"
       color="#6a6e79">
     </fabui-tag-badge>
@@ -30,7 +30,8 @@ import { TagCategory } from '@hcworkspace/fabui-design/shared/data-access';
 })
 export class ProjectTagBadgeComponent {
   tag = input.required<string>();
-
+  
   // Expose TagCategory to template
   TagCategory = TagCategory;
 }
+

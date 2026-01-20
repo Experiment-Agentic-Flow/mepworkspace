@@ -74,22 +74,15 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'viewer3d',
         },
-        {
-          id: 'settings',
-          text: 'Settings',
-          link: '/settings',
-          icon: 'settings',
-          items: [],
-          dataProductId: 'settings',
-        },
       ],
       menuBottom: [
         {
           id: 'developerTools',
           text: 'Developer Tools',
-          link: '/dev',
+          link: undefined, // No direct link when it has sub-items - only expandable
           icon: 'labs.svg',
           items: [
+            this.settingsMenu(),
             this.uiComponentsDemo(),
           ],
           dataProductId: 'developerTools',
@@ -98,6 +91,17 @@ export class NavigationStateService implements StateService {
     };
   }
 
+
+  private settingsMenu(): Menu {
+    return {
+      id: 'settings',
+      text: 'Settings',
+      link: '/settings',
+      icon: 'settings',
+      items: [],
+      dataProductId: 'settings',
+    };
+  }
 
   private uiComponentsDemo(): Menu {
     return {
