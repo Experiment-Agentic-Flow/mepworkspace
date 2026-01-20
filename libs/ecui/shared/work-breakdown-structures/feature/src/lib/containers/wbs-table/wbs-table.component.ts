@@ -206,15 +206,15 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
             else 
               errorText = error.statusText;
           } 
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if  (this.wbsHierarchiesLoaded) {
           this.emptyStateData.icon = "empty-cl-item-asm.svg";
           this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+          this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
       } else {
           this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadingText");
+          this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
           this.emptyStateData.icon = EmptyStateData.noIcon;          
       }
   }

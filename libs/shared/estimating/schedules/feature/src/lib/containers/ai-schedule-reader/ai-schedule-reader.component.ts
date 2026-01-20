@@ -160,8 +160,8 @@ export class AiScheduleReaderComponent {
     }, this.forceUniqueScheduleNames);
   }
 
-  onSelectionRectangleCancel() {
-    this.schedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
+  onSelectionRectangleCancel(itemId: string) {
+    this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, itemId);
   }
 
   onProcessSchedulesButtonClicked(e) {

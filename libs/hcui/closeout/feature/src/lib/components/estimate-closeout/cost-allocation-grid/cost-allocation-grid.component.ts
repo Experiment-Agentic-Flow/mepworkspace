@@ -1,6 +1,7 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Router, ActivatedRoute } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -29,32 +30,48 @@ import { CostAllocationItem } from './models/cost-allocation.models';
     CostAllocationGridColumnDefinition
   ]
 })
-export class CostAllocationGridComponent implements OnInit {
+export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
-
+  @Output() itemCountChanged = new EventEmitter<number>();
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly translocoService = inject(TranslocoService);
 
   gridOptions: MEPGridOptions;
-  private dataSource: DataSource;
 
   ngOnInit(): void {
-    this.initializeDataSource();
-    this.gridOptions = this.gridConfig.getGridOptions(this.dataSource);
+    const mockData: CostAllocationItem[] = this.generateMockData();
+    this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
+    this.itemCountChanged.emit(mockData.length);
   }
 
-  private initializeDataSource(): void {
-    // TODO: Replace with actual data service call
-    const mockData: CostAllocationItem[] = this.generateMockData();
-
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: mockData
-      })
+  ngAfterViewInit(): void {
+    // Use MutationObserver to detect when infographic appears in DOM
+    const observer = new MutationObserver(() => {
+      const infographic = document.getElementById('noDataInfographic');
+      if (infographic) {
+        observer.disconnect();
+        setTimeout(() => this.addNoDataText(), 100);
+      }
     });
+
+    // Observe the document for changes
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    // Fallback: try immediately in case it's already there
+    setTimeout(() => {
+      if (document.getElementById('noDataInfographic')) {
+        observer.disconnect();
+        this.addNoDataText();
+      }
+    }, 200);
   }
 
   /* istanbul ignore next */
@@ -107,6 +124,28 @@ export class CostAllocationGridComponent implements OnInit {
       mockData.push(item);
     }
 
-    return mockData;
+    // Check if URL query parameter 'mode=empty' for testing empty state
+    const queryParams = this.route.snapshot.queryParams;
+    const isEmptyMode = queryParams['mode'] === 'empty';
+
+    return isEmptyMode ? [] : mockData;
+  }
+
+  private addNoDataText(): void {
+    const messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!messageElement || messageElement.querySelector('a')) return;
+
+    const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
+    const createLink = (textKey: string, route: string) =>
+      `<a class="link" href="javascript:;" onclick="this.dispatchEvent(new CustomEvent('navigate', {detail: '${route}', bubbles: true}))">${t(textKey)}</a>`;
+
+    const message = `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
+      `${createLink('links.rentalEquipment', '/estimate-closeout/rental-equipment')}, ` +
+      `${createLink('links.generalExpenses', '/estimate-closeout/general-expenses')}, ` +
+      `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
+      `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
+
+    messageElement.innerHTML = message;
+    messageElement.addEventListener('navigate', (e: any) => this.router.navigate([e.detail]));
   }
 }

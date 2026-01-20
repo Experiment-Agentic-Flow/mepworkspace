@@ -25,7 +25,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let component: AdaptiveLayoutTakeoffContainerComponent;
   let fixture: ComponentFixture<AdaptiveLayoutTakeoffContainerComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
-  let takeoffSuccessSubject: Subject<any>;
+  let takeoffCreatedSubject: Subject<any>;
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
   let localStorageService = MockService(LocalStorageService);
   let authenticateApi: AuthenticateApi;
@@ -36,9 +36,9 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   });
 
   beforeEach(() => {
-    takeoffSuccessSubject = new Subject<any>();
+    takeoffCreatedSubject = new Subject<any>();
     coreTakeoffFacade = MockService(CoreTakeoffFacade, {
-      takeoffSuccess$: takeoffSuccessSubject.asObservable(),
+      takeoffCreated$: takeoffCreatedSubject.asObservable(),
     });
 
     takeoffToolbarItemsServiceMock = {
@@ -194,7 +194,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture.componentRef.setInput('activeContainer', TakeoffContainerType.AuditTrail);
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
 
-      takeoffSuccessSubject.next({});
+      takeoffCreatedSubject.next({});
 
       flushMicrotasks();
 
