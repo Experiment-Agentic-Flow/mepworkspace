@@ -7,10 +7,21 @@
     </modus-wc-tooltip>
   </div>
         
-  <mep-grid 
-    [gridOptions]="gridOptions" 
-    [isLoadPanelDisabled]="true">
-  </mep-grid>
+  <div class="grid-wrapper">
+    <mep-grid 
+      [gridOptions]="gridOptions" 
+      [isLoadPanelDisabled]="true">
+    </mep-grid>
+
+    <div class="spinner-container" *ngIf="isLoading">
+      <modus-wc-loader
+        aria-label="Loading spinner"
+        color="primary"
+        size="lg"
+        variant="bars">
+      </modus-wc-loader>
+    </div>
+  </div>
 </div>
 
 <mep-grid-pagination 
