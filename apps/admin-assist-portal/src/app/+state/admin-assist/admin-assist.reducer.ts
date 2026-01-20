@@ -51,7 +51,6 @@ export function adminAssistReducer(
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranchesSuccess:
       return {
         ...state,
-        companySearchRequest: null,
         companySearchResults: action.companySearchResults
       };
 
