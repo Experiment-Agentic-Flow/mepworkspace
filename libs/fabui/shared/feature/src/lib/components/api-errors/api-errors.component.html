@@ -1,0 +1,8 @@
+<dialog #dialog (click)="onDialogClick($event)" (close)="closeDialog()">
+  <div *transloco="let t; read: 'apiErrors'">
+    <i class="modus-icons">alert</i>
+    <!-- <h4>{{ t('title') }}</h4> -->
+    <h4>{{ title }}</h4>
+    <p [innerHTML]="message()"></p>
+  </div>
+</dialog>

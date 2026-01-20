@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { GroupSortRowComponent } from './group-sort-row.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -36,7 +37,8 @@ describe('GroupSortRowComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

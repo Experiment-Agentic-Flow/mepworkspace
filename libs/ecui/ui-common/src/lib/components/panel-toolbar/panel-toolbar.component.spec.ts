@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PanelToolbarComponent, PanelToolbarItem } from './panel-toolbar.component';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -10,7 +11,9 @@ describe(PanelToolbarComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [PanelToolbarComponent, UiCommonModule],
-      providers: []
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

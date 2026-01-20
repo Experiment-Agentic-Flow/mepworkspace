@@ -5,7 +5,7 @@ import { ActionChipConfig, ChipComponent, ChipItem, CostCenterErrorCodes, Filter
 
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TestHelper } from '../../test-helper';
@@ -29,6 +29,9 @@ describe(`Filter ${ChipComponent.name}`, () => {
           }
         }),
         TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

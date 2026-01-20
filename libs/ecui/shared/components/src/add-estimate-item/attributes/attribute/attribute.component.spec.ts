@@ -4,7 +4,7 @@ import { WbsAttribute } from "../models/wbs-attribute";
 import { FormsModule } from "@angular/forms";
 import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { ElementRef } from "@angular/core";
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { JsonPatch } from "@hcworkspace/ecui/utils-common";
 import { WbsHierarchy, WbsItem, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsLoadSaveServiceStub } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
@@ -220,7 +220,8 @@ describe('AttributeComponent', () => {
       declarations: [
       ],
       providers: [
-        WbsLoadSaveServiceStub.provide(),        
+        WbsLoadSaveServiceStub.provide(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

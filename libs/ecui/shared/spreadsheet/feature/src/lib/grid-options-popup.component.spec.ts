@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -25,7 +26,9 @@ describe(GridOptionsPopupComponent.name, () => {
         HttpClientModule,
       ],
       declarations:[],
-      providers: []
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectsComponent } from './projects.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
@@ -93,6 +94,7 @@ describe('ProjectsComponent', () => {
           },
           ProjectServiceStub.provide(),
           { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
+          provideZoneChangeDetection()
         ],
       }).compileComponents();
     });
