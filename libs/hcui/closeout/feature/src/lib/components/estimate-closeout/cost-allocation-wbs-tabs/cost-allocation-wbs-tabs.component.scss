@@ -1,4 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
+@use 'trimbleThemes/core/colors.scss' as colors;
 
 .wbs-tabs-container {
   display: flex;
@@ -17,15 +18,67 @@
     &:hover:not(.active) {
       background-color: $col_blue_pale;
     }
-
-    .toolbar-tab-text {
-      font-weight: 700;
-    }
   }
 
   .tab-content {
     flex: 1;
     overflow: auto;
-    padding: 8px;
+    padding: 0 8px 8px;
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+::ng-deep #wbsCostAllocationGrid {
+  .dx-data-row td:first-child {
+    padding-right: 0;
+  }
+
+  .dx-scrollable-scrollbars-alwaysvisible > .dx-scrollable-wrapper > .dx-scrollable-container > .dx-scrollable-content {
+    padding-bottom: 0;
+  }
+
+  .dx-datagrid-headers .dx-header-row td,
+  .dx-datagrid-content .dx-data-row td.read-only-cell,
+  .dx-datagrid-content .dx-data-row td.dx-editor-cell {
+    background-color: colors.$col_neutral_gray_light;
+
+    * {
+      background-color: colors.$col_neutral_gray_light;
+    }
+  }
+
+  .dx-data-row td[aria-label*="Contains Takeoffs"] {
+    color: colors.$col_green;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  .dx-datagrid-total-footer {
+    position: relative;
+
+    .dx-row > td {
+      border-right: none;
+      overflow: visible;
+    }
+
+    .dx-row > td:first-child {
+      border-left: none;
+    }
+
+    .dx-datagrid-summary-item.overall-total {
+      padding-right: 0;
+    }
+
+    .allocation-summary-text {
+      font-weight: 600;
+      position: absolute;
+      right: 16px;
+      text-align: right;
+    }
   }
 }

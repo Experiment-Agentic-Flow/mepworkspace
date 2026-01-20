@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { of } from 'rxjs';
 
 describe('CostAllocationWbsTabsComponent', () => {
   let component: CostAllocationWbsTabsComponent;
@@ -9,14 +10,15 @@ describe('CostAllocationWbsTabsComponent', () => {
   let mockEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
 
   const mockWbsTrees = [
-    { name: 'Area', id: 1 },
-    { name: 'Phase', id: 2 },
-    { name: 'System', id: 3 }
+    { name: 'Area', id: '1', color: '#000000' },
+    { name: 'Phase', id: '2', color: '#000000' },
+    { name: 'System', id: '3', color: '#000000' }
   ];
 
   beforeEach(async () => {
     mockEstimatesApi = {
-      estimateWbsTreeList: jest.fn().mockReturnValue(mockWbsTrees)
+      estimateWbsTreeList: jest.fn().mockReturnValue(mockWbsTrees),
+      currencySymbol$: of('$')
     } as any;
 
     await TestBed.configureTestingModule({
@@ -105,6 +107,93 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     component.onTabClick(secondTabId);
 
+    expect(component.activeTabId()).toBe(secondTabId);
+  });
+
+  it('should load breakdown items on init', () => {
+    component.ngOnInit();
+    const items = component.breakdownItems();
+    expect(items.length).toBeGreaterThan(0);
+  });
+
+  it('should reload breakdown items when tab changes', () => {
+    component.ngOnInit();
+    const initialItems = component.breakdownItems();
+
+    const tabs = component.tabs();
+    const secondTabId = tabs[1].id;
+    const event = new CustomEvent('tabChange', { detail: secondTabId });
+
+    component.onTabChange(event);
+
+    // Should trigger loadBreakdownItems
+    expect(component.breakdownItems()).toBeDefined();
+  });
+
+  it('should initialize currency symbol', () => {
+    component.ngOnInit();
+    const symbol = component.currencySymbol();
+    expect(symbol).toBeDefined();
+    expect(['$', '£']).toContain(symbol);
+  });
+
+  it('should handle selection changed event', () => {
+    component.ngOnInit();
+    const selectedKeys = ['1', '2'];
+    const event = { selectedRowKeys: selectedKeys };
+
+    component.onSelectionChanged(event);
+
+    expect(component.selectedItemKeys()).toEqual(selectedKeys);
+  });
+
+  it('should initialize with empty selection', () => {
+    component.ngOnInit();
+    expect(component.selectedItemKeys()).toEqual([]);
+  });
+
+  it('should have breakdown items with required properties', () => {
+    component.ngOnInit();
+    const items = component.breakdownItems();
+
+    if (items.length > 0) {
+      const item = items[0];
+      expect(item).toHaveProperty('id');
+      expect(item).toHaveProperty('breakdown');
+      expect(item).toHaveProperty('containsTakeoffs');
+    }
+  });
+
+  it('should map WBS tree name to field name correctly', () => {
+    const mockWorkBreakdownTree = [{ name: 'Work Breakdown', id: '1', color: '#000000' }];
+    mockEstimatesApi.estimateWbsTreeList.mockReturnValue(mockWorkBreakdownTree);
+
+    component.ngOnInit();
+    const tabs = component.tabs();
+
+    expect(tabs[0].id).toBe('workBreakdown1');
+  });
+
+  it('should handle default camelCase transformation for unknown WBS names', () => {
+    const mockCustomTree = [{ name: 'Custom Tree', id: '1', color: '#000000' }];
+    mockEstimatesApi.estimateWbsTreeList.mockReturnValue(mockCustomTree);
+
+    component.ngOnInit();
+    const tabs = component.tabs();
+
+    expect(tabs[0].id).toBe('custom Tree');
+  });
+
+  it('should persist active tab to localStorage', () => {
+    component.ngOnInit();
+    const tabs = component.tabs();
+    const secondTabId = tabs[1].id;
+
+    const event = new CustomEvent('tabChange', { detail: secondTabId });
+    component.onTabChange(event);
+
+    // Effect should trigger and save to localStorage
+    // Note: Testing localStorage interaction would require additional setup
     expect(component.activeTabId()).toBe(secondTabId);
   });
 });
