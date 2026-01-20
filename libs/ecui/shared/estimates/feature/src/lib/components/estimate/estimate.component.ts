@@ -1438,22 +1438,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     });
   }
-  
-  private loadEstimateHistoryFromService(estimateId: string) {
-    // this will be a relatively small set of changes
-    this.estimateItemHistoryService.getItemsHistory([estimateId]).pipe(takeUntil(this.unsubscribe)).subscribe({
-      next: (dtos: TrackableChangeDto[]) => {
-        // thse should all be of typeId=Estimate.typeId, but let's be sure
-        const estimateInfoDtos = dtos.filter(dto => dto.typeIdOfRecord === Estimate.typeId);
-        if (estimateInfoDtos.length)
-          this.changeHelper.receiveTrackableChanges(this.estimate, dtos);
-      },
-      error: (_) => {
-        const message = this.translation.translate('changeHistory.historyServiceLoadRequestFailed');
-        this.showSnackbar(message, SnackbarEntryMessageType.Error); 
-      }
-    });
-  }
 
   private showTrackableChangeUpdateErrorMessage(trackableChanges: TrackableChangeUpdate[], error?: HttpErrorResponse) {
     let message = "";
@@ -1612,9 +1596,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
     
     this.changeHelper.setEstimate(this.estimate);
-
-    // load any estinfo history
-    //this.loadEstimateHistoryFromService(this.estimate.id);
 
     this.wbsHierarchiesChanged();
 
