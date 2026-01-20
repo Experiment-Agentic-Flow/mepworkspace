@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SelectorFilterComponent } from './selector-filter.component';
 
@@ -13,6 +14,9 @@ describe('SelectorFilterComponent', () => {
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectorFilterComponent<string>);

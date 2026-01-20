@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FilterItemComponent } from './filter-item.component';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import {
@@ -36,6 +37,7 @@ describe('FilterItemComponent', () => {
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: QueryParamsService, useValue: mockQueryParamsService },
         { provide: SearchControlService, useValue: mockSearchControlService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

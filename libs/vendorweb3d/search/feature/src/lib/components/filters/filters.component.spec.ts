@@ -3,7 +3,7 @@ import { FiltersComponent } from './filters.component';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
   FERGUSON_FEATURED_LABEL,
   FILTER_DATA_ADAPTED_MOCK,
@@ -44,6 +44,7 @@ describe('FiltersComponent', () => {
           useValue: mockActivatedRoute,
         },
         { provide: QueryParamsService, useValue: mockQueryParamsService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

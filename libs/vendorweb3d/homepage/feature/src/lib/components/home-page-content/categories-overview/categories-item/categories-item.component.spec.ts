@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CategoriesItemComponent } from './categories-item.component';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -22,6 +23,9 @@ describe('CategoriesItemComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CategoriesItemComponent, ImageFallbackDirective, SkeletonImageLoaderComponent],
       imports: [RouterModule.forRoot([]), SplitCamelCasePipe],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoriesItemComponent);

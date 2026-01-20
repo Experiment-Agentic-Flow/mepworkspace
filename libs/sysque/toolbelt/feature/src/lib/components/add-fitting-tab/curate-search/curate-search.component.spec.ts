@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CurateSearchComponent } from './curate-search.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ToolBeltState } from '../../../+state/tool-belt.reducer';
@@ -54,7 +54,8 @@ describe('CurateSearchComponent', () => {
           initialState,
         }),
         { provide: CURATE_SEARCH_FACADE_TOKEN, useValue: facade },
-        { provide: LocalStorageService, useValue: mockLocalStorageService }
+        { provide: LocalStorageService, useValue: mockLocalStorageService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -51,6 +52,7 @@ describe('ProtectivedeviceOcpdComponent', () => {
             },
           },
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

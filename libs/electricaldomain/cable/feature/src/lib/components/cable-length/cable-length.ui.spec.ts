@@ -3,7 +3,7 @@ import { CableLengthUi } from './cable-length.ui';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions, designAllowancePercentageNumberOptions, designAllowanceMeterNumberOptions } from '../../../test-setup';
 
@@ -70,7 +70,9 @@ describe('CableLengthUi', () => {
       imports: [CableLengthUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableLengthUi);

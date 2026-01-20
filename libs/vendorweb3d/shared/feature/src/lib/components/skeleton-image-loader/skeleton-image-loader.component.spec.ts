@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SkeletonImageLoaderComponent } from './skeleton-image-loader.component';
 
 describe('ProductPopupFilesComponent', () => {
@@ -8,6 +9,9 @@ describe('ProductPopupFilesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SkeletonImageLoaderComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SkeletonImageLoaderComponent);
