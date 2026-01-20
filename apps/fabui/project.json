@@ -79,7 +79,7 @@
             }
           ],
           "index": {
-            "input": "apps/fabui/src/index/prod/index.dev.html",
+            "input": "apps/fabui/src/index/prod/index.prod.html",
             "output": "index.html"
           },
           "optimization": true,
