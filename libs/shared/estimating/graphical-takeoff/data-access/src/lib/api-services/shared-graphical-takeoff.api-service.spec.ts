@@ -89,6 +89,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       exportDrawings() {
         return Promise.resolve();
       },
+      exportDrawingsAsFiles() {
+        return Promise.resolve([]);
+      },
     });
     spyOnAllFunctions(exportService);
     (exportService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
@@ -651,6 +654,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
       exportService.exportDrawings(['drawing-id'], { includeVerticalLengths: true });
 
       expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], { includeVerticalLengths: true });
+    });
+  });
+
+  describe('exportDrawingsAsFiles', () => {
+    it('should call exportDrawingsAsFiles from the export service', async () => {
+      const exportService = TestBed.inject(ExportService);
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const mockFiles = [new File([], 'drawing.pdf')];
+      jest.spyOn(exportService, 'exportDrawingsAsFiles').mockResolvedValue(mockFiles);
+
+      const result = await api.exportDrawingsAsFiles(['drawing-id'], { includeVerticalLengths: true });
+
+      expect(exportService.exportDrawingsAsFiles).toHaveBeenCalledWith(['drawing-id'], {
+        includeVerticalLengths: true,
+      });
+      expect(result).toBe(mockFiles);
     });
   });
 

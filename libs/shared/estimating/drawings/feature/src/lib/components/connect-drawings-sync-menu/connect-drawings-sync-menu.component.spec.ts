@@ -1,18 +1,17 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockModule, MockService } from 'ng-mocks';
-import { ConnectDrawingsSyncMenuComponent } from './connect-drawings-sync-menu.component';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FSObject } from 'trimble-connect-sdk';
-import { signal } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { da } from 'date-fns/locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
+import { FSObject } from 'trimble-connect-sdk';
+import { ConnectDrawingsSyncMenuComponent } from './connect-drawings-sync-menu.component';
 
 describe('ConnectDrawingsSyncMenuComponent', () => {
   let drawingsFacade: DrawingsFacade;
@@ -84,9 +83,10 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     component = undefined;
   });
 
-  function createComponent(inputs: { target: string | Element }) {
+  function createComponent(inputs: { target: string | Element; selectedDrawings?: Drawing[] }) {
     fixture = TestBed.createComponent(ConnectDrawingsSyncMenuComponent);
     fixture.componentRef.setInput('target', inputs.target);
+    fixture.componentRef.setInput('selectedDrawings', inputs.selectedDrawings ?? []);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -203,7 +203,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
 
       // ACT
-      createComponent({ target: '#testTargetId' });
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
       await component.uploadIndividualDrawingsToTrimbleConnect();
 
       // ASSERT
@@ -216,7 +216,6 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
 
     it('should show error toast if some uploads fail, but still show progress for those that succeed', async () => {
-      // ARRANGE
       const selectedProject = {
         rootId: 'test-project-root-id',
       } as ProjectResponse;
@@ -264,11 +263,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
         return { connectFileIdPromise: Promise.resolve(connectFileId) };
       });
 
-      // ACT
-      createComponent({ target: '#testTargetId' });
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
       await component.uploadIndividualDrawingsToTrimbleConnect();
 
-      // ASSERT
       expect(TestBed.inject(Logger).error).toHaveBeenCalledTimes(2);
 
       expect(mepToastService.info).toHaveBeenCalledWith('4 drawings will be uploaded.');
@@ -290,6 +287,50 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       expect(drawingsFacade.patchDrawing).not.toHaveBeenCalledWith('drawing-id_4', expect.anything());
 
       expect(projectsApi.getFilesAndFolders).toHaveBeenCalledAfter(jest.spyOn(drawingsFacade, 'patchDrawing'));
+    });
+  });
+
+  describe('hasSelectedDrawings', () => {
+    it('should return false when no drawings are selected', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      expect(component.hasSelectedDrawings()).toBe(false);
+    });
+
+    it('should return true when drawings are selected', () => {
+      const selectedDrawings = [
+        { id: 'drawing-id_1', name: 'drawing 1' },
+        { id: 'drawing-id_2', name: 'drawing 2' },
+      ] as Drawing[];
+
+      createComponent({ target: '#testTargetId', selectedDrawings });
+
+      expect(component.hasSelectedDrawings()).toBe(true);
+    });
+  });
+
+  describe('publishWithAnnotationsToTrimbleConnect', () => {
+    it('should set showPublishDialog to true when called', async () => {
+      const selectedDrawings = [{ id: 'drawing-id_1', name: 'drawing 1' }] as Drawing[];
+      createComponent({ target: '#testTargetId', selectedDrawings });
+
+      expect(component.showPublishDialog()).toBe(false);
+
+      await component.publishWithAnnotationsToTrimbleConnect();
+
+      expect(component.showPublishDialog()).toBe(true);
+    });
+  });
+
+  describe('onPublishDialogDone', () => {
+    it('should set showPublishDialog to false when called', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+      component.showPublishDialog.set(true);
+
+      expect(component.showPublishDialog()).toBe(true);
+      component.onPublishDialogDone();
+
+      expect(component.showPublishDialog()).toBe(false);
     });
   });
 });

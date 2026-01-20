@@ -36,6 +36,32 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('isAssemblyDefinitionChanged$', () => {
+    it('should provide the assembly changed flag', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getIsAssemblyDefinitionChanged, true);
+
+      const subject = TestBed.inject(AssemblyFacade);
+      var actualChanged;
+      subject.isAssemblyDefinitionChanged$.subscribe((changed) => (actualChanged = changed));
+
+      expect(actualChanged).toBeTruthy()
+    });
+  });
+
+   describe('hasUnsavedChanged$', () => {
+    it('should provide the assembly changed flag', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getHasUnsavedChanges, true);
+
+      const subject = TestBed.inject(AssemblyFacade);
+      var actualChanges;
+      subject.hasUnsavedChanges$.subscribe((changes) => (actualChanges = changes));
+
+      expect(actualChanges).toBeTruthy()
+    });
+  });
+
   describe('assemblySelectedForTakeoff', () => {
     it('should dispatch the assemblySelectedForTakeoff action', () => {
       const storeMock = TestBed.inject(MockStore);

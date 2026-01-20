@@ -15,6 +15,7 @@ export interface LibraryTakeoffState {
   color: string | undefined;
   finish: string | undefined;
   upc: string | undefined;
+  tsi: string | undefined;
   availableSizes: ContentItemSize[];
   priceOrigin: PriceOrigin;
   discountMultiplier: number;
@@ -31,6 +32,7 @@ export const initialState: LibraryTakeoffState = {
   color: undefined,
   finish: undefined,
   upc: undefined,
+  tsi: undefined,
   availableSizes: [],
   priceOrigin: null,
   discountMultiplier: 1,
@@ -74,6 +76,7 @@ export const libraryTakeoffReducer = createReducer(
       color: action.content.color,
       finish: action.content.finish,
       upc: action.content.itemProps?.upc,
+      tsi: action.content.itemProps?.tsi,
       discountMultiplier: action.content.discountMultiplier == null ? 1 : action.content.discountMultiplier,
       priceOrigin: action.content.priceOrigin,
       unitPrice: action.content.unitPrice,
