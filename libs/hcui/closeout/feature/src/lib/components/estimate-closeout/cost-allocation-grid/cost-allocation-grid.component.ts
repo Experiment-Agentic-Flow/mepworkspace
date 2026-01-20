@@ -7,8 +7,6 @@ import {
   MEPGridOptions,
   SharedUserInterfaceMepGridModule
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
