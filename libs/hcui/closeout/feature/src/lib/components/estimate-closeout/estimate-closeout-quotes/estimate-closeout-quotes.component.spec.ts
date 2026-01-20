@@ -9,7 +9,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
 import { of, Subject } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
@@ -128,6 +128,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
           }
         }),
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
@@ -1065,5 +1066,77 @@ describe('EstimateCloseoutQuotesComponent', () => {
       });
     });
   });
-});
 
+  describe('Allocate Cost Tooltip', () => {
+    it('should render tooltip when feature flag is enabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement;
+      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
+      
+      expect(tooltip).toBeTruthy();
+    });
+
+    it('should have correct show and hide events', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement;
+      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
+      
+      expect(tooltip.getAttribute('showevent')).toBe('dxhoverstart');
+      expect(tooltip.getAttribute('hideevent')).toBe('dxhoverend');
+    });
+
+    it('should display correct translated text', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+        if (key === 'closeoutFeature.quotesGrid.allocateCostTooltip') {
+          return 'Allocate costs to projects';
+        }
+        return key;
+      });
+
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement;
+      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
+      const tooltipText = tooltip.textContent.trim();
+      
+      expect(tooltipText).toContain('Allocate costs to projects');
+    });
+
+    it('should be present in DOM when feature flag is enabled (button visible)', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement;
+      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
+      
+      expect(tooltip).toBeTruthy();
+      expect(tooltip.getAttribute('target')).toBe('#btnAllocateCost');
+    });
+  });
+});
