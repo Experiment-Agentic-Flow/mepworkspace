@@ -188,7 +188,7 @@ Corsa_Planner_Timeline: true,  // Timeline visible during development
 ```bash
 npx nx g @nx/angular:component planner-timeline \
   --project=fabui-sandbox-feature \
-  --path=libs/fabui/sandbox/feature/src/lib/components/planner \
+  --path=libs/fabui-design/sandbox/feature/src/lib/components/planner \
   --standalone=true
 ```
 

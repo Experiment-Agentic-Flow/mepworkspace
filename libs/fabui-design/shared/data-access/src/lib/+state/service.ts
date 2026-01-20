@@ -9,7 +9,7 @@ import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
 
 // *** IMPORTANT ***
-// Aggregate stats interface only used by the Sandbox projects-demo componentand and will be dropped in the future...
+// Aggregate stats interface only used by the Sandbox projects component and will be dropped in the future...
 export interface ProjectAggregateStats {
   totalActiveProjects: number;
   totalAvgCompletion: number;
@@ -47,7 +47,7 @@ export class DataAccessService {
   }
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
 
   getSampleStrings(): Observable<string[]> {
     // Simulate API call

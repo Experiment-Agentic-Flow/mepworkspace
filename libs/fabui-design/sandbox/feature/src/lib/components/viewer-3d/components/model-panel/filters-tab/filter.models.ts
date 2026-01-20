@@ -64,6 +64,89 @@ export const ALL_STATUSES: BOMItemStatus[] = [
 ];
 
 // ============================================================================
+// System/Service Types
+// ============================================================================
+
+export type SystemService = 
+  | 'Hot Water'
+  | 'Cold Water'
+  | 'Chilled Water'
+  | 'Steam'
+  | 'HVAC Supply'
+  | 'HVAC Return'
+  | 'Sanitary'
+  | 'Storm Drainage'
+  | 'Fire Protection'
+  | 'Electrical Power'
+  | 'Electrical Data';
+
+export const ALL_SYSTEM_SERVICES: SystemService[] = [
+  'Hot Water',
+  'Cold Water',
+  'Chilled Water',
+  'Steam',
+  'HVAC Supply',
+  'HVAC Return',
+  'Sanitary',
+  'Storm Drainage',
+  'Fire Protection',
+  'Electrical Power',
+  'Electrical Data'
+];
+
+// ============================================================================
+// Material Types
+// ============================================================================
+
+export type MaterialType = 
+  | 'Carbon Steel'
+  | 'Stainless Steel'
+  | 'Copper Type L'
+  | 'Copper Type K'
+  | 'Copper Type M'
+  | 'PVC'
+  | 'CPVC'
+  | 'Cast Iron'
+  | 'Aluminum'
+  | 'Galvanized Steel';
+
+export const ALL_MATERIAL_TYPES: MaterialType[] = [
+  'Carbon Steel',
+  'Stainless Steel',
+  'Copper Type L',
+  'Copper Type K',
+  'Copper Type M',
+  'PVC',
+  'CPVC',
+  'Cast Iron',
+  'Aluminum',
+  'Galvanized Steel'
+];
+
+// ============================================================================
+// Connection Types
+// ============================================================================
+
+export type ConnectionType = 
+  | 'Welded'
+  | 'Grooved'
+  | 'Threaded'
+  | 'Flanged'
+  | 'Press-fit'
+  | 'Soldered/Brazed'
+  | 'Glued';
+
+export const ALL_CONNECTION_TYPES: ConnectionType[] = [
+  'Welded',
+  'Grooved',
+  'Threaded',
+  'Flanged',
+  'Press-fit',
+  'Soldered/Brazed',
+  'Glued'
+];
+
+// ============================================================================
 // Filter State Interface
 // ============================================================================
 
@@ -93,9 +176,24 @@ export interface ModelFilterState {
   areas: string[];
   zones: string[];
   
-  // Size & Material (Phase 2 - optional for now)
+  // System/Service filter
+  systems: SystemService[];
+  
+  // Material filter
+  materials: MaterialType[];
+  
+  // Size filter (nominal sizes extracted from data)
   sizes: string[];
-  materials: string[];
+  
+  // Connection Type filter
+  connectionTypes: ConnectionType[];
+  
+  // Phase filter
+  phases: string[];
+  
+  // Spool filter
+  spools: string[];
+  includeUnassignedSpool: boolean;
   
   // Main search term (for finding filter sections)
   searchTerm: string;
@@ -115,8 +213,13 @@ export const DEFAULT_FILTER_STATE: ModelFilterState = {
   floors: [],
   areas: [],
   zones: [],
-  sizes: [],
+  systems: [],
   materials: [],
+  sizes: [],
+  connectionTypes: [],
+  phases: [],
+  spools: [],
+  includeUnassignedSpool: false,
   searchTerm: ''
 };
 
@@ -180,8 +283,13 @@ export function hasActiveFilters(state: ModelFilterState): boolean {
     state.floors.length > 0 ||
     state.areas.length > 0 ||
     state.zones.length > 0 ||
+    state.systems.length > 0 ||
+    state.materials.length > 0 ||
     state.sizes.length > 0 ||
-    state.materials.length > 0
+    state.connectionTypes.length > 0 ||
+    state.phases.length > 0 ||
+    state.spools.length > 0 ||
+    state.includeUnassignedSpool
   );
 }
 
@@ -197,8 +305,12 @@ export function countActiveFilterCategories(state: ModelFilterState): number {
   if (state.workPackages.length > 0 || state.includeUnassignedWorkPackage) count++;
   if (state.assemblies.length > 0 || state.includeUnassignedAssembly) count++;
   if (state.floors.length > 0 || state.areas.length > 0 || state.zones.length > 0) count++;
+  if (state.systems.length > 0 && state.systems.length < ALL_SYSTEM_SERVICES.length) count++;
+  if (state.materials.length > 0 && state.materials.length < ALL_MATERIAL_TYPES.length) count++;
   if (state.sizes.length > 0) count++;
-  if (state.materials.length > 0) count++;
+  if (state.connectionTypes.length > 0 && state.connectionTypes.length < ALL_CONNECTION_TYPES.length) count++;
+  if (state.phases.length > 0) count++;
+  if (state.spools.length > 0 || state.includeUnassignedSpool) count++;
   
   return count;
 }

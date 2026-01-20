@@ -1,5 +1,5 @@
 // *** IMPORTANT ***
-// This shared/data-access model iscurrently only used by the Sandbox projects-demo component and will be dropped in the future.
+// This shared/data-access model is currently only used by the Sandbox projects component and will be dropped in the future.
 
 /**
  * User and Permissions Models

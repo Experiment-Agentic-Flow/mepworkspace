@@ -12,14 +12,14 @@ Use this pattern when:
 ## 📦 Required Files
 
 ### 1. SCSS Partial
-**Location:** `/apps/fabui/src/styles/_modal-form-alignment.scss`
+**Location:** `/apps/fabui-design/src/styles/_modal-form-alignment.scss`
 
 Contains two reusable mixins:
 - `@mixin modal-form-alignment` - For content containers
 - `@mixin modal-form-grid-alignment` - For grid rows
 
 ### 2. Documentation
-**Location:** `/apps/fabui/docs/modal-form-alignment-guide.md`
+**Location:** `/apps/fabui-design/docs/modal-form-alignment-guide.md`
 
 Complete usage guide with examples and best practices.
 
@@ -563,11 +563,11 @@ if (data.selectedItems.length === 0) {
 ### 6. Reference Implementations
 
 **See these components for complete examples:**
-- `libs/fabui/sandbox/feature/src/lib/components/projects-demo/projects-demo.component.ts`
+- `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.ts`
   - Project creation modal with validation
   - Handles Quick Create and Advanced tabs
   - Tab switching when errors in other tab
-- `libs/fabui/sandbox/feature/src/lib/components/settings/settings.component.ts`
+- `libs/fabui-design/sandbox/feature/src/lib/components/settings/settings.component.ts`
   - Tag creation modal with validation
   - Conditional validation based on scope
   - Checkbox group validation
@@ -668,7 +668,7 @@ When creating a modal with forms:
 
 ## 📚 Reference Implementation
 
-**See:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss`
+**See:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.scss`
 
 The Create Project modal demonstrates the pattern with:
 - ✅ Full-width fields (Project Name, Location)

@@ -227,8 +227,8 @@ import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 
 // 3. Application imports
-import { ProjectService } from '@hcworkspace/fabui/projects/data-access';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { ProjectService } from '@hcworkspace/fabui-design/projects/data-access';
+import { Project } from '@hcworkspace/fabui-design/projects/model';
 
 // 4. Relative imports
 import { ProjectCardComponent } from './components/project-card.component';

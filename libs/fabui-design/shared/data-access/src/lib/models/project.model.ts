@@ -1,5 +1,5 @@
 // *** IMPORTANT ***
-// shared/data-access is currently only used by the Sandbox projects-demo component.
+// shared/data-access is currently only used by the Sandbox projects component.
 // The types & methods below will be dropped in the future.
 
 import { ProjectSettings } from './project-settings.model';

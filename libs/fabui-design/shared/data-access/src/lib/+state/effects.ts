@@ -23,7 +23,7 @@ export class DataAccessEffects {
   );
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
 
   getSampleStrings$ = createEffect(() =>
     this.actions$.pipe(

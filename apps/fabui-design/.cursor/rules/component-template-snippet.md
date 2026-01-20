@@ -376,9 +376,9 @@ npx nx g @nx/angular:component your-component \
   --style=scss
 
 # Open files for editing
-code libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component.ts
-code libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component.html
-code libs/fabui/sandbox/feature/src/lib/components/your-component/your-component.component.scss
+code libs/fabui-design/sandbox/feature/src/lib/components/your-component/your-component.component.ts
+code libs/fabui-design/sandbox/feature/src/lib/components/your-component/your-component.component.html
+code libs/fabui-design/sandbox/feature/src/lib/components/your-component/your-component.component.scss
 code libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts
 ```
 

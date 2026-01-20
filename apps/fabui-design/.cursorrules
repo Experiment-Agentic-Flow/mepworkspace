@@ -2,7 +2,7 @@
 
 ## 🎯 Rule Priority
 
-When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow these rules IN ORDER:
+When working in the FAB UI application (`apps/fabui/` or `libs/fabui-design/`), follow these rules IN ORDER:
 
 1. **[Corsa PRD](.cursor/rules/corsa-prd.mdc)** - Product requirements and business context
 2. **[FAB UI Architecture](.cursor/rules/fabui-architecture.mdc)** ⭐ CRITICAL - Code organization
@@ -21,12 +21,12 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 ### Architecture
 
-- ✅ **Data access goes in `libs/fabui/shared/data-access/`** - SHARED by sandbox and production
-- ✅ **Sandbox components** → `libs/fabui/sandbox/feature/` (demo/experimental with `-demo` suffix)
-- ✅ **Production components** → `libs/fabui/{domain}/feature/` (live features, no `-demo` suffix)
-- ✅ Models → `libs/fabui/shared/data-access/src/lib/models/`
-- ✅ Services → `libs/fabui/shared/data-access/src/lib/services/`
-- ✅ NgRx State → `libs/fabui/shared/data-access/src/lib/+state/`
+- ✅ **Data access goes in `libs/fabui-design/shared/data-access/`** - SHARED by sandbox and production
+- ✅ **Sandbox components** → `libs/fabui-design/sandbox/feature/` (demo/experimental with `-demo` suffix)
+- ✅ **Production components** → `libs/fabui-design/{domain}/feature/` (live features, no `-demo` suffix)
+- ✅ Models → `libs/fabui-design/shared/data-access/src/lib/models/`
+- ✅ Services → `libs/fabui-design/shared/data-access/src/lib/services/`
+- ✅ NgRx State → `libs/fabui-design/shared/data-access/src/lib/+state/`
 - ✅ Always use two-component pattern (page wrapper + feature component)
 - ✅ Set mode flags in `ngOnInit()`: sandbox uses `setMockDataMode(true)`, production uses `resetMockDataMode()`
 
@@ -54,7 +54,7 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 ### Imports
 
-- ✅ Use path aliases: `@hcworkspace/fabui/shared/data-access`
+- ✅ Use path aliases: `@hcworkspace/fabui-design/shared/data-access`
 - ❌ NEVER use relative imports across libraries
 - ✅ Always export through barrel files (`index.ts`)
 
@@ -102,7 +102,7 @@ When creating a new feature:
 
 | ❌ Don't | ✅ Do |
 |---|---|
-| Put code in `apps/fabui/src/app/` | Put in `libs/fabui/sandbox/` |
+| Put code in `apps/fabui/src/app/` | Put in `libs/fabui-design/sandbox/` |
 | Inject Store directly | Use DataAccessFacade |
 | Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
 | Use Modus 1.0 | Use Modus 2.0 (`ModusWc*`) |

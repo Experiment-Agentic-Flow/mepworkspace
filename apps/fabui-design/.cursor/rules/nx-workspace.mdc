@@ -82,7 +82,7 @@ npx nx affected:graph
 ```
 libs/<domain>/<feature>/feature/
 ```
-Example: `libs/fabui/projects/feature/`
+Example: `libs/fabui-design/projects/feature/`
 
 **Purpose**: Smart components, routing, business logic
 
@@ -90,7 +90,7 @@ Example: `libs/fabui/projects/feature/`
 ```
 libs/<domain>/<feature>/data-access/
 ```
-Example: `libs/fabui/projects/data-access/`
+Example: `libs/fabui-design/projects/data-access/`
 
 **Purpose**: Services, state management, API calls
 
@@ -98,7 +98,7 @@ Example: `libs/fabui/projects/data-access/`
 ```
 libs/<domain>/<feature>/ui/
 ```
-Example: `libs/fabui/projects/ui/`
+Example: `libs/fabui-design/projects/ui/`
 
 **Purpose**: Presentational components, no business logic
 
@@ -114,7 +114,7 @@ Example: `libs/shared/utilities/util/`
 ```
 libs/<domain>/<feature>/model/
 ```
-Example: `libs/fabui/projects/model/`
+Example: `libs/fabui-design/projects/model/`
 
 **Purpose**: TypeScript interfaces, types, constants
 
@@ -155,13 +155,13 @@ Every `project.json` should have tags:
 ### Generate Library
 ```bash
 # Generate feature library
-npx nx g @nx/angular:library --name=projects --directory=libs/fabui/projects/feature --tags=domain:fabui,type:feature
+npx nx g @nx/angular:library --name=projects --directory=libs/fabui-design/projects/feature --tags=domain:fabui,type:feature
 
 # Generate data-access library
-npx nx g @nx/angular:library --name=projects --directory=libs/fabui/projects/data-access --tags=domain:fabui,type:data-access
+npx nx g @nx/angular:library --name=projects --directory=libs/fabui-design/projects/data-access --tags=domain:fabui,type:data-access
 
 # Generate UI library
-npx nx g @nx/angular:library --name=projects --directory=libs/fabui/projects/ui --tags=domain:fabui,type:ui
+npx nx g @nx/angular:library --name=projects --directory=libs/fabui-design/projects/ui --tags=domain:fabui,type:ui
 ```
 
 ### Generate Component
@@ -188,8 +188,8 @@ npx nx g @nx/angular:pipe --name=format-currency --project=shared-utilities-util
 ### Use TypeScript Path Mappings
 ```typescript
 // ✅ CORRECT: Use path mapping
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
-import { ProjectCard } from '@hcworkspace/fabui/projects/ui';
+import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+import { ProjectCard } from '@hcworkspace/fabui-design/projects/ui';
 
 // ❌ WRONG: Relative imports across boundaries
 import { ProjectsService } from '../../../data-access/src';
@@ -201,8 +201,8 @@ Defined in `tsconfig.base.json`:
 {
   "compilerOptions": {
     "paths": {
-      "@hcworkspace/fabui/projects/feature": [
-        "libs/fabui/projects/feature/src/index.ts"
+      "@hcworkspace/fabui-design/projects/feature": [
+        "libs/fabui-design/projects/feature/src/index.ts"
       ]
     }
   }
@@ -216,10 +216,10 @@ Nx enforces these rules automatically:
 
 ```typescript
 // ✅ CORRECT: Feature can import data-access
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
 
 // ❌ WRONG: UI importing feature
-import { ProjectsPage } from '@hcworkspace/fabui/projects/feature';
+import { ProjectsPage } from '@hcworkspace/fabui-design/projects/feature';
 // Error: A project tagged with "type:ui" can only depend on libs tagged with "type:ui", "type:util"
 ```
 
