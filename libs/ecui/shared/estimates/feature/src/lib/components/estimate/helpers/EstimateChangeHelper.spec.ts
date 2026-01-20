@@ -85,8 +85,8 @@ describe(EstimateChangeHelper.name, () => {
     it('should work for estimate', () => {
         [
             {name: 'name', value: 'Est Name'},
-            {name: 'info.jobSize', value: 1000},
-            {name: 'info.jobUnit', value: 'm2'}
+            {name: 'estimateInfo.sections.jobEstimate.jobSize', value: 1000},
+            {name: 'estimateInfo.sections.jobEstimate.jobUnit', value: 'm2'}
         ].forEach(pair => {
             const fieldName = pair.name;
             const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
@@ -319,9 +319,9 @@ describe(EstimateChangeHelper.name, () => {
         EstimateChangeHelper.beforeUpdateItem(tcu, ei);
     });
 
-    describe('containsChangesForEstimateItem', () => {
+    describe('containsChangesForId', () => {
         it('should return false when no changes exist for item', () => {
-            expect(subject.containsChangesForEstimateItem('nonexistent-id')).toBe(false);
+            expect(subject.containsChangesForId('nonexistent-id')).toBe(false);
         });
 
         it('should return true when changes exist for item', () => {
@@ -331,7 +331,7 @@ describe(EstimateChangeHelper.name, () => {
             const cm = subject.toChangeModel(uid, userName, tcu);
             subject.receiveChange(cm);
 
-            expect(subject.containsChangesForEstimateItem(ei.id)).toBe(true);
+            expect(subject.containsChangesForId(ei.id)).toBe(true);
         });
     });
 
@@ -369,7 +369,7 @@ describe(EstimateChangeHelper.name, () => {
 
             subject.receiveTrackableChanges(estimate, [dto1, dto2]);
 
-            expect(subject.containsChangesForEstimateItem(ei.id)).toBe(true);            
+            expect(subject.containsChangesForId(ei.id)).toBe(true);            
             expect(subject.groups[0].changeHistoryRows.length).toBe(2);
             expect(subject.groups[0].changeHistoryRows[0].id).toBe('change-1');
             expect(subject.groups[0].changeHistoryRows[1].id).toBe('change-2');

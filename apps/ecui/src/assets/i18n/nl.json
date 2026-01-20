@@ -914,7 +914,12 @@
     "removePass": "nl - by removing Pass",
     "undo": "nl - by undoing",
     "redo": "nl - by redoing",
-    "editItem": "nl - by editing in Edit Estimate Item",
+    "editItem": "nl - by editing",
+    "editItemByType": {
+      "estimateItem": "nl - by editing in Edit Estimate Item",
+      "estimate": "nl - by editing Estimate Info",
+      "totalsPageItem": "nl - by editing in Manage Totals Page"
+    },     
     "initialize": "nl - by initializing",
     "reprice": "nl - by repricing",
     "referencedItemDeleted": "nl - Referenced item deleted",
@@ -1513,41 +1518,48 @@
       "isDeleted": "nl - Is Deleted"
     },
     "estimate": {
-      "name": "nl - Name"
-    },
-    "estimateInfo": {
-      "section": {
-        "jobEstimate": "nl - Job/Estimate",
-        "client": "nl - Client",
-        "wbs": "nl - WBS",
-        "misc": "nl - Miscellaneous"
-      },            
-      "jobEstimate": {
-        "name": "nl - Name",
-        "jobSize": "nl - Job Size",
-        "jobUnit": "nl - Job Unit",
-        "jobCode": "nl - Job Code",
-        "jobDuration": "nl - Job Duration",
-        "estimateType": "nl - Estimate Type",
-        "estimateStatus": "nl - Estimate Status",
-        "estimatorName": "nl - Estimator",
-        "startDate": "nl - Job Start Date",
-        "bidDueDate": "nl - Bid Due Date and Time",
-        "bidStatus": "nl - Bid Status"
-      },
-      "client": {
-        "name": "nl - Name",
-        "contact": "nl - Contact",
-        "address1": "nl - Address 1",
-        "address2": "nl - Address 2",
-        "city": "nl - City",
-        "stateOrProvince": "nl - State or Province",
-        "postalCode": "nl - ZIP/Postal Code",
-        "country": "nl - Country",
-        "phoneNumber": "nl - Phone Number",
-        "emailAddress": "nl - Email Address",
-        "websiteAddress": "nl - Website Address",
-        "faxNumber": "nl - Fax Number"
+      "name": "nl - Name",
+      "estimateInfo": {
+        "sectionNames": {
+          "jobEstimate": "nl - Job/Estimate",
+          "client": "nl - Client",
+          "wbs": "nl - WBS",
+          "misc": "nl - Miscellaneous"
+        },            
+        "sections": {
+          "jobEstimate": {
+            "name": "nl - Name",
+            "jobSize": "nl - Job Size",
+            "jobUnit": "nl - Job Unit",
+            "jobCode": "nl - Job Code",
+            "jobDuration": "nl - Job Duration",
+            "estimateType": "nl - Estimate Type",
+            "estimateStatus": "nl - Estimate Status",
+            "estimatorName": "nl - Estimator",
+            "startDate": "nl - Job Start Date",
+            "bidDueDate": "nl - Bid Due Date and Time",
+            "bidStatus": "nl - Bid Status"
+          },
+          "client": {
+            "name": "nl - Name",
+            "contact": "nl - Contact",
+            "address1": "nl - Address 1",
+            "address2": "nl - Address 2",
+            "city": "nl - City",
+            "stateOrProvince": "nl - State or Province",
+            "postalCode": "nl - ZIP/Postal Code",
+            "country": "nl - Country",
+            "phoneNumber": "nl - Phone Number",
+            "emailAddress": "nl - Email Address",
+            "websiteAddress": "nl - Website Address",
+            "faxNumber": "nl - Fax Number"
+          },
+          "wbs" : {
+            "attributeWbsTypeIds": "nl - Add Items WBS Attributes",
+            "alternateWbsTypeIds": "nl - Alternate WBS",
+            "alternateBaseEstimateName": "nl - Alternate Base Estimate Name"
+          }          
+        }
       }
     },    
     "estimateItem": {
