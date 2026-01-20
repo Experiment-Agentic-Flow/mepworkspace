@@ -279,14 +279,14 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       if (this.costTypesLoadError) {
           this.emptyStateData.title = this.translation.translate("costTypes.emptyStateLoadErrorTitle");
           const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
-          this.emptyStateData.innerHtml = this.translation.translate("costTypes.emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.innerText = this.translation.translate("costTypes.emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if (this.costTypesLoaded) {
           this.emptyStateData.title = this.translation.translate("costTypes.emptyStateNoRowsTitle");
-          this.emptyStateData.innerHtml = this.translation.translate("costTypes.emptyStateNoRowsText");
+          this.emptyStateData.innerText = this.translation.translate("costTypes.emptyStateNoRowsText");
       } else {
           this.emptyStateData.title = this.translation.translate("costTypes.emptyStateLoadingTitle");
-          this.emptyStateData.innerHtml = this.translation.translate("costTypes.emptyStateLoadingText");
+          this.emptyStateData.innerText = this.translation.translate("costTypes.emptyStateLoadingText");
           this.emptyStateData.icon = EmptyStateData.noIcon;
       }
     }
