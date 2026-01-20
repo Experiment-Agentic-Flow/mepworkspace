@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 
 import { BsComboBoxComponent, UserAvatarComponent } from '@hcworkspace/ecui/ui-common';
@@ -14,7 +15,10 @@ describe(InvitePersonsComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             declarations: [ InvitePersonsComponent, MockComponent(UserAvatarComponent), MockComponent(BsComboBoxComponent) ],
-            imports: [ FormsModule ]
+            imports: [ FormsModule ],
+            providers: [
+              provideZoneChangeDetection()
+            ]
         }).compileComponents();
     });
 

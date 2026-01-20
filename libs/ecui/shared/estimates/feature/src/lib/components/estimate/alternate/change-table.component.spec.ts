@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -20,7 +21,10 @@ describe(ChangeTableComponent.name, () => {
           RouterTestingModule,
           UiCommonModule
         ],
-        declarations: [ChangeTableComponent, ChangeTableComponent]
+        declarations: [ChangeTableComponent, ChangeTableComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
   });
 

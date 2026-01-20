@@ -18,7 +18,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ContentProviderFactory } from './content-provider.factory';
 
 describe('TakeoffContentService', () => {
-
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
@@ -36,7 +35,7 @@ describe('TakeoffContentService', () => {
     });
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       setSelectedLineItem: jest.fn(),
-      setAvailableLineItemSizes: jest.fn()
+      setAvailableLineItemSizes: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -216,7 +215,7 @@ describe('TakeoffContentService', () => {
           itemProps: {
             upc: 'item-upc',
             tsi: 'item-tsi',
-          }
+          },
         } as ContentItem;
       };
 
@@ -285,7 +284,7 @@ describe('TakeoffContentService', () => {
                   ...getMockContentItem(),
                   quantity: 0,
                   catalog: Catalog.Assemblies,
-                  children: [{ ...getMockContentItem(), assemblyItemCalculationBase: CalculationBaseType.Length  }],
+                  children: [{ ...getMockContentItem(), assemblyItemCalculationBase: CalculationBaseType.Length }],
                 });
               },
             },
@@ -537,10 +536,7 @@ describe('TakeoffContentService', () => {
           getContentDetails() {
             return of({
               assemblyType: AssemblyType.Count,
-              children: [
-                { id: 'child-1' },
-                { id: 'child-2' },
-              ],
+              children: [{ id: 'child-1' }, { id: 'child-2' }],
             });
           },
         },

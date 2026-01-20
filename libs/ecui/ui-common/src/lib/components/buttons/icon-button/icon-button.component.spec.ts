@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from "@angular/core";
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
@@ -15,6 +15,9 @@ describe(IconButtonComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [IconButtonComponent, RouterTestingModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

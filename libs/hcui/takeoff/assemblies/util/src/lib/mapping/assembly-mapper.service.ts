@@ -1,14 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import {
-  Assembly,
-  AssemblyComponentUpdate,
-  AssemblyItem,
-  NewAssemblyComponent,
-} from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, AssemblyItem, NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
-import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
 @Injectable({
   providedIn: 'root',
@@ -198,7 +193,7 @@ export class AssemblyMapperService {
     };
   }
 
-  private mapEstimateLineItemToAssemblyItem(
+  mapEstimateLineItemToAssemblyItem(
     item: EstimateLineItem,
     assemblyCount: number,
     assemblyLength: number
@@ -245,6 +240,4 @@ export class AssemblyMapperService {
 
     return assemblyItems;
   }
-
-  
 }

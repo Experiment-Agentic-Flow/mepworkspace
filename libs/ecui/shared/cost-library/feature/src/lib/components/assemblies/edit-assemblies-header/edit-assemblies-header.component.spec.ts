@@ -9,7 +9,7 @@ import { TextInputComponent, CustomCheckBoxComponent, TextInputLogic, KeyboardEv
 import { AssemblyMember, AssemblyMemberType, AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 
 
 describe('AddAssembliesHeaderComponent', () => {
@@ -93,7 +93,8 @@ describe('AddAssembliesHeaderComponent', () => {
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: CostLibraryAssemblyService, useFactory: () => costLibraryAssemblyServiceStub },
-        { provide: Router, useFactory: () => routerStub }
+        { provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
