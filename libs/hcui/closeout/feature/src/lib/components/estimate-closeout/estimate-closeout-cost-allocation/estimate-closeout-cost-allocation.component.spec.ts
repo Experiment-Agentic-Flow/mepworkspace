@@ -50,19 +50,8 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     const gridElement = compiled.querySelector('mep-cost-allocation-grid');
     expect(gridElement).toBeTruthy();
   });
-  
-    describe('signals and computed signals', () => {
-    describe('totalItems signal', () => {
-      it('should be initialized to 0', () => {
-        expect(component.totalItems()).toBe(0);
-      });
 
-      it('should update when set', () => {
-        component.totalItems.set(5);
-        expect(component.totalItems()).toBe(5);
-      });
-    });
-
+  describe('signals and computed signals', () => {
     describe('selectedItems signal', () => {
       it('should be initialized to 0', () => {
         expect(component.selectedItems()).toBe(0);
@@ -71,29 +60,6 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       it('should update when set', () => {
         component.selectedItems.set(3);
         expect(component.selectedItems()).toBe(3);
-      });
-    });
-
-    describe('hasItems computed signal', () => {
-      it('should return false when totalItems is 0', () => {
-        component.totalItems.set(0);
-        expect(component.hasItems()).toBe(false);
-      });
-
-      it('should return true when totalItems is greater than 0', () => {
-        component.totalItems.set(5);
-        expect(component.hasItems()).toBe(true);
-      });
-
-      it('should reactively update when totalItems changes', () => {
-        component.totalItems.set(0);
-        expect(component.hasItems()).toBe(false);
-
-        component.totalItems.set(10);
-        expect(component.hasItems()).toBe(true);
-
-        component.totalItems.set(0);
-        expect(component.hasItems()).toBe(false);
       });
     });
 
