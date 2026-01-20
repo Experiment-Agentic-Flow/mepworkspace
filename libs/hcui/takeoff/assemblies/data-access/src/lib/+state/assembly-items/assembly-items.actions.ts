@@ -42,7 +42,7 @@ export const assemblyLibraryItemAdded = createAction(
     props<{ assemblyItemId: string; calculationBase: CalculationBaseType }>()
   );
 
-  export const assemblyItemDetailsLoaded = createAction(
-    '[Assembly Takeoff] Assembly Item Details Loaded',
+  export const addedAssemblyItemDetailsLoaded = createAction(
+    '[Assembly Takeoff] Added Assembly Item Details Loaded',
     props<{ item: AssemblyItem }>()
   );

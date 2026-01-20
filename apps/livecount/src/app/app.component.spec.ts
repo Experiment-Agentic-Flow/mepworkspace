@@ -31,6 +31,11 @@ import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
+const LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE = 'LC_SupportAssistant_AccubidAnywhere';
+const LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC = 'LC_SupportAssistant_AccubidClassic';
+const LC_SUPPORT_ASSISTANT_CONTRACT_MASTER = 'LC_SupportAssistant_ContractMaster';
+const LC_SUPPORT_ASSISTANT_STANDALONE = 'LC_SupportAssistant_StandAlone';
+
 describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
@@ -418,7 +423,7 @@ describe('AppComponent', () => {
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('nl-NL');
     });
 
-    it('it should set locale to en-US when unknow region is set in application settings', () => {
+    it('it should set locale to en-US when unknown region is set in application settings', () => {
       const fixture = TestBed.createComponent(AppComponent);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -430,132 +435,75 @@ describe('AppComponent', () => {
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
-    it('should call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'LC_SupportAssistant') {
-          return signal(true);
-        }
+
+    describe('SupportAssistant', () => {
+      const testCases = [
+        { flag: LC_SUPPORT_ASSISTANT_ACCUBID_ANYWHERE, appName: 'AccubidAnywhere' },
+        { flag: LC_SUPPORT_ASSISTANT_ACCUBID_CLASSIC, appName: 'AccubidClassic' },
+        { flag: LC_SUPPORT_ASSISTANT_CONTRACT_MASTER, appName: 'ContractMaster' },
+        { flag: LC_SUPPORT_ASSISTANT_STANDALONE, appName: 'LiveCount' },
+      ];
+      testCases.forEach(({ flag, appName }) => {
+        it(`should call NavigationFacade.setSupportAssistantContext when ${flag} is true`, () => {
+          const featureFlagData: Partial<FeatureToggleData> = {
+            [flag]: true,
+          };
+
+          featureFlagsApi.flagsByGroupLoaded$ = of(true);
+          featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+
+          createComponent();
+
+          expect(navigationFacade.setSupportAssistantContext).toHaveBeenCalledWith(appName, true);
+        });
       });
 
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
-      const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges();
+      it('should not call NavigationFacade.setSupportAssistantContext when all support assistant feature flags are false', () => {
+        const featureFlagData: Partial<FeatureToggleData> = {
+          LC_SupportAssistant_AccubidAnywhere: false,
+          LC_SupportAssistant_AccubidClassic: false,
+          LC_SupportAssistant_AccubidContractMaster: false,
+          LC_SupportAssistant_StandAlone: false,
+        };
 
-      expect(navigationFacade.setTrimbleAssistantVisible).toHaveBeenCalledWith(true);
-    });
+        featureFlagsApi.flagsByGroupLoaded$ = of(true);
+        featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
 
-    it('should not call NavigationFacade.setTrimbleAssistantVisible when supportAssistant is enabled and LC_SupportAssistant is false', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'LC_SupportAssistant') {
-          return signal(false);
-        }
+        createComponent();
+
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
       });
 
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
-      const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges();
+      it('should not call NavigationFacade.setSupportAssistantContext when no matching feature flag is true', () => {
+        const featureFlagData: Partial<FeatureToggleData> = {
+          LC_SomeOtherFlag: true,
+        };
 
-      expect(navigationFacade.setTrimbleAssistantVisible).not.toHaveBeenCalled();
-    });
+        featureFlagsApi.flagsByGroupLoaded$ = of(true);
+        featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
 
-    it('should set application name to "AccubidAnywhere" when LC_SupportAssistant_AccubidAnywhere flag is true', () => {
-      const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SupportAssistant_AccubidAnywhere: true,
-      };
+        createComponent();
 
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
+      });
 
-      createComponent();
+      it('should not call NavigationFacade.setSupportAssistantContext when feature flags are not loaded', () => {
+        featureFlagsApi.flagsByGroupLoaded$ = of(false);
+        featureFlagsApi.featureFlagData$ = of({} as FeatureToggleData);
 
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('AccubidAnywhere');
-    });
+        createComponent();
 
-    it('should set application name to "AccubidClassic" when LC_SupportAssistant_AccubidClassic flag is true', () => {
-      const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SupportAssistant_AccubidClassic: true,
-      };
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
+      });
 
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
+      it('should not call NavigationFacade.setSupportAssistantContext when feature flag data is null', () => {
+        featureFlagsApi.flagsByGroupLoaded$ = of(true);
+        featureFlagsApi.featureFlagData$ = of(null);
 
-      createComponent();
+        createComponent();
 
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('AccubidClassic');
-    });
-
-    it('should set application name to "ContractMaster" when LC_SupportAssistant_ContractMaster flag is true', () => {
-      const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SupportAssistant_ContractMaster: true,
-      };
-
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
-
-      createComponent();
-
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('ContractMaster');
-    });
-
-    it('should set application name to "LiveCount" when LC_SupportAssistant_StandAlone flag is true', () => {
-      const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SupportAssistant_StandAlone: true,
-      };
-
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
-
-      createComponent();
-
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('LiveCount');
-    });
-
-    it('should set application name to empty string when no matching feature flag is true', () => {
-      const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SomeOtherFlag: true,
-      };
-
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
-
-      createComponent();
-
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('');
-    });
-
-    it('should set application name to empty string when all feature flags are false', () => {
-      const featureFlagData: Partial<FeatureToggleData> = {
-        LC_SupportAssistant_AccubidAnywhere: false,
-        LC_SupportAssistant_AccubidClassic: false,
-        LC_SupportAssistant_AccubidContractMaster: false,
-        LC_SupportAssistant_StandAlone: false,
-      };
-
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(featureFlagData as FeatureToggleData);
-
-      createComponent();
-
-      expect(navigationFacade.setApplicationName).toHaveBeenCalledWith('');
-    });
-
-    it('should not set application name when feature flags are not loaded', () => {
-      featureFlagsApi.flagsByGroupLoaded$ = of(false);
-      featureFlagsApi.featureFlagData$ = of({} as FeatureToggleData);
-
-      createComponent();
-
-      expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
-    });
-    it('should not set application name when feature flag data is null', () => {
-      featureFlagsApi.flagsByGroupLoaded$ = of(true);
-      featureFlagsApi.featureFlagData$ = of(null);
-
-      createComponent();
-
-      expect(navigationFacade.setApplicationName).not.toHaveBeenCalled();
+        expect(navigationFacade.setSupportAssistantContext).not.toHaveBeenCalled();
+      });
     });
   });
 

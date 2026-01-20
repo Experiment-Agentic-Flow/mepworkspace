@@ -170,7 +170,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       if (scrollFullscreenAndSplitWindows && necessaryToScrollRight)
       {
         _auditTrailPage.ClickScrollBar(index);
-        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+        _auditTrailPage.MoveScrollbarInAuditTrailToLeft(xyCoords);
       }
       if (assertionFailures.Any())
       {
@@ -233,11 +233,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
 
       AssertEqual("Price", summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
-      AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
       if (lineItemRowindex > 0 || scrollRequired)
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
+      AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
       AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
       AssertEqual("Labor", summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
       AssertEqual("Price Unit", summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));

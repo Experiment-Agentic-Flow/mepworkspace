@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  signal,
   Signal,
   ViewChild,
 } from '@angular/core';
@@ -47,7 +48,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   isReplaceTakeoffPanelOpen = false;
   isReplaceAssemblyDialogOpen = false;
-  isEditTakeoffPanelOpen = false;
+  isEditAssemblyTakeoffPanelOpen = signal(false);
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   assemblyToReplace: EstimateLineItem;
@@ -75,8 +76,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.isEditTakeoffPanelOpen = false;
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
+      this.isEditAssemblyTakeoffPanelOpen.set(false);
+    });
+
+    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
+      this.reloadAuditTrail();
     });
   }
 
@@ -156,7 +161,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
     this.editItem = cloneDeep(item);
-    this.isEditTakeoffPanelOpen = true;
+    this.isEditAssemblyTakeoffPanelOpen.set(true);
   }
 
   ngOnDestroy() {
