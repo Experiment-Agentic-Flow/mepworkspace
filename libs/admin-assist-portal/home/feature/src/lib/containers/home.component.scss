@@ -92,10 +92,16 @@
   padding-left: 15px;
 }
 
-.new-feature-container {
+.new-feature-card-container {
   @extend .flex-direction-column;
   @extend .gap-15;
   max-width: 30%;
+}
+
+.new-feature-container {
+  @extend .flex-row; 
+  @extend .gap-15;
+  justify-content: center;
 }
 
 .percentage-container {
@@ -212,6 +218,22 @@
 
 span {
   margin-bottom: 0px;
+}
+
+@media (max-width: 950px) {
+  .card-container,
+  .new-feature-container {
+    flex-wrap: wrap;
+    flex-direction: column;
+  }
+
+  .new-feature-container {
+    padding: 20px 30px 0px 30px;
+  }
+
+  .new-feature-card-container {
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 1024px) {

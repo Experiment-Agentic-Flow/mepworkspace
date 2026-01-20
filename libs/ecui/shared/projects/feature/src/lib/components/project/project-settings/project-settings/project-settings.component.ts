@@ -659,12 +659,12 @@ export class ProjectSettingsComponent {
     return WizardHelper.validateLength(this.architectLogic, ProjectArchitectDto.constraints.name.minLength, ProjectArchitectDto.constraints.name.maxLength);
   }
 
-  public getInnerHtmlById(id: string): string {
-    let innerHtml = '???';
+  public getInnerTextById(id: string): string {
+    let innerText = '???';
     const element = document.getElementById(id);
-    if (element) innerHtml = element.innerHTML;
+    if (element) innerText = element.innerText;
 
-    return innerHtml;
+    return innerText;
   }
 
   tooltipArchitectCombo(noItemsMessage: string): string {

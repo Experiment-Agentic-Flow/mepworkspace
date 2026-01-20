@@ -91,14 +91,25 @@ The `/create-prd` command provides end-to-end automation for converting Jira tic
 ```
 
 **What it does**:
-1. **Fetches Jira Ticket**: Retrieves ticket details including summary, description, acceptance criteria
-2. **Analyzes Codebase**: Uses semantic search to find similar features, existing patterns, and technical constraints
-3. **Generates PRD**: Creates comprehensive technical plan following workspace patterns (Angular 20+, Nx layering, NgRx state)
-4. **Validates Quality**: Runs Angular Reviewer to ensure PRD meets quality standards (architecture, security, testing)
-5. **Creates Feature Branch**: Branches from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`)
-6. **Commits PRD**: Saves PRD file (`PRD-HON-123-Plan.md`) with validation results and commits locally
-7. **Push Confirmation**: Prompts user to confirm before pushing branch to remote (use `--push` flag to skip confirmation)
-8. **Updates Jira**: Attaches PRD and adds comment with quality metrics, branch link, complexity estimate
+1. **Requirement Analysis** (Jira Analyst): Fetches Jira ticket details, extracts metadata, analyzes description/comments/attachments, automatically extracts content from attached Google Docs/Presentations using OAuth authentication, generates Requirement Brief with user stories and acceptance criteria
+2. **Route by Issue Type**: Determines workflow path based on issue type (Epic → specialized Epic agents, Spike → Spike agents, Story/Task → default agents)
+3. **Technical Research** (Tech Researcher variant):
+   - Uses Nx MCP tools to analyze monorepo structure and project dependencies
+   - Performs semantic search to find similar features and existing patterns
+   - Discovers backend service dependencies (APIs, Swagger specs, endpoints, authentication)
+   - Invokes Plan Agent for structured implementation breakdown
+   - Generates comprehensive Technical Context with file paths, commands, and DTOs
+4. **PRD Generation** (PRD Writer variant):
+   - Synthesizes Requirement Brief and Technical Context into formal PRD
+   - Applies Angular 20+ patterns and Nx layering conventions
+   - Creates appropriate PRD type: `PRD-{KEY}-Plan.md` (Story/Task), `PRD-{KEY}-Epic.md` (Epic), or `PRD-{KEY}-Spike.md` (Spike)
+   - Includes security analysis, testing strategy, and risk assessment
+5. **Quality Validation** (Angular Reviewer): Scans PRD for architectural violations, security issues, test adequacy, computes quality score
+6. **Git Operations** (Git Operator):
+   - Creates feature branch from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`, `epic/HON-123`, `spike/HON-123`)
+   - Commits PRD file locally with conventional commit message
+   - Prompts for push confirmation (default for all issue types; use `--push` flag to skip)
+7. **Jira Update** (Optional): Attaches PRD to ticket, adds comment with quality metrics, branch link, and complexity estimate
 
 **Example Workflow**:
 ```
@@ -137,7 +148,7 @@ Next Steps:
 - Score 60-79: ⚠️ Iterate (apply improvements, max 2 cycles)
 - Score <60: ❌ Abort (requires human review, may need ticket clarification)
 
-**Configuration**: See detailed workflow in [`instructions/create-prd.instructions.md`](instructions/create-prd.instructions.md)
+**Configuration**: See [`prompts/create-prd.prompt.md`](prompts/create-prd.prompt.md)
 
 #### Pull Request Reviews (Bitbucket)
 
