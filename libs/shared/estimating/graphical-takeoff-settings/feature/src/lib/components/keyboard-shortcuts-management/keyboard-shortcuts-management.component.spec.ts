@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
@@ -58,6 +58,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
@@ -81,6 +81,7 @@ describe('AnnotationStyleInputsComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

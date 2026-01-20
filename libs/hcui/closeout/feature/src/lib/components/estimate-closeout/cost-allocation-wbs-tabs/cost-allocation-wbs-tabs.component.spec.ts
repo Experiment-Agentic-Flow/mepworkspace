@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -46,7 +47,8 @@ describe('CostAllocationWbsTabsComponent', () => {
         })
       ],
       providers: [
-        { provide: HcuiEstimatesApi, useValue: mockEstimatesApi }
+        { provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

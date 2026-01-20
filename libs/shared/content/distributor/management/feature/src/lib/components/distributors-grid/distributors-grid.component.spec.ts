@@ -1,4 +1,5 @@
 import {
+import { provideZoneChangeDetection } from '@angular/core';
   ContactResponse,
   ErpVendorResponse,
   Paginated,
@@ -155,6 +156,7 @@ describe('DistributorsGridComponent', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

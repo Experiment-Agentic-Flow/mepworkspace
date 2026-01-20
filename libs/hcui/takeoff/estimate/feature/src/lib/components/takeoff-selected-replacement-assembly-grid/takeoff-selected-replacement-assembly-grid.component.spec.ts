@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssembliesTakeoffApiService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -90,6 +91,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
         { provide: HcuiEstimatesApi, useValue: mockHcuiEstimatesApi },
         { provide: AssembliesTakeoffApiService, useValue: mockAssembliesTakeoffApi },
         { provide: AssemblyMapperService, useValue: mockAssemblyMapperService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

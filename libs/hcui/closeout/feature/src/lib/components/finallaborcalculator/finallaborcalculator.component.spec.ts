@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { FinallaborcalculatorComponent } from './finallaborcalculator.component';
 import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -50,7 +51,9 @@ describe('FinallaborcalculatorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinallaborcalculatorComponent, MockComponent(FinallabordetailComponent)],
-      providers: [provideTranslocoLocale(), { provide: FeatureFlagsApi, useValue: featureFlagsApi }],
+      providers: [provideTranslocoLocale(), { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinallaborcalculatorComponent);
