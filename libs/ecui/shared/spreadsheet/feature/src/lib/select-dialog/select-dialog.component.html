@@ -17,7 +17,7 @@
       </div>
 
       <div id="paragraphs-{{id}}" class="flex-column modal-description">
-        <div style="padding: 15px 0" [innerHTML]="popupMessage"></div>
+        <div style="padding: 15px 0" [innerText]="popupMessage"></div>
       </div>
 
       @for (source of modalInfo?.itemsSourceList; track source; let i = $index) {

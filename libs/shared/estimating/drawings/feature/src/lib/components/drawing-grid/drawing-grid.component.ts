@@ -339,7 +339,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get selectedDrawingIds(): string[] {
-    return this.mepGrid.dxGrid.instance.getSelectedRowKeys();
+    return this.mepGrid.dxGrid?.instance?.getSelectedRowKeys() ?? [];
   }
 
   get selectedDrawings(): Drawing[] {
