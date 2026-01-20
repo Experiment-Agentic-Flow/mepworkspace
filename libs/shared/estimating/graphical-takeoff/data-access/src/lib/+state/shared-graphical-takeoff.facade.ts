@@ -444,6 +444,14 @@ export class SharedGraphicalTakeoffFacade {
         },
         false
       );
+    } else if (annotation.groupType === AnnotationGroupType.pathway) {
+      this.setCanvasTool(
+        {
+          name: AnnotationGroupType.pathway,
+          addToGroupId: group.id,
+        },
+        false
+      );
     }
   }
 
