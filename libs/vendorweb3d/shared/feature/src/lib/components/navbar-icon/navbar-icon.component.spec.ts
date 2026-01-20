@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Router, NavigationEnd } from '@angular/router';
-import { Renderer2, ElementRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Renderer2, ElementRef, CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { NavbarIconComponent } from './navbar-icon.component';
 import { of } from 'rxjs';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -35,6 +35,7 @@ describe('NavbarIconComponent', () => {
         { provide: Router, useClass: MockRouter },
         { provide: ElementRef, useValue: elementRefMock },
         Renderer2,
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

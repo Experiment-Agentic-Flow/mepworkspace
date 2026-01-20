@@ -3,7 +3,7 @@ import { CableDistanceUi } from './cable-distance.ui';
 import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions } from '../../../test-setup';
 
@@ -62,7 +62,9 @@ describe('CableDistanceUi', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })],
-        providers : [{provide: CableFacade, useValue: cableFacade}]
+        providers : [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableDistanceUi);

@@ -8,7 +8,7 @@ import { SysqueCheckBoxVM } from '../../models/sysque-check-box-vm';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks'
 import { DxCheckBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueCheckboxOptionsLineComponent', () => {
   let component: SysqueCheckboxOptionsLineComponent;
@@ -18,7 +18,10 @@ describe('SysqueCheckboxOptionsLineComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueCheckboxOptionsLineComponent, MockComponent(DxCheckBoxComponent)],
       imports: [ CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

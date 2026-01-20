@@ -5,7 +5,7 @@ import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cab
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MatSelectChange } from '@angular/material/select';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableTypeUi', () => {
   let component: CableTypeUi;
@@ -61,7 +61,9 @@ describe('CableTypeUi', () => {
             defaultLang: languageEnglish,
           }
         })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }]
+      providers: [{ provide: CableFacade, useValue: cableFacade },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTypeUi);
