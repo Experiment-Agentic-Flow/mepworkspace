@@ -25,5 +25,6 @@ export const environment: IEnvironment = {
     showDistributorStock: true,
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
+    allowTIDUsersWithoutLicense: true
   },
 };

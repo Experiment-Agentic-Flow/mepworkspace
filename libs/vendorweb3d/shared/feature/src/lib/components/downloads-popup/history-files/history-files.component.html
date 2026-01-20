@@ -1,5 +1,5 @@
 <div class="grid-container">
-  <p>Files ({{ dataSource.length }})</p>
+  <p [ngClass]="isAuthenticatedWithTIDButNoLicense ? 'margin-left-0': ''">Files ({{ dataSource.length }})</p>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -11,7 +11,12 @@
       (onSelectionChanged)="onSelectionChanged($event)"
       (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
     >
-      <dxo-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection>
+      <dxo-selection 
+        *ngIf="!isAuthenticatedWithTIDButNoLicense"
+        [selectAllMode]="'allPages'" 
+        [showCheckBoxesMode]="'always'" 
+        mode="multiple"
+      ></dxo-selection>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
@@ -21,7 +26,7 @@
         [width]="445"
       >
         <div *dxTemplate="let mkc of 'fileName'">
-          <div class="product-data-row">
+          <div class="product-data-row" [ngClass]="{'padding-adjusted': isAuthenticatedWithTIDButNoLicense}">
             <ng-container *ngIf="mkc.data.image; else emptyImage">
               <ng-container *ngIf="!productFilesImageLoadStateMap[mkc.data.id]">
                 <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
@@ -77,27 +82,29 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'reportFittingIssues'">
-          <img
-            id="report-fitting-issues-icon-{{ mkc.data.id }}"
-            class="report-fitting-issues-img"
-            [src]="'/assets/images/icons/flag-icon.svg'"
-            alt="Report fitting issues"
-            (click)="onReportFittingIssues(mkc)"
-          />
+          <ng-container *ngIf="!isAuthenticatedWithTIDButNoLicense">
+            <img
+              id="report-fitting-issues-icon-{{ mkc.data.id }}"
+              class="report-fitting-issues-img"
+              [src]="'/assets/images/icons/flag-icon.svg'"
+              alt="Report fitting issues"
+              (click)="onReportFittingIssues(mkc)"
+            />
 
-          <dx-tooltip
-            target="#report-fitting-issues-icon-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 10',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'">Report Fitting Issues</div>
-          </dx-tooltip>
+            <dx-tooltip
+              target="#report-fitting-issues-icon-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 10',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">Report Fitting Issues</div>
+            </dx-tooltip>
+          </ng-container>
         </div>
       </dxi-column>
       <dxi-column
@@ -109,27 +116,29 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
-          <img
-            id="add-download-file-icon-{{ mkc.data.id }}"
-            class="add-img"
-            [src]="'/assets/images/icons/list-alt-add-24.svg'"
-            alt="Add to Download List"
-            (click)="onAdd(mkc)"
-          />
+          <ng-container *ngIf="!isAuthenticatedWithTIDButNoLicense">
+            <img
+              id="add-download-file-icon-{{ mkc.data.id }}"
+              class="add-img"
+              [src]="'/assets/images/icons/list-alt-add-24.svg'"
+              alt="Add to Download List"
+              (click)="onAdd(mkc)"
+            />
 
-          <dx-tooltip
-            target="#add-download-file-icon-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 10',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'">Add to download list</div>
-          </dx-tooltip>
+            <dx-tooltip
+              target="#add-download-file-icon-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 10',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">Add to download list</div>
+            </dx-tooltip>
+          </ng-container>
         </div>
       </dxi-column>
       <dxo-pager [showNavigationButtons]="true"></dxo-pager>

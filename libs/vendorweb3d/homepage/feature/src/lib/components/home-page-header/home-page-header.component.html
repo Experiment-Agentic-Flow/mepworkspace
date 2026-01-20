@@ -4,16 +4,16 @@
       <ng-container *ngIf="hasExtendedAccess">
         <mep-navbar-icon></mep-navbar-icon>
       </ng-container>
-      <div class="list-icon" (click)="hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
+      <div class="list-icon" (click)="(hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"
           [src]="
-            hasExtendedAccess
+            (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)
               ? '/assets/images/icons/downloadable-list-icon.svg'
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "
         />
-        <span *ngIf="downloadListLength && hasExtendedAccess" class="badge">{{ downloadListLength }}</span>
+        <span *ngIf="downloadListLength && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)" class="badge">{{ downloadListLength }}</span>
         <dx-tooltip
           target="#download-icon"
           showEvent="mouseenter"

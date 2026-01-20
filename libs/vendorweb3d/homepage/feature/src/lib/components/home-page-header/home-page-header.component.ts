@@ -1,11 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, Subject, takeUntil } from 'rxjs';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Subject, takeUntil } from 'rxjs';
+import { UserAccessLevelFacade , Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-home-page-header',
@@ -17,30 +15,27 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
+  isAuthenticatedWithTIDButNoLicense: boolean;
   downloadListLength: number;
 
   constructor(
     private popupControlService: PopupControlService,
-    private authenticateFacade: MepAuthenticateFacade,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private router: Router,
-    private licenseFacade: LicenseFacade,
+    private userAccessLevelFacade: UserAccessLevelFacade 
   ) {}
 
   ngOnInit(): void {
-    this.checkUserAccess();
+   this.userAccessLevelFacade.authenticationState$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(state => {
+        this.hasExtendedAccess = state.hasExtendedAccess;
+        this.isAuthenticated = state.isAuthenticated;
+        this.isAuthenticatedWithTIDButNoLicense = state.isAuthenticatedWithTIDButNoLicense;
+      });
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });
-  }
-  
-  private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
-        this.hasExtendedAccess = isAuthenticated && hasLicense;
-        this.isAuthenticated = isAuthenticated;
-      });
   }
 
   openDownloadsPopup(): void {
