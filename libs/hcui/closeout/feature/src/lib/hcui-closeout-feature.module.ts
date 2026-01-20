@@ -18,6 +18,7 @@ import {
   DxPopupModule,
   DxSelectBoxModule,
   DxTextBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component';
@@ -295,7 +296,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepGridModule,
     MepNoDataPlaceholderComponent,
-    SharedContactsFeatureModule
+    SharedContactsFeatureModule,
+    DxTooltipModule,
   ],
   declarations: [
     LaborComponent,
