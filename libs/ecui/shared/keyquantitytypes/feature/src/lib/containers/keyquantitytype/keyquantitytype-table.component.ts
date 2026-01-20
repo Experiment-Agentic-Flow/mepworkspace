@@ -132,14 +132,14 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       if (this.keyQuantityTypesLoadError) {
           this.emptyStateData.title = this.translate("emptyStateLoadErrorTitle");
           const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if (this.keyQuantityTypesLoaded) {
           this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+          this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
       } else {
           this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadingText");
+          this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
           this.emptyStateData.icon = EmptyStateData.noIcon;
       }
   }
