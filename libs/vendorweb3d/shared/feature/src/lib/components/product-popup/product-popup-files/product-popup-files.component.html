@@ -70,7 +70,7 @@
       >
         <div *dxTemplate="let mkc of 'add'">
           <img
-            *ngIf="mkc.data.fileType === productFileType.ITM || !hasExtendedAccess"
+            *ngIf="mkc.data.fileType === productFileType.ITM || (!hasExtendedAccess && !isAuthenticatedWithTIDButNoLicense)"
             id="add-download-file-icon-{{ mkc.data.id }}"
             class="action"
             [src]="icon"
@@ -79,7 +79,7 @@
           />
 
           <dx-drop-down-box
-            *ngIf="mkc.data.fileType === productFileType.RFA && hasExtendedAccess"
+            *ngIf="mkc.data.fileType === productFileType.RFA && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)"
             fieldTemplate="field"
             labelMode="floating"
             class="file-add-download-drop-box"

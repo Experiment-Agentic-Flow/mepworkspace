@@ -1,6 +1,6 @@
 <div class="actions">
   <dx-button
-    *ngIf="!isDownloading && !hasExtendedAccess"
+    *ngIf="!isDownloading && !hasExtendedAccess && !isAuthenticatedWithTIDButNoLicense"
     icon="/assets/images/icons/icon-need-sing-in.svg"
     class="btn sign-out-button"
     text="Add to Download List"
@@ -22,7 +22,7 @@
   }" -->
 
   <dx-drop-down-box
-    *ngIf="!isDownloading && hasExtendedAccess"
+    *ngIf="!isDownloading && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)"
     fieldTemplate="field"
     labelMode="floating"
     class="add-downloads-dropdown-box"

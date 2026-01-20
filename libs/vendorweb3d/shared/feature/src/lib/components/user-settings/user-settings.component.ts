@@ -5,9 +5,9 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { Subject, combineLatest, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-user-settings',
@@ -39,13 +39,18 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
     private popupControlService: PopupControlService,
     private tokenParserService: TokenParserService,
+    private userAccessLevelFacade: UserAccessLevelFacade 
   ) {}
 
   ngOnInit(): void {
-    this.checkUserAccess();
+
+    this.userAccessLevelFacade.hasExtendedAccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(value => {
+        this.hasExtendedAccess = value;
+      });
 
     this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
       this.userEmail = email;
@@ -71,14 +76,6 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   openRequestStatusPopup() {
     this.popupControlService.switchPopup(true, PopupType.RequestStatus);
     this.isVisible = false;
-  }
-
-  private checkUserAccess(): void {
-    combineLatest([this.mepAuthenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
-        this.hasExtendedAccess = isAuthenticated && hasLicense;
-      });
   }
 
   ngOnDestroy(): void {

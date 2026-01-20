@@ -39,11 +39,9 @@ import {
   PopupControlService,
   ToastControlService,
 } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { UserAccessLevelFacade , Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
 import { ProductTileComponent } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -78,6 +76,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   productsGlobalSelectionState: boolean | null;
   hasExtendedAccess: boolean;
+  isAuthenticatedWithTIDButNoLicense: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
   isProductPopupVisible$: Observable<boolean>;
@@ -114,11 +113,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     private queryParamsService: QueryParamsService,
     private route: ActivatedRoute,
     private popupControlService: PopupControlService,
-    private licenseFacade: LicenseFacade,
-    private authenticateFacade: MepAuthenticateFacade,
     private fileDownloadService: DownloadFilesService,
     private downloadNotificationsService: DownloadNotificationsService,
     private toastControlService: ToastControlService,
+    private userAccessLevelFacade: UserAccessLevelFacade 
   ) {}
 
   ngOnInit() {
@@ -137,7 +135,18 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
     this.subscribeToProductSuggestions();
-    this.checkUserAccess();
+    this.userAccessLevelFacade.hasExtendedAccess$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(value => {
+        this.hasExtendedAccess = value;
+      });
+
+    this.userAccessLevelFacade.hasUnlicensedTIDAccess$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(value => {
+        this.isAuthenticatedWithTIDButNoLicense = value;
+      });
+
     this.initDownloadNotifications();
     this.initProductView();
 
@@ -557,14 +566,17 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openDownloadList(): void {
+  if (this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense) {
     this.popupControlService.switchPopup(true, PopupType.Downloads);
   }
+}
 
   openDownloadHistory(): void {
+  if (this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense) {
     this.popupControlService.switchPopup(true, PopupType.Downloads);
     this.fileDownloadService.openHistoryTab.next(true);
   }
-
+}
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
   }
@@ -574,7 +586,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   initDownloadNotifications(): void {
-    this.downloadNotificationsService.initDownloadNotifications(this.hasExtendedAccess);
+    this.downloadNotificationsService.initDownloadNotifications(
+    this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense
+  );
     this.downloadNotificationsService.toastConfig$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((config: ToastConfig): void => {
@@ -657,14 +671,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     return `${this.selectedProducts.length} of ${this.totalResultCount} selected`;
-  }
-
-  private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
-        this.hasExtendedAccess = isAuthenticated && hasLicense;
-      });
   }
 
   private resetPreviousSelectedIndex(): void {

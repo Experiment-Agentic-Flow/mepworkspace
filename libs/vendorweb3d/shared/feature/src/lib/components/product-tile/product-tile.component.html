@@ -4,7 +4,7 @@
       <div class="product-info">
         <div class="manufacturers-container">
           <div
-            *ngIf="hasExtendedAccess"
+            *ngIf="hasExtendedAccess || isAuthenticatedWithTIDButNoLicense"
             class="chekbox-container"
             [ngClass]="{ 'disabled-checkbox': isDisabled }"
             id="product-tile-checkbox-alert-{{ item.id }}"
