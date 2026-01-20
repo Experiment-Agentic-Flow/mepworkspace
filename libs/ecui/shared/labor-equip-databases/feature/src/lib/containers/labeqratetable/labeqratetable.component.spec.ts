@@ -1,4 +1,5 @@
 import { GridCellType } from "@hcworkspace/ecui/ui-common";
+import { provideZoneChangeDetection } from '@angular/core';
 import {
   ContextMenu,
   SpreadsheetRowCellCommandNames,
@@ -150,7 +151,8 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        { provide: LabEqService, useFactory: () => labeqServiceStub }
+        { provide: LabEqService, useFactory: () => labeqServiceStub },
+        provideZoneChangeDetection()
       ],
     })
       .compileComponents();

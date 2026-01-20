@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../test-helper';
 
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { BsBaseItem, HierarchicalItem } from "../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
@@ -15,6 +15,9 @@ describe(BsComboBoxComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BsComboBoxComponent, TextInputErrorComponent, RouterTestingModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
       .compileComponents();
   });
