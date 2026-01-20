@@ -260,7 +260,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     private router: Router,
     private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
-    this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
 
     // Load projects to check for used colors
@@ -306,8 +305,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.isCreatingProject.set(true);
       // Clear validation errors
       this.validationErrors.set({});
-      // Navigate back to sandbox projects page with the new project ID
-      this.router.navigate(['/sandbox/projects'], {
+      // Navigate back to projects page with the new project ID
+      this.router.navigate(['/projects'], {
         state: { scrollToProjectId: project.id }
       });
     });
@@ -1112,7 +1111,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.showCancelModal.set(true);
     } else {
       // No data, navigate immediately
-      this.router.navigate(['/sandbox/projects']);
+      this.router.navigate(['/projects']);
     }
   }
 
@@ -1130,7 +1129,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
         this.navigationDecision$.complete();
       }
       // Navigate to projects page
-      this.router.navigate(['/sandbox/projects']).then(() => {
+      this.router.navigate(['/projects']).then(() => {
         // Reset flag after navigation completes
         this.isDiscardingChanges = false;
       }).catch(() => {

@@ -932,25 +932,15 @@ export class ProjectDetailsComponent implements OnInit {
   // Navigation
   onBackToProjects(): void {
     // Check if we're in sandbox route and navigate accordingly
-    const currentUrl = this.router.url;
-    console.log('[DEBUG] Current URL:', currentUrl); // TODO: Remove after testing
-
-    if (currentUrl.startsWith('/sandbox/projects')) {
-      console.log('[DEBUG] Navigating to /sandbox/projects'); // TODO: Remove after testing
-      // Navigate back to Projects Demo
-      this.router.navigate(['/sandbox/projects']);
-    } else {
-      console.log('[DEBUG] Navigating to /projects'); // TODO: Remove after testing
-      // Navigate back to main Projects page
-      this.router.navigate(['/projects']);
-    }
+    // Navigate back to Projects page
+    this.router.navigate(['/projects']);
   }
 
   onNavigateToSettings(): void {
     const proj = this.project();
     if (proj) {
       const slug = projectNameToSlug(proj.name);
-      this.router.navigate(['/sandbox/projects', slug, 'settings']);
+      this.router.navigate(['/projects', slug, 'settings']);
     }
   }
 
