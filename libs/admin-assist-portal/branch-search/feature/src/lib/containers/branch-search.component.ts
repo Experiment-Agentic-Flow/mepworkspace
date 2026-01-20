@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { 
   CompanySearchResults, 
@@ -14,6 +14,7 @@ import { filter } from 'rxjs';
 import { TypeEnum } from '../enums/type.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
+import { BranchSearchGridComponent } from '../components/branch-search-grid.component';
 
 @Component({
   selector: 'mep-branch-search',
@@ -22,6 +23,8 @@ import { StatusEnum } from '../enums/status.enum';
   standalone: false
 })
 export class BranchSearchComponent implements OnInit {
+  @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
+  
   searchFormGroup: FormGroup;
   showToast: boolean = false;
   branchTypes = Object.values(HierarchyLevelEnum);
@@ -75,6 +78,8 @@ export class BranchSearchComponent implements OnInit {
 
   onSearchClick() {
     if(this.searchFormGroup.valid) {
+      this.branchSearchGrid.isLoading = true;
+      
       let request = {
         pagination: { 
           pageNumber: 1, 
