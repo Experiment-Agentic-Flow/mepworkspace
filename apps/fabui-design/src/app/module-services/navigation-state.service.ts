@@ -66,64 +66,44 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'projects',
         },
+        {
+          id: 'viewer3d',
+          text: '3D Viewer',
+          link: '/viewer-3d',
+          icon: 'cube',
+          items: [],
+          dataProductId: 'viewer3d',
+        },
+        {
+          id: 'settings',
+          text: 'Settings',
+          link: '/settings',
+          icon: 'settings',
+          items: [],
+          dataProductId: 'settings',
+        },
       ],
       menuBottom: [
         {
-          id: 'sandbox',
-          text: 'Sandbox',
-          link: '/sandbox',
+          id: 'developerTools',
+          text: 'Developer Tools',
+          link: '/dev',
           icon: 'labs.svg',
           items: [
-            {
-              id: 'projectsDemo',
-              text: 'Projects Demo',
-              link: '/sandbox/projects',
-              icon: 'icon-project.svg',
-              items: [],
-              dataProductId: 'projectsDemo',
-            },
-            this.viewer3d(),
             this.uiComponentsDemo(),
-            // this.mikeTest1(),
-            // this.mikeTest2(),
-            // this.mikeTest3(),
-            // this.mikeTest4(),
-            // this.mikeTest5(),
-            this.settings(), // Moved to bottom of sandbox submenu
           ],
-          dataProductId: 'sandbox',
+          dataProductId: 'developerTools',
         },
       ],
     };
   }
 
-  private settings(): Menu {
-    return {
-      id: 'settings',
-      text: 'Settings',
-      link: '/sandbox/settings',
-      icon: 'settings',
-      items: [],
-      dataProductId: 'settings',
-    };
-  }
-
-  private viewer3d(): Menu {
-    return {
-      id: 'viewer3d',
-      text: '3D Viewer',
-      link: '/sandbox/viewer-3d',
-      icon: 'cube',
-      items: [],
-      dataProductId: 'viewer3d',
-    };
-  }
 
   private uiComponentsDemo(): Menu {
     return {
       id: 'uiComponentsDemo',
       text: 'UI Components',
-      link: '/sandbox/ui-components',
+      link: '/dev/ui-components',
       icon: 'widgets',
       items: [],
       dataProductId: 'uiComponentsDemo',

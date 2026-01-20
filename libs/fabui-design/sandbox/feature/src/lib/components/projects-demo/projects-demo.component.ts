@@ -327,7 +327,6 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
-    this.dataAccessFacade.setSandboxMode(true); // Enable sandbox (WIP/testing) mode
     // Use the persisted mock data mode from localStorage (loaded by facade)
     const mockDataEnabled = this.dataAccessFacade.mockDataMode();
     this.dataAccessFacade.setMockDataMode(mockDataEnabled);
@@ -904,7 +903,7 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to create project wizard (replaces modal)
   openCreateModal(): void {
-    this.router.navigate(['/sandbox/projects/create']);
+    this.router.navigate(['/projects/create']);
   }
 
   closeCreateModal(): void {
@@ -1261,13 +1260,8 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
     const project = this.projects().find((p) => p.id === card.id);
     if (project) {
       const slug = projectNameToSlug(project.name);
-      if (this.dataAccessFacade.sandboxMode()) {
-        // Navigate to sandbox project settings
-        this.router.navigate(['/sandbox/projects', slug, 'settings']);
-      } else {
-        // Navigate to production project settings
-        this.router.navigate(['/projects', slug, 'settings']);
-      }
+      // Navigate to project settings
+      this.router.navigate(['/projects', slug, 'settings']);
     }
   }
   
@@ -1290,8 +1284,8 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   // Navigate to project details
   onProjectClick(project: Project): void {
     const slug = projectNameToSlug(project.name);
-    // Navigate to sandbox project details (not main projects)
-    this.router.navigate(['/sandbox/projects', slug]);
+    // Navigate to project details
+    this.router.navigate(['/projects', slug]);
   }
 
   // Handle DataGrid row click

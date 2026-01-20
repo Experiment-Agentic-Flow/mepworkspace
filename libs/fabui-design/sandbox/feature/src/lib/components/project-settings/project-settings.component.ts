@@ -905,7 +905,7 @@ export class ProjectSettingsComponent implements OnInit {
       window.history.back();
     } else {
       // Fallback: navigate to projects list if no history
-      this.router.navigate(['/sandbox/projects']);
+      this.router.navigate(['/projects']);
     }
   }
 
