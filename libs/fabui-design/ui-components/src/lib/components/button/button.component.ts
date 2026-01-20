@@ -32,6 +32,7 @@ export class ModusWcButtonComponent {
   ariaLabel = input<string>('');
   iconOnly = input<boolean>(false);
   buttonStyle = input<string>(''); // Support custom button-style attribute (e.g., 'borderless')
+  indicator = input<boolean>(false); // Show a green dot indicator (e.g., for active filters)
   
   // Output matching Modus 2.0 API
   buttonClick = output<CustomEvent>();
@@ -75,6 +76,11 @@ export class ModusWcButtonComponent {
     // Add button-style class if provided
     if (this.buttonStyle()) {
       classes.push(`modus-button--${this.buttonStyle()}`);
+    }
+    
+    // Add indicator class if indicator is enabled
+    if (this.indicator()) {
+      classes.push('modus-button--has-indicator');
     }
     
     return classes.join(' ');

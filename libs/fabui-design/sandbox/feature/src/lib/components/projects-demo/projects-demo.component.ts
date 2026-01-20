@@ -113,6 +113,38 @@ export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
   // Filter panel state
   filterPanelOpen = signal<boolean>(false);
   filterPanelWidth = signal<number>(320);
+  
+  // Computed active filter count from current filter state
+  activeFilterCount = computed(() => {
+    const state = this.currentFilterState();
+    let count = 0;
+    if (state.searchTerm && state.searchTerm.trim().length > 0) count++;
+    if (state.hideCompleted) count++;
+    // Count status filters (support both single value and array)
+    if (Array.isArray(state.selectedStatus)) {
+      if (state.selectedStatus.length > 0 && state.selectedStatus.length < 4) count++; // Not all selected
+    } else if (state.selectedStatus !== 'all') {
+      count++;
+    }
+    // Count priority filters
+    if (Array.isArray(state.selectedPriority)) {
+      if (state.selectedPriority.length > 0 && state.selectedPriority.length < 4) count++;
+    } else if (state.selectedPriority !== 'all') {
+      count++;
+    }
+    // Count other filters
+    if (state.selectedProjectType !== 'all') count++;
+    if (state.selectedBuildingType !== 'all') count++;
+    if (state.selectedDueDate !== 'all') count++;
+    if (state.selectedAssignedShop !== 'all') count++;
+    if (state.selectedCompany !== 'all') count++;
+    if (state.selectedGeneralContractor !== 'all') count++;
+    if (state.selectedProjectManager !== 'all') count++;
+    if (state.selectedShopForeman !== 'all') count++;
+    if (state.selectedSiteSuperintendent !== 'all') count++;
+    if (state.selectedTags && state.selectedTags.length > 0) count++;
+    return count;
+  });
 
   // Pagination state for lazy loading
   currentPage = signal(1);

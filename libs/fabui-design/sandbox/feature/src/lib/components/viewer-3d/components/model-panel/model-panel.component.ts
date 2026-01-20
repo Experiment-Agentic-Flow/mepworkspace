@@ -4,6 +4,7 @@ import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToo
 import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
+import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -55,11 +56,14 @@ import { BomPanelComponent } from '../bom-panel/bom-panel.component';
                 [activeView]="activeView()"
                 [modelVisibility]="modelVisibilityState()"
                 [modelLoading]="modelLoadingState()"
+                [filterStateInput]="filterState()"
                 (closeRequested)="onCloseRequested()"
                 (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
                 (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
                 (modelLoadingStateChanged)="modelLoadingState.set($event)"
-                (projectSelected)="projectSelected.emit($event)" />
+                (projectSelected)="projectSelected.emit($event)"
+                (activeFilterCountChanged)="activeFilterCount.set($event)"
+                (filterStateChanged)="filterState.set($event)" />
             } @else {
               <fabui-bom-panel
                 #bomPanel
@@ -239,6 +243,12 @@ export class ModelPanelComponent implements AfterViewInit {
   // (modelId -> isLoading)
   modelLoadingState = signal<Map<string, boolean>>(new Map());
   
+  // Active filter count from content component
+  activeFilterCount = signal<number>(0);
+  
+  // Filter state - persisted at parent level to survive component recreation
+  filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
   // Computed transform based on panel state and width
   // When closed: offset by panel width so toolbar stays at 0px from edge
   slideTransform = computed(() => {
@@ -300,10 +310,11 @@ export class ModelPanelComponent implements AfterViewInit {
     },
     {
       id: 'filters',
-      icon: 'filter_list',
+      icon: 'filter',
       label: 'Filters',
-      tooltip: 'Filters',
-      active: this.isOpen() && this.activeView() === 'filters'
+      tooltip: this.activeFilterCount() > 0 ? 'Filters are active' : 'Filters',
+      active: this.isOpen() && this.activeView() === 'filters',
+      badge: this.activeFilterCount() > 0 ? 1 : undefined // Use badge as flag for indicator (1 = active, undefined = inactive)
     },
     {
       id: 'bom',

@@ -1,4 +1,4 @@
-import { Component, signal, output, computed, input } from '@angular/core';
+import { Component, signal, output, computed, input, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FilterPanelConfig, FilterChangeEvent, FilterSelectAllEvent, ActiveFilterChip, ActiveFiltersBarComponent, FilterSectionComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
@@ -30,6 +30,7 @@ export class ProjectsFilterPanelContentComponent {
   
   // Internal filter state - tracks selected values per section
   private filterState = signal<Record<string, string[]>>({});
+  private initialized = false;
   
   // Date range state for Due Date filter
   readonly dueDateFrom = signal<string | null>(null);
@@ -37,6 +38,43 @@ export class ProjectsFilterPanelContentComponent {
   
   // Main search term
   readonly mainSearchTerm = signal<string>('');
+  
+  constructor() {
+    // Initialize internal state from currentFilterState input
+    effect(() => {
+      const state = this.currentFilterState();
+      if (state && !this.initialized) {
+        this.initialized = true;
+        const initialState: Record<string, string[]> = {};
+        
+        // Helper to convert filter value to array
+        const toArray = (val: string | string[] | undefined): string[] => {
+          if (!val || val === 'all') return [];
+          return Array.isArray(val) ? val : [val];
+        };
+        
+        initialState['status'] = toArray(state.selectedStatus);
+        initialState['priority'] = toArray(state.selectedPriority);
+        initialState['projectType'] = toArray(state.selectedProjectType);
+        initialState['buildingType'] = toArray(state.selectedBuildingType);
+        initialState['assignedShop'] = toArray(state.selectedAssignedShop);
+        initialState['company'] = toArray(state.selectedCompany);
+        initialState['generalContractor'] = toArray(state.selectedGeneralContractor);
+        initialState['projectManager'] = toArray(state.selectedProjectManager);
+        initialState['shopForeman'] = toArray(state.selectedShopForeman);
+        initialState['siteSuperintendent'] = toArray(state.selectedSiteSuperintendent);
+        
+        this.filterState.set(initialState);
+        
+        // Initialize date range if present
+        if (state.selectedDueDate && state.selectedDueDate !== 'all') {
+          const dates = Array.isArray(state.selectedDueDate) ? state.selectedDueDate : [state.selectedDueDate];
+          if (dates.length >= 1) this.dueDateFrom.set(dates[0]);
+          if (dates.length >= 2) this.dueDateTo.set(dates[1]);
+        }
+      }
+    });
+  }
   
   // Filter panel configuration - computed from projects and current filter state
   filterConfig = computed<FilterPanelConfig>(() => {

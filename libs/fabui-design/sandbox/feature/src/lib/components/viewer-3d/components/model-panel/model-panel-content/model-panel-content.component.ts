@@ -54,13 +54,22 @@ export class ModelPanelContentComponent {
   // Current active view (from parent component)
   activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom'>('models');
   
-  // Filter state
+  // Filter state input from parent (persisted at parent level)
+  filterStateInput = input<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
+  // Internal filter state - synced from input
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
+  // Output to emit filter state changes to parent
+  filterStateChanged = output<ModelFilterState>();
   
   // Active filter count for tab badge (kept for potential future use)
   activeFilterCount = computed(() => {
     return countActiveFilterCategories(this.filterState());
   });
+  
+  // Sync filter state from input on initialization
+  private filterStateInitialized = false;
   
   // Model visibility states - received from parent to persist across view switches
   modelVisibility = input<Map<string, boolean>>(new Map());
@@ -103,6 +112,7 @@ export class ModelPanelContentComponent {
   modelVisibilityStateChanged = output<Map<string, boolean>>();
   modelLoadingStateChanged = output<Map<string, boolean>>();
   projectSelected = output<ProjectResponse>();
+  activeFilterCountChanged = output<number>(); // Emit filter count changes
 
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
@@ -150,6 +160,21 @@ export class ModelPanelContentComponent {
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
+    // Effect to sync filter state from input on initialization
+    effect(() => {
+      const inputState = this.filterStateInput();
+      if (!this.filterStateInitialized && inputState) {
+        this.filterStateInitialized = true;
+        this.filterState.set(inputState);
+      }
+    });
+    
+    // Effect to emit filter count changes to parent
+    effect(() => {
+      const count = this.activeFilterCount();
+      this.activeFilterCountChanged.emit(count);
+    });
+    
     // Effect to handle side effects when view changes
     effect(() => {
       const view = this.activeView();
@@ -340,6 +365,7 @@ export class ModelPanelContentComponent {
    */
   onFilterChanged(newState: ModelFilterState): void {
     this.filterState.set(newState);
+    this.filterStateChanged.emit(newState); // Emit to parent to persist
     this.applyFiltersToViewer(newState);
   }
   

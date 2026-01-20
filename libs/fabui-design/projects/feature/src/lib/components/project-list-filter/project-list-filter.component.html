@@ -85,6 +85,18 @@
       </modus-wc-checkbox>
     </div>
 
+    <!-- Filter Button with Indicator -->
+    <modus-wc-button
+      class="filter-button"
+      variant="outlined"
+      color="tertiary"
+      size="md"
+      [indicator]="hasActiveFilters()"
+      ariaLabel="Filters"
+      [attr.title]="hasActiveFilters() ? 'Filters are active' : 'No filters applied'">
+      <i class="modus-icons">filter</i>
+    </modus-wc-button>
+
     <!-- Project Count -->
     <span class="count-text">
       @if (totalProjects() > 0) {

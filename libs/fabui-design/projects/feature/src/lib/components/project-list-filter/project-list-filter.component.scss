@@ -301,6 +301,11 @@ $transition-easing: ease;
     }
   }
 
+  // Filter button - indicator is now handled by button component
+  .filter-button {
+    // No additional styles needed - indicator is built into button component
+  }
+
   // Project count
   .count-text {
     margin-left: auto;
@@ -310,6 +315,8 @@ $transition-easing: ease;
     white-space: nowrap;
   }
 }
+
+// Dark mode support - handled by button component
 
 // Responsive adjustments
 @media (max-width: 768px) {

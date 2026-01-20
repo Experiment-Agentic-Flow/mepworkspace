@@ -6,6 +6,7 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
+  position: relative;
 }
 
 .modus-button {
@@ -483,11 +484,35 @@
   }
 }
 
+// Indicator styles
+.button-indicator {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--modus-wc-color-success, #1e8e5e);
+  border-radius: 50%;
+  border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+  z-index: 10;
+  pointer-events: none;
+  display: block;
+}
+
+.modus-button {
+  position: relative;
+  overflow: visible; // Ensure indicator is visible
+}
+
 // Dark mode overrides
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {
   .modus-button {
     // Dark mode styles are handled via CSS variables
     // No additional overrides needed as variables are theme-aware
+  }
+  
+  .button-indicator {
+    // Dark mode indicator uses same CSS variables which are theme-aware
   }
 }

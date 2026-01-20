@@ -233,6 +233,12 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
       classes.push('has-divider');
     }
     
+    // Add filter indicator class if filters are active (badge > 0 means filters active)
+    // Note: badge is used as a flag (0 = no filters, >0 = filters active) for the indicator
+    if (item.id === 'filters' && item.badge !== undefined && item.badge > 0) {
+      classes.push('filter-has-active');
+    }
+    
     return classes.join(' ');
   }
 

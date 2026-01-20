@@ -8,4 +8,7 @@
   (keydown)="onKeyDown($event)"
   type="button">
   <ng-content></ng-content>
+  @if (indicator()) {
+    <span class="button-indicator" aria-hidden="true"></span>
+  }
 </button>
