@@ -55,3 +55,13 @@ export const clearCatalogSuppliers = createAction('[Uploads] Clear Catalog Suppl
 
 export const toggleUploadsGridSearch = createAction('[Uploads] Toggle Uploads Grid Search');
 export const resetUploadsGridSearch = createAction('[Uploads] Reset Uploads Grid Search');
+
+export const downloadFile = createAction('[Uploads] Download File', props<{ fileId: number, fileName: string }>());
+export const downloadFileSuccess = createAction('[Uploads] Download File Success');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const downloadFileFailure = createAction('[Uploads] Download File Failure', props<{ errorMessage: any }>());
+
+export const previewFile = createAction('[Uploads] Preview File', props<{ fileId: number }>());
+export const previewFileSuccess = createAction('[Uploads] Preview File Success', props<{ fileBytes: ArrayBuffer; }>());
+export const previewFileFailure = createAction('[Uploads] Preview File Failure', props<{ errorMessage: any }>());
+export const clearPreviewFile = createAction('[Uploads] Clear Preview File');

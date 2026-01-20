@@ -1515,13 +1515,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
 
-    this.loadLabEqIntoEstimate(
+    if(this.featureEnableRateTables) {
+      this.loadLabEqIntoEstimate(
       labEqAllData.databases,
       labEqAllData.trades,
       labEqAllData.crews,
       labEqAllData.rateTables,
       labEqAllData.rateTableMembers
-    );
+      );
+    }
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
@@ -1922,8 +1924,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(this.modifyCellsModalAdapter); 
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
-    this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
-    );    
+    if(this.featureEnableRateTables) {
+      this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent));    
+    }
 
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
@@ -3187,10 +3190,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
-        if (costCategory == CostCategory.Labor) {
-          obj.isChoosableColumn = true;
-          obj.canOpenChooser = true;
-          obj.isReadOnly = false;
+        if(this.featureEnableRateTables) {
+          if (costCategory == CostCategory.Labor) {
+            obj.isChoosableColumn = true;
+            obj.canOpenChooser = true;
+            obj.isReadOnly = false;
+          }
         }
       }
     }

@@ -178,7 +178,8 @@
       "allDrawingsAreAlreadyIndividuallyInConnect": "Alle tekeningen zijn al afzonderlijk geüpload naar het Trimble Connect-project.",
       "doneCountOutOfTotalCountUploaded": "{{ doneCount }} van {{ totalCount }} zijn geüpload.",
       "totalCountUploaded": "{{ totalCount }} zijn geüpload.",
-      "failCountFailedToUpload": "{{ failCount }} is het niet gelukt om te uploaden."
+      "failCountFailedToUpload": "{{ failCount }} is het niet gelukt om te uploaden.",
+      "publishWithAnnotationsToTrimbleConnect": "Publiceren met annotaties naar Trimble Connect"
     },
     "versionDrawings": "Versie tekeningen",
     "cannotSetScaleMultipleDrawings": {
@@ -252,13 +253,23 @@
     "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
   },
   "downloadDrawings": {
-    "downloadDrawings": "Tekeningen downloaden",
-    "selectDetailsToInclude": "Selecteer welke details u in de gedownloade tekeningen wilt opnemen.",
+    "title": "Tekeningen downloaden",
+    "selectDetailsToInclude": "Selecteer welke details u wilt opnemen in de gedownloade tekeningen.",
     "horizontalLengths": "Horizontale lengtes",
     "verticalLengths": "Verticale lengtes",
     "drawingLegend": "Tekeninglegende",
     "cancel": "Annuleren",
-    "download": "Download"
+    "submitButtonText": "Downloaden"
+  },
+  "publishDrawings": {
+    "title": "Publiceren met annotaties naar Trimble Connect",
+    "selectDetailsToInclude": "Selecteer welke details u wilt opnemen in de gepubliceerde tekeningen.",
+    "horizontalLengths": "Horizontale lengtes",
+    "verticalLengths": "Verticale lengtes",
+    "drawingLegend": "Tekeninglegende",
+    "cancel": "Annuleren",
+    "submitButtonText": "Publiceren",
+    "drawingsWithAnnotationsFolderName": "Tekeningen met annotaties"
   },
   "schedules": {
     "title": "Scan schema's",

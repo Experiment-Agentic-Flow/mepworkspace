@@ -155,7 +155,8 @@ export default class Decoration {
   attach<T extends FabricObject & MaybeDecorated>(
     objToDecorate: T,
     decoration: FabricDecoration,
-    persist = false
+    persist = false,
+    uoM?: string
   ): asserts objToDecorate is T & Decorated {
     const _this = this;
 
@@ -171,7 +172,7 @@ export default class Decoration {
       objDecorated.decorations.forEach((decoration: any) => {
         const objWithDecorations = objDecorated as FabricObjectWith<'decorations'>;
         const point = this.getDecorationBindingPoint(objWithDecorations, decoration);
-        const text = updateText ? this.updateDecorationText(objWithDecorations, decoration) : decoration.text;
+        const text = updateText ? this.updateDecorationText(objWithDecorations, decoration, uoM) : decoration.text;
 
         decoration.set({ left: point.x, top: point.y, text });
       });
@@ -270,18 +271,19 @@ export default class Decoration {
   }
 
   //update object decoration according to type,
-  updateDecorationText(object: FabricObjectWith<'decorations'>, decoration: FabricDecoration) {
+  updateDecorationText(object: FabricObjectWith<'decorations'>, decoration: FabricDecoration, uoM?: string) {
     let text: string;
     switch (decoration.specialType) {
       case DecorationSpecialTypes.lengthDecoration: {
-        const objectLengthFormatted: string = this.localizationUtilities.localizeNumber(object.length);
+        const objectLengthFormatted: string = this.localizationUtilities.localizeNumber(object.length, uoM);
         // update to current object length
         text = objectLengthFormatted;
         break;
       }
       case DecorationSpecialTypes.areaDecoration: {
         const objectAreaFormatted: string = this.localizationUtilities.localizeNumber(
-          (object as FabricObjectWith<'area'>).area
+          (object as FabricObjectWith<'area'>).area,
+          uoM
         );
         // update to current object area
         text = objectAreaFormatted;
@@ -289,7 +291,8 @@ export default class Decoration {
       }
       case DecorationSpecialTypes.adderDecoration: {
         const objectAdderFormatted: string = this.localizationUtilities.localizeNumber(
-          (object as FabricObjectWith<'adder'>).adder
+          (object as FabricObjectWith<'adder'>).adder,
+          uoM
         );
         // update to current object elevation
         text = objectAdderFormatted;
@@ -360,7 +363,7 @@ export default class Decoration {
         currentElevation = obj.elevation;
       }
 
-      this.bindDecoration(obj);
+      this.bindDecoration(obj, scale.drawingUoM.abbreviation);
 
       if (obj.type === AnnotationType.line) {
         obj.sendBackwards();
@@ -388,11 +391,11 @@ export default class Decoration {
     obj.showDecorations(true, false);
   }
 
-  private bindDecoration(obj: FabricObject) {
+  private bindDecoration(obj: FabricObject, uoM?: string) {
     if (obj.type === AnnotationType.circle) {
       if ('adder' in obj && obj.adder > 0) {
         const adderText = Decoration.drawAdderText('');
-        this.attach(obj, adderText, true);
+        this.attach(obj, adderText, true, uoM);
         obj.showDecorations(true);
       }
 
@@ -425,7 +428,7 @@ export default class Decoration {
           this.showHorizontalLengths === 'always')
       ) {
         const lengthText = this.drawLengthText();
-        this.attach(obj, lengthText, true);
+        this.attach(obj, lengthText, true, uoM);
         obj.showDecorations(true);
       }
     }

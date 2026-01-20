@@ -41,6 +41,14 @@
     "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer"
   },
   "costAllocationGrid": {
+    "tabs": {
+      "area": "Zone",
+      "phase": "Phase",
+      "system": "Système",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Répartition du travail"
+    },
     "columns": {
       "description": "Description",
       "costCategory": "Catégorie de coût",

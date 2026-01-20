@@ -41,6 +41,14 @@
     "quoteSaveFailureToast": "Failed to save data, please try again"
   },
   "costAllocationGrid": {
+    "tabs": {
+      "area": "Area",
+      "phase": "Phase",
+      "system": "System",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Work Breakdown"
+    },
     "columns": {
       "description": "Description",
       "costCategory": "Cost Category",

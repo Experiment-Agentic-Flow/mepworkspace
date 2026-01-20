@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { ElementRef, QueryList, SimpleChange } from '@angular/core';
+import { ElementRef, QueryList, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
@@ -37,7 +37,9 @@ describe(ChipWbsBoxComponent.name, () => {
         }),
         TranslocoLocaleModule
       ],
-      providers: []
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

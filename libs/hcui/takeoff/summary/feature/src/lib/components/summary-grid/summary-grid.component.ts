@@ -7,7 +7,6 @@ import {
   inject,
   OnInit,
   Output,
-  signal,
   Signal,
   TemplateRef,
   ViewChild,
@@ -33,7 +32,7 @@ import {
   ManufacturerPriceUpdateFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { concatMap, filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, lastValueFrom, Observable } from 'rxjs';
@@ -57,7 +56,7 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
@@ -70,6 +69,7 @@ import { FeatureFlags } from '../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -108,6 +108,9 @@ export class SummaryGridComponent implements OnInit {
   private readonly distributorManagementApi = inject(DistributorManagementApi);
   private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_SupplierPricing_CustomItems
+  );
+  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations_EditPriceLabor
   );
 
   gridOptions: MEPGridOptions;
@@ -427,7 +430,8 @@ export class SummaryGridComponent implements OnInit {
       event.rowType === 'data' &&
       event.column.allowEditing &&
       event.data.isDesignation &&
-      event.column.dataField !== 'supplier'
+      event.column.dataField !== 'supplier' &&
+      (event.column.dataField !== 'netPrice' || !this.isEditableDesignation(event.data))
     ) {
       event.cellElement.classList.add('read-only-cell');
     }
@@ -438,7 +442,7 @@ export class SummaryGridComponent implements OnInit {
       event.component.cancelEditData();
     }
 
-    if (event.dataField === 'netPrice' && event.row?.data?.isDesignation) {
+    if (event.dataField === 'netPrice' && event.row?.data?.isDesignation && !this.isEditableDesignation(event.row?.data)) {
       event.component.cancelEditData();
     }
 
@@ -451,6 +455,10 @@ export class SummaryGridComponent implements OnInit {
       event.component.cancelEditData();
     }
   };
+
+  private isEditableDesignation = (data) => {
+    return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
+  }
 
   private onOptionChanged = (event) => {
     if (event.fullName.match(/columns\[\d+].sortOrder/)) {
@@ -738,6 +746,7 @@ export class SummaryGridComponent implements OnInit {
     const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
       (catalog) => catalog !== Catalog.ItemLibrary
     );
+
     return (
       unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
       (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
@@ -773,25 +782,30 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private mapDistributorPricingItem(item): PricingItem {
-    const pricingItem: PricingItem = {
+    return {
       itemDescription: item.itemDescription,
       quantity: item.quantityCount || item.quantityLength,
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: item.catalog == Catalog.ItemLibrary ? item.componentProperties.upc : item.itemId,
-      source: undefined,
+      identifier: this.getItemIdentifier(item),
+      source: this.getIdentifierSource(item),
       componentInstanceIds: [...item.id],
     };
-    switch (item.catalog) {
-      case Catalog.ItemLibrary:
-      case Catalog.UpcCode:
-        pricingItem.source = IdentifierSource.UPCCODE;
-        break;
-      default:
-        pricingItem.source = IdentifierSource.TOPAZID;
+  }
+
+  private getItemIdentifier(item: EstimateLineItem): string {
+    if (item.catalog === Catalog.ItemLibrary) {
+      return this.contentViewType === ContentViewType.UK ? item.componentProperties.tsi : item.componentProperties.upc;
     }
-    return pricingItem;
+    return item.itemId;
+  }
+
+  private getIdentifierSource(item: EstimateLineItem): IdentifierSource {
+    if (item.catalog === Catalog.ItemLibrary || item.catalog === Catalog.UpcCode) {
+      return this.contentViewType === ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;
+    }
+    return IdentifierSource.TOPAZID;
   }
 
   customizeExcelCell(options): any {

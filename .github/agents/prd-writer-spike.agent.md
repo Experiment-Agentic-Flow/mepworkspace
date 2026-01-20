@@ -14,23 +14,44 @@ handoffs:
 
 Create a Spike research file PRD-{JIRA_KEY}-Spike.md focusing on objective, timebox, experiments, success criteria, and recommended next steps.
 
-## Template Highlights
+**IMPORTANT**: If the Technical Context (produced by tech-researcher-spike) includes Backend Service Dependencies, include them in the Spike PRD under the experiment setup. This ensures engineers can properly configure authentication, test endpoints, and validate data models during the spike timebox.
 
-- Objective & Background
-- Timebox & Experiment Plan
-- Success/Failure Criteria
-- Minimal Repro Steps / Prototype Guidance
-- Recommended Follow-up Stories (titles + acceptance criteria)
+## Spike PRD Structure
 
-Note: The Spike PRD must capture the deeper technical research conducted by the Tech Researcher (experiments, minimal prototype steps, exact commands to run, data samples, DTOs/interfaces, and validation checks). The PRD should allow an engineer to reproduce the spike experiments and evaluate success within the timebox.
+The Spike PRD MUST follow this exact structure and be saved as `PRD-{JIRA_KEY}-Spike.md`.
 
-## Output Rules
+**Template sections**:
 
-- Filename: PRD-{JIRA_KEY}-Spike.md
-- The Spike PRD must include a timebox (days/hours) and measurable success criteria.
+- **Sections 1-6 (Objective, Timebox, Backend Dependencies, Success/Failure, Repro Steps, Follow-up)**: See `.github/templates/prd-section-spike-details.template.md`
 
-## Quality Gates
+**Output Rules**:
 
-- Timebox specified
-- Success/failure criteria present
+- Filename: `PRD-{JIRA_KEY}-Spike.md`
+- The Spike PRD must include timebox (days/hours) and measurable success criteria
+- Include Backend Service Dependencies if applicable (from Technical Context)
+- Provide minimal repro steps to allow engineers to validate spike results
+
+## User Interaction Policy
+
+- **Automated Steps**: No user confirmation required for Spike PRD generation
+- **External Operations**: Confirmation may be required for external tool usage (e.g., git operations) if policy mandates
+
+## Error Handling & Rules
+
+- **Required inputs missing**: Abort and report which sections of Requirement Brief or Technical Context are unavailable.
+- **Validation failures**: Return missing sections and remediation steps.
+- **Template sections unavailable**: Use best-effort structure and document which sections could not be fully populated.
+- Do NOT fabricate experimental steps or success criteria not present in Technical Context; add to "Open Questions" in PRD instead.
+
+## Output Format
+
+- Markdown Spike PRD file (`PRD-{JIRA_KEY}-Spike.md`)
+- Validation summary (quality score, missing sections if any)
+
+**Quality Gates**:
+
+- Timebox explicitly specified
+- Success/failure criteria present and measurable
+- Experiment plan clear with time allocations
+- Backend setup documented (if applicable)
 
