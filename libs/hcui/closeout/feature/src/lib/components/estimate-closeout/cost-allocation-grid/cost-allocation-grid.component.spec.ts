@@ -47,6 +47,7 @@ class MockTranslocoService implements Partial<TranslocoService> {
 @Injectable()
 class MockRouter implements Partial<Router> {
   navigate = jest.fn();
+  getCurrentNavigation = jest.fn().mockReturnValue(null);
 }
 
 @Injectable()
@@ -273,6 +274,120 @@ describe('CostAllocationGridComponent', () => {
       expect(innerHTML).toContain('Sub Contractors');
       expect(innerHTML).toContain('Quotes');
       expect(innerHTML).toContain('or');
+    });
+  });
+
+  describe('applyNavigationFilter', () => {
+    let mockRouter: MockRouter;
+
+    beforeEach(() => {
+      mockRouter = TestBed.inject(Router) as unknown as MockRouter;
+      component.ngOnInit();
+      fixture.detectChanges();
+    });
+
+    it('should apply filter when filterByCostCategory is present in navigation state', (done) => {
+      const mockFilterMethod = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            filter: mockFilterMethod
+          }
+        }
+      } as any;
+
+      mockRouter.getCurrentNavigation = jest.fn().mockReturnValue({
+        extras: {
+          state: { filterByCostCategory: 'Quotes' }
+        }
+      });
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockFilterMethod).toHaveBeenCalledWith(['costCategory', '=', 'Quotes']);
+        done();
+      }, 10);
+    });
+
+    it('should apply filter when filterByCostCategory is present in history.state', (done) => {
+      const mockFilterMethod = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            filter: mockFilterMethod
+          }
+        }
+      } as any;
+
+      mockRouter.getCurrentNavigation = jest.fn().mockReturnValue(null);
+      const originalHistoryState = history.state;
+      Object.defineProperty(history, 'state', {
+        writable: true,
+        value: { filterByCostCategory: 'IndirectLabor' }
+      });
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockFilterMethod).toHaveBeenCalledWith(['costCategory', '=', 'IndirectLabor']);
+        Object.defineProperty(history, 'state', {
+          writable: true,
+          value: originalHistoryState
+        });
+        done();
+      }, 10);
+    });
+
+    it('should not apply filter when filterByCostCategory is not present', () => {
+      const mockFilterMethod = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            filter: mockFilterMethod
+          }
+        }
+      } as any;
+
+      mockRouter.getCurrentNavigation = jest.fn().mockReturnValue({
+        extras: { state: {} }
+      });
+
+      (component as any).applyNavigationFilter();
+
+      expect(mockFilterMethod).not.toHaveBeenCalled();
+    });
+
+    it('should not apply filter when mepGrid is not initialized', () => {
+      const mockFilterMethod = jest.fn();
+      component.mepGrid = undefined as any;
+
+      mockRouter.getCurrentNavigation = jest.fn().mockReturnValue({
+        extras: {
+          state: { filterByCostCategory: 'Quotes' }
+        }
+      });
+
+      (component as any).applyNavigationFilter();
+
+      expect(mockFilterMethod).not.toHaveBeenCalled();
+    });
+
+    it('should not apply filter when dxGrid.instance is not available', () => {
+      const mockFilterMethod = jest.fn();
+      component.mepGrid = {
+        dxGrid: undefined
+      } as any;
+
+      mockRouter.getCurrentNavigation = jest.fn().mockReturnValue({
+        extras: {
+          state: { filterByCostCategory: 'Quotes' }
+        }
+      });
+
+      (component as any).applyNavigationFilter();
+
+      expect(mockFilterMethod).not.toHaveBeenCalled();
     });
   });
 });
