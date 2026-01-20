@@ -59,6 +59,18 @@ describe('AdminAssistFacade', () => {
     expect(component.distributorSummary$).toBeObservable(hot('a', { a: 'distributor summary' }));
   });
 
+  it('should provide the company search request object from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === adminAssistQuery.getCompanySearchRequest ? hot('a', { a: 'company search request' }) : hot('-')
+      );
+
+    const component = TestBed.inject(AdminAssistFacade);
+    expect(component.companySearchRequest$).toBeObservable(hot('a', { a: 'company search request' }));
+  });
+
   it('should provide the company search results object from the store session', () => {
     const storeStub = TestBed.inject(Store);
     jest

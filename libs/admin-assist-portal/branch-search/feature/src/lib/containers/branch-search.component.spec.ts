@@ -13,7 +13,6 @@ import { TypeEnum } from '../enums/type.enum';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
-  let searchResultsSubject: Subject<any>;
   let stateServiceStub: Partial<StateService>;
 
   let component: BranchSearchComponent;
@@ -23,12 +22,10 @@ describe('BranchSearchComponent', () => {
 
   beforeEach(() => {
     failureSubject = new Subject();
-    searchResultsSubject = new Subject();
 
     stateServiceStub = {
       searchDistributorBranches: jest.fn(),
-      isSearchDistributorBranchesFailure$: failureSubject.asObservable(),
-      companySearchResults$: searchResultsSubject.asObservable(),
+      isSearchDistributorBranchesFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
 
     TestBed.configureTestingModule({
@@ -270,7 +267,7 @@ describe('BranchSearchComponent', () => {
     component.onSearchClick();
 
     expect(spySearchDistributorBranches).toHaveBeenCalledWith({
-      pagination: { pageNumber: 1, pageSize: 10 },
+      pagination: { pageNumber: 1, pageSize: 25 },
       sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc },
       companyType: TypeEnum.Distributor,
       companyStatus: StatusEnum.Active,
@@ -286,16 +283,6 @@ describe('BranchSearchComponent', () => {
     failureSubject.next(true);
 
     expect(component.showToast).toBe(true);
-  });
-
-  it('should subscribe to companySearchResults$', () => {
-    const spy = jest.spyOn(searchResultsSubject, 'subscribe');
-    component.onSearchClick();
-
-    const mockResults = { companies: [] };
-    searchResultsSubject.next(mockResults);
-
-    expect(spy).toHaveBeenCalled();
   });
 
   //#endregion
