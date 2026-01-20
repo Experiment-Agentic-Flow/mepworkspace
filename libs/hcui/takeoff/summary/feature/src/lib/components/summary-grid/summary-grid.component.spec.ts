@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
@@ -39,6 +39,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 import * as ExcelJS from 'exceljs';
 import { signal } from '@angular/core';
+import { FeatureFlags } from '../../../../../summary-flags';
 
 // Helper function to initialize mepGridApi with mock grid instance
 function initializeMepGridApi(component: SummaryGridComponent, mockGridInstance: any) {
@@ -931,6 +932,79 @@ describe('SummaryGridComponent', () => {
 
       expect(cellElement.classList.contains('read-only-cell')).toBe(false);
     });
+
+    it('should not add read-only-cell class when netPrice column for editable(assemblyType Count) designation item', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'netPrice',
+        },
+        data: { isDesignation: true, assemblyType: AssemblyType.Count },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should add read-only-cell class when netPrice column for editable(assemblyType Count) designation item, but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'netPrice',
+        },
+        data: { isDesignation: true, assemblyType: AssemblyType.Count },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+    });
+
+    it('should add read-only-cell class when netPrice column for non editable(assemblyType other than Count) designation item', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'netPrice',
+        },
+        data: { isDesignation: true, assemblyType: AssemblyType.Length },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+    });
   });
 
   describe('Editor Preparing', () => {
@@ -1001,7 +1075,7 @@ describe('SummaryGridComponent', () => {
       expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
-    it('should cancel netPrice edit for designation items', () => {
+    it('should cancel netPrice edit for designation items having assemblyType other than Count', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -1009,7 +1083,24 @@ describe('SummaryGridComponent', () => {
       const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
-        row: { data: { isDesignation: true } },
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Length } },
+        component: { cancelEditData: cancelEditDataMock },
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(cancelEditDataMock).toHaveBeenCalled();
+    });
+
+    it('should cancel netPrice edit for designation items having assemblyType Count but but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
         component: { cancelEditData: cancelEditDataMock },
       };
 
@@ -1044,6 +1135,28 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: false } },
+        component: { cancelEditData: cancelEditDataMock },
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should not cancel netPrice edit for designation items having assemblyType Count', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
         component: { cancelEditData: cancelEditDataMock },
       };
 

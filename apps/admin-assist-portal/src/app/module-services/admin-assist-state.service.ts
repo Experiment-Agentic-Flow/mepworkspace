@@ -7,6 +7,7 @@ import * as env from '../../environments/environment';
 import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
 import { CompanySearchResults } from '../models/responses/company-search-results.model';
 import { CompanySummary } from '../models/responses/company-summary.model';
+import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistStateService {
@@ -17,7 +18,10 @@ export class AdminAssistStateService {
     distributorSummary$: Observable<DistributorSummary>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
 
-    constructor(private adminAssistFacade: AdminAssistFacade, private mepAuthenticationFacade: MepAuthenticateFacade) {
+    constructor(
+      private adminAssistFacade: AdminAssistFacade, 
+      private mepAuthenticationFacade: MepAuthenticateFacade, 
+      private loginOrchestrationFacade: LoginOrchestrationFacade) {
         this.userName$ = this.mepAuthenticationFacade.userName$;
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
         this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
@@ -26,11 +30,15 @@ export class AdminAssistStateService {
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
     }
 
+    getUserProfile() {
+      this.loginOrchestrationFacade.getUserProfile();
+    }
+
     getDistributorSummary() {
-        this.adminAssistFacade.getDistributorSummary();
+      this.adminAssistFacade.getDistributorSummary();
     }
 
     searchDistributorBranches(request: SearchDistributorBranches) {
-        this.adminAssistFacade.searchDistributorBranches(request);
+      this.adminAssistFacade.searchDistributorBranches(request);
     }
 }

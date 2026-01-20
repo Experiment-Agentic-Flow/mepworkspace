@@ -17,6 +17,10 @@ import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-s
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../../summary-flags';
+import { signal } from '@angular/core';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -39,6 +43,12 @@ describe('SummaryGridColumnDefinition', () => {
       ],
       providers: [
         SummaryGridColumnDefinition,
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
+          },
+        },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideTranslocoLocale(),
       ],
@@ -547,9 +557,18 @@ describe('SummaryGridColumnDefinition', () => {
     });
 
     describe('netPrice column', () => {
-      it('should return null when isDesignation is true', () => {
+      it('should return null when isDesignation is true and designation is not editable(AssemblyType is not Count)', () => {
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
-        const data = { netPrice: 25.75, isDesignation: true };
+        const data = { netPrice: 25.75, isDesignation: true, assemblyType: AssemblyType.Length };
+
+        const result = definitions.netPrice.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+
+      it('should return null when isDesignation is true and designation is editable(AssemblyType is Count) but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { netPrice: 25.75, isDesignation: true, assemblyType: AssemblyType.Count };
 
         const result = definitions.netPrice.calculateCellValue(data);
 
@@ -559,6 +578,19 @@ describe('SummaryGridColumnDefinition', () => {
       it('should return the value when isDesignation is false', () => {
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
         const data = { netPrice: 25.75, isDesignation: false };
+
+        const result = definitions.netPrice.calculateCellValue(data);
+
+        expect(result).toEqual(25.75);
+      });
+
+      it('should return the value when isDesignation is true and designation is editable(AssemblyType is Count)', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+        });
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { netPrice: 25.75, isDesignation: true, assemblyType: AssemblyType.Count };
 
         const result = definitions.netPrice.calculateCellValue(data);
 
@@ -587,9 +619,18 @@ describe('SummaryGridColumnDefinition', () => {
     });
 
     describe('priceTotal column', () => {
-      it('should return null when isDesignation is true', () => {
+      it('should return null when isDesignation is true and assemblyType other than Count)', () => {
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
         const data = { priceTotal: 150.5, isDesignation: true };
+
+        const result = definitions.priceTotal.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+
+      it('should return null when isDesignation is true and assemblyType Count, but TruEst_Designations_EditPriceLabor FF disabled)', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { priceTotal: 150.5, isDesignation: true, assemblyType: AssemblyType.Count };
 
         const result = definitions.priceTotal.calculateCellValue(data);
 
@@ -599,6 +640,20 @@ describe('SummaryGridColumnDefinition', () => {
       it('should return the value when isDesignation is false', () => {
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
         const data = { priceTotal: 150.5, isDesignation: false };
+
+        const result = definitions.priceTotal.calculateCellValue(data);
+
+        expect(result).toEqual(150.5);
+      });
+
+      it('should return the value when isDesignation is true and assemblyType Count', () => {
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+        });
+
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { priceTotal: 150.5, isDesignation: true, assemblyType: AssemblyType.Count };
 
         const result = definitions.priceTotal.calculateCellValue(data);
 
