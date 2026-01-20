@@ -8,6 +8,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -83,6 +84,7 @@ export class OrchestrationEffects {
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        SchedulesActions.deleteAllSchedules(),
       ])
     )
   );
@@ -120,6 +122,7 @@ export class OrchestrationEffects {
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ProjectsActions.selectProject(estimate.projectId),
+          SchedulesActions.deleteAllSchedules(),
         ];
       })
     )

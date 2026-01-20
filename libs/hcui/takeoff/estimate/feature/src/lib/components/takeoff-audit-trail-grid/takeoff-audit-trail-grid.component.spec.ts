@@ -509,19 +509,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.refreshGrid).toHaveBeenCalledTimes(1);
     });
 
-    it('should call refreshGrid when editAssemblySuccess$ emits', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.editAssemblySuccess$ = new BehaviorSubject(undefined);
-
-      const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
-    });
-
     it('should call refreshGridWithoutDataReload when gridRefreshTrigger signal emits', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);

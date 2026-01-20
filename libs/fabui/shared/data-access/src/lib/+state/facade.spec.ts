@@ -6,7 +6,7 @@ import { Project, ProjectPriority, ProjectStatus } from '../models/project.model
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import * as DataAccessActions from './actions';
-import { DataAccessFacade } from './facade';
+import { ApiErrors, DataAccessFacade } from './facade';
 import { fabQuery } from './selectors';
 
 describe('DataAccessFacade', () => {
@@ -277,6 +277,37 @@ describe('DataAccessFacade', () => {
 
       expect(facade.picklistsRead()).toBe(true);
       expect(store.dispatch).toHaveBeenCalledWith(DataAccessActions.getPicklists({ listNames }));
+    });
+  });
+
+  describe('API Error Management', () => {
+    it('should clear API errors when clearApiErrors is called', () => {
+      // Set initial error state
+      const mockError: ApiErrors = {
+        title: 'Test Error',
+        errors: { key: 'field1', value: ['Error message 1', 'Error message 2'] },
+      };
+      facade.apiErrors.set(mockError);
+
+      // Verify error was set
+      expect(facade.apiErrors()).toEqual(mockError);
+
+      // Clear errors
+      facade.clearApiErrors();
+
+      // Verify errors are cleared
+      expect(facade.apiErrors()).toBeNull();
+    });
+
+    it('should handle clearing errors when apiErrors is already null', () => {
+      // Ensure apiErrors is null
+      expect(facade.apiErrors()).toBeNull();
+
+      // Clear errors (should not throw)
+      facade.clearApiErrors();
+
+      // Verify still null
+      expect(facade.apiErrors()).toBeNull();
     });
   });
 

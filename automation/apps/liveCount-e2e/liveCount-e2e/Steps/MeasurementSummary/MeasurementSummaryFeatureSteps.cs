@@ -165,7 +165,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _areaHelper.DrawUnlinkedArea();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
 
@@ -265,7 +265,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -871,7 +871,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -1218,7 +1218,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {

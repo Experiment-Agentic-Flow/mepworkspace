@@ -12,6 +12,37 @@
 #modalFooter {
   float: right;
   margin: 16px 0 16px 0;
+
+  // Apply styles when dont-show-again checkbox is enabled
+  &.with-checkbox {
+    display: flex;
+    float: none !important; //override float right
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 16px -16px 5px -16px;
+    padding: 16px 16px 0 16px;
+    border-top: 1px #e0e1e9 solid;
+
+    .dont-show-again-container {
+      display: flex;
+      gap: 8px;
+      padding-top: 5px;
+
+      input[type='checkbox'] {
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+      }
+
+      label {
+        cursor: pointer;
+        margin: 0;
+        font-size: 12px;
+        color: $col_trimble_gray;
+        user-select: none;
+      }
+    }
+  }
 }
 
 .modal-button {
@@ -66,7 +97,8 @@
   color: $col_trimble_gray;
   overflow-wrap: break-word;
 
-  .modal-icon, .modal-message {
+  .modal-icon,
+  .modal-message {
     display: inline-block;
     vertical-align: top;
   }

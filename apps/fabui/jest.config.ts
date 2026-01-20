@@ -1,6 +1,7 @@
 import jestConfigBuilder from '../../jest.config-builder';
 
-export default jestConfigBuilder('fabui', {
+const baseConfig = jestConfigBuilder('fabui', {
+  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   coverageThreshold: {
     global: {
       statements: 80,
@@ -10,3 +11,11 @@ export default jestConfigBuilder('fabui', {
     },
   },
 });
+
+export default {
+  ...baseConfig,
+  moduleNameMapper: {
+    ...baseConfig.moduleNameMapper,
+    '^apps/fabui/src/environments/environment$': '<rootDir>/src/environments/environment.ts',
+  },
+};
