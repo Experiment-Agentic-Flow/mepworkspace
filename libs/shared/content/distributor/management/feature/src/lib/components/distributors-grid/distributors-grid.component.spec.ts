@@ -1,10 +1,10 @@
 import {
-import { provideZoneChangeDetection } from '@angular/core';
   ContactResponse,
   ErpVendorResponse,
   Paginated,
   RelationshipStatus,
 } from '@hcworkspace/shared/content/distributor/management/model';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';

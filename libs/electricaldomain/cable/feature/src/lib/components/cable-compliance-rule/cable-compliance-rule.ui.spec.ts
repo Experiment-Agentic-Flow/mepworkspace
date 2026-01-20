@@ -45,7 +45,7 @@ describe('CableComplianceRuleUi', () => {
             defaultLang: languageEnglish,
           }
         })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }
+      providers: [{ provide: CableFacade, useValue: cableFacade },
       //   , provideMockStore<CableEntity>({
       //   initialState: {
       //     currentState: {
