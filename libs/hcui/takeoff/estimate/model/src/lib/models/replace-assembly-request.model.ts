@@ -13,6 +13,6 @@ export interface ReplaceAssemblyRequest {
 
   replaceAll: boolean;
 
-  components: NewAssemblyComponent[]; // create a new model that is the same with AssemblyReplaceComponent from the ELI Service 
+  components: NewAssemblyComponent[]; // a model that is the same with AssemblyReplaceComponent from the ELI Service 
   
 }
