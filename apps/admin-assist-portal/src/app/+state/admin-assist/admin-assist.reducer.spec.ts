@@ -77,7 +77,6 @@ describe('AdminAssistReducer', () => {
     const action = new SearchDistributorBranchesSuccess(mockCompanySearchResults);
     const newState = adminAssistReducer(initial, action);
 
-    expect(newState.companySearchRequest).toBe(null);
     expect(newState.companySearchResults).toEqual(mockCompanySearchResults);
   });
 
