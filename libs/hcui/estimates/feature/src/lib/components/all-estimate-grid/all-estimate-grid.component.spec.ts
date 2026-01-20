@@ -1,4 +1,4 @@
-import { provideNgReflectAttributes, signal } from '@angular/core';
+import { provideNgReflectAttributes, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -131,6 +131,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         { provide: Router, useValue: router },
         { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
         provideNgReflectAttributes(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

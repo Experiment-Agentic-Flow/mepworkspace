@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -59,6 +59,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

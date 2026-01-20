@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -133,6 +134,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceMock },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeMock },
         { provide: TakeoffContentService, useValue: contentServiceMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

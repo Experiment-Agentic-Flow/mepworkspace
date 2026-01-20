@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -33,6 +34,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
           provide: AutoRenameSnapshotSelectionPanelFacade,
           useFactory: () => autoRenameSnapshotSelectionPanelFacadeStub,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AutoRenameSnapshotSelectionPanelComponent, {

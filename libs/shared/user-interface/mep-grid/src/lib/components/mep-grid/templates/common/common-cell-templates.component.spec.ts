@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -57,7 +57,9 @@ describe('CommonCellTemplatesComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [provideTranslocoLocale()],
+      providers: [provideTranslocoLocale(),
+        provideZoneChangeDetection()
+      ],
       declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective],
     }).compileComponents();
   }));
