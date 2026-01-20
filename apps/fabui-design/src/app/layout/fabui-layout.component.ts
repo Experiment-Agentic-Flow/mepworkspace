@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal, HostListener } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { Component, DestroyRef, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
+import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationStateService } from '../module-services/navigation-state.service';
-import { Subject } from 'rxjs';
+import { Subject, filter } from 'rxjs';
 
 interface MenuItem {
   id: string;
@@ -31,6 +31,7 @@ interface MenuItem {
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private destroyRef = inject(DestroyRef);
 
   // Responsive state
   isMobileView = signal(false);
@@ -84,7 +85,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         const transformMenuItem = (item: any): MenuItem => ({
             id: item.id,
             label: item.text,
-            href: item.link || '#',
+            href: item.items && item.items.length > 0 ? '#' : (item.link || '#'),
           icon: this.getModusIconName(item.icon),
           items: item.items && item.items.length > 0
             ? item.items.map((subItem: any) => transformMenuItem(subItem))
@@ -96,6 +97,13 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         
         this.topMenuItems.set(topItems);
         this.bottomMenuItems.set(bottomItems);
+        
+        // Auto-expand Developer Tools if we're on settings or dev route
+        const currentUrl = this.router.url;
+        const developerToolsItem = bottomItems.find(item => item.id === 'developerTools');
+        if (developerToolsItem && (currentUrl.startsWith('/settings') || currentUrl.startsWith('/dev'))) {
+          this.expandedMenuId.set('developerTools');
+        }
       });
       
   }
@@ -103,6 +111,26 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Check initial screen size and set mobile view
     this.checkScreenSize();
+    
+    // Auto-expand Developer Tools when navigating to settings or dev routes
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        const currentUrl = this.router.url;
+        const bottomItems = this.bottomMenuItems();
+        const developerToolsItem = bottomItems.find(item => item.id === 'developerTools');
+        if (developerToolsItem && (currentUrl.startsWith('/settings') || currentUrl.startsWith('/dev'))) {
+          this.expandedMenuId.set('developerTools');
+        } else if (currentUrl.startsWith('/settings') === false && currentUrl.startsWith('/dev') === false) {
+          // Collapse if navigating away from settings/dev routes
+          if (this.expandedMenuId() === 'developerTools') {
+            this.expandedMenuId.set(null);
+          }
+        }
+      });
   }
   
   /**
@@ -207,7 +235,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    */
   onSettings(): void {
     this.closeProfileDropdown();
-    // TODO: Navigate to settings when route exists
+    this.router.navigate(['/settings']);
   }
 
   /**

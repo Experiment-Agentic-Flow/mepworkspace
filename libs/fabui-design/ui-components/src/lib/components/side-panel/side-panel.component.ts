@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed, effect, WritableSignal, ElementRef, ViewChild, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SidePanelHeaderComponent, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
+import { SidePanelHeaderComponent, SidePanelHeaderAction } from '../../../../../shared/feature/src/lib/components/side-panel-header/side-panel-header.component';
 import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords } from '../../interfaces/component-interfaces';
 
 /**

@@ -7,7 +7,6 @@ import { ProjectTagBadgeComponent } from '@hcworkspace/fabui-design/shared/featu
   standalone: true,
   imports: [CommonModule, ProjectTagBadgeComponent],
   templateUrl: './project-tags-section.component.html',
-  styleUrl: '../project-details-sidebar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectTagsSectionComponent {

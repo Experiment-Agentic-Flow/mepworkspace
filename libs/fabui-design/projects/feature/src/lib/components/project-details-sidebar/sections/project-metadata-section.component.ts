@@ -6,7 +6,6 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './project-metadata-section.component.html',
-  styleUrl: '../project-details-sidebar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectMetadataSectionComponent {

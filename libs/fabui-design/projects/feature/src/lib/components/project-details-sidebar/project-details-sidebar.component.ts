@@ -1,15 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Project } from '@hcworkspace/fabui-design/projects/models';
+import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
-import {
-  ProjectInfoBoxComponent,
-  ProjectStatsGridComponent,
-  ProjectDetailsSectionComponent,
-  ProjectTagsSectionComponent,
-  ProjectMetadataSectionComponent,
-} from './sections';
+import { ProjectInfoBoxComponent } from './sections/project-info-box.component';
+import { ProjectStatsGridComponent } from './sections/project-stats-grid.component';
+import { ProjectDetailsSectionComponent } from './sections/project-details-section.component';
+import { ProjectTagsSectionComponent } from './sections/project-tags-section.component';
+import { ProjectMetadataSectionComponent } from './sections/project-metadata-section.component';
 
 @Component({
   selector: 'fabui-project-details-sidebar',

@@ -109,7 +109,7 @@ describe('AppComponent', () => {
   });
 
   it('should have the correct title', () => {
-    expect(component.title).toEqual('fabui');
+    expect(component.title).toEqual('fabui-design');
   });
 
   it('should set sidebar expanded status on init', () => {

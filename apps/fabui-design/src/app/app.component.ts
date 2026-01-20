@@ -21,7 +21,7 @@ validateDevExtremeLicense();
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  title = 'fabui';
+  title = 'fabui-design';
   private initialized = false;
   showLayout$: Observable<boolean>;
 

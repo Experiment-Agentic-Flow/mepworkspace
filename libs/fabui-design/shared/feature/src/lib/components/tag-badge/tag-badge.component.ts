@@ -6,7 +6,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
 /**
  * Automatic tag badge component
  * Automatically applies the correct styling based on tag category
- *
+ * 
  * Usage:
  *   <fabui-tag-badge [name]="tag.name" [category]="tag.category" [color]="tag.color"></fabui-tag-badge>
  */
@@ -47,7 +47,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
     :host {
       display: inline-flex;
     }
-
+    
     .department-tag {
       display: inline-flex;
       align-items: center;
@@ -59,7 +59,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
       color: var(--dept-color, #6a6e79);
       border-radius: 9999px;
       border: 1px solid color-mix(in srgb, var(--dept-color, #6a6e79) 30%, transparent);
-
+      
       .modus-icons {
         font-family: 'modus-icons' !important;
         font-size: 12px;
@@ -68,7 +68,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
         -webkit-font-smoothing: antialiased;
       }
     }
-
+    
     .scope-badge {
       display: inline-flex;
       align-items: center;
@@ -81,26 +81,26 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
     }
   `]
 })
-
 export class TagBadgeComponent {
   // Input signals
   name = input.required<string>();
   category = input.required<TagCategory>();
   color = input<string>('#6a6e79');
-
+  
   // Expose TagType enum to template
   TagType = TagType;
-
+  
   constructor(private tagStandardsService: TagStandardsService) {}
-
+  
   // Computed: Get tag type from category
   tagType = computed(() => {
     return this.tagStandardsService.getTagTypeFromCategory(this.category());
   });
-
+  
   // Computed: Get Modus color from hex
   modusColor = computed(() => {
     const semanticColor = this.tagStandardsService.getModusColorFromHex(this.color());
     return semanticColor?.modusProp || 'tertiary';
   });
 }
+
