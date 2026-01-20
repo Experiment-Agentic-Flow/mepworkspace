@@ -38,7 +38,9 @@
     "deleteQuote": "Supprimer le devis",
     "deleteQuoteDisabled": "Une citation doit être sélectionnée pour être supprimée",
     "quoteGridTotal": "Totale",
-    "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer"
+    "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer",
+    "allocateCost": "Allouer les coûts",
+    "allocateCostTooltip": "Allouer les devis aux répartitions du travail"
   },
   "costAllocationGrid": {
     "columns": {
