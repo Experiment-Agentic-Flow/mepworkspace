@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateCloseoutCostAllocationComponent } from './estimate-closeout-cost-allocation.component';
 import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
+import { CostAllocationWbsTabsComponent } from '../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
 import { MockComponent } from 'ng-mocks';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -14,7 +15,8 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         EstimateCloseoutCostAllocationComponent,
-        MockComponent(CostAllocationGridComponent)
+        MockComponent(CostAllocationGridComponent),
+        MockComponent(CostAllocationWbsTabsComponent)
       ],
       providers: [
         {
