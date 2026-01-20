@@ -498,8 +498,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-      this.chipHelper = new ChipHelper(this.viewState);
-      this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+    this.chipHelper = new ChipHelper(this.viewState);
+    this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
@@ -1400,7 +1400,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
       this.estimateItemsService.getByEstimateId(estimateId),
       this.viewInfoLoader.projectViewService.getForProject(projectId),
-      of([]),//this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
+      this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
       .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
@@ -1414,18 +1414,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private scheduleLoadHistoryFromService(estimateItemIds: string[]) {    
+    const ids = [...estimateItemIds, this.estimate.id]; // add in the estimate id for estimate tab on tyhge history panel
     this.changeHelper.isLoading = true;
-    this.loadHistorySubject.next(estimateItemIds);
+    this.loadHistorySubject.next(ids);
   }
 
-  private executeLoadHistoryFromService(estimateItemIds: string[]) {
-    const missingIds = estimateItemIds.filter(id => !this.changeHelper.containsChangesForEstimateItem(id));
-    if (missingIds.length === 0) {
+  private executeLoadHistoryFromService(ids: string[]) {
+    const nonLoadedIds = ids.filter(id => !this.changeHelper.containsChangesForId(id));
+    if (nonLoadedIds.length === 0) {
       this.changeHelper.isLoading = false;
       return;
     }
 
-    this.estimateItemHistoryService.getItemsHistory(missingIds).pipe(takeUntil(this.unsubscribe)).subscribe({
+    this.estimateItemHistoryService.getItemsHistory(nonLoadedIds).pipe(takeUntil(this.unsubscribe)).subscribe({
       next: (dtos: TrackableChangeDto[]) => {
         this.changeHelper.isLoading = false;
         this.changeHelper.receiveTrackableChanges(this.estimate, dtos);
@@ -1433,7 +1434,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       error: (_) => {
         this.changeHelper.isLoading = false;
         const message = this.translation.translate('changeHistory.historyServiceLoadRequestFailed');
-        this.showSnackbar(message, SnackbarEntryMessageType.Error);
+        this.showSnackbar(message, SnackbarEntryMessageType.Error); 
+      }
+    });
+  }
+  
+  private loadEstimateHistoryFromService(estimateId: string) {
+    // this will be a relatively small set of changes
+    this.estimateItemHistoryService.getItemsHistory([estimateId]).pipe(takeUntil(this.unsubscribe)).subscribe({
+      next: (dtos: TrackableChangeDto[]) => {
+        // thse should all be of typeId=Estimate.typeId, but let's be sure
+        const estimateInfoDtos = dtos.filter(dto => dto.typeIdOfRecord === Estimate.typeId);
+        if (estimateInfoDtos.length)
+          this.changeHelper.receiveTrackableChanges(this.estimate, dtos);
+      },
+      error: (_) => {
+        const message = this.translation.translate('changeHistory.historyServiceLoadRequestFailed');
+        this.showSnackbar(message, SnackbarEntryMessageType.Error); 
       }
     });
   }
@@ -1441,14 +1458,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private showTrackableChangeUpdateErrorMessage(trackableChanges: TrackableChangeUpdate[], error?: HttpErrorResponse) {
     let message = "";
 
-    if (trackableChanges.length === 1 && trackableChanges[0].typeIdOfRecord === TypeId.EstimateInfo) {
+    if (trackableChanges.length === 1 && trackableChanges[0].typeIdOfRecord === TypeId.Estimate) {
       const update = trackableChanges[0];
       const parts = update.baseChangeFieldName.split(".");
       const section = parts[1];
       const fieldName = parts[2];
-      const sectionKey = "fieldDisplayNames.estimateInfo.section." + section;
+      const sectionKey = "fieldDisplayNames.estimateInfo.sectionNames." + section;
       const sectionText = this.translation.translate(sectionKey);
-      const fieldDisplayNameKey = "fieldDisplayNames.estimateInfo." + section + "." + fieldName;
+      const fieldDisplayNameKey = "fieldDisplayNames.estimate.estimateInfo." + section + "." + fieldName;
       const fieldDisplayNameText = this.translation.translate(fieldDisplayNameKey);
       const translocoKey = "estimateInfo.errorMessage.updateFailedSectionFieldName";
 
@@ -1591,7 +1608,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.onOpenSidePanel();
       this.selectedEstimateLoading = false;
     }
+    
     this.changeHelper.setEstimate(this.estimate);
+
+    // load any estinfo history
+    //this.loadEstimateHistoryFromService(this.estimate.id);
+
     this.wbsHierarchiesChanged();
 
     this.setEstimateItemFieldInfoDisplayCategories();
@@ -3133,16 +3155,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     } 
 
+    let estimateFieldName = Estimate.nameof('estimateInfo') + '.' + data.fieldName;
+    let newValue = FieldPath.getValueFromPropertyPath(this.estimate.estimateInfo, data.fieldName);
     let trackableChangeUpdate = new TrackableChangeUpdate(
-      this.estimate.estimateInfo.id,
-      this.estimate.estimateInfo.id,
-      TypeId.EstimateInfo,
-      data.fieldName,
+      this.estimate.id,
+      this.estimate.id,
+      TypeId.Estimate,
+      estimateFieldName,
       data.oldValue,
-      FieldPath.getValueFromPropertyPath(this.estimate.estimateInfo, data.fieldName)
+      newValue
     );
 
-    this.estimateDataAccess.updateItem(TypeId.EstimateInfo, this.estimate.estimateInfo, data.fieldName, trackableChangeUpdate, ChangeMethod.Edit);
+    this.estimate.mepEstimate.setFieldValue(trackableChangeUpdate.baseChangeFieldName, newValue);
+
+    trackableChangeUpdate.baseItemId = this.estimate.id;
+    trackableChangeUpdate.changeMethod = ChangeMethod.Edit;
+
+    this.estimateDataAccess.updateItem(TypeId.Estimate, this.estimate, estimateFieldName, trackableChangeUpdate, ChangeMethod.Edit);
 
     // possible that some header rows getters might use these job size or job unit
     if (data.fieldName === this.fieldNameForJobSize || data.fieldName === this.fieldNameForJobUnit) {
@@ -3151,19 +3180,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimatesFacade.updateEstimate(this.estimate.mepEstimate.mepEstimateDto);
 
-    // For CM UI RAD only
-    // TODO: Delete when Est CM is ready
-    const tcu = new TrackableChangeUpdate(
-      this.estimate.id,
-      this.estimate.id,
-      Estimate.typeId,
-      FieldPath.nameof("estimateInfo") + "." + data.fieldName,
-      data.oldValue,
-      this.estimate.getFieldValue(data.fieldName)
-    );
-
-    tcu.changeMethod = ChangeMethod.Edit;
-    const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), tcu);
+    const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
     this.changeHelper.receiveChange(cm);
   }
 
