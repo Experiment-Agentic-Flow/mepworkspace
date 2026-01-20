@@ -4,47 +4,47 @@
 
 ### Step 1: Create Domain Library ✓
 ```bash
-npx nx g @nx/angular:library fabui-bom-domain --directory=libs/fabui/bom/domain --standalone=false
+npx nx g @nx/angular:library fabui-bom-domain --directory=libs/fabui-design/bom/domain --standalone=false
 ```
 
 **Files to create:**
-- [ ] `libs/fabui/bom/domain/src/lib/enums/bom-status.enum.ts`
-- [ ] `libs/fabui/bom/domain/src/lib/enums/change-type.enum.ts`
-- [ ] `libs/fabui/bom/domain/src/lib/enums/index.ts`
-- [ ] `libs/fabui/bom/domain/src/lib/interfaces/bom-item.interface.ts`
-- [ ] `libs/fabui/bom/domain/src/lib/interfaces/bom-filter.interface.ts`
-- [ ] `libs/fabui/bom/domain/src/lib/interfaces/bom-change.interface.ts`
-- [ ] `libs/fabui/bom/domain/src/lib/interfaces/index.ts`
-- [ ] `libs/fabui/bom/domain/src/index.ts` (update exports)
+- [ ] `libs/fabui-design/bom/domain/src/lib/enums/bom-status.enum.ts`
+- [ ] `libs/fabui-design/bom/domain/src/lib/enums/change-type.enum.ts`
+- [ ] `libs/fabui-design/bom/domain/src/lib/enums/index.ts`
+- [ ] `libs/fabui-design/bom/domain/src/lib/interfaces/bom-item.interface.ts`
+- [ ] `libs/fabui-design/bom/domain/src/lib/interfaces/bom-filter.interface.ts`
+- [ ] `libs/fabui-design/bom/domain/src/lib/interfaces/bom-change.interface.ts`
+- [ ] `libs/fabui-design/bom/domain/src/lib/interfaces/index.ts`
+- [ ] `libs/fabui-design/bom/domain/src/index.ts` (update exports)
 
 ---
 
 ### Step 2: Create Data-Access Library ✓
 ```bash
-npx nx g @nx/angular:library fabui-bom-data-access --directory=libs/fabui/bom/data-access --standalone=false
+npx nx g @nx/angular:library fabui-bom-data-access --directory=libs/fabui-design/bom/data-access --standalone=false
 ```
 
 **Files to create:**
-- [ ] `libs/fabui/bom/data-access/src/lib/+state/bom.actions.ts`
-- [ ] `libs/fabui/bom/data-access/src/lib/+state/bom.reducer.ts` (include `BOM_FEATURE_KEY`)
-- [ ] `libs/fabui/bom/data-access/src/lib/+state/bom.selectors.ts`
-- [ ] `libs/fabui/bom/data-access/src/lib/+state/bom.effects.ts`
-- [ ] `libs/fabui/bom/data-access/src/lib/+state/bom.facade.ts`
-- [ ] `libs/fabui/bom/data-access/src/lib/services/bom.service.ts` (mock service)
-- [ ] `libs/fabui/bom/data-access/src/index.ts` (update exports)
+- [ ] `libs/fabui-design/bom/data-access/src/lib/+state/bom.actions.ts`
+- [ ] `libs/fabui-design/bom/data-access/src/lib/+state/bom.reducer.ts` (include `BOM_FEATURE_KEY`)
+- [ ] `libs/fabui-design/bom/data-access/src/lib/+state/bom.selectors.ts`
+- [ ] `libs/fabui-design/bom/data-access/src/lib/+state/bom.effects.ts`
+- [ ] `libs/fabui-design/bom/data-access/src/lib/+state/bom.facade.ts`
+- [ ] `libs/fabui-design/bom/data-access/src/lib/services/bom.service.ts` (mock service)
+- [ ] `libs/fabui-design/bom/data-access/src/index.ts` (update exports)
 
 ---
 
 ### Step 3: Create Feature Library ✓
 ```bash
-npx nx g @nx/angular:library fabui-bom-feature --directory=libs/fabui/bom/feature --standalone=false
+npx nx g @nx/angular:library fabui-bom-feature --directory=libs/fabui-design/bom/feature --standalone=false
 ```
 
 **Files to create:**
-- [ ] `libs/fabui/bom/feature/src/lib/components/bom-panel/bom-panel.component.ts`
-- [ ] `libs/fabui/bom/feature/src/lib/components/bom-panel/bom-panel.component.html`
-- [ ] `libs/fabui/bom/feature/src/lib/components/bom-panel/bom-panel.component.scss`
-- [ ] `libs/fabui/bom/feature/src/index.ts` (update exports)
+- [ ] `libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.ts`
+- [ ] `libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.html`
+- [ ] `libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.scss`
+- [ ] `libs/fabui-design/bom/feature/src/index.ts` (update exports)
 
 **Key Component Features:**
 - [ ] Import `CUSTOM_ELEMENTS_SCHEMA`
@@ -91,9 +91,9 @@ EffectsModule.forRoot([
 ### Step 5: Integrate with 3D Viewer ✓
 
 **Files to modify:**
-- [ ] `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
-- [ ] `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.html`
-- [ ] `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss`
+- [ ] `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
+- [ ] `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.html`
+- [ ] `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss`
 
 **TypeScript changes:**
 ```typescript

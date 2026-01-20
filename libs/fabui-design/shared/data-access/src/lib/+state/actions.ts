@@ -16,7 +16,7 @@ export const getPicklistsSuccess = createAction(
 export const getPicklistsFailure = createAction('[FabShared] Get Picklists Failure', props<{ error: any }>());
 
 // *** IMPORTANT ***
-// shared/data-access is currently only used by the Sandbox projects-demo component.
+// shared/data-access is currently only used by the Sandbox projects component.
 // The actions below will be dropped in the future.
 
 export const getSampleStrings = createAction('[DataAccess] Get Sample Strings');

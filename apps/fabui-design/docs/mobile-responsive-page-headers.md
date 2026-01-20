@@ -290,8 +290,8 @@ Then add corresponding mobile styles for each button class:
 ## Real-World Example
 
 See the Projects page implementation:
-- **HTML:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.html`
-- **SCSS:** `libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.scss`
+- **HTML:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.html`
+- **SCSS:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.scss`
 
 ### How It Works
 

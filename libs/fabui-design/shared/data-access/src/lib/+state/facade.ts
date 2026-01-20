@@ -22,7 +22,7 @@ export class DataAccessFacade {
   public readonly contractTypePicklist$: Observable<KeyValue<string, string>[]>;
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   public readonly sampleStrings$: Observable<string[]>;
   public readonly projects$: Observable<Project[]>;
   public readonly totalProjectCount$: Observable<number>;
@@ -53,7 +53,7 @@ export class DataAccessFacade {
     this.contractTypePicklist$ = this.store.pipe(select(fabQuery.getContractTypePicklist));
 
     // *** IMPORTANT ***
-    // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+    // The following are currently only used by the Sandbox projects component and will be dropped in the future...
     this.sampleStrings$ = this.store.pipe(select(fabQuery.getSampleStrings));
     this.projects$ = this.store.pipe(select(fabQuery.getProjects));
     this.totalProjectCount$ = this.store.pipe(select(fabQuery.getTotalProjectCount));
@@ -80,7 +80,7 @@ export class DataAccessFacade {
   }
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   public getSampleStrings(): void {
     this.store.dispatch(DataAccessActions.getSampleStrings());
   }

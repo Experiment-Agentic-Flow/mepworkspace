@@ -80,6 +80,9 @@ export interface FilterPanelConfig {
   /** Whether to show the active filters bar */
   showActiveFiltersBar?: boolean;
   
+  /** Whether to show the filter summary header */
+  showFilterSummary?: boolean;
+  
   /** Whether to show the main search input */
   showMainSearch?: boolean;
   
@@ -95,6 +98,18 @@ export interface FilterPanelConfig {
   
   /** Custom display label formatter by section ID */
   labelFormatters?: Record<string, (value: string) => string>;
+  
+  /** Quick filter buttons to display */
+  quickFilters?: Array<{ id: string; label: string; icon?: string }>;
+  
+  /** Whether to show quick filters */
+  showQuickFilters?: boolean;
+  
+  /** Whether to show filter presets */
+  showFilterPresets?: boolean;
+  
+  /** Storage key for filter presets (default: 'filter-presets') */
+  filterPresetsStorageKey?: string;
 }
 
 // ============================================================================

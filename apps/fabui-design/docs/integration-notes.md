@@ -467,7 +467,7 @@ Added the `/bom-detached` route to `apps/fabui-design/src/app/app.routes.ts`:
 - Documentation: `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/components/bom-panel/README.md`
 
 ### Note for Future Development
-When adding the BOM panel feature to other apps (like `fabui`), ensure the `/bom-detached` route is configured with the correct component import path for that app. The `fabui` app already has this route configured pointing to `libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component`.
+When adding the BOM panel feature to other apps (like `fabui`), ensure the `/bom-detached` route is configured with the correct component import path for that app. The `fabui` app already has this route configured pointing to `libs/fabui-design/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component`.
 
 ## 16. Fixed Logout Functionality
 

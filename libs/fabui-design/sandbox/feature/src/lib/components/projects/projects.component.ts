@@ -40,7 +40,7 @@ interface SelectOption {
 // import { TrimbleConnectBrowserComponent } from './trimble-connect-browser.component';
 
 @Component({
-  selector: 'fabui-projects-demo',
+  selector: 'fabui-projects',
   standalone: true,
   imports: [
     CommonModule,
@@ -65,10 +65,10 @@ interface SelectOption {
     ProjectDetailsSidebarComponent,
   ],
   providers: [ModusWcDateFormatPipe],
-  templateUrl: './projects-demo.component.html',
-  styleUrls: ['./projects-demo.component.scss'],
+  templateUrl: './projects.component.html',
+  styleUrls: ['./projects.component.scss'],
 })
-export class ProjectsDemoComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private scrollContainer: HTMLElement | null = null;
   private scrollHandler: (() => void) | null = null;
   /**

@@ -7,7 +7,7 @@
     </div>
     
     <div class="header-actions">
-      @if (activeChips().length > 0 && isExpanded()) {
+      @if (activeChips().length > 0) {
         <modus-wc-button
           variant="text"
           color="primary"
@@ -15,9 +15,7 @@
           (buttonClick)="onClearAll(); $event.stopPropagation()">
           Clear All
         </modus-wc-button>
-      }
-      
-      @if (activeChips().length > 0) {
+        
         <i class="modus-icons expand-icon">
           @if (isExpanded()) {
             expand_less

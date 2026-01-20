@@ -1,4 +1,4 @@
-import { ProjectsDemoComponent } from './projects-demo.component';
+import { ProjectsComponent } from './projects.component';
 
 // Re-export as the page component
-export { ProjectsDemoComponent as ProjectsDemoPageComponent };
+export { ProjectsComponent as ProjectsPageComponent };

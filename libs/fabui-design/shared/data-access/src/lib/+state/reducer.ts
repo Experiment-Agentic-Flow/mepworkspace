@@ -21,7 +21,7 @@ export interface DataAccessState {
   error: any;
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   sampleStrings: string[];
   projects: Project[];
   totalProjectCount: number;
@@ -45,7 +45,7 @@ export const initialState: DataAccessState = {
   error: null,
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   sampleStrings: [],
   projects: [],
   totalProjectCount: 0,
@@ -84,7 +84,7 @@ export const dataAccessReducer = createReducer(
   })),
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   on(DataAccessActions.getSampleStringsSuccess, (state, { strings }) => ({
     ...state,
     sampleStrings: strings,

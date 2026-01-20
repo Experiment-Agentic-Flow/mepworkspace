@@ -358,8 +358,8 @@ When updating existing components:
 - **DevExtreme Theme Service**: `apps/fabui/src/app/services/devextreme-theme.service.ts`
 - **Global Styles**: `apps/fabui/src/styles.scss`
 - **Reference Components**: 
-  - `libs/fabui/project/feature/src/lib/components/projects/projects.component.scss`
-  - `libs/fabui/sandbox/feature/src/lib/components/settings/settings.component.scss`
+  - `libs/fabui-design/project/feature/src/lib/components/projects/projects.component.scss`
+  - `libs/fabui-design/sandbox/feature/src/lib/components/settings/settings.component.scss`
 
 ## 🎯 Summary
 

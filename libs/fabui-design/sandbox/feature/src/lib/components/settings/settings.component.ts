@@ -1702,7 +1702,7 @@ export class SettingsComponent {
     this.dataAccessFacade.setMockDataMode(enabled);
     
     // Force reload projects with new data source
-    // The projects-demo component will pick this up through the facade signal
+    // The projects component will pick this up through the facade signal
     window.location.reload();
   }
 

@@ -101,7 +101,7 @@ Test at: `http://localhost:4200/sandbox/viewer-3d`
   - Configured for self-contained build (bundles all dependencies)
 - **NPM Config**: `~/.npmrc`
   - Contains authentication tokens for private registries
-- **Viewer Component**: `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/`
+- **Viewer Component**: `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/`
   - Angular component that hosts the `<tc-fab-viewer-3d>` web component
 
 ## Troubleshooting

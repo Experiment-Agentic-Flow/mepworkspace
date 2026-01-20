@@ -492,14 +492,16 @@ export class ProjectsFilterPanelContentComponent {
     return 'due date'.includes(search) || 'date'.includes(search);
   });
   
-  // Computed: Status section
+  // Computed: Status section (respects search filter)
   readonly statusSection = computed(() => {
-    return this.filterConfig().sections.find(s => s.id === 'status');
+    const section = this.visibleSections().find(s => s.id === 'status');
+    return section?.visible !== false ? section : null;
   });
   
-  // Computed: Priority section
+  // Computed: Priority section (respects search filter)
   readonly prioritySection = computed(() => {
-    return this.filterConfig().sections.find(s => s.id === 'priority');
+    const section = this.visibleSections().find(s => s.id === 'priority');
+    return section?.visible !== false ? section : null;
   });
   
   // Computed: Other sections (excluding status and priority)

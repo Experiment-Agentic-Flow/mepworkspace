@@ -11,7 +11,7 @@ This document provides a complete guide to implementing the Bill of Materials (B
 Following Nx workspace conventions and FAB UI patterns:
 
 ```
-libs/fabui/bom/
+libs/fabui-design/bom/
 ├── domain/              # Enums and interfaces (no dependencies)
 ├── data-access/         # NgRx state management (depends on domain)
 └── feature/             # UI components (depends on domain and data-access)
@@ -24,14 +24,14 @@ libs/fabui/bom/
 ### Generate Library
 ```bash
 npx nx g @nx/angular:library fabui-bom-domain \
-  --directory=libs/fabui/bom/domain \
+  --directory=libs/fabui-design/bom/domain \
   --standalone=false \
   --tags=domain:bom,type:domain,scope:lib
 ```
 
 ### Create Enums
 
-**`libs/fabui/bom/domain/src/lib/enums/bom-status.enum.ts`**
+**`libs/fabui-design/bom/domain/src/lib/enums/bom-status.enum.ts`**
 ```typescript
 export enum BomStatus {
   New = 'new',
@@ -41,7 +41,7 @@ export enum BomStatus {
 }
 ```
 
-**`libs/fabui/bom/domain/src/lib/enums/change-type.enum.ts`**
+**`libs/fabui-design/bom/domain/src/lib/enums/change-type.enum.ts`**
 ```typescript
 export enum ChangeType {
   Geometry = 'geometry',
@@ -51,7 +51,7 @@ export enum ChangeType {
 }
 ```
 
-**`libs/fabui/bom/domain/src/lib/enums/index.ts`**
+**`libs/fabui-design/bom/domain/src/lib/enums/index.ts`**
 ```typescript
 export * from './bom-status.enum';
 export * from './change-type.enum';
@@ -59,7 +59,7 @@ export * from './change-type.enum';
 
 ### Create Interfaces
 
-**`libs/fabui/bom/domain/src/lib/interfaces/bom-item.interface.ts`**
+**`libs/fabui-design/bom/domain/src/lib/interfaces/bom-item.interface.ts`**
 ```typescript
 import { BomStatus } from '../enums/bom-status.enum';
 
@@ -79,7 +79,7 @@ export interface BomItem {
 }
 ```
 
-**`libs/fabui/bom/domain/src/lib/interfaces/bom-filter.interface.ts`**
+**`libs/fabui-design/bom/domain/src/lib/interfaces/bom-filter.interface.ts`**
 ```typescript
 export interface BomFilter {
   status: {
@@ -95,7 +95,7 @@ export interface BomFilter {
 }
 ```
 
-**`libs/fabui/bom/domain/src/lib/interfaces/bom-change.interface.ts`**
+**`libs/fabui-design/bom/domain/src/lib/interfaces/bom-change.interface.ts`**
 ```typescript
 import { ChangeType } from '../enums/change-type.enum';
 
@@ -112,7 +112,7 @@ export interface BomChange {
 }
 ```
 
-**`libs/fabui/bom/domain/src/lib/interfaces/index.ts`**
+**`libs/fabui-design/bom/domain/src/lib/interfaces/index.ts`**
 ```typescript
 export * from './bom-item.interface';
 export * from './bom-filter.interface';
@@ -121,7 +121,7 @@ export * from './bom-change.interface';
 
 ### Update Domain Index
 
-**`libs/fabui/bom/domain/src/index.ts`**
+**`libs/fabui-design/bom/domain/src/index.ts`**
 ```typescript
 export * from './lib/enums';
 export * from './lib/interfaces';
@@ -134,14 +134,14 @@ export * from './lib/interfaces';
 ### Generate Library
 ```bash
 npx nx g @nx/angular:library fabui-bom-data-access \
-  --directory=libs/fabui/bom/data-access \
+  --directory=libs/fabui-design/bom/data-access \
   --standalone=false \
   --tags=domain:bom,type:data-access,scope:lib
 ```
 
 ### Create NgRx Actions
 
-**`libs/fabui/bom/data-access/src/lib/+state/bom.actions.ts`**
+**`libs/fabui-design/bom/data-access/src/lib/+state/bom.actions.ts`**
 ```typescript
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { BomItem, BomFilter, BomChange } from '@fabui/bom/domain';
@@ -177,7 +177,7 @@ export const BomActions = createActionGroup({
 
 ### Create NgRx Reducer
 
-**`libs/fabui/bom/data-access/src/lib/+state/bom.reducer.ts`**
+**`libs/fabui-design/bom/data-access/src/lib/+state/bom.reducer.ts`**
 ```typescript
 import { createReducer, on } from '@ngrx/store';
 import { BomItem, BomFilter, BomChange } from '@fabui/bom/domain';
@@ -290,7 +290,7 @@ export const bomReducer = createReducer(
 
 ### Create NgRx Selectors
 
-**`libs/fabui/bom/data-access/src/lib/+state/bom.selectors.ts`**
+**`libs/fabui-design/bom/data-access/src/lib/+state/bom.selectors.ts`**
 ```typescript
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { BOM_FEATURE_KEY, BomState } from './bom.reducer';
@@ -398,7 +398,7 @@ export const selectUnassignedItemCount = createSelector(
 
 ### Create NgRx Effects
 
-**`libs/fabui/bom/data-access/src/lib/+state/bom.effects.ts`**
+**`libs/fabui-design/bom/data-access/src/lib/+state/bom.effects.ts`**
 ```typescript
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -527,7 +527,7 @@ export class BomEffects {
 
 ### Create Facade
 
-**`libs/fabui/bom/data-access/src/lib/+state/bom.facade.ts`**
+**`libs/fabui-design/bom/data-access/src/lib/+state/bom.facade.ts`**
 ```typescript
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -600,7 +600,7 @@ export class BomFacade {
 
 ### Create Mock Service
 
-**`libs/fabui/bom/data-access/src/lib/services/bom.service.ts`**
+**`libs/fabui-design/bom/data-access/src/lib/services/bom.service.ts`**
 ```typescript
 import { Injectable } from '@angular/core';
 import { Observable, of, delay } from 'rxjs';
@@ -671,7 +671,7 @@ export class BomService {
 
 ### Update Data-Access Index
 
-**`libs/fabui/bom/data-access/src/index.ts`**
+**`libs/fabui-design/bom/data-access/src/index.ts`**
 ```typescript
 export * from './lib/+state/bom.actions';
 export * from './lib/+state/bom.reducer';
@@ -688,7 +688,7 @@ export * from './lib/services/bom.service';
 ### Generate Library
 ```bash
 npx nx g @nx/angular:library fabui-bom-feature \
-  --directory=libs/fabui/bom/feature \
+  --directory=libs/fabui-design/bom/feature \
   --standalone=false \
   --tags=domain:bom,type:feature,scope:lib
 ```
@@ -697,7 +697,7 @@ npx nx g @nx/angular:library fabui-bom-feature \
 
 Due to the size of the component, here are the key sections:
 
-**`libs/fabui/bom/feature/src/lib/components/bom-panel/bom-panel.component.ts`**
+**`libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.ts`**
 
 Key features to implement:
 1. Import necessary modules and Modus components
@@ -824,7 +824,7 @@ export class BomPanelComponent implements OnInit {
 }
 ```
 
-**`libs/fabui/bom/feature/src/lib/components/bom-panel/bom-panel.component.html`**
+**`libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.html`**
 
 Template structure:
 ```html
@@ -951,7 +951,7 @@ Template structure:
 }
 ```
 
-**`libs/fabui/bom/feature/src/lib/components/bom-panel/bom-panel.component.scss`**
+**`libs/fabui-design/bom/feature/src/lib/components/bom-panel/bom-panel.component.scss`**
 
 Key styles to implement:
 ```scss
@@ -1139,7 +1139,7 @@ Key styles to implement:
 
 ### Update Feature Index
 
-**`libs/fabui/bom/feature/src/index.ts`**
+**`libs/fabui-design/bom/feature/src/index.ts`**
 ```typescript
 export * from './lib/components/bom-panel/bom-panel.component';
 ```
@@ -1184,7 +1184,7 @@ EffectsModule.forRoot([
 
 ### Update Viewer Component TypeScript
 
-**`libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`**
+**`libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`**
 
 Add imports:
 ```typescript
@@ -1216,7 +1216,7 @@ imports: [CommonModule, ModelPanelComponent, BomPanelComponent],
 
 ### Update Viewer Component HTML
 
-**`libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.html`**
+**`libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.html`**
 
 Wrap the viewer in a layout wrapper and add width binding:
 ```html
@@ -1263,7 +1263,7 @@ Wrap the viewer in a layout wrapper and add width binding:
 
 ### Update Viewer Component SCSS
 
-**`libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss`**
+**`libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss`**
 
 Add wrapper styles and update container:
 ```scss

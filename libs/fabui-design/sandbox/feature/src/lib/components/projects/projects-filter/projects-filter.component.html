@@ -63,18 +63,6 @@
       <i class="modus-icons">filter</i>
     </modus-wc-button>
 
-    <!-- Clear All Filters Button -->
-    @if (activeFilterCount() > 0) {
-      <modus-wc-button
-        variant="text"
-        color="secondary"
-        size="md"
-        (buttonClick)="clearAllFilters()">
-        <i class="modus-icons">close</i>
-        <span style="margin-left: 4px;">Clear All</span>
-      </modus-wc-button>
-    }
-
     <!-- Project Count -->
     <span class="count-text">
       @if (totalProjects() > 0) {

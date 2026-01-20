@@ -50,7 +50,7 @@ getFilesAndFolders(projectId: string) {
 
 #### 3. **Existing Trimble Connect Browser** ✅
 
-**Location:** `libs/fabui/sandbox/feature/src/lib/components/projects/trimble-connect-browser.component.ts`
+**Location:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/trimble-connect-browser.component.ts`
 
 **Features:**
 - ✅ Lists all user's Trimble Connect projects
@@ -84,7 +84,7 @@ getFilesAndFolders(projectId: string) {
 **Goal:** Replace mock data with real Trimble Connect files in Project Details Files tab
 
 #### Step 1: Create Service Method
-**File:** `libs/fabui/sandbox/data-access/src/lib/services/trimble-connect-files.service.ts` (NEW)
+**File:** `libs/fabui-design/sandbox/data-access/src/lib/services/trimble-connect-files.service.ts` (NEW)
 
 ```typescript
 import { Injectable, inject } from '@angular/core';
@@ -158,7 +158,7 @@ export class TrimbleConnectFilesService {
 
 #### Step 2: Update Project Details Component
 
-**File:** `libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component.ts`
+**File:** `libs/fabui-design/sandbox/feature/src/lib/components/project-details/project-details.component.ts`
 
 **Changes:**
 1. Inject `TrimbleConnectFilesService`
@@ -167,7 +167,7 @@ export class TrimbleConnectFilesService {
 
 ```typescript
 // Add to imports
-import { TrimbleConnectFilesService } from '@hcworkspace/fabui/shared/data-access';
+import { TrimbleConnectFilesService } from '@hcworkspace/fabui-design/shared/data-access';
 
 // Add to constructor
 constructor(
@@ -223,7 +223,7 @@ private loadRealFileData(): void {
 
 #### Step 3: Update Project Model
 
-**File:** `libs/fabui/sandbox/data-access/src/lib/models/project.model.ts`
+**File:** `libs/fabui-design/sandbox/data-access/src/lib/models/project.model.ts`
 
 **Add:**
 ```typescript
@@ -371,14 +371,14 @@ Body: { name: string }
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    Project Details Page                     │
-│  (libs/fabui/sandbox/feature/.../project-details)           │
+│  (libs/fabui-design/sandbox/feature/.../project-details)           │
 └─────────────────────┬───────────────────────────────────────┘
                       │
                       │ calls getProjectFiles(projectId)
                       ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              TrimbleConnectFilesService                     │
-│  (libs/fabui/sandbox/data-access/.../services)              │
+│  (libs/fabui-design/sandbox/data-access/.../services)              │
 └─────────────────────┬───────────────────────────────────────┘
                       │
                       │ uses ProjectsService
@@ -481,7 +481,7 @@ Body: { name: string }
 ## Sample Code - Complete Minimal Implementation
 
 ### 1. Service (NEW FILE)
-**Path:** `libs/fabui/sandbox/data-access/src/lib/services/trimble-connect-files.service.ts`
+**Path:** `libs/fabui-design/sandbox/data-access/src/lib/services/trimble-connect-files.service.ts`
 
 ```typescript
 import { Injectable, inject } from '@angular/core';
@@ -532,7 +532,7 @@ export class TrimbleConnectFilesService {
 ```
 
 ### 2. Export from index (UPDATE)
-**Path:** `libs/fabui/sandbox/data-access/src/index.ts`
+**Path:** `libs/fabui-design/sandbox/data-access/src/index.ts`
 
 ```typescript
 // Add this line:
@@ -540,11 +540,11 @@ export * from './lib/services/trimble-connect-files.service';
 ```
 
 ### 3. Component Changes (UPDATE)
-**Path:** `libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component.ts`
+**Path:** `libs/fabui-design/sandbox/feature/src/lib/components/project-details/project-details.component.ts`
 
 ```typescript
 // Add import
-import { TrimbleConnectFilesService } from '@hcworkspace/fabui/shared/data-access';
+import { TrimbleConnectFilesService } from '@hcworkspace/fabui-design/shared/data-access';
 
 // In constructor
 constructor(

@@ -11,7 +11,7 @@ Successfully moved FAB UI-specific 3D viewer functionality OUT of shared platfor
 
 ### 1. New FAB UI Service Created ✅
 
-**Location:** `libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts`
+**Location:** `libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts`
 
 **Methods:**
 - `getConnectFileDownloadUrl(fileId, format?)` - Get TC file download URLs with optional format conversion
@@ -23,7 +23,7 @@ Successfully moved FAB UI-specific 3D viewer functionality OUT of shared platfor
 
 ### 2. Viewer Component Updated ✅
 
-**Location:** `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
+**Location:** `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`
 
 **Changes:**
 - Replaced `ProjectFilesFacade` with `FabUi3DViewerService`
@@ -91,14 +91,14 @@ Full rollback instructions documented in: `apps/fabui/docs/ROLLBACK-shared-libra
 ## Files Changed
 
 ### Created
-1. `libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts`
-2. `libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts`
+1. `libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts`
+2. `libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts`
 3. `apps/fabui/docs/ROLLBACK-shared-library-refactor.md`
 4. `apps/fabui/docs/3d-viewer-service-refactor-summary.md` (this file)
 
 ### Modified
-1. `libs/fabui/sandbox/data-access/src/index.ts` - Export new service
-2. `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts` - Use new service
+1. `libs/fabui-design/sandbox/data-access/src/index.ts` - Export new service
+2. `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts` - Use new service
 3. `libs/shared/platform/project-files/data-access/src/lib/+state/project-files.facade.ts` - Remove FAB UI-specific method
 4. `libs/shared/platform/project-files/data-access/src/lib/services/project-files.service.ts` - Remove FAB UI-specific methods
 
@@ -125,7 +125,7 @@ private projectFilesFacade = inject(ProjectFilesFacade);
 await this.projectFilesFacade.convertFileToTRB(project, file);
 
 // After
-import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
+import { FabUi3DViewerService } from '@hcworkspace/fabui-design/shared/data-access';
 private fabUi3DViewerService = inject(FabUi3DViewerService);
 await this.fabUi3DViewerService.convertFileToTRB(project, file);
 ```
@@ -144,9 +144,9 @@ If any issues arise, see: `apps/fabui/docs/ROLLBACK-shared-library-refactor.md`
 Quick rollback:
 ```bash
 git checkout libs/shared/platform/project-files/
-git checkout libs/fabui/sandbox/feature/src/lib/components/viewer-3d/
-rm libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts
-rm libs/fabui/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts
+git checkout libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/
+rm libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts
+rm libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts
 ```
 
 ## Approval

@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
+import { FilterSummaryComponent } from './filter-summary/filter-summary.component';
+import { QuickFiltersComponent } from './quick-filters/quick-filters.component';
+import { FilterPresetsComponent } from './filter-presets/filter-presets.component';
 import { 
   FilterPanelConfig, 
   FilterSectionConfig, 
@@ -45,7 +48,10 @@ import {
     CommonModule,
     ModusWcTextInputComponent,
     FilterSectionComponent,
-    ActiveFiltersBarComponent
+    ActiveFiltersBarComponent,
+    FilterSummaryComponent,
+    QuickFiltersComponent,
+    FilterPresetsComponent
   ],
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss']
@@ -59,6 +65,10 @@ export class FilterPanelComponent {
   readonly selectAllChanged = output<FilterSelectAllEvent>();
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
+  readonly quickFilterClicked = output<string>();
+  readonly presetLoaded = output<Record<string, any>>();
+  readonly presetSaved = output<{ name: string; filterState: Record<string, any> }>();
+  readonly presetDeleted = output<string>();
   
   // Internal state
   readonly mainSearchTerm = signal<string>('');
@@ -118,25 +128,46 @@ export class FilterPanelComponent {
       return config.sections.map(s => ({ ...s, visible: s.visible !== false }));
     }
     
-    // Filter sections based on search term
-    return config.sections.map(section => {
-      const titleMatch = section.title.toLowerCase().includes(search);
-      const optionMatch = section.options.some(opt => 
-        opt.label.toLowerCase().includes(search) ||
-        opt.value.toLowerCase().includes(search)
-      );
-      
-      return {
-        ...section,
-        visible: (section.visible !== false) && (titleMatch || optionMatch)
-      };
-    });
+    // Filter sections based on search term - hide sections with no matching options
+    return config.sections
+      .map((section): FilterSectionConfig | null => {
+        // Check if section should be visible based on original visibility
+        if (section.visible === false) {
+          return null; // Already hidden, skip
+        }
+        
+        const titleMatch = section.title.toLowerCase().includes(search);
+        const matchingOptions = section.options.filter(opt => 
+          opt.label.toLowerCase().includes(search) ||
+          opt.value.toLowerCase().includes(search)
+        );
+        const hasMatchingOptions = matchingOptions.length > 0;
+        
+        // Hide section if neither title nor options match
+        if (!titleMatch && !hasMatchingOptions) {
+          return null; // Mark for filtering out
+        }
+        
+        const result: FilterSectionConfig = {
+          ...section,
+          visible: true,
+          // If title matches, show all options; if only options match, show filtered options
+          options: titleMatch ? section.options : matchingOptions
+        };
+        return result;
+      })
+      .filter((section): section is FilterSectionConfig => section !== null);
   });
   
   // Computed: Has any data to show
   readonly hasData = computed(() => {
     const config = this.currentConfig();
     return config.sections.some(s => s.options.length > 0);
+  });
+  
+  // Computed: Has any active filters
+  readonly hasActiveFilters = computed(() => {
+    return this.activeChips().length > 0;
   });
   
   // Event handlers

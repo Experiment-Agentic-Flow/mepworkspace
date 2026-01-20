@@ -18,9 +18,16 @@ import {
   ALL_DISCIPLINES,
   ALL_CATEGORIES,
   ALL_STATUSES,
+  ALL_SYSTEM_SERVICES,
+  ALL_MATERIAL_TYPES,
+  ALL_CONNECTION_TYPES,
+  SystemService,
+  MaterialType,
+  ConnectionType,
   FilterOption,
   countActiveFilterCategories,
-  hasActiveFilters
+  hasActiveFilters,
+  getDisciplineForCategory
 } from './filter.models';
 import { BOMItem, BOMCategory, BOMItemStatus } from '../../bom-panel/bom.models';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
@@ -282,6 +289,171 @@ export class FiltersTabComponent {
       .sort((a, b) => a.label.localeCompare(b.label));
   });
   
+  // System/Service Options
+  readonly systemOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<SystemService, number>();
+    
+    parts.forEach((part: any) => {
+      const system = part.system || part.System || part.systemType || part.properties?.system || 
+                     part.properties?.System || part.properties?.systemType;
+      if (system && ALL_SYSTEM_SERVICES.includes(system as SystemService)) {
+        counts.set(system as SystemService, (counts.get(system as SystemService) || 0) + 1);
+      }
+    });
+    
+    // Show all systems even if count is 0
+    return ALL_SYSTEM_SERVICES.map(s => ({
+      value: s,
+      label: s,
+      count: counts.get(s) || 0
+    }));
+  });
+  
+  // Material Options
+  readonly materialOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<MaterialType, number>();
+    
+    parts.forEach((part: any) => {
+      const material = part.material || part.Material || part.materialType || 
+                       part.properties?.material || part.properties?.Material ||
+                       part.properties?.materialType || part.properties?.['Dilo material'];
+      if (material) {
+        // Try to match material to known types
+        const materialStr = String(material).toLowerCase();
+        for (const matType of ALL_MATERIAL_TYPES) {
+          if (materialStr.includes(matType.toLowerCase().replace(' type ', '').replace(' ', ''))) {
+            counts.set(matType, (counts.get(matType) || 0) + 1);
+            break;
+          }
+        }
+      }
+    });
+    
+    // Show all materials even if count is 0
+    return ALL_MATERIAL_TYPES.map(m => ({
+      value: m,
+      label: m,
+      count: counts.get(m) || 0
+    }));
+  });
+  
+  // Size Options (extract unique sizes from data)
+  readonly sizeOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    parts.forEach((part: any) => {
+      const size = part.size || part.Size || part.nominalSize || part.nominalDiameter ||
+                   part.properties?.size || part.properties?.Size || 
+                   part.properties?.nominalSize || part.properties?.nominalDiameter;
+      if (size) {
+        const sizeStr = String(size);
+        counts.set(sizeStr, (counts.get(sizeStr) || 0) + 1);
+      }
+    });
+    
+    return Array.from(counts.entries())
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => {
+        // Try to sort by numeric value if possible
+        const aNum = parseFloat(a.value);
+        const bNum = parseFloat(b.value);
+        if (!isNaN(aNum) && !isNaN(bNum)) {
+          return aNum - bNum;
+        }
+        return a.label.localeCompare(b.label);
+      });
+  });
+  
+  // Connection Type Options
+  readonly connectionTypeOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<ConnectionType, number>();
+    
+    parts.forEach((part: any) => {
+      const connType = part.connectionType || part.ConnectionType || part.connection ||
+                       part.properties?.connectionType || part.properties?.ConnectionType ||
+                       part.properties?.connection;
+      if (connType && ALL_CONNECTION_TYPES.includes(connType as ConnectionType)) {
+        counts.set(connType as ConnectionType, (counts.get(connType as ConnectionType) || 0) + 1);
+      }
+    });
+    
+    // Show all connection types even if count is 0
+    return ALL_CONNECTION_TYPES.map(ct => ({
+      value: ct,
+      label: ct,
+      count: counts.get(ct) || 0
+    }));
+  });
+  
+  // Phase Options
+  readonly phaseOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    parts.forEach((part: any) => {
+      const phase = part.phase || part.Phase || part.phaseCode ||
+                    part.properties?.phase || part.properties?.Phase ||
+                    part.properties?.phaseCode;
+      if (phase) {
+        counts.set(String(phase), (counts.get(String(phase)) || 0) + 1);
+      }
+    });
+    
+    return Array.from(counts.entries())
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  });
+  
+  // Spool Options
+  readonly spoolOptions = computed<FilterOption[]>(() => {
+    const parts = this.bomParts();
+    const counts = new Map<string, number>();
+    
+    parts.forEach((part: any) => {
+      const spool = part.spool || part.Spool || part.spoolName || part.spoolNumber ||
+                    part.properties?.spool || part.properties?.Spool ||
+                    part.properties?.spoolName || part.properties?.spoolNumber;
+      if (spool) {
+        counts.set(String(spool), (counts.get(String(spool)) || 0) + 1);
+      }
+    });
+    
+    const unassignedCount = parts.filter((part: any) => {
+      const spool = part.spool || part.Spool || part.spoolName || part.spoolNumber ||
+                    part.properties?.spool || part.properties?.Spool ||
+                    part.properties?.spoolName || part.properties?.spoolNumber;
+      return !spool;
+    }).length;
+    
+    const options: FilterOption[] = Array.from(counts.entries())
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    
+    if (unassignedCount > 0) {
+      options.unshift({
+        value: '__unassigned__',
+        label: 'Unassigned',
+        count: unassignedCount
+      });
+    }
+    
+    return options;
+  });
+  
+  // Computed: Selected spool values including unassigned
+  readonly selectedSpoolValues = computed(() => {
+    const state = this.filterState();
+    const values = [...state.spools];
+    if (state.includeUnassignedSpool) {
+      values.push('__unassigned__');
+    }
+    return values;
+  });
+  
   // Computed: Active filter chips
   readonly activeChips = computed<ActiveFilterChip[]>(() => {
     const state = this.filterState();
@@ -383,6 +555,82 @@ export class FiltersTabComponent {
         color: 'tertiary'
       });
     });
+    
+    // System/Service chips
+    state.systems.forEach(system => {
+      chips.push({
+        id: `system-${system}`,
+        category: 'system',
+        value: system,
+        displayLabel: system,
+        color: 'primary'
+      });
+    });
+    
+    // Material chips
+    state.materials.forEach(material => {
+      chips.push({
+        id: `material-${material}`,
+        category: 'material',
+        value: material,
+        displayLabel: material,
+        color: 'secondary'
+      });
+    });
+    
+    // Size chips
+    state.sizes.forEach(size => {
+      chips.push({
+        id: `size-${size}`,
+        category: 'size',
+        value: size,
+        displayLabel: `Size: ${size}`,
+        color: 'tertiary'
+      });
+    });
+    
+    // Connection Type chips
+    state.connectionTypes.forEach(connType => {
+      chips.push({
+        id: `connectionType-${connType}`,
+        category: 'connectionType',
+        value: connType,
+        displayLabel: connType,
+        color: 'primary'
+      });
+    });
+    
+    // Phase chips
+    state.phases.forEach(phase => {
+      chips.push({
+        id: `phase-${phase}`,
+        category: 'phase',
+        value: phase,
+        displayLabel: `Phase: ${phase}`,
+        color: 'tertiary'
+      });
+    });
+    
+    // Spool chips
+    state.spools.forEach(spool => {
+      chips.push({
+        id: `spool-${spool}`,
+        category: 'spool',
+        value: spool,
+        displayLabel: `Spool: ${spool}`,
+        color: 'secondary'
+      });
+    });
+    
+    if (state.includeUnassignedSpool) {
+      chips.push({
+        id: 'spool-__unassigned__',
+        category: 'spool',
+        value: '__unassigned__',
+        displayLabel: 'Spool: Unassigned',
+        color: 'secondary'
+      });
+    }
     
     return chips;
   });
@@ -498,13 +746,97 @@ export class FiltersTabComponent {
       });
     }
     
+    // System/Service Section
+    if (this.systemOptions().length > 0) {
+      sections.push({
+        id: 'system',
+        title: 'System/Service',
+        options: this.systemOptions(),
+        selectedValues: state.systems,
+        showSearch: this.systemOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    // Material Section
+    if (this.materialOptions().length > 0) {
+      sections.push({
+        id: 'material',
+        title: 'Material',
+        options: this.materialOptions(),
+        selectedValues: state.materials,
+        showSearch: this.materialOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    // Size Section
+    if (this.sizeOptions().length > 0) {
+      sections.push({
+        id: 'size',
+        title: 'Size',
+        options: this.sizeOptions(),
+        selectedValues: state.sizes,
+        showSearch: this.sizeOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    // Connection Type Section
+    if (this.connectionTypeOptions().length > 0) {
+      sections.push({
+        id: 'connectionType',
+        title: 'Connection Type',
+        options: this.connectionTypeOptions(),
+        selectedValues: state.connectionTypes,
+        showSearch: this.connectionTypeOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    // Phase Section
+    if (this.phaseOptions().length > 0) {
+      sections.push({
+        id: 'phase',
+        title: 'Phase',
+        options: this.phaseOptions(),
+        selectedValues: state.phases,
+        showSearch: this.phaseOptions().length > 15,
+        expanded: false,
+        visible: true
+      });
+    }
+    
+    // Spool Section
+    if (this.spoolOptions().length > 0) {
+      sections.push({
+        id: 'spool',
+        title: 'Spool',
+        options: this.spoolOptions(),
+        selectedValues: this.selectedSpoolValues(),
+        showSearch: this.spoolOptions().length > 15,
+        expanded: false,
+        visible: true,
+        unassignedValue: '__unassigned__',
+        includeUnassigned: state.includeUnassignedSpool
+      });
+    }
+    
     return {
       sections,
       showActiveFiltersBar: true,
+      showFilterSummary: false,
+      showQuickFilters: false,
+      showFilterPresets: false,
       showMainSearch: true,
       mainSearchPlaceholder: 'Search filters...',
       emptyStateMessage: 'No BOM data available',
       emptyStateHint: 'Load models to see filter options',
+      filterPresetsStorageKey: '3d-viewer-filter-presets',
       chipColors: {
         'status': 'primary',
         'discipline': 'secondary',
@@ -512,7 +844,13 @@ export class FiltersTabComponent {
         'assembly': 'tertiary',
         'floor': 'tertiary',
         'area': 'tertiary',
-        'zone': 'tertiary'
+        'zone': 'tertiary',
+        'system': 'primary',
+        'material': 'secondary',
+        'size': 'tertiary',
+        'connectionType': 'primary',
+        'phase': 'tertiary',
+        'spool': 'secondary'
       },
       labelFormatters: {
         'status': (value: string) => this.formatStatus(value as BOMItemStatus)
@@ -653,6 +991,74 @@ export class FiltersTabComponent {
     const newState = selected
       ? { ...state, zones: [...new Set([...state.zones, zone])] }
       : { ...state, zones: state.zones.filter(z => z !== zone) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // System/Service change handler
+  onSystemChange(system: SystemService, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, systems: [...new Set([...state.systems, system])] }
+      : { ...state, systems: state.systems.filter(s => s !== system) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Material change handler
+  onMaterialChange(material: MaterialType, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, materials: [...new Set([...state.materials, material])] }
+      : { ...state, materials: state.materials.filter(m => m !== material) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Size change handler
+  onSizeChange(size: string, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, sizes: [...new Set([...state.sizes, size])] }
+      : { ...state, sizes: state.sizes.filter(s => s !== size) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Connection Type change handler
+  onConnectionTypeChange(connectionType: ConnectionType, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, connectionTypes: [...new Set([...state.connectionTypes, connectionType])] }
+      : { ...state, connectionTypes: state.connectionTypes.filter(ct => ct !== connectionType) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Phase change handler
+  onPhaseChange(phase: string, selected: boolean): void {
+    const state = this.filterState();
+    const newState = selected
+      ? { ...state, phases: [...new Set([...state.phases, phase])] }
+      : { ...state, phases: state.phases.filter(p => p !== phase) };
+    this.filterChanged.emit(newState);
+  }
+  
+  // Spool change handler
+  onSpoolChange(spool: string, selected: boolean): void {
+    const state = this.filterState();
+    let newState: ModelFilterState;
+    
+    if (spool === '__unassigned__') {
+      newState = {
+        ...state,
+        includeUnassignedSpool: selected
+      };
+    } else {
+      const newSpools = selected
+        ? [...new Set([...state.spools, spool])]
+        : state.spools.filter(s => s !== spool);
+      newState = {
+        ...state,
+        spools: newSpools
+      };
+    }
+    
     this.filterChanged.emit(newState);
   }
   
@@ -810,6 +1216,118 @@ export class FiltersTabComponent {
     });
   }
   
+  // System Select All / Deselect All
+  onSystemSelectAll(): void {
+    const state = this.filterState();
+    const allSystems = this.systemOptions().map(opt => opt.value as SystemService);
+    this.filterChanged.emit({
+      ...state,
+      systems: allSystems
+    });
+  }
+  
+  onSystemDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      systems: []
+    });
+  }
+  
+  // Material Select All / Deselect All
+  onMaterialSelectAll(): void {
+    const state = this.filterState();
+    const allMaterials = this.materialOptions().map(opt => opt.value as MaterialType);
+    this.filterChanged.emit({
+      ...state,
+      materials: allMaterials
+    });
+  }
+  
+  onMaterialDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      materials: []
+    });
+  }
+  
+  // Size Select All / Deselect All
+  onSizeSelectAll(): void {
+    const state = this.filterState();
+    const allSizes = this.sizeOptions().map(opt => opt.value);
+    this.filterChanged.emit({
+      ...state,
+      sizes: allSizes
+    });
+  }
+  
+  onSizeDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      sizes: []
+    });
+  }
+  
+  // Connection Type Select All / Deselect All
+  onConnectionTypeSelectAll(): void {
+    const state = this.filterState();
+    const allConnectionTypes = this.connectionTypeOptions().map(opt => opt.value as ConnectionType);
+    this.filterChanged.emit({
+      ...state,
+      connectionTypes: allConnectionTypes
+    });
+  }
+  
+  onConnectionTypeDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      connectionTypes: []
+    });
+  }
+  
+  // Phase Select All / Deselect All
+  onPhaseSelectAll(): void {
+    const state = this.filterState();
+    const allPhases = this.phaseOptions().map(opt => opt.value);
+    this.filterChanged.emit({
+      ...state,
+      phases: allPhases
+    });
+  }
+  
+  onPhaseDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      phases: []
+    });
+  }
+  
+  // Spool Select All / Deselect All
+  onSpoolSelectAll(): void {
+    const state = this.filterState();
+    const allSpools = this.spoolOptions()
+      .filter(opt => opt.value !== '__unassigned__')
+      .map(opt => opt.value);
+    this.filterChanged.emit({
+      ...state,
+      spools: allSpools,
+      includeUnassignedSpool: true
+    });
+  }
+  
+  onSpoolDeselectAll(): void {
+    const state = this.filterState();
+    this.filterChanged.emit({
+      ...state,
+      spools: [],
+      includeUnassignedSpool: false
+    });
+  }
+  
   // Filter Panel event handlers
   onFilterPanelChange(event: FilterChangeEvent): void {
     switch (event.sectionId) {
@@ -836,6 +1354,24 @@ export class FiltersTabComponent {
         break;
       case 'zone':
         this.onZoneChange(event.value, event.selected);
+        break;
+      case 'system':
+        this.onSystemChange(event.value as SystemService, event.selected);
+        break;
+      case 'material':
+        this.onMaterialChange(event.value as MaterialType, event.selected);
+        break;
+      case 'size':
+        this.onSizeChange(event.value, event.selected);
+        break;
+      case 'connectionType':
+        this.onConnectionTypeChange(event.value as ConnectionType, event.selected);
+        break;
+      case 'phase':
+        this.onPhaseChange(event.value, event.selected);
+        break;
+      case 'spool':
+        this.onSpoolChange(event.value, event.selected);
         break;
     }
   }
@@ -898,6 +1434,48 @@ export class FiltersTabComponent {
           this.onZoneDeselectAll();
         }
         break;
+      case 'system':
+        if (event.selectAll) {
+          this.onSystemSelectAll();
+        } else {
+          this.onSystemDeselectAll();
+        }
+        break;
+      case 'material':
+        if (event.selectAll) {
+          this.onMaterialSelectAll();
+        } else {
+          this.onMaterialDeselectAll();
+        }
+        break;
+      case 'size':
+        if (event.selectAll) {
+          this.onSizeSelectAll();
+        } else {
+          this.onSizeDeselectAll();
+        }
+        break;
+      case 'connectionType':
+        if (event.selectAll) {
+          this.onConnectionTypeSelectAll();
+        } else {
+          this.onConnectionTypeDeselectAll();
+        }
+        break;
+      case 'phase':
+        if (event.selectAll) {
+          this.onPhaseSelectAll();
+        } else {
+          this.onPhaseDeselectAll();
+        }
+        break;
+      case 'spool':
+        if (event.selectAll) {
+          this.onSpoolSelectAll();
+        } else {
+          this.onSpoolDeselectAll();
+        }
+        break;
     }
   }
   
@@ -937,6 +1515,24 @@ export class FiltersTabComponent {
         break;
       case 'zone':
         this.onZoneChange(chip.value, false);
+        break;
+      case 'system':
+        this.onSystemChange(chip.value as SystemService, false);
+        break;
+      case 'material':
+        this.onMaterialChange(chip.value as MaterialType, false);
+        break;
+      case 'size':
+        this.onSizeChange(chip.value, false);
+        break;
+      case 'connectionType':
+        this.onConnectionTypeChange(chip.value as ConnectionType, false);
+        break;
+      case 'phase':
+        this.onPhaseChange(chip.value, false);
+        break;
+      case 'spool':
+        this.onSpoolChange(chip.value, false);
         break;
     }
   }

@@ -259,7 +259,7 @@ See also (in parent directory):
 
 ### How to Add New Documentation
 
-1. **Create file** in `/apps/fabui/docs/`
+1. **Create file** in `/apps/fabui-design/docs/`
 2. **Follow existing format** (see any current guide)
 3. **Add entry** to this README index
 4. **Update parent README** (`../README.md`) if relevant

@@ -6,7 +6,7 @@ When custom buttons (Assembly Manager, Settings) are added to the Connect toolba
 
 ## Current Implementation
 
-From `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`:
+From `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts`:
 
 ```typescript
 // Custom buttons are added like this:
@@ -192,6 +192,6 @@ class ConnectToolbar {
 
 ## Related Files in This Repo
 
-- `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts` - Where custom buttons are added
-- `libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss` - Toolbar styling
+- `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.ts` - Where custom buttons are added
+- `libs/fabui-design/sandbox/feature/src/lib/components/viewer-3d/viewer-3d.component.scss` - Toolbar styling
 

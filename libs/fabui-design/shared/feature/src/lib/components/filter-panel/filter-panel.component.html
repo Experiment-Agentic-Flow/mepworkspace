@@ -1,4 +1,17 @@
 <div class="filter-panel">
+  <!-- Quick Filters -->
+  @if (currentConfig().showQuickFilters !== false && currentConfig().quickFilters && currentConfig().quickFilters.length > 0) {
+    <fabui-quick-filters
+      [filters]="currentConfig().quickFilters!"
+      (quickFilterClicked)="quickFilterClicked.emit($event)">
+    </fabui-quick-filters>
+  }
+  
+  <!-- Filter Summary Header -->
+  @if (currentConfig().showFilterSummary !== false && hasActiveFilters()) {
+    <fabui-filter-summary [activeChips]="activeChips()"></fabui-filter-summary>
+  }
+  
   <!-- Active Filters Bar -->
   @if (currentConfig().showActiveFiltersBar !== false) {
     <fabui-active-filters-bar
@@ -32,7 +45,7 @@
       </div>
     } @else {
       @for (section of visibleSections(); track section.id) {
-        @if (section.visible !== false && section.options.length > 0) {
+        @if (section.options.length > 0) {
           <fabui-filter-section
             [title]="section.title"
             [options]="section.options"

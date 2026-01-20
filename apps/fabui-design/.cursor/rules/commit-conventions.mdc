@@ -349,7 +349,7 @@ git commit -m "feat(feature-flags): add flags for FAB-6 enhanced projects UI
 All default to true for UI prototyping."
 
 # Commit 2: Implement UI
-git add libs/fabui/sandbox/feature/
+git add libs/fabui-design/sandbox/feature/
 git commit -m "feat(fabui): implement projects UI with feature flags
 
 - Wrap each section in corresponding flag
@@ -361,7 +361,7 @@ git commit -m "feat(fabui): implement projects UI with feature flags
 ### Pattern 2: Combined Commit for Small Features
 ```bash
 # Single commit for flag + implementation
-git add libs/shared/feature-flags/ libs/fabui/sandbox/feature/
+git add libs/shared/feature-flags/ libs/fabui-design/sandbox/feature/
 git commit -m "feat(fabui): add view toggle with feature flag (FAB-6)
 
 - Add FAB_6_VIEW_TOGGLE flag (default true)
@@ -375,7 +375,7 @@ This feature is behind a flag for incremental rollout."
 ### Pattern 3: Flag Removal Commit
 ```bash
 # Remove flag after feature is complete
-git add libs/shared/feature-flags/ libs/fabui/sandbox/feature/
+git add libs/shared/feature-flags/ libs/fabui-design/sandbox/feature/
 git commit -m "feat(fabui): finalize stats cards implementation (FAB-6)
 
 - Connect to real NgRx store data
@@ -414,9 +414,9 @@ Migration:
 
 ```bash
 # Good - Related changes together
-git add libs/fabui/sandbox/feature/src/lib/components/projects/*.ts
-git add libs/fabui/sandbox/feature/src/lib/components/projects/*.html  
-git add libs/fabui/sandbox/feature/src/lib/components/projects/*.scss
+git add libs/fabui-design/sandbox/feature/src/lib/components/projects/*.ts
+git add libs/fabui-design/sandbox/feature/src/lib/components/projects/*.html  
+git add libs/fabui-design/sandbox/feature/src/lib/components/projects/*.scss
 git commit -m "feat(fabui): add enhanced project cards (FAB-6)
 
 - Implement card component with thumbnail, badges, details
@@ -425,8 +425,8 @@ git commit -m "feat(fabui): add enhanced project cards (FAB-6)
 - Wrap in FAB_6_ENHANCED_CARDS flag"
 
 # Bad - Unrelated changes together
-git add libs/fabui/sandbox/feature/src/lib/components/projects/*
-git add libs/fabui/sandbox/feature/src/lib/components/reports/*
+git add libs/fabui-design/sandbox/feature/src/lib/components/projects/*
+git add libs/fabui-design/sandbox/feature/src/lib/components/reports/*
 git commit -m "feat: update components"
 # These should be separate commits!
 ```

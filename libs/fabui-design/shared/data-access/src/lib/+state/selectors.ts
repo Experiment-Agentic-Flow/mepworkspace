@@ -13,7 +13,7 @@ const getCountryPicklist = createSelector(getDataAccessState, (state) => state.c
 const getContractTypePicklist = createSelector(getDataAccessState, (state) => state.contractTypePicklist);
 
 // *** IMPORTANT ***
-// The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+// The following are currently only used by the Sandbox projects component and will be dropped in the future...
 const getSampleStrings = createSelector(getDataAccessState, (state) => state.sampleStrings);
 const getProjects = createSelector(getDataAccessState, (state) => state.projects);
 const getTotalProjectCount = createSelector(getDataAccessState, (state) => state.totalProjectCount);
@@ -35,7 +35,7 @@ export const fabQuery = {
   getContractTypePicklist,
 
   // *** IMPORTANT ***
-  // The following are currently only used by the Sandbox projects-demo componentand and will be dropped in the future...
+  // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   getSampleStrings,
   getProjects,
   getTotalProjectCount,

@@ -467,6 +467,80 @@ export class ModelPanelContentComponent {
         }
       }
       
+      // System/Service filter
+      if (filterState.systems.length > 0) {
+        const system = part.system || part.System || part.systemType || 
+                       part.properties?.system || part.properties?.System || 
+                       part.properties?.systemType;
+        if (!system || !filterState.systems.includes(system)) {
+          return false;
+        }
+      }
+      
+      // Material filter
+      if (filterState.materials.length > 0) {
+        const material = part.material || part.Material || part.materialType || 
+                         part.properties?.material || part.properties?.Material ||
+                         part.properties?.materialType || part.properties?.['Dilo material'];
+        if (material) {
+          const materialStr = String(material).toLowerCase();
+          const matches = filterState.materials.some(matType => {
+            const matTypeStr = matType.toLowerCase().replace(' type ', '').replace(' ', '');
+            return materialStr.includes(matTypeStr);
+          });
+          if (!matches) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
+      
+      // Size filter
+      if (filterState.sizes.length > 0) {
+        const size = part.size || part.Size || part.nominalSize || part.nominalDiameter ||
+                     part.properties?.size || part.properties?.Size || 
+                     part.properties?.nominalSize || part.properties?.nominalDiameter;
+        if (!size || !filterState.sizes.includes(String(size))) {
+          return false;
+        }
+      }
+      
+      // Connection Type filter
+      if (filterState.connectionTypes.length > 0) {
+        const connType = part.connectionType || part.ConnectionType || part.connection ||
+                         part.properties?.connectionType || part.properties?.ConnectionType ||
+                         part.properties?.connection;
+        if (!connType || !filterState.connectionTypes.includes(connType)) {
+          return false;
+        }
+      }
+      
+      // Phase filter
+      if (filterState.phases.length > 0) {
+        const phase = part.phase || part.Phase || part.phaseCode ||
+                      part.properties?.phase || part.properties?.Phase ||
+                      part.properties?.phaseCode;
+        if (!phase || !filterState.phases.includes(String(phase))) {
+          return false;
+        }
+      }
+      
+      // Spool filter
+      if (filterState.spools.length > 0 || filterState.includeUnassignedSpool) {
+        const spool = part.spool || part.Spool || part.spoolName || part.spoolNumber ||
+                      part.properties?.spool || part.properties?.Spool ||
+                      part.properties?.spoolName || part.properties?.spoolNumber;
+        const isUnassigned = !spool;
+        
+        if (isUnassigned && !filterState.includeUnassignedSpool) {
+          return false;
+        }
+        if (!isUnassigned && !filterState.spools.includes(String(spool))) {
+          return false;
+        }
+      }
+      
       return true;
     });
   }

@@ -430,7 +430,7 @@ npx nx build fabui --configuration=production
 
 # Analyze bundle size
 npx nx build fabui --stats-json
-npx webpack-bundle-analyzer dist/apps/fabui/stats.json
+npx webpack-bundle-analyzer dist/apps/fabui-design/stats.json
 ```
 
 ---
