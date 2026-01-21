@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadsGridComponent } from './uploads-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { DxiColumnModule } from 'devextreme-angular/ui/nested';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { Store } from '@ngrx/store';
@@ -53,6 +53,7 @@ describe('UploadsGridComponent', () => {
       providers: [
         { provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
         { provide: Store, useValue: storeStub },
+        provideZoneChangeDetection()
       ],
       imports: [DxDataGridModule, DxiColumnModule, UploadsGridComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -109,6 +109,7 @@ describe('AutoBranchingRouteSelectorComponent', () => {
         { provide: LengthTakeoffProcessor, useValue: lengthTakeoffProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: OutsideClickService, useValue: outsideClickService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

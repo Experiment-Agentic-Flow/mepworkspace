@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MepGridContextMenu, MepGridContextMenuBaseAction } from '../../models/mep-grid-context-menu';
 import { MepGridContextMenuComponent } from './mep-grid-context-menu.component';
@@ -10,6 +11,9 @@ describe('MepGridContextMenuComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MepGridContextMenuComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepGridContextMenuComponent<MepGridContextMenuBaseAction>);

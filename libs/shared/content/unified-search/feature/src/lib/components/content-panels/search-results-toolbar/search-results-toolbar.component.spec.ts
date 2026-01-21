@@ -8,7 +8,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SearchResultsToobarComponent } from './search-results-toolbar.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SearchResultsToobarComponent', () => {
   let fixture: ComponentFixture<SearchResultsToobarComponent>;
@@ -35,6 +35,7 @@ describe('SearchResultsToobarComponent', () => {
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();

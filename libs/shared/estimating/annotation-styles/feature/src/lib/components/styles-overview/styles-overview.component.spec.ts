@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -127,6 +127,7 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateService },
         { provide: MepDialogService, useValue: dialogService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

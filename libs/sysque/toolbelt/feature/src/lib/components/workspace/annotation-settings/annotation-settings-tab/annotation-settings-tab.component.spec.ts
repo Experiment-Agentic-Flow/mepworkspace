@@ -9,7 +9,7 @@ import { GlobalConstants } from "../../../../constants/global-constants";
 import { of, Subject } from 'rxjs';
 import { Annotation, CurrentSelectionResult } from '../../../../models/annotation-settings';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueTabComponent } from '../../../../../../../../shared/ui/src/lib/components/sysque-tab';
 import { ConduitSettingsComponent } from './conduit-settings';
 import { CableTrayComponent } from './cable-tray';
@@ -62,7 +62,9 @@ describe('AnnotationSettingsTabComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [AnnotationSettingsTabComponent, MockComponent(SysqueTabComponent), MockComponent(ConduitSettingsComponent), MockComponent(CableTrayComponent)],
       imports: [CommonModule],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

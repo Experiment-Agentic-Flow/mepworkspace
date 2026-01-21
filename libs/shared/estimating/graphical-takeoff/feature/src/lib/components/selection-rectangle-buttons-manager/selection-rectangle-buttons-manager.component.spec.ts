@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsManagerComponent } from './selection-rectangle-buttons-manager.component';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { MiscFabricGroupType, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { EMPTY, Subject } from 'rxjs';
 import { Actions } from '@ngrx/effects';
@@ -35,6 +35,7 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
       providers: [
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: Actions, useValue: actions$ },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SupplyEntity, SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -26,7 +27,9 @@ describe('SupplyParallelSuppliesComponent', () => {
           }
         })
       ],
-      providers:[provideMockStore<SupplyEntity>({}), {provide: SupplyFacade, useValue: supplyFacade}]
+      providers:[provideMockStore<SupplyEntity>({}), {provide: SupplyFacade, useValue: supplyFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyParallelSuppliesComponent);

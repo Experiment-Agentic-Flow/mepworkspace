@@ -1,4 +1,4 @@
-import { ComponentRef } from '@angular/core';
+import { ComponentRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
@@ -31,6 +31,7 @@ describe('ProjectDetailsSidebarComponent', () => {
       providers: [
         provideMockStore({ initialState: {} }),
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

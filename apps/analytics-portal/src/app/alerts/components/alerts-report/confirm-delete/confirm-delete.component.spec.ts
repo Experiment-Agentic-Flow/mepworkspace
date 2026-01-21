@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { ConfirmDeleteComponent } from './confirm-delete.component';
 
 describe('ConfirmDeleteComponent', () => {
@@ -8,7 +9,10 @@ describe('ConfirmDeleteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ConfirmDeleteComponent ]
+      declarations: [ ConfirmDeleteComponent ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

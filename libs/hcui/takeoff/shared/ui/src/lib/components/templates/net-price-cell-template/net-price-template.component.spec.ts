@@ -5,7 +5,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 class MockDxTemplateHost {
   setTemplate(): void {}
@@ -37,6 +37,7 @@ describe('NetPriceCellTemplateComponent', () => {
           },
         },
         { provide: DxTemplateHost, useClass: MockDxTemplateHost },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

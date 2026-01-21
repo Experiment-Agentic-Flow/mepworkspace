@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HomeComponent } from './home.component';
 import { LoginOrchestrationStateService } from '../module-services/login-ochestration-state.service';
 
@@ -16,6 +17,7 @@ describe('HomeComponent', () => {
           provide: LoginOrchestrationStateService,
           useValue: mockStateService,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(HomeComponent);

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SldComponent } from './sld.component';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
@@ -92,6 +93,7 @@ describe('SldComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: ElectricalDomainAuthService, useValue: mockAuthService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
