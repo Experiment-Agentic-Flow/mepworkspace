@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DiscountMultiplierCellTemplateComponent } from './discount-multiplier-cell-template.component';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
@@ -19,7 +20,9 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
         TranslocoLocaleModule,
         DiscountMultiplierCellTemplateComponent,
       ],
-      providers: [provideTranslocoLocale(), { provide: DxTemplateHost, useClass: MockDxTemplateHost }],
+      providers: [provideTranslocoLocale(), { provide: DxTemplateHost, useClass: MockDxTemplateHost },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

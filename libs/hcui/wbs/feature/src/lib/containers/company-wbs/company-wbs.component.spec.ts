@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -100,6 +100,7 @@ describe('CompanyWbsComponent', () => {
           multi: true,
         },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(CompanyWbsComponent, {

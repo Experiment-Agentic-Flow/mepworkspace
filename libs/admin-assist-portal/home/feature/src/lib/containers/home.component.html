@@ -13,7 +13,7 @@
           <span *ngIf="distributorSummary; else noData" id="lastUpdate" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
         </div>
 
-        <img src="assets/images/customer-support.png" alt="Customer Support" width="auto" height="auto"/>
+        <img src="assets/images/customer-support.svg" alt="Customer Support" width="auto" height="auto"/>
       </div>
     </modus-wc-card>
 
@@ -233,15 +233,15 @@
 
   <div class="new-feature-section">
     <modus-wc-card layout="vertical">
-      <div *ngIf="!showSkeleton; else skeletonTemplate5" class="flex-row justify-content-center gap-15">
-        <div class="new-feature-container">
+      <div *ngIf="!showSkeleton; else skeletonTemplate5" class="new-feature-container">
+        <div class="new-feature-card-container">
           <span id="ideasAboutNewFeatureTitle" class="section-title">{{ t('someIdeas') }}</span>
           <span id="ideasAboutNewFeatureMessage" class="section-description">{{ t('newWays') }}</span>
 
           <modus-wc-badge id="ideasAboutNewFeatureBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
         </div>
 
-        <img src="assets/images/new-features.png" alt="Customer Support" width="auto" height="auto"/>
+        <img src="assets/images/new-features.svg" alt="New Features" width="auto" height="auto"/>
       </div>
     </modus-wc-card>
   </div>
@@ -312,7 +312,7 @@
 
 <ng-template #skeletonTemplate5>
   <div class="flex-row gap-15 justify-content-center">
-    <div class="new-feature-container w-100">
+    <div class="new-feature-card-container w-100">
       <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
       <modus-wc-skeleton width="100%" height="24px"></modus-wc-skeleton>
       <modus-wc-skeleton width="25%" height="40px"></modus-wc-skeleton>

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
@@ -64,7 +65,8 @@ describe(LibrariesComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: CostLibraryConfig, useValue: {} }
+        { provide: CostLibraryConfig, useValue: {} },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

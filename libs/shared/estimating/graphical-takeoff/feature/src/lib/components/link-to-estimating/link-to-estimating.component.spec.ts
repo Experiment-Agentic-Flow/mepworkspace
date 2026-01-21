@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -35,7 +35,9 @@ describe('LinkToEstimatingPanelComponent', () => {
         }),
         LinkToEstimatingComponent,
       ],
-      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
+      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

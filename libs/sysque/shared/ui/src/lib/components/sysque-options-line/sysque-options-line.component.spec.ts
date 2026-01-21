@@ -8,7 +8,7 @@ import { CableTrayComponent } from '../../../../../../toolbelt/feature/src/lib/c
 import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueOptionsLineComponent', () => {
   let component: SysqueOptionsLineComponent;
@@ -18,7 +18,10 @@ describe('SysqueOptionsLineComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ SysqueOptionsLineComponent ],
       imports: [ CommonModule, FormsModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

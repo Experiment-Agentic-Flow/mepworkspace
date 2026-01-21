@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BrowserListItem, CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -10,7 +11,10 @@ describe('EstimateClItemRowComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [EstimateClItemRowComponent]
+      declarations: [EstimateClItemRowComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

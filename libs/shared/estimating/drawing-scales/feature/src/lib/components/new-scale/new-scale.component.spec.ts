@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -57,6 +57,7 @@ describe('NewScaleComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

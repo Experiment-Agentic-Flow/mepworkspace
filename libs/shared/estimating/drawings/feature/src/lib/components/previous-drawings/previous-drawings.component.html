@@ -43,5 +43,5 @@
 </ng-container>
 
 @if (drawingToDownload(); as _drawingToDownload) {
-  <mep-download-drawings [drawings]="[_drawingToDownload]" (done)="drawingToDownload.set(undefined)" />
+  <mep-export-drawings [drawings]="[_drawingToDownload]" (done)="drawingToDownload.set(undefined)" />
 }

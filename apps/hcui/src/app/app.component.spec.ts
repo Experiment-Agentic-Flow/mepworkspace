@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -120,6 +121,7 @@ describe('AppComponent', () => {
         },
         { provide: NavigationSidebarPersistenceService, useValue: navigationSidebarPersistenceService },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

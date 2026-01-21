@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
@@ -112,6 +112,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,4 @@
-import { Component, ElementRef, NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { Component, ElementRef, NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -65,6 +65,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

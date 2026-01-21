@@ -92,4 +92,4 @@ Operates over: Git repository, Ticket ID, Files to commit.
   ```
 
 ## Workspace Policy References
-- See `.github/instructions/create-prd.instructions.md` for commit/branch conventions.
+- See `.github/prompts/create-prd.prompt.md` for commit/branch conventions.
