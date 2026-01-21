@@ -10,7 +10,7 @@
 
 .sidebar {
   width: 100%; // Take full width of parent container
-  background: var(--modus-white, white);
+  background: var(--modus-wc-color-base-100, #fff);
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -50,7 +50,7 @@
   ::ng-deep .project-info-box {
     margin-bottom: 1.5rem;
     padding: 1rem;
-    background: #f3f4f6;
+    background: var(--modus-wc-color-base-200, #f3f4f6);
     border-radius: 0.5rem;
     transition: all 0.2s ease;
     
@@ -99,7 +99,7 @@
   }
   
   ::ng-deep .sidebar-stat-card-wrapper {
-    background: white;
+    background: var(--modus-wc-color-base-100, #fff);
     border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
     border-radius: 0.5rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -281,6 +281,102 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
+    }
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .sidebar {
+    background: var(--modus-wc-color-base-100, #1e293b);
+    
+    .sidebar-content {
+      &::-webkit-scrollbar-thumb {
+        background: var(--modus-wc-color-base-300, #3a3a3a);
+        
+        &:hover {
+          background: var(--modus-wc-color-base-400, #4a4a4a);
+        }
+      }
+    }
+    
+    // Project Info Box dark mode
+    ::ng-deep .project-info-box {
+      background: var(--modus-wc-color-base-200, #2a2a2a);
+      
+      &:hover {
+        background: rgba(77, 166, 255, 0.1);
+      }
+      
+      .project-name {
+        color: var(--modus-wc-color-base-content, #e8e8e8);
+      }
+      
+      .project-desc {
+        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+      }
+    }
+    
+    .sidebar-divider {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+    
+    // Stats Grid dark mode
+    ::ng-deep .sidebar-stat-card-wrapper {
+      background: var(--modus-wc-color-base-200, #2a2a2a);
+      border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+    
+    ::ng-deep .sidebar-stat-value {
+      color: var(--modus-wc-color-base-content, #e8e8e8);
+    }
+    
+    ::ng-deep .sidebar-stat-label {
+      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+    }
+    
+    ::ng-deep .sidebar-stat-detail {
+      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+      
+      .stat-separator {
+        color: var(--modus-wc-color-base-400, #4a4a4a);
+      }
+    }
+    
+    .sidebar-progress-bar {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+    
+    // Details Section dark mode
+    ::ng-deep .details-section {
+      .details-section-title {
+        color: var(--modus-wc-color-base-content, #e8e8e8);
+      }
+    }
+    
+    // Detail Items dark mode
+    ::ng-deep .detail-item {
+      &:hover {
+        background-color: var(--modus-wc-color-base-200, #2a2a2a);
+      }
+      
+      .detail-icon-wrapper {
+        background-color: rgba(77, 166, 255, 0.2);
+        
+        .detail-icon {
+          color: var(--modus-wc-color-primary-light, #4da6ff);
+        }
+      }
+      
+      .detail-info {
+        .detail-label {
+          color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+        }
+        
+        .detail-value {
+          color: var(--modus-wc-color-base-content, #e8e8e8);
+        }
+      }
     }
   }
 }

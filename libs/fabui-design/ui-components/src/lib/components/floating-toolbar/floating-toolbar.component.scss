@@ -89,7 +89,42 @@
   }
   
   &.variant-light-gray {
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-100, #fff); // Same as stat-card-wrapper
+    border-color: var(--modus-wc-color-base-300, #b7b9c3);
+    
+    .toolbar-item {
+      color: var(--modus-wc-color-base-content, #252a2e);
+      
+      &:hover:not(.disabled) {
+        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      }
+      
+      &:active:not(.disabled) {
+        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      }
+      
+      &.active {
+        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+        color: var(--modus-wc-color-primary, #0063a3);
+        
+        &:hover {
+          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+        }
+      }
+      
+      &.disabled {
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        opacity: 0.5;
+      }
+    }
+    
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    }
+    
+    .item-label {
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
   }
   
   &.variant-gray {
@@ -102,7 +137,7 @@
   }
   
   &.variant-blue {
-    background: var(--modus-wc-color-base-page, #f9fafb); // Same as filter panel/side panel
+    background: #fff; // White in light mode
     border-color: var(--modus-wc-color-base-300, #e0e1e9);
     
     .toolbar-item {
@@ -395,20 +430,7 @@
   }
   
   .floating-toolbar.variant-light-gray {
-    background: var(--modus-wc-color-base-page, #252a2e);
-  }
-  
-  .floating-toolbar.variant-gray {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-  }
-  
-  .floating-toolbar.variant-light-blue {
-    background: var(--modus-wc-color-primary-dark, #1a4d73);
-    border-color: var(--modus-wc-color-primary, #0063a3);
-  }
-  
-  .floating-toolbar.variant-blue {
-    background: var(--modus-wc-color-base-page, #1e293b);
+    background: var(--modus-wc-color-base-100, #1e293b); // Same as stat-card-wrapper in dark mode
     border-color: var(--modus-wc-color-base-300, #3a3a3a);
     
     .toolbar-item {
@@ -423,11 +445,12 @@
       }
       
       &.active {
-        background-color: var(--modus-wc-color-primary-dark, #1a4d73);
+        // Dark mode: use semi-transparent primary light blue for better visibility on dark background
+        background-color: rgba(77, 166, 255, 0.2);
         color: var(--modus-wc-color-primary-light, #4da6ff);
         
         &:hover {
-          background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
+          background-color: rgba(77, 166, 255, 0.3);
         }
       }
       
@@ -444,5 +467,55 @@
     .item-label {
       color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
     }
+  }
+  
+  .floating-toolbar.variant-gray {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+  }
+  
+  .floating-toolbar.variant-light-blue {
+    background: var(--modus-wc-color-primary-dark, #1a4d73);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  .floating-toolbar.variant-blue {
+    background: var(--modus-wc-color-base-100, #1e293b); // Same as stat-card-wrapper in dark mode
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    
+    .toolbar-item {
+      color: var(--modus-wc-color-base-content, #e8e8e8);
+      
+      &:hover:not(.disabled) {
+        background-color: var(--modus-wc-color-base-200, #2a2a2a);
+      }
+      
+      &:active:not(.disabled) {
+        background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      }
+      
+      &.active {
+        // Dark mode: use semi-transparent primary light blue for better visibility on dark background
+        background-color: rgba(77, 166, 255, 0.2);
+        color: var(--modus-wc-color-primary-light, #4da6ff);
+        
+        &:hover {
+          background-color: rgba(77, 166, 255, 0.3);
+        }
+      }
+      
+      &.disabled {
+        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+        opacity: 0.5;
+      }
+    }
+    
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+    
+    .item-label {
+      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+    }
+    
   }
 }
