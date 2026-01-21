@@ -1,7 +1,15 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  LaborCellTemplateComponent,
+  NetPriceCellTemplateComponent,
+} from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -14,10 +22,12 @@ import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-de
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
   private currencySymbol: string;
+  private contentViewType: string;
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
@@ -28,6 +38,10 @@ export class SummaryGridColumnDefinition implements OnDestroy {
   ) {
     this.stateService.currencySymbol$.pipe(take(1)).subscribe((currencySymbol) => {
       this.currencySymbol = currencySymbol;
+    });
+
+    this.stateService.contentViewType$.pipe(take(1)).subscribe((viewType) => {
+      this.contentViewType = viewType;
     });
 
     this.stateService.estimateWbsTrees$
@@ -211,7 +225,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     name: 'countlength',
     isBand: true,
     caption: this.translocoService.translate('summary.grid.quantity'),
-    columns: [this.quantityCount, this.quantityLength]
+    columns: [this.quantityCount, this.quantityLength],
   });
 
   get quantityCount(): MEPColumnOptions {
@@ -221,7 +235,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('summary.grid.quantityCount'),
       cellTemplate: 'precisionTwoCell',
       calculateCellValue(rowData) {
-        return rowData.quantityCount == 0 ? null :rowData.quantityCount;
+        return rowData.quantityCount == 0 ? null : rowData.quantityCount;
       },
       allowFiltering: true,
     });
@@ -234,7 +248,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('summary.grid.quantityLength'),
       cellTemplate: 'precisionTwoCell',
       calculateCellValue(rowData) {
-        return rowData.quantityLength == 0 ? null :rowData.quantityLength;
+        return rowData.quantityLength == 0 ? null : rowData.quantityLength;
       },
       allowFiltering: true,
     });
@@ -388,6 +402,24 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       )})`,
       cellTemplate: 'precisionThreeCell',
       allowFiltering: true,
+    });
+  }
+
+  get priceCode(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.priceCode',
+      caption: this.translocoService.translate(`${featureScopeName}.grid.priceCode`),
+      allowEditing: false,
+      allowGrouping: false,
+      allowFiltering: true,
+      calculateCellValue: (rowData) => {
+        const isUkRegion = this.contentViewType === ContentViewType.UK;
+        if (isUkRegion) {
+          return rowData.componentProperties?.tsi || null;
+        } else {
+          return rowData.componentProperties?.upc || null;
+        }
+      },
     });
   }
 
