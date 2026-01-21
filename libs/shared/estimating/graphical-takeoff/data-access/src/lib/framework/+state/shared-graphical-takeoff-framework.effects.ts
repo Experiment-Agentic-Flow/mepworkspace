@@ -2,8 +2,8 @@ import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -36,7 +36,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly exportService: ExportService,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private readonly sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private readonly toastService: MepToastService,
     private readonly translocoService: TranslocoService
   ) {
@@ -275,7 +275,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       this.actions$.pipe(
         ofType(AnnotationsActions.updateCurrentAdderOrElevationValue),
         withLatestFrom(
-          this.sharedGraphicalTakeoffSettingsApi.canvasSettings$,
+          this.sharedUserCompanySettingsApi.canvasSettings$,
           this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$
         ),
         filter(([, , isInitializedCanvasManager]) => isInitializedCanvasManager),

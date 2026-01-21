@@ -8,8 +8,8 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -33,7 +33,7 @@ describe('ToolbarButtonsConfig', () => {
   let measurementsFeatures: MeasurementsFeatures;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let translocoService: TranslocoService;
   let detachedWindowService: DetachedWindowService;
   let featureFlagsApi: FeatureFlagsApi;
@@ -74,7 +74,7 @@ describe('ToolbarButtonsConfig', () => {
       keyboardShortcuts$: EMPTY,
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return of({} as CanvasSettings);
       },
@@ -82,7 +82,7 @@ describe('ToolbarButtonsConfig', () => {
         return signal({} as CanvasSettings);
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     linkedViewService = MockService(LinkedViewService);
     spyOnAllFunctions(linkedViewService);
@@ -120,7 +120,7 @@ describe('ToolbarButtonsConfig', () => {
         { provide: MeasurementsApi, useValue: measurementsApi },
         { provide: MeasurementsFeatures, useValue: measurementsFeatures },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
         { provide: UserSettingsApi, useValue: userSettingsApi },
@@ -2573,8 +2573,8 @@ describe('ToolbarButtonsConfig', () => {
     [{ enabled: true }, { enabled: false }].forEach((crosshair) => {
       it('should toggle crosshair when clicked', () => {
         const canvasSettings: CanvasSettings = { crossHairEnabled: crosshair.enabled } as CanvasSettings;
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
 
         const config = TestBed.inject(ToolbarButtonsConfig);
 
@@ -2593,8 +2593,8 @@ describe('ToolbarButtonsConfig', () => {
     ].forEach((crosshair) => {
       it(`should ${crosshair.description1} when crosshair is ${crosshair.description2}`, async () => {
         const canvasSettings: CanvasSettings = { crossHairEnabled: crosshair.enabled } as CanvasSettings;
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.crosshair.isActive$)).toBe(crosshair.enabled);
@@ -2660,8 +2660,8 @@ describe('ToolbarButtonsConfig', () => {
     ].forEach((crosshair) => {
       it('should have the correct tooltip', async () => {
         const canvasSettings: CanvasSettings = { crossHairEnabled: crosshair.enabled } as CanvasSettings;
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
 
         const config = TestBed.inject(ToolbarButtonsConfig);
 
@@ -2701,8 +2701,8 @@ describe('ToolbarButtonsConfig', () => {
     [{ enabled: true }, { enabled: false }].forEach((polarMode) => {
       it('should set polar mode when clicked', () => {
         const canvasSettings: CanvasSettings = { polarModeEnabled: polarMode.enabled } as CanvasSettings;
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         config.polar.onClick();
@@ -2720,8 +2720,8 @@ describe('ToolbarButtonsConfig', () => {
     ].forEach((polarMode) => {
       it(`should ${polarMode.description1} when polar mode is ${polarMode.description2}`, async () => {
         const canvasSettings: CanvasSettings = { polarModeEnabled: polarMode.enabled } as CanvasSettings;
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.polar.isActive$)).toBe(polarMode.enabled);
@@ -2787,8 +2787,8 @@ describe('ToolbarButtonsConfig', () => {
     ].forEach((polarMode) => {
       it('should have the correct tooltip', async () => {
         const canvasSettings: CanvasSettings = { polarModeEnabled: polarMode.enabled } as CanvasSettings;
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal(canvasSettings));
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(canvasSettings));
         const config = TestBed.inject(ToolbarButtonsConfig);
 
         expect(await firstValueFrom(config.polar.tooltipText$)).toBe(polarMode.tooltip);

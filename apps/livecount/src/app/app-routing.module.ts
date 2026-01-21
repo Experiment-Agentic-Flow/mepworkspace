@@ -269,8 +269,8 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
-        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      import('@hcworkspace/shared/estimating/user-company-settings-feature').then(
+        (m) => m.SharedUserCompanySettingsFeatureModule
       ),
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
     data: {
