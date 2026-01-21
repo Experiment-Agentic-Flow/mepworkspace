@@ -28,7 +28,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
     this.clickedInside = true;
   }
 
-  @HostListener('document:click', ['$event'])
+  @HostListener('document:click')
   clickout() {
     if (!this.clickedInside && this.expandedMenu) {
       this.expandedMenu = undefined;
