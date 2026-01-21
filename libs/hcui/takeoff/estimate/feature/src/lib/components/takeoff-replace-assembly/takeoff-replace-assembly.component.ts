@@ -73,6 +73,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   isReplaceAllEnabled = false;
   estimateId = '';
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
+  selectedReplacementAssembly: EstimateLineItem;
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
@@ -93,12 +94,17 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
       .subscribe((selectedEstimateId) => {
         this.estimateId = selectedEstimateId;
 
-        this.numberOfAssemblies$ = this.estimateLineItemService
-          .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
-          .pipe(
-            map((numberOfAssemblies) => numberOfAssemblies - 1),
-            filter((numberOfAssemblies) => numberOfAssemblies > 0)
-          );
+      this.numberOfAssemblies$ = this.estimateLineItemService
+        .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+        .pipe(
+          map((numberOfAssemblies) => numberOfAssemblies - 1),
+          filter((numberOfAssemblies) => numberOfAssemblies > 0)
+        );
+    });
+
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((selectedLineItem) => {
+      this.selectedReplacementAssembly = selectedLineItem;
       });
   }
 
@@ -109,7 +115,16 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   }
 
   onReplaceAssembly(): void {
-    // TODO: Implement replace assembly logic
+    if (!this.selectedReplacementAssembly || !this.assemblyToReplace) {
+      return;
+    }
+
+    this.estimateTakeoffFacade.replaceAssembly(
+      this.estimateId,
+      this.assemblyToReplace,
+      this.selectedReplacementAssembly,
+      this.isReplaceAllEnabled
+    );
     this.onClose();
   }
 
