@@ -343,6 +343,32 @@ describe('ColumnChooserComponent', () => {
     expect(component.sections[0].numberOfVisibleColumns).toBe(0);
   });
 
+  it('should set showToolTip to false when more than one column is visible', () => {
+    component.sections = [
+      { 
+        id: 'selected', 
+        columns: [{ name: 'Col1', visible: true }], 
+        numberOfVisibleColumns: 1 
+      },
+      { 
+        id: 'section-1', 
+        columns: [{ name: 'Col2', visible: false }], 
+        numberOfVisibleColumns: 0 
+      }
+    ] as any;
+  
+    const mockEvent = {
+      detail: {
+        target: { checked: true } 
+      }
+    };
+
+    component.selectItem(mockEvent, 'section-1', 'Col2');
+
+    expect(component.sections[0].numberOfVisibleColumns).toBe(2);
+    expect(component.showToolTip).toBe(false);
+  });
+
   it('should return true if some (but not all) columns are visible', () => {
     const mockSection = {
       columns: [
