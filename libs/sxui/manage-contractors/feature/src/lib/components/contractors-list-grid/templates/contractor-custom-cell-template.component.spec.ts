@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -97,6 +97,9 @@ describe('CustomTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [ContractorCustomCellTemplateComponent, WrapperComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

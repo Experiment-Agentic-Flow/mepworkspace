@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchBarComponent } from './search-bar.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -35,7 +36,9 @@ describe('SearchBarComponent', () => {
         DevextremeTestDoublesModule,
         NgSelectModule,
       ],
-      providers: [{ provide: MepToastService, useValue: mepToastService },]
+      providers: [{ provide: MepToastService, useValue: mepToastService },
+        provideZoneChangeDetection()
+      ]
     });
   }));
 

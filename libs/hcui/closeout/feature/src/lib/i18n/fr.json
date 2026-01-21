@@ -41,6 +41,14 @@
     "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer"
   },
   "costAllocationGrid": {
+    "tabs": {
+      "area": "Zone",
+      "phase": "Phase",
+      "system": "Système",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Répartition du travail"
+    },
     "columns": {
       "description": "Description",
       "costCategory": "Catégorie de coût",
@@ -66,8 +74,12 @@
       "indirectLabor": "la Main d'œuvre indirecte",
       "rentalEquipment": "le Matériel de location",
       "generalExpenses": "les Dépenses générales",
-      "subContractors": "Sous-traitants",
-      "quotes": "Citations"
+      "subContractors": "les Sous-traitants",
+      "quotes": "les Citations"
+    },
+    "wbsCostAllocation": {
+      "noCostSelectedPlaceholderTitle": "Sélectionné sans frais",
+      "noCostSelectedPlaceholderMessage": "Sélectionnez une ou plusieurs lignes pour répartir les coûts entre les subdivisions."
     }
   }
 }

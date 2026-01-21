@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
@@ -46,7 +47,9 @@ describe('CanvasNavigationToolbarComponent', () => {
         MockComponent(ToolbarButtonsComponent),
         MockComponent(SvgIconComponent),
       ],
-      providers: [{ provide: NavigationToolbarButtonsConfig, useValue: navigationToolbarButtonsConfig }],
+      providers: [{ provide: NavigationToolbarButtonsConfig, useValue: navigationToolbarButtonsConfig },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

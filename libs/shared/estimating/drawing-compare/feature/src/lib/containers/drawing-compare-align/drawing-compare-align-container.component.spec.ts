@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Signal, signal, WritableSignal } from '@angular/core';
+import { Signal, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -172,6 +172,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: VersionDrawingsApi, useValue: versionDrawingsApi },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

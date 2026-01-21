@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
@@ -85,7 +86,8 @@ describe(LabEqCrewContainerComponent.name, () => {
                 { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
                 { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-            ]
+        provideZoneChangeDetection()
+      ]
         }).compileComponents();
     });
 

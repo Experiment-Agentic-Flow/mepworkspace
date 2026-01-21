@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
-import { LOCALE_ID } from '@angular/core';
+import { LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 
 import localeDe from '@angular/common/locales/de';
@@ -33,7 +33,9 @@ describe('LoadComponent', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()]
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
    

@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {  ManageBtnComponent } from './manage-btn.component';
 import { Store } from '@ngrx/store';
 import { toolGroupsData } from '../../../../../data-access/src/lib/domain/data/tool-items.data';
@@ -29,6 +29,7 @@ describe('manageBtnComponent', () => {
         provideMockStore({
           initialState,
         }),
+        provideZoneChangeDetection()
       ]
 
     }).compileComponents();

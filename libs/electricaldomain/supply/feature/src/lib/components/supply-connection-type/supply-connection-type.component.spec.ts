@@ -4,7 +4,7 @@ import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomai
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('SupplyConnectionTypeComponent', () => {
   let component: SupplyConnectionTypeComponent;
@@ -26,7 +26,9 @@ describe('SupplyConnectionTypeComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),],
-      providers: [{ provide: SupplyFacade, useValue: supplyFacade }]
+      providers: [{ provide: SupplyFacade, useValue: supplyFacade },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyConnectionTypeComponent);

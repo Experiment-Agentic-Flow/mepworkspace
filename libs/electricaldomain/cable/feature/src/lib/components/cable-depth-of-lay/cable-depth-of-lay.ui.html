@@ -50,7 +50,7 @@
                                     type="number" 
                                     maxlength="10" 
                                     #cdModel="ngModel"
-                                    [(ngModel)]="inGroudProperties.settings.overrideCd"
+                                    [(ngModel)]="overrideCd"
                                     (input)="onOverrideCdEditing(cdModel, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
                                     (change)="onOverrideCdEditComplete(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
                                     />

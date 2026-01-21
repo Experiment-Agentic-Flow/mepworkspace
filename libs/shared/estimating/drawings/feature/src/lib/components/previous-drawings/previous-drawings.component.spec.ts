@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -50,7 +50,9 @@ describe('PreviousDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }],
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

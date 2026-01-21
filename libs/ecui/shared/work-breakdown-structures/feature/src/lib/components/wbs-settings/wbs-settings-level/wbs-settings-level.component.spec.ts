@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
@@ -46,6 +46,7 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: Store },
         { provide: CostLibraryConfig, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -46,7 +47,8 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub }
+        { provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffSelectedReplacementItemGridComponent, {

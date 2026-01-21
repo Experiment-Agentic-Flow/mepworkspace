@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ChooseCrewComponent } from './choose-crew.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SuggestionSelection, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -24,6 +25,9 @@ describe('ChooseCrewComponent', () => {
              defaultLang: 'en',
           }
         })      
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

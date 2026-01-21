@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { AiAssistantComponent } from './ai-assistant.component';
 
@@ -9,6 +10,9 @@ describe('AiAssistantComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AiAssistantComponent, SharedMepChatBotFeatureModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AiAssistantComponent);

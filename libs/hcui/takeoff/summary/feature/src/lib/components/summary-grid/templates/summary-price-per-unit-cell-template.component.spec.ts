@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { SummaryPricePerUnitCellTemplateComponent } from './summary-price-per-unit-cell-template.component';
 
@@ -15,6 +16,7 @@ describe('PricePerUnitTemplateComponent', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

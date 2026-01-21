@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { BpmComponent } from './bpm.component';
 
@@ -11,6 +12,9 @@ describe('BpmComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [BpmComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(BpmComponent);
   });

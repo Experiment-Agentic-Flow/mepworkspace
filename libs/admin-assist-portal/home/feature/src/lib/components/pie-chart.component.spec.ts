@@ -1,6 +1,6 @@
 import { PieChartComponent } from './pie-chart.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PieSection } from '../models/pie-section.model';
 import { PieColorEnum } from '../models/pie-color.enum';
 
@@ -14,7 +14,9 @@ describe('PieChartComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PieChartComponent],
       imports: [],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 

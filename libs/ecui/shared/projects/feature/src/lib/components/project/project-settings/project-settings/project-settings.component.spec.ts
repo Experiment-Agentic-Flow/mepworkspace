@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
@@ -98,6 +99,7 @@ xdescribe('ProjectSettingsComponent', () => {
         { provide: ProjectClientService, useFactory: () => projectClientServiceStub },
         { provide: ProjectArchitectService, useFactory: () => projectArchitectServiceStub },
         { provide: ProjectService, useFactory: () => projectServiceStub },
+        provideZoneChangeDetection()
       ]
     })
     // For strange reason, it may hang, disconnect and then reconnect

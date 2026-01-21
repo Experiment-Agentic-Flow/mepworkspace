@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: ResponseActionsCellTemplateComponent;
@@ -67,6 +67,7 @@ describe('PriceRequestListGridComponent', () => {
       declarations: [ResponseActionsCellTemplateComponent, DxTemplateStubDirective],
       providers: [
         { provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

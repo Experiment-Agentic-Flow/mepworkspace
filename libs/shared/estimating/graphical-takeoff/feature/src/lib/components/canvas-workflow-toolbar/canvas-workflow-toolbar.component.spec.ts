@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -46,6 +46,7 @@ describe('CanvasWorkflowToolbarComponent', () => {
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: WorkflowToolbarButtonsConfig, useValue: workflowToolbarButtonsConfig },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

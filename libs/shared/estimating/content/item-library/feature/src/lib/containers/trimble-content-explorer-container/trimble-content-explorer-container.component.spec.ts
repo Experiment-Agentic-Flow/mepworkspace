@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ContentSearchProviderConfig,
@@ -32,6 +33,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

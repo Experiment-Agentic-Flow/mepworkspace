@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -41,6 +42,7 @@ describe('SubJobSelectorComponent', () => {
         SubJobSelectorComponent,
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Router, useFactory: () => router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
