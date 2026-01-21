@@ -7,7 +7,6 @@ import {
   DestroyRef,
   EnvironmentInjector,
   EventEmitter,
-  HostListener,
   inject,
   Input,
   OnDestroy,
@@ -35,13 +34,17 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   customComponentContainers!: QueryList<ViewContainerRef>;
 
   private componentRefs: ComponentRef<any>[] = [];
-  private environmentInjector = inject(EnvironmentInjector);
-  private destroyRef = inject(DestroyRef);
-  private renderer = inject(Renderer2);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly renderer = inject(Renderer2);
   private openSubmenuId: string | null = null;
 
   ngAfterViewInit(): void {
     this.loadCustomComponents();
+  }
+
+  ngOnDestroy(): void {
+    this.componentRefs.forEach((ref) => ref.destroy());
   }
 
   onMenuItemClicked(action: T): void {
@@ -49,45 +52,61 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   onParentMenuItemClicked(event: Event, menuItem: MepGridContextMenu<T>): void {
-    // Prevent event propagation to stop the menu from closing
-    // when clicking on items with children
-    if (menuItem.items && menuItem.items.length > 0) {
+    const hasChildren = menuItem.items?.length > 0;
+    if (hasChildren) {
       event.stopPropagation();
     }
   }
 
   onCustomComponentContainerClicked(event: Event): void {
-    // Prevent event propagation to stop the menu from closing
-    // when interacting with custom components
-    // The menu will only close if the custom component emits an output
     event.stopPropagation();
   }
 
   onParentMenuHover(event: MouseEvent): void {
-    const target = event.currentTarget as HTMLElement;
-    const submenuParent = target.closest('li.has-submenu') as HTMLElement | null;
-    if (!submenuParent) return;
+    const submenuElements = this.findSubmenuElements(event);
+    if (!submenuElements) return;
 
-    const submenu = submenuParent.querySelector('.submenu') as HTMLElement | null;
-    if (!submenu) return;
-
-    this.setSubmenuOpen(submenuParent);
-    requestAnimationFrame(() => {
-      this.positionSubmenu(submenuParent, submenu);
-    });
+    const { submenuParent, submenu } = submenuElements;
+    this.openSubmenu(submenuParent, submenu);
   }
 
   isSubmenuOpen(menuId: string): boolean {
     return this.openSubmenuId === menuId;
   }
 
+  private findSubmenuElements(event: MouseEvent): { submenuParent: HTMLElement; submenu: HTMLElement } | null {
+    const target = event.currentTarget as HTMLElement;
+    const submenuParent = target.closest('li.has-submenu') as HTMLElement | null;
+
+    if (!submenuParent) return null;
+
+    const submenu = submenuParent.querySelector('.submenu') as HTMLElement | null;
+    if (!submenu) return null;
+
+    return { submenuParent, submenu };
+  }
+
+  private openSubmenu(submenuParent: HTMLElement, submenu: HTMLElement): void {
+    this.setSubmenuOpen(submenuParent);
+    requestAnimationFrame(() => {
+      this.positionSubmenu(submenuParent, submenu);
+    });
+  }
+
   private setSubmenuOpen(parent: HTMLElement): void {
     const container = parent.closest('.context-menu-container');
     if (!container) return;
 
-    const openItems = container.querySelectorAll('li.has-submenu.submenu-open');
-    openItems.forEach((el) => this.renderer.removeClass(el, 'submenu-open'));
+    this.closeAllSubmenus(container);
+    this.activateSubmenu(parent);
+  }
 
+  private closeAllSubmenus(container: Element): void {
+    const openItems = container.querySelectorAll('li.has-submenu.submenu-open');
+    openItems.forEach((element) => this.renderer.removeClass(element, 'submenu-open'));
+  }
+
+  private activateSubmenu(parent: HTMLElement): void {
     this.renderer.addClass(parent, 'submenu-open');
 
     const anchor = parent.querySelector('a');
@@ -117,39 +136,43 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
   private resetSubmenuPosition(submenuElement: HTMLElement): void {
     const positions = ['top', 'bottom', 'left', 'right'];
-    positions.forEach((pos) => this.renderer.removeStyle(submenuElement, pos));
+    positions.forEach((position) => this.renderer.removeStyle(submenuElement, position));
   }
 
   private setVerticalPosition(
     submenuElement: HTMLElement,
     measurements: ReturnType<typeof this.getSubmenuMeasurements>
   ): void {
-    const shouldPositionFromBottom =
-      measurements.submenuHeight > measurements.spaceBelow && measurements.spaceAbove > measurements.spaceBelow;
+    const shouldPositionFromBottom = this.shouldPositionFromBottom(measurements);
 
-    if (shouldPositionFromBottom) {
-      this.renderer.setStyle(submenuElement, 'top', 'auto');
-      this.renderer.setStyle(submenuElement, 'bottom', '0');
-    } else {
-      this.renderer.setStyle(submenuElement, 'top', '0');
-      this.renderer.setStyle(submenuElement, 'bottom', 'auto');
-    }
+    const [topValue, bottomValue] = shouldPositionFromBottom ? ['auto', '0'] : ['0', 'auto'];
+
+    this.renderer.setStyle(submenuElement, 'top', topValue);
+    this.renderer.setStyle(submenuElement, 'bottom', bottomValue);
+  }
+
+  private shouldPositionFromBottom(measurements: ReturnType<typeof this.getSubmenuMeasurements>): boolean {
+    const overflowsBelow = measurements.submenuHeight > measurements.spaceBelow;
+    const moreSpaceAbove = measurements.spaceAbove > measurements.spaceBelow;
+    return overflowsBelow && moreSpaceAbove;
   }
 
   private setHorizontalPosition(
     submenuElement: HTMLElement,
     measurements: ReturnType<typeof this.getSubmenuMeasurements>
   ): void {
-    const shouldPositionToLeft =
-      measurements.submenuWidth > measurements.spaceToRight && measurements.spaceToLeft > measurements.spaceToRight;
+    const shouldPositionToLeft = this.shouldPositionToLeft(measurements);
 
-    if (shouldPositionToLeft) {
-      this.renderer.setStyle(submenuElement, 'left', 'auto');
-      this.renderer.setStyle(submenuElement, 'right', '100%');
-    } else {
-      this.renderer.setStyle(submenuElement, 'left', '100%');
-      this.renderer.setStyle(submenuElement, 'right', 'auto');
-    }
+    const [leftValue, rightValue] = shouldPositionToLeft ? ['auto', '100%'] : ['100%', 'auto'];
+
+    this.renderer.setStyle(submenuElement, 'left', leftValue);
+    this.renderer.setStyle(submenuElement, 'right', rightValue);
+  }
+
+  private shouldPositionToLeft(measurements: ReturnType<typeof this.getSubmenuMeasurements>): boolean {
+    const overflowsRight = measurements.submenuWidth > measurements.spaceToRight;
+    const moreSpaceLeft = measurements.spaceToLeft > measurements.spaceToRight;
+    return overflowsRight && moreSpaceLeft;
   }
 
   /**
@@ -157,61 +180,88 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
    * Note: Only custom components are supported as submenu items.
    */
   private loadCustomComponents(): void {
-    if (!this.menuOptions) {
-      return;
-    }
+    if (!this.menuOptions) return;
 
     let containerIndex = 0;
 
     this.menuOptions.forEach((menuOption) => {
-      // Load custom components in submenu items only
-      if (menuOption.items && menuOption.items.length > 0) {
-        menuOption.items.forEach((submenuOption) => {
-          if (submenuOption.customComponent) {
-            const viewContainerRef = this.customComponentContainers.get(containerIndex);
-
-            if (viewContainerRef) {
-              try {
-                const componentRef = createComponent(submenuOption.customComponent, {
-                  environmentInjector: this.environmentInjector,
-                });
-
-                // Set inputs
-                if (submenuOption.customComponentInputs) {
-                  Object.entries(submenuOption.customComponentInputs).forEach(([key, value]) => {
-                    componentRef.setInput(key, value);
-                  });
-                }
-
-                // Subscribe to outputs
-                if (submenuOption.customComponentOutputs) {
-                  Object.entries(submenuOption.customComponentOutputs).forEach(([key, handler]) => {
-                    const output = componentRef.instance[key];
-                    if (output?.subscribe) {
-                      output.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: any) => {
-                        handler(value);
-                        // Emit menuItemClicked to trigger menu closure when custom component emits
-                        this.menuItemClicked.emit({ action: submenuOption.action });
-                      });
-                    }
-                  });
-                }
-
-                viewContainerRef.insert(componentRef.hostView);
-                this.componentRefs.push(componentRef);
-              } catch (error) {
-                console.error('Failed to load custom context menu component in submenu:', error);
-              }
-            }
-
-            containerIndex++;
-          }
-        });
-      }
+      const submenuItems = this.getSubmenuItems(menuOption);
+      containerIndex = this.processSubmenuItems(submenuItems, containerIndex);
     });
   }
 
-  ngOnDestroy(): void {
-    this.componentRefs.forEach((ref) => ref.destroy());
+  private getSubmenuItems(menuOption: MepGridContextMenu<T>): MepGridContextMenu<T>[] {
+    const hasSubmenuItems = menuOption.items?.length > 0;
+    return hasSubmenuItems ? menuOption.items : [];
+  }
+
+  private processSubmenuItems(submenuItems: MepGridContextMenu<T>[], startIndex: number): number {
+    let containerIndex = startIndex;
+
+    submenuItems.forEach((submenuOption) => {
+      if (!submenuOption.customComponent) return;
+
+      containerIndex = this.loadCustomComponent(submenuOption, containerIndex);
+    });
+
+    return containerIndex;
+  }
+
+  private loadCustomComponent(submenuOption: MepGridContextMenu<T>, containerIndex: number): number {
+    const viewContainerRef = this.customComponentContainers.get(containerIndex);
+    if (!viewContainerRef) return containerIndex + 1;
+
+    try {
+      const componentRef = this.createCustomComponent(submenuOption);
+      this.configureCustomComponent(componentRef, submenuOption);
+      viewContainerRef.insert(componentRef.hostView);
+      this.componentRefs.push(componentRef);
+    } catch (error) {
+      console.error('Failed to load custom context menu component in submenu:', error);
+    }
+
+    return containerIndex + 1;
+  }
+
+  private createCustomComponent(submenuOption: MepGridContextMenu<T>): ComponentRef<any> {
+    return createComponent(submenuOption.customComponent!, {
+      environmentInjector: this.environmentInjector,
+    });
+  }
+
+  private configureCustomComponent(componentRef: ComponentRef<any>, submenuOption: MepGridContextMenu<T>): void {
+    this.setComponentInputs(componentRef, submenuOption);
+    this.subscribeToComponentOutputs(componentRef, submenuOption);
+  }
+
+  private setComponentInputs(componentRef: ComponentRef<any>, submenuOption: MepGridContextMenu<T>): void {
+    if (!submenuOption.customComponentInputs) return;
+
+    Object.entries(submenuOption.customComponentInputs).forEach(([key, value]) => {
+      componentRef.setInput(key, value);
+    });
+  }
+
+  private subscribeToComponentOutputs(componentRef: ComponentRef<any>, submenuOption: MepGridContextMenu<T>): void {
+    if (!submenuOption.customComponentOutputs) return;
+
+    Object.entries(submenuOption.customComponentOutputs).forEach(([key, handler]) => {
+      this.subscribeToOutput(componentRef, key, handler, submenuOption.action);
+    });
+  }
+
+  private subscribeToOutput(
+    componentRef: ComponentRef<any>,
+    outputKey: string,
+    handler: (event: any) => void,
+    action: T
+  ): void {
+    const output = componentRef.instance[outputKey];
+    if (!output?.subscribe) return;
+
+    output.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: any) => {
+      handler(value);
+      this.menuItemClicked.emit({ action });
+    });
   }
 }
