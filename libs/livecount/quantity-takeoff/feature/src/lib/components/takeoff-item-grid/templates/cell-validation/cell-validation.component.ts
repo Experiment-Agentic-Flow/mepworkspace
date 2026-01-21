@@ -24,6 +24,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
   ];
+  private readonly selectedDrawing = this.drawingsApi.selectedDrawing;
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -47,10 +48,12 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   shouldShowAnnotationLinkIcon(cell: { data?: any; column?: { name: string } }): boolean {
     // Call the extension method to determine property type for this cell.
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
+    const scale = this.selectedDrawing()?.scale;
     return (
       propertyType !== undefined &&
       this.annotationSupportedPropertyTypes.includes(propertyType) &&
-      !!this.drawingsApi.selectedDrawing()
+      !!this.drawingsApi.selectedDrawing() && 
+      !!scale?.id
     );
   }
 
