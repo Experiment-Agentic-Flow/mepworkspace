@@ -65,6 +65,10 @@ export class FilterPanelComponent {
   // Inputs
   readonly config = input.required<FilterPanelConfig>();
   
+  // Optional input for applied active chips (bypasses config.activeChips and computed chips)
+  // Use this when you want active filters bar to only show applied state (not pending selections)
+  readonly appliedActiveChips = input<ActiveFilterChip[] | undefined>(undefined);
+  
   // Outputs
   readonly filterChanged = output<FilterChangeEvent>();
   readonly selectAllChanged = output<FilterSelectAllEvent>();
@@ -90,8 +94,22 @@ export class FilterPanelComponent {
   readonly currentConfig = computed(() => this.config());
   
   // Computed: Active filter chips
+  // Priority: 1. appliedActiveChips input, 2. config.activeChips, 3. computed from selectedValues
   readonly activeChips = computed<ActiveFilterChip[]>(() => {
+    // First priority: use appliedActiveChips input if provided (separate from config)
+    const appliedChips = this.appliedActiveChips();
+    if (appliedChips !== undefined) {
+      return appliedChips;
+    }
+    
     const config = this.currentConfig();
+    
+    // Second priority: use activeChips from config if provided
+    if (config.activeChips !== undefined) {
+      return config.activeChips;
+    }
+    
+    // Third priority: compute from selectedValues (for backward compatibility)
     const chips: ActiveFilterChip[] = [];
     
     config.sections.forEach(section => {
@@ -324,47 +342,47 @@ export class FilterPanelComponent {
   onSectionFilterChange(sectionId: string, value: string, selected: boolean): void {
     const changeEvent: FilterChangeEvent = { sectionId, value, selected };
     
+    // Always emit immediately for reactive UI updates (cascading filters)
+    this.filterChanged.emit(changeEvent);
+    
     if (this.isBatchMode()) {
-      // Store pending change
+      // Also store pending change for batch apply
       const current = this.pendingFilterChanges();
       // Remove any existing change for this section+value, then add new one
       const filtered = current.filter(
         c => !(c.sectionId === sectionId && c.value === value)
       );
       this.pendingFilterChanges.set([...filtered, changeEvent]);
-    } else {
-      // Emit immediately (live mode)
-      this.filterChanged.emit(changeEvent);
     }
   }
   
   onSectionSelectAll(sectionId: string, selectAll: boolean): void {
     const selectAllEvent: FilterSelectAllEvent = { sectionId, selectAll };
     
+    // Always emit immediately for reactive UI updates (cascading filters)
+    this.selectAllChanged.emit(selectAllEvent);
+    
     if (this.isBatchMode()) {
-      // Store pending change
+      // Also store pending change for batch apply
       const current = this.pendingSelectAllChanges();
       // Remove any existing change for this section, then add new one
       const filtered = current.filter(c => c.sectionId !== sectionId);
       this.pendingSelectAllChanges.set([...filtered, selectAllEvent]);
-    } else {
-      // Emit immediately (live mode)
-      this.selectAllChanged.emit(selectAllEvent);
     }
   }
   
   onSectionRangeChange(sectionId: string, minValue: number | null, maxValue: number | null): void {
     const rangeEvent: RangeFilterChangeEvent = { sectionId, minValue, maxValue };
     
+    // Always emit immediately for reactive UI updates (cascading filters)
+    this.rangeChanged.emit(rangeEvent);
+    
     if (this.isBatchMode()) {
-      // Store pending change
+      // Also store pending change for batch apply
       const current = this.pendingRangeChanges();
       // Remove any existing change for this section, then add new one
       const filtered = current.filter(c => c.sectionId !== sectionId);
       this.pendingRangeChanges.set([...filtered, rangeEvent]);
-    } else {
-      // Emit immediately (live mode)
-      this.rangeChanged.emit(rangeEvent);
     }
   }
   

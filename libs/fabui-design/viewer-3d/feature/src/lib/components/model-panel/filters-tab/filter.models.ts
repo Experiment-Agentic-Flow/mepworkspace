@@ -201,6 +201,21 @@ export interface ModelFilterState {
   
   // Main search term (for finding filter sections)
   searchTerm: string;
+  
+  // Hidden selections (preserved but not shown in UI when options become unavailable)
+  _hiddenCategories?: BOMCategory[];
+  _hiddenStatuses?: BOMItemStatus[];
+  _hiddenWorkPackages?: string[];
+  _hiddenAssemblies?: string[];
+  _hiddenFloors?: string[];
+  _hiddenAreas?: string[];
+  _hiddenZones?: string[];
+  _hiddenSystems?: SystemService[];
+  _hiddenMaterials?: MaterialType[];
+  _hiddenSizes?: string[];
+  _hiddenConnectionTypes?: ConnectionType[];
+  _hiddenPhases?: string[];
+  _hiddenSpools?: string[];
 }
 
 /**

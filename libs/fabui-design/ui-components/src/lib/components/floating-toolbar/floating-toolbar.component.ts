@@ -21,7 +21,7 @@ export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation } from '../../
  * - Rounded corners (optional)
  * - Elevated shadow (optional)
  * - Docked mode (attaches to container edge like side panel toolbar)
- * - Background variants (white, light-gray, gray)
+ * - Background variants (white, light-gray, light-blue, gray)
  * 
  * Usage:
  * ```html
@@ -69,7 +69,7 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   rounded = input<boolean>(true);
   elevated = input<boolean>(true);
   docked = input<boolean>(false);
-  variant = input<'white' | 'light-gray' | 'gray'>('white');
+  variant = input<'white' | 'light-gray' | 'light-blue' | 'blue' | 'gray'>('white');
   ariaLabel = input<string>('Floating toolbar');
   
   // Outputs

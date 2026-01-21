@@ -7,7 +7,7 @@ import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel/pr
 import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterState } from '../projects-filter/projects-filter.component';
 
-export type ProjectsToolbarView = 'filters' | 'quickView';
+export type ProjectsToolbarView = 'filters' | 'quickView' | 'settings';
 
 /**
  * ProjectsToolbarPanelComponent - Docked panel with attached toolbar for the Projects page
@@ -43,7 +43,7 @@ export type ProjectsToolbarView = 'filters' | 'quickView';
           [showLabels]="false"
           [draggable]="false"
           [docked]="true"
-          [variant]="'light-gray'"
+          [variant]="'blue'"
           (itemClick)="onToolbarItemClick($event)">
         </modus-wc-floating-toolbar>
       </div>
@@ -89,6 +89,14 @@ export type ProjectsToolbarView = 'filters' | 'quickView';
                 [projectTags]="quickViewProject()!.tags || []"
                 [createdDate]="quickViewProject()!.createdDate || 'N/A'"
                 [lastModifiedDate]="quickViewProject()!.lastModifiedDate || 'N/A'" />
+            } @else if (activeView() === 'settings') {
+              <div class="coming-soon-content">
+                <div class="coming-soon-icon">
+                  <i class="modus-icons">tune</i>
+                </div>
+                <h3>Coming Soon</h3>
+                <p>Project settings and configuration options will be available in a future update.</p>
+              </div>
             }
           </modus-wc-side-panel>
         }
@@ -216,6 +224,48 @@ export type ProjectsToolbarView = 'filters' | 'quickView';
     :host ::ng-deep fabui-project-details-sidebar .sidebar .sidebar-content {
       padding-top: 1rem !important;
     }
+    
+    /* Coming soon content styles */
+    .coming-soon-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      text-align: center;
+      height: 100%;
+      
+      .coming-soon-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--modus-wc-color-primary-light, #dcedf9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        
+        .modus-icons {
+          font-size: 32px;
+          color: var(--modus-wc-color-primary, #0063a3);
+        }
+      }
+      
+      h3 {
+        margin: 0 0 0.75rem 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--modus-wc-color-base-content, #252a2e);
+      }
+      
+      p {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        line-height: 1.5;
+        max-width: 280px;
+      }
+    }
   `],
   host: {
     '[class.position-left]': 'position() === "left"',
@@ -294,11 +344,12 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
     switch (this.activeView()) {
       case 'filters': return 'Filters';
       case 'quickView': return this.quickViewProject()?.name || 'Project Details';
+      case 'settings': return 'Settings';
       default: return 'Panel';
     }
   });
 
-  // Toolbar items - Filters and Quick View buttons
+  // Toolbar items - Filters, Quick View, and Settings buttons
   toolbarItems = computed<FloatingToolbarItem[]>(() => [
     {
       id: 'filters',
@@ -315,6 +366,13 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
       tooltip: this.quickViewProject() ? `View: ${this.quickViewProject()!.name}` : 'Quick View',
       active: this.isOpen() && this.activeView() === 'quickView',
       disabled: !this.quickViewProject()
+    },
+    {
+      id: 'settings',
+      icon: 'tune',
+      label: 'Settings',
+      tooltip: 'Settings',
+      active: this.isOpen() && this.activeView() === 'settings'
     }
   ]);
 
@@ -414,6 +472,13 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
         this.close();
       } else {
         this.activeView.set('quickView');
+        this.open();
+      }
+    } else if (item.id === 'settings') {
+      if (this.isOpen() && this.activeView() === 'settings') {
+        this.close();
+      } else {
+        this.activeView.set('settings');
         this.open();
       }
     }

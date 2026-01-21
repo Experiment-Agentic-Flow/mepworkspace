@@ -88,185 +88,235 @@ export class ProjectsFilterPanelContentComponent {
   }
   
   // Filter panel configuration - computed from projects and current filter state
+  // Uses cascading filter logic: each filter shows only options available based on other active filters
   filterConfig = computed<FilterPanelConfig>(() => {
-    const projects = this.projects();
     const filterState = this.currentFilterState();
     
-    // Build filter sections
+    // Build filter sections with cascading logic
     const sections = [];
     
-    // Status Filter
-    const statusCounts = this.countByField(projects, 'status');
-    sections.push({
-      id: 'status',
-      title: 'Status',
-      options: [
-        { value: ProjectStatus.Planning, label: 'Planning', count: statusCounts[ProjectStatus.Planning] || 0 },
-        { value: ProjectStatus.Active, label: 'Active', count: statusCounts[ProjectStatus.Active] || 0 },
-        { value: ProjectStatus.OnHold, label: 'On Hold', count: statusCounts[ProjectStatus.OnHold] || 0 },
-        { value: ProjectStatus.Completed, label: 'Completed', count: statusCounts[ProjectStatus.Completed] || 0 },
-      ],
-      selectedValues: this.filterState()[`status`] || (filterState?.selectedStatus && filterState.selectedStatus !== 'all' ? [filterState.selectedStatus] : []),
-      expanded: false
-    });
+    // Status Filter - uses projects filtered by all OTHER filters
+    const statusProjects = this.getProjectsExcludingFilter('status');
+    const statusCounts = this.countByField(statusProjects, 'status');
+    const statusOptions = [
+      { value: ProjectStatus.Planning, label: 'Planning', count: statusCounts[ProjectStatus.Planning] || 0 },
+      { value: ProjectStatus.Active, label: 'Active', count: statusCounts[ProjectStatus.Active] || 0 },
+      { value: ProjectStatus.OnHold, label: 'On Hold', count: statusCounts[ProjectStatus.OnHold] || 0 },
+      { value: ProjectStatus.Completed, label: 'Completed', count: statusCounts[ProjectStatus.Completed] || 0 },
+    ].filter(opt => opt.count > 0); // Only show options with matching projects
     
-    // Priority Filter
-    const priorityCounts = this.countByField(projects, 'priority');
-    sections.push({
-      id: 'priority',
-      title: 'Priority',
-      options: [
-        { value: ProjectPriority.Low, label: 'Low', count: priorityCounts[ProjectPriority.Low] || 0 },
-        { value: ProjectPriority.Medium, label: 'Medium', count: priorityCounts[ProjectPriority.Medium] || 0 },
-        { value: ProjectPriority.High, label: 'High', count: priorityCounts[ProjectPriority.High] || 0 },
-        { value: ProjectPriority.Critical, label: 'Critical', count: priorityCounts[ProjectPriority.Critical] || 0 },
-      ],
-      selectedValues: this.filterState()[`priority`] || (filterState?.selectedPriority && filterState.selectedPriority !== 'all' ? [filterState.selectedPriority] : []),
-      expanded: false
-    });
+    if (statusOptions.length > 0) {
+      sections.push({
+        id: 'status',
+        title: 'Status',
+        options: statusOptions,
+        selectedValues: this.filterState()[`status`] || (filterState?.selectedStatus && filterState.selectedStatus !== 'all' ? [filterState.selectedStatus] : []),
+        expanded: false
+      });
+    }
     
-    // Project Type Filter
-    const projectTypeCounts = this.countByField(projects, 'projectType');
-    sections.push({
-      id: 'projectType',
-      title: 'Project Type',
-      options: [
-        { value: 'pipe', label: 'Pipe', count: projectTypeCounts['pipe'] || 0 },
-        { value: 'mechanical', label: 'Mechanical', count: projectTypeCounts['mechanical'] || 0 },
-        { value: 'fire-protection', label: 'Fire Protection', count: projectTypeCounts['fire-protection'] || 0 },
-        { value: 'hvac', label: 'HVAC', count: projectTypeCounts['hvac'] || 0 },
-        { value: 'plumbing', label: 'Plumbing', count: projectTypeCounts['plumbing'] || 0 },
-        { value: 'electrical', label: 'Electrical', count: projectTypeCounts['electrical'] || 0 },
-        { value: 'structural', label: 'Structural', count: projectTypeCounts['structural'] || 0 },
-        { value: 'sheet-metal', label: 'Sheet Metal', count: projectTypeCounts['sheet-metal'] || 0 },
-        { value: 'ductwork', label: 'Ductwork', count: projectTypeCounts['ductwork'] || 0 },
-        { value: 'sprinkler', label: 'Sprinkler', count: projectTypeCounts['sprinkler'] || 0 },
-        { value: 'commercial', label: 'Commercial', count: projectTypeCounts['commercial'] || 0 },
-        { value: 'industrial', label: 'Industrial', count: projectTypeCounts['industrial'] || 0 },
-        { value: 'residential', label: 'Residential', count: projectTypeCounts['residential'] || 0 },
-        { value: 'infrastructure', label: 'Infrastructure', count: projectTypeCounts['infrastructure'] || 0 },
-      ],
-      selectedValues: this.filterState()[`projectType`] || (filterState?.selectedProjectType && filterState.selectedProjectType !== 'all' ? [filterState.selectedProjectType] : []),
-      expanded: false
-    });
+    // Priority Filter - uses projects filtered by all OTHER filters
+    const priorityProjects = this.getProjectsExcludingFilter('priority');
+    const priorityCounts = this.countByField(priorityProjects, 'priority');
+    const priorityOptions = [
+      { value: ProjectPriority.Low, label: 'Low', count: priorityCounts[ProjectPriority.Low] || 0 },
+      { value: ProjectPriority.Medium, label: 'Medium', count: priorityCounts[ProjectPriority.Medium] || 0 },
+      { value: ProjectPriority.High, label: 'High', count: priorityCounts[ProjectPriority.High] || 0 },
+      { value: ProjectPriority.Critical, label: 'Critical', count: priorityCounts[ProjectPriority.Critical] || 0 },
+    ].filter(opt => opt.count > 0);
     
-    // Building Type Filter
-    const buildingTypeCounts = this.countByField(projects, 'buildingType');
-    sections.push({
-      id: 'buildingType',
-      title: 'Building Type',
-      options: [
-        { value: 'Commercial', label: 'Commercial', count: buildingTypeCounts['Commercial'] || 0 },
-        { value: 'Industrial', label: 'Industrial', count: buildingTypeCounts['Industrial'] || 0 },
-        { value: 'Residential', label: 'Residential', count: buildingTypeCounts['Residential'] || 0 },
-        { value: 'Infrastructure', label: 'Infrastructure', count: buildingTypeCounts['Infrastructure'] || 0 },
-      ],
-      selectedValues: this.filterState()[`buildingType`] || (filterState?.selectedBuildingType && filterState.selectedBuildingType !== 'all' ? (Array.isArray(filterState.selectedBuildingType) ? filterState.selectedBuildingType : [filterState.selectedBuildingType]) : []),
-      expanded: false
-    });
+    if (priorityOptions.length > 0) {
+      sections.push({
+        id: 'priority',
+        title: 'Priority',
+        options: priorityOptions,
+        selectedValues: this.filterState()[`priority`] || (filterState?.selectedPriority && filterState.selectedPriority !== 'all' ? [filterState.selectedPriority] : []),
+        expanded: false
+      });
+    }
+    
+    // Project Type Filter - uses projects filtered by all OTHER filters
+    const projectTypeProjects = this.getProjectsExcludingFilter('projectType');
+    const projectTypeCounts = this.countByField(projectTypeProjects, 'projectType');
+    const projectTypeOptions = [
+      { value: 'pipe', label: 'Pipe', count: projectTypeCounts['pipe'] || 0 },
+      { value: 'mechanical', label: 'Mechanical', count: projectTypeCounts['mechanical'] || 0 },
+      { value: 'fire-protection', label: 'Fire Protection', count: projectTypeCounts['fire-protection'] || 0 },
+      { value: 'hvac', label: 'HVAC', count: projectTypeCounts['hvac'] || 0 },
+      { value: 'plumbing', label: 'Plumbing', count: projectTypeCounts['plumbing'] || 0 },
+      { value: 'electrical', label: 'Electrical', count: projectTypeCounts['electrical'] || 0 },
+      { value: 'structural', label: 'Structural', count: projectTypeCounts['structural'] || 0 },
+      { value: 'sheet-metal', label: 'Sheet Metal', count: projectTypeCounts['sheet-metal'] || 0 },
+      { value: 'ductwork', label: 'Ductwork', count: projectTypeCounts['ductwork'] || 0 },
+      { value: 'sprinkler', label: 'Sprinkler', count: projectTypeCounts['sprinkler'] || 0 },
+      { value: 'commercial', label: 'Commercial', count: projectTypeCounts['commercial'] || 0 },
+      { value: 'industrial', label: 'Industrial', count: projectTypeCounts['industrial'] || 0 },
+      { value: 'residential', label: 'Residential', count: projectTypeCounts['residential'] || 0 },
+      { value: 'infrastructure', label: 'Infrastructure', count: projectTypeCounts['infrastructure'] || 0 },
+    ].filter(opt => opt.count > 0);
+    
+    if (projectTypeOptions.length > 0) {
+      sections.push({
+        id: 'projectType',
+        title: 'Project Type',
+        options: projectTypeOptions,
+        selectedValues: this.filterState()[`projectType`] || (filterState?.selectedProjectType && filterState.selectedProjectType !== 'all' ? [filterState.selectedProjectType] : []),
+        expanded: false
+      });
+    }
+    
+    // Building Type Filter - uses projects filtered by all OTHER filters
+    const buildingTypeProjects = this.getProjectsExcludingFilter('buildingType');
+    const buildingTypeCounts = this.countByField(buildingTypeProjects, 'buildingType');
+    const buildingTypeOptions = [
+      { value: 'Commercial', label: 'Commercial', count: buildingTypeCounts['Commercial'] || 0 },
+      { value: 'Industrial', label: 'Industrial', count: buildingTypeCounts['Industrial'] || 0 },
+      { value: 'Residential', label: 'Residential', count: buildingTypeCounts['Residential'] || 0 },
+      { value: 'Infrastructure', label: 'Infrastructure', count: buildingTypeCounts['Infrastructure'] || 0 },
+    ].filter(opt => opt.count > 0);
+    
+    if (buildingTypeOptions.length > 0) {
+      sections.push({
+        id: 'buildingType',
+        title: 'Building Type',
+        options: buildingTypeOptions,
+        selectedValues: this.filterState()[`buildingType`] || (filterState?.selectedBuildingType && filterState.selectedBuildingType !== 'all' ? (Array.isArray(filterState.selectedBuildingType) ? filterState.selectedBuildingType : [filterState.selectedBuildingType]) : []),
+        expanded: false
+      });
+    }
     
     // Due Date Filter - removed from sections, handled separately with date inputs
     
-    // Assigned Shop Filter
-    const assignedShops = this.getUniqueValues(projects, 'assignedShop');
+    // Assigned Shop Filter - uses projects filtered by all OTHER filters
+    const assignedShopProjects = this.getProjectsExcludingFilter('assignedShop');
+    const assignedShops = this.getUniqueValues(assignedShopProjects, 'assignedShop');
     if (assignedShops.length > 0) {
-      const shopCounts = this.countByField(projects, 'assignedShop');
-      sections.push({
-        id: 'assignedShop',
-        title: 'Assigned Shop',
-        options: assignedShops.map(s => ({
-          value: s,
-          label: s,
-          count: shopCounts[s] || 0
-        })),
-        selectedValues: this.filterState()[`assignedShop`] || (filterState?.selectedAssignedShop && filterState.selectedAssignedShop !== 'all' ? (Array.isArray(filterState.selectedAssignedShop) ? filterState.selectedAssignedShop : [filterState.selectedAssignedShop]) : []),
-        expanded: false
-      });
+      const shopCounts = this.countByField(assignedShopProjects, 'assignedShop');
+      const shopOptions = assignedShops.map(s => ({
+        value: s,
+        label: s,
+        count: shopCounts[s] || 0
+      })).filter(opt => opt.count > 0);
+      
+      if (shopOptions.length > 0) {
+        sections.push({
+          id: 'assignedShop',
+          title: 'Assigned Shop',
+          options: shopOptions,
+          selectedValues: this.filterState()[`assignedShop`] || (filterState?.selectedAssignedShop && filterState.selectedAssignedShop !== 'all' ? (Array.isArray(filterState.selectedAssignedShop) ? filterState.selectedAssignedShop : [filterState.selectedAssignedShop]) : []),
+          expanded: false
+        });
+      }
     }
     
-    // Company Filter
-    const companies = this.getUniqueValues(projects, 'company');
+    // Company Filter - uses projects filtered by all OTHER filters
+    const companyProjects = this.getProjectsExcludingFilter('company');
+    const companies = this.getUniqueValues(companyProjects, 'company');
     if (companies.length > 0) {
-      const companyCounts = this.countByField(projects, 'company');
-      sections.push({
-        id: 'company',
-        title: 'Company',
-        options: companies.map(c => ({
-          value: c,
-          label: c,
-          count: companyCounts[c] || 0
-        })),
-        selectedValues: this.filterState()[`company`] || (filterState?.selectedCompany && filterState.selectedCompany !== 'all' ? (Array.isArray(filterState.selectedCompany) ? filterState.selectedCompany : [filterState.selectedCompany]) : []),
-        expanded: false
-      });
+      const companyCounts = this.countByField(companyProjects, 'company');
+      const companyOptions = companies.map(c => ({
+        value: c,
+        label: c,
+        count: companyCounts[c] || 0
+      })).filter(opt => opt.count > 0);
+      
+      if (companyOptions.length > 0) {
+        sections.push({
+          id: 'company',
+          title: 'Company',
+          options: companyOptions,
+          selectedValues: this.filterState()[`company`] || (filterState?.selectedCompany && filterState.selectedCompany !== 'all' ? (Array.isArray(filterState.selectedCompany) ? filterState.selectedCompany : [filterState.selectedCompany]) : []),
+          expanded: false
+        });
+      }
     }
     
-    // General Contractor Filter
-    const generalContractors = this.getUniqueValues(projects, 'generalContractor');
+    // General Contractor Filter - uses projects filtered by all OTHER filters
+    const contractorProjects = this.getProjectsExcludingFilter('generalContractor');
+    const generalContractors = this.getUniqueValues(contractorProjects, 'generalContractor');
     if (generalContractors.length > 0) {
-      const contractorCounts = this.countByField(projects, 'generalContractor');
-      sections.push({
-        id: 'generalContractor',
-        title: 'General Contractor',
-        options: generalContractors.map(c => ({
-          value: c,
-          label: c,
-          count: contractorCounts[c] || 0
-        })),
-        selectedValues: this.filterState()[`generalContractor`] || (filterState?.selectedGeneralContractor && filterState.selectedGeneralContractor !== 'all' ? [filterState.selectedGeneralContractor] : []),
-        expanded: false
-      });
+      const contractorCounts = this.countByField(contractorProjects, 'generalContractor');
+      const contractorOptions = generalContractors.map(c => ({
+        value: c,
+        label: c,
+        count: contractorCounts[c] || 0
+      })).filter(opt => opt.count > 0);
+      
+      if (contractorOptions.length > 0) {
+        sections.push({
+          id: 'generalContractor',
+          title: 'General Contractor',
+          options: contractorOptions,
+          selectedValues: this.filterState()[`generalContractor`] || (filterState?.selectedGeneralContractor && filterState.selectedGeneralContractor !== 'all' ? [filterState.selectedGeneralContractor] : []),
+          expanded: false
+        });
+      }
     }
     
-    // Project Manager Filter
-    const projectManagers = this.getUniqueValues(projects, 'projectManager');
+    // Project Manager Filter - uses projects filtered by all OTHER filters
+    const managerProjects = this.getProjectsExcludingFilter('projectManager');
+    const projectManagers = this.getUniqueValues(managerProjects, 'projectManager');
     if (projectManagers.length > 0) {
-      const managerCounts = this.countByField(projects, 'projectManager');
-      sections.push({
-        id: 'projectManager',
-        title: 'Project Manager',
-        options: projectManagers.map(m => ({
-          value: m,
-          label: m,
-          count: managerCounts[m] || 0
-        })),
-        selectedValues: this.filterState()[`projectManager`] || (filterState?.selectedProjectManager && filterState.selectedProjectManager !== 'all' ? [filterState.selectedProjectManager] : []),
-        expanded: false
-      });
+      const managerCounts = this.countByField(managerProjects, 'projectManager');
+      const managerOptions = projectManagers.map(m => ({
+        value: m,
+        label: m,
+        count: managerCounts[m] || 0
+      })).filter(opt => opt.count > 0);
+      
+      if (managerOptions.length > 0) {
+        sections.push({
+          id: 'projectManager',
+          title: 'Project Manager',
+          options: managerOptions,
+          selectedValues: this.filterState()[`projectManager`] || (filterState?.selectedProjectManager && filterState.selectedProjectManager !== 'all' ? [filterState.selectedProjectManager] : []),
+          expanded: false
+        });
+      }
     }
     
-    // Shop Foreman Filter
-    const shopForemen = this.getUniqueValues(projects, 'foreman');
+    // Shop Foreman Filter - uses projects filtered by all OTHER filters
+    const foremanProjects = this.getProjectsExcludingFilter('shopForeman');
+    const shopForemen = this.getUniqueValues(foremanProjects, 'foreman');
     if (shopForemen.length > 0) {
-      const foremanCounts = this.countByField(projects, 'foreman');
-      sections.push({
-        id: 'shopForeman',
-        title: 'Shop Foreman',
-        options: shopForemen.map(f => ({
-          value: f,
-          label: f,
-          count: foremanCounts[f] || 0
-        })),
-        selectedValues: this.filterState()[`shopForeman`] || (filterState?.selectedShopForeman && filterState.selectedShopForeman !== 'all' ? [filterState.selectedShopForeman] : []),
-        expanded: false
-      });
+      const foremanCounts = this.countByField(foremanProjects, 'foreman');
+      const foremanOptions = shopForemen.map(f => ({
+        value: f,
+        label: f,
+        count: foremanCounts[f] || 0
+      })).filter(opt => opt.count > 0);
+      
+      if (foremanOptions.length > 0) {
+        sections.push({
+          id: 'shopForeman',
+          title: 'Shop Foreman',
+          options: foremanOptions,
+          selectedValues: this.filterState()[`shopForeman`] || (filterState?.selectedShopForeman && filterState.selectedShopForeman !== 'all' ? [filterState.selectedShopForeman] : []),
+          expanded: false
+        });
+      }
     }
     
-    // Site Superintendent Filter
-    const siteSuperintendents = this.getUniqueValues(projects, 'superintendent');
+    // Site Superintendent Filter - uses projects filtered by all OTHER filters
+    const superintendentProjects = this.getProjectsExcludingFilter('siteSuperintendent');
+    const siteSuperintendents = this.getUniqueValues(superintendentProjects, 'superintendent');
     if (siteSuperintendents.length > 0) {
-      const superintendentCounts = this.countByField(projects, 'superintendent');
-      sections.push({
-        id: 'siteSuperintendent',
-        title: 'Site Superintendent',
-        options: siteSuperintendents.map(s => ({
-          value: s,
-          label: s,
-          count: superintendentCounts[s] || 0
-        })),
-        selectedValues: this.filterState()[`siteSuperintendent`] || (filterState?.selectedSiteSuperintendent && filterState.selectedSiteSuperintendent !== 'all' ? [filterState.selectedSiteSuperintendent] : []),
-        expanded: false
-      });
+      const superintendentCounts = this.countByField(superintendentProjects, 'superintendent');
+      const superintendentOptions = siteSuperintendents.map(s => ({
+        value: s,
+        label: s,
+        count: superintendentCounts[s] || 0
+      })).filter(opt => opt.count > 0);
+      
+      if (superintendentOptions.length > 0) {
+        sections.push({
+          id: 'siteSuperintendent',
+          title: 'Site Superintendent',
+          options: superintendentOptions,
+          selectedValues: this.filterState()[`siteSuperintendent`] || (filterState?.selectedSiteSuperintendent && filterState.selectedSiteSuperintendent !== 'all' ? [filterState.selectedSiteSuperintendent] : []),
+          expanded: false
+        });
+      }
     }
     
     return {
@@ -291,6 +341,99 @@ export class ProjectsFilterPanelContentComponent {
   });
   
   // Helper methods
+  
+  /**
+   * Get projects filtered by all active filters EXCEPT the specified one.
+   * This enables cascading filter behavior where each filter shows options
+   * based on what's available given all other active filters.
+   */
+  private getProjectsExcludingFilter(excludeFilter: string): Project[] {
+    let projects = this.projects();
+    const state = this.filterState();
+    
+    // Apply status filter (unless excluded)
+    if (excludeFilter !== 'status') {
+      const statusValues = state['status'] || [];
+      if (statusValues.length > 0) {
+        projects = projects.filter(p => p.status && statusValues.includes(p.status));
+      }
+    }
+    
+    // Apply priority filter (unless excluded)
+    if (excludeFilter !== 'priority') {
+      const priorityValues = state['priority'] || [];
+      if (priorityValues.length > 0) {
+        projects = projects.filter(p => p.priority && priorityValues.includes(p.priority));
+      }
+    }
+    
+    // Apply projectType filter (unless excluded)
+    if (excludeFilter !== 'projectType') {
+      const projectTypeValues = state['projectType'] || [];
+      if (projectTypeValues.length > 0) {
+        projects = projects.filter(p => p.projectType && projectTypeValues.includes(p.projectType));
+      }
+    }
+    
+    // Apply buildingType filter (unless excluded)
+    if (excludeFilter !== 'buildingType') {
+      const buildingTypeValues = state['buildingType'] || [];
+      if (buildingTypeValues.length > 0) {
+        projects = projects.filter(p => p.buildingType && buildingTypeValues.includes(p.buildingType));
+      }
+    }
+    
+    // Apply assignedShop filter (unless excluded)
+    if (excludeFilter !== 'assignedShop') {
+      const assignedShopValues = state['assignedShop'] || [];
+      if (assignedShopValues.length > 0) {
+        projects = projects.filter(p => p.assignedShop && assignedShopValues.includes(p.assignedShop));
+      }
+    }
+    
+    // Apply company filter (unless excluded)
+    if (excludeFilter !== 'company') {
+      const companyValues = state['company'] || [];
+      if (companyValues.length > 0) {
+        projects = projects.filter(p => p.company && companyValues.includes(p.company));
+      }
+    }
+    
+    // Apply generalContractor filter (unless excluded)
+    if (excludeFilter !== 'generalContractor') {
+      const contractorValues = state['generalContractor'] || [];
+      if (contractorValues.length > 0) {
+        projects = projects.filter(p => p.generalContractor && contractorValues.includes(p.generalContractor));
+      }
+    }
+    
+    // Apply projectManager filter (unless excluded)
+    if (excludeFilter !== 'projectManager') {
+      const managerValues = state['projectManager'] || [];
+      if (managerValues.length > 0) {
+        projects = projects.filter(p => p.projectManager && managerValues.includes(p.projectManager));
+      }
+    }
+    
+    // Apply shopForeman filter (unless excluded)
+    if (excludeFilter !== 'shopForeman') {
+      const foremanValues = state['shopForeman'] || [];
+      if (foremanValues.length > 0) {
+        projects = projects.filter(p => p.foreman && foremanValues.includes(p.foreman));
+      }
+    }
+    
+    // Apply siteSuperintendent filter (unless excluded)
+    if (excludeFilter !== 'siteSuperintendent') {
+      const superintendentValues = state['siteSuperintendent'] || [];
+      if (superintendentValues.length > 0) {
+        projects = projects.filter(p => p.superintendent && superintendentValues.includes(p.superintendent));
+      }
+    }
+    
+    return projects;
+  }
+  
   private countByField(projects: Project[], field: keyof Project): Record<string, number> {
     const counts: Record<string, number> = {};
     projects.forEach(p => {

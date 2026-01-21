@@ -22,7 +22,10 @@
     box-shadow: 0 2px 8px rgba(0, 99, 163, 0.1);
     
     .modus-collapse-content {
-      max-height: 1000px; // Large enough for most content
+      // Use !important to override inline style from JS scrollHeight calculation
+      // This ensures content adapts when options change dynamically
+      max-height: none !important;
+      height: auto !important;
       opacity: 1;
     }
   }
