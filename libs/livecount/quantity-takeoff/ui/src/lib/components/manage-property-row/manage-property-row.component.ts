@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChildren, QueryList } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
-import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -12,6 +13,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   standalone: false,
 })
 export class ManagePropertyRowComponent {
+  readonly FilterCategoryType = FilterCategoryType;
   quantityTypes = [
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
@@ -19,16 +21,27 @@ export class ManagePropertyRowComponent {
     PropertyType.Number,
   ];
 
+  @ViewChildren(MultiSelectDropdownComponent) dropdowns!: QueryList<MultiSelectDropdownComponent>;
   @Input() dataSource: PropertyInfo[];
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
-  @Input() modelList: ModelPropertiesFilterType[] = [];
+  @Input() modelList: FilterableItem[] = [];
+  @Input() propertySetsList: FilterableItem[] = [];
 
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
-  @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
+  @Output() filterSelectionApplied = new EventEmitter<FilterableItem[]>();
+
+  handleDropdownOpen(openedDropdown: MultiSelectDropdownComponent): void {
+    // Close all other dropdowns when one opens
+    this.dropdowns.forEach((dropdown) => {
+      if (dropdown !== openedDropdown && dropdown.dropdownOpen) {
+        dropdown.close();
+      }
+    });
+  }
 
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
@@ -59,7 +72,7 @@ export class ManagePropertyRowComponent {
     this.columnVisibilityChanged.emit(property);
   }
 
-  applyModelSelection(models){
-    this.modelsSelectionApplied.emit(models)
+  handleSelectionApplied(selectedItems) {
+    this.filterSelectionApplied.emit(selectedItems);
   }
 }

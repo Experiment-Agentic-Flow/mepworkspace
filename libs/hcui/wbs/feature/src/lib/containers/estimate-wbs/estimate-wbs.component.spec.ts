@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateWbsComponent } from './estimate-wbs.component';
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
 import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
@@ -87,6 +87,7 @@ describe('EstimateWbsComponent', () => {
           },
           multi: true,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(EstimateWbsComponent, {

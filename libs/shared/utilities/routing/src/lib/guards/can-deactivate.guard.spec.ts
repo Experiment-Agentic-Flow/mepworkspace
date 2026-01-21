@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CanComponentDeactivate, canDeactivate } from './can-deactivate.guard';
 
@@ -22,6 +22,9 @@ describe('canDeactivate', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [FakeWithoutCanDeactivateComponent, FakeWithCanDeactivateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     });
   });
 

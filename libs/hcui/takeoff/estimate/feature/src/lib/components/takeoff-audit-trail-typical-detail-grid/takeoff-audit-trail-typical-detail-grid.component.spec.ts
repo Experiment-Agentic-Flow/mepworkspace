@@ -8,7 +8,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeoff-audit-trail-typical-detail-grid.config';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-typical-detail-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { signal, ViewContainerRef } from '@angular/core';
+import { signal, ViewContainerRef, provideZoneChangeDetection } from '@angular/core';
 import { WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
@@ -103,6 +103,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimateApiStub },
         { provide: MEPGridHelperService, useFactory: () => mockGridHelperService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffAuditTrailTypicalDetailGridComponent, {

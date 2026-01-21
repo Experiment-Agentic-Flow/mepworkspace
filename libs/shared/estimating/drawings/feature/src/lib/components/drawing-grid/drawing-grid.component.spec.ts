@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -34,9 +34,9 @@ import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { ConnectDrawingsSyncMenuComponent } from '../connect-drawings-sync-menu/connect-drawings-sync-menu.component';
-import { DownloadDrawingsComponent } from '../download-drawings/download-drawings.component';
 import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
 import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
+import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
@@ -209,7 +209,7 @@ describe('DrawingGridComponent', () => {
         MockComponent(AutomateSearchCategoryComponent),
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
         MockComponent(ConnectDrawingsSyncMenuComponent),
-        MockComponent(DownloadDrawingsComponent),
+        MockComponent(ExportDrawingsComponent),
         MockComponent(DrawingConversionSummaryComponent),
         MockComponent(DrawingsConvertedProgressComponent),
         MockComponent(MEPGridComponent),
@@ -239,6 +239,7 @@ describe('DrawingGridComponent', () => {
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -253,6 +254,9 @@ describe('DrawingGridComponent', () => {
           selectAll() {},
           option() {},
           columnOption() {},
+          getSelectedRowKeys() {
+            return [];
+          },
         },
       },
     };

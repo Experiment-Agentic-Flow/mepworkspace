@@ -1,4 +1,5 @@
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { provideZoneChangeDetection } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { DialogService } from '@ngneat/dialog';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -191,6 +192,7 @@ describe('BomListGridComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: ContentProcurementSignalrReceiverService, useFactory: () => signalRServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

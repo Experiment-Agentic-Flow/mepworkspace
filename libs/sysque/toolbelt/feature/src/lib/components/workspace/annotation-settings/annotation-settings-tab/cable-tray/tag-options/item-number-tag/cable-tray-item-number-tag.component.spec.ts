@@ -9,7 +9,7 @@ import { GlobalConstants } from "../../../../../../../constants/global-constants
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueDropdownOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
 import { SysqueCheckboxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
 import { SysqueLocationOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
@@ -47,7 +47,9 @@ describe('CableTrayItemNumberTagComponent', () => {
         MockComponent(SysqueCheckboxOptionsLineComponent),
         MockComponent(SysqueLocationOptionsLineComponent)],
       imports: [CommonModule],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 

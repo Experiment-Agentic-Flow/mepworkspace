@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BusyDirective } from './busy.directive';
@@ -20,6 +20,9 @@ describe('BusyDirective', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BusyDirective, TestBusyComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestBusyComponent);

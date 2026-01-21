@@ -7,7 +7,7 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('PricingStatusComponent', () => {
   let component: PricingStatusComponent;
@@ -47,6 +47,7 @@ describe('PricingStatusComponent', () => {
           provide: DistributorPricingFacade,
           useFactory: () => distributorPricingFacadeStub,
         },
+        provideZoneChangeDetection()
       ],
     });
   }));

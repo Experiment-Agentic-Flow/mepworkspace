@@ -191,7 +191,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (this.magicLabelHack) {
             const labelElement = document.getElementById(this.magicLabelHack);
             if (labelElement)
-                labelElement.innerHTML = this.showMagicLabel ? this.label : "&nbsp;";
+                labelElement.innerText = this.showMagicLabel ? this.label : " ";
         }
     }
 

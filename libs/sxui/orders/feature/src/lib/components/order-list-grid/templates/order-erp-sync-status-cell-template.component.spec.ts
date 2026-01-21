@@ -1,4 +1,5 @@
 import { TestBed, waitForAsync } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { OrderErpSyncStatusCellTemplateComponent } from "./order-erp-sync-status-cell-template.component";
 import { ProgressStatusEnum } from "@hcworkspace/sxui/orders/model";
 
@@ -7,6 +8,9 @@ describe('OrderErpSyncStatusCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [OrderErpSyncStatusCellTemplateComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

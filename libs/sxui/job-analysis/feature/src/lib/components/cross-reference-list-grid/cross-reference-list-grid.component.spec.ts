@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CrossReferenceListGridComponent } from './cross-reference-list-grid.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Router } from '@angular/router';
@@ -25,6 +26,7 @@ describe('CrossReferenceListGridComponent', () => {
       declarations: [CrossReferenceListGridComponent, MockComponent(AlternateListGridComponent), MockComponent(MepBreadcrumbComponent)],
       providers: [
         { provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
       ],
     })
       .compileComponents();

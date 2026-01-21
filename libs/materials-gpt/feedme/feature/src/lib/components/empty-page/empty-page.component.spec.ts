@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EmptyPageComponent } from './empty-page.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { of } from 'rxjs';
 
@@ -11,7 +11,9 @@ describe('EmptyPageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EmptyPageComponent],
-      providers: [{ provide: MaterialsGptUploadsFacade, useValue: { catalogSuppliers$: of({ items: [] }) } }],
+      providers: [{ provide: MaterialsGptUploadsFacade, useValue: { catalogSuppliers$: of({ items: [] }) } },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

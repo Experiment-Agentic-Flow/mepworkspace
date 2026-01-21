@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PressureClassesComponent } from './pressure-classes.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -30,6 +30,7 @@ describe('PressureClassesComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule, PressureClassesComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));
