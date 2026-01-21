@@ -396,7 +396,17 @@ export class ConnectFileProcessor {
       if (!change) continue;
 
       const fieldName = change.fieldName;
-      const value = isNaN(Number(change.value)) ? change.value : Number(change.value);
+      
+      // Determine if this field is quantitative based on property type
+      const psetDefinition = psetDefMap.get(fieldName);
+      const propertyType = psetDefinition?.propertyType;
+      const isQuantitative = this.isQuantitativeProperty(fieldName, propertyType);
+      
+      // Only convert to number if it's a quantitative property AND the value is not empty
+      let value: string | number = change.value;
+      if (isQuantitative && change.value !== '' && change.value != null && !isNaN(Number(change.value))) {
+        value = Number(change.value);
+      }
 
       // Special handling for PRIMITIVE_FIELDS
       if (PRIMITIVE_FIELDS.includes(fieldName)) {
@@ -414,7 +424,7 @@ export class ConnectFileProcessor {
           annotationId: null,
           hasAnnotation: false,
           originalValue: null,
-          propertyType: psetDefMap.has(fieldName) ? psetDefMap.get(fieldName)?.propertyType : null,
+          propertyType: propertyType ?? null,
         } as PropertyDetail;
       } else if (typeof item[fieldName] === 'object') {
         // Update existing PropertyDetail
