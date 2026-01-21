@@ -135,17 +135,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
     this.subscribeToProductSuggestions();
-    this.userAccessLevelFacade.hasExtendedAccess$
+    this.userAccessLevelFacade.authenticationState$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(value => {
-        this.hasExtendedAccess = value;
-      });
-
-    this.userAccessLevelFacade.hasUnlicensedTIDAccess$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(value => {
-        this.isAuthenticatedWithTIDButNoLicense = value;
-      });
+      .subscribe(state => {
+        this.hasExtendedAccess = state.hasExtendedAccess;
+        this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
+      })
 
     this.initDownloadNotifications();
     this.initProductView();

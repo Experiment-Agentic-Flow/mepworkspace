@@ -15,7 +15,7 @@ describe('GeneralPageHeaderComponent', () => {
   let authenticationStateSubject: BehaviorSubject<{
     hasExtendedAccess: boolean;
     isAuthenticated: boolean;
-    isAuthenticatedWithTIDButNoLicense: boolean;
+    hasUnlicensedTIDAccess: boolean;
   }>;
 
   beforeEach(async () => {
@@ -26,7 +26,7 @@ describe('GeneralPageHeaderComponent', () => {
     authenticationStateSubject = new BehaviorSubject({
       hasExtendedAccess: true,
       isAuthenticated: true,
-      isAuthenticatedWithTIDButNoLicense: false,
+      hasUnlicensedTIDAccess: false,
     });
 
     const mockUserAccessLevelFacade = {
@@ -104,7 +104,7 @@ describe('GeneralPageHeaderComponent', () => {
       authenticationStateSubject.next({
         hasExtendedAccess: true,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
 
       expect(component.hasExtendedAccess).toBe(true);
@@ -116,7 +116,7 @@ describe('GeneralPageHeaderComponent', () => {
       authenticationStateSubject.next({
         hasExtendedAccess: false,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: true,
+        hasUnlicensedTIDAccess: true,
       });
 
       expect(component.hasExtendedAccess).toBe(false);
@@ -128,7 +128,7 @@ describe('GeneralPageHeaderComponent', () => {
       authenticationStateSubject.next({
         hasExtendedAccess: false,
         isAuthenticated: false,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
 
       expect(component.hasExtendedAccess).toBe(false);
@@ -141,7 +141,7 @@ describe('GeneralPageHeaderComponent', () => {
       authenticationStateSubject.next({
         hasExtendedAccess: false,
         isAuthenticated: false,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(false);
@@ -151,7 +151,7 @@ describe('GeneralPageHeaderComponent', () => {
       authenticationStateSubject.next({
         hasExtendedAccess: false,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: true,
+        hasUnlicensedTIDAccess: true,
       });
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(true);
@@ -161,7 +161,7 @@ describe('GeneralPageHeaderComponent', () => {
       authenticationStateSubject.next({
         hasExtendedAccess: true,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
       expect(component.hasExtendedAccess).toBe(true);
       expect(component.isAuthenticated).toBe(true);

@@ -17,18 +17,18 @@ describe('HomePageHeaderComponent', () => {
   let authenticationState$: BehaviorSubject<any>;
 
   beforeEach(async () => {
+    authenticationState$ = new BehaviorSubject({
+      hasExtendedAccess: false,
+      isAuthenticated: true,
+      isAuthenticatedWithTIDButNoLicense: true,
+    });
+    
     const popupControlServiceMock = {
       switchPopup: jest.fn(),
     };
 
     const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
       downloadsList$: of({ items: [], screenType: '', addedItemsCount: null  }),
-    });
-
-    authenticationState$ = new BehaviorSubject({
-      hasExtendedAccess: false,
-      isAuthenticated: true,
-      isAuthenticatedWithTIDButNoLicense: true,
     });
 
     const userAccessLevelFacadeMock: Partial<UserAccessLevelFacade> = {
@@ -92,7 +92,7 @@ describe('HomePageHeaderComponent', () => {
       authenticationState$.next({
         hasExtendedAccess: false,
         isAuthenticated: false,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();
@@ -106,7 +106,7 @@ describe('HomePageHeaderComponent', () => {
       authenticationState$.next({
         hasExtendedAccess: true,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();
@@ -120,7 +120,7 @@ describe('HomePageHeaderComponent', () => {
       authenticationState$.next({
         hasExtendedAccess: false,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: true,
+        hasUnlicensedTIDAccess: true,
       });
 
       fixture.detectChanges();
@@ -134,7 +134,7 @@ describe('HomePageHeaderComponent', () => {
       authenticationState$.next({
         hasExtendedAccess: false,
         isAuthenticated: false,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();
@@ -146,7 +146,7 @@ describe('HomePageHeaderComponent', () => {
       authenticationState$.next({
         hasExtendedAccess: false,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: true,
+        hasUnlicensedTIDAccess: true,
       });
 
       fixture.detectChanges();
@@ -158,7 +158,7 @@ describe('HomePageHeaderComponent', () => {
       authenticationState$.next({
         hasExtendedAccess: true,
         isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: false,
+        hasUnlicensedTIDAccess: false,
       });
 
       fixture.detectChanges();

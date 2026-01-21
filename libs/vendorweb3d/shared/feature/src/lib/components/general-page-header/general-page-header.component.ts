@@ -32,7 +32,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
       .subscribe(state => {
         this.hasExtendedAccess = state.hasExtendedAccess;
         this.isAuthenticated = state.isAuthenticated;
-        this.isAuthenticatedWithTIDButNoLicense = state.isAuthenticatedWithTIDButNoLicense;
+        this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
       });
 
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
