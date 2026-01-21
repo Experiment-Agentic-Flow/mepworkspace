@@ -11,12 +11,13 @@
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/fabui",
-        "index": "apps/fabui/src/index.html",
+        "index": "apps/fabui/src/index/index.default.html",
         "browser": "apps/fabui/src/main.ts",
         "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
+          "apps/fabui/src/index",
           {
             "glob": "**/*",
             "input": "apps/fabui/public"
@@ -77,6 +78,10 @@
               "with": "apps/fabui/src/environments/environment.prod.ts"
             }
           ],
+          "index": {
+            "input": "apps/fabui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all"
         },
@@ -87,6 +92,10 @@
               "with": "apps/fabui/src/environments/environment.stg.ts"
             }
           ],
+          "index": {
+            "input": "apps/fabui/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
@@ -98,6 +107,10 @@
               "with": "apps/fabui/src/environments/environment.dev.ts"
             }
           ],
+          "index": {
+            "input": "apps/fabui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true

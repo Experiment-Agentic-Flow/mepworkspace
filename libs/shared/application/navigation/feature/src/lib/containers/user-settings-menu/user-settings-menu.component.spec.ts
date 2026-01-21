@@ -7,7 +7,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, provideZoneChangeDetection } from '@angular/core';
 
 describe('UserSettingsMenuComponent', () => {
   let component: UserSettingsMenuComponent;
@@ -47,6 +47,7 @@ describe('UserSettingsMenuComponent', () => {
           }),
         },
         { provide: NavigationFacade, useValue: navigationFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

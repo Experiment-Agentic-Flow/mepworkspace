@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { SpinnerComponent } from './spinner.component';
 
 describe('SpinnerComponent', () => {
@@ -8,7 +9,10 @@ describe('SpinnerComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [ SpinnerComponent ]
+      imports: [ SpinnerComponent ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

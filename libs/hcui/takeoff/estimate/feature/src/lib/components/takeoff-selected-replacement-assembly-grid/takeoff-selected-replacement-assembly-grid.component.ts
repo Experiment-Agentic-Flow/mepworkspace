@@ -1,54 +1,113 @@
-import { Component, Input, OnInit, OnChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, inject, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { AssembliesTakeoffApiService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import {
+  MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/takeoff-selected-replacement-assembly-grid.config';
-import { TakeoffSelectedReplacementAssemblyGridColumnDefinition } from './configuration/takeoff-selected-replacement-assembly-grid-column-definition';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { TakeoffSelectedReplacementAssemblyGridColumnDefinition } from './configuration/takeoff-selected-replacement-assembly-grid-column-definition';
+import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/takeoff-selected-replacement-assembly-grid.config';
 
 @Component({
   selector: 'mep-takeoff-selected-replacement-assembly-grid',
   templateUrl: './takeoff-selected-replacement-assembly-grid.component.html',
   styleUrls: ['./takeoff-selected-replacement-assembly-grid.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    SharedUserInterfaceMepGridModule,
-  ],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule],
   providers: [TakeoffSelectedReplacementAssemblyGridConfig, TakeoffSelectedReplacementAssemblyGridColumnDefinition],
 })
 export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, OnChanges {
-  @Input() selectedReplacementAssembly: EstimateLineItem = <EstimateLineItem>{ id: null };
+  @Input() selectedReplacementAssembly: EstimateLineItem;
   @Input() showMepBusy = false;
+  @Input() originalAssemblyLengthAndCount: { length: number; count: number };
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
   dataSource: DataSource;
 
   private gridConfig = inject(TakeoffSelectedReplacementAssemblyGridConfig);
+  private assembliesTakeoffApi = inject(AssembliesTakeoffApiService);
+  private assemblyMapperService = inject(AssemblyMapperService);
+  private destroyRef = inject(DestroyRef);
 
   constructor() {
     this.gridOptions = this.gridConfig.options;
   }
 
-  ngOnChanges() {
+  ngOnChanges(): void {
     this.updateDataSource();
   }
 
-  ngOnInit() {
-    this.updateDataSource();
+  ngOnInit(): void {
+    this.createDataSource([{ id: null } as EstimateLineItem]);
   }
 
-  updateDataSource() {
+  updateDataSource(): void {
+    if (!this.selectedReplacementAssembly?.children?.length || !this.originalAssemblyLengthAndCount) {
+      return;
+    }
+
+    const { length, count } = this.originalAssemblyLengthAndCount;
+
+    const assemblyItems = this.selectedReplacementAssembly.children.map((child) => {
+      const item = this.assemblyMapperService.mapEstimateLineItemToAssemblyItem(child, count, length);
+      const totalQuantity = this.calculateTotalQuantity(item, length, count);
+
+      return {
+        ...item,
+        totalQuantity,
+        priceQuantity: this.normalizeQuantity(item.priceQuantity),
+        laborQuantity: this.normalizeQuantity(item.laborQuantity),
+      };
+    });
+
+    this.assembliesTakeoffApi
+      .calculateLengthCountAssemblyPriceLabor(length, count, assemblyItems)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((assemblyPriceAndLabor) => {
+        const updatedAssembly: EstimateLineItem = {
+          ...this.selectedReplacementAssembly,
+          laborTotal: assemblyPriceAndLabor.totalLabor,
+          priceTotal: assemblyPriceAndLabor.totalPrice,
+        };
+
+        this.createDataSource([updatedAssembly]);
+        this.mepGrid?.dxGrid?.instance.refresh();
+      });
+  }
+
+  private createDataSource(data: EstimateLineItem[]): void {
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [this.selectedReplacementAssembly ? this.selectedReplacementAssembly : <EstimateLineItem>{ id: null }],
+        data: data,
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
+  }
+
+  private calculateTotalQuantity(item: AssemblyItem, length: number, count: number): number {
+    switch (item.calculationBase) {
+      case CalculationBaseType.Count:
+        return (item.quantity * count) / item.frequency;
+      case CalculationBaseType.Length:
+        return (item.quantity * length) / item.frequency;
+      case CalculationBaseType.Absolute:
+        return item.quantity;
+      default:
+        return item.totalQuantity ?? 0;
+    }
+  }
+
+  private normalizeQuantity(value: number | undefined): number {
+    return Number.isFinite(value) && value ? value : 1;
   }
 }

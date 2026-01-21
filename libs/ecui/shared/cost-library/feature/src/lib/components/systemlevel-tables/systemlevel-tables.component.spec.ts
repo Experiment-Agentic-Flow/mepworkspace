@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemlevelTablesComponent } from './systemlevel-tables.component';
 
@@ -81,7 +82,9 @@ describe('SystemlevelTablesComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: Router, useValue: { url: "something/system-tables", navigate: (path) => {} }},
-        { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
+        { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } },
+        provideZoneChangeDetection()
+      ]
 
     }).compileComponents();
   });

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -51,7 +51,9 @@ describe('TimeFormattedTooltipCellTemplateComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [provideTranslocoLocale(), DxTemplateHost],
+      providers: [provideTranslocoLocale(), DxTemplateHost,
+        provideZoneChangeDetection()
+      ],
       declarations: [WrapperComponent, TimeFormattedTooltipCellTemplateComponent, MEPTimeFormattedTooltipDirective],
     })
       .compileComponents();

@@ -21,7 +21,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { SelectSystemComponent } from '../select-system';
 import { SysQuePopupComponent } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
@@ -65,7 +65,9 @@ describe('FittingPrioritizationComponent', () => {
         MockComponent(DxoItemDraggingComponent),
         MockComponent(AlertComponent)
       ],
-      providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }],
+      providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

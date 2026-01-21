@@ -1,4 +1,4 @@
-import { Injector, runInInjectionContext, signal } from '@angular/core';
+import { Injector, runInInjectionContext, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -79,7 +79,8 @@ describe('CableComponent', () => {
         { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         { provide: GainsightHelperService, useValue: gainsightHelperService },
         { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
-        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } }
+        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
