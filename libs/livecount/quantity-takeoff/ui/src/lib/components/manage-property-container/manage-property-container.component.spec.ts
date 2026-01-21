@@ -75,6 +75,28 @@ describe('ManagePropertyContainerComponent', () => {
     });
   });
 
+  describe('propertyTypesList', () => {
+    it('should initialize with two property types with translated names', () => {
+      expect(component.propertyTypesList).toHaveLength(2);
+      expect(component.propertyTypesList[0]).toEqual({
+        id: 'quantitativeProperties',
+        name: expect.any(String),
+        selected: true,
+      });
+      expect(component.propertyTypesList[1]).toEqual({
+        id: 'descriptiveProperties',
+        name: expect.any(String),
+        selected: true,
+      });
+    });
+
+    it('should have all property types selected by default', () => {
+      component.propertyTypesList.forEach(propType => {
+        expect(propType.selected).toBe(true);
+      });
+    });
+  });
+
   it('should initialize component with correct column categorization', () => {
     expect(component).toBeTruthy();
     expect(component.fixedColumns).toEqual(['itemType', 'itemDescription']);
@@ -256,10 +278,111 @@ describe('ManagePropertyContainerComponent', () => {
       expect(component['buildPropertySetOptions']).not.toHaveBeenCalled();
     });
 
+    it('should update property type selection without rebuilding property sets', () => {
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyType,
+        items: [
+          { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+        ],
+      };
+
+      // Track initial property sets state
+      const initialPropertySets = [...component.propertySetsList];
+
+      component.applyFilterSelection(event);
+
+      // Verify property type selection was updated
+      expect(component['currentPropertyTypeSelection'].size).toBe(2);
+      expect(component['currentPropertyTypeSelection'].has('quantitativeProperties')).toBe(true);
+      expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toBe(true);
+      
+      // Verify property sets were NOT rebuilt (they should remain unchanged)
+      expect(component.propertySetsList).toEqual(initialPropertySets);
+    });
+
+    it('should show all columns when both property types are selected', () => {
+      component.inactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1', type: 1 } as PropertyInfo, // LengthMeasure (quantitative)
+        { id: 'col2', modelId: 'm2', setName: 'Set1', type: 2 } as PropertyInfo, // AreaMeasure (quantitative)
+        { id: 'col3', modelId: 'm1', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
+        { id: 'col4', modelId: 'm1', setName: 'Set1', type: 10 } as PropertyInfo, // Boolean (descriptive)
+      ];
+      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyType,
+        items: [
+          { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+        ],
+      };
+
+      component.applyFilterSelection(event);
+
+      // All columns should be visible when both types are selected
+      expect(component.filteredInactiveColumnsList).toHaveLength(4);
+      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3', 'col4']);
+    });
+
+    it('should show only quantitative properties when quantitativeProperties is selected alone', () => {
+      component.inactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1', type: 0 } as PropertyInfo, // LengthMeasure (quantitative)
+        { id: 'col2', modelId: 'm2', setName: 'Set1', type: 1 } as PropertyInfo, // AreaMeasure (quantitative)
+        { id: 'col3', modelId: 'm1', setName: 'Set1', type: 2 } as PropertyInfo, // VolumeMeasure (quantitative)
+        { id: 'col4', modelId: 'm2', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
+        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 8 } as PropertyInfo, 
+      ];
+      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyType,
+        items: [
+          { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+        ],
+      };
+
+      component.applyFilterSelection(event);
+
+      // Only quantitative properties should be visible
+      expect(component.filteredInactiveColumnsList).toHaveLength(3);
+      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3']);
+    });
+
+    it('should show only descriptive properties when descriptiveProperties is selected alone', () => {
+      component.inactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1', type: 1 } as PropertyInfo, // LengthMeasure (quantitative)
+        { id: 'col2', modelId: 'm2', setName: 'Set1', type: 2 } as PropertyInfo, // AreaMeasure (quantitative)
+        { id: 'col3', modelId: 'm1', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
+        { id: 'col4', modelId: 'm2', setName: 'Set1', type: 10 } as PropertyInfo,
+        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 7 } as PropertyInfo, 
+      ];
+      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyType,
+        items: [
+          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+        ],
+      };
+
+      component.applyFilterSelection(event);
+
+      // Only descriptive (non-quantitative) properties should be visible
+      expect(component.filteredInactiveColumnsList).toHaveLength(3);
+      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col3', 'col4', 'col5']);
+    });
+
 
 
     it('should update model selection and rebuild property sets when model selection changes', () => {
       component['currentPropertySetSelection'] = new Set(['Set1', 'Set2']);
+      component['currentPropertyTypeSelection'] = new Set(['quantitativeProperties']);
+      component.propertyTypesList = [
+        { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+        { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+      ];
+      
       const event: FilterableItemSelectionEvent = {
         type: FilterCategoryType.Models,
         items: [{ id: 'm1', name: 'Model 1', selected: true }],
@@ -275,6 +398,7 @@ describe('ManagePropertyContainerComponent', () => {
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
       expect(component['buildPropertySetOptions']).toHaveBeenCalled();
       expect(component['currentPropertySetSelection'].size).toBe(0);
+      expect(component['currentPropertyTypeSelection'].size).toBe(0);
     });
 
     it('should detect model selection change when size differs', () => {
