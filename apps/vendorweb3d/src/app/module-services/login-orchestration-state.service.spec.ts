@@ -34,11 +34,6 @@ describe('LoginOrchestrationStateService', () => {
       hasExtendedAccess$: of(true),
       hasUnlicensedTIDAccess$: of(false),
       isAuthenticated$: of(true),
-      authenticationState$: of({
-        hasExtendedAccess: true,
-        isAuthenticated: true,
-        isAuthenticatedWithTIDButNoLicense: false,
-      }),
     };
 
     TestBed.configureTestingModule({

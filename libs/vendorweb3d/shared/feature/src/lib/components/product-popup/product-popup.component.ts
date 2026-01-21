@@ -72,18 +72,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
-  this.userAccessLevelFacade.hasExtendedAccess$
+ this.userAccessLevelFacade.authenticationState$
     .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(value => {
-      this.hasExtendedAccess = value;
+    .subscribe(state => {
+      this.hasExtendedAccess = state.hasExtendedAccess;
+      this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
     });
-
-  this.userAccessLevelFacade.hasUnlicensedTIDAccess$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(value => {
-      this.isAuthenticatedWithTIDButNoLicense = value;
-    });
-
 
     this.initializeProductDetails();
     this.initializeDownloadProcess();
