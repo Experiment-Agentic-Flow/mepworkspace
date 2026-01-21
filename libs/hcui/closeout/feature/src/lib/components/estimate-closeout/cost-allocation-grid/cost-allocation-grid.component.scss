@@ -27,8 +27,8 @@ mep-grid {
   }
 
   .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell,
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.dx-editor-cell {
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell:not(:first-child),
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.dx-editor-cell:not(:first-child) {
     background-color: colors.$col_neutral_gray_light;
 
     > .dx-template-wrapper:not(:has(.allocation-status-chip)),
