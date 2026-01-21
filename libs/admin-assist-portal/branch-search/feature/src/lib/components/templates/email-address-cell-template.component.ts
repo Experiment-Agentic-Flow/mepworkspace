@@ -9,7 +9,7 @@ import { Component } from "@angular/core";
       [attr.data-test-field]="cell.column.dataField"
     >
       <div class="email-address-container">
-        <span *ngIf="cell.data.users.length > 0">{{ cell.data.users[0].emailAddress }}</span>
+        <span id="emailAddress{{cell.rowIndex}}" *ngIf="cell.data.users.length > 0">{{ cell.data.users[0].emailAddress }}</span>
 
         <modus-wc-dropdown-menu 
           *ngIf="cell.data.users.length > 1" 
@@ -52,7 +52,7 @@ import { Component } from "@angular/core";
     .label-container {
       display: flex;
       flex-direction: row;
-      gap: 5px;;
+      gap: 5px;
     }
   `],
   standalone: false
