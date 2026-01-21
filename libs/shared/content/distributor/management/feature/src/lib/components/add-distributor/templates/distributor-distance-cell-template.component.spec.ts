@@ -1,4 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DistributorDistanceCellTemplateComponent } from './distributor-distance-cell-template.component';
 
 describe('DistributorDistanceCellTemplateComponent', () => {
@@ -6,6 +7,9 @@ describe('DistributorDistanceCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [DistributorDistanceCellTemplateComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

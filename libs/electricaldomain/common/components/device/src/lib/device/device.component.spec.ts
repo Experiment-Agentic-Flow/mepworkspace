@@ -1,4 +1,5 @@
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
@@ -19,7 +20,9 @@ describe('DeviceComponent', () => {
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),
       ],
-      providers: [ProtectivedeviceSelectorNavigationService]
+      providers: [ProtectivedeviceSelectorNavigationService,
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeviceComponent);

@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LabEqRateTableDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -35,6 +36,7 @@ describe(LabEqRateTableInfoComponent.name, () => {
             ],
             providers: [
                 { provide: Store },
+                provideZoneChangeDetection()
             ],
         })
             .compileComponents();

@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { InsertColumnComponent, InsertColumnManager } from './insert-column.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -22,6 +23,9 @@ describe('InsertColumnComponent', () => {
         }),
         TranslocoLocaleModule,
         InsertColumnComponent
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { LoadTypeComponent } from './load-type.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
@@ -24,7 +25,9 @@ describe('LoadTypeComponent', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()]
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

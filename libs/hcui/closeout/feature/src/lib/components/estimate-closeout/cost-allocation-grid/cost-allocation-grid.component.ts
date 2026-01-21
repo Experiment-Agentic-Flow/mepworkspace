@@ -47,31 +47,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     this.itemCountChanged.emit(mockData.length);
   }
 
-  getAllocationStatusClass(status: string): string {
-    if (!status || status === 'All') {
-      return '';
-    }
-    const statusMap: Record<string, string> = {
-      'Allocated': 'status-allocated',
-      'PartlyAllocated': 'status-partly-allocated',
-      'NotAllocated': 'status-not-allocated'
-    };
-    return statusMap[status] || '';
-  }
-
-  getAllocationStatusText(status: string): string {
-    if (!status || status === 'All') {
-      return '';
-    }
-    const scope = 'closeoutFeature.costAllocationGrid.filters';
-    const textMap: Record<string, string> = {
-      'Allocated': this.translocoService.translate(`${scope}.allocated`),
-      'PartlyAllocated': this.translocoService.translate(`${scope}.partlyAllocated`),
-      'NotAllocated': this.translocoService.translate(`${scope}.notAllocated`)
-    };
-    return textMap[status] || status;
-  }
-
   ngAfterViewInit(): void {
     // Use MutationObserver to detect when infographic appears in DOM
     const observer = new MutationObserver(() => {
@@ -101,6 +76,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
+    const allocationStatuses = ['Allocated', 'PartlyAllocated', 'NotAllocated', 'All'];
     const descriptions = [
       'Labor costs - General',
       'Equipment rental',
@@ -182,6 +158,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
 
     return isEmptyMode ? [] : mockData;
   }
+
+  private handleNavigate = (e: any) => {
+    this.router.navigate([e.detail]);
+  };
 
   private addNoDataText(): void {
     const messageElement = document.querySelector('#noDataInfographic .infographic-message');

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -54,6 +54,7 @@ describe('UserSettingsComponent', () => {
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
+        provideZoneChangeDetection()
       ],
       imports: [TranslocoLocaleModule, MepSpinnerDirectiveStub, UserSettingsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

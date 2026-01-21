@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -60,6 +60,7 @@ describe('AdderElevationPaneComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

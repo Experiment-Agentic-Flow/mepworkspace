@@ -7,7 +7,7 @@ import { SysqueTextBoxDescriptionComponent } from './sysque-text-area-descriptio
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxTextAreaComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueTextBoxDescriptionComponent', () => {
   let component: SysqueTextBoxDescriptionComponent;
@@ -17,7 +17,10 @@ describe('SysqueTextBoxDescriptionComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueTextBoxDescriptionComponent, MockComponent(DxTextAreaComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueTextBoxDescriptionComponent);

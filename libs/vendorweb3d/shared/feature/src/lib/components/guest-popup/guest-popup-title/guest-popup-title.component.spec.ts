@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GuestPopupTitleComponent } from './guest-popup-title.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('GuestPopupTitleComponent', () => {
   let component: GuestPopupTitleComponent;
@@ -10,6 +10,9 @@ describe('GuestPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [GuestPopupTitleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(GuestPopupTitleComponent);

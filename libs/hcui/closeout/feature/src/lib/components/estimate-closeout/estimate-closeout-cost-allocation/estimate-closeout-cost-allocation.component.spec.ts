@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateCloseoutCostAllocationComponent } from './estimate-closeout-cost-allocation.component';
 import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
@@ -31,7 +32,8 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
             get: jest.fn().mockReturnValue(null),
             set: jest.fn()
           }
-        }
+        },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 
@@ -49,6 +51,42 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     const compiled = fixture.nativeElement;
     const gridElement = compiled.querySelector('mep-cost-allocation-grid');
     expect(gridElement).toBeTruthy();
+  });
+
+  describe('signals and computed signals', () => {
+    describe('selectedItems signal', () => {
+      it('should be initialized to 0', () => {
+        expect(component.selectedItems()).toBe(0);
+      });
+
+      it('should update when set', () => {
+        component.selectedItems.set(3);
+        expect(component.selectedItems()).toBe(3);
+      });
+    });
+
+    describe('hasSelection computed signal', () => {
+      it('should return false when selectedItems is 0', () => {
+        component.selectedItems.set(0);
+        expect(component.hasSelection()).toBe(false);
+      });
+
+      it('should return true when selectedItems is greater than 0', () => {
+        component.selectedItems.set(2);
+        expect(component.hasSelection()).toBe(true);
+      });
+
+      it('should reactively update when selectedItems changes', () => {
+        component.selectedItems.set(0);
+        expect(component.hasSelection()).toBe(false);
+
+        component.selectedItems.set(5);
+        expect(component.hasSelection()).toBe(true);
+
+        component.selectedItems.set(0);
+        expect(component.hasSelection()).toBe(false);
+      });
+    });
   });
 
   describe('showBottomPanel computed signal', () => {

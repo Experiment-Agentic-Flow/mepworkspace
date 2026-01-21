@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -18,6 +19,7 @@ describe('SourceCellTemplateComponent', () => {
       declarations: [SourceCellTemplateComponent],
       providers: [
         { provide: ContentViewTypeService, useValue: contentViewTypeServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
