@@ -37,6 +37,7 @@ import {
   FilterChangeEvent,
   FilterSelectAllEvent,
   ActiveFilterChip,
+  BatchFilterApplyEvent,
   SidePanelHeaderComponent,
   CardComponent
 } from '@hcworkspace/fabui-design/shared/feature';
@@ -431,6 +432,64 @@ export class UiComponentsDemoComponent {
     }
   });
 
+  // Batch Mode Filter Panel Demo
+  batchFilterConfig = signal<FilterPanelConfig>({
+    sections: [
+      {
+        id: 'category',
+        title: 'Category',
+        options: [
+          { value: 'pipe', label: 'Pipe', count: 10 },
+          { value: 'fitting', label: 'Fitting', count: 5 },
+          { value: 'valve', label: 'Valve', count: 3 },
+          { value: 'flange', label: 'Flange', count: 2 },
+          { value: 'support', label: 'Support', count: 8 }
+        ],
+        selectedValues: [],
+        expanded: true
+      },
+      {
+        id: 'status',
+        title: 'Status',
+        options: [
+          { value: 'pending', label: 'Pending', count: 8 },
+          { value: 'validated', label: 'Validated', count: 5 },
+          { value: 'approved', label: 'Approved', count: 10 },
+          { value: 'fabricated', label: 'Fabricated', count: 3 },
+          { value: 'shipped', label: 'Shipped', count: 2 },
+          { value: 'installed', label: 'Installed', count: 1 }
+        ],
+        selectedValues: [],
+        expanded: true
+      },
+      {
+        id: 'workPackage',
+        title: 'Work Package',
+        options: [
+          { value: 'wp-001', label: 'Work Package 001', count: 15 },
+          { value: 'wp-002', label: 'Work Package 002', count: 12 },
+          { value: 'wp-003', label: 'Work Package 003', count: 8 }
+        ],
+        selectedValues: [],
+        expanded: false
+      }
+    ],
+    showActiveFiltersBar: true,
+    showMainSearch: true,
+    mainSearchPlaceholder: 'Search filters...',
+    batchMode: true,
+    applyButtonLabel: 'Apply Filters',
+    cancelButtonLabel: 'Cancel',
+    chipColors: {
+      'status': 'primary',
+      'category': 'secondary',
+      'workPackage': 'tertiary'
+    },
+    labelFormatters: {
+      'status': (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+    }
+  });
+
   onFilterChange(event: FilterChangeEvent): void {
     const config = this.filterConfig();
     const section = config.sections.find(s => s.id === event.sectionId);
@@ -472,6 +531,43 @@ export class UiComponentsDemoComponent {
       section.includeUnassigned = false;
     });
     this.filterConfig.set({ ...config });
+  }
+
+  // Batch Mode Filter Panel Handlers
+  onBatchFiltersApplied(event: BatchFilterApplyEvent): void {
+    const config = this.batchFilterConfig();
+    
+    // Apply all filter changes
+    event.filterChanges.forEach(change => {
+      const section = config.sections.find(s => s.id === change.sectionId);
+      if (section) {
+        if (change.selected) {
+          section.selectedValues = [...new Set([...section.selectedValues, change.value])];
+        } else {
+          section.selectedValues = section.selectedValues.filter(v => v !== change.value);
+        }
+      }
+    });
+    
+    // Apply all select all changes
+    event.selectAllChanges.forEach(change => {
+      const section = config.sections.find(s => s.id === change.sectionId);
+      if (section) {
+        if (change.selectAll) {
+          section.selectedValues = section.options.map(opt => opt.value);
+        } else {
+          section.selectedValues = [];
+        }
+      }
+    });
+    
+    this.batchFilterConfig.set({ ...config });
+  }
+
+  onBatchFiltersCancelled(): void {
+    // Reset to original state - in a real app, you might reload from a saved state
+    // For demo purposes, we'll just keep the current config
+    console.log('Batch filters cancelled');
   }
 
   // Side Panel Header actions

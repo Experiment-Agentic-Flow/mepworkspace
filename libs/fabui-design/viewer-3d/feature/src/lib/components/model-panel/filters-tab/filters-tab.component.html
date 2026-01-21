@@ -4,6 +4,8 @@
     (filterChanged)="onFilterPanelChange($event)"
     (selectAllChanged)="onFilterPanelSelectAll($event)"
     (chipRemoved)="onFilterPanelChipRemoved($event)"
-    (clearAll)="onFilterPanelClearAll()">
+    (clearAll)="onFilterPanelClearAll()"
+    (filtersApplied)="onBatchFiltersApplied($event)"
+    (filtersCancelled)="onBatchFiltersCancelled()">
   </fabui-filter-panel>
 </div>

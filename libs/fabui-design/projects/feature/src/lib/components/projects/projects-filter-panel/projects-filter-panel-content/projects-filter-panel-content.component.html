@@ -29,7 +29,7 @@
         [title]="status.title"
         [options]="status.options"
         [selectedValues]="status.selectedValues"
-        [showSearch]="false"
+        [showSearch]="status.showSearch ?? (status.options.length > 8)"
         [expanded]="status.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'status', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'status', selectAll: true })"
@@ -43,7 +43,7 @@
         [title]="priority.title"
         [options]="priority.options"
         [selectedValues]="priority.selectedValues"
-        [showSearch]="false"
+        [showSearch]="priority.showSearch ?? (priority.options.length > 8)"
         [expanded]="priority.expanded ?? false"
         (selectionChanged)="onFilterChange({ sectionId: 'priority', value: $event.value, selected: $event.selected })"
         (selectAll)="onSelectAll({ sectionId: 'priority', selectAll: true })"
@@ -55,12 +55,26 @@
     @if (showDueDateSection()) {
       <modus-wc-collapse
         [expanded]="false"
-        [bordered]="false"
-        [options]="{
-          title: hasDateRangeFilter() ? 'Due Date ●' : 'Due Date',
-          size: 'sm'
-        }">
+        [bordered]="false">
+        <div slot="header" class="filter-section-header">
+          <span class="filter-section-title">Due Date</span>
+          @if (hasDateRangeFilter()) {
+            <span class="filter-section-indicator">●</span>
+          }
+        </div>
         <div class="date-range-section">
+          <!-- Clear Button -->
+          <div class="select-controls">
+            <modus-wc-button
+              variant="outlined"
+              color="primary"
+              size="xs"
+              [disabled]="!hasDateRangeFilter()"
+              (buttonClick)="onClearDueDate()">
+              Clear
+            </modus-wc-button>
+          </div>
+          
           <div class="date-inputs">
             <modus-wc-date
               label="From"
@@ -90,7 +104,7 @@
           [title]="section.title"
           [options]="section.options"
           [selectedValues]="section.selectedValues"
-          [showSearch]="section.showSearch ?? (section.options.length > 15)"
+          [showSearch]="section.showSearch ?? (section.options.length > 8)"
           [expanded]="section.expanded ?? false"
           (selectionChanged)="onFilterChange({ sectionId: section.id, value: $event.value, selected: $event.selected })"
           (selectAll)="onSelectAll({ sectionId: section.id, selectAll: true })"

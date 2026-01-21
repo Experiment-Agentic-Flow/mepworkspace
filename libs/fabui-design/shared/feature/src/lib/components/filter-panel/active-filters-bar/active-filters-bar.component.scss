@@ -9,6 +9,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 1rem;
+  min-height: 64px; // Consistent height regardless of content
+  box-sizing: border-box;
   cursor: pointer;
   transition: background-color 0.2s ease;
   
@@ -35,17 +37,39 @@
       font-weight: 500;
       color: var(--modus-wc-color-gray-6, #6a6e79);
     }
+    
+    .filter-section-indicator {
+      color: var(--modus-wc-color-success, #1e8a44);
+      font-size: 0.75rem;
+      line-height: 1;
+      margin-left: 0.125rem;
+    }
   }
   
   .header-actions {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: fit-content;
+    
+    // Reserve space for button and icon even when hidden
+    modus-wc-button {
+      min-width: fit-content;
+    }
     
     .expand-icon {
       font-size: 1.25rem;
       color: var(--modus-wc-color-gray-6, #6a6e79);
       transition: transform 0.2s ease;
+      min-width: 1.25rem;
+    }
+    
+    // When no actions, still reserve space
+    &:not(.has-actions) {
+      modus-wc-button,
+      .expand-icon {
+        pointer-events: none;
+      }
     }
   }
 }
@@ -96,6 +120,10 @@
     
     .filters-label {
       color: var(--modus-wc-color-base-700, #e5e7eb);
+      
+      .filter-section-indicator {
+        color: var(--modus-wc-color-success, #1e8a44);
+      }
     }
     
     .header-actions {

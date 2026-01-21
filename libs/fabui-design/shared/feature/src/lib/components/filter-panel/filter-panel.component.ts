@@ -1,6 +1,6 @@
 import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterSummaryComponent } from './filter-summary/filter-summary.component';
@@ -11,7 +11,8 @@ import {
   FilterSectionConfig, 
   ActiveFilterChip,
   FilterChangeEvent,
-  FilterSelectAllEvent
+  FilterSelectAllEvent,
+  BatchFilterApplyEvent
 } from './filter-panel.models';
 
 /**
@@ -47,6 +48,7 @@ import {
   imports: [
     CommonModule,
     ModusWcTextInputComponent,
+    ModusWcButtonComponent,
     FilterSectionComponent,
     ActiveFiltersBarComponent,
     FilterSummaryComponent,
@@ -69,9 +71,15 @@ export class FilterPanelComponent {
   readonly presetLoaded = output<Record<string, any>>();
   readonly presetSaved = output<{ name: string; filterState: Record<string, any> }>();
   readonly presetDeleted = output<string>();
+  readonly filtersApplied = output<BatchFilterApplyEvent>();
+  readonly filtersCancelled = output<void>();
   
   // Internal state
   readonly mainSearchTerm = signal<string>('');
+  
+  // Pending changes for batch mode
+  readonly pendingFilterChanges = signal<FilterChangeEvent[]>([]);
+  readonly pendingSelectAllChanges = signal<FilterSelectAllEvent[]>([]);
   
   // Computed: Current filter state from config
   readonly currentConfig = computed(() => this.config());
@@ -119,17 +127,18 @@ export class FilterPanelComponent {
     return chips;
   });
   
-  // Computed: Visible sections based on main search
+  // Computed: Visible sections based on main search (uses displaySections which includes pending changes)
   readonly visibleSections = computed(() => {
+    const sections = this.displaySections();
     const config = this.currentConfig();
     const search = this.mainSearchTerm().toLowerCase().trim();
     
     if (!search || !config.showMainSearch) {
-      return config.sections.map(s => ({ ...s, visible: s.visible !== false }));
+      return sections.map(s => ({ ...s, visible: s.visible !== false }));
     }
     
     // Filter sections based on search term - hide sections with no matching options
-    return config.sections
+    return sections
       .map((section): FilterSectionConfig | null => {
         // Check if section should be visible based on original visibility
         if (section.visible === false) {
@@ -170,21 +179,189 @@ export class FilterPanelComponent {
     return this.activeChips().length > 0;
   });
   
+  // Computed: Check if batch mode is enabled
+  readonly isBatchMode = computed(() => {
+    return this.currentConfig().batchMode === true;
+  });
+  
+  // Computed: Check if there are pending changes in batch mode
+  readonly hasPendingChanges = computed(() => {
+    if (!this.isBatchMode()) {
+      return false;
+    }
+    return this.pendingFilterChanges().length > 0 || this.pendingSelectAllChanges().length > 0;
+  });
+  
+  // Computed: Sections to display (uses pending state in batch mode, otherwise config)
+  readonly displaySections = computed(() => {
+    const config = this.currentConfig();
+    
+    if (!this.isBatchMode()) {
+      return config.sections;
+    }
+    
+    // In batch mode, merge pending changes with config
+    const pendingChanges = this.pendingFilterChanges();
+    const pendingSelectAll = this.pendingSelectAllChanges();
+    
+    // Build maps for efficient lookup
+    const sectionSelectAllMap = new Map<string, boolean>();
+    pendingSelectAll.forEach(change => {
+      sectionSelectAllMap.set(change.sectionId, change.selectAll);
+    });
+    
+    const sectionChangesMap = new Map<string, Map<string, boolean>>();
+    pendingChanges.forEach(change => {
+      if (!sectionChangesMap.has(change.sectionId)) {
+        sectionChangesMap.set(change.sectionId, new Map());
+      }
+      sectionChangesMap.get(change.sectionId)!.set(change.value, change.selected);
+    });
+    
+    // Apply changes to sections
+    return config.sections.map(section => {
+      const sectionId = section.id;
+      const hasSelectAll = sectionSelectAllMap.has(sectionId);
+      const hasChanges = sectionChangesMap.has(sectionId);
+      
+      if (!hasSelectAll && !hasChanges) {
+        return section; // No pending changes for this section
+      }
+      
+      let newSelectedValues: string[];
+      
+      // Apply select all changes first (they override individual changes)
+      if (hasSelectAll) {
+        const selectAll = sectionSelectAllMap.get(sectionId)!;
+        if (selectAll) {
+          // Select all options
+          newSelectedValues = section.options.map(opt => opt.value);
+          // Include unassigned if applicable
+          if (section.unassignedValue && section.includeUnassigned) {
+            if (!newSelectedValues.includes(section.unassignedValue)) {
+              newSelectedValues.push(section.unassignedValue);
+            }
+          }
+        } else {
+          // Deselect all
+          newSelectedValues = [];
+        }
+      } else {
+        // Start with current selected values
+        newSelectedValues = [...section.selectedValues];
+      }
+      
+      // Apply individual filter changes
+      if (hasChanges) {
+        const changes = sectionChangesMap.get(sectionId)!;
+        changes.forEach((selected, value) => {
+          if (selected) {
+            // Add to selection if not already present
+            if (!newSelectedValues.includes(value)) {
+              newSelectedValues.push(value);
+            }
+          } else {
+            // Remove from selection
+            newSelectedValues = newSelectedValues.filter(v => v !== value);
+          }
+        });
+      }
+      
+      return {
+        ...section,
+        selectedValues: newSelectedValues
+      };
+    });
+  });
+  
   // Event handlers
   onSectionFilterChange(sectionId: string, value: string, selected: boolean): void {
-    this.filterChanged.emit({ sectionId, value, selected });
+    const changeEvent: FilterChangeEvent = { sectionId, value, selected };
+    
+    if (this.isBatchMode()) {
+      // Store pending change
+      const current = this.pendingFilterChanges();
+      // Remove any existing change for this section+value, then add new one
+      const filtered = current.filter(
+        c => !(c.sectionId === sectionId && c.value === value)
+      );
+      this.pendingFilterChanges.set([...filtered, changeEvent]);
+    } else {
+      // Emit immediately (live mode)
+      this.filterChanged.emit(changeEvent);
+    }
   }
   
   onSectionSelectAll(sectionId: string, selectAll: boolean): void {
-    this.selectAllChanged.emit({ sectionId, selectAll });
+    const selectAllEvent: FilterSelectAllEvent = { sectionId, selectAll };
+    
+    if (this.isBatchMode()) {
+      // Store pending change
+      const current = this.pendingSelectAllChanges();
+      // Remove any existing change for this section, then add new one
+      const filtered = current.filter(c => c.sectionId !== sectionId);
+      this.pendingSelectAllChanges.set([...filtered, selectAllEvent]);
+    } else {
+      // Emit immediately (live mode)
+      this.selectAllChanged.emit(selectAllEvent);
+    }
+  }
+  
+  // Apply pending filters in batch mode
+  onApplyFilters(): void {
+    if (!this.isBatchMode()) {
+      return;
+    }
+    
+    const filterChanges = [...this.pendingFilterChanges()];
+    const selectAllChanges = [...this.pendingSelectAllChanges()];
+    
+    // Emit batch event
+    this.filtersApplied.emit({
+      filterChanges,
+      selectAllChanges
+    });
+    
+    // Clear pending changes
+    this.pendingFilterChanges.set([]);
+    this.pendingSelectAllChanges.set([]);
+  }
+  
+  // Cancel pending filters in batch mode
+  onCancelChanges(): void {
+    if (!this.isBatchMode()) {
+      return;
+    }
+    
+    // Clear pending changes
+    this.pendingFilterChanges.set([]);
+    this.pendingSelectAllChanges.set([]);
+    
+    // Emit cancel event
+    this.filtersCancelled.emit();
   }
   
   onChipRemoved(chip: ActiveFilterChip): void {
-    this.chipRemoved.emit(chip);
+    if (this.isBatchMode()) {
+      // In batch mode, treat chip removal as a filter change
+      this.onSectionFilterChange(chip.sectionId, chip.value, false);
+    } else {
+      // In live mode, emit immediately
+      this.chipRemoved.emit(chip);
+    }
   }
   
   onClearAllFilters(): void {
-    this.clearAll.emit();
+    if (this.isBatchMode()) {
+      // In batch mode, clear all pending changes first
+      this.pendingFilterChanges.set([]);
+      this.pendingSelectAllChanges.set([]);
+      // Also emit clearAll to clear the applied filters
+      this.clearAll.emit();
+    } else {
+      // In live mode, emit immediately
+      this.clearAll.emit();
+    }
   }
   
   onMainSearchChange(value: string): void {

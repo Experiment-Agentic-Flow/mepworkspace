@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FilterPanelConfig, FilterChangeEvent, FilterSelectAllEvent, ActiveFilterChip, ActiveFiltersBarComponent, FilterSectionComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterState } from '../../projects-filter/projects-filter.component';
-import { ModusWcDateComponent, ModusWcCollapseComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcDateComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
@@ -12,6 +12,7 @@ import { ModusWcDateComponent, ModusWcCollapseComponent, ModusWcTextInputCompone
     CommonModule,
     ModusWcDateComponent,
     ModusWcCollapseComponent,
+    ModusWcButtonComponent,
     ActiveFiltersBarComponent,
     FilterSectionComponent,
     ModusWcTextInputComponent
@@ -66,11 +67,21 @@ export class ProjectsFilterPanelContentComponent {
         
         this.filterState.set(initialState);
         
-        // Initialize date range if present
+        // Initialize date range if present (validate dates)
         if (state.selectedDueDate && state.selectedDueDate !== 'all') {
           const dates = Array.isArray(state.selectedDueDate) ? state.selectedDueDate : [state.selectedDueDate];
-          if (dates.length >= 1) this.dueDateFrom.set(dates[0]);
-          if (dates.length >= 2) this.dueDateTo.set(dates[1]);
+          if (dates.length >= 1 && dates[0]) {
+            const date1 = new Date(dates[0]);
+            this.dueDateFrom.set(!isNaN(date1.getTime()) ? dates[0] : null);
+          }
+          if (dates.length >= 2 && dates[1]) {
+            const date2 = new Date(dates[1]);
+            this.dueDateTo.set(!isNaN(date2.getTime()) ? dates[1] : null);
+          }
+        } else {
+          // Ensure dates are cleared if no valid date range
+          this.dueDateFrom.set(null);
+          this.dueDateTo.set(null);
         }
       }
     });
@@ -447,19 +458,53 @@ export class ProjectsFilterPanelContentComponent {
   // Date range change handlers
   onDueDateFromChange(event: CustomEvent): void {
     const value = event.detail?.value || event.detail || null;
-    this.dueDateFrom.set(value);
+    // Validate date - if invalid, set to null
+    if (value) {
+      const dateObj = new Date(value);
+      if (isNaN(dateObj.getTime())) {
+        this.dueDateFrom.set(null);
+      } else {
+        this.dueDateFrom.set(value);
+      }
+    } else {
+      this.dueDateFrom.set(null);
+    }
     this.emitFilterChange();
   }
   
   onDueDateToChange(event: CustomEvent): void {
     const value = event.detail?.value || event.detail || null;
-    this.dueDateTo.set(value);
+    // Validate date - if invalid, set to null
+    if (value) {
+      const dateObj = new Date(value);
+      if (isNaN(dateObj.getTime())) {
+        this.dueDateTo.set(null);
+      } else {
+        this.dueDateTo.set(value);
+      }
+    } else {
+      this.dueDateTo.set(null);
+    }
     this.emitFilterChange();
   }
   
-  // Computed: Check if date range filter is active
+  // Clear Due Date range
+  onClearDueDate(): void {
+    this.dueDateFrom.set(null);
+    this.dueDateTo.set(null);
+    this.emitFilterChange();
+  }
+  
+  // Computed: Check if date range filter is active (only valid dates)
   readonly hasDateRangeFilter = computed(() => {
-    return !!(this.dueDateFrom() || this.dueDateTo());
+    const fromDate = this.dueDateFrom();
+    const toDate = this.dueDateTo();
+    
+    // Check if dates exist and are valid
+    const fromValid = fromDate && !isNaN(new Date(fromDate).getTime());
+    const toValid = toDate && !isNaN(new Date(toDate).getTime());
+    
+    return !!(fromValid || toValid);
   });
   
   // Computed: Visible sections based on search (including Due Date)
@@ -536,32 +581,38 @@ export class ProjectsFilterPanelContentComponent {
       });
     });
     
-    // Add date range chips
+    // Add date range chips (only if dates are valid)
     const fromDate = this.dueDateFrom();
     const toDate = this.dueDateTo();
     
     if (fromDate) {
       const fromDateObj = new Date(fromDate);
-      const formattedFrom = fromDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      chips.push({
-        id: 'dueDate-from',
-        sectionId: 'dueDate',
-        value: 'from',
-        displayLabel: `From: ${formattedFrom}`,
-        color: config.chipColors?.['dueDate'] || 'tertiary'
-      });
+      // Only create chip if date is valid
+      if (!isNaN(fromDateObj.getTime())) {
+        const formattedFrom = fromDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        chips.push({
+          id: 'dueDate-from',
+          sectionId: 'dueDate',
+          value: 'from',
+          displayLabel: `From: ${formattedFrom}`,
+          color: config.chipColors?.['dueDate'] || 'tertiary'
+        });
+      }
     }
     
     if (toDate) {
       const toDateObj = new Date(toDate);
-      const formattedTo = toDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      chips.push({
-        id: 'dueDate-to',
-        sectionId: 'dueDate',
-        value: 'to',
-        displayLabel: `To: ${formattedTo}`,
-        color: config.chipColors?.['dueDate'] || 'tertiary'
-      });
+      // Only create chip if date is valid
+      if (!isNaN(toDateObj.getTime())) {
+        const formattedTo = toDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        chips.push({
+          id: 'dueDate-to',
+          sectionId: 'dueDate',
+          value: 'to',
+          displayLabel: `To: ${formattedTo}`,
+          color: config.chipColors?.['dueDate'] || 'tertiary'
+        });
+      }
     }
     
     return chips;

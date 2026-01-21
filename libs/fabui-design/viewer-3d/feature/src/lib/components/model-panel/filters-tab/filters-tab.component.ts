@@ -7,7 +7,8 @@ import {
   FilterSectionConfig,
   FilterChangeEvent,
   FilterSelectAllEvent,
-  ActiveFilterChip as FilterPanelActiveFilterChip
+  ActiveFilterChip as FilterPanelActiveFilterChip,
+  BatchFilterApplyEvent
 } from '@hcworkspace/fabui-design/shared/feature';
 import { 
   ModelFilterState, 
@@ -647,7 +648,7 @@ export class FiltersTabComponent {
         title: 'Discipline',
         options: this.disciplineOptions(),
         selectedValues: state.disciplines,
-        showSearch: this.disciplineOptions().length > 15,
+        showSearch: this.disciplineOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -660,7 +661,7 @@ export class FiltersTabComponent {
         title: 'Category',
         options: this.categoryOptions(),
         selectedValues: state.categories,
-        showSearch: this.categoryOptions().length > 15,
+        showSearch: this.categoryOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -673,7 +674,7 @@ export class FiltersTabComponent {
         title: 'Status',
         options: this.statusOptions(),
         selectedValues: state.statuses,
-        showSearch: this.statusOptions().length > 15,
+        showSearch: this.statusOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -686,7 +687,7 @@ export class FiltersTabComponent {
         title: 'Work Packages',
         options: this.workPackageOptions(),
         selectedValues: this.selectedWorkPackageValues(),
-        showSearch: this.workPackageOptions().length > 15,
+        showSearch: this.workPackageOptions().length > 8,
         expanded: false,
         visible: true,
         unassignedValue: '__unassigned__',
@@ -701,7 +702,7 @@ export class FiltersTabComponent {
         title: 'Assemblies',
         options: this.assemblyOptions(),
         selectedValues: this.selectedAssemblyValues(),
-        showSearch: this.assemblyOptions().length > 15,
+        showSearch: this.assemblyOptions().length > 8,
         expanded: false,
         visible: true,
         unassignedValue: '__unassigned__',
@@ -716,7 +717,7 @@ export class FiltersTabComponent {
         title: 'Floor',
         options: this.floorOptions(),
         selectedValues: state.floors,
-        showSearch: this.floorOptions().length > 15,
+        showSearch: this.floorOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -728,7 +729,7 @@ export class FiltersTabComponent {
         title: 'Area',
         options: this.areaOptions(),
         selectedValues: state.areas,
-        showSearch: this.areaOptions().length > 15,
+        showSearch: this.areaOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -740,7 +741,7 @@ export class FiltersTabComponent {
         title: 'Zone',
         options: this.zoneOptions(),
         selectedValues: state.zones,
-        showSearch: this.zoneOptions().length > 15,
+        showSearch: this.zoneOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -753,7 +754,7 @@ export class FiltersTabComponent {
         title: 'System/Service',
         options: this.systemOptions(),
         selectedValues: state.systems,
-        showSearch: this.systemOptions().length > 15,
+        showSearch: this.systemOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -766,7 +767,7 @@ export class FiltersTabComponent {
         title: 'Material',
         options: this.materialOptions(),
         selectedValues: state.materials,
-        showSearch: this.materialOptions().length > 15,
+        showSearch: this.materialOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -779,7 +780,7 @@ export class FiltersTabComponent {
         title: 'Size',
         options: this.sizeOptions(),
         selectedValues: state.sizes,
-        showSearch: this.sizeOptions().length > 15,
+        showSearch: this.sizeOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -792,7 +793,7 @@ export class FiltersTabComponent {
         title: 'Connection Type',
         options: this.connectionTypeOptions(),
         selectedValues: state.connectionTypes,
-        showSearch: this.connectionTypeOptions().length > 15,
+        showSearch: this.connectionTypeOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -805,7 +806,7 @@ export class FiltersTabComponent {
         title: 'Phase',
         options: this.phaseOptions(),
         selectedValues: state.phases,
-        showSearch: this.phaseOptions().length > 15,
+        showSearch: this.phaseOptions().length > 8,
         expanded: false,
         visible: true
       });
@@ -818,7 +819,7 @@ export class FiltersTabComponent {
         title: 'Spool',
         options: this.spoolOptions(),
         selectedValues: this.selectedSpoolValues(),
-        showSearch: this.spoolOptions().length > 15,
+        showSearch: this.spoolOptions().length > 8,
         expanded: false,
         visible: true,
         unassignedValue: '__unassigned__',
@@ -837,6 +838,9 @@ export class FiltersTabComponent {
       emptyStateMessage: 'No BOM data available',
       emptyStateHint: 'Load models to see filter options',
       filterPresetsStorageKey: '3d-viewer-filter-presets',
+      batchMode: true,
+      applyButtonLabel: 'Apply Filters',
+      cancelButtonLabel: 'Cancel',
       chipColors: {
         'status': 'primary',
         'discipline': 'secondary',
@@ -1490,6 +1494,433 @@ export class FiltersTabComponent {
   
   onFilterPanelClearAll(): void {
     this.onClearAllFilters();
+  }
+  
+  // Batch mode handlers
+  onBatchFiltersApplied(event: BatchFilterApplyEvent): void {
+    // Start with current filter state
+    let newState = { ...this.filterState() };
+    
+    // Process all filter changes first (accumulate them)
+    event.filterChanges.forEach(change => {
+      switch (change.sectionId) {
+        case 'discipline':
+          newState = this.applyDisciplineChange(newState, change.value, change.selected);
+          break;
+        case 'category':
+          newState = this.applyCategoryChange(newState, change.value as BOMCategory, change.selected);
+          break;
+        case 'status':
+          newState = this.applyStatusChange(newState, change.value as BOMItemStatus, change.selected);
+          break;
+        case 'workPackage':
+          newState = this.applyWorkPackageChange(newState, change.value, change.selected);
+          break;
+        case 'assembly':
+          newState = this.applyAssemblyChange(newState, change.value, change.selected);
+          break;
+        case 'floor':
+          newState = this.applyFloorChange(newState, change.value, change.selected);
+          break;
+        case 'area':
+          newState = this.applyAreaChange(newState, change.value, change.selected);
+          break;
+        case 'zone':
+          newState = this.applyZoneChange(newState, change.value, change.selected);
+          break;
+        case 'system':
+          newState = this.applySystemChange(newState, change.value as SystemService, change.selected);
+          break;
+        case 'material':
+          newState = this.applyMaterialChange(newState, change.value as MaterialType, change.selected);
+          break;
+        case 'size':
+          newState = this.applySizeChange(newState, change.value, change.selected);
+          break;
+        case 'connectionType':
+          newState = this.applyConnectionTypeChange(newState, change.value as ConnectionType, change.selected);
+          break;
+        case 'phase':
+          newState = this.applyPhaseChange(newState, change.value, change.selected);
+          break;
+        case 'spool':
+          newState = this.applySpoolChange(newState, change.value, change.selected);
+          break;
+      }
+    });
+    
+    // Process all select all changes
+    event.selectAllChanges.forEach(change => {
+      switch (change.sectionId) {
+        case 'discipline':
+          newState = change.selectAll ? this.applyDisciplineSelectAll(newState) : this.applyDisciplineDeselectAll(newState);
+          break;
+        case 'category':
+          newState = change.selectAll ? this.applyCategorySelectAll(newState) : this.applyCategoryDeselectAll(newState);
+          break;
+        case 'status':
+          newState = change.selectAll ? this.applyStatusSelectAll(newState) : this.applyStatusDeselectAll(newState);
+          break;
+        case 'workPackage':
+          newState = change.selectAll ? this.applyWorkPackageSelectAll(newState) : this.applyWorkPackageDeselectAll(newState);
+          break;
+        case 'assembly':
+          newState = change.selectAll ? this.applyAssemblySelectAll(newState) : this.applyAssemblyDeselectAll(newState);
+          break;
+        case 'floor':
+          newState = change.selectAll ? this.applyFloorSelectAll(newState) : this.applyFloorDeselectAll(newState);
+          break;
+        case 'area':
+          newState = change.selectAll ? this.applyAreaSelectAll(newState) : this.applyAreaDeselectAll(newState);
+          break;
+        case 'zone':
+          newState = change.selectAll ? this.applyZoneSelectAll(newState) : this.applyZoneDeselectAll(newState);
+          break;
+        case 'system':
+          newState = change.selectAll ? this.applySystemSelectAll(newState) : this.applySystemDeselectAll(newState);
+          break;
+        case 'material':
+          newState = change.selectAll ? this.applyMaterialSelectAll(newState) : this.applyMaterialDeselectAll(newState);
+          break;
+        case 'size':
+          newState = change.selectAll ? this.applySizeSelectAll(newState) : this.applySizeDeselectAll(newState);
+          break;
+        case 'connectionType':
+          newState = change.selectAll ? this.applyConnectionTypeSelectAll(newState) : this.applyConnectionTypeDeselectAll(newState);
+          break;
+        case 'phase':
+          newState = change.selectAll ? this.applyPhaseSelectAll(newState) : this.applyPhaseDeselectAll(newState);
+          break;
+        case 'spool':
+          newState = change.selectAll ? this.applySpoolSelectAll(newState) : this.applySpoolDeselectAll(newState);
+          break;
+      }
+    });
+    
+    // Emit the final accumulated state once
+    this.filterChanged.emit(newState);
+  }
+  
+  // Helper methods that return new state instead of emitting
+  private applyDisciplineChange(state: ModelFilterState, value: string, selected: boolean): ModelFilterState {
+    const discipline = value as Discipline;
+    const linkedCategories = DISCIPLINE_CATEGORIES[discipline];
+    
+    if (selected) {
+      const newDisciplines = [...state.disciplines, discipline];
+      const newCategories = [...new Set([...state.categories, ...linkedCategories])];
+      return {
+        ...state,
+        disciplines: newDisciplines,
+        categories: newCategories
+      };
+    } else {
+      const newDisciplines = state.disciplines.filter(d => d !== discipline);
+      const categoriesToKeep = state.categories.filter(cat => {
+        return newDisciplines.some(d => DISCIPLINE_CATEGORIES[d].includes(cat));
+      });
+      return {
+        ...state,
+        disciplines: newDisciplines,
+        categories: categoriesToKeep
+      };
+    }
+  }
+  
+  private applyCategoryChange(state: ModelFilterState, category: BOMCategory, selected: boolean): ModelFilterState {
+    if (selected) {
+      const newCategories = [...new Set([...state.categories, category])];
+      return { ...state, categories: newCategories };
+    } else {
+      const newCategories = state.categories.filter(c => c !== category);
+      const disciplinesToKeep = state.disciplines.filter(d => {
+        const linkedCats = DISCIPLINE_CATEGORIES[d];
+        return linkedCats.some(cat => newCategories.includes(cat));
+      });
+      return {
+        ...state,
+        categories: newCategories,
+        disciplines: disciplinesToKeep
+      };
+    }
+  }
+  
+  private applyStatusChange(state: ModelFilterState, status: BOMItemStatus, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, statuses: [...new Set([...state.statuses, status])] };
+    } else {
+      return { ...state, statuses: state.statuses.filter(s => s !== status) };
+    }
+  }
+  
+  private applyWorkPackageChange(state: ModelFilterState, wpId: string, selected: boolean): ModelFilterState {
+    if (wpId === '__unassigned__') {
+      return { ...state, includeUnassignedWorkPackage: selected };
+    } else {
+      if (selected) {
+        return { ...state, workPackages: [...new Set([...state.workPackages, wpId])] };
+      } else {
+        return { ...state, workPackages: state.workPackages.filter(wp => wp !== wpId) };
+      }
+    }
+  }
+  
+  private applyAssemblyChange(state: ModelFilterState, assyId: string, selected: boolean): ModelFilterState {
+    if (assyId === '__unassigned__') {
+      return { ...state, includeUnassignedAssembly: selected };
+    } else {
+      if (selected) {
+        return { ...state, assemblies: [...new Set([...state.assemblies, assyId])] };
+      } else {
+        return { ...state, assemblies: state.assemblies.filter(assy => assy !== assyId) };
+      }
+    }
+  }
+  
+  private applyFloorChange(state: ModelFilterState, floor: string, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, floors: [...new Set([...state.floors, floor])] };
+    } else {
+      return { ...state, floors: state.floors.filter(f => f !== floor) };
+    }
+  }
+  
+  private applyAreaChange(state: ModelFilterState, area: string, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, areas: [...new Set([...state.areas, area])] };
+    } else {
+      return { ...state, areas: state.areas.filter(a => a !== area) };
+    }
+  }
+  
+  private applyZoneChange(state: ModelFilterState, zone: string, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, zones: [...new Set([...state.zones, zone])] };
+    } else {
+      return { ...state, zones: state.zones.filter(z => z !== zone) };
+    }
+  }
+  
+  private applySystemChange(state: ModelFilterState, system: SystemService, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, systems: [...new Set([...state.systems, system])] };
+    } else {
+      return { ...state, systems: state.systems.filter(s => s !== system) };
+    }
+  }
+  
+  private applyMaterialChange(state: ModelFilterState, material: MaterialType, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, materials: [...new Set([...state.materials, material])] };
+    } else {
+      return { ...state, materials: state.materials.filter(m => m !== material) };
+    }
+  }
+  
+  private applySizeChange(state: ModelFilterState, size: string, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, sizes: [...new Set([...state.sizes, size])] };
+    } else {
+      return { ...state, sizes: state.sizes.filter(s => s !== size) };
+    }
+  }
+  
+  private applyConnectionTypeChange(state: ModelFilterState, connectionType: ConnectionType, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, connectionTypes: [...new Set([...state.connectionTypes, connectionType])] };
+    } else {
+      return { ...state, connectionTypes: state.connectionTypes.filter(ct => ct !== connectionType) };
+    }
+  }
+  
+  private applyPhaseChange(state: ModelFilterState, phase: string, selected: boolean): ModelFilterState {
+    if (selected) {
+      return { ...state, phases: [...new Set([...state.phases, phase])] };
+    } else {
+      return { ...state, phases: state.phases.filter(p => p !== phase) };
+    }
+  }
+  
+  private applySpoolChange(state: ModelFilterState, spool: string, selected: boolean): ModelFilterState {
+    if (spool === '__unassigned__') {
+      return { ...state, includeUnassignedSpool: selected };
+    } else {
+      if (selected) {
+        return { ...state, spools: [...new Set([...state.spools, spool])] };
+      } else {
+        return { ...state, spools: state.spools.filter(s => s !== spool) };
+      }
+    }
+  }
+  
+  // Select All helpers
+  private applyDisciplineSelectAll(state: ModelFilterState): ModelFilterState {
+    const allLinkedCategories: BOMCategory[] = [];
+    ALL_DISCIPLINES.forEach(d => {
+      allLinkedCategories.push(...DISCIPLINE_CATEGORIES[d]);
+    });
+    return {
+      ...state,
+      disciplines: [...ALL_DISCIPLINES],
+      categories: [...new Set([...state.categories, ...allLinkedCategories])]
+    };
+  }
+  
+  private applyDisciplineDeselectAll(state: ModelFilterState): ModelFilterState {
+    const remainingCategories = state.categories.filter(cat => {
+      return !ALL_DISCIPLINES.some(d => DISCIPLINE_CATEGORIES[d].includes(cat));
+    });
+    return {
+      ...state,
+      disciplines: [],
+      categories: remainingCategories
+    };
+  }
+  
+  private applyCategorySelectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, categories: [...ALL_CATEGORIES] };
+  }
+  
+  private applyCategoryDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, categories: [], disciplines: [] };
+  }
+  
+  private applyStatusSelectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, statuses: [...ALL_STATUSES] };
+  }
+  
+  private applyStatusDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, statuses: [] };
+  }
+  
+  private applyWorkPackageSelectAll(state: ModelFilterState): ModelFilterState {
+    const allWpIds = this.workPackageOptions().map(opt => opt.value);
+    return {
+      ...state,
+      workPackages: allWpIds.filter(id => id !== '__unassigned__'),
+      includeUnassignedWorkPackage: allWpIds.includes('__unassigned__')
+    };
+  }
+  
+  private applyWorkPackageDeselectAll(state: ModelFilterState): ModelFilterState {
+    return {
+      ...state,
+      workPackages: [],
+      includeUnassignedWorkPackage: false
+    };
+  }
+  
+  private applyAssemblySelectAll(state: ModelFilterState): ModelFilterState {
+    const allAssyIds = this.assemblyOptions().map(opt => opt.value);
+    return {
+      ...state,
+      assemblies: allAssyIds.filter(id => id !== '__unassigned__'),
+      includeUnassignedAssembly: allAssyIds.includes('__unassigned__')
+    };
+  }
+  
+  private applyAssemblyDeselectAll(state: ModelFilterState): ModelFilterState {
+    return {
+      ...state,
+      assemblies: [],
+      includeUnassignedAssembly: false
+    };
+  }
+  
+  private applyFloorSelectAll(state: ModelFilterState): ModelFilterState {
+    const allFloors = this.floorOptions().map(opt => opt.value);
+    return { ...state, floors: allFloors };
+  }
+  
+  private applyFloorDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, floors: [] };
+  }
+  
+  private applyAreaSelectAll(state: ModelFilterState): ModelFilterState {
+    const allAreas = this.areaOptions().map(opt => opt.value);
+    return { ...state, areas: allAreas };
+  }
+  
+  private applyAreaDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, areas: [] };
+  }
+  
+  private applyZoneSelectAll(state: ModelFilterState): ModelFilterState {
+    const allZones = this.zoneOptions().map(opt => opt.value);
+    return { ...state, zones: allZones };
+  }
+  
+  private applyZoneDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, zones: [] };
+  }
+  
+  private applySystemSelectAll(state: ModelFilterState): ModelFilterState {
+    const allSystems = this.systemOptions().map(opt => opt.value as SystemService);
+    return { ...state, systems: allSystems };
+  }
+  
+  private applySystemDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, systems: [] };
+  }
+  
+  private applyMaterialSelectAll(state: ModelFilterState): ModelFilterState {
+    const allMaterials = this.materialOptions().map(opt => opt.value as MaterialType);
+    return { ...state, materials: allMaterials };
+  }
+  
+  private applyMaterialDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, materials: [] };
+  }
+  
+  private applySizeSelectAll(state: ModelFilterState): ModelFilterState {
+    const allSizes = this.sizeOptions().map(opt => opt.value);
+    return { ...state, sizes: allSizes };
+  }
+  
+  private applySizeDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, sizes: [] };
+  }
+  
+  private applyConnectionTypeSelectAll(state: ModelFilterState): ModelFilterState {
+    const allConnectionTypes = this.connectionTypeOptions().map(opt => opt.value as ConnectionType);
+    return { ...state, connectionTypes: allConnectionTypes };
+  }
+  
+  private applyConnectionTypeDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, connectionTypes: [] };
+  }
+  
+  private applyPhaseSelectAll(state: ModelFilterState): ModelFilterState {
+    const allPhases = this.phaseOptions().map(opt => opt.value);
+    return { ...state, phases: allPhases };
+  }
+  
+  private applyPhaseDeselectAll(state: ModelFilterState): ModelFilterState {
+    return { ...state, phases: [] };
+  }
+  
+  private applySpoolSelectAll(state: ModelFilterState): ModelFilterState {
+    const allSpools = this.spoolOptions()
+      .filter(opt => opt.value !== '__unassigned__')
+      .map(opt => opt.value);
+    return {
+      ...state,
+      spools: allSpools,
+      includeUnassignedSpool: true
+    };
+  }
+  
+  private applySpoolDeselectAll(state: ModelFilterState): ModelFilterState {
+    return {
+      ...state,
+      spools: [],
+      includeUnassignedSpool: false
+    };
+  }
+  
+  onBatchFiltersCancelled(): void {
+    // When cancelled, reset to current filter state (no changes applied)
+    // The component will handle clearing pending changes internally
   }
   
   // Active filter chip removal (legacy - kept for compatibility)
