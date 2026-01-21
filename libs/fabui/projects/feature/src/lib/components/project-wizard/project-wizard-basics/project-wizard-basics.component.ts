@@ -9,7 +9,7 @@ import {
 	Validators,
 } from '@angular/forms';
 import { Project, ProjectPriority, ProjectStatus, TDateISO } from '@hcworkspace/fabui/projects/models';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
 type BasicsFormGroup = FormGroup<{
@@ -48,6 +48,7 @@ export class ProjectWizardBasicsComponent {
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
+	private readonly translocoService = inject(TranslocoService);
 
 	readonly statuses = Object.values(ProjectStatus);
 	readonly priorities = Object.values(ProjectPriority);
@@ -108,27 +109,27 @@ export class ProjectWizardBasicsComponent {
 	statusLabel(status: ProjectStatus): string {
 		switch (status) {
 			case ProjectStatus.Active:
-				return 'Active';
+				return this.translocoService.translate('projects.status.ACTIVE');
 			case ProjectStatus.OnHold:
-				return 'On Hold';
+				return this.translocoService.translate('projects.status.ON_HOLD');
 			case ProjectStatus.Completed:
-				return 'Completed';
+				return this.translocoService.translate('projects.status.COMPLETED');
 			case ProjectStatus.Planning:
 			default:
-				return 'Planning';
+				return this.translocoService.translate('projects.status.PLANNING');
 		}
 	}
 
 	priorityLabel(priority: ProjectPriority): string {
 		switch (priority) {
 			case ProjectPriority.Low:
-				return 'Low';
+				return this.translocoService.translate('projects.priority.LOW');
 			case ProjectPriority.Medium:
-				return 'Medium';
+				return this.translocoService.translate('projects.priority.MEDIUM');
 			case ProjectPriority.High:
-				return 'High';
+				return this.translocoService.translate('projects.priority.HIGH');
 			case ProjectPriority.Critical:
-				return 'Critical';
+				return this.translocoService.translate('projects.priority.CRITICAL');
 			default:
 				return priority;
 		}

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectWizardContactsComponent } from './project-wizard-contacts.component';
 import { Project } from '@hcworkspace/fabui/projects/models';
 
@@ -7,7 +8,16 @@ const BASE_PROJECT: Partial<Project> = Object.freeze({});
 describe('ProjectWizardContactsComponent', () => {
   async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
     await TestBed.configureTestingModule({
-      imports: [ProjectWizardContactsComponent],
+      imports: [
+        ProjectWizardContactsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': {} },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProjectWizardContactsComponent);

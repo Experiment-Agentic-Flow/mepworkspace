@@ -9,7 +9,6 @@ describe('ApiErrorsComponent', () => {
   let component: ApiErrorsComponent;
   let fixture: ComponentFixture<ApiErrorsComponent>;
   let mockDataAccessFacade: Partial<DataAccessFacade>;
-  let mockTranslocoService: Partial<TranslocoService>;
   let mockLogger: Partial<Logger>;
   let apiErrorsSignal: any;
 
@@ -22,10 +21,6 @@ describe('ApiErrorsComponent', () => {
       clearApiErrors: jest.fn(),
     };
 
-    mockTranslocoService = {
-      translate: jest.fn(),
-      selectTranslate: jest.fn(),
-    };
     mockLogger = {
       error: jest.fn(),
       warn: jest.fn(),

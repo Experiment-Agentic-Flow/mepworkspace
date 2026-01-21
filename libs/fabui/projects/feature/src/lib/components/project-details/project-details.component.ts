@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { findProjectById, ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectFile, WorkPackage } from '@hcworkspace/fabui/projects/models';
 import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 
@@ -54,19 +54,19 @@ export class ProjectDetailsComponent implements OnInit {
   teamMembers = computed(() => this.project()?.teamSize || 0);
 
   // Project metadata
-  projectManager = computed(() => this.project()?.projectManager || 'Unassigned');
-  foreman = computed(() => this.project()?.foreman || 'Unassigned');
+  projectManager = computed(() => this.project()?.projectManager || this.translocoService.translate('projects.common.unassigned'));
+  foreman = computed(() => this.project()?.foreman || this.translocoService.translate('projects.common.unassigned'));
   priority = computed(() => this.project()?.priority || 'medium');
 
   // Dates
   createdDate = computed(() => {
     const date = this.project()?.createdAt || this.project()?.startDate;
-    return date ? this.formatDate(date) : 'Not available';
+    return date ? this.formatDate(date) : this.translocoService.translate('projects.common.notAvailable');
   });
 
   lastModifiedDate = computed(() => {
     const date = this.project()?.lastModifiedAt;
-    return date ? this.formatDate(date) : 'Not available';
+    return date ? this.formatDate(date) : this.translocoService.translate('projects.common.notAvailable');
   });
 
   // Project tags
@@ -75,6 +75,7 @@ export class ProjectDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly projectsFacade = inject(ProjectsFacade);
+  private readonly translocoService = inject(TranslocoService);
 
   constructor() {
     // Get projectId from route IMMEDIATELY in constructor
@@ -90,7 +91,7 @@ export class ProjectDetailsComponent implements OnInit {
 
     // Subscribe to error state
     this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((error) => {
-      this.error.set(error ? 'Failed to load project data' : null);
+      this.error.set(error ? this.translocoService.translate('projects.common.failedToLoadProjectData') : null);
     });
 
     // Subscribe to projects to get project details by Id
@@ -102,7 +103,7 @@ export class ProjectDetailsComponent implements OnInit {
         this.project.set(foundProject || null);
 
         if (!foundProject) {
-          this.error.set(`Project "${currentId}" not found`);
+          this.error.set(this.translocoService.translate('projects.common.projectNotFound', { projectId: currentId }));
         }
       }
     });
@@ -111,7 +112,7 @@ export class ProjectDetailsComponent implements OnInit {
   ngOnInit(): void {
     const projectId = this.route.snapshot.paramMap.get('projectId');
     if (!projectId) {
-      this.error.set('No project specified');
+      this.error.set(this.translocoService.translate('projects.common.noProjectSpecified'));
       return;
     }
     this.projectId.set(projectId);
@@ -124,6 +125,6 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   formatDate(date: string | Date): string {
-    return formatDateShortMonth(date);
+    return formatDateShortMonth(date, (key: string) => this.translocoService.translate(key));
   }
 }

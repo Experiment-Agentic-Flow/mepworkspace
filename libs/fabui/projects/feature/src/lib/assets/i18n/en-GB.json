@@ -18,6 +18,72 @@
   "newProject": "New Project",
   "noProjects": "No projects",
   "noProjectsMessage": "No projects found",
+  "picklists": {
+    "selectPlaceholder": "Please select",
+    "selectTypePlaceholder": "Select type",
+    "locationRegion": {
+      "northamerica": "North America",
+      "europe": "Europe",
+      "asia": "Asia",
+      "australia": "Australia",
+      "southamerica": "South America",
+      "africa": "Africa"
+    },
+    "projectType": {
+      "mechanical": "Mechanical",
+      "hvac": "HVAC",
+      "plumbing": "Plumbing",
+      "electrical": "Electrical",
+      "fire-protection": "Fire Protection",
+      "pipe": "Pipe",
+      "sprinkler": "Sprinkler",
+      "sheet-metal": "Sheet Metal",
+      "residential": "Residential",
+      "commercial": "Commercial",
+      "structural": "Structural",
+      "industrial": "Industrial",
+      "infrastructure": "Infrastructure",
+      "ductwork": "Ductwork"
+
+
+    },
+    "buildingType": {
+      "commercial": "Commercial",
+      "industrial": "Industrial",
+      "residential": "Residential",
+      "infrastructure": "Infrastructure"
+    },
+    "sortOptions": {
+      "name": "Project Name",
+      "number": "Project Number",
+      "duedate": "Due Date",
+      "projecttype": "Project Type"
+    }
+  },
+  "status": {
+    "all": "All Status",
+    "unknown": "Unknown",
+    "ACTIVE": "Active",
+    "COMPLETED": "Completed",
+    "ON_HOLD": "On Hold",
+    "PLANNING": "Planning"
+  },
+  "priority": {
+    "all": "All Priority",
+    "CRITICAL": "Critical",
+    "HIGH": "High",
+    "MEDIUM": "Medium",
+    "LOW": "Low"
+  },
+  "common": {
+    "unassigned": "Unassigned",
+    "notAvailable": "Not available",
+    "na": "N/A",
+    "loadingProjects": "Loading projects...",
+    "failedToLoadProjectData": "Failed to load project data",
+    "projectNotFound": "Project \"{{projectId}}\" not found",
+    "noProjectSpecified": "No project specified"
+  },
   "quickCreate": "Quick Create",
   "searchProjects": "Search projects...",
   "showingProjects": "Showing {{ filteredCount }} of {{ totalProjects }} projects",
@@ -38,7 +104,7 @@
     "tags": "Tags",
     "teamMembers": "Team Members",
     "workPackages": "Work Packages"
-  },
+   },
   "sortBy": "Sort by",
   "subtitle": "Manage your fabrication projects and track progress",
   "tableTitle": "Project",

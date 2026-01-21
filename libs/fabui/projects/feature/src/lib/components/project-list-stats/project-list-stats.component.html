@@ -16,7 +16,7 @@
   </div>
 } @else {
   <!-- Actual Stats Cards -->
-  <div class="stats-grid" *transloco="let t; read: 'projects'">
+  <div class="stats-grid">
     <div class="stat-card-wrapper">
       <div class="stat-card">
         <div class="stat-icon active">
@@ -24,7 +24,7 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ activeProjectsCount() }}</div>
-          <div class="stat-label">{{ t('activeProjects') }}</div>
+          <div class="stat-label">{{ 'projects.activeProjects' | transloco }}</div>
         </div>
       </div>
     </div>
@@ -36,7 +36,7 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ totalProjects() * 12 }}</div>
-          <div class="stat-label">{{ t('totalAssemblies') }}</div>
+          <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
         </div>
       </div>
     </div>
@@ -48,7 +48,7 @@
         </div>
         <div class="stat-content">
           <div class="stat-value">{{ averageCompletion() }}%</div>
-          <div class="stat-label">{{ t('avgCompletion') }}</div>
+          <div class="stat-label">{{ 'projects.avgCompletion' | transloco }}</div>
         </div>
       </div>
     </div>

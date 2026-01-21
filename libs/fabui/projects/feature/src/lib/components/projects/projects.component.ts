@@ -204,17 +204,31 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(takeUntilDestroyed())
       .subscribe(({ locationRegionPicklist, projectTypePicklist, projectSortPicklist, buildingTypePicklist }) => {
         this.locationOptions = [
-          { value: '', label: 'Please select' },
-          ...locationRegionPicklist.map((item) => ({ value: item.key, label: item.value })),
+          { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
+          ...locationRegionPicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.locationRegion.${item.key}`)
+          })),
         ];
         this.projectTypeSelectOptions = [
-          { value: '', label: 'Please select' },
-          ...projectTypePicklist.map((item) => ({ value: item.key, label: item.value })),
+          { value: '', label: ''},
+          ...projectTypePicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`)
+          })),
         ];
-        this.sortOptions = [...projectSortPicklist.map((item) => ({ value: item.key, label: item.value }))];
+        this.sortOptions = [
+          ...projectSortPicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.sortOptions.${item.key}`)
+          }))
+        ];
         this.buildingTypeOptions = [
-          { value: '', label: 'Select type' },
-          ...buildingTypePicklist.map((item) => ({ value: item.key, label: item.value })),
+          { value: '', label: '' },
+          ...buildingTypePicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`)
+          })),
         ];
       });
 
@@ -532,34 +546,34 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getStatusLabel(status: string | ProjectStatus): string {
-    if (status === 'all') return 'All Status';
-    if (!status) return 'Unknown';
+    if (status === 'all') return this.translocoService.translate('projects.status.all');
+    if (!status) return this.translocoService.translate('projects.status.unknown');
 
     switch (status) {
       case ProjectStatus.Active:
-        return 'Active';
+        return this.translocoService.translate('projects.status.ACTIVE');
       case ProjectStatus.Completed:
-        return 'Completed';
+        return this.translocoService.translate('projects.status.COMPLETED');
       case ProjectStatus.OnHold:
-        return 'On Hold';
+        return this.translocoService.translate('projects.status.ON_HOLD');
       case ProjectStatus.Planning:
-        return 'Planning';
+        return this.translocoService.translate('projects.status.PLANNING');
       default:
-        return status || 'Unknown';
+        return status || this.translocoService.translate('projects.status.unknown');
     }
   }
 
   getPriorityLabel(priority: string | ProjectPriority): string {
-    if (priority === 'all') return 'All Priority';
+    if (priority === 'all') return this.translocoService.translate('projects.priority.all');
     switch (priority) {
       case ProjectPriority.Critical:
-        return 'Critical';
+        return this.translocoService.translate('projects.priority.CRITICAL');
       case ProjectPriority.High:
-        return 'High';
+        return this.translocoService.translate('projects.priority.HIGH');
       case ProjectPriority.Medium:
-        return 'Medium';
+        return this.translocoService.translate('projects.priority.MEDIUM');
       case ProjectPriority.Low:
-        return 'Low';
+        return this.translocoService.translate('projects.priority.LOW');
       default:
         return priority;
     }
