@@ -10,6 +10,7 @@ import {
   StateService,
   SummaryFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { SummaryGridQuotesService } from './services/summary-grid-quotes.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -122,6 +123,10 @@ describe('SummaryGridComponent', () => {
 
     const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
       getDataSourceConfiguration: () => <any>{},
+    });
+
+    const summaryGridQuotesServiceStub = MockService(SummaryGridQuotesService, {
+      initializeNewQuoteModel: () => EMPTY,
       createAndSendQuote: () => EMPTY,
     });
 
@@ -197,6 +202,7 @@ describe('SummaryGridComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+        { provide: SummaryGridQuotesService, useFactory: () => summaryGridQuotesServiceStub },
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
@@ -2634,6 +2640,19 @@ describe('SummaryGridComponent', () => {
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+
+      const summaryGridQuotesService = TestBed.inject(SummaryGridQuotesService);
+      summaryGridQuotesService.initializeNewQuoteModel = jest.fn().mockReturnValue(
+        of(<MantaEmailRequestModel>{
+          subject: '',
+          fromName: 'name',
+          fromAddress: 'test@example.com',
+          vendors: [{ vendorName: '', vendorEmail: '' }],
+          htmlContent: null,
+          attachments: [],
+        })
+      );
+
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -2720,33 +2739,8 @@ describe('SummaryGridComponent', () => {
           });
         });
         it('should reload grid after create and send quote is success', () => {
-          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
-            if (
-              JSON.stringify(args) ===
-              JSON.stringify({
-                attachments: [],
-                customerName: 'Account Name',
-                isSplitPriceLabourUnitEnabled: true,
-                estimateId: 'estimate-id-1',
-                estimateLineItemIds: ['1', '2'],
-                estimateName: 'estimate-name-1',
-                estimateNumber: 'estimate-id-id-1',
-                fromAddress: 'From Address',
-                fromName: 'From Name',
-                htmlContent: 'Html Content',
-                quoteName: 'quote 1',
-                suppliers: [
-                  {
-                    supplierName: 'supplier 1',
-                    supplierEmail: 'test1@example.com',
-                  },
-                ],
-              })
-            ) {
-              return of('');
-            }
-          });
+          const summaryGridQuotesService = TestBed.inject(SummaryGridQuotesService);
+          jest.spyOn(summaryGridQuotesService, 'createAndSendQuote').mockReturnValue(of(''));
           const toastService = TestBed.inject(MepToastService);
           jest.spyOn(toastService, 'success');
           const translocoService = TestBed.inject(TranslocoService);
@@ -2779,33 +2773,8 @@ describe('SummaryGridComponent', () => {
         });
 
         it('should show error message after create and send quote is failure', () => {
-          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
-            if (
-              JSON.stringify(args) ===
-              JSON.stringify({
-                attachments: [],
-                customerName: 'Account Name',
-                isSplitPriceLabourUnitEnabled: true,
-                estimateId: 'estimate-id-1',
-                estimateLineItemIds: ['1', '2'],
-                estimateName: 'estimate-name-1',
-                estimateNumber: 'estimate-id-id-1',
-                fromAddress: 'From Address',
-                fromName: 'From Name',
-                htmlContent: 'Html Content',
-                quoteName: 'quote 1',
-                suppliers: [
-                  {
-                    supplierName: 'supplier 1',
-                    supplierEmail: 'test1@example.com',
-                  },
-                ],
-              })
-            ) {
-              return throwError('error');
-            }
-          });
+          const summaryGridQuotesService = TestBed.inject(SummaryGridQuotesService);
+          jest.spyOn(summaryGridQuotesService, 'createAndSendQuote').mockReturnValue(throwError(() => new Error('error')));
           const toastService = TestBed.inject(MepToastService);
           jest.spyOn(toastService, 'error');
           const translocoService = TestBed.inject(TranslocoService);

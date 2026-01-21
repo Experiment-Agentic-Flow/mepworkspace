@@ -70,6 +70,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { SummaryGridQuotesService } from './services/summary-grid-quotes.service';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -90,6 +91,7 @@ export const summaryGrid_dontShowGroupEditWarning = 'summaryGrid_dontShowGroupEd
     SummaryGridNaMechanicalConfig,
     SummaryGridUkConfig,
     SummaryGridColumnDefinition,
+    SummaryGridQuotesService
   ],
   standalone: false,
 })
@@ -183,7 +185,8 @@ export class SummaryGridComponent implements OnInit {
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
     private readonly dialogService: MepDialogService,
-    private readonly userSettingsApi: UserSettingsApi
+    private readonly userSettingsApi: UserSettingsApi,
+    private summaryGridQuotesService: SummaryGridQuotesService,
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => (this.estimate = estimate));
   }
@@ -442,7 +445,11 @@ export class SummaryGridComponent implements OnInit {
       event.component.cancelEditData();
     }
 
-    if (event.dataField === 'netPrice' && event.row?.data?.isDesignation && !this.isEditableDesignation(event.row?.data)) {
+    if (
+      event.dataField === 'netPrice' &&
+      event.row?.data?.isDesignation &&
+      !this.isEditableDesignation(event.row?.data)
+    ) {
       event.component.cancelEditData();
     }
 
@@ -458,7 +465,7 @@ export class SummaryGridComponent implements OnInit {
 
   private isEditableDesignation = (data) => {
     return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
-  }
+  };
 
   private onOptionChanged = (event) => {
     if (event.fullName.match(/columns\[\d+].sortOrder/)) {
@@ -883,40 +890,15 @@ export class SummaryGridComponent implements OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.customer$, this.stateService.selectedEstimate$])
-      .pipe(
-        take(1),
-        map(([customer, estimate]) => {
-          const createQuoteModel: QuoteCreateRequestModel = {
-            attachments: sendQuoteModel.attachments,
-            customerName: customer.accountName,
-            isSplitPriceLabourUnitEnabled: true,
-            estimateId: estimate.id,
-            estimateLineItemIds: itemIds,
-            estimateName: estimate.name,
-            estimateNumber: estimate.estimateid,
-            fromAddress: sendQuoteModel.fromAddress,
-            fromName: sendQuoteModel.fromName,
-            htmlContent: sendQuoteModel.htmlContent,
-            quoteName: sendQuoteModel.subject,
-            suppliers: sendQuoteModel.vendors.map((vendor) => ({
-              supplierName: vendor.vendorName,
-              supplierEmail: vendor.vendorEmail,
-            })),
-          };
-          return createQuoteModel;
-        }),
-        concatMap((quoteCreateRequest) => this.estimateLineItemSummaryService.createAndSendQuote(quoteCreateRequest))
-      )
-      .subscribe({
-        next: () => {
-          this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
-          this.reloadGridData();
-        },
-        error: () => {
-          this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
-        },
-      });
+    this.summaryGridQuotesService.createAndSendQuote(itemIds, sendQuoteModel).subscribe({
+      next: () => {
+        this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+        this.reloadGridData();
+      },
+      error: () => {
+        this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+      },
+    });
 
     this.toggleQuotePanelVisible(false);
   }
@@ -926,23 +908,9 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private initializeNewQuoteModel() {
-    this.stateService.sessionToken$
-      .pipe(
-        take(1),
-        map((user) => {
-          return <MantaEmailRequestModel>{
-            subject: '',
-            fromName: user.name,
-            fromAddress: user.email,
-            vendors: [{ vendorName: '', vendorEmail: '' }],
-            htmlContent: null,
-            attachments: [],
-          };
-        })
-      )
-      .subscribe((quoteModel) => {
-        this.newQuoteModel = quoteModel;
-      });
+    this.summaryGridQuotesService.initializeNewQuoteModel().subscribe((quoteModel) => {
+      this.newQuoteModel = quoteModel;
+    });
   }
 
   onContactsPanelFormChanged(event) {
