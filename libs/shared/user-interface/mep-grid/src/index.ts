@@ -35,6 +35,8 @@ export {
   createCustomLoad,
   createLocalStorageSave,
   createLocalStorageLoad,
+} from './lib/utils/state-storing-helpers';
+export type {
   GridStateStoringOptions,
   GridLocalStorageOptions,
 } from './lib/utils/state-storing-helpers';
