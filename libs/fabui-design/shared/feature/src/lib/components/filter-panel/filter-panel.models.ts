@@ -131,6 +131,9 @@ export interface FilterPanelConfig {
   /** Custom display label formatter by section ID */
   labelFormatters?: Record<string, (value: string) => string>;
   
+  /** Optional active filter chips to display (overrides computed chips from selectedValues) */
+  activeChips?: ActiveFilterChip[];
+  
   /** Quick filter buttons to display */
   quickFilters?: Array<{ id: string; label: string; icon?: string }>;
   
