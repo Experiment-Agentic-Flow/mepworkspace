@@ -24,6 +24,7 @@ describe('BranchSearchComponent', () => {
     failureSubject = new Subject();
 
     stateServiceStub = {
+      resetSearchResultsCache: jest.fn(),
       searchDistributorBranches: jest.fn(),
       isSearchDistributorBranchesFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
@@ -263,6 +264,7 @@ describe('BranchSearchComponent', () => {
 
     statusControl?.setValue(StatusEnum.Active);
     branchTypeControl?.setValue(HierarchyLevelEnum.Branch);
+    component.branchSearchGrid = { isLoading: true } as any;
 
     component.onSearchClick();
 
@@ -277,9 +279,10 @@ describe('BranchSearchComponent', () => {
   });
 
   it('should set showToast to true when search fails', () => {
+    component.branchSearchGrid = { isLoading: true } as any;
     component.showToast = false;
-    component.onSearchClick();
 
+    component.onSearchClick();
     failureSubject.next(true);
 
     expect(component.showToast).toBe(true);

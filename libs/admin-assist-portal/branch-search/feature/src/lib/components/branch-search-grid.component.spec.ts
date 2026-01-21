@@ -3,7 +3,7 @@ import { BranchSearchGridComponent } from './branch-search-grid.component';
 import { StateService } from '../application-services/state.service';
 import { BranchSearchGridConfig } from './configuration/branch-search-grid-config';
 import { BranchSearchTranslocoLoadService } from '../services/branch-search-transloco-load.service';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -153,18 +153,18 @@ describe('BranchSearchGridComponent', () => {
         onOptionChanged: null as any,
         stateStoring: { storageKey: 'test' } 
       };
-      mockGridConfig.getGridOptions.mockReturnValue(mockOptions)    ;
+      mockGridConfig.getGridOptions.mockReturnValue(mockOptions);
 
-      const onOptionChangedSpy = jest.spyOn(component, 'onOptionChanged')   ;
+      const onOptionChangedSpy = jest.spyOn(component, 'onOptionChanged');
 
-      component.setupGridOptions()    ;
+      component.setupGridOptions();
 
-      expect(component.gridOptions).toBe(mockOptions)   ;
+      expect(component.gridOptions).toBe(mockOptions);
 
-      expect(typeof component.gridOptions.onOptionChanged).toBe('function')   ;
+      expect(typeof component.gridOptions.onOptionChanged).toBe('function');
 
       const dummyEvent = { name: 'test' } as any;
-      component.gridOptions.onOptionChanged(dummyEvent)   ;
+      component.gridOptions.onOptionChanged(dummyEvent);
 
       expect(onOptionChangedSpy).toHaveBeenCalledWith(dummyEvent);
     });
@@ -208,7 +208,36 @@ describe('BranchSearchGridComponent', () => {
           })
         })
       );
-  });
+    });
+
+    it('should set default sorting when no column is explicitly sorted (else branch)', () => {
+      const mockCachedRequest = { filter: 'some-filter' };
+      const mockEvent = {
+        name: 'sortOrder',
+        component: {
+          getVisibleColumns: jest.fn().mockReturnValue([
+            { dataField: 'name', sortOrder: undefined } 
+          ])
+        }
+      };
+    
+      (mockStateService.companySearchRequest$ as any) = of(mockCachedRequest);
+
+      const searchSpy = jest.spyOn(mockStateService, 'searchDistributorBranches');
+      const setupDataSourceSpy = jest.spyOn(component as any, 'setupDataSource');
+    
+      component.onOptionChanged(mockEvent);
+
+      expect(searchSpy).toHaveBeenCalledWith({
+        ...mockCachedRequest,
+        sortBy: { 
+          property: SortByPropertyEnum.CompanyName, 
+          direction: SortDirectionEnum.Asc 
+        }
+      });
+    
+      expect(setupDataSourceSpy).toHaveBeenCalled();
+    });
   });
 
   describe('openColumnChooser', () => {

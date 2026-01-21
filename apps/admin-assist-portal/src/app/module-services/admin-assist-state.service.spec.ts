@@ -61,6 +61,7 @@ describe('AdminAssistStateService', () => {
       },
       getDistributorSummary: jest.fn(), 
       searchDistributorBranches: jest.fn(),
+      resetSearchResultsCache: jest.fn(),
     };
 
     const mepAuthenticationFacadeStub = {
@@ -158,6 +159,16 @@ describe('AdminAssistStateService', () => {
     const subject = TestBed.inject(AdminAssistStateService);
     subject.getUserProfile();
     expect(loginOrchestrationFacade.getUserProfile).toHaveBeenCalled();
+  });
+
+  it('should call resetSearchResultsCache operation from AdminAssistFacade', () => {
+    const adminAssistFacade = TestBed.inject(AdminAssistFacade);
+    jest.spyOn(adminAssistFacade, 'resetSearchResultsCache');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.resetSearchResultsCache();
+
+    expect(adminAssistFacade.resetSearchResultsCache).toHaveBeenCalled();
   });
 
   it('should call getDistributorSummary operation from AdminAssistFacade', () => {
