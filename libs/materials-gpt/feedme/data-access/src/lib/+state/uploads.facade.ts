@@ -11,6 +11,8 @@ import {
   mapSortBy,
   mapSortDirection,
 } from '../../../../feature/src/lib/components/uploads-grid/uploads-grid-sort.utils';
+type DxFilter = [string, string, string | number | boolean | null] | DxFilter[] | null | undefined;
+
 @Injectable()
 export class MaterialsGptUploadsFacade {
   fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
@@ -32,9 +34,12 @@ export class MaterialsGptUploadsFacade {
     pageNumber: number,
     sortBy: string,
     sortDirection: string,
-    searchText?: string
+    searchText?: string,
+    documentTypes?: string
   ): void {
-    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection, searchText }));
+    this.store.dispatch(
+      UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection, searchText, documentTypes })
+    );
   }
 
   reloadFileUploadsGrid(): void {
@@ -69,13 +74,15 @@ export class MaterialsGptUploadsFacade {
     return new CustomStore({
       key: 'id',
       load: (loadOptions) => {
+        const documentTypes = this.extractDocumentTypeFilter(loadOptions.filter);
+        console.log(documentTypes);
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
         let sortDescriptor = loadOptions.sort?.[0];
         let sortBy: UploadsGridSortBy = sortDescriptor ? mapSortBy(sortDescriptor.selector) : null;
         let sortDirection: UploadsGridSortDirection = sortDescriptor ? mapSortDirection(sortDescriptor.desc) : null;
         this.clearFileUploads();
-        this.loadFileUploads(pageSize, page, sortBy, sortDirection, searchText);
+        this.loadFileUploads(pageSize, page, sortBy, sortDirection, searchText, documentTypes);
         return firstValueFrom(
           this.fileUploads$.pipe(
             filter((state) => state.pageSize === pageSize && state.pageNumber === page),
@@ -92,6 +99,28 @@ export class MaterialsGptUploadsFacade {
         );
       },
     });
+  }
+
+  extractDocumentTypeFilter(filter: DxFilter): string | undefined {
+    if (!Array.isArray(filter)) {
+      return;
+    }
+    if (filter.length === 3 && filter[0] === 'documentType' && filter[1] === '=') {
+      return `documentTypes=${filter[2]}`;
+    }
+
+    let result = '';
+
+    for (const item of filter) {
+      if (Array.isArray(item)) {
+        const nested = this.extractDocumentTypeFilter(item);
+        if (nested) {
+          result += nested + '&';
+        }
+      }
+    }
+
+    return result ? result.replace(/&+$/, '') : undefined;
   }
 
   toggleUploadsGridSearch(): void {
