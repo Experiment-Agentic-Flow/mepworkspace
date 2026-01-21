@@ -4,7 +4,7 @@ import { CableSeparateCpcComponent } from './cable-separate-cpc.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableSeparateCpcComponent', () => {
   let component: CableSeparateCpcComponent;
@@ -39,7 +39,9 @@ describe('CableSeparateCpcComponent', () => {
       imports: [CableSeparateCpcComponent, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableSeparateCpcComponent);
     component = fixture.componentInstance;

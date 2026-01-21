@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
@@ -32,7 +32,9 @@ describe('ManageListComponent', () => {
         MockComponent(DxTooltipComponent),
         MockDirective(DxTemplateDirective),
       ],
-      providers: [{ provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }],
+      providers: [{ provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideComponent(ManageListComponent, {

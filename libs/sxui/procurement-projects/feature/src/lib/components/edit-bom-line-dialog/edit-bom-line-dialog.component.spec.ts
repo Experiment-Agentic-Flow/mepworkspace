@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { EditBomLineDialogComponent } from "./edit-bom-line-dialog.component"
 import { MockDirective, MockService } from "ng-mocks";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
@@ -46,6 +47,7 @@ describe('EditBomLineDialog', () => {
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

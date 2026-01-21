@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -44,7 +45,9 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade }],
+      providers: [{ provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffDetailFacade, { useFactory: () => libraryTakeoffDetailFacade });

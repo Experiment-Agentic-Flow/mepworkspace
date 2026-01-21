@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ChatBotComponent } from './chat-bot.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SessionResponse } from '@hcworkspace/shared-platform-mep-chat-bot-data-access';
@@ -35,7 +36,8 @@ describe('ChatBotComponent', () => {
       providers: [
         { provide: MepToastService, useValue: toastServiceStub },
         { provide: ChatBotApi, useValue: chatBotApiStub },
-        { provide: TranslocoService, useValue: translocoServiceStub }
+        { provide: TranslocoService, useValue: translocoServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

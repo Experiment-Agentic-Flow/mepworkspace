@@ -15,7 +15,7 @@ import {
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
   DownloadService,
   Vendorweb3dDownloadFilesFacade,
@@ -106,6 +106,7 @@ describe('ProductPopupComponent', () => {
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         DownloadService,
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

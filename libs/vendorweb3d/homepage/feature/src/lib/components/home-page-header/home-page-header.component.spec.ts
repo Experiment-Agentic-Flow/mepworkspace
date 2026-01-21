@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -46,6 +46,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

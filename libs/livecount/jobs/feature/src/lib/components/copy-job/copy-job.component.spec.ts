@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -20,7 +21,9 @@ describe('CopyJobComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CopyJobComponent, MockDirective(SpinnerDirective)],
       imports: [FormsModule, ReactiveFormsModule, MockModule(DevExtremeModule)],
-      providers: [{ provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade }],
+      providers: [{ provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

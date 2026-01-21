@@ -9,7 +9,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { signal, provideZoneChangeDetection, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
 import { of, Subject } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
@@ -143,6 +143,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
             setLocale() {},
           }
         },
+        provideZoneChangeDetection(),
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: Router, useFactory: () => router }
       ],

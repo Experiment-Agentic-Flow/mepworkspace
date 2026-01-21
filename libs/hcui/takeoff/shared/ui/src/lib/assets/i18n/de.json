@@ -2,6 +2,7 @@
   "notifications": {
     "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
     "netPriceUserIconTooltip": "Nettopreis festgelegt durch Benutzer",
-    "laborUserIconTooltip": "Labor set by user"
+    "laborUserIconTooltip": "Labor set by user",
+    "netPriceReadOnlyTooltip": "Designation net price editing is only supported for count-based Designations"
   }
 }

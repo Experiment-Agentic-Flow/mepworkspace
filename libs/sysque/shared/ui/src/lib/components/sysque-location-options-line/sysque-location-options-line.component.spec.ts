@@ -7,7 +7,7 @@ import { SysqueLocationOptionsLineComponent } from './sysque-location-options-li
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxTextBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueLocationOptionsLineComponent', () => {
   let component: SysqueLocationOptionsLineComponent;
@@ -17,7 +17,10 @@ describe('SysqueLocationOptionsLineComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueLocationOptionsLineComponent, MockComponent(DxTextBoxComponent)],
       imports: [ CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

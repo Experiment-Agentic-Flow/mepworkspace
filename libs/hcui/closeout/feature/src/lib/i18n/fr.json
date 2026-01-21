@@ -43,6 +43,14 @@
     "allocateCostTooltip": "Allouer les devis aux répartitions du travail"
   },
   "costAllocationGrid": {
+    "tabs": {
+      "area": "Zone",
+      "phase": "Phase",
+      "system": "Système",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Répartition du travail"
+    },
     "columns": {
       "description": "Description",
       "costCategory": "Catégorie de coût",

@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 import { mockRequisitions } from '../../../../data-access/src/lib/assets/constants/mock-requisition-items.const';
 
@@ -51,6 +51,7 @@ describe('RequisitionDetailsComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRouteStub,
         },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

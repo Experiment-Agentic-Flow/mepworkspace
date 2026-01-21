@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FiltersPopupContentComponent } from './filters-popup-content.component';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { MockService } from 'ng-mocks';
@@ -43,7 +44,9 @@ describe('FiltersPopupContentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FiltersPopupContentComponent],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
+      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersPopupContentComponent);

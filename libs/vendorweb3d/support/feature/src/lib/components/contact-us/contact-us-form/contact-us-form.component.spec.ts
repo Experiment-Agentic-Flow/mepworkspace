@@ -1,5 +1,5 @@
 import { HttpResponse } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -45,7 +45,8 @@ describe('ContactUsFormComponent', () => {
       providers: [
         { provide: ContactUsService, useValue: contactUsServiceStub },
         { provide: MepToastService, useValue: mepToastService },
-        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
+        provideZoneChangeDetection()
       ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

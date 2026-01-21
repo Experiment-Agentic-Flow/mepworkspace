@@ -4,7 +4,7 @@ import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloc
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTagBoxModule, DxTemplateModule, DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -62,6 +62,7 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
       declarations: [CorrespondenceContactsTemplateComponent, WrapperComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

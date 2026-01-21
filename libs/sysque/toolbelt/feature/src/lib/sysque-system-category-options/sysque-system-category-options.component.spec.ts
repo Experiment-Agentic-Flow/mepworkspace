@@ -21,7 +21,7 @@ import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { AlertModule } from '../../../../../shared/ui/src/lib/components/alert';
@@ -112,7 +112,8 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
        providers: [
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: AcrylicSurfaceService, useValue: mockAcrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: mockAcrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

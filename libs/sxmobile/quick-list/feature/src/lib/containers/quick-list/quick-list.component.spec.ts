@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -115,6 +115,7 @@ describe('QuickListComponent', () => {
           useFactory: () => quickListFacadeStub,
         },
         { provide: MepToastService, useValue: mepToastService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
