@@ -17,13 +17,19 @@ import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-s
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
+import { BehaviorSubject } from 'rxjs';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('SummaryGridColumnDefinition', () => {
+  let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
+
   beforeEach(() => {
     jest.resetAllMocks();
+    contentViewTypeSubject = new BehaviorSubject(ContentViewType.UK);
     const stateServiceStub = {
       currencySymbol$: EMPTY,
       estimateWbsTrees$: of(),
+      contentViewType$: contentViewTypeSubject.asObservable(),
     };
 
     TestBed.configureTestingModule({
@@ -163,6 +169,19 @@ describe('SummaryGridColumnDefinition', () => {
           width: 200,
           allowSorting: true,
           allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'priceCode',
+        expected: {
+          dataField: 'componentProperties.priceCode',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+          allowGrouping: false,
+          allowEditing: false,
         },
       },
       {
@@ -700,5 +719,40 @@ describe('SummaryGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
+  });
+
+  describe('priceCode column behavior', () => {
+    it('should return TSI code in UK region', () => {
+      contentViewTypeSubject.next(ContentViewType.UK);
+      const service = TestBed.inject(SummaryGridColumnDefinition);
+
+      const value = service.priceCode.calculateCellValue({
+        componentProperties: { tsi: 'TSI123', upc: null },
+      });
+
+      expect(value).toBe('TSI123');
+    });
+
+    it('should return UPC code in NA region', () => {
+      contentViewTypeSubject.next(ContentViewType.NAElectrical);
+      const service = TestBed.inject(SummaryGridColumnDefinition);
+
+      const value = service.priceCode.calculateCellValue({
+        componentProperties: { tsi: null, upc: 'UPC123' },
+      });
+
+      expect(value).toBe('UPC123');
+    });
+
+    it('should return null when no codes are present', () => {
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      const service = TestBed.inject(SummaryGridColumnDefinition);
+
+      const value = service.priceCode.calculateCellValue({
+        componentProperties: {},
+      } as any);
+
+      expect(value).toBeNull();
+    });
   });
 });
