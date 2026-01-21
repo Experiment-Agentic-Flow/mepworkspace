@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTemplateDirective, DxTreeViewComponent } from 'devextreme-angular';
@@ -12,7 +12,9 @@ describe('FoldersTreeViewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FoldersTreeViewComponent, MockDirective(DxTemplateDirective), MockComponent(DxTreeViewComponent)],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     });
   });
 

@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import {
   createExtensionMethods,
@@ -57,6 +57,9 @@ describe('OrderItemsCellTemplateComponent', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule],
         declarations: [WrapperComponent, OrderItemsCellTemplateComponent, MEPCellNotificationDirective],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

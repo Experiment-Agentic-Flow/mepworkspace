@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { BranchSearchComponent } from './branch-search.component';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../application-services/state.service';
@@ -34,7 +34,9 @@ describe('BranchSearchComponent', () => {
     TestBed.configureTestingModule({
       declarations: [BranchSearchComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useValue: stateServiceStub }],
+      providers: [{ provide: StateService, useValue: stateServiceStub },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 

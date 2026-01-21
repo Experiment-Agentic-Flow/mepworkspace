@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockDirective, MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -53,7 +53,9 @@ describe('SelectionRectangleButtonsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService }],
+      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

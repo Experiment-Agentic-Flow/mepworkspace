@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -100,6 +100,7 @@ describe('AddDrawingsComponent', () => {
           useFactory: () => configFactory(),
         },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CombineBomsDialogComponent } from './combine-boms-dialog';
 import {
   BomLineResponse,
@@ -112,6 +113,7 @@ describe('CombineBomsDialog', () => {
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

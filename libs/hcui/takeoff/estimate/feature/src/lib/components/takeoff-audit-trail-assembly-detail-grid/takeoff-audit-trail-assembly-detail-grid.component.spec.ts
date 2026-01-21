@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from './takeoff-audit-trail-assembly-detail-grid.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -38,6 +39,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
       providers: [
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailAssemblyDetailGridConfig, useValue: takeoffAuditTrailAssemblyDetailGridConfig },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -31,7 +32,9 @@ describe('AlertsReportComponent', () => {
         { provide: ModalService, useClass: MockModalService },
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useClass: MockStateService },
-        { provide: ReportsService, useClass: MockReportsService },],
+        { provide: ReportsService, useClass: MockReportsService },
+        provideZoneChangeDetection()
+      ],
       imports: [HttpClientModule, RouterTestingModule.withRoutes([
         {path: 'quotes', component: TabbedReportsComponent}
       ])]

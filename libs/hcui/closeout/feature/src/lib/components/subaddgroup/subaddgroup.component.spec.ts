@@ -1,4 +1,5 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubaddgroupComponent } from './subaddgroup.component';
@@ -69,6 +70,7 @@ describe('SubaddgroupComponent', () => {
         SubaddgroupComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

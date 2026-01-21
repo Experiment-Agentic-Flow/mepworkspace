@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { StatusCellTemplateComponent } from './status-cell-template.component';
@@ -40,6 +40,9 @@ describe('StatusCellTemplateComponent', () => {
         MockModule(DxDataGridModule),
       ],
       declarations: [StatusCellTemplateComponent, WrapperComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

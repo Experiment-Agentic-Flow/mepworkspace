@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssemblyMember, AssemblyMemberItem, BrowserListItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -85,6 +86,7 @@ describe('EditAssemblyMemberComponent', () => {
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

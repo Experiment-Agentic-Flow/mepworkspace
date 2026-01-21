@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EmptyStateComponent } from './empty-state.component';
 
 describe(EmptyStateComponent.name, () => {
@@ -8,6 +9,9 @@ describe(EmptyStateComponent.name, () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [ EmptyStateComponent ],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     });
     beforeEach(() => {

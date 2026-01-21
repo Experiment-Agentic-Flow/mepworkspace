@@ -8,7 +8,7 @@ import { DxButtonComponent, DxNumberBoxComponent } from 'devextreme-angular';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import { MockComponent } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('RotateSegmentComponent', () => {
   let component: RotateElementComponent;
@@ -18,7 +18,10 @@ describe('RotateSegmentComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RotateElementComponent, MockComponent(DxButtonComponent), MockComponent(DxNumberBoxComponent)],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RotateElementComponent);

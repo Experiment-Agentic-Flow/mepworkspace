@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RequisitionsComponent } from './requisitions.component';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -55,6 +55,7 @@ describe('RequsitionsComponent', () => {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
         },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

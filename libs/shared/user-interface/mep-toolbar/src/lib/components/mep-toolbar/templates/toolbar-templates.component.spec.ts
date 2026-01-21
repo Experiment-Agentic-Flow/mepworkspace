@@ -1,4 +1,4 @@
-import { Component, EventEmitter, signal, ViewChild } from '@angular/core';
+import { Component, EventEmitter, signal, ViewChild, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -47,7 +47,9 @@ describe('ToolbarTemplatesComponent', () => {
         }),
       ],
       declarations: [ToolbarTemplatesComponent, WrapperComponent],
-      providers: [provideNgReflectAttributes()],
+      providers: [provideNgReflectAttributes(),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

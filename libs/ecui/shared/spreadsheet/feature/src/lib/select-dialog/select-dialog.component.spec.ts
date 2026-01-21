@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { SelectDialogComponent } from '././select-dialog.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { selectionInfo, SourceInfo } from './selection-model';
@@ -21,6 +22,9 @@ describe('CostcenterDialogueBoxComponent', () => {
         }),
         SelectDialogComponent,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

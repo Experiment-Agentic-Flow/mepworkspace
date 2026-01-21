@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -26,7 +27,9 @@ describe('TakeoffOptionsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: DrawingsFacade, useFactory: () => drawingsFacade }],
+      providers: [{ provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

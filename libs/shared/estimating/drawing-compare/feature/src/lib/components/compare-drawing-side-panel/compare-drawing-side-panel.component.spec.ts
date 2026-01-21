@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -66,6 +67,7 @@ describe('DrawingCompareSidePanelComponent', () => {
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
