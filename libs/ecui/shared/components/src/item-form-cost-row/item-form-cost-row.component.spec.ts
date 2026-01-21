@@ -1,4 +1,4 @@
-import { EventEmitter, SimpleChange, signal } from '@angular/core';
+import { EventEmitter, SimpleChange, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 // Use this instead of HttpClientModule, or you may get Uncaught [object Object]
 // See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
@@ -87,6 +87,7 @@ describe(ItemFormCostRowComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

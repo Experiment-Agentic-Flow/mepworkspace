@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -161,6 +161,7 @@ describe('SettingsManagementComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRoute,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

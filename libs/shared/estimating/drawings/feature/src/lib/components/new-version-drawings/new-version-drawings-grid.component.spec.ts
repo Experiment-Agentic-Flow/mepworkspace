@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -90,7 +90,9 @@ describe('NewVersionDrawingsGridComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: NewVersionDrawingsGridConfig, useFactory: () => newVersionDrawingsGridConfigMock }],
+      providers: [{ provide: NewVersionDrawingsGridConfig, useFactory: () => newVersionDrawingsGridConfigMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

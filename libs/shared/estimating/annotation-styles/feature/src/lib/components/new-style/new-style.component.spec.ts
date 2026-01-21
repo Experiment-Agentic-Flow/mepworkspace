@@ -1,4 +1,4 @@
-import { Component, DebugElement, Directive, Input } from '@angular/core';
+import { Component, DebugElement, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -281,6 +281,7 @@ describe('NewStyleComponent', () => {
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
         { provide: StateService, useValue: stateService },
         { provide: IndustriesApi, useValue: industriesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

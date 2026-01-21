@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+
+import { TypicalDropdownComponent } from './typical-dropdown.component';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { DevExtremeModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { TypicalDropdownComponent } from './typical-dropdown.component';
 validateDevExtremeLicense();
@@ -22,8 +26,9 @@ describe('TypicalDropdownComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TypicalDropdownComponent],
       providers: [
-        { provide: TypicalsService, useValue: typicalsServiceMock },
-        { provide: TypicalsApi, useValue: typicalsApiMock },
+        { provide: TypicalsService, useFactory: () => typicalsServiceStub },
+        { provide: TypicalsFacade, useFactory: () => typicalsFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

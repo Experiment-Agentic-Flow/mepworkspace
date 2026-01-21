@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -72,6 +72,7 @@ describe('TermsOfServiceComponent', () => {
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
         { provide: CustomerApi, useValue: customerApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

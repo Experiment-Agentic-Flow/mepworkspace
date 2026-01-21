@@ -1,4 +1,5 @@
 import { RouterModule } from "@angular/router";
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from "@angular/core/testing"
 import { TestHelper } from '../../test-helper';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
@@ -27,8 +28,9 @@ describe(SnackbarComponent.name, () => {
               TranslocoLocaleModule, RouterModule.forRoot([])
             ],
             providers: [
-                {provide: APP_BASE_HREF, useValue: '/'}
-              ]
+                {provide: APP_BASE_HREF, useValue: '/'},
+                provideZoneChangeDetection()
+            ]
         }).compileComponents();
     });
 

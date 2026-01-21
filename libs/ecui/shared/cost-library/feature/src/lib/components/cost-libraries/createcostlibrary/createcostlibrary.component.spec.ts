@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 
 import { HttpClientModule } from '@angular/common/http';
@@ -81,6 +82,7 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
         WbsLoadSaveServiceStub.provide(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

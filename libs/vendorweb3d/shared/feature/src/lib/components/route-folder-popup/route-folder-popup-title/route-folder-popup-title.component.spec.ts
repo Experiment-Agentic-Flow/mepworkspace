@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouteFolderPopupTitleComponent } from './route-folder-popup-title.component';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { DxButtonModule } from 'devextreme-angular';
@@ -18,8 +19,9 @@ describe('RouteFolderPopupTitleComponent', () => {
       declarations: [RouteFolderPopupTitleComponent],
       imports: [DxButtonModule],
       providers: [
-        { provide: DownloadFilesService, useValue: downloadFilesServiceMock }
-    ],
+        { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RouteFolderPopupTitleComponent);

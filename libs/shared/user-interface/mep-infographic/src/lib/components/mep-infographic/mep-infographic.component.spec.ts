@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -13,6 +14,9 @@ describe('MepInfographicComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AngularSvgIconModule.forRoot(), HttpClientTestingModule],
       declarations: [MepInfographicComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

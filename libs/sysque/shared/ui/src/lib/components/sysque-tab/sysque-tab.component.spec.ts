@@ -10,7 +10,7 @@ import { FittingTreeViewComponent } from '../../../../../../toolbelt/feature/src
 import { CommonModule } from '@angular/common';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxTabPanelComponent, DxTemplateDirective } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueTabComponent', () => {
   let component: SysqueTabComponent;
@@ -20,7 +20,10 @@ describe('SysqueTabComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ CommonModule ],
       declarations: [SysqueTabComponent, MockComponent(DxTabPanelComponent), MockDirective(DxTemplateDirective)],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueTabComponent);

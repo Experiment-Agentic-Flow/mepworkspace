@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { DimensionCellTemplateComponent } from './dimension-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('DimensionCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
@@ -16,7 +16,8 @@ describe('DimensionCellTemplateComponent', () => {
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
-        }
+        },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     

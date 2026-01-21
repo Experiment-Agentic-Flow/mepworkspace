@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FinalmaterialComponent } from './finalmaterial.component';
 import { MockComponent } from 'ng-mocks';
 import { FinalmaterialcalculatorComponent } from '../finalmaterialcalculator/finalmaterialcalculator.component';
@@ -9,7 +10,10 @@ describe('FinalmaterialComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [FinalmaterialComponent, MockComponent(FinalmaterialcalculatorComponent)]
+      declarations: [FinalmaterialComponent, MockComponent(FinalmaterialcalculatorComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalmaterialComponent);

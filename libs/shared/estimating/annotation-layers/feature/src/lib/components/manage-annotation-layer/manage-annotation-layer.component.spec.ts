@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -105,6 +105,7 @@ describe('ManageAnnotationLayerComponent', () => {
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
         { provide: StateService, useValue: stateService },
         { provide: MepDialogService, useValue: dialogServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

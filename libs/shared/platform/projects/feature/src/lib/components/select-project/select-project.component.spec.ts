@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SelectProjectComponent } from './select-project.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SelectProjectOptionComponent', () => {
   let component: SelectProjectComponent;
@@ -32,6 +32,7 @@ describe('SelectProjectOptionComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

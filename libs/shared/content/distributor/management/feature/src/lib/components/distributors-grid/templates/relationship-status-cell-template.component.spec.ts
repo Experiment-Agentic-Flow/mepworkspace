@@ -1,4 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { RelationshipStatusCellTemplateComponent } from './relationship-status-cell-template.component';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
@@ -16,7 +17,8 @@ describe('RelationshipStatusCellTemplateComponent', () => {
             provide: TranslocoLocaleService,
             useFactory: () => translocoLocaleServiceStub,
           },
-        ],
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
     })
   );

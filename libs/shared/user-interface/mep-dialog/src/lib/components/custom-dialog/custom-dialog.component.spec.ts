@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -47,7 +47,9 @@ describe('CustomDialogComponent', () => {
         MockComponent(DxTooltipComponent),
         MockDirective(DxTemplateDirective),
       ],
-      providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
+      providers: [{ provide: DialogRef, useFactory: () => dialogRef },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

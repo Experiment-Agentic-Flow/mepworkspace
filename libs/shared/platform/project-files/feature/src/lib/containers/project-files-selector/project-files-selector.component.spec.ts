@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectFilesSelectorComponent } from './project-files-selector.component';
 import { MockComponent } from 'ng-mocks';
 import { FoldersTreeViewComponent } from '../../components/folders-tree-view/folders-tree-view.component';
@@ -19,6 +20,9 @@ describe('ProjectFilesSelectorComponent', () => {
         ProjectFilesSelectorComponent,
         MockComponent(FoldersTreeViewComponent),
         MockComponent(FileListComponent),
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
