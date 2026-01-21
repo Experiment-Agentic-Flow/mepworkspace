@@ -11,7 +11,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AssemblyTakeoffDetailComponent', () => {
@@ -63,6 +63,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });

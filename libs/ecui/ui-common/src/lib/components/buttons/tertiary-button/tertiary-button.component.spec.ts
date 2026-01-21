@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing"
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from "@angular/router/testing"
 import { TestHelper } from '../../../test-helper';
 import { TertiaryButtonComponent } from "./tertiary-button.component"
@@ -10,6 +11,9 @@ describe(TertiaryButtonComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TertiaryButtonComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalComponent } from './modal.component';
-import { Component, PLATFORM_ID, ViewChild, SimpleChange } from '@angular/core';
+import { Component, PLATFORM_ID, ViewChild, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { DomPortalOutlet } from '@angular/cdk/portal';
 
 @Component({
@@ -544,8 +544,9 @@ describe('ModalComponent', () => {
       await TestBed.configureTestingModule({
         imports: [ModalComponent],
         providers: [
-          { provide: PLATFORM_ID, useValue: 'server' }
-        ]
+          { provide: PLATFORM_ID, useValue: 'server' },
+        provideZoneChangeDetection()
+      ]
       }).compileComponents();
 
       ssrFixture = TestBed.createComponent(ModalComponent);

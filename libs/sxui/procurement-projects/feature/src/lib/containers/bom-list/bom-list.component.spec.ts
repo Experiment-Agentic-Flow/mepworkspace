@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -36,6 +37,7 @@ describe('BomListComponent', () => {
       declarations: [BomListComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomListGridComponent)],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

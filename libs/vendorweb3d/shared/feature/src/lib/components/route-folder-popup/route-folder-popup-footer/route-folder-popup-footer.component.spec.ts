@@ -7,7 +7,7 @@ import { PopupControlService } from '../../../services/popup/popup-control.servi
 import { FormBuilder } from '@angular/forms';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -40,6 +40,7 @@ describe('RouteFolderPopupFooterComponent', () => {
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: ChallengeService, useFactory: () => {} },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

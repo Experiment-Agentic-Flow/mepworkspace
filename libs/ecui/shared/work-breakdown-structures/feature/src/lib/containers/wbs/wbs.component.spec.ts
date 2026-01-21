@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -91,7 +91,8 @@ describe('WbsComponent', () => {
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: Router, useFactory: () => routerStub },
-        { provide: WorkBreakdownStructuresConfig, useValue: {} }
+        { provide: WorkBreakdownStructuresConfig, useValue: {} },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

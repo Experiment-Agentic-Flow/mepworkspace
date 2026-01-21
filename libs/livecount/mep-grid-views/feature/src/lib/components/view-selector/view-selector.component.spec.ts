@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ViewSelectorComponent } from './view-selector.component';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { MockService } from 'ng-mocks';
@@ -43,6 +44,7 @@ describe('ViewSelectorComponent', () => {
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -11,7 +11,7 @@ import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
@@ -240,6 +240,7 @@ describe(TakeoffItemGridComponent.name, () => {
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
         provideMockStore({ initialState: {} }),
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffItemGridComponent, {

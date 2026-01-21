@@ -1,12 +1,18 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroupType,
+  CircleStyle,
+  PathwayAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricPathwayAnnotation,
   FabricPathwayCircleAnnotation,
   FabricPathwayLineAnnotation,
   ObjectConnection,
+  PathwayAnnotationTool,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
 import Constants from '../config/constants';
@@ -14,6 +20,7 @@ import { StyleConstants } from '../config/style-constants';
 import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
+import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
@@ -35,6 +42,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
   private readonly lines: FabricPathwayLineAnnotation[] = [];
   private readonly objectsToSave: FabricPathwayAnnotation[] = [];
+  private additionStarts = 0;
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -73,17 +81,16 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   }
 
   onMouseMove(event) {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PathwayAnnotationTool;
+    if (tool.addToGroupId && !this.runStarted) {
+      this.startAddition();
+    }
+
     if (!this.runStarted) {
       return;
     }
 
-    const line = this.lines[this.lines.length - 1];
-
-    const pCoords = PolarUtils.getPointerOrPolarCoords(event, line.x1, line.y1);
-    line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
-    line.setCoords();
-
-    this.canvas.requestRenderAll();
+    this.moveToPointer(this.canvas.getPointer(event));
   }
 
   onKeyDown(e) {
@@ -125,9 +132,22 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
-    if (this.objectsToSave.length) {
-      this.canvas.remove(...this.objectsToSave);
-    }
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PathwayAnnotationTool;
+
+    this.objectsToSave.forEach((obj, index) => {
+      if (tool.addToGroupId) {
+        if (index === this.additionStarts - 1) {
+          const circle = obj as FabricPathwayCircleAnnotation;
+          const startConnection = circle.connections.find((c) => c.attach === 'start');
+          circle.removeConnection(startConnection.line.id);
+        } else if (index > this.additionStarts - 1) {
+          ObjectUtils.destroy(obj);
+        }
+      } else {
+        ObjectUtils.destroy(obj);
+      }
+    });
+
     this.canvas.requestRenderAll();
 
     this.resetToolState();
@@ -139,7 +159,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
 
   private buildLine({ x, y }) {
     const style = this.annotationStylesApi.activeStyle();
-    const color = style.lineColor;
+    const color = this.options.baseStroke || this.options.stroke || style.lineColor;
 
     this.options.ordinal++;
     this.options.stroke = color;
@@ -190,7 +210,75 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     return { x, y };
   }
 
+  private startAddition() {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PathwayAnnotationTool;
+
+    this.runStarted = true;
+    this.options.groupId = tool.addToGroupId;
+    const group = Selector.getObjectGroup(this.options.groupId) as FabricPathwayAnnotation[];
+    const { lastCircle, lastLine } = this.getObjectsToAddTo(group);
+    const startPoints = { x: lastCircle.left, y: lastCircle.top };
+    Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
+    this.additionStarts = group.length;
+
+    const line = this.buildLine(startPoints);
+    this.lines.push(line);
+    this.canvas.add(line);
+
+    const connection: ObjectConnection[] = [{ attach: 'start', line }];
+    this.connection.connect(lastCircle, connection);
+
+    this.objectsToSave.push(...group);
+    this.objectsToSave.push(line);
+  }
+
+  private getObjectsToAddTo(group: PathwayAnnotation[]): {
+    lastCircle: FabricPathwayCircleAnnotation;
+    lastLine: FabricPathwayLineAnnotation;
+  } {
+    const indexOfAdditionStart = group.length - 1;
+
+    const lastCircle = group[indexOfAdditionStart] as FabricPathwayCircleAnnotation;
+    const lastLine = lastCircle.connections[0]?.line;
+    return { lastCircle, lastLine };
+  }
+
+  private getAdditionOptions(lastCircle: FabricPathwayCircleAnnotation, lastLine: FabricPathwayLineAnnotation) {
+    return {
+      baseFill: lastCircle.baseFill,
+      baseStroke: lastLine.baseStroke,
+      baseVertexStroke: lastCircle.baseVertexStroke,
+      customDescription: lastCircle.customDescription,
+      sourceName: lastCircle.sourceName,
+      description: lastCircle.description,
+      detailScaleMultiplier: lastCircle.detailScaleMultiplier,
+      fill: lastCircle.baseFill,
+      layerId: lastLine.layerId,
+      locked: Boolean(lastCircle.locked),
+      multiPageId: lastCircle.multiPageId,
+      opacity: lastCircle.opacity,
+      ordinal: lastCircle.ordinal,
+      radius: lastCircle.radius,
+      stroke: lastLine.baseStroke,
+      strokeWidth: lastLine.strokeWidth,
+      styleId: lastLine.styleId,
+      vertexStroke: lastCircle.baseVertexStroke,
+      workspaceId: lastCircle.workspaceId,
+    };
+  }
+
+  private moveToPointer(pointer: { x: number; y: number }) {
+    const lineInProgress = this.lines[this.lines.length - 1];
+
+    const pCoords = PolarUtils.getPolarCoords(pointer, lineInProgress.x1, lineInProgress.y1);
+    lineInProgress.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
+    lineInProgress.setCoords();
+
+    this.canvas.requestRenderAll();
+  }
+
   protected resetToolState() {
+    this.additionStarts = 0;
     this.objectsToSave.length = 0;
     this.lines.length = 0;
     this.runStarted = false;

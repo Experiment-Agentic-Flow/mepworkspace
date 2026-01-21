@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EditProjectAddressPopupComponent } from './edit-project-address-popup.component';
 import { AddressFields, AddressResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -55,6 +56,7 @@ describe('EditProjectAddressPopupComponent', () => {
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

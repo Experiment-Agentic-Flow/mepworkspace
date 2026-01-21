@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -27,7 +28,9 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
         MockComponent(EstimateAssembliesGridComponent),
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade }],
+      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(EstimateAssembliesTakeoffContainerFacade, {
