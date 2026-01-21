@@ -1,7 +1,7 @@
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  Component,  
+  Component,
   DestroyRef,
   EventEmitter,
   inject,
@@ -754,12 +754,14 @@ export class SummaryGridComponent implements OnInit {
   private publishItemsForDistributorPricing() {
     this.toggleBusySpinner(true);
 
+    const items = <PricingItem[]>(
+      this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
+    )
+
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.estimate?.id,
-      <PricingItem[]>(
-        this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
-      )
+      items
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
@@ -995,7 +997,9 @@ export class SummaryGridComponent implements OnInit {
 
   private isItemUnsupportedForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
+      
+      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+        (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
     } else {
       const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
         (catalog) => catalog !== Catalog.ItemLibrary
