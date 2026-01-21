@@ -9,7 +9,7 @@ import { FormulaRowComponent } from './components/formula-row/formula-row.compon
 import { EditFormulaComponent } from './components/edit-formula/edit-formula.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { FormulasCalculatorComponent } from '@hcworkspace/ecui/shared/formulas-calculator';
 
 @NgModule({
   imports: [
@@ -20,7 +20,7 @@ import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shar
     UtilsCommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    EcuiSharedTakeoffCalculatorFeatureModule,
+    FormulasCalculatorComponent,
   ],
   declarations: [
     FormulasComponent,

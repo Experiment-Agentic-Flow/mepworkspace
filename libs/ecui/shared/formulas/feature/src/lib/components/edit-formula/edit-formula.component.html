@@ -178,8 +178,7 @@
 
         @if (showCalculatorPanel) {
           <div class="container hidescrollbar">
-            <twineworkspace-takeoff-calculator
-              #takeoffCalculator
+            <twineworkspace-formulas-calculator
               [isActive]="true"
               [showAddSubButtons]="false"
               [showPassControls]="false"
@@ -188,7 +187,7 @@
               [containerHeight]="rightPanelHeight()"
               [heightWithoutVariables]="160"
               [titleHeight]="0"
-            ></twineworkspace-takeoff-calculator>
+            ></twineworkspace-formulas-calculator>
           </div>
         }
 
