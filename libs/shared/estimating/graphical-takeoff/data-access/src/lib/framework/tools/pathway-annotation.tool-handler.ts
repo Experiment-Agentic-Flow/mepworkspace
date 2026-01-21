@@ -42,7 +42,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
   private readonly lines: FabricPathwayLineAnnotation[] = [];
   private readonly objectsToSave: FabricPathwayAnnotation[] = [];
-  private additionStarts = 0;
+  private groupLength = 0;
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -135,15 +135,20 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PathwayAnnotationTool;
 
     this.objectsToSave.forEach((obj, index) => {
-      if (tool.addToGroupId) {
-        if (index === this.additionStarts - 1) {
-          const circle = obj as FabricPathwayCircleAnnotation;
-          const startConnection = circle.connections.find((c) => c.attach === 'start');
-          circle.removeConnection(startConnection.line.id);
-        } else if (index > this.additionStarts - 1) {
-          ObjectUtils.destroy(obj);
-        }
-      } else {
+      if (!tool.addToGroupId) {
+        ObjectUtils.destroy(obj);
+        return;
+      }
+
+      const isAdditionStartObject = tool.additionStartId
+        ? obj.id === tool.additionStartId // specified start point for Add to run
+        : index === this.groupLength - 1; // last point from existing run
+
+      if (isAdditionStartObject) {
+        const circle = obj as FabricPathwayCircleAnnotation;
+        const startConnection = circle.connections.find((c) => c.attach === 'start');
+        circle.removeConnection(startConnection?.line?.id);
+      } else if (index > this.groupLength - 1) {
         ObjectUtils.destroy(obj);
       }
     });
@@ -216,10 +221,11 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.runStarted = true;
     this.options.groupId = tool.addToGroupId;
     const group = Selector.getObjectGroup(this.options.groupId) as FabricPathwayAnnotation[];
-    const { lastCircle, lastLine } = this.getObjectsToAddTo(group);
+    this.groupLength = this.options.ordinal = group.length;
+
+    const { lastCircle, lastLine } = this.getObjectsToAddTo(group, tool.additionStartId);
     const startPoints = { x: lastCircle.left, y: lastCircle.top };
     Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
-    this.additionStarts = group.length;
 
     const line = this.buildLine(startPoints);
     this.lines.push(line);
@@ -232,11 +238,16 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.push(line);
   }
 
-  private getObjectsToAddTo(group: PathwayAnnotation[]): {
+  private getObjectsToAddTo(
+    group: PathwayAnnotation[],
+    additionStartId?: string
+  ): {
     lastCircle: FabricPathwayCircleAnnotation;
     lastLine: FabricPathwayLineAnnotation;
   } {
-    const indexOfAdditionStart = group.length - 1;
+    const indexOfAdditionStart = additionStartId
+      ? group.findIndex((obj) => obj.id === additionStartId)
+      : group.length - 1;
 
     const lastCircle = group[indexOfAdditionStart] as FabricPathwayCircleAnnotation;
     const lastLine = lastCircle.connections[0]?.line;
@@ -257,7 +268,6 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
       locked: Boolean(lastCircle.locked),
       multiPageId: lastCircle.multiPageId,
       opacity: lastCircle.opacity,
-      ordinal: lastCircle.ordinal,
       radius: lastCircle.radius,
       stroke: lastLine.baseStroke,
       strokeWidth: lastLine.strokeWidth,
@@ -278,7 +288,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   }
 
   protected resetToolState() {
-    this.additionStarts = 0;
+    this.groupLength = 0;
     this.objectsToSave.length = 0;
     this.lines.length = 0;
     this.runStarted = false;
