@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -88,6 +89,7 @@ describe('CreateEstimateComponent', () => {
           { provide: UnitRepository, useFactory: () => unitRepositoryStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           ProjectServiceStub.provide(),
+          provideZoneChangeDetection()
         ],
       }).compileComponents();
     }

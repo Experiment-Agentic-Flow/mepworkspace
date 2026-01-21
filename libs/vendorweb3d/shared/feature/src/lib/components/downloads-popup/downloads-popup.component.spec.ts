@@ -19,7 +19,7 @@ import { DownloadsFilesComponent } from './downloads-files/downloads-files.compo
 import { DownloadsPopupActionsComponent } from './downloads-popup-actions/downloads-popup-actions.component';
 import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-popup-title.component';
 import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
@@ -129,6 +129,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         DownloadService,
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

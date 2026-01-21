@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComboTitleComponent } from "./combo-title.component";
 
 describe(ComboTitleComponent.name, () => {
@@ -7,7 +8,10 @@ describe(ComboTitleComponent.name, () => {
   
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-        imports: [ComboTitleComponent]
+        imports: [ComboTitleComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     });
   

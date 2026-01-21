@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -22,6 +23,9 @@ describe('UnableToEditAssemblyPopup', () => {
         })
       ],
       declarations: [UnableToEditAssemblyPopup, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

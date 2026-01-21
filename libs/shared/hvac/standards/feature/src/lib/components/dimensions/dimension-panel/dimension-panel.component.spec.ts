@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DimensionPanelComponent } from './dimension-panel.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
@@ -42,6 +42,7 @@ describe('DimensionPanelComponent', () => {
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: UnitConversionService, useFactory: () => unitConversionServiceStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })

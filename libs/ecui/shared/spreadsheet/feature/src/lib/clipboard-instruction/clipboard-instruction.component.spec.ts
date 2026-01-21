@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ClipboardInstructionComponent } from './clipboard-instruction.component';
 
@@ -18,6 +19,9 @@ describe(ClipboardInstructionComponent.name, () => {
           }),
           ClipboardInstructionComponent,
         ],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     });
 

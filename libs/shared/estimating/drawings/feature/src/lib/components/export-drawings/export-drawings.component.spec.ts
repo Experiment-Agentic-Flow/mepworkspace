@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -68,6 +68,7 @@ describe('ExportDrawingsComponent', () => {
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: MepToastService, useValue: toastService },
         { provide: UserSettingsApi, useValue: userSettingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateLandingPageComponent } from './estimate-landing-page.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal, WritableSignal } from '@angular/core';
+import { signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SvgIconRegistryService, SvgLoader } from 'angular-svg-icon';
@@ -61,6 +61,7 @@ describe('EstimateLandingPageComponent', () => {
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
         { provide: Router, useValue: mockRouter },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

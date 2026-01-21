@@ -3,7 +3,7 @@ import { CableNeutralConductorSizingUi } from './cable-neutral-conductor-sizing.
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, CableNeutral, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableNeutralConductorSizingUi', () => {
   let component: CableNeutralConductorSizingUi;
@@ -36,7 +36,9 @@ describe('CableNeutralConductorSizingUi', () => {
       imports: [CableNeutralConductorSizingUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }]
+      providers: [{ provide: CableFacade, useValue: cableFacade },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableNeutralConductorSizingUi);

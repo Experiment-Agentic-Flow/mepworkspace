@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasAlertComponent } from './canvas-alert.component';
 
@@ -10,7 +11,9 @@ describe('CanvasAlertComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

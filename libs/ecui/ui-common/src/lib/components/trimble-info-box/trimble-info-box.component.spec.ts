@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject } from 'rxjs';
 import { TrimbleInfoBoxComponent } from './trimble-info-box.component';
@@ -21,6 +22,9 @@ describe('TrimbleInfoBoxComponent', () => {
           }
         }),
         TranslocoLocaleModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

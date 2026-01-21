@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../../test-helper';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
@@ -11,7 +12,10 @@ describe(BsSimpleModalComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [RouterTestingModule, BsSimpleModalComponent, PrimaryButtonComponent]
+            imports: [RouterTestingModule, BsSimpleModalComponent, PrimaryButtonComponent],
+            providers: [
+              provideZoneChangeDetection()
+            ]
         })
         .compileComponents();
     });

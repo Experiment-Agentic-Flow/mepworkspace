@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -46,6 +47,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       providers: [
         { provide: LayersFacade, useValue: layersFacade },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

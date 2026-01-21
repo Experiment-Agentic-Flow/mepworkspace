@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingTabComponent } from './add-fitting-tab.component';
 import { CurateSearchComponent } from './curate-search/curate-search.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -47,6 +47,7 @@ describe('AddFittingTabComponent', () => {
           initialState,
         }),
         { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: facade },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 
