@@ -5,7 +5,7 @@ import { SystemOperationsComponent } from './system-operations.component';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemOperationsService } from './system-operations.service';
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { MenuItem } from './types';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
@@ -47,6 +47,7 @@ describe('SystemOperationsComponent', () => {
         { provide: LocalStorageService, useValue: localStorageServiceMock },
         { provide: SystemOperationsService, useValue: systemOperationsServiceMock },
         { provide: ChangeDetectorRef, useValue: changeDetectorRefMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

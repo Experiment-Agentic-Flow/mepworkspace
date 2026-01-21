@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PanelSystemComponent } from './panel-system.component';
 import { DxSelectBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SysqueCheckBoxContainerModule } from '../../../../../../../shared/ui/src/lib/components/sysque-check-box-container';
 import { MockComponent } from 'ng-mocks';
@@ -20,6 +20,9 @@ describe('PanelSystemComponent', () => {
       declarations: [PanelSystemComponent, MockComponent(DxSelectBoxComponent)],
       imports: [CommonModule, SysqueCheckBoxContainerModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PanelSystemComponent);

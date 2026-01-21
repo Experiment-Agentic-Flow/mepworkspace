@@ -6,7 +6,7 @@ import {
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SearchResultDetailsGridComponent } from './search-result-details-grid.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('SearchResultDetailsGridComponent ', () => {
   let component: SearchResultDetailsGridComponent;
@@ -18,6 +18,9 @@ describe('SearchResultDetailsGridComponent ', () => {
     await TestBed.configureTestingModule({
       imports: [SharedUserInterfaceMepGridModule],
       declarations: [SearchResultDetailsGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

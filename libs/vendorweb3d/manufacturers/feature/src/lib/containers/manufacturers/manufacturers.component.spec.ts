@@ -3,7 +3,7 @@ import { ManufacturersComponent } from './manufacturers.component';
 import { SearchSuggestionService, Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { of } from 'rxjs';
 
@@ -49,6 +49,7 @@ describe('ManufacturerComponent', () => {
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
         { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -57,6 +58,9 @@ describe('ManufacturerComponent', () => {
       get: () => of([]),
       configurable: true,
     });
+    
+    jest.clearAllMocks();
+    
     fixture = TestBed.createComponent(ManufacturersComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
@@ -115,6 +119,49 @@ describe('ManufacturerComponent', () => {
       });
       component.subscribeToProductSuggestions();
       expect(component.productSuggestions).toEqual([]);
+    });
+  });
+
+  describe('onPageChange', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('should call loadManufacturersData when page changes', () => {
+      const loadManufacturersDataSpy = jest.spyOn(manufacturersFacadeStub, 'loadManufacturersData');
+      const mockEvent = { detail: 2 } as CustomEvent;
+
+      component.onPageChange(mockEvent);
+
+      expect(loadManufacturersDataSpy).toHaveBeenCalledWith(2, component.manufacturersPageSize);
+    });
+
+    it('should not call loadManufacturersData when page is the same', () => {
+      const loadManufacturersDataSpy = jest.spyOn(manufacturersFacadeStub, 'loadManufacturersData');
+      component.currentPage = 2;
+      const mockEvent = { detail: 2 } as CustomEvent;
+
+      component.onPageChange(mockEvent);
+
+      expect(loadManufacturersDataSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update currentPage when page changes', () => {
+      component.currentPage = 1;
+      const mockEvent = { detail: 3 } as CustomEvent;
+
+      component.onPageChange(mockEvent);
+
+      expect(component.currentPage).toBe(3);
+    });
+
+    it('should call loadManufacturersData with correct pageSize', () => {
+      const loadManufacturersDataSpy = jest.spyOn(manufacturersFacadeStub, 'loadManufacturersData');
+      const mockEvent = { detail: 3 } as CustomEvent;
+
+      component.onPageChange(mockEvent);
+
+      expect(loadManufacturersDataSpy).toHaveBeenCalledWith(3, 60);
     });
   });
 

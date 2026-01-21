@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CreateServiceTypeComponent } from './create-service-type.component';
 import { CreateServiceTypeDialogConfig } from './types';
 import { CommonModule } from '@angular/common';
@@ -26,7 +27,10 @@ describe('CreateServiceTypeComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CreateServiceTypeComponent, MockDirective(AngularDraggableDirective), MockComponent(AlertComponent)],
-      imports: [CommonModule, FormsModule]
+      imports: [CommonModule, FormsModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

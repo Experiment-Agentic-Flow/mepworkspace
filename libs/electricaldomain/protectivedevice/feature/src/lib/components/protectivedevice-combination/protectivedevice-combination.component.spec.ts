@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -58,6 +59,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
             },
           },
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

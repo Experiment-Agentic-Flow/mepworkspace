@@ -1,4 +1,5 @@
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -45,6 +46,7 @@ describe('ImportCrossReferenceComponent', () => {
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

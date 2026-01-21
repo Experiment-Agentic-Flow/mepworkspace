@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -46,6 +46,9 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
         DxTemplateTestDoubleDirective,
         WrapperComponent
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

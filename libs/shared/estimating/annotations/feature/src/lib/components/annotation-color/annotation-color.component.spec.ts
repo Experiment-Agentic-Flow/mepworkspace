@@ -1,4 +1,4 @@
-import { DebugElement } from '@angular/core';
+import { DebugElement, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -38,6 +38,7 @@ describe('AnnotationColorComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

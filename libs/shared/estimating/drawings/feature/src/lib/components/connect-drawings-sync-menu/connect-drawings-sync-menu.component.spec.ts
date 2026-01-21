@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -71,6 +71,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
         { provide: MepToastService, useValue: mepToastService },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -12,7 +12,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { CostLibrarySettingsComponent } from './cost-library-settings.component';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import {
   CostCenterDto,
   CostCenterService,
@@ -72,7 +72,8 @@ describe(CostLibrarySettingsComponent.name, () => {
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: CostCenterService, useFactory: () => costCenterServiceStub }
+        { provide: CostCenterService, useFactory: () => costCenterServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

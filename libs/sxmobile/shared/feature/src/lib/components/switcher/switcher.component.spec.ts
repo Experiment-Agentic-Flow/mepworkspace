@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitcherComponent } from './switcher.component';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, Renderer2 } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, Renderer2, provideZoneChangeDetection } from '@angular/core';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('SwitcherComponent', () => {
@@ -14,7 +14,9 @@ describe('SwitcherComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SwitcherComponent],
-      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });

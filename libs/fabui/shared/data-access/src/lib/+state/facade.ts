@@ -1,5 +1,7 @@
 import { KeyValue } from '@angular/common';
 import { Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -16,6 +18,7 @@ export interface ApiErrors {
 
 @Injectable({ providedIn: 'root' })
 export class DataAccessFacade {
+  public sessionToken: SessionToken = null;
   public readonly apiErrors = signal<ApiErrors>(null);
 
   public readonly picklistsRead = signal<boolean>(false);
@@ -48,8 +51,13 @@ export class DataAccessFacade {
 
   constructor(
     private store: Store,
-    private actions$: Actions
+    private actions$: Actions,
+    mepAuthenticateFacade: MepAuthenticateFacade
   ) {
+    mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
+      this.sessionToken = sessionToken;
+    });
+
     this.locationRegionPicklist$ = this.store.pipe(select(fabQuery.getLocationRegionPicklist));
     this.projectTypePicklist$ = this.store.pipe(select(fabQuery.getProjectTypePicklist));
     this.projectSortPicklist$ = this.store.pipe(select(fabQuery.getProjectSortPicklist));

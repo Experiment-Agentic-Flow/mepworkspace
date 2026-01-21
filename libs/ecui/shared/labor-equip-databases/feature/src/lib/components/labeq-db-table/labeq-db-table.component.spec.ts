@@ -14,7 +14,7 @@ import { LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, MockLabEq
 import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb } from '@hcworkspace/ecui/ui-common-model';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { LabEqService } from '../../utils/labeq-service';
 
 // Mock ResizeObserver for tests
@@ -76,7 +76,8 @@ describe('LabEqDbTableComponent', () => {
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
                 { provide: LabEqService, useFactory: () => labeqServiceStub },
                 LabEqDbsFacadeStub.provide(),
-            ]
+        provideZoneChangeDetection()
+      ]
         }).compileComponents();
     });
 

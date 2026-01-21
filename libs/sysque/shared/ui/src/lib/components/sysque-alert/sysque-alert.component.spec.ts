@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueAlertComponent } from './sysque-alert.component';
 import { AlertType } from '../../enums/alert-types';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueAlertComponent', () => {
   let component: SysqueAlertComponent;
@@ -16,7 +16,10 @@ describe('SysqueAlertComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueAlertComponent],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueAlertComponent);

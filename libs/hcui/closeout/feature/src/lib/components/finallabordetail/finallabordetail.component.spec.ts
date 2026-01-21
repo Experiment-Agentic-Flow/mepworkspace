@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FinallabordetailComponent } from './finallabordetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -26,7 +27,8 @@ describe('FinallabordetailComponent', () => {
       ],
       declarations: [FinallabordetailComponent],
       providers: [
-        { provide: CloseoutFacade, useValue: closeoutFacade }
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

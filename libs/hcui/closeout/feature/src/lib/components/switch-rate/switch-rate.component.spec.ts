@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SwitchRateComponent } from './switch-rate.component';
 
 describe('SwitchRateComponent', () => {
@@ -8,6 +9,9 @@ describe('SwitchRateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SwitchRateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SwitchRateComponent);

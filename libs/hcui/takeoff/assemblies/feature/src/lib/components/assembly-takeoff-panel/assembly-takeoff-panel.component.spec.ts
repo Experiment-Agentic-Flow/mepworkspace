@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -54,6 +54,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AssemblyTakeoffPanelComponent, {

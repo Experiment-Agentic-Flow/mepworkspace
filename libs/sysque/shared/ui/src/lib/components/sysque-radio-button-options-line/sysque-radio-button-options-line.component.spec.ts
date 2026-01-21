@@ -8,7 +8,7 @@ import { SysqueRadioButtonVM } from '../../models/sysque-radio-button-vm';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxRadioGroupComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueRadiobuttonOptionsLineComponent', () => {
   let component: SysqueRadioButtonOptionsLineComponent;
@@ -18,7 +18,10 @@ describe('SysqueRadiobuttonOptionsLineComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueRadioButtonOptionsLineComponent, MockComponent(DxRadioGroupComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -15,7 +15,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
 import { TakeoffAutoFittingsPreviewComponent } from './takeoff-auto-fittings-preview.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('TakeoffAutoFittingsPreviewComponent', () => {
   let component: TakeoffAutoFittingsPreviewComponent;
@@ -81,6 +81,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
           provide: CustomItemsTakeoffFacade,
           useFactory: () => customItemsTakeofFacadeStub,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

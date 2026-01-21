@@ -1,19 +1,48 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .replace-assembly-pop-up {
-  // Shell
+  // ==========================================================================
+  // 1. POPUP SHELL (Title, Content Wrapper, Overlay)
+  // ==========================================================================
   .dx-overlay-content {
     padding: 0;
     border-radius: 12px 12px 0 0 !important;
   }
 
-  // Header
   .dx-popup-title {
-    background-color: #f3f3f7;
     padding: 8px 24px 0;
+
+    // --- FORCE TITLE VISIBILITY ---
+    // DevExtreme's toolbar JS calculates width automatically and often truncates
+    // the title when other elements (like footers) cause a re-render.
+    // We force it to reset the constraints.
+    ::ng-deep .dx-toolbar-label {
+      max-width: none !important;
+      width: auto !important;
+
+      // Optional: Ensures the text doesn't wrap awkwardly if it gets very long
+      .dx-toolbar-item-content {
+        overflow: visible !important;
+      }
+    }
+
+    .close-icon-holder {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+
+      &:hover {
+        background-color: var(--mep-color-neutral-100);
+      }
+
+      i {
+        font-size: 24px !important;
+        color: var(--mep-color-neutral-700);
+      }
+    }
   }
 
-  // Body
   .dx-popup-content {
     display: flex;
     flex-direction: column;
@@ -26,12 +55,22 @@
     padding-bottom: 0;
   }
 
-  // Main content layout
+  // ==========================================================================
+  // 2. MAIN LAYOUT & SECTIONS
+  // ==========================================================================
   .replace-assembly-content {
     display: flex;
     flex-direction: column;
     height: 100%;
     overflow: hidden;
+
+    h2 {
+      flex: 0 0 auto;
+      font-size: 16px;
+      font-weight: 600;
+      color: $col_neutral_gray_10;
+      margin-bottom: 5px;
+    }
 
     .assembly-to-replace-section,
     .selected-replacement-assembly-section {
@@ -46,63 +85,95 @@
       min-height: 0;
       margin-bottom: 0;
 
-      .replace-assembly-search-grid {
-        flex: 1;
-        height: 100%;
-        overflow: hidden;
+      // --- TOOLBAR & CONTROLS ---
 
-        .content-search-container {
-          // Left side panel border for visual separation
-          ::ng-deep .side-panel {
-            border-left: 1px solid $col_neutral_gray_2;
-          }
+      // 1. Hide the chevron/expand icon
+      ::ng-deep #expandCollapseBtn {
+        display: none !important;
+      }
 
-          // Hide unused right action panel in this popup
-          ::ng-deep .action-panel {
-            display: none;
-          }
-
-          // Remove bottom borders from empty state views
-          ::ng-deep #selected-item-has-no-results,
-          #nothing-to-search-for,
-          #begin-your-search {
-            border-bottom: none;
-          }
+      // 2. Conditional Toolbar Border Logic
+      &:has(mep-estimate-assemblies-takeoff-grid) {
+        .takeoff-toolbar-container {
+          border-bottom: none !important;
         }
       }
-
-      h2 {
-        flex: 0 0 auto;
-        font-size: 16px;
-        margin-bottom: 5px;
-        font-weight: 600;
-        color: $col_neutral_gray_10;
-      }
-    }
-
-    // Close button in header
-    .close-icon-holder {
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      padding: 8px;
-      &:hover {
-        background-color: var(--mep-color-neutral-100);
-      }
-      i {
-        font-size: 20px;
-        color: var(--mep-color-neutral-700);
-      }
-    }
-
-    // Action buttons styling
-    #btnReplaceAssembly,
-    #btnCancelReplaceAssembly {
-      border-radius: 2px;
     }
   }
 
-  // Footer toolbar (Cancel / Replace buttons)
+  // ==========================================================================
+  // 3. GRID & SEARCH STYLES
+  // ==========================================================================
+  .replace-assembly-search-grid {
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+
+    // A. Estimate Assemblies Grid
+    mep-estimate-assemblies-takeoff-grid {
+      .dx-datagrid-headers {
+        border-bottom: none !important;
+      }
+
+      .dx-header-row > td,
+      .dx-header-row > th {
+        border-top: none !important;
+      }
+    }
+
+    // B. Favorites Grid
+    .favorites-search-grid {
+      .dx-datagrid-headers {
+        border-top: none !important;
+      }
+    }
+
+    // C. Standard Content Search (Shared Styles)
+    .content-search-container {
+      .side-panel {
+        border-left: 1px solid $col_neutral_gray_2;
+      }
+
+      .action-panel {
+        display: none;
+      }
+
+      #selected-item-has-no-results,
+      #nothing-to-search-for,
+      #begin-your-search {
+        border-bottom: none;
+        border-top: none;
+      }
+
+      .dx-row.dx-data-row {
+        border-top: none;
+      }
+
+      .dx-header-row > td {
+        border-top: none !important;
+      }
+
+      .search-results-toolbar {
+        border-top: none !important;
+      }
+
+      // Empty State Logic
+      .dx-gridbase-container[aria-label*='0 rows'] {
+        .dx-datagrid-headers {
+          border-top: none !important;
+        }
+      }
+    }
+  }
+
+  // ==========================================================================
+  // 4. FOOTER
+  // ==========================================================================
+  #btnReplaceAssembly,
+  #btnCancelReplaceAssembly {
+    border-radius: 2px;
+  }
+
   .dx-popup-bottom {
     padding: 8px 24px 6px;
 
@@ -110,7 +181,6 @@
       padding-bottom: 5px;
     }
 
-    // Checkbox styling
     .replace-checkbox {
       display: flex;
       align-items: center;
