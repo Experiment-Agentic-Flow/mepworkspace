@@ -931,6 +931,137 @@
   </div>
   }
 
+  @if (isComponentVisible('docked-panel-container')) {
+  <div class="demo-section">
+    <h2>Docked Panel Container</h2>
+    <div class="demo-group">
+      <p>A reusable container for docked panels with attached toolbars. Supports positioning on any edge (left, right, top, bottom) with slide-in/out animations. The toolbar stays visible while the panel slides.</p>
+    </div>
+    <div class="demo-group">
+      <h3>Interactive Demo</h3>
+      <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+        <modus-wc-button 
+          color="primary" 
+          variant="fill" 
+          size="md" 
+          (buttonClick)="toggleDockedPanel()">
+          {{ dockedPanelOpen() ? 'Close' : 'Open' }} Panel
+        </modus-wc-button>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+          <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+          <modus-wc-button 
+            color="secondary" 
+            [variant]="dockedPanelPosition() === 'left' ? 'fill' : 'outlined'" 
+            size="sm" 
+            (buttonClick)="dockedPanelPosition.set('left')">
+            Left
+          </modus-wc-button>
+          <modus-wc-button 
+            color="secondary" 
+            [variant]="dockedPanelPosition() === 'right' ? 'fill' : 'outlined'" 
+            size="sm" 
+            (buttonClick)="dockedPanelPosition.set('right')">
+            Right
+          </modus-wc-button>
+          <modus-wc-button 
+            color="secondary" 
+            [variant]="dockedPanelPosition() === 'top' ? 'fill' : 'outlined'" 
+            size="sm" 
+            (buttonClick)="dockedPanelPosition.set('top')">
+            Top
+          </modus-wc-button>
+          <modus-wc-button 
+            color="secondary" 
+            [variant]="dockedPanelPosition() === 'bottom' ? 'fill' : 'outlined'" 
+            size="sm" 
+            (buttonClick)="dockedPanelPosition.set('bottom')">
+            Bottom
+          </modus-wc-button>
+        </div>
+      </div>
+      <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+        <modus-wc-docked-panel-container
+          [position]="dockedPanelPosition()"
+          [panelSize]="dockedPanelSize()"
+          [isOpen]="dockedPanelOpen()"
+          (openChange)="onDockedPanelOpenChange($event)">
+          
+          <ng-template #toolbar>
+            <modus-wc-floating-toolbar
+              class="attached-toolbar"
+              [items]="dockedPanelToolbarItems"
+              [position]="getDockedToolbarPosition()"
+              [orientation]="dockedPanelPosition() === 'left' || dockedPanelPosition() === 'right' ? 'vertical' : 'horizontal'"
+              [compact]="true"
+              [showLabels]="false"
+              [draggable]="false"
+              [docked]="true"
+              variant="light-gray"
+              (itemClick)="onDockedPanelToolbarClick($event)">
+            </modus-wc-floating-toolbar>
+          </ng-template>
+          
+          <ng-template #panel>
+            <div style="background: white; height: 100%; display: flex; flex-direction: column; box-shadow: -2px 0 8px rgba(0,0,0,0.1);">
+              <div style="padding: 1rem; border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">Panel Title</h3>
+              </div>
+              <div style="padding: 1rem; flex: 1; overflow: auto;">
+                <p style="margin: 0 0 1rem 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                  This is the panel content area. The panel slides in from the {{ dockedPanelPosition() }} edge while the toolbar remains visible.
+                </p>
+                <p style="margin: 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                  Try switching positions to see how the component adapts!
+                </p>
+              </div>
+            </div>
+          </ng-template>
+        </modus-wc-docked-panel-container>
+        
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none;">
+          <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+          <p style="font-size: 0.875rem; margin: 0;">Panel position: {{ dockedPanelPosition() }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-group">
+      <h3>Features</h3>
+      <ul style="color: var(--modus-wc-color-base-content-secondary, #6a6e79); line-height: 1.8;">
+        <li><strong>4 positions:</strong> left, right, top, bottom</li>
+        <li><strong>Slide animations:</strong> Panel slides in/out while toolbar stays visible</li>
+        <li><strong>Toolbar integration:</strong> Use with floating-toolbar for attached toolbar UX</li>
+        <li><strong>Helper methods:</strong> getToolbarPosition(), getToolbarOrientation()</li>
+        <li><strong>Programmatic control:</strong> open(), close(), toggle()</li>
+      </ul>
+    </div>
+    <div class="demo-group">
+      <h3>Usage Example</h3>
+      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-docked-panel-container
+  [position]="'right'"
+  [panelSize]="374"
+  [isOpen]="isOpen()"
+  (openChange)="onOpenChange($event)"&gt;
+  
+  &lt;ng-template #toolbar&gt;
+    &lt;modus-wc-floating-toolbar
+      class="attached-toolbar"
+      [items]="toolbarItems"
+      position="custom"
+      orientation="vertical"
+      [compact]="true"
+      [docked]="true"
+      (itemClick)="onToolbarClick($event)"&gt;
+    &lt;/modus-wc-floating-toolbar&gt;
+  &lt;/ng-template&gt;
+  
+  &lt;ng-template #panel&gt;
+    &lt;!-- Your panel content --&gt;
+  &lt;/ng-template&gt;
+&lt;/modus-wc-docked-panel-container&gt;</code></pre>
+    </div>
+  </div>
+  }
+
   @if (isComponentVisible('side-panel')) {
   <div class="demo-section">
     <h2>Side Panel</h2>

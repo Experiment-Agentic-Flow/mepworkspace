@@ -1,0 +1,106 @@
+<modus-wc-collapse
+  [expanded]="actualExpanded()"
+  [bordered]="false"
+  (expandedChange)="onExpandedChange($event)">
+  <div slot="header" class="filter-section-header">
+    <span class="filter-section-title">{{ displayTitle() }}</span>
+    @if (hasActiveFilter()) {
+      <span class="filter-section-indicator">●</span>
+    }
+  </div>
+  <div class="filter-section-content">
+    <!-- Clear Button - at top to match Select All/Deselect All pattern -->
+    <div class="select-controls">
+      <modus-wc-button
+        variant="outlined"
+        color="primary"
+        size="xs"
+        [disabled]="!canClear()"
+        (buttonClick)="onClearRange()">
+        Clear
+      </modus-wc-button>
+    </div>
+    
+    @if (mode() === 'feet-inches') {
+      <!-- Feet-Inches Mode: 4 inputs -->
+      <div class="feet-inches-inputs">
+        <div class="feet-inches-row">
+          <span class="row-label">Min</span>
+          <div class="feet-inches-group">
+            <modus-wc-number-input
+              label="ft"
+              [value]="currentMinFeet()?.toString() ?? ''"
+              [min]="0"
+              [step]="1"
+              size="md"
+              (valueChange)="onMinFeetChange($event)">
+            </modus-wc-number-input>
+            <span class="unit-label">'</span>
+            <modus-wc-number-input
+              label="in"
+              [value]="currentMinInches()?.toString() ?? ''"
+              [min]="0"
+              [max]="11"
+              [step]="1"
+              size="md"
+              (valueChange)="onMinInchesChange($event)">
+            </modus-wc-number-input>
+            <span class="unit-label">"</span>
+          </div>
+        </div>
+        <div class="feet-inches-row">
+          <span class="row-label">Max</span>
+          <div class="feet-inches-group">
+            <modus-wc-number-input
+              label="ft"
+              [value]="currentMaxFeet()?.toString() ?? ''"
+              [min]="0"
+              [step]="1"
+              size="md"
+              (valueChange)="onMaxFeetChange($event)">
+            </modus-wc-number-input>
+            <span class="unit-label">'</span>
+            <modus-wc-number-input
+              label="in"
+              [value]="currentMaxInches()?.toString() ?? ''"
+              [min]="0"
+              [max]="11"
+              [step]="1"
+              size="md"
+              (valueChange)="onMaxInchesChange($event)">
+            </modus-wc-number-input>
+            <span class="unit-label">"</span>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <!-- Simple Mode: 2 inputs -->
+      <div class="range-inputs">
+        <div class="range-input-group">
+          <modus-wc-number-input
+            label="Min"
+            [value]="currentMin()"
+            [min]="rangeMin()"
+            [max]="currentMax() ?? rangeMax()"
+            [step]="step()"
+            size="md"
+            (valueChange)="onMinChange($event)">
+          </modus-wc-number-input>
+        </div>
+        <span class="range-separator">to</span>
+        <div class="range-input-group">
+          <modus-wc-number-input
+            label="Max"
+            [value]="currentMax()"
+            [min]="currentMin() ?? rangeMin()"
+            [max]="rangeMax()"
+            [step]="step()"
+            size="md"
+            (valueChange)="onMaxChange($event)">
+          </modus-wc-number-input>
+        </div>
+      </div>
+    }
+    <span class="range-hint-badge">{{ rangeHint() }}</span>
+  </div>
+</modus-wc-collapse>

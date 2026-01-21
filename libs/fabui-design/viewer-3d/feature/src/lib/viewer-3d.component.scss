@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: row; // Default: Side-by-side layout
   position: relative;
-  overflow: hidden;
+  overflow: clip; // Use clip instead of hidden - allows positioned children to overflow
 }
 
 // Row container for Model Panel and Viewer (wraps them when BOM is at bottom)
@@ -31,7 +31,7 @@
   
   &.animations-enabled {
     // Enable transitions only after initial render
-    transition: flex 0.3s ease, margin-left 0.3s ease-out;
+    transition: flex 0.3s ease, margin-right 0.3s ease-out;
   }
 }
 
@@ -82,6 +82,11 @@
 // The model panel is now absolutely positioned and doesn't participate in flex layout
 .viewer-row-container {
   position: relative; // Needed for absolute positioning of model panel
+  
+  // Allow model panel to overflow (for sliding animation)
+  fabui-model-panel {
+    overflow: visible;
+  }
 }
 
 
@@ -139,6 +144,20 @@ tc-fab-viewer-3d {
           background: var(--modus-wc-color-base-100, #fff) !important;
         }
       }
+    }
+    
+    // Ensure CSS custom property cascades through all elements
+    .fab-viewer-3d-container {
+      --toolbar-offset: inherit;
+    }
+    
+    // Toolbar wrapper - this element has the centering transform (left: 50%, translateX(-50%))
+    // We override it to add our panel offset while preserving the centering
+    .fab-viewer-3d-toolbar {
+      --toolbar-offset: inherit;
+      // Combine the original centering (-50%) with our panel offset
+      transform: translateX(calc(-50% + var(--toolbar-offset, 0px))) !important;
+      transition: transform 0.3s ease-out;
     }
     
     .connect-toolbar {

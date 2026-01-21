@@ -7,6 +7,7 @@ import {
   FilterSectionConfig,
   FilterChangeEvent,
   FilterSelectAllEvent,
+  RangeFilterChangeEvent,
   ActiveFilterChip as FilterPanelActiveFilterChip,
   BatchFilterApplyEvent
 } from '@hcworkspace/fabui-design/shared/feature';
@@ -455,6 +456,43 @@ export class FiltersTabComponent {
     return values;
   });
   
+  // Computed: Length range from BOM data (for min/max bounds)
+  readonly lengthRange = computed<{ min: number; max: number }>(() => {
+    const parts = this.bomParts();
+    let min = Infinity;
+    let max = -Infinity;
+    
+    parts.forEach((part: any) => {
+      const length = part.length || part.Length || part.properties?.length || part.properties?.Length;
+      if (typeof length === 'number' && !isNaN(length)) {
+        if (length < min) min = length;
+        if (length > max) max = length;
+      }
+    });
+    
+    // Default range if no data found
+    if (min === Infinity || max === -Infinity) {
+      return { min: 0, max: 100 };
+    }
+    
+    return { min: Math.floor(min), max: Math.ceil(max) };
+  });
+  
+  // Check if length data exists in the BOM parts
+  readonly hasLengthData = computed<boolean>(() => {
+    const parts = this.bomParts();
+    return parts.some((part: any) => {
+      const length = part.length || part.Length || part.properties?.length || part.properties?.Length;
+      return typeof length === 'number' && !isNaN(length);
+    });
+  });
+  
+  // Check if length filter is active
+  readonly lengthFilterActive = computed<boolean>(() => {
+    const state = this.filterState();
+    return state.lengthMin !== null || state.lengthMax !== null;
+  });
+  
   // Computed: Active filter chips
   readonly activeChips = computed<ActiveFilterChip[]>(() => {
     const state = this.filterState();
@@ -630,6 +668,19 @@ export class FiltersTabComponent {
         value: '__unassigned__',
         displayLabel: 'Spool: Unassigned',
         color: 'secondary'
+      });
+    }
+    
+    // Length range chip
+    if (state.lengthMin !== null || state.lengthMax !== null) {
+      const minLabel = state.lengthMin !== null ? state.lengthMin.toString() : '*';
+      const maxLabel = state.lengthMax !== null ? state.lengthMax.toString() : '*';
+      chips.push({
+        id: 'length-range',
+        category: 'length',
+        value: `${minLabel}-${maxLabel}`,
+        displayLabel: `Length: ${minLabel} - ${maxLabel} ft`,
+        color: 'tertiary'
       });
     }
     
@@ -824,6 +875,26 @@ export class FiltersTabComponent {
         visible: true,
         unassignedValue: '__unassigned__',
         includeUnassigned: state.includeUnassignedSpool
+      });
+    }
+    
+    // Length Section (Range filter with feet-inches mode)
+    if (this.hasLengthData()) {
+      const range = this.lengthRange();
+      sections.push({
+        id: 'length',
+        title: 'Length',
+        sectionType: 'range',
+        options: [], // Not used for range sections
+        selectedValues: [], // Not used for range sections
+        rangeMin: range.min,
+        rangeMax: range.max,
+        currentMin: state.lengthMin,
+        currentMax: state.lengthMax,
+        rangeMode: 'feet-inches', // Use feet-inches input mode
+        rangeStep: 1,
+        expanded: this.lengthFilterActive(),
+        visible: true
       });
     }
     
@@ -1063,6 +1134,37 @@ export class FiltersTabComponent {
       };
     }
     
+    this.filterChanged.emit(newState);
+  }
+  
+  // Length change handlers
+  onLengthMinChange(event: CustomEvent): void {
+    const value = event.detail?.value ?? null;
+    const state = this.filterState();
+    const newState = {
+      ...state,
+      lengthMin: value
+    };
+    this.filterChanged.emit(newState);
+  }
+  
+  onLengthMaxChange(event: CustomEvent): void {
+    const value = event.detail?.value ?? null;
+    const state = this.filterState();
+    const newState = {
+      ...state,
+      lengthMax: value
+    };
+    this.filterChanged.emit(newState);
+  }
+  
+  onClearLengthFilter(): void {
+    const state = this.filterState();
+    const newState = {
+      ...state,
+      lengthMin: null,
+      lengthMax: null
+    };
     this.filterChanged.emit(newState);
   }
   
@@ -1485,11 +1587,28 @@ export class FiltersTabComponent {
   
   onFilterPanelChipRemoved(chip: FilterPanelActiveFilterChip): void {
     // Convert FilterPanelActiveFilterChip to our ActiveFilterChip format and handle
-    this.onFilterPanelChange({
-      sectionId: chip.sectionId,
-      value: chip.value,
-      selected: false
-    });
+    if (chip.sectionId === 'length') {
+      // Handle length chip removal - clear the range filter
+      this.onClearLengthFilter();
+    } else {
+      this.onFilterPanelChange({
+        sectionId: chip.sectionId,
+        value: chip.value,
+        selected: false
+      });
+    }
+  }
+  
+  onFilterPanelRangeChange(event: RangeFilterChangeEvent): void {
+    if (event.sectionId === 'length') {
+      const state = this.filterState();
+      const newState = {
+        ...state,
+        lengthMin: event.minValue,
+        lengthMax: event.maxValue
+      };
+      this.filterChanged.emit(newState);
+    }
   }
   
   onFilterPanelClearAll(): void {
@@ -1596,6 +1715,19 @@ export class FiltersTabComponent {
           break;
       }
     });
+    
+    // Process range changes
+    if (event.rangeChanges) {
+      event.rangeChanges.forEach(change => {
+        if (change.sectionId === 'length') {
+          newState = {
+            ...newState,
+            lengthMin: change.minValue,
+            lengthMax: change.maxValue
+          };
+        }
+      });
+    }
     
     // Emit the final accumulated state once
     this.filterChanged.emit(newState);
@@ -1964,6 +2096,9 @@ export class FiltersTabComponent {
         break;
       case 'spool':
         this.onSpoolChange(chip.value, false);
+        break;
+      case 'length':
+        this.onClearLengthFilter();
         break;
     }
   }

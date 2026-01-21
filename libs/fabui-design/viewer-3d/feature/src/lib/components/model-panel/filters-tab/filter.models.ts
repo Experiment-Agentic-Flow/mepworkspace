@@ -195,6 +195,10 @@ export interface ModelFilterState {
   spools: string[];
   includeUnassignedSpool: boolean;
   
+  // Length filter (numeric range in feet)
+  lengthMin: number | null;
+  lengthMax: number | null;
+  
   // Main search term (for finding filter sections)
   searchTerm: string;
 }
@@ -220,6 +224,8 @@ export const DEFAULT_FILTER_STATE: ModelFilterState = {
   phases: [],
   spools: [],
   includeUnassignedSpool: false,
+  lengthMin: null,
+  lengthMax: null,
   searchTerm: ''
 };
 
@@ -289,7 +295,9 @@ export function hasActiveFilters(state: ModelFilterState): boolean {
     state.connectionTypes.length > 0 ||
     state.phases.length > 0 ||
     state.spools.length > 0 ||
-    state.includeUnassignedSpool
+    state.includeUnassignedSpool ||
+    state.lengthMin !== null ||
+    state.lengthMax !== null
   );
 }
 
@@ -311,6 +319,7 @@ export function countActiveFilterCategories(state: ModelFilterState): number {
   if (state.connectionTypes.length > 0 && state.connectionTypes.length < ALL_CONNECTION_TYPES.length) count++;
   if (state.phases.length > 0) count++;
   if (state.spools.length > 0 || state.includeUnassignedSpool) count++;
+  if (state.lengthMin !== null || state.lengthMax !== null) count++;
   
   return count;
 }

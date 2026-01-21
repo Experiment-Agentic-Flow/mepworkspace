@@ -59,7 +59,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // Computed margin for viewer when panels are open
   // Toolbar always overlays the viewer (no margin for toolbar)
   // Only add margin for the panel content when open
-  viewerLeftMargin = computed(() => {
+  viewerRightMargin = computed(() => {
     let margin = 0;
     if (this.modelPanelOpen()) {
       margin += this.modelPanelWidth();

@@ -27,3 +27,4 @@ export * from './lib/components/collapse/collapse.component';
 export * from './lib/components/accordion/accordion.component';
 export * from './lib/components/side-panel/side-panel.component';
 export * from './lib/components/floating-toolbar/floating-toolbar.component';
+export * from './lib/components/docked-panel-container/docked-panel-container.component';

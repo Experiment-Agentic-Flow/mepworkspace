@@ -1,19 +1,20 @@
 <!-- FAB-6: Enhanced Projects UI with granular feature flags -->
-<!-- Filter Side Panel -->
-@if (filterPanelOpen()) {
-  <fabui-projects-filter-panel
-    #filterPanel
-    [isOpen]="filterPanelOpen"
-    [projects]="projects()"
-    [currentFilterState]="currentFilterState()"
-    (filterChange)="onFilterPanelChange($event)"
-    (closed)="filterPanelOpen.set(false)"
-    (resizeChanged)="onFilterPanelResizeChanged($event)" />
-}
+<!-- Toolbar Panel (right side - filters + quick view) -->
+<fabui-projects-toolbar-panel
+  #toolbarPanel
+  [projects]="projects()"
+  [currentFilterState]="currentFilterState()"
+  [quickViewProject]="quickViewProject()"
+  [activeFilterCount]="activeFilterCount()"
+  (opened)="onToolbarPanelOpened()"
+  (closed)="onToolbarPanelClosed()"
+  (filterChange)="onFilterPanelChange($event)"
+  (resizeChanged)="onToolbarPanelResizeChanged($event)"
+  (quickViewProjectChange)="onQuickViewProjectChange($event)" />
+
 <div class="page-container" 
-     [class.with-sidebar]="quickViewProject()" 
-     [class.filter-panel-open]="filterPanelOpen()"
-     [style.margin-left.px]="filterPanelOpen() ? filterPanelWidth() : 0">
+     [class.with-toolbar-panel]="toolbarPanelOpen()" 
+     [style.margin-right.px]="toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header -->
@@ -366,35 +367,6 @@
   </div> -->
   </div>
   <!-- End Scrollable Content -->
-  
-  <!-- Quick View Sidebar -->
-  @if (quickViewProject(); as project) {
-    <div class="quick-view-sidebar">
-      <!-- Close Button -->
-      <button
-        class="close-sidebar-btn"
-        aria-label="Close quick view"
-        (click)="closeQuickView()">
-        <i class="modus-icons">close</i>
-      </button>
-      
-      <fabui-project-details-sidebar
-        [project]="project"
-        [totalModels]="12"
-        [totalWorkPackages]="24"
-        [completedWorkPackages]="15"
-        [activeWorkPackages]="9"
-        [progressPercentage]="project.completion || 0"
-        [teamMembers]="project.teamSize || 1"
-        [projectManager]="project.projectManager || 'Unassigned'"
-        [foreman]="project.foreman || 'Unassigned'"
-        [priority]="project.priority || 'medium'"
-        [projectTags]="project.tags || []"
-        [createdDate]="project.createdDate || 'N/A'"
-        [lastModifiedDate]="project.lastModifiedDate || 'N/A'">
-      </fabui-project-details-sidebar>
-    </div>
-  }
 </div>
 
 <!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
