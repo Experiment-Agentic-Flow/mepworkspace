@@ -101,7 +101,7 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 
@@ -154,7 +154,7 @@ import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/su
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings-api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -342,7 +342,7 @@ const providers: EnvironmentProviders | Provider = [
     };
   }),
 
-  provideGraphicalTakeoffSettingsConfig(() => {
+  provideUserCompanySettingsConfig(() => {
     return {
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
@@ -445,8 +445,8 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
-  provideAssembliesListDeletionHandler(),
-];
+    provideAssembliesListDeletionHandler(),
+  ];
 if (env.environment.type === 'dev') {
   providers.push(
     provideStoreDevtools({
@@ -478,8 +478,8 @@ if (env.environment.type === 'dev') {
     SharedEstimatingContentProviderTrimbleLibraryFeatureModule,
     SharedEstimatingContentProviderTrimbleLibraryDataAccessModule,
     SharedLegacyUtilsCommonModule,
-    BrowserModule,
     HttpClientModule,
+    BrowserModule,
     DxPopoverModule,
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -487,8 +487,8 @@ if (env.environment.type === 'dev') {
     DxMenuModule,
     HcuiEstimatesFeatureModule,
     SharedDrawingsDataAccessModule,
-    SharedGraphicalTakeoffSettingsDataAccessModule,
     SharedEstimatingContentTopazDataAccessModule,
+    SharedUserCompanySettingsDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,

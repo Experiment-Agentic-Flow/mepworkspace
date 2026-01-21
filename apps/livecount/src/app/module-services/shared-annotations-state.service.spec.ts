@@ -11,8 +11,8 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -29,7 +29,7 @@ describe('SharedAnnotationStateService', () => {
 
   let livecountMessageApi: LiveCountMessageApi;
   let livecountMessageHandler: LiveCountMessageHandler;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   beforeEach(() => {
     const annotationsFacade = MockService(AnnotationsFacade);
@@ -55,20 +55,20 @@ describe('SharedAnnotationStateService', () => {
     livecountMessageHandler = MockService(LiveCountMessageHandler);
     spyOnAllFunctions(livecountMessageHandler);
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
-      get graphicalTakeoffSettings$() {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      get userCompanySettings$() {
         return of();
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     const scalesFacade = MockService(ScalesFacade);
 
-    const sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade);
-    sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of();
+    const sharedUserCompanySettingsFacade = MockService(SharedUserCompanySettingsFacade);
+    sharedUserCompanySettingsFacade.userCompanySettings$ = of();
 
     TestBed.configureTestingModule({
       imports: [
@@ -91,12 +91,12 @@ describe('SharedAnnotationStateService', () => {
         { provide: LiveCountMessageHandler, useValue: livecountMessageHandler },
         { provide: ScalesFacade, useValue: scalesFacade },
         {
-          provide: SharedGraphicalTakeoffSettingsFacade,
-          useValue: sharedGraphicalTakeoffSettingsFacade,
+          provide: SharedUserCompanySettingsFacade,
+          useValue: sharedUserCompanySettingsFacade,
         },
         {
-          provide: SharedGraphicalTakeoffSettingsApi,
-          useValue: sharedGraphicalTakeoffSettingsApi,
+          provide: SharedUserCompanySettingsApi,
+          useValue: sharedUserCompanySettingsApi,
         },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: ViewsFacade, useValue: viewsFacade },

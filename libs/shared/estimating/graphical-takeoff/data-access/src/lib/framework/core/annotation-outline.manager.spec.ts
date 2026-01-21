@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
@@ -19,7 +19,7 @@ describe('AnnotationOutlineManager', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationOutlineBuilder: AnnotationOutlineBuilder;
   let mockGraphicalTakeoffSettingsSubject: BehaviorSubject<any>;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stateService: StateService;
   let spyResults;
 
@@ -39,15 +39,15 @@ describe('AnnotationOutlineManager', () => {
     annotationOutlineBuilder = MockService(AnnotationOutlineBuilder);
     jest.spyOn(annotationOutlineBuilder, 'build').mockImplementation();
     mockGraphicalTakeoffSettingsSubject = new BehaviorSubject<any>({ showOutline: true });
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return mockGraphicalTakeoffSettingsSubject.asObservable();
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
@@ -65,7 +65,7 @@ describe('AnnotationOutlineManager', () => {
           provide: StateService,
           useValue: stateService,
         },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
       ],
     }).inject(AnnotationOutlineManager);
   });

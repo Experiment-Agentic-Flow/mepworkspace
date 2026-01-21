@@ -24,7 +24,7 @@ import {
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
 import {
   CanvasToolSource,
   DrawingViewport,
@@ -128,7 +128,7 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private requestUtils: RequestUtils,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
@@ -160,7 +160,7 @@ export class CanvasManager {
     });
 
     effect(() => {
-      PolarUtils.polarMode = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().polarModeEnabled;
+      PolarUtils.polarMode = this.sharedUserCompanySettingsApi.canvasSettings().polarModeEnabled;
     });
 
     effect(() => {

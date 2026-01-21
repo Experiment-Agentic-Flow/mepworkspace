@@ -6,14 +6,14 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PerformanceSettings,
   PolarSettings,
   SegmentLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -27,7 +27,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let layersFacade: LayersFacade;
   let stylesFacade: StylesFacade;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
@@ -53,16 +53,15 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       featureFlagData$: EMPTY,
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
-      get graphicalTakeoffSettings$() {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      get userCompanySettings$() {
         return of();
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
-
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
     drawingsService = MockService(DrawingsService);
 
     TestBed.configureTestingModule({
@@ -82,8 +81,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
-          provide: SharedGraphicalTakeoffSettingsApi,
-          useValue: sharedGraphicalTakeoffSettingsApi,
+          provide: SharedUserCompanySettingsApi,
+          useValue: sharedUserCompanySettingsApi,
         },
         { provide: DrawingsService, useValue: drawingsService },
       ],
@@ -123,7 +122,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
-      spyOnProperty(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$').and.returnValue(
+      spyOnProperty(sharedUserCompanySettingsApi, 'userCompanySettings$').and.returnValue(
         of({
           keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
           canvasSettings: {} as CanvasSettings,
@@ -140,7 +139,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if user settings are not defined', (done) => {
-      spyOnProperty(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$').and.returnValue(of(undefined));
+      spyOnProperty(sharedUserCompanySettingsApi, 'userCompanySettings$').and.returnValue(of(undefined));
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .keyboardShortcuts$.pipe(take(1))
@@ -153,7 +152,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('polarSettings$', () => {
     it('should emit polar settings from canvas user settings', (done) => {
-      spyOnProperty(sharedGraphicalTakeoffSettingsApi, 'graphicalTakeoffSettings$').and.returnValue(
+      spyOnProperty(sharedUserCompanySettingsApi, 'userCompanySettings$').and.returnValue(
         of({
           canvasSettings: {
             polarSettings: { polarCountEnabled: true } as PolarSettings,

@@ -6,8 +6,8 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { SegmentLengths } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SegmentLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
@@ -21,13 +21,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
+  canvasSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings)
   );
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
-  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
+  keyboardShortcuts$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((settings) => settings?.keyboardShortcuts)
   );
 
@@ -55,7 +55,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private stylesFacade: StylesFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {

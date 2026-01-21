@@ -4,8 +4,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -15,7 +15,7 @@ import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.
 describe('AnnotationAdderElevationComponent', () => {
   let component: AnnotationAdderElevationComponent;
   let fixture: ComponentFixture<AnnotationAdderElevationComponent>;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let annotationsFacade: AnnotationsFacade;
 
   beforeEach(async () => {
@@ -30,10 +30,10 @@ describe('AnnotationAdderElevationComponent', () => {
       }),
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       canvasSettings: signal({ verticalLength: verticalLength.adder } as CanvasSettings),
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -51,7 +51,7 @@ describe('AnnotationAdderElevationComponent', () => {
       declarations: [AnnotationAdderElevationComponent],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
       ],
     }).compileComponents();
 
@@ -70,7 +70,7 @@ describe('AnnotationAdderElevationComponent', () => {
 
   it('canvasSettings$ should return vertical length of the user settings', () => {
     jest
-      .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+      .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
       .mockImplementation(signal({ verticalLength: 'Elevation' } as CanvasSettings));
 
     createComponent();
@@ -118,7 +118,7 @@ describe('AnnotationAdderElevationComponent', () => {
       jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(selectedAnnotationGroups);
       jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['annotation-id-1']));
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
         .mockImplementation(signal({ verticalLength: 'Elevation' } as CanvasSettings));
 
       createComponent();

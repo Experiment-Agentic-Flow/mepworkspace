@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasRenderSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { CanvasRenderSettings, defaultData } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -16,12 +16,12 @@ export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends Stat
   enableTrimbleConnectProjects$ = of(true);
 
   constructor(
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
 
     symbolPointsFacade: SymbolPointsFacade
   ) {
     super();
-    this.renderSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
+    this.renderSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
       map((settings) => settings?.performanceSettings ?? defaultData.performanceSettings)
     );
     this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
