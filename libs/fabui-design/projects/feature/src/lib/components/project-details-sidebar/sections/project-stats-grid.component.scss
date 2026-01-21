@@ -1,0 +1,101 @@
+// ============================================================
+// Project Stats Grid Component
+// ============================================================
+
+.sidebar-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.sidebar-stat-card-wrapper {
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: 0.75rem;
+  transition: box-shadow 0.2s ease;
+  
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.sidebar-stat-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.sidebar-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--modus-wc-color-gray-10, #171c1e);
+  line-height: 1.2;
+}
+
+.sidebar-stat-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+
+.sidebar-stat-detail {
+  font-size: 0.625rem;
+  color: var(--modus-wc-color-gray-4, #90939f);
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  
+  .stat-separator {
+    color: var(--modus-wc-color-gray-3, #a3a6b1);
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .sidebar-stat-card-wrapper {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+  }
+  
+  .sidebar-stat-value {
+    color: var(--modus-wc-color-base-content, #e8e8e8);
+  }
+  
+  .sidebar-stat-label {
+    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+  }
+  
+  .sidebar-stat-detail {
+    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+    
+    .stat-separator {
+      color: var(--modus-wc-color-base-400, #4a4a4a);
+    }
+  }
+  
+  // Progress bar dark mode styling
+  ::ng-deep modus-wc-progress.sidebar-progress {
+    --modus-progress-bg-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+}

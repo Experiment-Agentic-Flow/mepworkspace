@@ -7,6 +7,7 @@ import { ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-component
   standalone: true,
   imports: [CommonModule, ModusWcProgressComponent],
   templateUrl: './project-stats-grid.component.html',
+  styleUrls: ['./project-stats-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectStatsGridComponent {
