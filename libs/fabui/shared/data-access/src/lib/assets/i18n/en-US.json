@@ -1,10 +1,4 @@
 {
-  "errors": {
-    "retrievingPicklists": "Error retrieving picklists",
-    "retrievingProjects": "Error retrieving projects - {{title}}",
-    "creatingProject": "Error creating project - {{title}}",
-    "deletingProject": "Error deleting project - {{title}}"
-  },
   "success": {
     "projectCreated": "Project created successfully",
     "projectDeleted": "Project deleted successfully"
