@@ -7,9 +7,9 @@
         </a>
       </div>
       <ng-content></ng-content>
-      <ng-container *ngIf="hasExtendedAccess">
+      @if (hasExtendedAccess) {
         <mep-navbar-icon></mep-navbar-icon>
-      </ng-container>
+      }
       <div class="list-icon" (click)="(hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"
@@ -19,7 +19,9 @@
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "
         />
-        <span *ngIf="downloadListLength && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)" class="badge">{{ downloadListLength }}</span>
+        @if (downloadListLength && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)) {
+          <span class="badge">{{ downloadListLength }}</span>
+        }
         <dx-tooltip
           target="#download-icon"
           showEvent="mouseenter"
@@ -35,18 +37,16 @@
         </dx-tooltip>
       </div>
 
-      <ng-container *ngIf="isAuthenticated; else signInTemplate">
+      @if (isAuthenticated) {
         <div class="sign-in">
           <mep-user-settings></mep-user-settings>
         </div>
-      </ng-container>
-
-      <ng-template #signInTemplate>
+      } @else {
         <div class="sign-in" (click)="login()">
           <img src="/assets/images/icons/sign-in-icon.svg" />
           Sign in
         </div>
-      </ng-template>
+      }
     </div>
   </div>
 </header>
