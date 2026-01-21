@@ -31,6 +31,7 @@ import { CostAllocationItem } from './models/cost-allocation.models';
 export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
+  @Output() selectionChanged = new EventEmitter<number>();
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -44,6 +45,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
+    this.gridOptions.onSelectionChanged = (e: any) => {
+      const selectedCount = e.selectedRowKeys?.length || 0;
+      this.selectionChanged.emit(selectedCount);
+    };
     this.itemCountChanged.emit(mockData.length);
   }
 
@@ -162,6 +167,24 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   private handleNavigate = (e: any) => {
     this.router.navigate([e.detail]);
   };
+
+  getAllocationStatusClass(status: string): string {
+    const statusMap: Record<string, string> = {
+      'Allocated': 'status-allocated',
+      'PartlyAllocated': 'status-partly-allocated',
+      'NotAllocated': 'status-not-allocated'
+    };
+    return statusMap[status] || '';
+  }
+
+  getAllocationStatusText(status: string): string {
+    const statusMap: Record<string, string> = {
+      'Allocated': this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.allocated'),
+      'PartlyAllocated': this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.partlyAllocated'),
+      'NotAllocated': this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.notAllocated')
+    };
+    return statusMap[status] || status;
+  }
 
   private addNoDataText(): void {
     const messageElement = document.querySelector('#noDataInfographic .infographic-message');
