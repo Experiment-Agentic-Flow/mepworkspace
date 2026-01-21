@@ -1,0 +1,71 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+
+.hidescrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+.textinput {
+	margin-left: 10px;
+	margin-right: 30px;
+	margin-top: 15px;
+}
+
+.text-area {
+	font-size: 14px;
+	resize: none;
+	padding-left: 6px;
+	padding-right: 6px;
+	padding-top: 6px;
+}
+
+.text-area-error {
+	font-size: 14px;
+	color: #ff0000;
+	resize: none;
+	padding-left: 6px;
+	padding-right: 6px;
+	padding-top: 6px;
+	height: 118px;
+}
+
+.text-area-warning {
+	font-size: 14px;
+	color: #1014d4;
+	resize: none;
+	padding-left: 6px;
+	padding-right: 6px;
+	padding-top: 6px;
+	height: 118px;
+}
+
+.text-area-label {
+	height: 16px;
+	font-size: 12px;
+	color: #6a6976;
+	font-weight: 400;
+}
+
+textarea[disabled] {
+	background-color: $col_gray_light;
+}
+
+.formula-name {
+	padding-top: 20px;
+	font-family: 'Open Sans', sans-serif;
+	font-weight: 400;
+	font-size: 15px;
+	line-height: 21px;
+	display: flex;
+	align-items: center;
+	color: #000000;
+}
+
+#variableField {
+	border-top: 1px solid #e0e1e9;
+	margin-top: 15px;
+}
+
+.takeoff-calculator-container {
+	padding: 0px 0px 1em 0px;
+	overflow-y: auto;
+}

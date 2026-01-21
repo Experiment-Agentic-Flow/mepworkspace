@@ -1,1 +1,136 @@
-<p>FormulasCalculator works!</p>
+<div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
+	@if (variablesList && !(isLoading || noCalculatorFormulaLoaded)) {
+		@if (formulaName) {
+			<div class="row">
+				<div class="col">
+					<span class="formula-name">{{ formulaName }}</span>
+				</div>
+			</div>
+		}
+
+		<div
+			id="variableField"
+			class="col"
+			[style.overflow]="heightOfVariablesList() == 'auto' ? 'hidden' : 'auto'"
+			style="align-items: flex-start;"
+			[style.height]="heightOfVariablesList()"
+		>
+			@for (item of variablesList; track item; let ix = $index) {
+				<div style="padding-top: 10px; height: auto">
+					<div class="row justify-content-between align-items-end mb-1">
+						<div class="col-12">
+							<text-input
+								#variableInput
+								[id]="item.id"
+								[textInput]="item.textInputLogic"
+								[includeMagicLabel]="true"
+								[label]="item.variable.name"
+								[alwaysShowLabel]="true"
+								[placeHolder]="getVariablePlaceholder(item)"
+								[isReadOnly]="false"
+								[maxLength]=""
+								[title]="item.toolTip"
+								[isBubbleErrorToolTip]="true"
+								[rightLabel]="true"
+								[rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
+								[isRightLabelReadOnly]="true"
+								[rightTextTitle]="item.variable.unit"
+								rightTextSize="12px"
+								[isCssMedium]="true"
+								[restoreFocusOnError]="false"
+								(inputTextChanged)="onEnteringVariableValue($event, item)"
+								(editingComplete)="onChangeVariableValue(item)"
+							></text-input>
+						</div>
+
+						@if (
+							variablesList.length < 5 &&
+							variablesList.length - 1 == ix &&
+							((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
+						) {
+							<div style="height: 80px"></div>
+						}
+						@if (variablesList.length >= 5 && variablesList.length - 1 == ix && item.textInputLogic.hasError) {
+							<div style="height: 80px"></div>
+						}
+					</div>
+				</div>
+			}
+		</div>
+
+		<div id="addSubtract" class="col" style="padding-top: 15px">
+			<div class="col">
+				<div class="col-12">
+					<div class="row" id="qtyResult">
+						<div class="col-12">
+							<text-input
+								id="calculationResultInputId"
+								[textInput]="calculationResultLogic"
+								[includeMagicLabel]="true"
+								[label]="calculationResultLabel"
+								[alwaysShowLabel]="true"
+								[placeHolder]="resultPlaceholder"
+								[maxLength]=""
+								[rightLabel]="true"
+								[rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
+								[rightTextTitle]="resultUnit"
+								[isRightLabelReadOnly]="true"
+								rightTextSize="12px"
+								[isCssMedium]="true"
+								[restoreFocusOnError]="false"
+								[isReadOnly]="true"
+								[backgroundColor]="'grey'"
+							></text-input>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			@if (takeoffCalculatorState.errorMessage) {
+				<div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
+					<div class="col">
+						<div class="mb-0">
+							<label class="text-area-label" style="padding-bottom: 18px" for="errorFieldControlTextarea">
+								{{ tl('takeoffCalculator.definitionErrorLabel') }}
+							</label>
+							<textarea
+								class="form-control text-area-error"
+								id="errorFieldControlTextarea"
+								rows="3"
+								[value]="takeoffCalculatorState.errorMessage"
+								readonly
+							></textarea>
+						</div>
+					</div>
+				</div>
+			}
+
+			@if (takeoffCalculatorState.warningMessage) {
+				<div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
+					<div class="col">
+						<div class="mb-0">
+							<label class="text-area-label" style="padding-bottom: 18px" for="warningMessageTextarea">
+								{{ tl('takeoffCalculator.warningMessageLabel') }}
+							</label>
+							<textarea
+								class="form-control text-area-warning"
+								id="warningMessageTextarea"
+								rows="3"
+								[value]="takeoffCalculatorState.warningMessage"
+								readonly
+							></textarea>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+
+	@if (!variablesList || noCalculatorFormulaLoaded) {
+		<div class="row" style="padding-top: 10px">
+			<div class="col">
+				<span>{{ tl('takeoffCalculator.loading') }}</span>
+			</div>
+		</div>
+	}
+</div>
