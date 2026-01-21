@@ -16,7 +16,7 @@ import {
   Item as ItemVM,
   CostLibraryItemService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ElementRef, SimpleChange } from '@angular/core';
+import { ElementRef, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Cost as CostItem, Cost as CostVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
@@ -31,7 +31,7 @@ import {
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
-import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
+import { ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -77,7 +77,6 @@ describe(ItemRowContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent
       ],
       imports: [
         FormsModule, HttpClientModule, RouterTestingModule, 
@@ -95,7 +94,8 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

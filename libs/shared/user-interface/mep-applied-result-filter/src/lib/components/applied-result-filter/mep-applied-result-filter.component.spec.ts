@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -23,6 +24,9 @@ describe('MEPAppliedResultFilterComponent', () => {
         })
       ],
       declarations: [MEPAppliedResultFilterComponent, MockComponent(ChipComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

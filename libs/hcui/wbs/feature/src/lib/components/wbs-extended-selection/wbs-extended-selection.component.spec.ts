@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -76,6 +76,7 @@ describe('WbsExtendedSelectionComponent', () => {
           useValue: wbsFacade,
         },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

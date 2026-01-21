@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
@@ -37,8 +37,9 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import * as ExcelJS from 'exceljs';
+import { signal, provideZoneChangeDetection } from '@angular/core';
+import { FeatureFlags } from '../../../../../summary-flags';
 
 // Helper function to initialize mepGridApi with mock grid instance
 function initializeMepGridApi(component: SummaryGridComponent, mockGridInstance: any) {
@@ -160,6 +161,7 @@ describe('SummaryGridComponent', () => {
             erpVendorCode: 'TEST001',
           },
         ],
+        totalCount: 1,
         itemCount: 1,
         totalPages: 1,
         totalItems: 1,
@@ -215,6 +217,7 @@ describe('SummaryGridComponent', () => {
         },
         { provide: DistributorManagementApi, useFactory: () => distributorManagementApiStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(SummaryGridComponent, {
@@ -930,6 +933,79 @@ describe('SummaryGridComponent', () => {
 
       expect(cellElement.classList.contains('read-only-cell')).toBe(false);
     });
+
+    it('should not add read-only-cell class when netPrice column for editable(assemblyType Count) designation item', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'netPrice',
+        },
+        data: { isDesignation: true, assemblyType: AssemblyType.Count },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should add read-only-cell class when netPrice column for editable(assemblyType Count) designation item, but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'netPrice',
+        },
+        data: { isDesignation: true, assemblyType: AssemblyType.Count },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+    });
+
+    it('should add read-only-cell class when netPrice column for non editable(assemblyType other than Count) designation item', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'netPrice',
+        },
+        data: { isDesignation: true, assemblyType: AssemblyType.Length },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+    });
   });
 
   describe('Editor Preparing', () => {
@@ -1000,7 +1076,7 @@ describe('SummaryGridComponent', () => {
       expect(cancelEditDataMock).toHaveBeenCalled();
     });
 
-    it('should cancel netPrice edit for designation items', () => {
+    it('should cancel netPrice edit for designation items having assemblyType other than Count', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -1008,7 +1084,24 @@ describe('SummaryGridComponent', () => {
       const cancelEditDataMock = jest.fn();
       const editingEvent = <any>{
         dataField: 'netPrice',
-        row: { data: { isDesignation: true } },
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Length } },
+        component: { cancelEditData: cancelEditDataMock },
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(cancelEditDataMock).toHaveBeenCalled();
+    });
+
+    it('should cancel netPrice edit for designation items having assemblyType Count but but TruEst_Designations_EditPriceLabor FF is disabled', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
         component: { cancelEditData: cancelEditDataMock },
       };
 
@@ -1043,6 +1136,28 @@ describe('SummaryGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'netPrice',
         row: { data: { isDesignation: false } },
+        component: { cancelEditData: cancelEditDataMock },
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(cancelEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should not cancel netPrice edit for designation items having assemblyType Count', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cancelEditDataMock = jest.fn();
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
         component: { cancelEditData: cancelEditDataMock },
       };
 
@@ -2280,6 +2395,109 @@ describe('SummaryGridComponent', () => {
               }),
             ]
           );
+        });
+
+        it('should publish TopazComponent and ItemLibrary items with and without tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_SupplierPricing_CustomItems') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.UK);
+
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { tsi: 'tsi-1' } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', [
+            expect.objectContaining({
+              identifier: 'tsi-1',
+              source: IdentifierSource.LUCKINS,
+            }),
+            expect.objectContaining({
+              identifier: undefined,
+              source: IdentifierSource.LUCKINS,
+            }),
+            expect.objectContaining({
+              identifier: 'item-id4',
+              source: IdentifierSource.TOPAZID,
+            }),
+          ]);
+        });
+
+        it('should publish TopazComponent and ItemLibrary with and without upc code for supplier pricing when content type is NA and has FF for supplier price', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_SupplierPricing_CustomItems') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { upc: 'upc-1' } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
+              { id: ['5'], itemId: 'item-id5', catalog: Catalog.UpcCode, componentProperties: { upc: 'upc-2' } },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('mep', 'estimate-id-1', [
+            expect.objectContaining({
+              identifier: 'upc-1',
+              source: IdentifierSource.UPCCODE,
+            }),
+            expect.objectContaining({
+              identifier: undefined,
+              source: IdentifierSource.UPCCODE,
+            }),
+            expect.objectContaining({
+              identifier: 'item-id4',
+              source: IdentifierSource.TOPAZID,
+            }),
+            expect.objectContaining({
+              identifier: 'item-id5',
+              source: IdentifierSource.UPCCODE,
+            }),
+          ]);
         });
 
         it(`should not publish the items for supplier pricing when unsupported supplier items dialog get cancelled`, () => {

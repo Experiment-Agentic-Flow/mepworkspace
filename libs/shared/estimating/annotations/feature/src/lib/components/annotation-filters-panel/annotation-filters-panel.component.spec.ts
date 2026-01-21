@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
@@ -53,6 +53,7 @@ describe('AnnotationFiltersPanelComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

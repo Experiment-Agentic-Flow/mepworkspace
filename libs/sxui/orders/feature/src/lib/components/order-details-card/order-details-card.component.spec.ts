@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { OrderDetailsCardComponent } from "./order-details-card.component";
 import { MockModule, MockService } from "ng-mocks";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
@@ -98,7 +99,8 @@ describe('OrderDetailsCardComponent', () => {
                 {provide: OrdersFacade, useFactory: () => ordersFacadeStub},
                 {provide: DatePipe},
                 {provide: OrderStatusService, useFactory: () => orderStatusServiceStub},
-            ],
+        provideZoneChangeDetection()
+      ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(OrderDetailsCardComponent);

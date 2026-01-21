@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -106,6 +106,7 @@ describe('AiSymbolRequestComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: mepToastService },
         { provide: SymbolRequestService, useValue: symbolRequestService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AiSymbolRequestComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })

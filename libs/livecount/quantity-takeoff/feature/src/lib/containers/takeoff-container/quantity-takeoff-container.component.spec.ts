@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   QuantityTakeoffFacade,
@@ -95,6 +95,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

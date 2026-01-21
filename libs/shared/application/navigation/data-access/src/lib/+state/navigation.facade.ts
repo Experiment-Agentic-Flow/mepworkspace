@@ -24,7 +24,7 @@ export class NavigationFacade {
   userSettings$ = this.store.select(navigationQuery.getUserSettings);
   isTrimbleAssistantVisible = this.store.selectSignal(navigationQuery.getIsTrimbleAssistantVisible);
   applicationName = this.store.selectSignal(navigationQuery.getApplicationName);
-  
+
   constructor(private store: Store<NavigationPartialState>) {}
 
   setMenuType(menuType: string) {
@@ -75,11 +75,7 @@ export class NavigationFacade {
     this.store.dispatch(NavigationActions.setUserSettings({ userSettings }));
   }
 
-  setTrimbleAssistantVisible(isTrimbleAssistantVisible: boolean) {
-    this.store.dispatch(NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible }));
-  }
-
-  setApplicationName(applicationName: string) {
-    this.store.dispatch(NavigationActions.setApplicationName({ applicationName }));
+  setSupportAssistantContext(applicationName: string, isTrimbleAssistantVisible: boolean) {
+    this.store.dispatch(NavigationActions.setSupportAssistantContext({ applicationName, isTrimbleAssistantVisible }));
   }
 }

@@ -1,5 +1,5 @@
 /* tslint:disable:no-unused-variable */
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
@@ -36,6 +36,7 @@ describe('AssemblyDetailsComponent', () => {
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        provideZoneChangeDetection()
       ],
       imports: [AssemblyDetailsComponent, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

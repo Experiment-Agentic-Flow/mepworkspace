@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
@@ -27,7 +27,9 @@ describe('TermsRendererComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [TermsRendererComponent, MockComponent(TermsViewComponent)],
-      providers: [{ provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }],
+      providers: [{ provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

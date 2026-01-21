@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AiSchedulesListComponent } from './ai-schedules-list.component';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
@@ -50,6 +51,7 @@ describe('AiSchedulesListComponent', () => {
         // Provide the mock services
         { provide: TranslocoService, useValue: mockTransloco },
         { provide: TRANSLOCO_SCOPE, useValue: mockTranslocoScope },
+        provideZoneChangeDetection()
       ],
       // Since the component uses templateUrl, we must include the NO_ERRORS_SCHEMA
       // to avoid errors related to missing templates or complex directives (if we don't mock them)

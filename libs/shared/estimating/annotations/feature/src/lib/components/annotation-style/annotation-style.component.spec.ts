@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -50,6 +50,7 @@ describe('AnnotationStyleComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

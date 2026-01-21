@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { SubgrouplistComponent } from './subgrouplist.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
@@ -48,6 +49,7 @@ describe('SubgrouplistComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
       declarations: [
         SubgrouplistComponent,

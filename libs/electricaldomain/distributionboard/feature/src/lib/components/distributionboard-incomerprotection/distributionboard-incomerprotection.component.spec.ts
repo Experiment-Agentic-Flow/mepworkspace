@@ -7,7 +7,7 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Subscription } from 'rxjs';
 import { DistributionBoardIncomerProtectionComponent } from './distributionboard-incomerprotection.component';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionBoardIncomerProtectionComponent', () => {
   let component: DistributionBoardIncomerProtectionComponent;
@@ -39,7 +39,8 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
         { provide: ProtectivedeviceFacade, useFactory: () => protectivedeviceFacadeStub },
         { provide: ProtectivedeviceSaveService, useValue: saveService },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationService },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

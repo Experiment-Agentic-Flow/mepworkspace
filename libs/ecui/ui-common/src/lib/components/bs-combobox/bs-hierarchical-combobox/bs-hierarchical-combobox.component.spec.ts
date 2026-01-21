@@ -3,7 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
 import { KeyboardEventKey } from '../../common/keyboard';
 
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { InputLabelComponent } from '../../input-label/input-label.component';
@@ -34,6 +34,9 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         }),
         FormsModule
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
       .compileComponents();
   });

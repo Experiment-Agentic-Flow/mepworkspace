@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouteFolderPopupComponent } from './route-folder-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
@@ -29,6 +29,7 @@ describe('RouteFolderPopupComponent', () => {
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

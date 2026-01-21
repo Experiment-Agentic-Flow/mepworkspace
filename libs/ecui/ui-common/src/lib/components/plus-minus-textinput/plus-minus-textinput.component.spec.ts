@@ -4,7 +4,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
@@ -26,7 +26,9 @@ describe(PlusMinusTextInputComponent.name, () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: []
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

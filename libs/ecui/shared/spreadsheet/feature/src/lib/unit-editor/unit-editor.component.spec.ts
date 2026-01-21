@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
 import { UnitEditorComponent, UnitCustomEditor } from './unit-editor.component';
@@ -32,7 +33,8 @@ describe(UnitEditorComponent.name, () => {
             ],
             providers: [
                 { provide: Store },
-                { provide: StateService, useFactory: () => stateServiceStub }
+                { provide: StateService, useFactory: () => stateServiceStub },
+                provideZoneChangeDetection()
             ]
         }).compileComponents();
     });

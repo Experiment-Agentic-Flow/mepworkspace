@@ -390,7 +390,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       } 
 
       this.emptyStateDataForItemsAndAssemblies.title = this.translateBrowserKey(key);
-      this.emptyStateDataForItemsAndAssemblies.innerHtml = this.translateBrowserKey(keyGuide);
+      this.emptyStateDataForItemsAndAssemblies.innerText = this.translateBrowserKey(keyGuide);
       this.emptyStateDataForItemsAndAssemblies.icon = icon;
     }
 

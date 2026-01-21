@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 import { LinePreviewTemplateComponent } from './line-preview-template.component';
@@ -16,6 +17,9 @@ describe('LinePreviewTemplateComponent', () => {
         DxTemplateTestDoubleDirective,
         MockComponent(LineStyleViewerComponent),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

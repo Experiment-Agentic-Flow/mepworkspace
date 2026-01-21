@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CreateViewComponent } from './create-view.component';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
@@ -43,6 +44,7 @@ describe('CreateViewComponent', () => {
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
