@@ -37,10 +37,6 @@ describe('HomePageComponent', () => {
     setFiltersState: jest.fn(),
   });
 
-  const searchSuggestionService = {
-    handleSuggestionSelected: jest.fn(),
-  } as any;
-
   const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
     loadManufacturersData: jest.fn(),
   });

@@ -319,7 +319,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
             ActionType.Download,
             downloadFilesData.filesIds.length,
             '560px',
-            this.hasExtendedAccess
+            this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense
           );
           this.displayToastNotification();
         }

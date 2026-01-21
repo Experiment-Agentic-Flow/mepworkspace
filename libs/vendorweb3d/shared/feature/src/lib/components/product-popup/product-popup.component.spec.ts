@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
   ActionType,
@@ -18,6 +17,7 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
   DownloadService,
+  UserAccessLevelFacade,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -25,7 +25,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { MockService } from 'ng-mocks';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('ProductPopupComponent', () => {
@@ -33,20 +32,25 @@ describe('ProductPopupComponent', () => {
   let fixture: ComponentFixture<ProductPopupComponent>;
   let popupService: PopupControlService;
   let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
-  let authFacade: MepAuthenticateFacade;
+  let userAccessLevelFacade: UserAccessLevelFacade;
   let toastControlService: ToastControlService;
   let downloadFilesService: DownloadFilesService;
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
-  let licenseFacade: LicenseFacade;
+  let hasExtendedAccessSubject: Subject<boolean>;
+  let hasUnlicensedTIDAccessSubject: Subject<boolean>;
 
   beforeEach(() => {
+    hasExtendedAccessSubject = new Subject<boolean>();
+    hasUnlicensedTIDAccessSubject = new Subject<boolean>();
+    
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
       setData: jest.fn(),
       hideRoutePopup: of(false),
     };
+    
     const mockFileDownloadService = {
       downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
@@ -62,17 +66,18 @@ describe('ProductPopupComponent', () => {
       },
       challenge: new Subject<string>(),
     };
+
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
       routePopupDoNotShow$: of(true),
       downloadsList$: new BehaviorSubject({ items: [] }),
     };
-    const mockAuthFacade = {
-      validAuthentication$: of(true),
+
+    const mockUserAccessLevelFacade = {
+      hasExtendedAccess$: hasExtendedAccessSubject.asObservable(),
+      hasUnlicensedTIDAccess$: hasUnlicensedTIDAccessSubject.asObservable(),
     };
-    const mockLicenseFacade = {
-      licenseCheckedOut$: of(true),
-    };
+
     const mockToastControlService = {
       getSuccessToastConfig: jest.fn().mockReturnValue({}),
       getFailedToastConfig: jest.fn().mockReturnValue({}),
@@ -98,8 +103,7 @@ describe('ProductPopupComponent', () => {
         { provide: PopupControlService, useValue: mockPopupService },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
-        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
-        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
@@ -115,12 +119,11 @@ describe('ProductPopupComponent', () => {
 
     popupService = TestBed.inject(PopupControlService);
     downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
-    authFacade = TestBed.inject(MepAuthenticateFacade);
+    userAccessLevelFacade = TestBed.inject(UserAccessLevelFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     toastControlService = TestBed.inject(ToastControlService);
     guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
     guestTermsService = TestBed.inject(GuestTermsService);
-    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 
@@ -133,12 +136,24 @@ describe('ProductPopupComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should check user authentication on initialization', () => {
+    it('should subscribe to hasExtendedAccess$ on initialization', () => {
       component.ngOnInit();
-      expect(authFacade.validAuthentication$).toBeDefined();
+      
+      hasExtendedAccessSubject.next(true);
       expect(component.hasExtendedAccess).toBe(true);
-      expect(licenseFacade.licenseCheckedOut$).toBeDefined();
-      expect(component.hasExtendedAccess).toBe(true);
+
+      hasExtendedAccessSubject.next(false);
+      expect(component.hasExtendedAccess).toBe(false);
+    });
+
+    it('should subscribe to hasUnlicensedTIDAccess$ on initialization', () => {
+      component.ngOnInit();
+      
+      hasUnlicensedTIDAccessSubject.next(true);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
+
+      hasUnlicensedTIDAccessSubject.next(false);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
     });
 
     it('should initialize product details and populate product files list', () => {
@@ -178,9 +193,20 @@ describe('ProductPopupComponent', () => {
     });
   });
 
-  describe('File Download', () => {
-    it('should add files to download list when user is authenticated', () => {
-      const mockDownloadsList: Partial<{
+describe('File Download', () => {
+  test.each([
+    { 
+      hasExtendedAccess: true, 
+      isAuthenticatedWithTIDButNoLicense: false,
+      testName: 'user has extended access'
+    },
+    { 
+      hasExtendedAccess: false, 
+      isAuthenticatedWithTIDButNoLicense: true,
+      testName: 'user is authenticated with TID but no license'
+    },
+  ])('should add files to download list when $testName', ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense }) => {
+    const mockDownloadsList: Partial<{
         items: Partial<{
           fileType: string;
           fileName: string;
@@ -201,43 +227,44 @@ describe('ProductPopupComponent', () => {
           },
         ],
       };
+    (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+
+    component.hasExtendedAccess = hasExtendedAccess;
+    component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+    component.productFilesList = [
+      {
+        fileType: 'itm',
+        fileName: 'file1',
+        id: '1itm',
+        productId: 1,
+        image: '',
+        applicationVersion: null,
+      },
+    ];
+
+    jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd, screenType) => {
+      mockDownloadsList.items.push(...filesToAdd);
+
       (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
-
-      component.hasExtendedAccess = true;
-      component.productFilesList = [
-        {
-          fileType: 'itm',
-          fileName: 'file1',
-          id: '1itm',
-          productId: 1,
-          image: '',
-          applicationVersion: null,
-        },
-      ];
-
-      jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd, screenType) => {
-        mockDownloadsList.items.push(...filesToAdd);
-
-        (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
-      });
-
-      component.addFilesToDownloadList({ downloadOption: MultiDownloadOptions.ITM });
-
-      expect(component.selectedDownloadOptions).toStrictEqual({ downloadOption: MultiDownloadOptions.ITM });
-      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
-        [component.productFilesList[0]],
-        DownloadScreenType.ProductPopup
-      );
-      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
-        ActionType.AddToDownload,
-        1,
-        '560px',
-        true,
-        1,
-        2
-      );
-      expect(component.showToastNotification).toBe(true);
     });
+
+    component.addFilesToDownloadList({ downloadOption: MultiDownloadOptions.ITM });
+
+    expect(component.selectedDownloadOptions).toStrictEqual({ downloadOption: MultiDownloadOptions.ITM });
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
+      [component.productFilesList[0]],
+      DownloadScreenType.ProductPopup
+    );
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+      ActionType.AddToDownload,
+      1,
+      '560px',
+      true,
+      1,
+      2
+    );
+    expect(component.showToastNotification).toBe(true);
+  });
 
     it('should show DownloadInProgress popup if a download is already in progress when initiateFileDownload is called', () => {
       const isDownloadInProgressSpy = jest.spyOn(downloadFilesService, 'isDownloadInProgress').mockReturnValue(true);
@@ -249,9 +276,10 @@ describe('ProductPopupComponent', () => {
       expect(isDownloadInProgressSpy).toHaveBeenCalled();
       expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
     });
-
-    it('should prompt user to authenticate when not authenticated', () => {
+    
+    it('should prompt user to authenticate when user has no extended access and no TID access', () => {
       component.hasExtendedAccess = false;
+      component.isAuthenticatedWithTIDButNoLicense = false;
       component.addFilesToDownloadList(null);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
@@ -282,47 +310,70 @@ describe('ProductPopupComponent', () => {
       );
     });
 
-    it('should initiate file download', () => {
+    it('should show guest terms popup when not authenticated and guest terms not accepted', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
       component.hasExtendedAccess = false;
-      component.initiateFileDownload('1itm');
+      component.isAuthenticatedWithTIDButNoLicense = false;
+      component.initiateFileDownload({ downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 1 });
       acceptedGuestTerms$.next(false);
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
     });
 
-    it('should initiate file download and call hideRoutePopupResolver', () => {
-      component.hasExtendedAccess = true;
-      const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+    test.each([
+  { 
+    hasExtendedAccess: true, 
+    isAuthenticatedWithTIDButNoLicense: false,
+  },
+  { 
+    hasExtendedAccess: false, 
+    isAuthenticatedWithTIDButNoLicense: true,
+  },
+])('should initiate file download and call hideRoutePopupResolver', ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense }) => {
+  component.hasExtendedAccess = hasExtendedAccess;
+  component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+  const spy = jest.spyOn(component, 'hideRoutePopupResolver');
 
-      const acceptedGuestTerms$ = new Subject<boolean>();
-      guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+  const acceptedGuestTerms$ = new Subject<boolean>();
+  guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-      component.initiateFileDownload('1itm');
-      acceptedGuestTerms$.next(false);
+  component.initiateFileDownload({ downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 1 });
+  acceptedGuestTerms$.next(false);
 
-      expect(spy).toHaveBeenCalled();
-    });
-  });
+  expect(spy).toHaveBeenCalled();
+});
 
   describe('Download Notifications', () => {
-    it('should handle download is successful', () => {
-      component.ngOnInit();
-      const downloadedIds = ['1', '2'];
-      downloadFilesService.downloadFilesSuccess.next({
-        screenType: DownloadScreenType.ProductPopup,
-        filesIds: downloadedIds,
-      });
-      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
-        ActionType.Download,
-        downloadedIds.length,
-        '560px',
-        true
-      );
-      expect(component.toastConfig).toEqual({});
-      expect(component.showToastNotification).toBe(true);
+    test.each([
+    { 
+      hasExtendedAccess: true, 
+      isAuthenticatedWithTIDButNoLicense: false,
+    },
+    { 
+      hasExtendedAccess: false, 
+      isAuthenticatedWithTIDButNoLicense: true,
+    },
+  ])('should handle download is successful', ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense }) => {
+    component.hasExtendedAccess = hasExtendedAccess;
+    component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+    component.ngOnInit();
+    
+    const downloadedIds = ['1', '2'];
+    downloadFilesService.downloadFilesSuccess.next({
+      screenType: DownloadScreenType.ProductPopup,
+      filesIds: downloadedIds,
     });
+    
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+      ActionType.Download,
+      downloadedIds.length,
+      '560px',
+      true
+    );
+    expect(component.toastConfig).toEqual({});
+    expect(component.showToastNotification).toBe(true);
+  });
 
     it('should handle download failure', () => {
       component.ngOnInit();
@@ -462,6 +513,9 @@ describe('ProductPopupComponent', () => {
     downloadFilesService.downloading.next({
       screenType: DownloadScreenType.ProductPopup,
       isDownloading: true,
+      isDownloadingSingleFile: false,
+      isCancelingDownload: false,
+      progressPercent: 0
     });
 
     expect(component.isDownloading).toBe(true);
@@ -469,6 +523,9 @@ describe('ProductPopupComponent', () => {
     downloadFilesService.downloading.next({
       screenType: DownloadScreenType.ProductPopup,
       isDownloading: false,
+      isDownloadingSingleFile: false,
+      isCancelingDownload: false,
+      progressPercent: 0
     });
 
     expect(component.isDownloading).toBe(false);
@@ -611,4 +668,5 @@ describe('ProductPopupComponent', () => {
       expect(result).toEqual([]);
     });
   });
+});
 });

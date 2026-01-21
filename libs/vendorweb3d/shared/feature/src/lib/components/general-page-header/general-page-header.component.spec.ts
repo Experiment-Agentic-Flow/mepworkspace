@@ -2,30 +2,35 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GeneralPageHeaderComponent } from './general-page-header.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('GeneralPageHeaderComponent', () => {
   let component: GeneralPageHeaderComponent;
   let fixture: ComponentFixture<GeneralPageHeaderComponent>;
   let popupControlService: PopupControlService;
   let router: Router;
+  let authenticationStateSubject: BehaviorSubject<{
+    hasExtendedAccess: boolean;
+    isAuthenticated: boolean;
+    isAuthenticatedWithTIDButNoLicense: boolean;
+  }>;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
       switchPopup: jest.fn(),
     };
 
-    const mepAuthenticateFacadeMock = {
-      validAuthentication$: of(true),
-    };
+    authenticationStateSubject = new BehaviorSubject({
+      hasExtendedAccess: true,
+      isAuthenticated: true,
+      isAuthenticatedWithTIDButNoLicense: false,
+    });
 
-    const mockLicenseFacade = {
-      licenseCheckedOut$: of(true),
+    const mockUserAccessLevelFacade = {
+      authenticationState$: authenticationStateSubject.asObservable(),
     };
 
     const downloadFilesFacadeMock = {
@@ -40,10 +45,9 @@ describe('GeneralPageHeaderComponent', () => {
       declarations: [GeneralPageHeaderComponent],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
-        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
+        { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
-        { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -55,7 +59,7 @@ describe('GeneralPageHeaderComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -68,8 +72,8 @@ describe('GeneralPageHeaderComponent', () => {
     component.openSingInPopup();
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
   });
-
-  it('should set isUserAuthenticated to true initially from facade', () => {
+  
+    it('should set isUserAuthenticated to true initially from facade', () => {
     expect(component.hasExtendedAccess).toBe(true);
   });
 
@@ -87,5 +91,81 @@ describe('GeneralPageHeaderComponent', () => {
     const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
     component.ngOnDestroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
+  });
+
+  describe('authentication state subscription', () => {
+    it('should set authentication properties from authenticationState$ on init', () => {
+      expect(component.hasExtendedAccess).toBe(true);
+      expect(component.isAuthenticated).toBe(true);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+    });
+
+    it('should update properties when user has extended access', () => {
+      authenticationStateSubject.next({
+        hasExtendedAccess: true,
+        isAuthenticated: true,
+        isAuthenticatedWithTIDButNoLicense: false,
+      });
+
+      expect(component.hasExtendedAccess).toBe(true);
+      expect(component.isAuthenticated).toBe(true);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+    });
+
+    it('should update properties when user is authenticated with TID but no license', () => {
+      authenticationStateSubject.next({
+        hasExtendedAccess: false,
+        isAuthenticated: true,
+        isAuthenticatedWithTIDButNoLicense: true,
+      });
+
+      expect(component.hasExtendedAccess).toBe(false);
+      expect(component.isAuthenticated).toBe(true);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
+    });
+
+    it('should update properties when user is not authenticated', () => {
+      authenticationStateSubject.next({
+        hasExtendedAccess: false,
+        isAuthenticated: false,
+        isAuthenticatedWithTIDButNoLicense: false,
+      });
+
+      expect(component.hasExtendedAccess).toBe(false);
+      expect(component.isAuthenticated).toBe(false);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+    });
+
+    it('should update properties when authentication state changes over time', () => {
+      // Initial state: not authenticated
+      authenticationStateSubject.next({
+        hasExtendedAccess: false,
+        isAuthenticated: false,
+        isAuthenticatedWithTIDButNoLicense: false,
+      });
+      expect(component.hasExtendedAccess).toBe(false);
+      expect(component.isAuthenticated).toBe(false);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+
+      // User authenticates with TID but no license
+      authenticationStateSubject.next({
+        hasExtendedAccess: false,
+        isAuthenticated: true,
+        isAuthenticatedWithTIDButNoLicense: true,
+      });
+      expect(component.hasExtendedAccess).toBe(false);
+      expect(component.isAuthenticated).toBe(true);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
+
+      // User obtains license
+      authenticationStateSubject.next({
+        hasExtendedAccess: true,
+        isAuthenticated: true,
+        isAuthenticatedWithTIDButNoLicense: false,
+      });
+      expect(component.hasExtendedAccess).toBe(true);
+      expect(component.isAuthenticated).toBe(true);
+      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+    });
   });
 });
