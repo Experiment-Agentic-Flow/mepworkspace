@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
@@ -39,7 +39,9 @@ describe('BomNameTemplateComponent', () => {
         RouterTestingModule.withRoutes([{ path: 'bom/1', component: BomCellTemplateComponent }]),
       ],
       declarations: [BomCellTemplateComponent, WrapperComponent, DxTooltipComponent],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   }));
 

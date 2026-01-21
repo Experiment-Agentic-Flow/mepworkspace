@@ -1,3 +1,6 @@
+@use 'trimbleThemes/core/colors.scss' as colors;
+
+
 :host {
   display: block;
   height: 100%;
@@ -9,6 +12,21 @@ mep-grid {
 }
 
 :host ::ng-deep #costAllocationGrid {
+  .dx-data-row td:first-child {
+    padding-right: 0;
+  }
+
+  .dx-datagrid-headers .dx-header-row td,
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell,
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.dx-editor-cell {
+    background-color: colors.$col_neutral_gray_light;
+
+    > .dx-template-wrapper,
+    * {
+      background-color: colors.$col_neutral_gray_light;
+    }
+  }
+
   #noDataInfographic {
     left: 40%;
     top: 45%;

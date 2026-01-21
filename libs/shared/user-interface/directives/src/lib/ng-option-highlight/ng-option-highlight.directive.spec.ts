@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgOptionHighlightDirective } from './ng-option-highlight.directive';
 import { By } from '@angular/platform-browser';
@@ -25,7 +25,10 @@ describe('NgOptionHighlightDirective', () => {
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-      declarations: [NgOptionHighlightDirective, TestComponent]
+      declarations: [NgOptionHighlightDirective, TestComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).createComponent(TestComponent);
 
     fixture.detectChanges();

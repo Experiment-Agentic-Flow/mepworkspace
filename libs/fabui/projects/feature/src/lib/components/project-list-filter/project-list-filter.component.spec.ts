@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectListFilterComponent } from './project-list-filter.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import enUS from '../../assets/i18n/en-US.json';
@@ -27,6 +28,9 @@ describe('ProjectListFilterComponent', () => {
             defaultLang: 'en-US',
           },
         }),
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ],
     });
 

@@ -308,6 +308,8 @@ describe('EstimateTakeoffFacade', () => {
       workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
       workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
       workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+      workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set },
     };
 
     subject.updateEstimateLineItemsWbs(wbsUpdateRequest);
@@ -335,5 +337,31 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.refreshState();
 
     expect(subject.isWbsUpdatedSuccessfully()).toBe(false);
+  });
+
+  it('replaceAssembly() should dispatch a replaceAssembly() action to replace the assembly', () => {
+    const estimateId: string = 'estimateId';
+    const assemblyToReplace: EstimateLineItem = {
+      estimateId: estimateId,
+      itemDescription: 'assemblyToReplace',
+    } as EstimateLineItem;
+    const selectedReplacementAssembly: EstimateLineItem = {
+      estimateId: estimateId,
+      itemDescription: 'selectedReplacementAssembly',
+    } as EstimateLineItem;
+    const isReplaceAllEnabled: boolean = true;
+
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.replaceAssembly(estimateId, assemblyToReplace, selectedReplacementAssembly, isReplaceAllEnabled);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.replaceAssembly({
+        estimateId,
+        assemblyToReplace,
+        selectedReplacementAssembly,
+        isReplaceAllEnabled,
+      })
+    );
   });
 });

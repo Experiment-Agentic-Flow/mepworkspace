@@ -4,6 +4,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ProjectListStatsComponent } from './project-list-stats.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import enUS from '../../assets/i18n/en-US.json';
+import { provideZoneChangeDetection } from '@angular/core';
 describe('ProjectListStatsComponent', () => {
   let component: ProjectListStatsComponent;
   let fixture: ComponentFixture<ProjectListStatsComponent>;
@@ -22,7 +23,9 @@ describe('ProjectListStatsComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [],
+     providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectListStatsComponent);

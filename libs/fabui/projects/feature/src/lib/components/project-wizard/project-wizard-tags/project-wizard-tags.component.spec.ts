@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectWizardTagsComponent } from './project-wizard-tags.component';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { provideZoneChangeDetection } from '@angular/core';
 
 const BASE_PROJECT: Partial<Project> = Object.freeze({});
 
@@ -18,6 +19,9 @@ describe('ProjectWizardTagsComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProjectWizardTagsComponent);

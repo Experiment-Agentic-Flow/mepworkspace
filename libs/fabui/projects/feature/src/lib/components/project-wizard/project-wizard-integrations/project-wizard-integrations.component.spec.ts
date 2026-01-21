@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations.component';
 import { Project } from '@hcworkspace/fabui/projects/models';
 
@@ -38,6 +39,9 @@ async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
         },
       }),
     ],
+    providers: [
+      provideZoneChangeDetection()
+    ]
   }).compileComponents();
 
   const fixture = TestBed.createComponent(ProjectWizardIntegrationsComponent);

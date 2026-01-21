@@ -12,7 +12,7 @@ import { StateService } from "@hcworkspace/sxui/procurement-projects/feature";
 import { By } from "@angular/platform-browser";
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import mockData from "../../assets/json/mockdata.json";
-import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: PriceRequestListGridComponent;
@@ -72,6 +72,7 @@ describe('PriceRequestListGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

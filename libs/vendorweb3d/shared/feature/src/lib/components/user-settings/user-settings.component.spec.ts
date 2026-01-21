@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { UserSettingsComponent } from './user-settings.component';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -33,6 +34,7 @@ describe('UserSettingsComponent', () => {
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: LicenseFacade, useValue: licenseFacadeMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

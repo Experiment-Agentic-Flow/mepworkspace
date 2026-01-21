@@ -1,7 +1,7 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, OnDestroy, Signal } from '@angular/core';
 import { DiscountMultiplierCellTemplateComponent, LaborCellTemplateComponent, NetPriceCellTemplateComponent} from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
-import { createColumnOptions, createRangeRule, createRequiredRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -13,13 +13,19 @@ import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-s
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../../summary-flags';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
   private currencySymbol: string;
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations_EditPriceLabor
+  );
 
   constructor(
     private translocoService: TranslocoService,
@@ -295,7 +301,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
       calculateCellValue: (data) => {
-        return data.isDesignation ? null : data.netPrice;
+        return data.isDesignation && !this.isEditableDesignation(data) ? null : data.netPrice;
       },
       editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
@@ -374,7 +380,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,
       calculateCellValue: (data) => {
-        return data.isDesignation ? null : data.priceTotal;
+        return data.isDesignation && !this.isEditableDesignation(data) ? null : data.priceTotal;
       },
     });
   }
@@ -401,6 +407,10 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return defaultTreeName === 'Work Breakdown'
       ? 'workBreakdown1'
       : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+  }
+
+  private isEditableDesignation = (data) => {
+    return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
   }
 
   ngOnDestroy(): void {

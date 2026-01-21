@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information-types';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { DxButtonComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -153,7 +153,9 @@ describe('ProjectDataComponent', () => {
         FormsModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],
+      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

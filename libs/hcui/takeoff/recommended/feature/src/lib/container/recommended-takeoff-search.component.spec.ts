@@ -1,4 +1,5 @@
 import { AssemblyTakeoffPanelComponent } from './../../../../../assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CustomItemsTakeoffPanelComponent } from './../../../../../custom-items/feature/src/lib/components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { LibraryTakeoffPanelComponent } from './../../../../../library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
 import { TakeoffSearchComponent } from './../../../../../core/feature/src/lib/components/takeoff-search/takeoff-search.component';
@@ -50,6 +51,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: EstimateAssembliesTakeoffFacade, useFactory: () => estimateAssembliesTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

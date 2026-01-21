@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RootPathSelectorComponent } from './root-path-selector.component';
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { ROOT_PATH_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 import { Subscription, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
@@ -24,7 +24,9 @@ describe('RootPathSelectorComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RootPathSelectorComponent],
       imports: [CommonModule, FormsModule],
-      providers: [{ provide: ROOT_PATH_FACADE_TOKEN, useValue: mockRootPathSelectorFacade }],
+      providers: [{ provide: ROOT_PATH_FACADE_TOKEN, useValue: mockRootPathSelectorFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   });

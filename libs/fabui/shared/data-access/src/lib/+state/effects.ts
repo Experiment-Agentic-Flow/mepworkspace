@@ -15,7 +15,8 @@ export class DataAccessEffects {
         this.dataAccessService.getPicklists(action.listNames).pipe(
           map((lists) => DataAccessActions.getPicklistsSuccess({ lists })),
           catchError((error) => {
-            this.mepToastService.error(this.translocoService.translate('sharedComponentsDataAccess.errors.retrievingPicklists'), 'toastError-getPicklists', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // this.mepToastService.error('Error retrieving picklists', 'toastError-getPicklists', 5000);
             return of(DataAccessActions.getPicklistsFailure({ error }));
           })
         )
@@ -53,8 +54,9 @@ export class DataAccessEffects {
             });
           }),
           catchError((error) => {
-            const userMsg = this.translocoService.translate('sharedComponentsDataAccess.errors.retrievingProjects', { title: error.error?.title || '' });
-            this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // const userMsg = 'Error retrieving projects - ' + error.error?.title;
+            // this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
             return of(DataAccessActions.getProjectsFailure({ error }));
           })
         )
@@ -96,8 +98,9 @@ export class DataAccessEffects {
             return DataAccessActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
-            const userMsg = this.translocoService.translate('sharedComponentsDataAccess.errors.creatingProject', { title: error.error?.title || '' });
-            this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // const userMsg = 'Error creating project - ' + error.error?.title;
+            // this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(DataAccessActions.createProjectFailure({ error }));
           })
         )
@@ -116,8 +119,9 @@ export class DataAccessEffects {
             return DataAccessActions.deleteProjectSuccess({ project: projectClone });
           }),
           catchError((error) => {
-            const userMsg = this.translocoService.translate('sharedComponentsDataAccess.errors.deletingProject', { title: error.error?.title || '' });
-            this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
+            // Note: API errors now handled by ErrorHandlingInterceptorService
+            // const userMsg = 'Error deleting project - ' + error.error?.title;
+            // this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
             return of(DataAccessActions.deleteProjectFailure({ error }));
           })
         );

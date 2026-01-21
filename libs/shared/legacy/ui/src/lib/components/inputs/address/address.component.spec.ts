@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormGroupDirective } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -32,7 +32,9 @@ describe('AddressComponent', () => {
           },
         }),
       ],
-      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

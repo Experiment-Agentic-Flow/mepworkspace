@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectDetailsAddressesComponent } from './project-details-addresses.component';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -30,6 +31,9 @@ describe('ProjectDetailsAddressesComponent', () => {
         }),
       ],
       declarations: [ProjectDetailsAddressesComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

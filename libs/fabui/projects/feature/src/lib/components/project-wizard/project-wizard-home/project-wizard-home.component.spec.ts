@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardHomeComponent } from './project-wizard-home.component';
 
 describe('ProjectWizardHomeComponent', () => {
@@ -15,6 +16,9 @@ describe('ProjectWizardHomeComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProjectWizardHomeComponent);

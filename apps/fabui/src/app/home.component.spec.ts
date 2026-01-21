@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HomeComponent } from './home.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
@@ -22,8 +23,10 @@ describe('HomeComponent', () => {
           },
         }),
       ],
-      providers: [],
-      //declarations: [HomeComponent]
+      //declarations: [HomeComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeComponent);

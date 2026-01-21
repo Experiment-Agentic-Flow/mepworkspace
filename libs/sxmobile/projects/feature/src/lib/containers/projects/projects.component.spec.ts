@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsComponent } from './projects.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
@@ -55,6 +55,7 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
