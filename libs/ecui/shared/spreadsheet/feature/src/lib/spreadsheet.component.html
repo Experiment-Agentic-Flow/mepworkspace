@@ -317,19 +317,21 @@
     <!-- Column footer -->
     <!-- just using basic display like oldtwine for now -->
     <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-      <div class="row align-items-center"
-        [id]="'cell' + column.fieldName"
-        [style.margin-left]="'4px'"
-        [style.margin-right]="'4px'"
+      <div [style.border-top]="'1px solid lightgray'">
+        <div class="row align-items-center"
+          [id]="'cell' + column.fieldName"
+          [style.margin-left]="'4px'"
+          [style.margin-right]="'4px'"
         [style.margin-top]="'6px'">
-        <div
-          class="col cellText useEllipses text-display"
-          [ngStyle]="{
-            'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
-            'text-align': column?.align
-          }"
-          >
-          {{ getFormattedGridFooterText(cell.row, column) }}
+          <div
+            class="col cellText useEllipses text-display"
+            [ngStyle]="{
+              'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
+              'text-align': column?.align
+            }"
+            >
+            {{ getFormattedGridFooterText(cell.row, column) }}
+          </div>
         </div>
       </div>
     </ng-template>
