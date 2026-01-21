@@ -1,9 +1,11 @@
+import { SearchDistributorBranches } from "../../models/requests/search-distributor-branches.model";
 import { CompanySearchResults } from "../../models/responses/company-search-results.model";
 import { CompanySummary } from "../../models/responses/company-summary.model";
 import { DistributorSummary } from "../../models/responses/distributor-summary.model";
 import { SummaryCounters } from "../../models/responses/summary-counters.model";
-import { LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, SearchDistributorBranches, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
+import { LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, ResetSearchResultsCache, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
 import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
+import { SearchDistributorBranches as SearchDistributorBranchesAction } from "./admin-assist.actions"; 
 
 describe('AdminAssistReducer', () => {
   let mockDistributorSummary = {
@@ -29,6 +31,7 @@ describe('AdminAssistReducer', () => {
 
   class FakeState implements AdminAssistState {
     distributorSummary: DistributorSummary | null;
+    companySearchRequest: SearchDistributorBranches | null;
     companySearchResults: CompanySearchResults<CompanySummary> | null;
   }
 
@@ -59,6 +62,16 @@ describe('AdminAssistReducer', () => {
     expect(newState.distributorSummary).toEqual(null);
   });
 
+   it('should clear the companySearchResults object in state if the ResetSearchResultsCache action is dispatched', () => {
+    const fake = new FakeState();
+    fake.companySearchResults = mockCompanySearchResults;
+
+    const action = new ResetSearchResultsCache();
+    const newState = adminAssistReducer(fake, action);
+    
+    expect(newState.companySearchResults).toEqual(null);
+  });
+
   it('should clear the distributorSummary object in state if the ResetDistributorSummaryCache action is dispatched', () => {
     const fake = new FakeState();
     fake.distributorSummary = mockDistributorSummary;
@@ -84,16 +97,19 @@ describe('AdminAssistReducer', () => {
     const action = new SearchDistributorBranchesFailure(null);
     const newState = adminAssistReducer(fake, action);
 
-    expect(newState.companySearchResults).toEqual(null);
+    expect(newState.companySearchRequest).toBe(null);
+    expect(newState.companySearchResults).toBe(null);
   });
 
   it('should clear the companySearchResults object in state if the SearchDistributorBranches action is dispatched', () => {
+    const request = { companyHierarchyLevel: "test", companyType: "testType" } as SearchDistributorBranches;
     const fake = new FakeState();
     fake.companySearchResults = mockCompanySearchResults;
 
-    const action = new SearchDistributorBranches(undefined);
+    const action = new SearchDistributorBranchesAction(request);
     const newState = adminAssistReducer(fake, action);
 
-    expect(newState.companySearchResults).toEqual(undefined);
+    expect(newState.companySearchRequest).toEqual(request);
+    expect(newState.companySearchResults).toBe(null);
   });
 });
