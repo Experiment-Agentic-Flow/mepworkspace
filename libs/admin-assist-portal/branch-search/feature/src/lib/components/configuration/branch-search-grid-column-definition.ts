@@ -79,7 +79,7 @@ export class BranchSearchGridColumnDefinition {
   get address() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.address`),
-      dataField: 'shippingAddress',
+      dataField: 'addresses',
       name: 'address',
       minWidth: 100,
       visible: true,

@@ -11,7 +11,7 @@ import { AddressFormatPipe } from "../../pipes/address-format.pipe";
       [attr.data-test-field]="cell.column.dataField"
       class="address-container"
     >
-      <span>{{ displayAddress(cell.data) }}</span>
+      <span id="address">{{ displayAddress(cell.data) }}</span>
     </div>
   `,
   styles: [`

@@ -15,8 +15,6 @@ export class BranchSearchGridConfig {
     public columnDefinitions: BranchSearchGridColumnDefinition
   ) {}
 
-  private allowedPageSizes: number[] = [25, 50, 100];
-
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
       columns: this.getGridColumns(),
@@ -30,6 +28,15 @@ export class BranchSearchGridConfig {
         customSave: createLocalStorageSave({ storageKey: this.gridStoreKey }),
         customLoad: createLocalStorageLoad({ storageKey: this.gridStoreKey })
       },
+      wordWrapEnabled: true,
+      height: '33vh',
+      width: '100%',
+      scrolling: { showScrollbar: 'onHover' },
+      hoverStateEnabled: true,
+      sorting: { mode: 'single' },
+      editing: { mode: 'cell' },
+      showColumnLines: true,
+      showRowLines: true
     });
 
   private getGridColumns() {

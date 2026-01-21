@@ -9,7 +9,7 @@ import { StatusEnum } from "../../enums/status.enum";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <modus-wc-badge [color]="setBadgeColor(cell.data.companyStatus)" size="md" variant="outlined">{{ cell.data.companyStatus }}</modus-wc-badge>
+      <modus-wc-badge id="statusBadge" [color]="setBadgeColor(cell.data.companyStatus)" size="md" variant="outlined">{{ cell.data.companyStatus }}</modus-wc-badge>
     </div>
   `,
   styles: [],

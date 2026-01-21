@@ -10,7 +10,7 @@ import { Component } from "@angular/core";
       [attr.data-test-field]="cell.column.dataField"
     >
        <modus-wc-tooltip [content]="cell.data[cell.column.dataField]" position="bottom">
-           <span class="truncate-text">{{ cell.data[cell.column.dataField] }}</span>
+          <span class="truncate-text">{{ cell.data[cell.column.dataField] }}</span>
        </modus-wc-tooltip>
     </div>
   `,
