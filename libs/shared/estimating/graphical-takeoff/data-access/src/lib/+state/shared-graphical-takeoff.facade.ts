@@ -6,6 +6,7 @@ import {
   AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationType,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -400,7 +401,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   async activateAddToRunTool() {
-    const selectedAnnotationGroups = await firstValueFrom(this.annotationsApi.selectedAnnotationGroups$);
+    const selectedAnnotationGroups = this.annotationsApi.selectedAnnotationGroups();
     const currentAnnotation = await firstValueFrom(this.annotationsApi.currentAnnotation$);
     const isLinkToEstimatingStep = Boolean(this.takeoffInProgress()?.isLinkToEstimatingStep);
 
@@ -445,10 +446,22 @@ export class SharedGraphicalTakeoffFacade {
         false
       );
     } else if (annotation.groupType === AnnotationGroupType.pathway) {
+      let additionStartId = undefined;
+      const selectedAnnotationIds = this.annotationsApi.selectedAnnotationIds();
+
+      if (selectedAnnotationIds.length > 0) {
+        const selectedAnnotation = this.annotationsApi
+          .selectedAnnotationGroups()[0]
+          .annotations.find((ann) => ann.type === AnnotationType.circle && selectedAnnotationIds.includes(ann.id));
+
+        additionStartId = selectedAnnotation?.id;
+      }
+
       this.setCanvasTool(
         {
           name: AnnotationGroupType.pathway,
           addToGroupId: group.id,
+          additionStartId: additionStartId,
         },
         false
       );
