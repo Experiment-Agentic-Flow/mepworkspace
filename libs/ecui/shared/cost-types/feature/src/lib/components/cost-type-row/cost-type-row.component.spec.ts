@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
@@ -90,7 +90,8 @@ describe('CostTypeRowComponent', () => {
         { provide: Store },
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
-        { provide: CosttypeService, useFactory: () => costTypeServiceStub }
+        { provide: CosttypeService, useFactory: () => costTypeServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

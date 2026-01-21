@@ -5,7 +5,7 @@ import { MepAuthenticateFacade, MepCredentialService } from "@hcworkspace/shared
 import { MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { StateService } from "../application-services/state.service";
 import { UserProfile } from "@hcworkspace/admin-assist-portal/app";
 
@@ -50,7 +50,8 @@ describe('TransitionComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
-        { provide: MepCredentialService, useValue: {} }
+        { provide: MepCredentialService, useValue: {} },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

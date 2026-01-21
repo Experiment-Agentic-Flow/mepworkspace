@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -20,7 +21,9 @@ describe('CanvasLayoutComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CanvasLayoutComponent, MockComponent(SplitComponent), MockDirective(SplitAreaDirective)],
-      providers: [{ provide: LocalStorageService, useValue: localStorageService }],
+      providers: [{ provide: LocalStorageService, useValue: localStorageService },
+        provideZoneChangeDetection()
+      ],
     });
   });
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { LoginComponent } from "./login.component";
 import { Router } from "@angular/router";
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
 import { StateService } from "../application-services/state.service";
 import { EMPTY, of } from "rxjs";
@@ -32,8 +32,9 @@ describe('LoginComponent', () => {
             imports: [],
             providers: [
                 { provide: Router, useFactory: () => routerStub },
-                { provide: StateService, useFactory: () => stateServiceStub }
-            ],
+                { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
+      ],
             schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
         }).compileComponents();
 

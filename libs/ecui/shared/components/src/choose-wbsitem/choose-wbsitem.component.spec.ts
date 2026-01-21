@@ -18,7 +18,7 @@ import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-i
 import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 
 describe("ChooseWbsItemComponent", () => {
   let component: ChooseWbsItemComponent;
@@ -61,6 +61,7 @@ describe("ChooseWbsItemComponent", () => {
         { provide: Store },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         WbsLoadSaveServiceStub.provide(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

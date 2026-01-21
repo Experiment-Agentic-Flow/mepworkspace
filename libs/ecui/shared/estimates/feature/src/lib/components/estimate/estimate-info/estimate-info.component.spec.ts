@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
-import { SimpleChanges, SimpleChange } from "@angular/core";
+import { SimpleChanges, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -64,7 +64,8 @@ describe(EstimateInfoComponent.name, () => {
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub }
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

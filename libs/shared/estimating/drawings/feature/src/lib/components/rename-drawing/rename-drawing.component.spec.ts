@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -76,6 +76,7 @@ describe('RenameDrawingComponent', () => {
         FormBuilder,
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

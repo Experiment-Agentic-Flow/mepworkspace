@@ -13,7 +13,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
@@ -108,6 +108,7 @@ describe('TypicalItemsGridComponent', () => {
         { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
         { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimateApiStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TypicalItemsGridComponent, {

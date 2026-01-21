@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from '../../../test-helper';
 import { BetweenCondition, NoneCondition } from './filter-conditions';
@@ -24,6 +25,9 @@ describe(FilterConditionComponent.name, () => {
             }),
             TranslocoLocaleModule
           ],
+          providers: [
+            provideZoneChangeDetection()
+          ]
         })
         .compileComponents();
       });

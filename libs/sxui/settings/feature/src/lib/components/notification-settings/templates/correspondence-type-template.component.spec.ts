@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { CorrespondenceTypeTemplateComponent } from './correspondence-type-template.component';
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -79,6 +79,7 @@ describe('TypeTemplateComponent', () => {
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

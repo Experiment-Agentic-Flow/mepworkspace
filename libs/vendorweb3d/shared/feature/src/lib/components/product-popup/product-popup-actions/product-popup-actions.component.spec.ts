@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupActionsComponent } from './product-popup-actions.component';
 import { DxButtonModule, DxDropDownBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
-import { SimpleChanges } from '@angular/core';
+import { SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 
 describe('ProductPopupActionsComponent', () => {
   let component: ProductPopupActionsComponent;
@@ -12,6 +12,9 @@ describe('ProductPopupActionsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupActionsComponent],
       imports: [DxButtonModule, DxDropDownBoxModule, DxTextBoxModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupActionsComponent);

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -57,6 +58,7 @@ describe('ViewOptionsComponent', () => {
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
