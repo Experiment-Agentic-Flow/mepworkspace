@@ -148,4 +148,42 @@ describe('MaterialsGptUploadsFacade', () => {
     facade.clearPreviewFile();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearPreviewFile());
   });
+
+  it('should return undefined when filter is not an array', () => {
+    expect(facade.extractDocumentTypeFilter(null as any)).toBeUndefined();
+    expect(facade.extractDocumentTypeFilter(undefined as any)).toBeUndefined();
+    expect(facade.extractDocumentTypeFilter('x' as any)).toBeUndefined();
+  });
+
+  it('should return query param for single documentType filter', () => {
+    const filter = ['documentType', '=', 'Invoices'] as any;
+    expect(facade.extractDocumentTypeFilter(filter)).toBe('documentTypes=Invoices');
+  });
+
+  it('should return query params for OR documentType filters', () => {
+    const filter = [['documentType', '=', 'Invoices'], 'or', ['documentType', '=', 'PurchaseOrders']] as any;
+
+    expect(facade.extractDocumentTypeFilter(filter)).toBe('documentTypes=Invoices&documentTypes=PurchaseOrders');
+  });
+
+  it('should handle nested filters and return only documentType parts', () => {
+    const filter = [
+      [['documentType', '=', 'Invoices'], 'or', ['documentType', '=', 'PurchaseOrders']],
+      'and',
+      ['fileName', 'contains', 'abc'],
+    ] as any;
+
+    expect(facade.extractDocumentTypeFilter(filter)).toBe('documentTypes=Invoices&documentTypes=PurchaseOrders');
+  });
+
+  it('should return undefined when there is no documentType filter', () => {
+    const filter = [['fileName', 'contains', 'abc'], 'and', ['size', '>', 10]] as any;
+    expect(facade.extractDocumentTypeFilter(filter)).toBeUndefined();
+  });
+
+  it('should ignore other operations (non "=") for documentType', () => {
+    const filter = [['documentType', 'contains', 'Inv'], 'or', ['documentType', '=', 'Invoices']] as any;
+
+    expect(facade.extractDocumentTypeFilter(filter)).toBe('documentTypes=Invoices');
+  });
 });

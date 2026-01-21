@@ -5,7 +5,7 @@ import {
   getReloadFileUploadsGrid,
   MaterialsGptUploadsFacade,
 } from '@hcworkspace/materials-gpt/feedme/data-access';
-import { UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
+import { DocumentTypeHeaderFilter, UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -56,6 +56,7 @@ export class UploadsGridComponent implements OnInit {
   pdfBytes: ArrayBuffer | null = null;
   isDownloading: boolean = false;
   previewFileName: string | null = null;
+  documentTypeHeaderFilter = DocumentTypeHeaderFilter; 
 
   constructor(
     private uploadsFacade: MaterialsGptUploadsFacade,
