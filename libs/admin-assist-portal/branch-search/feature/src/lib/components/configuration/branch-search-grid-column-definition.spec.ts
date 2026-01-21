@@ -49,7 +49,7 @@ describe('BranchSearchGridColumnDefinition', () => {
       {
         propertyName: 'address',
         expect: {
-          dataField: 'shippingAddress',
+          dataField: 'addresses',
           name: 'address',
         },
       },
