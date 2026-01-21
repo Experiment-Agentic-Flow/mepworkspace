@@ -6,7 +6,10 @@
     (dragEnd)="onDragEnd($event)"
   >
     <as-split-area id="costAllocationGridSplitArea" [order]="1">
-      <mep-cost-allocation-grid (itemCountChanged)="gridItemCount.set($event)"></mep-cost-allocation-grid>
+      <mep-cost-allocation-grid
+        (itemCountChanged)="gridItemCount.set($event)"
+        (selectionChanged)="selectedItems.set($event)"
+      ></mep-cost-allocation-grid>
     </as-split-area>
     @if (showBottomPanel()) {
       <as-split-area
@@ -15,7 +18,18 @@
         [order]="2"
       >
         <div id="costAlocationBottom" class="bottom-panel">
-          <mep-cost-allocation-wbs-tabs></mep-cost-allocation-wbs-tabs>
+          @if (hasSelection()) {
+	          <mep-cost-allocation-wbs-tabs></mep-cost-allocation-wbs-tabs>
+          } @else {
+            <div class="nodatatext-content" *transloco="let t; read: 'closeoutFeature.costAllocationGrid'">
+              <span class="wbs-cost-allocation-title">
+                {{ t('wbsCostAllocation.noCostSelectedPlaceholderTitle') }}
+              </span>
+              <p class="wbs-cost-allocation-description">
+                {{ t('wbsCostAllocation.noCostSelectedPlaceholderMessage') }}
+              </p>
+            </div>
+          }
         </div>
       </as-split-area>
     }
