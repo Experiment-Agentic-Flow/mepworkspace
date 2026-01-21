@@ -64,7 +64,9 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
   onParentMenuHover(event: MouseEvent): void {
     const submenuElements = this.findSubmenuElements(event);
-    if (!submenuElements) return;
+    if (!submenuElements) {
+      return;
+    }
 
     const { submenuParent, submenu } = submenuElements;
     this.openSubmenu(submenuParent, submenu);
@@ -78,10 +80,14 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     const target = event.currentTarget as HTMLElement;
     const submenuParent = target.closest('li.has-submenu') as HTMLElement | null;
 
-    if (!submenuParent) return null;
+    if (!submenuParent) {
+      return null;
+    }
 
     const submenu = submenuParent.querySelector('.submenu') as HTMLElement | null;
-    if (!submenu) return null;
+    if (!submenu) {
+      return null;
+    }
 
     return { submenuParent, submenu };
   }
@@ -95,7 +101,9 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
   private setSubmenuOpen(parent: HTMLElement): void {
     const container = parent.closest('.context-menu-container');
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     this.closeAllSubmenus(container);
     this.activateSubmenu(parent);
@@ -180,7 +188,9 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
    * Note: Only custom components are supported as submenu items.
    */
   private loadCustomComponents(): void {
-    if (!this.menuOptions) return;
+    if (!this.menuOptions) {
+      return;
+    }
 
     let containerIndex = 0;
 
@@ -199,28 +209,36 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     let containerIndex = startIndex;
 
     submenuItems.forEach((submenuOption) => {
-      if (!submenuOption.customComponent) return;
+      if (!submenuOption.customComponent) {
+        return;
+      }
 
-      containerIndex = this.loadCustomComponent(submenuOption, containerIndex);
+      const loaded = this.loadCustomComponent(submenuOption, containerIndex);
+      if (loaded) {
+        containerIndex++;
+      }
     });
 
     return containerIndex;
   }
 
-  private loadCustomComponent(submenuOption: MepGridContextMenu<T>, containerIndex: number): number {
+  private loadCustomComponent(submenuOption: MepGridContextMenu<T>, containerIndex: number): boolean {
     const viewContainerRef = this.customComponentContainers.get(containerIndex);
-    if (!viewContainerRef) return containerIndex + 1;
+    if (!viewContainerRef) {
+      console.warn(`ViewContainerRef not found at index ${containerIndex}`);
+      return false;
+    }
 
     try {
       const componentRef = this.createCustomComponent(submenuOption);
       this.configureCustomComponent(componentRef, submenuOption);
       viewContainerRef.insert(componentRef.hostView);
       this.componentRefs.push(componentRef);
+      return true;
     } catch (error) {
       console.error('Failed to load custom context menu component in submenu:', error);
+      return false;
     }
-
-    return containerIndex + 1;
   }
 
   private createCustomComponent(submenuOption: MepGridContextMenu<T>): ComponentRef<any> {
@@ -235,7 +253,9 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   private setComponentInputs(componentRef: ComponentRef<any>, submenuOption: MepGridContextMenu<T>): void {
-    if (!submenuOption.customComponentInputs) return;
+    if (!submenuOption.customComponentInputs) {
+      return;
+    }
 
     Object.entries(submenuOption.customComponentInputs).forEach(([key, value]) => {
       componentRef.setInput(key, value);
@@ -243,7 +263,9 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   }
 
   private subscribeToComponentOutputs(componentRef: ComponentRef<any>, submenuOption: MepGridContextMenu<T>): void {
-    if (!submenuOption.customComponentOutputs) return;
+    if (!submenuOption.customComponentOutputs) {
+      return;
+    }
 
     Object.entries(submenuOption.customComponentOutputs).forEach(([key, handler]) => {
       this.subscribeToOutput(componentRef, key, handler, submenuOption.action);
@@ -257,7 +279,9 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
     action: T
   ): void {
     const output = componentRef.instance[outputKey];
-    if (!output?.subscribe) return;
+    if (!output?.subscribe) {
+      return;
+    }
 
     output.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: any) => {
       handler(value);
