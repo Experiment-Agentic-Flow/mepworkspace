@@ -1,5 +1,4 @@
 @use 'trimbleThemes/theme.scss' as *;
-@use 'trimbleThemes/core/colors.scss' as colors;
 
 .wbs-tabs-container {
   display: flex;
@@ -55,16 +54,16 @@
   }
 
   .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid-content .dx-data-row td.read-only-cell:not(:first-child),
-  .dx-datagrid-content .dx-data-row td.dx-editor-cell:not(:first-child) {
-    background-color: colors.$col_neutral_gray_light;
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
+    background-color: $col_neutral_gray_light;
     height: 32px;
     line-height: 32px;
     padding-top: 0;
     padding-bottom: 0;
 
     *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
-      background-color: colors.$col_neutral_gray_light;
+      background-color: $col_neutral_gray_light;
       height: 32px;
       line-height: 32px;
     }
@@ -89,20 +88,20 @@
   }
 
   .dx-data-row td[aria-label*="Contains Takeoffs"] {
-    color: colors.$col_green;
+    color: $col_green;
     font-size: 1.2rem;
     font-weight: bold;
     height: 32px;
   }
 
   .dx-checkbox-checked .dx-checkbox-icon {
-    background-color: colors.$col_green_dark;
-    border-color: colors.$col_green_dark;
+    background-color: $col_green_dark;
+    border-color: $col_green_dark;
   }
 
   .dx-checkbox-checked:hover .dx-checkbox-icon {
-    background-color: colors.$col_green_dark;
-    border-color: colors.$col_green_dark;
+    background-color: $col_green_dark;
+    border-color: $col_green_dark;
   }
 
   .dx-datagrid-total-footer>.dx-datagrid-content {
