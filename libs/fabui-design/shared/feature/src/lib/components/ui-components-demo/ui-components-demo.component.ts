@@ -25,11 +25,13 @@ import {
   ModusWcCollapseComponent,
   ModusWcSidePanelComponent,
   ModusWcFloatingToolbarComponent,
+  ModusWcDockedPanelContainerComponent,
   SelectOption,
   Tab,
   FloatingToolbarItem,
   ToolbarPosition,
   ToolbarOrientation,
+  DockedPanelPosition,
 } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FilterPanelComponent, 
@@ -72,6 +74,7 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
     ModusWcCollapseComponent,
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
+    ModusWcDockedPanelContainerComponent,
     FilterPanelComponent,
     MiniSidenavComponent,
     SidePanelHeaderComponent,
@@ -114,6 +117,7 @@ export class UiComponentsDemoComponent {
         { id: 'tooltip', label: 'Tooltip', icon: '' },
         { id: 'side-panel', label: 'Side Panel', icon: '' },
         { id: 'floating-toolbar', label: 'Floating Toolbar', icon: '' },
+        { id: 'docked-panel-container', label: 'Docked Panel Container', icon: '' },
         { id: 'tag-badge', label: 'Tag Badge', icon: '' },
         { id: 'label-badge', label: 'Label Badge', icon: '' },
         { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
@@ -161,6 +165,7 @@ export class UiComponentsDemoComponent {
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
     { id: 'side-panel', name: 'Side Panel', category: 'atom' },
     { id: 'floating-toolbar', name: 'Floating Toolbar', category: 'atom' },
+    { id: 'docked-panel-container', name: 'Docked Panel Container', category: 'atom' },
     { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
     { id: 'label-badge', name: 'Label Badge', category: 'atom' },
     { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
@@ -720,5 +725,39 @@ export class UiComponentsDemoComponent {
 
   onFloatingToolbarPositionChange(position: { x: number; y: number }): void {
     // Position changed via dragging
+  }
+
+  // Docked Panel Container Demo State
+  dockedPanelOpen = signal(false);
+  dockedPanelPosition = signal<DockedPanelPosition>('right');
+  dockedPanelSize = signal(300);
+  
+  dockedPanelToolbarItems: FloatingToolbarItem[] = [
+    { id: 'layers', icon: 'layers', label: 'Layers', tooltip: 'Toggle layers' },
+    { id: 'filter', icon: 'filter', label: 'Filter', tooltip: 'Open filters' },
+    { id: 'settings', icon: 'settings', label: 'Settings', tooltip: 'Settings' },
+  ];
+
+  toggleDockedPanel(): void {
+    this.dockedPanelOpen.set(!this.dockedPanelOpen());
+  }
+
+  onDockedPanelOpenChange(isOpen: boolean): void {
+    this.dockedPanelOpen.set(isOpen);
+  }
+
+  onDockedPanelToolbarClick(item: FloatingToolbarItem): void {
+    this.dockedPanelOpen.set(true);
+  }
+  
+  // Get the correct toolbar position styling based on panel position
+  getDockedToolbarPosition(): ToolbarPosition {
+    switch (this.dockedPanelPosition()) {
+      case 'left': return 'left-center';   // Toolbar on right of panel, rounded on right
+      case 'right': return 'right-center'; // Toolbar on left of panel, rounded on left
+      case 'top': return 'top-center';     // Toolbar below panel, rounded on bottom
+      case 'bottom': return 'bottom-center'; // Toolbar above panel, rounded on top
+      default: return 'right-center';
+    }
   }
 }

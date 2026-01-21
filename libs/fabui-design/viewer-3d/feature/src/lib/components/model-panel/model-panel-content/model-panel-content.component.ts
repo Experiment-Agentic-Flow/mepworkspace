@@ -261,6 +261,17 @@ export class ModelPanelContentComponent {
         }
       });
     
+    // Load projects on component creation if not already loaded
+    // This ensures projects are loaded even if initialize() isn't called from parent
+    // Use setTimeout to ensure we check after initial subscription fires
+    setTimeout(() => {
+      if (this.tcProjects().length === 0 && !this.loadingProjects()) {
+        console.log('🚀 Auto-loading TC projects on component creation...');
+        this.loadingProjects.set(true);
+        this.projectsFacade.loadCustomerProjects();
+      }
+    }, 0);
+    
     // Subscribe to Trimble Connect files/folders from NgRx store
     this.projectsFacade.filesAndFolders$
       .pipe(takeUntilDestroyed())
@@ -537,6 +548,26 @@ export class ModelPanelContentComponent {
           return false;
         }
         if (!isUnassigned && !filterState.spools.includes(String(spool))) {
+          return false;
+        }
+      }
+      
+      // Length filter (range filter)
+      if (filterState.lengthMin !== null || filterState.lengthMax !== null) {
+        const length = part.length || part.Length || part.properties?.length || part.properties?.Length;
+        
+        // If part has no length, exclude it when length filter is active
+        if (typeof length !== 'number' || isNaN(length)) {
+          return false;
+        }
+        
+        // Check min bound
+        if (filterState.lengthMin !== null && length < filterState.lengthMin) {
+          return false;
+        }
+        
+        // Check max bound
+        if (filterState.lengthMax !== null && length > filterState.lengthMax) {
           return false;
         }
       }
@@ -1042,6 +1073,7 @@ export class ModelPanelContentComponent {
               familyName: item.familyName,
               dimensions: item.size || item.length?.toString() || '-',
               size: item.size || '-',
+              length: item.length, // Pass through length for filtering
               material: item.materialSpecification || item.properties?.material || '-',
               properties: item.properties,
               category: item.category,
@@ -1081,6 +1113,7 @@ export class ModelPanelContentComponent {
         familyName: item.familyName,
         dimensions: item.size || item.length?.toString() || '-',
         size: item.size || '-',
+        length: item.length, // Pass through length for filtering
         material: item.materialSpecification || item.properties?.material || '-',
         properties: item.properties,
         category: item.category,

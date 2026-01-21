@@ -45,7 +45,23 @@
       </div>
     } @else {
       @for (section of visibleSections(); track section.id) {
-        @if (section.options.length > 0) {
+        @if (section.sectionType === 'range') {
+          <!-- Range Section -->
+          <fabui-filter-range-section
+            [title]="section.title"
+            [rangeMin]="section.rangeMin ?? 0"
+            [rangeMax]="section.rangeMax ?? 100"
+            [currentMin]="section.currentMin ?? null"
+            [currentMax]="section.currentMax ?? null"
+            [unit]="section.rangeUnit ?? ''"
+            [step]="section.rangeStep ?? 1"
+            [expanded]="section.expanded ?? false"
+            [mode]="section.rangeMode ?? 'simple'"
+            (rangeChanged)="onSectionRangeChange(section.id, $event.minValue, $event.maxValue)"
+            (clearRange)="onSectionClearRange(section.id)">
+          </fabui-filter-range-section>
+        } @else if (section.options.length > 0) {
+          <!-- Checkbox Section (default) -->
           <fabui-filter-section
             [title]="section.title"
             [options]="section.options"

@@ -31,10 +31,14 @@ $transition-easing: ease;
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
   position: relative;
-  transition: margin-left 0.3s ease;
+  transition: margin-left 0.3s ease, margin-right 0.3s ease;
   
   &.filter-panel-open {
     // Margin will be set dynamically via inline style
+  }
+  
+  &.with-toolbar-panel {
+    // Right margin set dynamically via inline style for toolbar panel
   }
 }
 
@@ -44,7 +48,7 @@ $transition-easing: ease;
   top: 0; // Stick to top of scroll container
   z-index: 5; // Lower than side nav (10) so nav shadow shows above
   background-color: var(--modus-wc-color-base-page, #f9fafb);
-  padding: 1.5rem 2rem 1rem 2rem;
+  padding: 1.5rem 0.5rem 1rem 2rem; // Minimal right padding - toolbar margin provides spacing
   margin: 0; // No margins to ensure full-width
   // NO box-shadow by default (per design requirements)
   // NO left/right positioning (sticky naturally takes full width)
@@ -52,7 +56,7 @@ $transition-easing: ease;
 
 // Scrollable Content Area
 .scrollable-content {
-  padding: 0 2rem 3rem 2rem;
+  padding: 0 0.5rem 3rem 2rem; // Minimal right padding - toolbar margin provides spacing
   // NO padding-top needed - sticky doesn't take up layout space
   // Create a stacking context below the header to prevent card buttons from appearing above header on scroll
   position: relative;
@@ -1405,11 +1409,11 @@ $transition-easing: ease;
 
 @media (max-width: 768px) {
   .fixed-header-container {
-    padding: 1rem 1rem 0.75rem 1rem;
+    padding: 1rem 0.25rem 0.75rem 1rem; // Minimal right padding on mobile
   }
 
   .scrollable-content {
-    padding: 0 1rem 3rem 1rem;
+    padding: 0 0.25rem 3rem 1rem; // Minimal right padding on mobile
   }
 
   .page-header .header-content {

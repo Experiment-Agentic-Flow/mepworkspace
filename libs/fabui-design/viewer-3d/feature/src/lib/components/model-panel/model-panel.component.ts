@@ -23,12 +23,29 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
     BomPanelComponent
   ],
   template: `
-    <!-- Sliding unit containing panel + toolbar -->
-    <div class="sliding-unit" 
+    <!-- Sliding unit - toolbar and panel slide together -->
+    <div class="sliding-unit"
+         [class]="'position-' + position()"
          [class.panel-open]="isOpen()"
          [class.animations-enabled]="animationsEnabled() || isClosing()"
          [class.closing]="isClosing()"
          [style.transform]="slideTransform()">
+      <!-- Floating Toolbar - slides with panel -->
+      <div class="toolbar-wrapper">
+        <modus-wc-floating-toolbar
+          class="attached-toolbar"
+          [items]="toolbarItems()"
+          [position]="toolbarPosition()"
+          orientation="vertical"
+          [compact]="true"
+          [showLabels]="false"
+          [draggable]="false"
+          [docked]="true"
+          [variant]="'light-gray'"
+          (itemClick)="onToolbarItemClick($event)">
+        </modus-wc-floating-toolbar>
+      </div>
+
       <!-- Side Panel -->
       <div class="panel-area" [style.width.px]="panelWidth()">
         @if (shouldShowPanel()) {
@@ -75,22 +92,6 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
           </modus-wc-side-panel>
         }
       </div>
-
-      <!-- Floating Toolbar - attached to panel's right edge -->
-      <modus-wc-floating-toolbar
-        class="attached-toolbar"
-        [items]="toolbarItems()"
-        position="custom"
-        orientation="vertical"
-        [compact]="true"
-        [showLabels]="false"
-        [draggable]="false"
-        [docked]="true"
-        [variant]="'light-gray'"
-        [customX]="0"
-        [customY]="null"
-        (itemClick)="onToolbarItemClick($event)">
-      </modus-wc-floating-toolbar>
     </div>
   `,
   styles: [`
@@ -98,29 +99,45 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
       display: block;
       position: absolute;
       top: 0;
-      left: 0;
-      height: 100%;
+      bottom: 0;
       z-index: 1001;
       pointer-events: none;
-      /* Don't clip - allow content to overflow */
       overflow: visible;
-      /* Only take up the space needed, not full width */
       width: fit-content;
+    }
+    
+    /* Position-specific host positioning */
+    :host(.position-left) {
+      left: 0;
+      right: auto;
+    }
+    
+    :host(.position-right) {
+      right: 0;
+      left: auto;
     }
 
     .sliding-unit {
       display: flex;
+      flex-direction: row;
       align-items: center;
       height: 100%;
-      /* Transform controlled by slideTransform() computed signal */
-      /* No transition by default - prevents animation on page load */
       pointer-events: none;
       position: relative;
       z-index: 1001;
     }
     
+    /* Right position: toolbar on left, panel on right */
+    .sliding-unit.position-right {
+      flex-direction: row; /* [toolbar] [panel] */
+    }
+    
+    /* Left position: panel on left, toolbar on right */
+    .sliding-unit.position-left {
+      flex-direction: row-reverse; /* [panel] [toolbar] (reversed) */
+    }
+    
     .sliding-unit.animations-enabled {
-      /* Enable transition only after initial render */
       transition: transform 0.3s ease-in-out;
     }
     
@@ -128,23 +145,49 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
       transition: transform 0.3s ease-in;
     }
 
+    .toolbar-wrapper {
+      position: relative;
+      height: 100%;
+      flex-shrink: 0;
+      z-index: 1002;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+    }
+
     .panel-area {
       height: 100%;
       flex-shrink: 0;
       position: relative;
-      z-index: 1001;
+      z-index: 1000;
       pointer-events: auto;
     }
-
+    
+    /* Override floating-toolbar absolute positioning to use flex layout */
     .attached-toolbar {
+      position: relative !important;
+    }
+    
+    /* Right position: toolbar connects to panel on its right */
+    :host(.position-right) ::ng-deep .attached-toolbar .floating-toolbar {
+      position: relative !important;
+      top: auto !important;
+      right: auto !important;
+      transform: none !important;
+      border-top-right-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+      border-right: none !important;
+    }
+    
+    /* Left position: toolbar connects to panel on its left */
+    :host(.position-left) ::ng-deep .attached-toolbar .floating-toolbar {
       position: relative !important;
       top: auto !important;
       left: auto !important;
       transform: none !important;
-      flex-shrink: 0;
-      z-index: 1001;
-      margin-left: 0;
-      pointer-events: auto;
+      border-top-left-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+      border-left: none !important;
     }
 
     :host ::ng-deep modus-wc-side-panel {
@@ -203,7 +246,11 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
     
     :host ::ng-deep fabui-model-panel-content {
     }
-  `]
+  `],
+  host: {
+    '[class.position-left]': 'position() === "left"',
+    '[class.position-right]': 'position() === "right"',
+  }
 })
 export class ModelPanelComponent implements AfterViewInit {
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
@@ -222,7 +269,7 @@ export class ModelPanelComponent implements AfterViewInit {
   
   // Inputs
   mode = input<PanelMode>('floating');
-  position = input<PanelPosition>('left');
+  position = input<PanelPosition>('right');
   panelId = input<string>('model-panel');
   
   // Signal to control panel visibility
@@ -249,14 +296,28 @@ export class ModelPanelComponent implements AfterViewInit {
   // Filter state - persisted at parent level to survive component recreation
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
   
-  // Computed transform based on panel state and width
-  // When closed: offset by panel width so toolbar stays at 0px from edge
+  // Computed transform based on panel state, width, and position
   slideTransform = computed(() => {
     if (this.isOpen() && !this.isClosing()) {
       return 'translateX(0)';
     }
-    // Slide panel off-screen, toolbar stays at left edge
-    return `translateX(-${this.panelWidth()}px)`;
+    
+    const width = this.panelWidth();
+    const pos = this.position();
+    
+    // Slide direction depends on position
+    if (pos === 'right') {
+      // Right position: slide right (positive X) to hide panel
+      return `translateX(${width}px)`;
+    } else {
+      // Left position: slide left (negative X) to hide panel
+      return `translateX(-${width}px)`;
+    }
+  });
+  
+  // Toolbar position for correct styling (rounded corners facing outward)
+  toolbarPosition = computed(() => {
+    return this.position() === 'right' ? 'right-center' : 'left-center';
   });
   
   // Show panel if open OR closing (to allow closing animation)

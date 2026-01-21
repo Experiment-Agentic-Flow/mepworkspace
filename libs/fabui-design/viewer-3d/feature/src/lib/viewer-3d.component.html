@@ -2,12 +2,12 @@
   <div class="viewer-page-container">
     <!-- Row container for Model Panel and Viewer (when BOM is at bottom, this takes remaining height) -->
     <div class="viewer-row-container">
-      <!-- Model Panel (docked to left, includes Models, Assemblies, and Work Packages tabs) -->
+      <!-- Model Panel (docked to right, includes Models, Assemblies, and Work Packages tabs) -->
       <!-- Includes attached toolbar that slides with the panel -->
       <fabui-model-panel 
         #modelPanel
         [mode]="'docked'"
-        [position]="'left'"
+        [position]="'right'"
         (opened)="modelPanelOpen.set(true)"
         (closed)="modelPanelOpen.set(false)"
         (modelVisibilityChanged)="onModelVisibilityChanged($event)"
@@ -16,13 +16,14 @@
       <!-- Main viewer area (resizes with panels) -->
       <div class="viewer-main-area" 
            [class.animations-enabled]="viewerAnimationsEnabled()"
-           [style.margin-left.px]="viewerLeftMargin()">
+           [style.margin-right.px]="viewerRightMargin()">
         <!-- 3D Viewer with fabrication toolbar preset -->
         <tc-fab-viewer-3d
           #viewer
           web3d-path="/assets/web3d"
           [attr.background-color]="viewerBackgroundColor()"
           [attr.project-unit]="currentProjectUnit()"
+          [style.--toolbar-offset]="(viewerRightMargin() / 2) + 'px'"
           show-toolbar="true"
           use-connect-toolbar="true"
           toolbar-preset="full"

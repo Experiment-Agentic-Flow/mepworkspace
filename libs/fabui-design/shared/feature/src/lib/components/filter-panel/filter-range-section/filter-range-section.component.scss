@@ -1,0 +1,183 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Style the collapse component to match filter-section
+::ng-deep modus-wc-collapse {
+  width: 100%;
+  display: block;
+  
+  .modus-collapse {
+    width: 100%;
+  }
+}
+
+// Filter section header styling - matches filter-section.component.scss
+.filter-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #474655);
+  line-height: 1.4;
+}
+
+.filter-section-indicator {
+  color: var(--modus-wc-color-success, #1e8a44);
+  font-size: 0.75rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+// Dark mode support for header
+:host-context([data-theme='modus-modern-dark']) {
+  .filter-section-title {
+    color: var(--modus-wc-color-base-content, #e5e7eb);
+  }
+  
+  .filter-section-indicator {
+    color: var(--modus-wc-color-success, #1e8a44);
+  }
+}
+
+.filter-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0 0.5rem 0;
+  background-color: var(--modus-wc-color-base-100, #fff);
+}
+
+// Simple mode layout
+.range-inputs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.range-input-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.range-separator {
+  color: var(--modus-wc-color-base-600, #6a6e79);
+  font-size: 0.875rem;
+  flex-shrink: 0;
+  padding-bottom: 0.5rem;
+}
+
+// Feet-inches mode layout
+.feet-inches-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  
+  // Hide increment/decrement buttons in feet-inches mode
+  ::ng-deep modus-wc-number-input {
+    .modus-number-input-button,
+    .modus-number-input-button--increment,
+    .modus-number-input-button--decrement {
+      display: none !important;
+    }
+    
+    // Adjust input container to use full width without buttons
+    .modus-number-input-container {
+      input {
+        text-align: center;
+      }
+    }
+  }
+}
+
+.feet-inches-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.row-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-700, #252a2e);
+  min-width: 32px;
+  padding-bottom: 0.5rem;
+}
+
+.feet-inches-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex: 1;
+  
+  modus-wc-number-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.unit-label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-700, #252a2e);
+  padding-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+// Select controls - matches filter-section.component.scss
+.select-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0 0;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  
+  modus-wc-button {
+    min-width: auto;
+  }
+}
+
+.range-hint-badge {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-base-700, #464b52);
+  background-color: var(--modus-wc-color-base-200, #f0f1f1);
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  line-height: 1.4;
+}
+
+
+// Dark mode support for content
+:host-context([data-theme='modus-modern-dark']) {
+  .filter-section-content {
+    background-color: var(--modus-wc-color-base-100, #1e1e1e);
+  }
+  
+  .range-separator {
+    color: var(--modus-wc-color-base-600, #9ca3af);
+  }
+  
+  .range-hint-badge {
+    color: var(--modus-wc-color-base-300, #d1d5db);
+    background-color: var(--modus-wc-color-base-700, #374151);
+  }
+  
+  .row-label {
+    color: var(--modus-wc-color-base-700, #e5e7eb);
+  }
+  
+  .unit-label {
+    color: var(--modus-wc-color-base-700, #e5e7eb);
+  }
+}

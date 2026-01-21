@@ -2,6 +2,7 @@ import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcTextInputComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
+import { FilterRangeSectionComponent } from './filter-range-section/filter-range-section.component';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterSummaryComponent } from './filter-summary/filter-summary.component';
 import { QuickFiltersComponent } from './quick-filters/quick-filters.component';
@@ -12,6 +13,7 @@ import {
   ActiveFilterChip,
   FilterChangeEvent,
   FilterSelectAllEvent,
+  RangeFilterChangeEvent,
   BatchFilterApplyEvent
 } from './filter-panel.models';
 
@@ -50,6 +52,7 @@ import {
     ModusWcTextInputComponent,
     ModusWcButtonComponent,
     FilterSectionComponent,
+    FilterRangeSectionComponent,
     ActiveFiltersBarComponent,
     FilterSummaryComponent,
     QuickFiltersComponent,
@@ -65,6 +68,7 @@ export class FilterPanelComponent {
   // Outputs
   readonly filterChanged = output<FilterChangeEvent>();
   readonly selectAllChanged = output<FilterSelectAllEvent>();
+  readonly rangeChanged = output<RangeFilterChangeEvent>();
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
   readonly quickFilterClicked = output<string>();
@@ -80,6 +84,7 @@ export class FilterPanelComponent {
   // Pending changes for batch mode
   readonly pendingFilterChanges = signal<FilterChangeEvent[]>([]);
   readonly pendingSelectAllChanges = signal<FilterSelectAllEvent[]>([]);
+  readonly pendingRangeChanges = signal<RangeFilterChangeEvent[]>([]);
   
   // Computed: Current filter state from config
   readonly currentConfig = computed(() => this.config());
@@ -90,6 +95,45 @@ export class FilterPanelComponent {
     const chips: ActiveFilterChip[] = [];
     
     config.sections.forEach(section => {
+      // Handle range sections
+      if (section.sectionType === 'range') {
+        if (section.currentMin !== null || section.currentMax !== null) {
+          let displayLabel: string;
+          let valueStr: string;
+          
+          if (section.rangeMode === 'feet-inches') {
+            // Format as feet-inches
+            const formatFeetInches = (val: number | null | undefined): string => {
+              if (val === null || val === undefined) return '*';
+              const feet = Math.floor(val);
+              const inches = Math.round((val - feet) * 12);
+              return `${feet}' ${inches}"`;
+            };
+            const minLabel = formatFeetInches(section.currentMin);
+            const maxLabel = formatFeetInches(section.currentMax);
+            displayLabel = `${section.title}: ${minLabel} - ${maxLabel}`;
+            valueStr = `${section.currentMin ?? '*'}-${section.currentMax ?? '*'}`;
+          } else {
+            // Simple format
+            const minLabel = section.currentMin !== null ? section.currentMin.toString() : '*';
+            const maxLabel = section.currentMax !== null ? section.currentMax.toString() : '*';
+            const unit = section.rangeUnit ? ` ${section.rangeUnit}` : '';
+            displayLabel = `${section.title}: ${minLabel} - ${maxLabel}${unit}`;
+            valueStr = `${minLabel}-${maxLabel}`;
+          }
+          
+          chips.push({
+            id: `${section.id}-range`,
+            sectionId: section.id,
+            value: valueStr,
+            displayLabel,
+            color: config.chipColors?.[section.id] || 'tertiary'
+          });
+        }
+        return;
+      }
+      
+      // Handle checkbox sections
       section.selectedValues.forEach(value => {
         // Skip unassigned if it's handled separately
         if (section.unassignedValue && value === section.unassignedValue) {
@@ -171,7 +215,7 @@ export class FilterPanelComponent {
   // Computed: Has any data to show
   readonly hasData = computed(() => {
     const config = this.currentConfig();
-    return config.sections.some(s => s.options.length > 0);
+    return config.sections.some(s => s.sectionType === 'range' || s.options.length > 0);
   });
   
   // Computed: Has any active filters
@@ -189,7 +233,9 @@ export class FilterPanelComponent {
     if (!this.isBatchMode()) {
       return false;
     }
-    return this.pendingFilterChanges().length > 0 || this.pendingSelectAllChanges().length > 0;
+    return this.pendingFilterChanges().length > 0 || 
+           this.pendingSelectAllChanges().length > 0 ||
+           this.pendingRangeChanges().length > 0;
   });
   
   // Computed: Sections to display (uses pending state in batch mode, otherwise config)
@@ -307,6 +353,25 @@ export class FilterPanelComponent {
     }
   }
   
+  onSectionRangeChange(sectionId: string, minValue: number | null, maxValue: number | null): void {
+    const rangeEvent: RangeFilterChangeEvent = { sectionId, minValue, maxValue };
+    
+    if (this.isBatchMode()) {
+      // Store pending change
+      const current = this.pendingRangeChanges();
+      // Remove any existing change for this section, then add new one
+      const filtered = current.filter(c => c.sectionId !== sectionId);
+      this.pendingRangeChanges.set([...filtered, rangeEvent]);
+    } else {
+      // Emit immediately (live mode)
+      this.rangeChanged.emit(rangeEvent);
+    }
+  }
+  
+  onSectionClearRange(sectionId: string): void {
+    this.onSectionRangeChange(sectionId, null, null);
+  }
+  
   // Apply pending filters in batch mode
   onApplyFilters(): void {
     if (!this.isBatchMode()) {
@@ -315,16 +380,19 @@ export class FilterPanelComponent {
     
     const filterChanges = [...this.pendingFilterChanges()];
     const selectAllChanges = [...this.pendingSelectAllChanges()];
+    const rangeChanges = [...this.pendingRangeChanges()];
     
     // Emit batch event
     this.filtersApplied.emit({
       filterChanges,
-      selectAllChanges
+      selectAllChanges,
+      rangeChanges
     });
     
     // Clear pending changes
     this.pendingFilterChanges.set([]);
     this.pendingSelectAllChanges.set([]);
+    this.pendingRangeChanges.set([]);
   }
   
   // Cancel pending filters in batch mode
@@ -336,15 +404,24 @@ export class FilterPanelComponent {
     // Clear pending changes
     this.pendingFilterChanges.set([]);
     this.pendingSelectAllChanges.set([]);
+    this.pendingRangeChanges.set([]);
     
     // Emit cancel event
     this.filtersCancelled.emit();
   }
   
   onChipRemoved(chip: ActiveFilterChip): void {
+    // Check if this is a range chip (id ends with '-range')
+    const isRangeChip = chip.id.endsWith('-range');
+    
     if (this.isBatchMode()) {
-      // In batch mode, treat chip removal as a filter change
-      this.onSectionFilterChange(chip.sectionId, chip.value, false);
+      if (isRangeChip) {
+        // In batch mode, clear the range
+        this.onSectionClearRange(chip.sectionId);
+      } else {
+        // In batch mode, treat chip removal as a filter change
+        this.onSectionFilterChange(chip.sectionId, chip.value, false);
+      }
     } else {
       // In live mode, emit immediately
       this.chipRemoved.emit(chip);
@@ -356,6 +433,7 @@ export class FilterPanelComponent {
       // In batch mode, clear all pending changes first
       this.pendingFilterChanges.set([]);
       this.pendingSelectAllChanges.set([]);
+      this.pendingRangeChanges.set([]);
       // Also emit clearAll to clear the applied filters
       this.clearAll.emit();
     } else {

@@ -51,18 +51,6 @@
       </modus-wc-select>
     }
 
-    <!-- More Filters Button -->
-    <modus-wc-button
-      class="filter-button"
-      [variant]="filterPanelOpen() ? 'fill' : 'outlined'"
-      [color]="filterPanelOpen() ? 'primary' : 'tertiary'"
-      size="md"
-      [indicator]="activeFilterCount() > 0"
-      ariaLabel="More Filters"
-      (buttonClick)="onFilterButtonClick()">
-      <i class="modus-icons">filter</i>
-    </modus-wc-button>
-
     <!-- Project Count -->
     <span class="count-text">
       @if (totalProjects() > 0) {

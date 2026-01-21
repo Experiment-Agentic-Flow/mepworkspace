@@ -21,6 +21,12 @@ export interface FilterOption {
 // Filter Section Configuration
 // ============================================================================
 
+/** Section type - determines the UI rendered */
+export type FilterSectionType = 'checkbox' | 'range';
+
+/** Mode for range input: simple (single min/max) or feet-inches (4 inputs) */
+export type RangeInputMode = 'simple' | 'feet-inches';
+
 /**
  * Configuration for a filter section (e.g., "Category", "Status", "Work Package")
  */
@@ -31,10 +37,13 @@ export interface FilterSectionConfig {
   /** Display title (e.g., "Category", "Status") */
   title: string;
   
-  /** Available filter options for this section */
+  /** Section type - 'checkbox' (default) or 'range' */
+  sectionType?: FilterSectionType;
+  
+  /** Available filter options for this section (checkbox type only) */
   options: FilterOption[];
   
-  /** Currently selected values */
+  /** Currently selected values (checkbox type only) */
   selectedValues: string[];
   
   /** Whether to show search input (auto-enabled if > 8 options) */
@@ -49,6 +58,29 @@ export interface FilterSectionConfig {
   /** Optional: Special handling for "unassigned" values */
   unassignedValue?: string; // e.g., '__unassigned__'
   includeUnassigned?: boolean; // Whether unassigned is selected
+  
+  // ---- Range section properties ----
+  
+  /** Minimum boundary value for range section */
+  rangeMin?: number;
+  
+  /** Maximum boundary value for range section */
+  rangeMax?: number;
+  
+  /** Current minimum value selected (null = no min filter) */
+  currentMin?: number | null;
+  
+  /** Current maximum value selected (null = no max filter) */
+  currentMax?: number | null;
+  
+  /** Unit label for range section (e.g., "ft", "mm", "$") */
+  rangeUnit?: string;
+  
+  /** Step value for range inputs */
+  rangeStep?: number;
+  
+  /** Input mode for range section: 'simple' (default) or 'feet-inches' */
+  rangeMode?: RangeInputMode;
 }
 
 // ============================================================================
@@ -143,6 +175,15 @@ export interface FilterSelectAllEvent {
 }
 
 /**
+ * Event emitted when a range filter changes
+ */
+export interface RangeFilterChangeEvent {
+  sectionId: string;
+  minValue: number | null;
+  maxValue: number | null;
+}
+
+/**
  * Event emitted when filters are applied in batch mode
  * Contains all pending changes to apply at once
  */
@@ -151,4 +192,6 @@ export interface BatchFilterApplyEvent {
   filterChanges: FilterChangeEvent[];
   /** All select all events that were pending */
   selectAllChanges: FilterSelectAllEvent[];
+  /** All range filter change events that were pending */
+  rangeChanges?: RangeFilterChangeEvent[];
 }

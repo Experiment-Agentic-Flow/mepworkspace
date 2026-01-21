@@ -243,6 +243,8 @@ export function generateMockBOMData(itemCount: number = 1000): {
     const workPackage = getRandomItem(WORK_PACKAGES);
     const spool = SPOOLS.find(s => s.workPackageId === workPackage.id) || getRandomItem(SPOOLS);
     const assembly = ASSEMBLIES.find(a => a.workPackageId === workPackage.id);
+    // Fittings have a small length (typically 0.5 - 2 feet based on diameter)
+    const fittingLength = Math.round((template.diameter * 0.3 + Math.random() * 0.5) * 100) / 100;
 
     items.push({
       id: `bom-${String(idCounter++).padStart(5, '0')}`,
@@ -253,6 +255,7 @@ export function generateMockBOMData(itemCount: number = 1000): {
       category: template.category,
       familyName: 'Pipe Fittings',
       quantity,
+      length: fittingLength,
       diameter: template.diameter,
       size: template.size,
       weight: template.weight,
@@ -285,6 +288,8 @@ export function generateMockBOMData(itemCount: number = 1000): {
     const template = getRandomItem(VALVE_TEMPLATES);
     const quantity = getRandomQuantity(4);
     const workPackage = getRandomItem(WORK_PACKAGES.filter(wp => wp.id === 'wp-006' || Math.random() > 0.5));
+    // Valve face-to-face length (typically 0.5 - 3 feet based on size and type)
+    const valveLength = Math.round((template.diameter * 0.4 + Math.random() * 1) * 100) / 100;
 
     items.push({
       id: `bom-${String(idCounter++).padStart(5, '0')}`,
@@ -295,6 +300,7 @@ export function generateMockBOMData(itemCount: number = 1000): {
       category: template.category,
       familyName: 'Valves',
       quantity,
+      length: valveLength,
       diameter: template.diameter,
       size: template.size,
       weight: template.weight,
@@ -477,6 +483,8 @@ export function generateMockBOMData(itemCount: number = 1000): {
     const template = getRandomItem(SUPPORT_TEMPLATES);
     const quantity = getRandomQuantity(8);
     const workPackage = WORK_PACKAGES.find(wp => wp.id === 'wp-005') || getRandomItem(WORK_PACKAGES);
+    // Support length (typically 1 - 4 feet)
+    const supportLength = Math.round((1 + Math.random() * 3) * 100) / 100;
 
     items.push({
       id: `bom-${String(idCounter++).padStart(5, '0')}`,
@@ -487,6 +495,7 @@ export function generateMockBOMData(itemCount: number = 1000): {
       category: template.category,
       familyName: 'Pipe Supports',
       quantity,
+      length: supportLength,
       size: template.size,
       weight: template.weight,
       totalWeight: Math.round(template.weight * quantity * 100) / 100,

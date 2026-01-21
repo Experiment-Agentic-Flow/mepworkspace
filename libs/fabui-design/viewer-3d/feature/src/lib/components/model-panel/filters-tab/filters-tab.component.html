@@ -3,6 +3,7 @@
     [config]="filterPanelConfig()"
     (filterChanged)="onFilterPanelChange($event)"
     (selectAllChanged)="onFilterPanelSelectAll($event)"
+    (rangeChanged)="onFilterPanelRangeChange($event)"
     (chipRemoved)="onFilterPanelChipRemoved($event)"
     (clearAll)="onFilterPanelClearAll()"
     (filtersApplied)="onBatchFiltersApplied($event)"

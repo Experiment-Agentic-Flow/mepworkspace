@@ -27,6 +27,7 @@ import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
+import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
@@ -49,6 +50,7 @@ interface SelectOption {
     CardComponent,
     ProjectsFilterComponent,
     ProjectsFilterPanelComponent,
+    ProjectsToolbarPanelComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
     ModusWcBadgeComponent,
     ModusWcButtonComponent,
@@ -110,9 +112,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Quick View state
   quickViewProject = signal<Project | null>(null);
   
-  // Filter panel state
+  // Filter panel state (left side - legacy)
   filterPanelOpen = signal<boolean>(false);
   filterPanelWidth = signal<number>(320);
+  
+  // Toolbar panel state (right side - new)
+  toolbarPanelOpen = signal<boolean>(false);
+  toolbarPanelWidth = signal<number>(340);
+  
+  // Toolbar width (always visible) - compact vertical toolbar is ~44px
+  readonly toolbarWidth = 44;
   
   // Computed active filter count from current filter state
   activeFilterCount = computed(() => {
@@ -179,6 +188,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('filterToolbar', { read: ElementRef }) filterToolbar?: ElementRef;
   @ViewChild('scrollableContent', { read: ElementRef }) scrollableContent?: ElementRef;
+  @ViewChild('toolbarPanel') toolbarPanel?: ProjectsToolbarPanelComponent;
 
   // Create project modal state
   showCreateModal = signal(false);
@@ -747,9 +757,12 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   
   // Handler for filter changes from child component
-  // Filter panel toggle
+  // Filter panel toggle - now opens the right-side toolbar panel
   onFilterPanelToggle(): void {
-    this.filterPanelOpen.update(value => !value);
+    // Use the new toolbar panel on the right instead of the old left panel
+    if (this.toolbarPanel) {
+      this.toolbarPanel.openFilters();
+    }
   }
   
   // Filter panel change handler
@@ -758,11 +771,31 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.applyFilters();
   }
   
-  // Filter panel resize handler
+  // Filter panel resize handler (left side - legacy)
   onFilterPanelResizeChanged(event: { width?: number; height?: number; layout: any }): void {
     if (event.width !== undefined) {
       this.filterPanelWidth.set(event.width);
     }
+  }
+  
+  // Toolbar panel handlers (right side - new)
+  onToolbarPanelOpened(): void {
+    this.toolbarPanelOpen.set(true);
+  }
+  
+  onToolbarPanelClosed(): void {
+    this.toolbarPanelOpen.set(false);
+  }
+  
+  onToolbarPanelResizeChanged(event: { width?: number; height?: number; layout: any }): void {
+    if (event.width !== undefined) {
+      this.toolbarPanelWidth.set(event.width);
+    }
+  }
+  
+  // Open filters in the toolbar panel
+  openToolbarFilters(): void {
+    this.toolbarPanel?.openFilters();
   }
   
   onFilterChange(filterState: ProjectsFilterState): void {
@@ -1303,14 +1336,28 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       // Toggle quick view - if same project, close it; otherwise open new
       if (this.quickViewProject()?.id === project.id) {
         this.quickViewProject.set(null);
+        // Close the toolbar panel if it was showing this project
+        if (this.toolbarPanel && this.toolbarPanelOpen()) {
+          this.toolbarPanel.close();
+        }
       } else {
         this.quickViewProject.set(project);
+        // Open the toolbar panel with quick view
+        this.toolbarPanel?.setQuickViewProject(project);
       }
     }
   }
   
   closeQuickView(): void {
     this.quickViewProject.set(null);
+    // Close the toolbar panel if it was showing quick view
+    if (this.toolbarPanel && this.toolbarPanelOpen()) {
+      this.toolbarPanel.close();
+    }
+  }
+  
+  onQuickViewProjectChange(project: Project | null): void {
+    this.quickViewProject.set(project);
   }
 
   // Navigate to project details
