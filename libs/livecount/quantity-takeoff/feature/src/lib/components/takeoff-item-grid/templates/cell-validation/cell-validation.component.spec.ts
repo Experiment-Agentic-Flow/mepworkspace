@@ -11,7 +11,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../../services/quantity-takeoff-grids-new-row-management.service';
 
@@ -47,6 +47,7 @@ describe('CellValidationComponent', () => {
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: QuantityTakeoffGridsNewRowManagementService, useValue: quantityTakeoffGridsNewRowManagementService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

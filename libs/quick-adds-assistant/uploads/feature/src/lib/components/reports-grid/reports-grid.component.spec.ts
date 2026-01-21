@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ReportsGridComponent } from './reports-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { of } from 'rxjs';
@@ -67,6 +68,7 @@ describe('ReportsGridComponent', () => {
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
         { provide: Store, useValue: storeStub },
+        provideZoneChangeDetection()
       ],
       imports: [DxDataGridModule],
     }).compileComponents();

@@ -5,7 +5,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SupplyFaultLevelsComponent } from './supply-fault-levels.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 describe('SupplyFaultLevelsComponent', () => {
@@ -50,7 +50,8 @@ describe('SupplyFaultLevelsComponent', () => {
       providers: [
         { provide: SupplyFacade, useValue: supplyFacadeStub },
         { provide: ApplyStateService, useValue: applyService },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

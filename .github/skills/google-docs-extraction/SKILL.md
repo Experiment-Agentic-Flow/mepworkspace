@@ -165,6 +165,39 @@ if (documentContents.size > 0) {
 }
 ```
 
+## Error Handling & Validation Gates
+
+### CRITICAL Validation Gates (Hard Stop Conditions)
+
+These conditions MUST be verified before proceeding with document extraction:
+
+#### 1. **Missing OAuth Credentials** 🔴 HARD STOP
+
+If `TRIMBLE_CLIENT_ID` or `TRIMBLE_CLIENT_SECRET` are not set, document extraction cannot proceed. The jira-analyst agent must exit with clear remediation steps.
+
+#### 2. **OAuth Token Fetch Failure** 🟠 Escalate to Manual Review
+
+If OAuth token fetch fails (401 Unauthorized or network error), escalate with remediation: verify credentials, check OAuth scope, confirm Trimble ID endpoint accessibility.
+
+#### 3. **n8n Webhook Unreachable** 🟠 Escalate to Manual Review
+
+If n8n webhook returns 5xx errors or is unreachable, escalate with remediation: verify webhook is running, check network connectivity, contact DevOps if needed.
+
+#### 4. **Document Access Denied** 🟡 Add to Open Questions
+
+If a critical document returns 403 Forbidden, log in Open Questions and allow PRD generation to continue without that document's content.
+
+### Pre-Output Validation Checklist
+
+Before returning from jira-analyst.agent.md step 3.5:
+
+- [ ] OAuth credentials validated (if missing: HARD STOP with remediation)
+- [ ] All detected Google Docs URLs processed (success or documented failure)
+- [ ] No critical errors encountered (if critical errors: escalate to manual review)
+- [ ] Failed documents logged in "Open Questions" section
+- [ ] Extracted content appended to "Attached Documents" subsection
+- [ ] Document metadata (source, extraction time) included
+
 ## Limitations
 
 - Requires Node.js environment (browser environments not supported)
@@ -172,3 +205,5 @@ if (documentContents.size > 0) {
 - n8n webhook must be accessible from agent runtime
 - Document URLs must be publicly accessible or agent must have permissions
 - Large documents may exceed response size limits
+- Extracted content is plain text (formatting not preserved)
+- Real-time collaborative edits may not be captured

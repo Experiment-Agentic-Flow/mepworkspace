@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
@@ -8,10 +8,11 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
 import { from, lastValueFrom, mergeMap } from 'rxjs';
+import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
 
 @Component({
   selector: 'mep-connect-drawings-sync-menu',
-  imports: [DxContextMenuModule, DxTooltipModule, TranslocoDirective],
+  imports: [DxContextMenuModule, DxTooltipModule, TranslocoDirective, ExportDrawingsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dx-context-menu
@@ -35,7 +36,18 @@ import { from, lastValueFrom, mergeMap } from 'rxjs';
           </div>
         </dx-tooltip>
       </dxi-item>
+      <dxi-item [onClick]="publishWithAnnotationsToTrimbleConnect" [disabled]="!hasSelectedDrawings()">
+        <div class="menu-item" data-test-id="publishWithAnnotationsToConnect">
+          <div class="icon annotation"></div>
+
+          <span>{{ t('publishWithAnnotationsToTrimbleConnect') }}</span>
+        </div>
+      </dxi-item>
     </dx-context-menu>
+
+    @if (showPublishDialog()) {
+      <mep-export-drawings [mode]="'publishToConnect'" [drawings]="selectedDrawings()" (done)="onPublishDialogDone()" />
+    }
   `,
   styleUrl: './connect-drawings-sync-menu.component.scss',
 })
@@ -49,6 +61,18 @@ export class ConnectDrawingsSyncMenuComponent {
 
   /** The target element that the menu is attached to. */
   readonly target = input.required<string | Element>();
+
+  readonly selectedDrawings = input.required<Drawing[]>();
+  readonly hasSelectedDrawings = computed(() => this.selectedDrawings().length > 0);
+  readonly showPublishDialog = signal(false);
+
+  publishWithAnnotationsToTrimbleConnect = async () => {
+    this.showPublishDialog.set(true);
+  };
+
+  onPublishDialogDone = () => {
+    this.showPublishDialog.set(false);
+  };
 
   uploadIndividualDrawingsToTrimbleConnect = async () => {
     // arrow function to preserve 'this' context

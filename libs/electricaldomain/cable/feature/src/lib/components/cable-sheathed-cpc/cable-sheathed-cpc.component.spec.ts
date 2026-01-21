@@ -4,7 +4,7 @@ import { CableSheathedCpcComponent } from './cable-sheathed-cpc.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableSheathedCpcComponent', () => {
   let component: CableSheathedCpcComponent;
@@ -22,7 +22,9 @@ describe('CableSheathedCpcComponent', () => {
       imports: [CableSheathedCpcComponent,
         TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})
       ],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableSheathedCpcComponent);
     component = fixture.componentInstance;

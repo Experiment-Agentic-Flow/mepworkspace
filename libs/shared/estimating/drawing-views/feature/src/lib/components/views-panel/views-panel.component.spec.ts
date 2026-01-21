@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ViewsFacade, ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
@@ -186,6 +187,7 @@ describe('ViewsPanelComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
         { provide: ViewsService, useValue: viewsService },
+        provideZoneChangeDetection()
       ],
       imports: [
         ReactiveFormsModule,

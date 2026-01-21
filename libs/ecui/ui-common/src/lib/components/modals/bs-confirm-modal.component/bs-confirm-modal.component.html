@@ -6,7 +6,7 @@
       <div id="title-{{id}}" class="modal-title flex-column">{{title}}</div>
 
       <div id="paragraphs-{{id}}" class="flex-column modal-line">
-        @for (para of paragraphs; track para) {
+        @for (para of paragraphs; track $index) {
           <div style="padding: 15px 0">{{para}}</div>
         }
       </div>

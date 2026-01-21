@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ItemExplorerComponent } from './item-explorer.component';
 import {
   ItemRow, ItemRowCollections
@@ -126,6 +127,7 @@ describe('ItemExplorerComponent', () => {
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

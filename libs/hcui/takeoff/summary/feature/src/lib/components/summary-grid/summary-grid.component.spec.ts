@@ -38,7 +38,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import * as ExcelJS from 'exceljs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { FeatureFlags } from '../../../../../summary-flags';
 
 // Helper function to initialize mepGridApi with mock grid instance
@@ -217,6 +217,7 @@ describe('SummaryGridComponent', () => {
         },
         { provide: DistributorManagementApi, useFactory: () => distributorManagementApiStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(SummaryGridComponent, {

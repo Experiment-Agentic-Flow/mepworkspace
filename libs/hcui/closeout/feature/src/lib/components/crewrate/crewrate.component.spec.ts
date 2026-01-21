@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CrewrateComponent } from './crewrate.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
@@ -56,6 +57,7 @@ describe('CrewrateComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
       imports: [
         DevextremeTestDoublesModule,

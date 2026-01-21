@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkToEstimatingComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -45,6 +45,7 @@ describe('TakeoffInProgressComponent', () => {
       providers: [
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

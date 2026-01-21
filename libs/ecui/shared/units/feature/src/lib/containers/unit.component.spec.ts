@@ -1,4 +1,4 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { EditingUnitRow, UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitsFacade, UnitSystemDto, UnitSystem as UnitSystemVM, UnitTypeDto, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
@@ -170,7 +170,8 @@ describe('UnitComponent', () => {
         SnackbarService,
         { provide: Store },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

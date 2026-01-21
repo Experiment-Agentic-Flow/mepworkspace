@@ -1,4 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { StoreModule } from '@ngrx/store';
@@ -28,6 +29,7 @@ describe('SplitWindowButtonComponent', () => {
       providers: [
         { provide: PrimaryDrawingStateService, useFactory: () => primaryDrawingStateService },
         { provide: SplitWindowDrawingFacade, useFactory: () => splitWindowDrawingFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.runInInjectionContext(takeUntilDestroyed);

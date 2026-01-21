@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
@@ -11,6 +12,9 @@ describe(ExpandoRowComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BsComboBoxComponent, TextInputErrorComponent, RouterTestingModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -36,7 +40,7 @@ describe(ExpandoRowComponent.name, () => {
   });
 
   it('check Row Height Specified', () => {
-    expect(() => component.checkRowHeightSpecified(undefined)).toThrowError("Attribute 'rowHeight' is required");
+    expect(() => component.checkRowHeightSpecified(undefined)).toThrow("Attribute 'rowHeight' is required");
   });
 
   it('on button Click, toggle row ', () => {

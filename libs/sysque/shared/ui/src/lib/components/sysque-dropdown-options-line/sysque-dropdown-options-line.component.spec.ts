@@ -7,7 +7,7 @@ import { SysqueDropdownOptionsLineComponent } from './sysque-dropdown-options-li
 import { MockComponent } from 'ng-mocks';
 import { SysqueSelectBoxComponent } from '../sysque-select-box';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueDropdownOptionsLineComponent', () => {
   let component: SysqueDropdownOptionsLineComponent;
@@ -17,7 +17,10 @@ describe('SysqueDropdownOptionsLineComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownOptionsLineComponent, MockComponent(SysqueSelectBoxComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

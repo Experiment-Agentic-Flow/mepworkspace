@@ -4,7 +4,7 @@
 
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HangersShellComponent } from './hangers-shell.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('HangersShellComponent', () => {
   let component: HangersShellComponent;
@@ -14,6 +14,9 @@ describe('HangersShellComponent', () => {
     TestBed.configureTestingModule({
       declarations: [HangersShellComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

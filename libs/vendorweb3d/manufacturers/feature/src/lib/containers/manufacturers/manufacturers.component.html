@@ -28,6 +28,16 @@
         [manufacturers]="manufacturersItems$ | async"
         [redirectLink]="redirectLink"
       ></mep-manufacturer-grid>
+
+      <div class="pagination" 
+        *ngIf="(areManufacturersLoading$ | async) === false">
+        <modus-pagination
+          [activePage]="pageNumber$ | async"
+          [maxPage]="totalPages$ | async"
+          min-page="1"
+          (pageChange)="onPageChange($event)"
+        ></modus-pagination>
+      </div>
     </div>
   </div>
 </div>
