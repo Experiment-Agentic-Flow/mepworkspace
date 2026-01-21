@@ -219,7 +219,7 @@ interface FilterSectionConfig {
   title: string;                 // Display title
   options: FilterOption[];       // Available options
   selectedValues: string[];     // Currently selected values
-  showSearch?: boolean;          // Auto-enabled if > 15 options
+  showSearch?: boolean;          // Auto-enabled if > 8 options
   expanded?: boolean;            // Default: true
   visible?: boolean;             // Default: true
   unassignedValue?: string;      // Special unassigned value

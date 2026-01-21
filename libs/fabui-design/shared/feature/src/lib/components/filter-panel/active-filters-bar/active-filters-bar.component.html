@@ -2,28 +2,30 @@
   <!-- Accordion Header - Always visible -->
   <div class="accordion-header" (click)="toggleExpanded()">
     <div class="filters-label">
-      <i class="modus-icons">filter_list</i>
+      <i class="modus-icons">filter</i>
       <span>Active Filters ({{ activeChips().length }})</span>
+      @if (activeChips().length > 0) {
+        <span class="filter-section-indicator">●</span>
+      }
     </div>
     
-    <div class="header-actions">
-      @if (activeChips().length > 0) {
-        <modus-wc-button
-          variant="text"
-          color="primary"
-          size="sm"
-          (buttonClick)="onClearAll(); $event.stopPropagation()">
-          Clear All
-        </modus-wc-button>
-        
-        <i class="modus-icons expand-icon">
-          @if (isExpanded()) {
-            expand_less
-          } @else {
-            expand_more
-          }
-        </i>
-      }
+    <div class="header-actions" [class.has-actions]="activeChips().length > 0">
+      <modus-wc-button
+        variant="text"
+        color="primary"
+        size="sm"
+        [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"
+        (buttonClick)="onClearAll(); $event.stopPropagation()">
+        Clear All
+      </modus-wc-button>
+      
+      <i class="modus-icons expand-icon" [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'">
+        @if (isExpanded()) {
+          expand_less
+        } @else {
+          expand_more
+        }
+      </i>
     </div>
   </div>
   

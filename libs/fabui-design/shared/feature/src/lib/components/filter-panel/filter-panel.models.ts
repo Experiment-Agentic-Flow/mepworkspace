@@ -37,7 +37,7 @@ export interface FilterSectionConfig {
   /** Currently selected values */
   selectedValues: string[];
   
-  /** Whether to show search input (auto-enabled if > 15 options) */
+  /** Whether to show search input (auto-enabled if > 8 options) */
   showSearch?: boolean;
   
   /** Whether section is expanded by default */
@@ -110,6 +110,15 @@ export interface FilterPanelConfig {
   
   /** Storage key for filter presets (default: 'filter-presets') */
   filterPresetsStorageKey?: string;
+  
+  /** Whether to enable batch/deferred mode (changes collected until Apply is clicked) */
+  batchMode?: boolean;
+  
+  /** Label for the apply button in batch mode (default: 'Apply Filters') */
+  applyButtonLabel?: string;
+  
+  /** Label for the cancel button in batch mode (default: 'Cancel') */
+  cancelButtonLabel?: string;
 }
 
 // ============================================================================
@@ -131,4 +140,15 @@ export interface FilterChangeEvent {
 export interface FilterSelectAllEvent {
   sectionId: string;
   selectAll: boolean; // true = select all, false = deselect all
+}
+
+/**
+ * Event emitted when filters are applied in batch mode
+ * Contains all pending changes to apply at once
+ */
+export interface BatchFilterApplyEvent {
+  /** All filter change events that were pending */
+  filterChanges: FilterChangeEvent[];
+  /** All select all events that were pending */
+  selectAllChanges: FilterSelectAllEvent[];
 }

@@ -50,7 +50,7 @@
             [title]="section.title"
             [options]="section.options"
             [selectedValues]="section.selectedValues"
-            [showSearch]="section.showSearch ?? (section.options.length > 15)"
+            [showSearch]="section.showSearch ?? (section.options.length > 8)"
             [expanded]="section.expanded ?? false"
             (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
             (selectAll)="onSectionSelectAll(section.id, true)"
@@ -60,4 +60,20 @@
       }
     }
   </div>
+  
+  <!-- Batch Mode Footer -->
+  @if (isBatchMode() && hasPendingChanges()) {
+    <div class="filter-panel-footer">
+      <modus-wc-button 
+        variant="outlined" 
+        (buttonClick)="onCancelChanges()">
+        {{ currentConfig().cancelButtonLabel || 'Cancel' }}
+      </modus-wc-button>
+      <modus-wc-button 
+        color="primary" 
+        (buttonClick)="onApplyFilters()">
+        {{ currentConfig().applyButtonLabel || 'Apply Filters' }}
+      </modus-wc-button>
+    </div>
+  }
 </div>

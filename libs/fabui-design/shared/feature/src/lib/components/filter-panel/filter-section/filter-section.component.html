@@ -2,8 +2,13 @@
   <modus-wc-collapse
     [expanded]="expanded()"
     [bordered]="false"
-    [options]="collapseOptions()"
     (expandedChange)="onExpandedChange($event)">
+    <div slot="header" class="filter-section-header">
+      <span class="filter-section-title">{{ title() }}</span>
+      @if (hasActiveFilter()) {
+        <span class="filter-section-indicator">●</span>
+      }
+    </div>
     <div class="filter-section-content">
       <!-- Search Input (only if showSearch is true) -->
       @if (showSearch()) {
