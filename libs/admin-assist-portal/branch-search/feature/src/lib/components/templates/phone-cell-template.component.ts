@@ -9,7 +9,9 @@ import { Component } from "@angular/core";
       [attr.data-test-field]="cell.column.dataField"
     >
       <div class="phone-container">
-        <span id="phone{{cell.rowIndex}}" *ngIf="cell.data.phones.length > 0">{{ cell.data.phones[0] | phoneNumberFormat }}</span>
+        <modus-wc-tooltip *ngIf="cell.data.phones.length > 0" [content]="cell.data.phones[0] | phoneNumberFormat" position="bottom">
+          <span class="truncate-text" id="phone{{cell.rowIndex}}">{{ cell.data.phones[0] | phoneNumberFormat }}</span>
+        </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu 
           *ngIf="cell.data.phones.length > 1" 
@@ -47,6 +49,20 @@ import { Component } from "@angular/core";
       display: flex;
       flex-direction: row;
       gap: 10px;
+      align-items: center;
+    }
+
+    .phone-container modus-wc-tooltip {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .phone-container span[id^="phone"] {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .label-container {

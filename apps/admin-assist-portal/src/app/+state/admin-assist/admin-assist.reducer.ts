@@ -23,6 +23,12 @@ export function adminAssistReducer(
   action: AdminAssistActions.AdminAssistActionsUnion
 ): AdminAssistState {
   switch (action.type) {
+    case AdminAssistActions.AdminAssistActionTypes.ResetSearchResultsCache:
+      return {
+        ...state,
+        companySearchResults: null
+      };
+
     case AdminAssistActions.AdminAssistActionTypes.ResetDistributorSummaryCache:
       return {
         ...state,

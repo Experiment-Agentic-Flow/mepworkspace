@@ -6,5 +6,6 @@ export abstract class StateService {
   abstract companySearchRequest$: Observable<SearchDistributorBranches>;
   abstract companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
 
+  abstract resetSearchResultsCache();
   abstract searchDistributorBranches(request: SearchDistributorBranches);
 }

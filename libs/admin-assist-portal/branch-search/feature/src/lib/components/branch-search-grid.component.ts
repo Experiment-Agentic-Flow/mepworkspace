@@ -52,8 +52,6 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   }
 
   setupDataSource() {
-    this.isLoading = true;
-
     this.stateService.companySearchResults$.pipe(takeUntil(this.unsubscribe$), filter(result => !!result)).subscribe((result) => {
       this.gridOptions.dataSource = result.items || [];
       this.isLoading = false;
@@ -96,6 +94,7 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
         pagination: { ...cachedRequest.pagination, pageNumber: pageNumber }
       };
 
+      this.isLoading = true;
       this.stateService.searchDistributorBranches(request);
       this.setupDataSource();
     });
@@ -108,6 +107,7 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
         pagination: { ...cachedRequest.pagination, pageSize: pageSize }
       };
 
+      this.isLoading = true;
       this.stateService.searchDistributorBranches(request);
       this.setupDataSource();
     });
@@ -128,6 +128,18 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
             sortBy: { property: sortByField, direction: sortOrder }
           };
         
+          this.isLoading = true;
+          this.stateService.searchDistributorBranches(request);
+          this.setupDataSource();
+        });
+      } else {
+        this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
+          const request: SearchDistributorBranches = {
+            ...cachedRequest,
+            sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc } //default sort
+          };
+          
+          this.isLoading = true;
           this.stateService.searchDistributorBranches(request);
           this.setupDataSource();
         });

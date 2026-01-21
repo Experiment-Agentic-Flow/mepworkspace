@@ -1,8 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { 
-  CompanySearchResults, 
-  CompanySummary, 
+import {
   SearchDistributorBranches, 
   SortDirectionEnum, 
   TextFilterReferences 
@@ -62,6 +60,7 @@ export class BranchSearchComponent implements OnInit {
 
   ngOnInit() { 
     this.setupForm();
+    this.stateService.resetSearchResultsCache();
   }
 
   setupForm() {
@@ -99,6 +98,7 @@ export class BranchSearchComponent implements OnInit {
 
       this.stateService.isSearchDistributorBranchesFailure$.subscribe((_) => {
         this.showToast = true;
+        this.branchSearchGrid.isLoading = false;
       });
     }
   }

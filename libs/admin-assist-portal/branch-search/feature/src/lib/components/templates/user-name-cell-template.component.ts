@@ -9,7 +9,9 @@ import { Component } from "@angular/core";
       [attr.data-test-field]="cell.column.dataField"
     >
       <div class="user-container">
-        <span id="userName{{cell.rowIndex}}" *ngIf="cell.data.users.length > 0">{{ cell.data.users[0] | fullName }}</span>
+        <modus-wc-tooltip *ngIf="cell.data.users.length > 0" [content]="cell.data.users[0] | fullName" position="bottom">
+          <span class="truncate-text" id="userName{{cell.rowIndex}}">{{ cell.data.users[0] | fullName }}</span>
+        </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu 
           *ngIf="cell.data.users.length > 1" 
@@ -46,7 +48,21 @@ import { Component } from "@angular/core";
     .user-container {
       display: flex;
       flex-direction: row;
+      align-items: center;
       gap: 10px;
+    }
+
+    .user-container modus-wc-tooltip {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-container span[id^="userName"] {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .label-container {
