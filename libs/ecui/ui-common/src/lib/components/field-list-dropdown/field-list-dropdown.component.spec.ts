@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { FieldListDropdownComponent } from './field-list-dropdown.component';
@@ -23,7 +24,8 @@ describe(FieldListDropdownComponent.name, () => {
         FormsModule
       ],
       providers: [
-        provideRouter([])
+        provideRouter([]),
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

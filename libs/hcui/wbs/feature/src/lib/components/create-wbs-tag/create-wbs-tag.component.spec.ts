@@ -1,4 +1,4 @@
-import { signal, WritableSignal } from '@angular/core';
+import { signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -50,6 +50,7 @@ describe('CreateWbsTagComponent', () => {
       providers: [
         { provide: WbsFacade, useValue: wbsFacade },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

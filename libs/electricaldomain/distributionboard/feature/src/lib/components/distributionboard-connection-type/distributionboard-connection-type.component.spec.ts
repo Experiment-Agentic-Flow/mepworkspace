@@ -4,7 +4,7 @@ import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distribut
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardConnectionTypeComponent', () => {
   let component: DistributionboardConnectionTypeComponent;
@@ -32,7 +32,9 @@ describe('DistributionboardConnectionTypeComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),],
-      providers: [{provide: DistributionBoardFacade, useValue: dbFacade}]
+      providers: [{provide: DistributionBoardFacade, useValue: dbFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardConnectionTypeComponent);

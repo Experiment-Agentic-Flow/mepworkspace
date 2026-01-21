@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { LaborCellTemplateComponent } from './labor-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
@@ -36,6 +37,7 @@ describe('LaborCellTemplateComponent', () => {
           },
         },
         { provide: DxTemplateHost, useClass: MockDxTemplateHost },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

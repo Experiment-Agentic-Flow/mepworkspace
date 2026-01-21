@@ -5,7 +5,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DxButtonComponent, DxContextMenuComponent, DxPopupComponent, DxProgressBarComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList, provideZoneChangeDetection } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
@@ -271,7 +271,8 @@ describe('CategoryScopeComponent', () => {
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: facade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

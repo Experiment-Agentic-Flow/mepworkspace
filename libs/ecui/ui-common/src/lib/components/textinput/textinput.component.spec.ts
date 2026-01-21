@@ -9,7 +9,7 @@ import { TextInputErrorComponent } from './text-input-error/textinput-error.comp
 import { TextInputLogic, TextInputValidator, TextInputLogicMode, TextInputErrorCodes } from './logic/text-input-logic';
 import { BaseInputLogic } from './logic/base-input-logic';
 import { KeyboardEventKey } from '../common/keyboard';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { InputUtils } from '../common/input-utils';
 
 describe(TextInputComponent.name, () => {
@@ -29,6 +29,9 @@ describe(TextInputComponent.name, () => {
           }
         }),
         TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();;
   });

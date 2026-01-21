@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ModusWcBadge, ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
@@ -48,7 +49,9 @@ describe('CardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CardComponent, ModusWcButton, ModusWcBadge, ModusWcProgress],
-      providers: [provideMockStore({ initialState: {} })],
+      providers: [provideMockStore({ initialState: {} }),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CardComponent);

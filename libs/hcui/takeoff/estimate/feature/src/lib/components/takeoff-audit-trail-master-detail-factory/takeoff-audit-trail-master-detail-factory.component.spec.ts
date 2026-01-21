@@ -5,7 +5,7 @@ import { MockComponents } from 'ng-mocks';
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from '../takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailTypicalDetailGridComponent } from '../takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 
 fdescribe('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
   let component: TakeoffAuditTrailMasterDetailFactoryComponent;
@@ -17,6 +17,9 @@ fdescribe('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
         TakeoffAuditTrailMasterDetailFactoryComponent,
         ...MockComponents(TakeoffAuditTrailAssemblyDetailGridComponent, TakeoffAuditTrailTypicalDetailGridComponent),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

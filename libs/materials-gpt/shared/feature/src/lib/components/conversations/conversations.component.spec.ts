@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ConversationsComponent } from './conversations.component';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 import { Router } from '@angular/router';
@@ -34,6 +35,7 @@ describe('ConversationsComponent', () => {
       providers: [
         { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(ConversationsComponent);

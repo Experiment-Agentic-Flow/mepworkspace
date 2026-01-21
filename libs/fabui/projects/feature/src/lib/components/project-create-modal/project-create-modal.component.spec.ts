@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -56,6 +57,7 @@ describe('ProjectCreateModalComponent', () => {
         provideHttpClientTesting(),
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: ModusWcDateFormatPipe, useValue: mockModusWcDateFormatPipe },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

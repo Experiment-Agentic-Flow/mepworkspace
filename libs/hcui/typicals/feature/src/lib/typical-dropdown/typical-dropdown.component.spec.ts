@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { TypicalDropdownComponent } from './typical-dropdown.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
@@ -36,6 +37,7 @@ describe('TypicalDropdownComponent', () => {
       providers: [
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
         { provide: TypicalsFacade, useFactory: () => typicalsFacadeStub },
+        provideZoneChangeDetection()
       ],
     })
     .compileComponents();

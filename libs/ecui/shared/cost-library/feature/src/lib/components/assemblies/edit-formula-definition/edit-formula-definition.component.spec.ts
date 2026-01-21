@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
@@ -88,7 +89,8 @@ describe('EditFormulaDefinitionComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

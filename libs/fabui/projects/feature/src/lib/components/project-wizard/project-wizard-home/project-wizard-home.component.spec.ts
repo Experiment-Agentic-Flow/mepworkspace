@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardHomeComponent } from './project-wizard-home.component';
 
 describe('ProjectWizardHomeComponent', () => {
   async function setup(skipIntegrations = false) {
     await TestBed.configureTestingModule({
       imports: [ProjectWizardHomeComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProjectWizardHomeComponent);

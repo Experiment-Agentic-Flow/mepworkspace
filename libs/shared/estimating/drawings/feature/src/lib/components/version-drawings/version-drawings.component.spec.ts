@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -81,7 +82,9 @@ describe('VersionDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock }],
+      providers: [{ provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

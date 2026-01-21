@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListItemComponent } from './product-list-item.component';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { EventEmitter } from '@angular/core';
 import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -41,6 +41,9 @@ describe('ProductListItemComponent', () => {
       declarations: [ProductListItemComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductListItemComponent);

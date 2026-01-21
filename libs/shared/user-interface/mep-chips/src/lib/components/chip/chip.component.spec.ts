@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ChipComponent } from './chip.component';
 
@@ -6,6 +7,9 @@ describe('ChipComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ChipComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

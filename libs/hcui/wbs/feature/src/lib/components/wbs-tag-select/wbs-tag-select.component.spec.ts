@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -67,6 +67,7 @@ describe('WbsTagSelectComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
         provideNgReflectAttributes(),
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(WbsTagSelectComponent, {

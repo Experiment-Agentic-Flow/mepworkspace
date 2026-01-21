@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot, ParamMap, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -79,6 +80,7 @@ describe('SetJobComponent', () => {
           provide: Router,
           useValue: router,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
