@@ -1,4 +1,4 @@
-import { Component, Directive, Input, forwardRef } from '@angular/core';
+import { Component, Directive, Input, forwardRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormsModule, NG_ASYNC_VALIDATORS, NgForm } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -114,6 +114,7 @@ describe('SendQuoteComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

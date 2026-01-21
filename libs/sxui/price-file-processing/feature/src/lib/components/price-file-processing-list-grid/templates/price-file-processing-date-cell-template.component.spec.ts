@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -73,6 +73,7 @@ describe('DateTemplateComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

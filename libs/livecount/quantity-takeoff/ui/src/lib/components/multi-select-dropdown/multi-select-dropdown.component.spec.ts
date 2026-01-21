@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
 import { TranslocoService } from '@jsverse/transloco';
 import { FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -14,6 +15,7 @@ describe('MultiSelectDropdownComponent', () => {
       declarations: [MultiSelectDropdownComponent],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(MultiSelectDropdownComponent);

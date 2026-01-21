@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, provideZoneChangeDetection } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -71,6 +71,7 @@ describe('CostAllocationGridComponent', () => {
         { provide: TranslocoService, useClass: MockTranslocoService },
         { provide: Router, useClass: MockRouter },
         { provide: ActivatedRoute, useClass: MockActivatedRoute },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

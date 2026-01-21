@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DataSharingComponent } from './data-sharing.component';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -42,6 +43,7 @@ describe('DataSharingComponent', () => {
       providers: [
         { provide: DataSharingConfig, useFactory: () => config },
         { provide: ProfilesService, useClass: MockProfilesService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

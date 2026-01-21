@@ -1,4 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -57,6 +58,7 @@ describe('SetProjectComponent', () => {
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, SimpleChanges } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -26,6 +26,9 @@ describe('SubheaderComponent', () => {
       ],
       declarations: [SubheaderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SubheaderComponent);

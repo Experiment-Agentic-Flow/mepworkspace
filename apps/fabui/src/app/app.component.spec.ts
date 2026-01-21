@@ -4,7 +4,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Store } from '@ngrx/store';
 import { TranslocoService } from '@jsverse/transloco';
-import { Renderer2, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Renderer2, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions } from '@ngrx/effects';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
@@ -96,7 +96,8 @@ describe('AppComponent', () => {
             snapshot: { queryParams: {} },
             queryParams: of({})
           } 
-        }
+        },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
     

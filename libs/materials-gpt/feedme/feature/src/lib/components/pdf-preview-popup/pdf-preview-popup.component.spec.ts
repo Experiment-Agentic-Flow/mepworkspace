@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PdfPreviewPopupComponent } from './pdf-preview-popup.component';
 import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
@@ -19,6 +20,9 @@ describe('PdfPreviewPopupComponent', () => {
         DxButtonModule,
         SharedUserInterfaceMepSpinnerModule,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(PdfPreviewPopupComponent);
     component = fixture.componentInstance;

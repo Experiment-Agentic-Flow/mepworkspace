@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyContainerComponent } from './manage-property-container.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
@@ -37,7 +38,9 @@ describe('ManagePropertyContainerComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock }],
+      providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyContainerComponent);

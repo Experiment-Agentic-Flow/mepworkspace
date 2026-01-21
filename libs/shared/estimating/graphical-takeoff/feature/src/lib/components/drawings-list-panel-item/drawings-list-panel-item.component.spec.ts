@@ -1,7 +1,7 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
@@ -75,7 +75,7 @@ describe('DrawingsListPanelItemComponent', () => {
       ],
       declarations: [DrawingsListPanelItemComponent],
       providers: [
-        
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

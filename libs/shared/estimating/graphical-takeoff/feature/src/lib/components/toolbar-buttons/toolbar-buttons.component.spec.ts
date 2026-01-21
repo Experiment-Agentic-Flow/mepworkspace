@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import {
   DevextremeTestDoublesModule,
   DxPopupTestDoubleComponent,
@@ -31,7 +32,9 @@ describe('ToolbarButtonsComponent', () => {
         MockComponent(SvgIconComponent),
         MockComponent(KeyboardShortcutsComponent),
       ],
-      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi }],
+      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

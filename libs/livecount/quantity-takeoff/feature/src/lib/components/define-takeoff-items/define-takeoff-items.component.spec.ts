@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
 import { of } from 'rxjs';
 import { AdditionalPsets, Model3D, ProductPsetProperties } from '@hcworkspace/livecount/models/model';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { By } from '@angular/platform-browser';
@@ -59,7 +59,9 @@ describe('DefineTakeoffItemsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ModelsApi, useValue: mockModelsApi }],
+      providers: [{ provide: ModelsApi, useValue: mockModelsApi },
+        provideZoneChangeDetection()
+      ],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
 

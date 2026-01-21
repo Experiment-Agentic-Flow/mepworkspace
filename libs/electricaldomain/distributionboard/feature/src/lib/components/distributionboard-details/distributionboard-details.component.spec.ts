@@ -7,7 +7,7 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { of } from 'rxjs';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionBoardDetailsComponent } from './distributionboard-details.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardDetailsComponent', () => {
   let component: DistributionBoardDetailsComponent;
@@ -45,7 +45,8 @@ describe('DistributionboardDetailsComponent', () => {
       providers: [
         { provide: DistributionBoardFacade, useFactory: () => dbFacade },
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 
