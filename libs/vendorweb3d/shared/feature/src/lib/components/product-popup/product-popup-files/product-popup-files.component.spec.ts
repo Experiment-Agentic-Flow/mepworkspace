@@ -53,6 +53,16 @@ describe('ProductPopupFilesComponent', () => {
     expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
   });
 
+  it('should set icon based on isAuthenticatedWithTIDButNoLicense input', () => {
+    component.isAuthenticatedWithTIDButNoLicense = true;
+    component.ngOnInit();
+    expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
+
+    component.isAuthenticatedWithTIDButNoLicense = false;
+    component.ngOnInit();
+    expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
+  });
+
   it('should emit download event on onDownload', () => {
     const downloadSpy = jest.spyOn(component.download, 'emit');
     const rowClickEvent: RowClickEvent = {

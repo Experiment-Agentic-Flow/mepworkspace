@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
-import { SearchSuggestionService, Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
 import {
   SearchControlService,
@@ -30,11 +30,9 @@ import {
   PRODUCTS_OBJECT,
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { Vendorweb3dDownloadFilesFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductSelectionService } from '../../services/product-selection.service';
 
@@ -49,17 +47,17 @@ describe('SearchComponent', () => {
   let searchControlService: SearchControlService;
   let queryParamsService: QueryParamsService;
   let mockActivatedRoute: Partial<ActivatedRoute>;
-  let licenseFacade: LicenseFacade;
-  let authFacade: MepAuthenticateFacade;
+  let userAccessLevelFacade: UserAccessLevelFacade;
   let popupService: PopupControlService;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
   let isBasicTreeStructure$: BehaviorSubject<boolean>;
+  let hasExtendedAccessSubject: BehaviorSubject<boolean>;
+  let hasUnlicensedTIDAccessSubject: BehaviorSubject<boolean>;
   let router: Router;
   let searchFacadeStub: any;
-  let searchSuggestionService: any;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -72,7 +70,10 @@ describe('SearchComponent', () => {
   beforeEach(async () => {
     isBasicTreeStructure$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
+    hasExtendedAccessSubject = new BehaviorSubject<boolean>(true);
+    hasUnlicensedTIDAccessSubject = new BehaviorSubject<boolean>(false);
     productDetailsSubject = new Subject<any>();
+
     const downloadFilesFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
     };
@@ -99,10 +100,6 @@ describe('SearchComponent', () => {
       loadProductSuggestions: jest.fn(),
       setFiltersState: jest.fn(),
     };
-
-    searchSuggestionService = {
-      handleSuggestionSelected: jest.fn(),
-    } as any;
 
     const routerStub = { 
       navigateByUrl: jest.fn(),
@@ -140,12 +137,9 @@ describe('SearchComponent', () => {
       select() {},
     };
 
-    const mockAuthFacade = {
-      validAuthentication$: of(true),
-    };
-
-    const mockLicenseFacade = {
-      licenseCheckedOut$: of(true),
+    const mockUserAccessLevelFacade = {
+      hasExtendedAccess$: hasExtendedAccessSubject.asObservable(),
+      hasUnlicensedTIDAccess$: hasUnlicensedTIDAccessSubject.asObservable(),
     };
 
     mockActivatedRoute = {
@@ -191,13 +185,11 @@ describe('SearchComponent', () => {
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useFactory: () => storeStub },
-        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
-        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: DownloadNotificationsService, useValue: downloadNotificationsServiceMock },
         { provide: ProductSelectionService, useValue: selectionServiceMock },
-        { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -214,8 +206,7 @@ describe('SearchComponent', () => {
     route = TestBed.inject(ActivatedRoute);
     searchControlService = TestBed.inject(SearchControlService);
     queryParamsService = TestBed.inject(QueryParamsService);
-    licenseFacade = TestBed.inject(LicenseFacade);
-    authFacade = TestBed.inject(MepAuthenticateFacade);
+    userAccessLevelFacade = TestBed.inject(UserAccessLevelFacade);
     popupService = TestBed.inject(PopupControlService);
     downloadNotificationsService = TestBed.inject(DownloadNotificationsService);
     selectionService = TestBed.inject(ProductSelectionService);
@@ -226,16 +217,33 @@ describe('SearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check user authentication on initialization', () => {
+  it('should subscribe to user access level on initialization', () => {
     component.ngOnInit();
-    expect(authFacade.validAuthentication$).toBeDefined();
+    
+    expect(userAccessLevelFacade.hasExtendedAccess$).toBeDefined();
+    expect(userAccessLevelFacade.hasUnlicensedTIDAccess$).toBeDefined();
     expect(component.hasExtendedAccess).toBe(true);
-    expect(licenseFacade.licenseCheckedOut$).toBeDefined();
-    expect(component.hasExtendedAccess).toBe(true);
+    expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+  });
+
+  it('should update hasExtendedAccess when observable emits new value', () => {
+    component.ngOnInit();
+    
+    hasExtendedAccessSubject.next(false);
+    
+    expect(component.hasExtendedAccess).toBe(false);
+  });
+
+  it('should update isAuthenticatedWithTIDButNoLicense when observable emits new value', () => {
+    component.ngOnInit();
+    
+    hasUnlicensedTIDAccessSubject.next(true);
+    
+    expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
   });
 
   it('should call list of methods on init', () => {
-    const subscribeToFiltersDataSpy = jest.spyOn(component, 'subscribeToFiltersData');
+     const subscribeToFiltersDataSpy = jest.spyOn(component, 'subscribeToFiltersData');
     const setFiltersStateSpy = jest.spyOn(component, 'setDefaultFilters');
     const setIgnoreToggleSpy = jest.spyOn(searchControlService, 'setIgnoreToggle');
     const setDefaultFiltersSpy = jest.spyOn(component, 'setDefaultFilters');
@@ -531,17 +539,49 @@ describe('SearchComponent', () => {
     expect(component.showToastNotification).toBe(false);
   });
 
-  it('openDownloadList should call switchPopups when openDownloadList is called', () => {
+describe('openDownloadList', () => {
+  test.each([
+    { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shouldCall: true },
+    { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
+    { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
+    { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shouldCall: false },
+  ])('openDownloadList should call switchPopups when openDownloadList is called',
+    ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, shouldCall }) => {
+    component.hasExtendedAccess = hasExtendedAccess;
+    component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+    
     component.openDownloadList();
 
-    expect(popupService.switchPopup).toHaveBeenCalled();
+    if (shouldCall) {
+      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+    } else {
+      expect(popupService.switchPopup).not.toHaveBeenCalled();
+    }
   });
+});
 
-  it('openDownloadHistory should call switchPopups when openDownloadHistory is called', () => {
+describe('openDownloadHistory', () => {
+  test.each([
+    { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, shouldCall: true },
+    { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
+    { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, shouldCall: true },
+    { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, shouldCall: false },
+  ])('openDownloadHistory should call switchPopups when openDownloadHistory is called',
+    ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, shouldCall }) => {
+    component.hasExtendedAccess = hasExtendedAccess;
+    component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+    
     component.openDownloadHistory();
 
-    expect(popupService.switchPopup).toHaveBeenCalled();
+    if (shouldCall) {
+      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+      expect((component as any).fileDownloadService.openHistoryTab.next).toHaveBeenCalledWith(true);
+    } else {
+      expect(popupService.switchPopup).not.toHaveBeenCalled();
+      expect((component as any).fileDownloadService.openHistoryTab.next).not.toHaveBeenCalled();
+    }
   });
+});
 
   it('onPageChange should not call loadProducts if areProductsLoading is true', () => {
     component.areProductsLoading = true;
@@ -840,19 +880,36 @@ describe('SearchComponent', () => {
   });
 
   describe('initDownloadNotifications', () => {
-    it('should initialize download notifications', () => {
-      component.initDownloadNotifications();
-
-      expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(component.hasExtendedAccess);
-    });
-
-    it('should update toastConfig and show toast notification', () => {
-      component.initDownloadNotifications();
-      expect(component.toastConfig).toEqual({ message: 'Test Toast' });
-      expect(component.showToastNotification).toBe(true);
-      expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
-    });
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
+
+  test.each([
+    { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: false, expectedValue: true },
+    { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: true, expectedValue: true },
+    { hasExtendedAccess: true, isAuthenticatedWithTIDButNoLicense: true, expectedValue: true },
+    { hasExtendedAccess: false, isAuthenticatedWithTIDButNoLicense: false, expectedValue: false },
+  ])('should initialize download notifications',
+    ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense, expectedValue }) => {
+    component.hasExtendedAccess = hasExtendedAccess;
+    component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+
+    component.initDownloadNotifications();
+
+    expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(expectedValue);
+  });
+
+  it('should update toastConfig and show toast notification', () => {
+    component.hasExtendedAccess = true;
+    component.isAuthenticatedWithTIDButNoLicense = false;
+
+    component.initDownloadNotifications();
+    
+    expect(component.toastConfig).toEqual({ message: 'Test Toast' });
+    expect(component.showToastNotification).toBe(true);
+    expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
+  });
+});
 
   describe('initProductView', () => {
     it('should set productsViewType in store if views do not match', () => {
