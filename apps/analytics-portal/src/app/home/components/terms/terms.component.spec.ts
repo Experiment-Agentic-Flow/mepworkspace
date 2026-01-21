@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
@@ -24,6 +25,7 @@ describe('TermsComponent', () => {
         { provides: IdentityService, useClass: MockIdentityService },
         { provide: DataSharingConfig, useFactory: () => config },
         { provide: StateService, useClass: MockStateService },
+        provideZoneChangeDetection()
       ],
       imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });

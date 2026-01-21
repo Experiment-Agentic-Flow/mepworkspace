@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -23,6 +24,7 @@ describe('FoundScaleAiNotificationComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: SessionStorageService, useValue: sessionStorage },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

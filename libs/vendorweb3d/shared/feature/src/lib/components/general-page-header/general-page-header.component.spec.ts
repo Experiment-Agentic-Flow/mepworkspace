@@ -4,7 +4,7 @@ import { PopupControlService } from '../../services/popup/popup-control.service'
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('GeneralPageHeaderComponent', () => {
@@ -48,6 +48,7 @@ describe('GeneralPageHeaderComponent', () => {
         { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

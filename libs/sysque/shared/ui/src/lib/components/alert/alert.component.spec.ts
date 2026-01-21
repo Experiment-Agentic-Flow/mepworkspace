@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AlertComponent } from './alert.component';
 import { AlertStatus, IAlert } from './alert-types';
 import { CommonModule } from '@angular/common';
@@ -14,7 +15,10 @@ describe('AlertComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [AlertComponent],
-      imports: [CommonModule]
+      imports: [CommonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     });
 
     fixture = TestBed.createComponent(AlertComponent);

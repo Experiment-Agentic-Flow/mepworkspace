@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HistoryFilesComponent } from './history-files.component';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -58,6 +59,7 @@ describe('HistoryFilesComponent', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeMock },
         { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: ChallengeService, useFactory: () => {} },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

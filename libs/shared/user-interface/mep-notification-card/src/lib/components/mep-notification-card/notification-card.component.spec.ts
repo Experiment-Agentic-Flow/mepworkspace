@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from './notification-card.component';
@@ -16,6 +16,9 @@ describe('NotificationCardComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [WrapperComponent, NotificationCardComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

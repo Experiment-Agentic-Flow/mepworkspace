@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -75,7 +76,9 @@ describe('FooterComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, StoreModule.forRoot({})],
       declarations: [FooterComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService],
+      providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService,
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { EditSpacerComponent } from './edit-spacer.component';
@@ -24,7 +24,8 @@ describe('EditSpacerComponent', () => {
         UiCommonModule
       ],
       declarations: [EditSpacerComponent],
-      providers: [      
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

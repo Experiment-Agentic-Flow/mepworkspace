@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import {
@@ -72,6 +72,7 @@ describe('EditVariableComponent', () => {
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

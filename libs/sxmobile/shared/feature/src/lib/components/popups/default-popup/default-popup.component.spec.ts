@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DefaultPopupComponent } from './default-popup.component';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '../../../services/popup-control.service';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
@@ -18,7 +18,9 @@ describe('DefaultPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DefaultPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: mockPopupControlService }],
+      providers: [{ provide: PopupControlService, useValue: mockPopupControlService },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

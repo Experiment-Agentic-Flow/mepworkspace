@@ -16,7 +16,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -126,6 +126,7 @@ describe('ModelGridComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

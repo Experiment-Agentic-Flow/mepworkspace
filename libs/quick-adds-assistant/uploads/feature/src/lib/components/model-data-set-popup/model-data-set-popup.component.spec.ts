@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ModelDataSetPopupComponent } from './model-data-set-popup.component';
 
 describe('ModelDataSetPopupComponent', () => {
@@ -8,6 +9,9 @@ describe('ModelDataSetPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ModelDataSetPopupComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelDataSetPopupComponent);

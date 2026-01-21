@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueToggleButtonComponent } from './sysque-switch-button.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueToggleButtonComponent', () => {
   let component: SysqueToggleButtonComponent;
@@ -16,7 +16,10 @@ describe('SysqueToggleButtonComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueToggleButtonComponent],
       imports: [ CommonModule, FormsModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -3,7 +3,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { AddDrawingsAutoRenameCheckboxComponent } from './add-drawings-auto-rename-checkbox.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { DxTooltipModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
@@ -30,7 +30,9 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
         DxTooltipModule,
         AngularSvgIconModule.forRoot(),
       ],
-      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }],
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade },
+        provideZoneChangeDetection()
+      ],
     })
       .overrideComponent(AddDrawingsAutoRenameCheckboxComponent, {
         set: { imports: [TranslocoModule, DxTooltipModule, AngularSvgIconModule] },

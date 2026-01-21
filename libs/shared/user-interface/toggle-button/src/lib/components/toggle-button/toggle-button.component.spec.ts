@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DxSwitchComponent } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/switch';
@@ -12,6 +13,9 @@ describe('ToggleButtonComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ToggleButtonComponent, MockComponent(DxSwitchComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

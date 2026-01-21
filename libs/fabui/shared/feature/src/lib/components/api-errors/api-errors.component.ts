@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, ElementRef, ViewChild } from '@angular/core';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { NewRelicService } from '@hcworkspace/fabui/shared/util';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 //import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -38,7 +39,22 @@ export class ApiErrorsComponent {
           userMsg += msgDescs;
         }
       }
-      this.logger.error(this.title + '<br><br>' + userMsg);
+      const message = this.title + '<br><br>' + userMsg;
+
+      // Try to log to New Relic
+      if (
+        !NewRelicService.logEvent(
+          this.sharedDataAccessFacade.sessionToken,
+          'error',
+          'ErrorHandlingInterceptorService',
+          'intercept',
+          message
+        )
+      ) {
+        // Fallback to default logging
+        this.logger.error(message);
+      }
+
       return userMsg;
     }
     return null;

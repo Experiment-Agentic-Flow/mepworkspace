@@ -24,13 +24,14 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
 })
 export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
-  private readonly mepAuthenticationApi = inject(AuthenticateApi);
 
   defaultBottomPanelSize = input<number>(30);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
   gridItemCount = signal<number>(0);
+  selectedItems = signal<number>(0);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
+  hasSelection = computed(() => this.selectedItems() > 0);
 
   bottomPanelSize: number;
 

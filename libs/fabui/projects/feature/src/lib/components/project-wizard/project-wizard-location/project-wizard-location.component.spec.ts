@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardLocationComponent } from './project-wizard-location.component';
 import { Project } from '@hcworkspace/fabui/projects/models';
 
@@ -8,6 +9,9 @@ describe('ProjectWizardLocationComponent', () => {
   async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
     await TestBed.configureTestingModule({
       imports: [ProjectWizardLocationComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProjectWizardLocationComponent);

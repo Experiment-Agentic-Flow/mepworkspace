@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -189,7 +189,8 @@ describe('AddEstimateItemComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

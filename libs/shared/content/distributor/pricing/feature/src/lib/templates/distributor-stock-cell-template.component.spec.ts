@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DistributorStockCellTemplateComponent } from './distributor-stock-cell-template.component';
@@ -38,6 +39,9 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [DistributorStockCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);

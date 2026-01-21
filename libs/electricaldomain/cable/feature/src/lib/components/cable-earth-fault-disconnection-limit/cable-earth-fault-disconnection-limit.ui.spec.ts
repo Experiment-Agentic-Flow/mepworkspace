@@ -5,7 +5,7 @@ import { CableFacade, ViewCable } from '@hcworkspace/electricaldomain/cable/data
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
   let component: CableEarthFaultDisconnectionLimitUiComponent;
@@ -37,7 +37,9 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }, provideMockStore({})]
+      providers: [{ provide: CableFacade, useValue: cableFacade }, provideMockStore({}),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableEarthFaultDisconnectionLimitUiComponent);
