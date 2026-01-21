@@ -1,11 +1,11 @@
-import { Component, OnDestroy, OnInit} from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Subject, takeUntil } from 'rxjs';
 import {
   AuthorizationClaims,
   MepAuthenticateFacade,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-access';
 
@@ -17,6 +17,7 @@ import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-acc
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
+  private userAccessLevelFacade = inject(UserAccessLevelFacade);
   isVisible = false;
   userDetails: AuthorizationClaims;
   hasExtendedAccess: boolean;
@@ -40,8 +41,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private popupControlService: PopupControlService,
-    private tokenParserService: TokenParserService,
-    private userAccessLevelFacade: UserAccessLevelFacade 
+    private tokenParserService: TokenParserService
   ) {}
 
   ngOnInit(): void {

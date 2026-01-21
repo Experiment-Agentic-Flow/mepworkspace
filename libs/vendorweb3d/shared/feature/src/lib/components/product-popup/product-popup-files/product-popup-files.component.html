@@ -19,26 +19,21 @@
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
-            <ng-container *ngIf="mkc.data.image; else emptyImage">
-              <ng-container *ngIf="!productFilesImageLoadStateMap[mkc.data.id]">
+            @if (mkc.data.image) {
+              @if (!productFilesImageLoadStateMap[mkc.data.id]) {
                 <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
-              </ng-container>
-
-              <ng-container>
-                <img
-                  [src]="mkc.data.image"
-                  mepImageFallback="{{ DEFAULT_IMAGE }}"
-                  alt="Product Image"
-                  class="product-image"
-                  [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
-                  (load)="setFileImageLoadedState(mkc.data.id)"
-                />
-              </ng-container>
-            </ng-container>
-
-            <ng-template #emptyImage>
+              }
+              <img
+                [src]="mkc.data.image"
+                mepImageFallback="{{ DEFAULT_IMAGE }}"
+                alt="Product Image"
+                class="product-image"
+                [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
+                (load)="setFileImageLoadedState(mkc.data.id)"
+              />
+            } @else {
               <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image" />
-            </ng-template>
+            }
 
             <div class="fileName" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
           </div>
@@ -69,31 +64,31 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
-          <img
-            *ngIf="mkc.data.fileType === productFileType.ITM || (!hasExtendedAccess && !isAuthenticatedWithTIDButNoLicense)"
-            id="add-download-file-icon-{{ mkc.data.id }}"
-            class="action"
-            [src]="icon"
-            alt="Add to Download List"
-            (click)="onAddDownload(mkc)"
-          />
+          @if (mkc.data.fileType === productFileType.ITM || (!hasExtendedAccess && !isAuthenticatedWithTIDButNoLicense)) {
+            <img
+              id="add-download-file-icon-{{ mkc.data.id }}"
+              class="action"
+              [src]="icon"
+              alt="Add to Download List"
+              (click)="onAddDownload(mkc)"
+            />
+          }
 
-          <dx-drop-down-box
-            *ngIf="mkc.data.fileType === productFileType.RFA && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)"
-            fieldTemplate="field"
-            labelMode="floating"
-            class="file-add-download-drop-box"
-            [(opened)]="isAddDownloadExpanded"
-            [dropDownOptions]="{
-              position: {
-                my: 'right top',
-                at: 'right bottom',
-                of: '.file-add-download-drop-box',
-                offset: '0 5',
-              },
-              width: 'auto',
-            }"
-          >
+          @if (mkc.data.fileType === productFileType.RFA && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)) {
+            <dx-drop-down-box
+              fieldTemplate="field"
+              labelMode="floating"
+              class="file-add-download-drop-box"
+              [(opened)]="isAddDownloadExpanded"
+              [dropDownOptions]="{
+                position: {
+                  my: 'right top',
+                  at: 'right bottom',
+                  of: '.file-add-download-drop-box',
+                  offset: '0 5',
+                },
+                width: 'auto',
+              }"
             >
             <div *dxTemplate="let data of 'field'">
               <img
@@ -115,22 +110,24 @@
               </mep-download-dropdown>
             </div>
             <div *dxTemplate="let data of 'dropDownButton'"></div>
-          </dx-drop-down-box>
+            </dx-drop-down-box>
+          }
 
-          <dx-tooltip
-            *ngIf="!isAddDownloadExpanded"
-            target="#add-download-file-icon-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 10',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'">Add to Download List</div>
-          </dx-tooltip>
+          @if (!isAddDownloadExpanded) {
+            <dx-tooltip
+              target="#add-download-file-icon-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 10',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">Add to Download List</div>
+            </dx-tooltip>
+          }
         </div>
       </dxi-column>
       <dxi-column
@@ -143,31 +140,31 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'download'" class="download">
-          <img
-            *ngIf="mkc.data.fileType === productFileType.ITM"
-            id="download-file-icon-{{ mkc.data.id }}"
-            class="action"
-            [src]="'/assets/images/icons/download-line.svg'"
-            alt="Download"
-            (click)="onDownload(mkc)"
-          />
+          @if (mkc.data.fileType === productFileType.ITM) {
+            <img
+              id="download-file-icon-{{ mkc.data.id }}"
+              class="action"
+              [src]="'/assets/images/icons/download-line.svg'"
+              alt="Download"
+              (click)="onDownload(mkc)"
+            />
+          }
 
-          <dx-drop-down-box
-            *ngIf="mkc.data.fileType === productFileType.RFA"
-            fieldTemplate="field"
-            labelMode="floating"
-            class="file-download-drop-box"
-            [(opened)]="isDownloadExpanded"
-            [dropDownOptions]="{
-              position: {
-                my: 'right top',
-                at: 'right bottom',
-                of: '.file-download-drop-box',
-                offset: '0 5',
-              },
-              width: 'auto',
-            }"
-          >
+          @if (mkc.data.fileType === productFileType.RFA) {
+            <dx-drop-down-box
+              fieldTemplate="field"
+              labelMode="floating"
+              class="file-download-drop-box"
+              [(opened)]="isDownloadExpanded"
+              [dropDownOptions]="{
+                position: {
+                  my: 'right top',
+                  at: 'right bottom',
+                  of: '.file-download-drop-box',
+                  offset: '0 5',
+                },
+                width: 'auto',
+              }"
             >
             <div *dxTemplate="let data of 'field'">
               <img
@@ -189,22 +186,24 @@
               </mep-download-dropdown>
             </div>
             <div *dxTemplate="let data of 'dropDownButton'"></div>
-          </dx-drop-down-box>
+            </dx-drop-down-box>
+          }
 
-          <dx-tooltip
-            *ngIf="!isDownloadExpanded && !isDownloading"
-            target="#download-file-icon-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 10',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'">Download</div>
-          </dx-tooltip>
+          @if (!isDownloadExpanded && !isDownloading) {
+            <dx-tooltip
+              target="#download-file-icon-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 10',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">Download</div>
+            </dx-tooltip>
+          }
         </div>
       </dxi-column>
     </dx-data-grid>

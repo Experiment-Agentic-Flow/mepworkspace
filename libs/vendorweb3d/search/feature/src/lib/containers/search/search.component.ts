@@ -7,11 +7,13 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
+  inject,
 } from '@angular/core';
+import { ActivatedRoute, Params } from '@angular/router';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
 import {
    Vendorweb3dSearchFacade
 } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -40,7 +42,6 @@ import {
   ToastControlService,
 } from '@hcworkspace/vendorweb3d/shared/feature';
 import { UserAccessLevelFacade , Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
@@ -103,6 +104,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   previousSelectedIndex: Record<number, number> = {};
 
   private unsubscribe = new Subject<void>();
+  private userAccessLevelFacade = inject(UserAccessLevelFacade);
 
   constructor(
     public selectionService: ProductSelectionService,
@@ -115,8 +117,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
     private downloadNotificationsService: DownloadNotificationsService,
-    private toastControlService: ToastControlService,
-    private userAccessLevelFacade: UserAccessLevelFacade 
+    private toastControlService: ToastControlService
   ) {}
 
   ngOnInit() {
