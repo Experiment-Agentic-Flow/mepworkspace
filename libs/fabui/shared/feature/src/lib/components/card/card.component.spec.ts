@@ -3,6 +3,9 @@ import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ModusWcBadge, ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { CardComponent } from './card.component';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import enUS from '../../assets/i18n/en-US.json';
+import enGB from '../../assets/i18n/en-GB.json';
 
 describe('CardComponent', () => {
   let component: CardComponent;
@@ -45,9 +48,25 @@ describe('CardComponent', () => {
     },
   ];
 
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CardComponent, ModusWcButton, ModusWcBadge, ModusWcProgress],
+      imports: [
+        CardComponent,
+        ModusWcButton,
+        ModusWcBadge,
+        ModusWcProgress,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            'en-US': { sharedComponents: enUS },
+            'en-GB': { sharedComponents: enGB },
+          },
+          translocoConfig: {
+            availableLangs: ['en-US', 'en-GB'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [provideMockStore({ initialState: {} })],
     }).compileComponents();
 
@@ -84,9 +103,11 @@ describe('CardComponent', () => {
     expect(component.tableTitle()).toEqual(`Test Table`);
   });
 
-  it('should hide table when viewMode changes from table to list', () => {
+  it('should hide table when viewMode changes from table to list', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'table');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const tableBeforeChange = fixture.nativeElement.querySelector('dx-data-grid');
@@ -94,14 +115,18 @@ describe('CardComponent', () => {
 
     fixture.componentRef.setInput('viewMode', 'list');
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const tableAfterChange = fixture.nativeElement.querySelector('dx-data-grid');
     expect(tableAfterChange).toBeFalsy();
   });
 
-  it('should hide table when viewMode changes from table to grid', () => {
+  it('should hide table when viewMode changes from table to grid', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'table');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const tableBeforeChange = fixture.nativeElement.querySelector('dx-data-grid');
@@ -109,32 +134,42 @@ describe('CardComponent', () => {
 
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const tableAfterChange = fixture.nativeElement.querySelector('dx-data-grid');
     expect(tableAfterChange).toBeFalsy();
   });
 
-  it('should show table when viewMode is table', () => {
+  it('should show table when viewMode is table', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'table');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const table = fixture.nativeElement.querySelector('dx-data-grid');
     expect(table).toBeTruthy();
   });
 
-  it('should apply list-view class when viewMode is list', () => {
+  it('should apply list-view class when viewMode is list', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'list');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const container = fixture.nativeElement.querySelector('.list-view');
     expect(container).toBeTruthy();
   });
 
-  it('should render cards in grid view', () => {
+  it('should render cards in grid view', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const gridItems = fixture.nativeElement.querySelectorAll('.cards-grid');
@@ -143,11 +178,13 @@ describe('CardComponent', () => {
     expect(gridItems.length).toBeGreaterThan(0);
   });
 
-  it('should emit onCardClick when card is clicked in grid view', () => {
+  it('should emit onCardClick when card is clicked in grid view', async () => {
     const clickSpy = jest.spyOn(fixture.componentInstance.cardClicked, 'emit');
 
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const cardElement = fixture.nativeElement.querySelector('.card-details');
@@ -158,11 +195,13 @@ describe('CardComponent', () => {
     }
   });
 
-  it('should emit onCardClick when card is clicked in list view', () => {
+  it('should emit onCardClick when card is clicked in list view', async () => {
     const clickSpy = jest.spyOn(fixture.componentInstance.cardClicked, 'emit');
 
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'list');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const cardElement = fixture.nativeElement.querySelector('.list-view');
@@ -186,10 +225,14 @@ describe('CardComponent', () => {
     expect(() => component.onImageLoad(event)).not.toThrow();
   });
 
-  it('should render simple cards when showEnhancedCards is false', () => {
+  it('should render simple cards when showEnhancedCards is false', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('showEnhancedCards', false);
     fixture.componentRef.setInput('viewMode', 'grid');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const enhancedElements = fixture.nativeElement.querySelectorAll('.enhanced-card');
@@ -199,10 +242,11 @@ describe('CardComponent', () => {
     expect(simpleElements.length).toBeGreaterThan(0);
   });
 
-  it('should handle empty cards array', () => {
+  it('should handle empty cards array', async () => {
     fixture.componentRef.setInput('cards', []);
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
+    await fixture.whenStable();
 
     const cardElements = fixture.nativeElement.querySelectorAll('.card-details');
     expect(cardElements.length).toBe(0);
@@ -224,27 +268,36 @@ describe('CardComponent', () => {
     expect(component.tableTitle()).toBe('');
   });
 
-  it('should render multiple cards in list view', () => {
+  it('should render multiple cards in list view', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'list');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const listElements = fixture.nativeElement.querySelectorAll('.list-view');
     expect(listElements.length).toBe(mockCards.length);
   });
 
-  it('should handle viewMode being undefined', () => {
+  it('should handle viewMode being undefined', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(() => {
       fixture.detectChanges();
     }).not.toThrow();
   });
 
-  it('should display card data correctly in list view', () => {
+  it('should display card data correctly in list view', async () => {
     fixture.componentRef.setInput('cards', [mockCards[0]]);
     fixture.componentRef.setInput('viewMode', 'list');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const listElement = fixture.nativeElement.querySelector('.list-view');
@@ -252,16 +305,20 @@ describe('CardComponent', () => {
     expect(listElement.textContent).toContain(mockCards[0].name);
   });
 
-  it('should switch between enhanced and simple cards when showEnhancedCards changes', () => {
+  it('should switch between enhanced and simple cards when showEnhancedCards changes', async () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.componentRef.setInput('showEnhancedCards', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     let simpleElements = fixture.nativeElement.querySelectorAll('.card-simple');
     expect(simpleElements.length).toBeGreaterThan(0);
 
     fixture.componentRef.setInput('showEnhancedCards', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const enhancedElements = fixture.nativeElement.querySelectorAll('.enhanced-card');
@@ -270,7 +327,7 @@ describe('CardComponent', () => {
     expect(simpleElements.length).toBe(0);
   });
 
-  it('should emit multiple events for the same card', () => {
+  it('should emit multiple events for the same card', async () => {
     const clickSpy = jest.spyOn(fixture.componentInstance.cardClicked, 'emit');
     const loadSpy = jest.spyOn(fixture.componentInstance.imageLoaded, 'emit');
     const errorSpy = jest.spyOn(fixture.componentInstance.imageError, 'emit');
@@ -278,6 +335,7 @@ describe('CardComponent', () => {
     fixture.componentRef.setInput('cards', mockCards);
     fixture.componentRef.setInput('viewMode', 'grid');
     fixture.detectChanges();
+    await fixture.whenStable();
 
     const cardElement = fixture.nativeElement.querySelector('.card-details');
     if (cardElement) {

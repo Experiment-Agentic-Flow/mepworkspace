@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations.component';
 import { Project } from '@hcworkspace/fabui/projects/models';
 
@@ -27,7 +28,16 @@ function createTextEvent(value: string): CustomEvent<InputEvent> {
 
 async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
   await TestBed.configureTestingModule({
-    imports: [ProjectWizardIntegrationsComponent],
+    imports: [
+      ProjectWizardIntegrationsComponent,
+      TranslocoTestingModule.forRoot({
+        langs: { 'en-US': {} },
+        translocoConfig: {
+          availableLangs: ['en-US'],
+          defaultLang: 'en-US',
+        },
+      }),
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(ProjectWizardIntegrationsComponent);

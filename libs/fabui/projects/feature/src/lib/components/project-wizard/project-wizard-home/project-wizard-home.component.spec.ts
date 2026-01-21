@@ -1,10 +1,20 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectWizardHomeComponent } from './project-wizard-home.component';
 
 describe('ProjectWizardHomeComponent', () => {
   async function setup(skipIntegrations = false) {
     await TestBed.configureTestingModule({
-      imports: [ProjectWizardHomeComponent],
+      imports: [
+        ProjectWizardHomeComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': {} },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ProjectWizardHomeComponent);

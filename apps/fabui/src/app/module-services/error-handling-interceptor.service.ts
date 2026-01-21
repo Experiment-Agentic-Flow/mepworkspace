@@ -9,6 +9,7 @@ import {
 import { Injectable } from '@angular/core';
 import { ApiErrors, DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -18,7 +19,8 @@ import { catchError } from 'rxjs/operators';
 export class ErrorHandlingInterceptorService implements HttpInterceptor {
   constructor(
     private sharedDataAccessFacade: DataAccessFacade,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
@@ -33,7 +35,10 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
           };
           this.sharedDataAccessFacade.apiErrors.set(apiErrors);
         } else {
-          const message = generalMsg || `An error occurred. Status code: ${error.status} (${error.statusText})`;
+          const message = generalMsg || this.translocoService.translate('errors.general', {
+            statusCode: error.status,
+            statusText: error.statusText
+          });
           this.toastService.error(message, undefined, 5000);
         }
 

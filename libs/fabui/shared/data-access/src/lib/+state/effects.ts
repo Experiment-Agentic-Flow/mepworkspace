@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import * as DataAccessActions from './actions';
 import { DataAccessService } from './service';
 
@@ -14,7 +15,7 @@ export class DataAccessEffects {
         this.dataAccessService.getPicklists(action.listNames).pipe(
           map((lists) => DataAccessActions.getPicklistsSuccess({ lists })),
           catchError((error) => {
-            this.mepToastService.error('Error retrieving picklists', 'toastError-getPicklists', 5000);
+            this.mepToastService.error(this.translocoService.translate('sharedComponentsDataAccess.errors.retrievingPicklists'), 'toastError-getPicklists', 5000);
             return of(DataAccessActions.getPicklistsFailure({ error }));
           })
         )
@@ -52,7 +53,7 @@ export class DataAccessEffects {
             });
           }),
           catchError((error) => {
-            const userMsg = 'Error retrieving projects - ' + error.error?.title;
+            const userMsg = this.translocoService.translate('sharedComponentsDataAccess.errors.retrievingProjects', { title: error.error?.title || '' });
             this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
             return of(DataAccessActions.getProjectsFailure({ error }));
           })
@@ -91,11 +92,11 @@ export class DataAccessEffects {
       mergeMap((action) =>
         this.dataAccessService.createProject(action.project).pipe(
           map((project) => {
-            this.mepToastService.success('Project created successfully');
+            this.mepToastService.success(this.translocoService.translate('sharedComponentsDataAccess.success.projectCreated'));
             return DataAccessActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
-            const userMsg = 'Error creating project - ' + error.error?.title;
+            const userMsg = this.translocoService.translate('sharedComponentsDataAccess.errors.creatingProject', { title: error.error?.title || '' });
             this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(DataAccessActions.createProjectFailure({ error }));
           })
@@ -111,11 +112,11 @@ export class DataAccessEffects {
         const projectClone = { ...action.project };
         return this.dataAccessService.deleteProject(action.project).pipe(
           map((_) => {
-            this.mepToastService.success('Project deleted successfully');
+            this.mepToastService.success(this.translocoService.translate('sharedComponentsDataAccess.success.projectDeleted'));
             return DataAccessActions.deleteProjectSuccess({ project: projectClone });
           }),
           catchError((error) => {
-            const userMsg = 'Error deleting project - ' + error.error?.title;
+            const userMsg = this.translocoService.translate('sharedComponentsDataAccess.errors.deletingProject', { title: error.error?.title || '' });
             this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
             return of(DataAccessActions.deleteProjectFailure({ error }));
           })
@@ -127,6 +128,7 @@ export class DataAccessEffects {
   constructor(
     private actions$: Actions,
     private dataAccessService: DataAccessService,
-    private mepToastService: MepToastService
+    private mepToastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 }

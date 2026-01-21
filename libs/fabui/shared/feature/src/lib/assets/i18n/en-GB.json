@@ -9,5 +9,9 @@
   "status": "Status",
   "tags": "Tags",
   "thumbnail": "thumbnail",
-  "type": "Type"
+  "type": "Type",
+  "common": {
+    "noLocationSpecified": "No location specified",
+    "na": "N/A"
+  }
 }

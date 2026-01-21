@@ -3,9 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { ProjectDetailsSidebarComponent } from './project-details-sidebar.component';
+import { featureScopeFactory } from '../../transloco.scope';
+import enUS from '../../assets/i18n/en-US.json';
 
+let translocoService: TranslocoService;
 describe('ProjectDetailsSidebarComponent', () => {
   let component: ProjectDetailsSidebarComponent;
   let fixture: ComponentFixture<ProjectDetailsSidebarComponent>;
@@ -27,13 +32,29 @@ describe('ProjectDetailsSidebarComponent', () => {
     } as jest.Mocked<DataAccessFacade>;
 
     await TestBed.configureTestingModule({
-      imports: [ProjectDetailsSidebarComponent],
+      imports: [
+        ProjectDetailsSidebarComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': { projects: enUS } },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+        TranslocoLocaleModule,
+
+      ],
       providers: [
         provideMockStore({ initialState: {} }),
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        { provide: TRANSLOCO_SCOPE,
+              useFactory: featureScopeFactory,
+              multi: true,
+        }
       ],
     }).compileComponents();
 
+    translocoService = TestBed.inject(TranslocoService);
     fixture = TestBed.createComponent(ProjectDetailsSidebarComponent);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
@@ -131,18 +152,24 @@ describe('ProjectDetailsSidebarComponent', () => {
     });
 
     it('should return N/A for empty string', () => {
+      const spy = jest.spyOn(translocoService, 'translate').mockReturnValue('N/A');
       const result = component.formatDate('');
       expect(result).toBe('N/A');
+      expect(spy).toHaveBeenCalledWith('sharedComponents.common.na');
     });
 
     it('should return N/A for null', () => {
+      const spy = jest.spyOn(translocoService, 'translate').mockReturnValue('N/A');
       const result = component.formatDate(null as any);
       expect(result).toBe('N/A');
+      expect(spy).toHaveBeenCalledWith('sharedComponents.common.na');
     });
 
     it('should return N/A for undefined', () => {
+      const spy = jest.spyOn(translocoService, 'translate').mockReturnValue('N/A');
       const result = component.formatDate(undefined as any);
       expect(result).toBe('N/A');
+      expect(spy).toHaveBeenCalledWith('sharedComponents.common.na');
     });
   });
 

@@ -5,6 +5,7 @@ import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/proj
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import enUS from '../../assets/i18n/en-US.json';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectsComponent } from './projects.component';
 
@@ -137,10 +138,10 @@ describe('ProjectsComponent', () => {
       imports: [
         ProjectsComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { 'en-US': { projects: enUS } },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US', 'en-GB'],
+            defaultLang: 'en-US',
           },
         }),
       ],
@@ -1084,7 +1085,7 @@ describe('ProjectsComponent', () => {
         // Manually trigger the onload callback
         if (mockFileReader.onload) {
           mockFileReader.onload({ target: { result: 'data:image/png;base64,dummydata' } } as any);
-          expect(component.newProject().photoUrl).toBe('data:image/png;base64,dummydata');
+          expect(component.newProject().photoUrl as string).toBe('data:image/png;base64,dummydata');
           done();
         }
 
@@ -1144,14 +1145,14 @@ describe('ProjectsComponent', () => {
         // Update a field to trigger re-validation
         component.updateProjectField('name', '');
 
-        // Should have all validation errors
+        // Should have all validation errors (keys are returned from translocoService.translate in tests)
         const errors = component.validationErrors();
-        expect(errors['name']).toBe('Project Name is required.');
-        expect(errors['projectType']).toBe('Project Type is required.');
-        expect(errors['startDate']).toBe('Start Date is required.');
-        expect(errors['estimatedCompletion']).toBe('End Date is required.');
-        expect(errors['locationRegion']).toBe('Region / Location is required.');
-        expect(errors['sequence']).toBe('Sequence is required.');
+        expect(errors['name']).toBe('validation.projectNameRequired');
+        expect(errors['projectType']).toBe('validation.projectTypeRequired');
+        expect(errors['startDate']).toBe('validation.startDateRequired');
+        expect(errors['estimatedCompletion']).toBe('validation.endDateRequired');
+        expect(errors['locationRegion']).toBe('validation.regionLocationRequired');
+        expect(errors['sequence']).toBe('validation.sequenceRequired');
       });
     });
 

@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalComponent } from './modal.component';
 import { Component, PLATFORM_ID, ViewChild, SimpleChange } from '@angular/core';
 import { DomPortalOutlet } from '@angular/cdk/portal';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import enUS from '../../assets/i18n/en-US.json';
+import enGB from '../../assets/i18n/en-GB.json';
 
 @Component({
   standalone: true,
@@ -38,6 +41,17 @@ class TestHostComponent {
   onClosed = jest.fn();
 }
 
+const translocoModule = TranslocoTestingModule.forRoot({
+  langs: {
+    'en-US': { sharedComponents: enUS },
+    'en-GB': { sharedComponents: enGB },
+  },
+  translocoConfig: {
+    availableLangs: ['en-US', 'en-GB'],
+    defaultLang: 'en-US',
+  },
+});
+
 describe('ModalComponent', () => {
   afterEach(() => {
     // Clean up any modal containers left in the DOM
@@ -55,7 +69,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ModalComponent],
+        imports: [ModalComponent, translocoModule],
       }).compileComponents();
 
       fixture = TestBed.createComponent(ModalComponent);
@@ -89,7 +103,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -101,54 +115,66 @@ describe('ModalComponent', () => {
       hostFixture.destroy();
     });
 
-    it('should accept and display title', () => {
+    it('should accept and display title', async () => {
       hostComponent.visible = true;
       hostComponent.title = 'Custom Title';
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
       hostFixture.detectChanges();
 
       const modalTitle = document.querySelector('.modal-title');
       expect(modalTitle?.textContent?.trim()).toBe('Custom Title');
     });
 
-    it('should accept and display subtitle', () => {
+    it('should accept and display subtitle', async () => {
       hostComponent.visible = true;
       hostComponent.subtitle = 'Custom Subtitle';
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
       hostFixture.detectChanges();
 
       const modalSubtitle = document.querySelector('.modal-subtitle');
       expect(modalSubtitle?.textContent?.trim()).toBe('Custom Subtitle');
     });
 
-    it('should not display subtitle when empty', () => {
+    it('should not display subtitle when empty', async () => {
       hostComponent.visible = true;
       hostComponent.subtitle = '';
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
       hostFixture.detectChanges();
 
       const modalSubtitle = document.querySelector('.modal-subtitle');
       expect(modalSubtitle).toBeNull();
     });
 
-    it('should apply custom width', () => {
+    it('should apply custom width', async () => {
       hostComponent.visible = true;
       hostComponent.width = '600px';
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
       hostFixture.detectChanges();
 
       const modalContainer = document.querySelector('.modal-container') as HTMLElement;
       expect(modalContainer?.style.width).toBe('600px');
     });
 
-    it('should apply custom maxWidth', () => {
+    it('should apply custom maxWidth', async () => {
       hostComponent.visible = true;
       hostComponent.maxWidth = '95vw';
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
       hostFixture.detectChanges();
 
       const modalContainer = document.querySelector('.modal-container') as HTMLElement;
       expect(modalContainer?.style.maxWidth).toBe('95vw');
     });
 
-    it('should apply custom maxHeight', () => {
+    it('should apply custom maxHeight', async () => {
       hostComponent.visible = true;
       hostComponent.maxHeight = '80vh';
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
       hostFixture.detectChanges();
 
       const modalContainer = document.querySelector('.modal-container') as HTMLElement;
@@ -174,7 +200,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -242,7 +268,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -309,7 +335,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -341,7 +367,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ModalComponent],
+        imports: [ModalComponent, translocoModule],
       }).compileComponents();
 
       const fixture = TestBed.createComponent(ModalComponent);
@@ -364,7 +390,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ModalComponent],
+        imports: [ModalComponent, translocoModule],
       }).compileComponents();
 
       const fixture = TestBed.createComponent(ModalComponent);
@@ -439,7 +465,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -453,14 +479,20 @@ describe('ModalComponent', () => {
       hostFixture.destroy();
     });
 
-    it('should render close button with aria-label', () => {
+    it('should render close button with aria-label', async () => {
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
       const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
       expect(closeButton).toBeTruthy();
       expect(closeButton.getAttribute('aria-label')).toBe('Close modal');
       expect(closeButton.getAttribute('type')).toBe('button');
     });
 
-    it('should emit closed event when close button is clicked', () => {
+    it('should emit closed event when close button is clicked', async () => {
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
       const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
       closeButton.click();
 
@@ -484,7 +516,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -542,7 +574,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ModalComponent],
+        imports: [ModalComponent, translocoModule],
         providers: [
           { provide: PLATFORM_ID, useValue: 'server' }
         ]
@@ -591,7 +623,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -670,7 +702,7 @@ describe('ModalComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestHostComponent],
+        imports: [TestHostComponent, translocoModule],
       }).compileComponents();
 
       hostFixture = TestBed.createComponent(TestHostComponent);
@@ -684,17 +716,26 @@ describe('ModalComponent', () => {
       hostFixture.destroy();
     });
 
-    it('should have proper heading hierarchy', () => {
+    it('should have proper heading hierarchy', async () => {
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
       const heading = document.querySelector('.modal-title');
       expect(heading?.tagName.toLowerCase()).toBe('h2');
     });
 
-    it('should have close button with proper aria-label', () => {
+    it('should have close button with proper aria-label', async () => {
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
       const closeButton = document.querySelector('.modal-close-button');
       expect(closeButton?.getAttribute('aria-label')).toBe('Close modal');
     });
 
-    it('should have properly typed button elements', () => {
+    it('should have properly typed button elements', async () => {
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+
       const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
       expect(closeButton?.getAttribute('type')).toBe('button');
     });
