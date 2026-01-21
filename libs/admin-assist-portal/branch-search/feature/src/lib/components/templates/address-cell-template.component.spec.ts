@@ -110,6 +110,6 @@ describe('AddressCellTemplate', () => {
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const viewBranchConfig = cellTemplate.querySelector('span[id="address"]') as HTMLSpanElement;
-    expect(viewBranchConfig.textContent).toBe('');
+    expect(viewBranchConfig.textContent).toBe('No billing or shipping address found');
   }));
 });

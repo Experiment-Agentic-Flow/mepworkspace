@@ -11,7 +11,7 @@ import { AddressFormatPipe } from "../../pipes/address-format.pipe";
       [attr.data-test-field]="cell.column.dataField"
       class="address-container"
     >
-      <span id="address">{{ displayAddress(cell.data) }}</span>
+      <span [ngClass]="{ 'grey-text': !cell.data.billingAddress && !cell.data.shippingAddress }" id="address">{{ displayAddress(cell.data) }}</span>
     </div>
   `,
   styles: [`
@@ -23,6 +23,10 @@ import { AddressFormatPipe } from "../../pipes/address-format.pipe";
       overflow: visible;
       text-overflow: unset;
       line-height: 1.5 !important;
+    }
+      
+    .grey-text {
+      color: #6A6E79;
     }
   `],
   standalone: false
@@ -39,7 +43,7 @@ export class AddressCellTemplateComponent {
       case !!data.shippingAddress:
         return addressPipe.transform(data.shippingAddress);
       default:
-        return '';
+        return 'No billing or shipping address found';
     }
   }
 }

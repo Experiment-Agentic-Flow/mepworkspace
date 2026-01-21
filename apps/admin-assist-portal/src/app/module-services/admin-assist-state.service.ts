@@ -32,6 +32,10 @@ export class AdminAssistStateService {
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
     }
 
+    resetSearchResultsCache() {
+      this.adminAssistFacade.resetSearchResultsCache();
+    }
+
     getUserProfile() {
       this.loginOrchestrationFacade.getUserProfile();
     }
