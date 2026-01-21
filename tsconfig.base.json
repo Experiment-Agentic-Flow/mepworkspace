@@ -827,6 +827,7 @@
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],
       "@hcworkspace/takeoff/estimate/ui": ["libs/hcui/takeoff/estimate/ui/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/util": ["libs/hcui/takeoff/estimate/util/src/index.ts"],
       "@hcworkspace/takeoff/graphical/data-access": ["libs/hcui/takeoff/graphical/data-access/src/index.ts"],
       "@hcworkspace/takeoff/graphical/feature": ["libs/hcui/takeoff/graphical/feature/src/index.ts"],
       "@hcworkspace/takeoff/graphical/model": ["libs/hcui/takeoff/graphical/model/src/index.ts"],
