@@ -79,10 +79,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService) {
 
-    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
-      this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
-      this.isInLinkingMode = takeoff.isLinked;
-    });
+    this.coreTakeoffFacade.takeoffStarted$
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.assemblyFacade.assemblyType$))
+      .subscribe(([takeoff, assemblyType]) => {
+        this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
+        this.isInLinkingMode = takeoff.isLinked;
+        this.initFromAssemblyType(assemblyType);
+      });
 
     this.coreTakeoffFacade.contentLoadFailed$
       .pipe(
