@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { IntegrationSettingsComponent } from './integration-settings.component';
 import { FormBuilder } from '@angular/forms';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -183,6 +184,7 @@ describe('IntegrationSettingsComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

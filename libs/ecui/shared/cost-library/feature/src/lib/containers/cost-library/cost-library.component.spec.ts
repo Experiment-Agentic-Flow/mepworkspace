@@ -76,7 +76,7 @@ import {
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
@@ -388,7 +388,8 @@ describe(CostLibraryComponent.name, () => {
         LabEqTradeServiceStub.provide(),
         CrewServiceStub.provide(),
         RateTableServiceStub.provide(),
-       ],
+        provideZoneChangeDetection()
+      ],
        teardown: {destroyAfterEach: false} 
     }).compileComponents();
   });
@@ -475,18 +476,20 @@ describe(CostLibraryComponent.name, () => {
     //component.ngOnInit();
   });
 
-  it('else part of userAppData$', () => {
+  it('should not load from userAppSettingManager', () => {
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const spy = spyOn(service, 'getSettings');
+    const spy = spyOn(service, 'getSettingByKeys');
     const userDataModelValue = undefined;
     spy.and.returnValue(of(userDataModelValue));
+    component.itemSelected = undefined;
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
+    expect(component.itemSelected).toBeUndefined();
   });
 
-  it('should check userAppData$ call', () => {
+  it('should load from userAppSettingManager', () => {
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const serviceSpyOn = spyOn(service, 'getSettings');
+    const serviceSpyOn = spyOn(service, 'getSettingByKeys');
     const userDataModelValue = {} as UserDataModelValue;
     userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true, 
       selectedItemsWbsItemId: "", selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "", 
@@ -495,6 +498,7 @@ describe(CostLibraryComponent.name, () => {
 
     component.ngOnInit();
     expect(serviceSpyOn).toHaveBeenCalled();
+    expect(component.itemSelected).toBeTrue();
   });
 
   it('should have required UI items', () => {

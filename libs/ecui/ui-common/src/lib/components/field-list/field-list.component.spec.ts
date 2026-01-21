@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FieldListComponent } from './field-list.component';
@@ -18,6 +18,9 @@ describe('FieldListComponent', () => {
         FieldListComponent,
         RouterTestingModule,
         UiCommonModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

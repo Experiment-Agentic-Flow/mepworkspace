@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SupportComponent } from './support.component';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of } from 'rxjs';
 import { 
@@ -49,6 +49,7 @@ describe('SupportComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

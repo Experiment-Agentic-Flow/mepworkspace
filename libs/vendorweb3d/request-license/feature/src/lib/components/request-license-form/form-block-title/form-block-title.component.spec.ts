@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormBlockTitleComponent } from './form-block-title.component';
 
 describe('FormBlockTitleComponent', () => {
@@ -8,6 +9,9 @@ describe('FormBlockTitleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FormBlockTitleComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FormBlockTitleComponent);

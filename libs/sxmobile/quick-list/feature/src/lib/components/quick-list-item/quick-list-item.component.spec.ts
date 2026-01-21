@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuickListItemComponent } from './quick-list-item.component';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { CustomToastTypesEnum, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { By } from '@angular/platform-browser';
@@ -41,6 +41,7 @@ describe('QuickListItemComponent', () => {
           provide: SxmobileQuickListFacade,
           useFactory: () => quickListFacadeStub,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

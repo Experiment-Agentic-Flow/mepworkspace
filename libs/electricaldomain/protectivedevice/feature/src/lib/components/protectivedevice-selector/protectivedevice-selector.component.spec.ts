@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
@@ -50,7 +51,8 @@ describe('ProtectivedeviceSelectorComponent', () => {
       provideMockStore(),
         ProtectivedeviceSelectorNavigationService,
         { provide: LocaleService, useValue: mockLocaleService },
-        { provide: AptrinsicService, useValue: aptrinsicService }
+        { provide: AptrinsicService, useValue: aptrinsicService },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

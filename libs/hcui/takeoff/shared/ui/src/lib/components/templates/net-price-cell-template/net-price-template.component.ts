@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input, Signal } from '@angular/core';
 import {
   amberCellNotificationOption,
   BaseCellTemplateComponent,
@@ -12,6 +12,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Column } from 'devextreme/ui/data_grid';
 import { DxTemplateModule } from 'devextreme-angular';
 import { featureScopeName } from '../../../transloco.scope';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-net-price-cell-template',
@@ -20,7 +22,7 @@ import { featureScopeName } from '../../../transloco.scope';
       *dxTemplate="let cell of 'netPriceCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [title]="cell.text"
+      [title]="getCellTooltip(cell)"
       [ngClass]="{
         'cell-value-manually-changed': isCellManuallyChanged(cell),
       }"
@@ -38,9 +40,26 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    'TruEst_Designations_EditPriceLabor'
+  );
+
   constructor(private translocoService: TranslocoService) {
     super();
   }
+
+  getCellTooltip = (cell: { data?: any; column?: Column; text?: string }) => {
+    if (!cell?.column || cell.column.dataField !== 'netPrice') {
+      return cell.text;
+    }
+
+    if (cell.data.isDesignation && this.isDesignationsEditPriceLaborEnabled() && cell.data.assemblyType !== AssemblyType.Count) {
+      return this.translocoService.translateObject(`${featureScopeName}.notifications.netPriceReadOnlyTooltip`);
+    }
+
+    return cell.text;
+  };
 
   showCellNotification = (cell: { data?: any; column?: Column }) => {
     if (!cell?.column || cell.column.dataField !== 'netPrice') {

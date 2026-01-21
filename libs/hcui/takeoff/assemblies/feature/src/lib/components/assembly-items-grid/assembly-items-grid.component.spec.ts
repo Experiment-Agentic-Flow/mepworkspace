@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -102,6 +103,7 @@ describe('AssemblyItemsGridComponent', () => {
           useValue: assemblyItemsGridDefinitionStub,
         },
         { provide: MepDialogService, useValue: MockService(MepDialogService) },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {

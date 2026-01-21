@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderWrapperComponent } from './header-wrapper.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 const titleTextMock = 'title-text-mock';
 const titleIconMock = 'title-icon-mock';
@@ -15,6 +15,9 @@ describe('HeaderWrapperComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HeaderWrapperComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderWrapperComponent);
