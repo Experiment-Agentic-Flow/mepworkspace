@@ -7,7 +7,8 @@
         [regulation]="deviceCombinationEntity.options.regulation"
         [calculatedNominalRating]="deviceCombinationEntity.options?.ocpd?.calculatedNominalRating"
         [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available"
-        (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
+        (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)"
+        (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.residualCurrentDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.AddOnRcd [isDeviceMandatory]=false
@@ -17,7 +18,8 @@
         [isInputEnabledValue]="isInputEnabledValue"
         [calculatedNominalRating]="deviceCombinationEntity.options?.rcdOptions?.calculatedNominalRating"
         [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available"
-        (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
+        (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)"
+        (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.arcFaultDetectionDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.AddOnAfdd [isDeviceMandatory]=false

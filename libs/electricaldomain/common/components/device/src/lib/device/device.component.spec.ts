@@ -1,5 +1,5 @@
-import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
@@ -404,16 +404,11 @@ describe('DeviceComponent', () => {
     });
   });
 
-  describe('onUpdateIsExemptFromEarthFaultSelectivityChecks', () => {
-    it('should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
-      const spy = jest.spyOn(protectivedeviceFacadeStub, 'updateIsExemptFromEarthFaultSelectivityChecks');
-      component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
-
-      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(true);
-      expect(spy).toHaveBeenCalledWith(true, CircuitProtectionDeviceType.AddOnRcd);
-
-      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(false);
-      expect(spy).toHaveBeenCalledWith(false, CircuitProtectionDeviceType.AddOnRcd);
-    });
+  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should emit updateIsExemptFromEarthFaultSelectivityChecks with correct payload', () => {
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.deviceType = deviceType;
+    const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
+    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(true);
+    expect(emitSpy).toHaveBeenCalledWith({ isExempt: true, deviceType: deviceType });
   });
 });

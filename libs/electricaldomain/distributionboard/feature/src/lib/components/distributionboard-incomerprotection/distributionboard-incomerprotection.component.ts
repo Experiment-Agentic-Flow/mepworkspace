@@ -1,16 +1,15 @@
-import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { Observable, Subscription } from 'rxjs';
-
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
     selector: 'mep-distributionboard-incomerprotection',
@@ -72,6 +71,10 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(this.projectId, this.dbId, this.locationId, deviceType);
   }
+
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+  } 
 
   saveDbIncomerProtection(): void {
     this.protectivedeviceFacade.applyCombinationChanges(this.projectId, this.dbId, this.locationId);
