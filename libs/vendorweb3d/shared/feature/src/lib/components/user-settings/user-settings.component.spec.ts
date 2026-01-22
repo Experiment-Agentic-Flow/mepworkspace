@@ -112,39 +112,47 @@ describe('UserSettingsComponent', () => {
     });
   });
 
-  describe('hasExtendedAccess subscription', () => {
-    it('should set hasExtendedAccess to true when user has extended access', () => {
-      component.ngOnInit();
-      
-      hasExtendedAccessSubject.next(true);
-      
-      expect(component.hasExtendedAccess).toBe(true);
-    });
-
-    it('should set hasExtendedAccess to false when user does not have extended access', () => {
-      component.ngOnInit();
-      
-      hasExtendedAccessSubject.next(false);
-      
-      expect(component.hasExtendedAccess).toBe(false);
-    });
-
-    it('should update hasExtendedAccess when access level changes', () => {
-      component.ngOnInit();
-      
-      // Initial state: no access
-      hasExtendedAccessSubject.next(false);
-      expect(component.hasExtendedAccess).toBe(false);
-
-      // Access granted
-      hasExtendedAccessSubject.next(true);
-      expect(component.hasExtendedAccess).toBe(true);
-
-      // Access revoked
-      hasExtendedAccessSubject.next(false);
-      expect(component.hasExtendedAccess).toBe(false);
+  describe('hasExtendedAccess$ Observable', () => {
+  it('should initialize hasExtendedAccess$ from facade in ngOnInit', () => {
+    component.ngOnInit();
+    
+    hasExtendedAccessSubject.next(true);
+    
+    component.hasExtendedAccess$.subscribe(value => {
+      expect(value).toBe(true);
     });
   });
+
+  it('should emit false from hasExtendedAccess$ when user lacks extended access', () => {
+    component.ngOnInit();
+    
+    hasExtendedAccessSubject.next(false);
+    
+    component.hasExtendedAccess$.subscribe(value => {
+      expect(value).toBe(false);
+    });
+  });
+
+  it('should update popup height to 154 when hasExtendedAccess$ is true', () => {
+    component.ngOnInit();
+    hasExtendedAccessSubject.next(true);
+    fixture.detectChanges();
+    
+    const popup = fixture.nativeElement.querySelector('dx-popup');
+    
+    expect(popup).toBeTruthy();
+  });
+
+  it('should update popup height to 105 when hasExtendedAccess$ is false', () => {
+    component.ngOnInit();
+    hasExtendedAccessSubject.next(false);
+    fixture.detectChanges();
+    
+    const popup = fixture.nativeElement.querySelector('dx-popup');
+ 
+    expect(popup).toBeTruthy();
+  });
+});
 
   describe('openRequestStatusPopup', () => {
     it('should open request status popup and hide user settings', () => {

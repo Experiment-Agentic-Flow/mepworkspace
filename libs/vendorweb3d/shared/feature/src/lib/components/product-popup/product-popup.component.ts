@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { combineLatest, filter, first, Subject, takeUntil } from 'rxjs';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
@@ -31,7 +31,6 @@ import { GuestTermsService } from '../../services/guest-terms/guest-terms.servic
 export class ProductPopupComponent implements OnInit, OnDestroy {
   @Input() isBasicTreeStructure: boolean;
   private readonly unsubscribe$ = new Subject<void>();
-  private userAccessLevelFacade = inject(UserAccessLevelFacade);
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
   selectedFileId?: number;
@@ -67,7 +66,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
-    private guestTermsService: GuestTermsService
+    private guestTermsService: GuestTermsService,
+    private userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {
