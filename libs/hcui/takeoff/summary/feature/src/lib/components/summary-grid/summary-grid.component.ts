@@ -727,24 +727,6 @@ export class SummaryGridComponent implements OnInit {
     });
   }
 
-  private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
-    if (this.isSupplierPricingEnabled()) {
-      if (item.catalog !== Catalog.ItemLibrary) {
-        return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
-      }
-      return !this.checkPriceCode(item);
-    }
-
-    const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
-      (catalog) => catalog !== Catalog.ItemLibrary
-    );
-
-    return (
-      unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
-      (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
-    );
-  }
-
   private checkPriceCode(item: EstimateLineItem) {
     return this.contentViewType == ContentViewType.UK
       ? !!item.componentProperties?.tsi
@@ -992,12 +974,12 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private filterSupplierPricingItems(items: EstimateLineItem[]): EstimateLineItem[] {
-    return items.filter((item) => !this.isItemUnsupportedForSupplierPricing(item));
+    return items.filter((item) => !this.isUnsupportedItemForSupplierPricing(item));
   }
 
-  private isItemUnsupportedForSupplierPricing(item: EstimateLineItem): boolean {
+  private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-      
+
       return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
         (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
     } else {
