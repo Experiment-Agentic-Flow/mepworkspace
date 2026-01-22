@@ -3,12 +3,14 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { of } from 'rxjs';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { of, signal } from 'rxjs';
 
 describe('CostAllocationWbsTabsComponent', () => {
   let component: CostAllocationWbsTabsComponent;
   let fixture: ComponentFixture<CostAllocationWbsTabsComponent>;
   let mockEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
+  let mockWbsApi: jest.Mocked<HcuiWbsApi>;
 
   const mockWbsTrees = [
     { name: 'Area', id: '1', color: '#000000' },
@@ -16,10 +18,22 @@ describe('CostAllocationWbsTabsComponent', () => {
     { name: 'System', id: '3', color: '#000000' }
   ];
 
+  const mockWbsNodes = [
+    { id: '1', nodeName: 'First Floor', treeId: '1', forestId: 'forest1' },
+    { id: '2', nodeName: 'Second Floor', treeId: '1', forestId: 'forest1' },
+    { id: '3', nodeName: 'Phase 1', treeId: '2', forestId: 'forest1' },
+    { id: '4', nodeName: 'HVAC', treeId: '3', forestId: 'forest1' }
+  ];
+
   beforeEach(async () => {
     mockEstimatesApi = {
       estimateWbsTreeList: jest.fn().mockReturnValue(mockWbsTrees),
       currencySymbol$: of('$')
+    } as any;
+
+    mockWbsApi = {
+      wbsNodesList: signal(mockWbsNodes),
+      wbsNodesList$: of(mockWbsNodes)
     } as any;
 
     await TestBed.configureTestingModule({
@@ -48,6 +62,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       ],
       providers: [
         { provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
+        { provide: HcuiWbsApi, useValue: mockWbsApi },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
