@@ -1,6 +1,6 @@
 import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
@@ -23,76 +23,133 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
     BomPanelComponent
   ],
   template: `
-    <!-- Sliding unit - toolbar and panel slide together -->
-    <div class="sliding-unit"
-         [class]="'position-' + position()"
-         [class.panel-open]="isOpen()"
-         [class.animations-enabled]="animationsEnabled() || isClosing()"
-         [class.closing]="isClosing()"
-         [style.transform]="slideTransform()">
-      <!-- Floating Toolbar - slides with panel -->
-      <div class="toolbar-wrapper">
-        <modus-wc-floating-toolbar
-          class="attached-toolbar"
-          [items]="toolbarItems()"
-          [position]="toolbarPosition()"
-          orientation="vertical"
-          [compact]="true"
-          [showLabels]="false"
+    <!-- Mobile: Floating FAB toolbar (separate from panel) -->
+    @if (isMobileViewport()) {
+      <modus-wc-floating-toolbar
+        class="mobile-fab-toolbar"
+        [items]="toolbarItems()"
+        [fabMode]="true"
+        [fabPosition]="'bottom-right'"
+        [fabOffset]="16"
+        [variant]="'light-gray'"
+        (itemClick)="onToolbarItemClick($event)">
+      </modus-wc-floating-toolbar>
+      
+      <!-- Mobile: Side Panel (will auto-switch to sheet mode) -->
+      @if (shouldShowPanel()) {
+        <modus-wc-side-panel
+          [mode]="mode()"
+          [position]="position()"
+          [isOpen]="isOpen"
+          [title]="panelTitle()"
+          [headerActions]="headerActions()"
+          [resizable]="false"
           [draggable]="false"
-          [docked]="true"
-          [variant]="'light-gray'"
-          (itemClick)="onToolbarItemClick($event)">
-        </modus-wc-floating-toolbar>
-      </div>
+          [collapsible]="false"
+          [enableMobileSheet]="true"
+          [sheetMaxHeightPercent]="0.85"
+          [showSheetBackdrop]="false"
+          [panelId]="panelId() + '-mobile'"
+          (panelClose)="onPanelClosed()"
+          (layoutChanged)="onLayoutChanged($event)"
+          (resizeChanged)="onResizeChanged($event)">
+          @if (activeView() !== 'bom') {
+            <fabui-model-panel-content
+              #content
+              [activeView]="activeView()"
+              [modelVisibility]="modelVisibilityState()"
+              [modelLoading]="modelLoadingState()"
+              [filterStateInput]="filterState()"
+              (closeRequested)="onCloseRequested()"
+              (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
+              (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
+              (modelLoadingStateChanged)="modelLoadingState.set($event)"
+              (projectSelected)="projectSelected.emit($event)"
+              (activeFilterCountChanged)="activeFilterCount.set($event)"
+              (filterStateChanged)="filterState.set($event)" />
+          } @else {
+            <fabui-bom-panel
+              #bomPanel
+              [panelLayout]="'side'"
+              [showHeader]="false"
+              (panelDetached)="onBomDetached()"
+              (closeRequested)="onCloseRequested()" />
+          }
+        </modus-wc-side-panel>
+      }
+    } @else {
+      <!-- Desktop: Sliding unit - toolbar and panel slide together -->
+      <div class="sliding-unit"
+           [class]="'position-' + position()"
+           [class.panel-open]="isOpen()"
+           [class.animations-enabled]="animationsEnabled() || isClosing()"
+           [class.closing]="isClosing()"
+           [style.transform]="slideTransform()">
+        <!-- Floating Toolbar - slides with panel -->
+        <div class="toolbar-wrapper">
+          <modus-wc-floating-toolbar
+            class="attached-toolbar"
+            [items]="toolbarItems()"
+            [position]="toolbarPosition()"
+            orientation="vertical"
+            [compact]="true"
+            [showLabels]="false"
+            [draggable]="false"
+            [docked]="true"
+            [variant]="'light-gray'"
+            (itemClick)="onToolbarItemClick($event)">
+          </modus-wc-floating-toolbar>
+        </div>
 
-      <!-- Side Panel -->
-      <div class="panel-area" [style.width.px]="panelWidth()">
-        @if (shouldShowPanel()) {
-          <modus-wc-side-panel
-            [mode]="mode()"
-            [position]="position()"
-            [isOpen]="isOpen"
-            [title]="panelTitle()"
-            [headerActions]="headerActions()"
-            [resizable]="true"
-            [draggable]="mode() === 'floating'"
-            [collapsible]="false"
-            [minWidth]="280"
-            [maxWidth]="maxWidth70vw()"
-            [defaultWidth]="374"
-            [floatingOffsetX]="0"
-            [floatingOffsetY]="0"
-            [panelId]="panelId()"
-            (panelClose)="onPanelClosed()"
-            (layoutChanged)="onLayoutChanged($event)"
-            (resizeChanged)="onResizeChanged($event)">
-            @if (activeView() !== 'bom') {
-              <fabui-model-panel-content
-                #content
-                [activeView]="activeView()"
-                [modelVisibility]="modelVisibilityState()"
-                [modelLoading]="modelLoadingState()"
-                [filterStateInput]="filterState()"
-                (closeRequested)="onCloseRequested()"
-                (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
-                (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
-                (modelLoadingStateChanged)="modelLoadingState.set($event)"
-                (projectSelected)="projectSelected.emit($event)"
-                (activeFilterCountChanged)="activeFilterCount.set($event)"
-                (filterStateChanged)="filterState.set($event)" />
-            } @else {
-              <fabui-bom-panel
-                #bomPanel
-                [panelLayout]="'side'"
-                [showHeader]="false"
-                (panelDetached)="onBomDetached()"
-                (closeRequested)="onCloseRequested()" />
-            }
-          </modus-wc-side-panel>
-        }
+        <!-- Side Panel -->
+        <div class="panel-area" [style.width.px]="panelWidth()">
+          @if (shouldShowPanel()) {
+            <modus-wc-side-panel
+              [mode]="mode()"
+              [position]="position()"
+              [isOpen]="isOpen"
+              [title]="panelTitle()"
+              [headerActions]="headerActions()"
+              [resizable]="true"
+              [draggable]="mode() === 'floating'"
+              [collapsible]="false"
+              [minWidth]="280"
+              [maxWidth]="maxWidth70vw()"
+              [defaultWidth]="374"
+              [floatingOffsetX]="0"
+              [floatingOffsetY]="0"
+              [enableMobileSheet]="false"
+              [panelId]="panelId()"
+              (panelClose)="onPanelClosed()"
+              (layoutChanged)="onLayoutChanged($event)"
+              (resizeChanged)="onResizeChanged($event)">
+              @if (activeView() !== 'bom') {
+                <fabui-model-panel-content
+                  #content
+                  [activeView]="activeView()"
+                  [modelVisibility]="modelVisibilityState()"
+                  [modelLoading]="modelLoadingState()"
+                  [filterStateInput]="filterState()"
+                  (closeRequested)="onCloseRequested()"
+                  (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
+                  (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
+                  (modelLoadingStateChanged)="modelLoadingState.set($event)"
+                  (projectSelected)="projectSelected.emit($event)"
+                  (activeFilterCountChanged)="activeFilterCount.set($event)"
+                  (filterStateChanged)="filterState.set($event)" />
+              } @else {
+                <fabui-bom-panel
+                  #bomPanel
+                  [panelLayout]="'side'"
+                  [showHeader]="false"
+                  (panelDetached)="onBomDetached()"
+                  (closeRequested)="onCloseRequested()" />
+              }
+            </modus-wc-side-panel>
+          }
+        </div>
       </div>
-    </div>
+    }
   `,
   styles: [`
     :host {
@@ -190,14 +247,15 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
       border-left: none !important;
     }
 
-    :host ::ng-deep modus-wc-side-panel {
+    /* Desktop panel styles - inside sliding-unit */
+    .sliding-unit ::ng-deep modus-wc-side-panel {
       position: relative !important;
       height: 100%;
     }
 
-    :host ::ng-deep .modus-side-panel {
+    .sliding-unit ::ng-deep .modus-side-panel {
       position: relative !important;
-      animation: none !important;
+      animation: none !important; /* Desktop: sliding-unit handles animation */
       z-index: 1001 !important; // Ensure panel is in front
       background: var(--modus-wc-color-base-page, #f9fafb) !important; // Gray background to match toolbar
       
@@ -209,6 +267,20 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
       // Update panel header background
       .panel-header {
         background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      }
+    }
+    
+    /* Mobile sheet mode - allow animations */
+    :host ::ng-deep .modus-side-panel.mode-sheet {
+      position: fixed !important;
+      animation: slideInSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) both !important;
+      
+      &.closing {
+        animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+      }
+      
+      &.sheet-dragging {
+        animation: none !important;
       }
     }
     
@@ -246,6 +318,50 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
     
     :host ::ng-deep fabui-model-panel-content {
     }
+    
+    /* Mobile FAB toolbar positioning */
+    .mobile-fab-toolbar {
+      z-index: 1040;
+      pointer-events: auto !important;
+    }
+    
+    /* Ensure FAB toolbar items are clickable */
+    :host ::ng-deep .mobile-fab-toolbar .floating-toolbar {
+      pointer-events: auto !important;
+    }
+    
+    :host ::ng-deep .mobile-fab-toolbar .toolbar-item {
+      pointer-events: auto !important;
+      cursor: pointer;
+    }
+    
+    /* Ensure mobile side panel uses full viewport */
+    :host ::ng-deep modus-wc-side-panel.mode-sheet {
+      z-index: 1050;
+    }
+    
+    /* Sheet animation keyframes - must be defined at component level */
+    @keyframes slideInSheet {
+      from {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideOutSheet {
+      from {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+    }
   `],
   host: {
     '[class.position-left]': 'position() === "left"',
@@ -258,6 +374,11 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
+  
+  // Mobile viewport detection
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
   
   // Window resize listener for responsive max width
   private resizeListener?: () => void;
@@ -281,6 +402,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     requestAnimationFrame(() => {
       this.animationsEnabled.set(true);
     });
+    
+    // Initialize mobile detection
+    this.initMobileDetection();
   }
   
   ngOnDestroy(): void {
@@ -288,6 +412,31 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     if (this.resizeListener && typeof window !== 'undefined') {
       window.removeEventListener('resize', this.resizeListener);
     }
+    
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      this.mediaQuery = null;
+      this.mediaQueryHandler = null;
+    }
+  }
+  
+  /**
+   * Initialize mobile viewport detection
+   */
+  private initMobileDetection(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.isMobileViewport.set(this.mediaQuery.matches);
+    
+    this.mediaQueryHandler = (e: MediaQueryListEvent) => {
+      this.isMobileViewport.set(e.matches);
+    };
+    
+    this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
   
   // Inputs
@@ -477,15 +626,24 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Close the panel
    */
   close(): void {
-    // Start closing animation
-    this.isClosing.set(true);
-    
-    // Wait for animation to complete before actually closing
-    setTimeout(() => {
+    // For mobile sheet mode, set isOpen to false immediately
+    // The side-panel's internal effect will handle the closing animation
+    // and keep the panel visible during the animation via panelVisible signal
+    if (this.isMobileViewport()) {
       this.isOpen.set(false);
-      this.isClosing.set(false);
-      this.closed.emit();
-    }, 300); // Match animation duration
+      // Delay emitting closed until animation completes
+      setTimeout(() => {
+        this.closed.emit();
+      }, 300);
+    } else {
+      // Desktop mode: use existing animation flow via sliding-unit
+      this.isClosing.set(true);
+      setTimeout(() => {
+        this.isOpen.set(false);
+        this.isClosing.set(false);
+        this.closed.emit();
+      }, 300);
+    }
   }
 
   /**

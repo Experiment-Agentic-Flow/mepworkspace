@@ -28,7 +28,7 @@ import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/proje
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
@@ -120,6 +120,11 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Toolbar width (always visible) - compact vertical toolbar is ~44px
   readonly toolbarWidth = 44;
+  
+  // Mobile viewport detection (for conditional margin application)
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery?: MediaQueryList;
+  private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
   
   // Computed active filter count from current filter state
   activeFilterCount = computed(() => {
@@ -455,10 +460,32 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Initialize mobile viewport detection
+    this.initMobileDetection();
+    
     // Load first page of projects
     this.loading.set(true); // Set loading state for skeleton display
     this.loadingMore.set(true);
     this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
+  }
+  
+  private initMobileDetection(): void {
+    // Check initial state
+    this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
+    
+    // Set up media query listener for responsive updates
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.mediaQueryHandler = (event: MediaQueryListEvent) => {
+      this.isMobileViewport.set(event.matches);
+    };
+    
+    // Use addEventListener for better browser support
+    if (this.mediaQuery.addEventListener) {
+      this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
+    } else {
+      // Fallback for older browsers
+      this.mediaQuery.addListener(this.mediaQueryHandler);
+    }
   }
 
   ngAfterViewInit(): void {
@@ -496,6 +523,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.scrollContainer && this.scrollHandler) {
       this.scrollContainer.removeEventListener('scroll', this.scrollHandler);
+    }
+    
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      if (this.mediaQuery.removeEventListener) {
+        this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      } else {
+        // Fallback for older browsers
+        this.mediaQuery.removeListener(this.mediaQueryHandler);
+      }
     }
   }
 

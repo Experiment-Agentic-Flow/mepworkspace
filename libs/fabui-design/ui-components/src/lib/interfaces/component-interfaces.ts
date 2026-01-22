@@ -23,7 +23,7 @@ export interface FormComponentProps extends BaseComponentProps {
 }
 
 // Side Panel Types
-export type PanelMode = 'floating' | 'docked';
+export type PanelMode = 'floating' | 'docked' | 'sheet';
 export type PanelPosition = 'top' | 'bottom' | 'left' | 'right';
 
 export interface PanelSize {
@@ -35,6 +35,9 @@ export interface PanelPositionCoords {
   x: number;
   y: number;
 }
+
+// Mobile breakpoint constant (matches sidenav breakpoint)
+export const MOBILE_BREAKPOINT = 768;
 
 // Floating Toolbar Types
 export interface FloatingToolbarItem {
@@ -53,3 +56,6 @@ export type ToolbarPosition = 'top-left' | 'top-center' | 'top-right' |
                                'left-center' | 'right-center' | 'custom';
 
 export type ToolbarOrientation = 'horizontal' | 'vertical';
+
+/** Toolbar display variant - standard attached toolbar or floating FAB cluster */
+export type ToolbarVariant = 'standard' | 'fab';

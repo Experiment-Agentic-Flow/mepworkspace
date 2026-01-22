@@ -1409,11 +1409,11 @@ $transition-easing: ease;
 
 @media (max-width: 768px) {
   .fixed-header-container {
-    padding: 1rem 0.25rem 0.75rem 1rem; // Minimal right padding on mobile
+    padding: 1rem 1rem 0.75rem 1rem; // Equal padding on mobile (FAB floats over content)
   }
 
   .scrollable-content {
-    padding: 0 0.25rem 3rem 1rem; // Minimal right padding on mobile
+    padding: 0 1rem 3rem 1rem; // Equal padding on mobile (FAB floats over content)
   }
 
   .page-header .header-content {
