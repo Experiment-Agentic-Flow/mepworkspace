@@ -14,10 +14,6 @@
     (gridApiReady)="onGridApiReady($event)"
   ></mep-grid>
 
-  <dx-tooltip target="#btnAllocateCost" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-    <span>{{ t('closeoutFeature.quotesGrid.allocateCostTooltip') }}</span>
-  </dx-tooltip>
-
   <div class="contact-panel-container" (mousedown)="$event.stopPropagation()" (click)="$event.stopPropagation()">
     <mep-contacts-panel
       #quotesContactsPanel

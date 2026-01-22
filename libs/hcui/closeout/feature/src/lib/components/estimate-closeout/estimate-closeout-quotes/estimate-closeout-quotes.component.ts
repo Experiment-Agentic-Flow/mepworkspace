@@ -1,7 +1,7 @@
 import { Component, computed, effect, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
 import { MepGridApi, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
-import { defaultCreateToolbarItem, getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -143,16 +143,14 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         itemClicked: () => this.onDeleteQuoteClicked(),
       }),
       {
+        ...defaultCustomButtonToolbarItem,
+        visible: this.costAllocationEnabled(),
         id: 'allocateCost',
-        widget: 'dxButton',
-        options: {
-          text: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCost'),
-          visible: this.costAllocationEnabled(),
-          elementAttr: {
-            class: 'theme-button-primary-outline',
-            id: 'btnAllocateCost',
-          },
-          onClick: () => this.onAllocateCostClicked(),
+        text: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCost'),
+        tooltipText: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCostTooltip'),
+        templateCssClass: 'theme-button-primary-outline',
+        itemClicked: () => {
+          this.onAllocateCostClicked();
         },
       },
       {
