@@ -1,4 +1,5 @@
 import { SearchDistributorBranches } from "../../models/requests/search-distributor-branches.model";
+import { CompanyDetail } from "../../models/responses/company-detail.model";
 import { CompanySearchResults } from "../../models/responses/company-search-results.model";
 import { CompanySummary } from "../../models/responses/company-summary.model";
 import { DistributorSummary } from "../../models/responses/distributor-summary.model";
@@ -7,12 +8,14 @@ import * as AdminAssistActions from "./admin-assist.actions";
 export const ADMIN_ASSIST_FEATURE_KEY = 'adminAssist';
 
 export interface AdminAssistState {
+  companyDetail: CompanyDetail | null;
   distributorSummary: DistributorSummary | null;
   companySearchRequest: SearchDistributorBranches | null;
   companySearchResults: CompanySearchResults<CompanySummary> | null;
 }
 
 export const adminAssistInitialState: AdminAssistState = {
+  companyDetail: null,
   distributorSummary: null,
   companySearchRequest: null,
   companySearchResults: null
@@ -45,6 +48,18 @@ export function adminAssistReducer(
       return {
         ...state,
         distributorSummary: null
+      };
+
+    case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailSuccess:
+      return {
+        ...state,
+        companyDetail: action.companyDetail
+      };
+
+    case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailFailure:
+      return {
+        ...state,
+        companyDetail: null
       };
 
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranches:

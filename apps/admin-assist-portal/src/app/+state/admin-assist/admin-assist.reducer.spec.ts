@@ -3,9 +3,10 @@ import { CompanySearchResults } from "../../models/responses/company-search-resu
 import { CompanySummary } from "../../models/responses/company-summary.model";
 import { DistributorSummary } from "../../models/responses/distributor-summary.model";
 import { SummaryCounters } from "../../models/responses/summary-counters.model";
-import { LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, ResetSearchResultsCache, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
+import { LoadCompanyDetailFailure, LoadCompanyDetailSuccess, LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, ResetSearchResultsCache, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
 import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
 import { SearchDistributorBranches as SearchDistributorBranchesAction } from "./admin-assist.actions"; 
+import { CompanyDetail } from "../../models/responses/company-detail.model";
 
 describe('AdminAssistReducer', () => {
   let mockDistributorSummary = {
@@ -29,7 +30,20 @@ describe('AdminAssistReducer', () => {
     ] as CompanySummary[],
   } as CompanySearchResults<CompanySummary>;
 
+  let mockDetailCompany = {
+    companyId: '1',
+    companyBranchCode: '111',
+    companyName: 'test1',
+    tsoCompanyId: 1,
+    companyType: 'Type1',
+    cmsAccountCode: 'CMS123',
+    companyLogoUrl: 'http://logo.url',
+    companyWebsiteUrl: 'http://website.url',
+    users: []
+  } as CompanyDetail;
+
   class FakeState implements AdminAssistState {
+    companyDetail: CompanyDetail | null;
     distributorSummary: DistributorSummary | null;
     companySearchRequest: SearchDistributorBranches | null;
     companySearchResults: CompanySearchResults<CompanySummary> | null;
@@ -60,6 +74,24 @@ describe('AdminAssistReducer', () => {
     const newState = adminAssistReducer(fake, action);
 
     expect(newState.distributorSummary).toEqual(null);
+  });
+
+  it('should set the companyDetail object in state if the LoadCompanyDetailSuccess action is dispatched', () => {
+    const initial = adminAssistInitialState;
+    const action = new LoadCompanyDetailSuccess(mockDetailCompany);
+    const newState = adminAssistReducer(initial, action);
+
+    expect(newState.companyDetail).toEqual(mockDetailCompany);
+  });
+
+  it('should clear the companyDetail object in state if the LoadCompanyDetailFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.companyDetail = mockDetailCompany;
+
+    const action = new LoadCompanyDetailFailure(null);
+    const newState = adminAssistReducer(fake, action);
+
+    expect(newState.companyDetail).toEqual(null);
   });
 
    it('should clear the companySearchResults object in state if the ResetSearchResultsCache action is dispatched', () => {
