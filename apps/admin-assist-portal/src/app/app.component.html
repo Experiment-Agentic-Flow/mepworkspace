@@ -97,6 +97,9 @@
       </modus-wc-side-navigation>
 
       <div class="page-content">
+        <div *ngIf="isBusy" class="spinner-container">
+          <modus-wc-loader aria-label="Loading spinner" color="primary" custom-class="" size="lg" variant="bars"></modus-wc-loader>
+        </div>
         <router-outlet></router-outlet>
       </div>
     </div>
