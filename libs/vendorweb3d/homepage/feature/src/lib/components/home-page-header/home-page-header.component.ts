@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -13,7 +13,6 @@ import { UserAccessLevelFacade , Vendorweb3dDownloadFilesFacade } from '@hcworks
 })
 export class HomePageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
-  private userAccessLevelFacade = inject(UserAccessLevelFacade);
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
   isAuthenticatedWithTIDButNoLicense: boolean;
@@ -22,7 +21,8 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
   constructor(
     private popupControlService: PopupControlService,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private router: Router
+    private router: Router,
+    private userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {

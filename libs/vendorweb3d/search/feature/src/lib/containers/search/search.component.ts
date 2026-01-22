@@ -7,7 +7,6 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
-  inject,
 } from '@angular/core';
 import { ActivatedRoute, Params } from '@angular/router';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
@@ -104,7 +103,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   previousSelectedIndex: Record<number, number> = {};
 
   private unsubscribe = new Subject<void>();
-  private userAccessLevelFacade = inject(UserAccessLevelFacade);
 
   constructor(
     public selectionService: ProductSelectionService,
@@ -117,7 +115,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
     private downloadNotificationsService: DownloadNotificationsService,
-    private toastControlService: ToastControlService
+    private toastControlService: ToastControlService,
+    private userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit() {

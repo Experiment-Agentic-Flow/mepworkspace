@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import {
   AuthorizationClaims,
   MepAuthenticateFacade,
@@ -17,10 +17,9 @@ import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-acc
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
-  private userAccessLevelFacade = inject(UserAccessLevelFacade);
   isVisible = false;
   userDetails: AuthorizationClaims;
-  hasExtendedAccess: boolean;
+  hasExtendedAccess$: Observable<boolean>;
   userEmail: string = '';
   emailTooltip: boolean = false;
 
@@ -41,16 +40,12 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private popupControlService: PopupControlService,
-    private tokenParserService: TokenParserService
+    private tokenParserService: TokenParserService,
+    private userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {
-
-    this.userAccessLevelFacade.hasExtendedAccess$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(value => {
-        this.hasExtendedAccess = value;
-      });
+    this.hasExtendedAccess$ = this.userAccessLevelFacade.hasExtendedAccess$;
 
     this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
       this.userEmail = email;
