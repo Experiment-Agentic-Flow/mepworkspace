@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
@@ -172,6 +173,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

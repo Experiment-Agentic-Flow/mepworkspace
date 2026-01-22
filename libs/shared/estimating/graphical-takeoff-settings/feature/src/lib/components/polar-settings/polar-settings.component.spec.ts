@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -35,7 +35,9 @@ describe('PolarSettingsComponent', () => {
         }),
       ],
       declarations: [PolarSettingsComponent],
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, { provide: TranslocoService }],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, { provide: TranslocoService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

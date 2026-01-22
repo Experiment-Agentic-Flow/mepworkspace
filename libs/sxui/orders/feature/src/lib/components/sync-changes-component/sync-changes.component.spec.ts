@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SyncChangesComponent } from './sync-changes.component';
 
@@ -19,6 +20,9 @@ describe('SyncChangesComponent', () => {
         })
       ],
       declarations: [SyncChangesComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

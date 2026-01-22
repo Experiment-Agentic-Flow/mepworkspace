@@ -4,7 +4,7 @@ import { CopyEstimateComponent } from './copy-estimate.component';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY } from 'rxjs';
-import { ElementRef, signal } from '@angular/core';
+import { ElementRef, signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
@@ -58,6 +58,7 @@ describe('CopyEstimateComponent', () => {
       providers: [
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -9,6 +9,7 @@ import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class ProductPopupActionsComponent {
   @Input() hasExtendedAccess: boolean;
+  @Input() isAuthenticatedWithTIDButNoLicense: boolean;
   @Input() isDownloading: boolean;
   @Input() downloadProgressPercent: number;
   @Input() isDownloadingSingleFile: boolean;

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Annotation, AnnotationGroup, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { RepeatSearchTarget, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
@@ -67,6 +68,7 @@ describe('AutocountRepeatSearchComponent', () => {
           provide: PatternUtils,
           useValue: patternUtils,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

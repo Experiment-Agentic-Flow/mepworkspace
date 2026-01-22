@@ -1,5 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -106,6 +106,7 @@ describe('DrawingsListPanelComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
         { provide: DrawingsApi, useValue: drawingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

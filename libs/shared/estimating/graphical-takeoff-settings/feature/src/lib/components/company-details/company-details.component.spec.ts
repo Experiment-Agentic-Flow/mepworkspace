@@ -4,7 +4,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Signal, signal } from '@angular/core';
+import { Signal, signal, provideZoneChangeDetection } from '@angular/core';
 import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -71,6 +71,7 @@ describe('CompanyDetailsComponent', () => {
       providers: [
         { provide: TranslocoService },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

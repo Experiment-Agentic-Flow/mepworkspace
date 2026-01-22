@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -27,6 +28,9 @@ describe('SettingsToolbarComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [SettingsToolbarComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

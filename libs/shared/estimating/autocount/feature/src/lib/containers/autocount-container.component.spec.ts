@@ -1,4 +1,4 @@
-import { Component, signal, TemplateRef } from '@angular/core';
+import { Component, signal, TemplateRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -129,6 +129,7 @@ describe('AutoCountContainerComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -41,6 +41,7 @@
         <div class="selected-replacement-assembly-section">
           <mep-takeoff-selected-replacement-assembly-grid
             [selectedReplacementAssembly]="selectedReplacementAssembly$ | async"
+            [originalAssemblyLengthAndCount]="originalAssemblyLengthAndCount"
           >
           </mep-takeoff-selected-replacement-assembly-grid>
         </div>
@@ -67,7 +68,12 @@
                 <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
               }
               @case (toolbarOptions.Favorites) {
-                <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
+                <mep-content-search
+                  class="favorites-search-grid"
+                  [options]="contentSearchOptions"
+                  (searchReady)="onContentSearchReady($event)"
+                >
+                </mep-content-search>
               }
               @case (toolbarOptions.EstimateAssemblies) {
                 <mep-estimate-assemblies-takeoff-grid

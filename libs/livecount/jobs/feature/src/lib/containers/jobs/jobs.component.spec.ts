@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -119,6 +119,7 @@ describe('JobsComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(JobsComponent, {

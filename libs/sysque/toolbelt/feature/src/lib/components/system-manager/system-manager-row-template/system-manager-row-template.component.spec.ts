@@ -9,7 +9,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SystemManagerRowComponent', () => {
   let component: SystemManagerRowTemplateComponent;
@@ -19,7 +19,10 @@ describe('SystemManagerRowComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SystemManagerRowTemplateComponent],
       imports: [CommonModule, FormsModule, SysqueContextMenuModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

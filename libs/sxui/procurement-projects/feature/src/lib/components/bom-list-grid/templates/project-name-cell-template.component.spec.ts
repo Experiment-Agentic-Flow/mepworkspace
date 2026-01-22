@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { ProjectNameCellTemplateComponent } from "./project-name-cell-template.component";
 import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
@@ -46,7 +46,8 @@ describe('ProjectNameCellTemplateComponent', () => {
         providers: [
           { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        ],
+        provideZoneChangeDetection()
+      ],
         declarations: [ProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent]
       }).compileComponents();
     })

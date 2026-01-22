@@ -6,7 +6,7 @@ import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/search/model';
 import { take } from 'rxjs/operators';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { StateService } from '../../application-services/state.service';
 
@@ -82,7 +82,8 @@ describe('AddItemToBomDialogComponent', () => {
       ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

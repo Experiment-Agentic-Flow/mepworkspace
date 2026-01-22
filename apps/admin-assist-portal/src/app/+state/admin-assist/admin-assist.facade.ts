@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
 import { adminAssistQuery } from "./admin-assist.selector";
 import { AdminAssistState } from "./admin-assist.reducer";
-import { AdminAssistActionTypes, LoadDistributorSummary, SearchDistributorBranches } from "./admin-assist.actions";
+import { AdminAssistActionTypes, LoadDistributorSummary, ResetSearchResultsCache, SearchDistributorBranches } from "./admin-assist.actions";
 import { Actions, ofType } from "@ngrx/effects";
 import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
 
@@ -11,11 +11,16 @@ import { SearchDistributorBranches as SearchDistributorBranchesRequest } from ".
 })
 export class AdminAssistFacade {
   distributorSummary$ = this.store.select(adminAssistQuery.getDistributorSummary);
+  companySearchRequest$ = this.store.select(adminAssistQuery.getCompanySearchRequest);
   companySearchResults$ = this.store.select(adminAssistQuery.getCompanySearchResults);
   isLoadDistributorSummaryFailure$ = this.actions$.pipe(ofType(AdminAssistActionTypes.LoadDistributorSummaryFailure));
   isSearchDistributorBranchesFailure$ = this.actions$.pipe(ofType(AdminAssistActionTypes.SearchDistributorBranchesFailure));
 
   constructor(private store: Store<{ state: AdminAssistState }>, private actions$: Actions) {}
+
+  resetSearchResultsCache() {
+    this.store.dispatch(new ResetSearchResultsCache());
+  }
 
   getDistributorSummary() {
     this.store.dispatch(new LoadDistributorSummary());

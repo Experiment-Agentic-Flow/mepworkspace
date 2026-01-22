@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -26,6 +27,9 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [AutoRenameResultEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
