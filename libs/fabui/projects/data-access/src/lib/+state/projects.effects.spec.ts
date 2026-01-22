@@ -3,11 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
 import { Action } from '@ngrx/store';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
+import enUS from '../assets/i18n/en-US.json';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -18,6 +21,7 @@ describe('ProjectsEffects', () => {
     deleteProject: jest.Mock;
   };
   let toastService: { success: jest.Mock; error: jest.Mock };
+  let translocoService: TranslocoService;
 
   beforeEach(() => {
     actions$ = new ReplaySubject<Action>(1);
@@ -34,6 +38,15 @@ describe('ProjectsEffects', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': { 'projects-data-access': enUS } },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [
         ProjectsEffects,
         provideMockActions(() => actions$),
@@ -42,6 +55,7 @@ describe('ProjectsEffects', () => {
       ],
     });
 
+    translocoService = TestBed.inject(TranslocoService);
     effects = TestBed.inject(ProjectsEffects);
   });
 
@@ -121,7 +135,8 @@ describe('ProjectsEffects', () => {
     const result = await resultPromise;
 
     expect(result).toEqual(ProjectsActions.createProjectSuccess({ project }));
-    expect(toastService.success).toHaveBeenCalledWith('Project created successfully');
+    // In test environment, translocoService.translate returns the key
+    expect(toastService.success).toHaveBeenCalledWith('projects-data-access.success.projectCreated');
   });
 
   it('should dispatch createProjectFailure and toast error', async () => {
@@ -145,7 +160,8 @@ describe('ProjectsEffects', () => {
     const result = await resultPromise;
 
     expect(result).toEqual(ProjectsActions.deleteProjectSuccess({ project: { ...project } }));
-    expect(toastService.success).toHaveBeenCalledWith('Project deleted successfully');
+    // In test environment, translocoService.translate returns the key
+    expect(toastService.success).toHaveBeenCalledWith('projects-data-access.success.projectDeleted');
   });
 
   it('should dispatch deleteProjectFailure and toast error', async () => {
