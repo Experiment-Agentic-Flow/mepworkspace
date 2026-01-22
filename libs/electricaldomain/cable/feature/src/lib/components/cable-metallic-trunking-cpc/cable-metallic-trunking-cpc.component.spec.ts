@@ -4,7 +4,7 @@ import { CableMetallicTrunkingCpcComponent } from './cable-metallic-trunking-cpc
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableMetallicTrunkingCpcComponent', () => {
   let component: CableMetallicTrunkingCpcComponent;
@@ -22,7 +22,9 @@ describe('CableMetallicTrunkingCpcComponent', () => {
       imports: [CableMetallicTrunkingCpcComponent,
         TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})	
       ],
-      providers: [{provide:CableFacade, useValue: cableFacade}]
+      providers: [{provide:CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableMetallicTrunkingCpcComponent);
     component = fixture.componentInstance;

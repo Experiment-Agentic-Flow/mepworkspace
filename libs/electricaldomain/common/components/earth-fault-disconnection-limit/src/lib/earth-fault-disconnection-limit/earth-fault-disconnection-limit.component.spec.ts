@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EarthFaultDisconnectionLimitComponent } from './earth-fault-disconnection-limit.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -14,6 +15,9 @@ describe('EarthFaultDisconnectionLimitComponent', () => {
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EarthFaultDisconnectionLimitComponent);

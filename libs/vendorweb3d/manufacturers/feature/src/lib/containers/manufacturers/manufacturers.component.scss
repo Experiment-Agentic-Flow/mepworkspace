@@ -36,6 +36,12 @@
   padding: 10px;
   margin-left: 60px;
   margin-bottom: 60px;
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
 }
 
 .toolbar-container {

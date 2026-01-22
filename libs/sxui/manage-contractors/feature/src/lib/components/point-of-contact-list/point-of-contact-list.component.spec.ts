@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { PointOfContactListComponent } from './point-of-contact-list.component';
 
 describe('PointOfContactListComponent', () => {
@@ -24,7 +25,10 @@ describe('PointOfContactListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PointOfContactListComponent]
+      declarations: [PointOfContactListComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
       .compileComponents();
 

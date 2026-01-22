@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManufacturerTileComponent } from './manufacturer-tile.component';
 import { RouterModule } from '@angular/router';
 import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -17,7 +18,9 @@ describe('ManufacturerTileComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ManufacturerTileComponent, ImageFallbackDirective],
       imports: [RouterModule.forRoot([])],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturerTileComponent);

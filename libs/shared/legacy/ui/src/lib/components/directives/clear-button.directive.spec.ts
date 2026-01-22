@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ClearButtonDirective } from './clear-button.directive';
@@ -41,6 +41,9 @@ describe('ClearButtonDirective', () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
       declarations: [TestClearButtonComponent, TestClearButtonOnTextAreaComponent, ClearButtonDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

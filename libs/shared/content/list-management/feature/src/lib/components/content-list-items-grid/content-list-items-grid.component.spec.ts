@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -124,6 +124,7 @@ describe('ContentListItemsGridComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(ContentListItemsGridComponent, {

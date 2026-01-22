@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HasAnnotationsCellTemplateComponent } from './has-annotations-cell-template.component';
 
@@ -9,6 +10,9 @@ describe('hasAnnotationsCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [HasAnnotationsCellTemplateComponent, DxTemplateTestDoubleDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

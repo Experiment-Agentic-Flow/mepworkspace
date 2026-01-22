@@ -39,7 +39,7 @@ export class SupportComponent implements OnInit {
 
   ngOnInit() {
     this.subscribeToRouteFolderPopup();
-    this.subscribeToProductSuggestions();
+    //this.subscribeToProductSuggestions();
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -29,7 +30,9 @@ describe('LinkEstimateWithoutProjectComponent', () => {
         MockComponent(SetProjectComponent),
       ],
 
-      providers: [{ provide: TranslocoService }],
+      providers: [{ provide: TranslocoService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -25,6 +26,9 @@ describe('ItemDescriptionComponent', () => {
         ReactiveFormsModule,
       ],
       declarations: [ItemDescriptionComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

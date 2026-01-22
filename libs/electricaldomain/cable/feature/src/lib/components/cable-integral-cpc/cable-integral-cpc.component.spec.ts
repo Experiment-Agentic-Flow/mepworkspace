@@ -4,7 +4,7 @@ import { CableIntegralCpcComponent } from './cable-integral-cpc.component';
 import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableIntegralCpcComponent', () => {
   let component: CableIntegralCpcComponent;
@@ -23,7 +23,9 @@ describe('CableIntegralCpcComponent', () => {
       imports: [CableIntegralCpcComponent,
         TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})	
       ],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableIntegralCpcComponent);
     component = fixture.componentInstance;

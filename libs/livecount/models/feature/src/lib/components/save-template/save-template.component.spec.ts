@@ -4,7 +4,7 @@ import { DialogRef } from '@ngneat/dialog';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SaveTemplateComponent', () => {
   let component: SaveTemplateComponent;
@@ -19,7 +19,9 @@ describe('SaveTemplateComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SaveTemplateComponent],
       imports: [CommonModule, FormsModule],
-      providers: [{ provide: DialogRef, useValue: dialogRefSpy }],
+      providers: [{ provide: DialogRef, useValue: dialogRefSpy },
+        provideZoneChangeDetection()
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });

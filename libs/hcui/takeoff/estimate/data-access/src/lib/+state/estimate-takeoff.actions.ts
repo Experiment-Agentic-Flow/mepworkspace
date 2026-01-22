@@ -125,6 +125,18 @@ export const replaceEstimateLineItem = createAction(
 
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
 
+export const replaceAssembly = createAction(
+  '[EstimateTakeoff] Replace Assembly',
+  props<{
+    estimateId: string;
+    assemblyToReplace: EstimateLineItem;
+    selectedReplacementAssembly: EstimateLineItem;
+    isReplaceAllEnabled: boolean;
+  }>()
+);
+
+export const replaceAssemblySuccess = createAction('[EstimateTakeoff] Replace Assembly Success');
+
 export const linkAnnotation = createAction(
   '[EstimateTakeoff] Link Annotation',
   props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
@@ -168,6 +180,8 @@ const estimateTakeoffActions = union({
   saveTakeoffError,
   replaceEstimateLineItem,
   replaceEstimateLineItemSuccess,
+  replaceAssembly,
+  replaceAssemblySuccess,
   setIsLineItemDescriptionUniqueError,
   updateLineItemsQuantities,
   editAssembly,

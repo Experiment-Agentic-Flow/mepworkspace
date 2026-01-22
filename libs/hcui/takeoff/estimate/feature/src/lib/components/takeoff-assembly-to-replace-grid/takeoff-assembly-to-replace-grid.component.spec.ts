@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TakeoffAssemblyToReplaceGridComponent } from './takeoff-assembly-to-replace-grid.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -42,6 +43,7 @@ describe('TakeoffAssemblyToReplaceGridComponent', () => {
       ],
       providers: [
         { provide: TakeoffAssemblyToReplaceGridConfig, useFactory: () => gridConfigStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffAssemblyToReplaceGridComponent, {

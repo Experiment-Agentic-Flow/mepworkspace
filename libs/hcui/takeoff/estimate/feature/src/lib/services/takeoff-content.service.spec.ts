@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   AssemblyType,
+  CalculationBaseType,
   Catalog,
   ContentItem,
   ContentItemSize,
@@ -17,7 +18,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ContentProviderFactory } from './content-provider.factory';
 
 describe('TakeoffContentService', () => {
-
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
@@ -35,7 +35,7 @@ describe('TakeoffContentService', () => {
     });
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       setSelectedLineItem: jest.fn(),
-      setAvailableLineItemSizes: jest.fn()
+      setAvailableLineItemSizes: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -214,7 +214,8 @@ describe('TakeoffContentService', () => {
           laborType: LaborUnits.TrimbleLabor,
           itemProps: {
             upc: 'item-upc',
-          }
+            tsi: 'item-tsi',
+          },
         } as ContentItem;
       };
 
@@ -242,6 +243,7 @@ describe('TakeoffContentService', () => {
                 color: 'color',
                 finish: 'finish',
                 upc: 'item-upc',
+                tsi: 'item-tsi',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',
@@ -282,7 +284,7 @@ describe('TakeoffContentService', () => {
                   ...getMockContentItem(),
                   quantity: 0,
                   catalog: Catalog.Assemblies,
-                  children: [{ ...getMockContentItem() }],
+                  children: [{ ...getMockContentItem(), assemblyItemCalculationBase: CalculationBaseType.Length }],
                 });
               },
             },
@@ -319,6 +321,7 @@ describe('TakeoffContentService', () => {
                   assemblyProperties: {
                     itemFrequency: getMockContentItem().assemblyItemFrequency,
                     itemQuantity: 1,
+                    calculationBase: CalculationBaseType.Length,
                   },
                   priceOrigin: PriceOrigin.CompanyDiscounted,
                   discountMultiplier: 0.5,
@@ -533,10 +536,7 @@ describe('TakeoffContentService', () => {
           getContentDetails() {
             return of({
               assemblyType: AssemblyType.Count,
-              children: [
-                { id: 'child-1' },
-                { id: 'child-2' },
-              ],
+              children: [{ id: 'child-1' }, { id: 'child-2' }],
             });
           },
         },

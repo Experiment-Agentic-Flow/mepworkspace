@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoriesListComponent } from './categories-list.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
   categoriesLinkIcon,
   categoriesLinkText,
@@ -16,6 +16,9 @@ describe('CategoriesListComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CategoriesListComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoriesListComponent);

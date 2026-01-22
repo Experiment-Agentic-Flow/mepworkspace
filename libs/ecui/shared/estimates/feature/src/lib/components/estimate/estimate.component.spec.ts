@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -403,7 +404,8 @@ export async function estCompBeforeEachAsync() {
       LabEqTradeServiceStub.provide(),
       CrewServiceStub.provide(),
       RateTableServiceStub.provide(),
-    ],
+        provideZoneChangeDetection()
+      ],
   }).compileComponents();
 }
 
@@ -1449,6 +1451,7 @@ describe('EstimateComponent', () => {
     });
 
     it('should return true for item with labor cost ', () => {
+      component.featureEnableRateTables = true;
       const estimate = new Estimate('labor-estimate');
       const costType = new CostType(estimate, 'labor-type', 'Labor Type', 'LAB');
       costType.costCategory = CostCategory.Labor;
@@ -1470,6 +1473,32 @@ describe('EstimateComponent', () => {
 
       expect(result.isChoosableColumn).toBeTrue();
       expect(result.canOpenChooser).toBeTrue();
+      expect(result.isReadOnly).toBeFalse();
+    });
+
+    it('should return false for labor cost when rate tables disabled', () => {
+      component.featureEnableRateTables = false;
+      const estimate = new Estimate('labor-disabled-estimate');
+      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB');
+      costType.costCategory = CostCategory.Labor;
+      estimate.costTypes.add(costType);
+
+      const estimateItem = new EstimateItem(estimate, 'labor-disabled-item');
+      const costItem = new CostItem(estimate, 'labor-disabled-cost');
+      costItem.costType = costType;
+      costItem.costTypeId = costType.id;
+      costItem.costCategory = costType.costCategory;
+      costItem.code = 'LABOR-DISABLED-CODE';
+      costItem.estimateItem = estimateItem;
+      costItem.itemId = estimateItem.id;
+      costType.costItems.add(costItem);
+      estimateItem.costItemsByCode[costType.code] = costItem;
+
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
+      const result = component.isChoosable(estimateItem, fieldName);
+
+      expect(result.isChoosableColumn).toBeFalse();
+      expect(result.canOpenChooser).toBeFalse();
       expect(result.isReadOnly).toBeFalse();
     });
   });
@@ -1805,6 +1834,49 @@ describe('EstimateComponent', () => {
 
     expect(spyHide).toHaveBeenCalled();
     expect(spyCancelClicked).toHaveBeenCalled();
+  });
+
+  describe('featureEnableRateTables gating', () => {
+    it('should load labor equipment data only when rate tables are enabled', () => {
+      component.estimateStatusBar = {} as any;
+      (component as any).customAutoCompleteEditor = {
+        setCostTypes: jasmine.createSpy('setCostTypes'),
+        setKeyQuantityTypes: jasmine.createSpy('setKeyQuantityTypes'),
+      };
+      const labEqAllData = {
+        databases: [],
+        trades: [],
+        crews: [],
+        rateTables: [],
+        rateTableMembers: [],
+      } as any;
+      const loadLabEqSpy = spyOn(component as any, 'loadLabEqIntoEstimate');
+
+      component.featureEnableRateTables = true;
+      (component as any).gotEstimateData([], [], [], [], undefined, [], [], labEqAllData);
+      expect(loadLabEqSpy).toHaveBeenCalledTimes(1);
+
+      loadLabEqSpy.calls.reset();
+      component.featureEnableRateTables = false;
+      (component as any).gotEstimateData([], [], [], [], undefined, [], [], labEqAllData);
+      expect(loadLabEqSpy).not.toHaveBeenCalled();
+    });
+
+    it('should include chooseCrew modal when rate tables are enabled', () => {
+      component.modalAdapters = [];
+      component.featureEnableRateTables = true;
+      component.ngAfterViewInit();
+      const chooseCrewAdapter = component.modalAdapters.find((adapter) => adapter.id === 'chooseCrew');
+      expect(chooseCrewAdapter).toBeDefined();
+    });
+
+    it('should skip chooseCrew modal when rate tables are disabled', () => {
+      component.modalAdapters = [];
+      component.featureEnableRateTables = false;
+      component.ngAfterViewInit();
+      const chooseCrewAdapter = component.modalAdapters.find((adapter) => adapter.id === 'chooseCrew');
+      expect(chooseCrewAdapter).toBeUndefined();
+    });
   });
 
   describe('takeoffCalculatorService', () => {

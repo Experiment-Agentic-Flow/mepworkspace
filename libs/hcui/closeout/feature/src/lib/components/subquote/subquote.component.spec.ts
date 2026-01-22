@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
@@ -34,6 +35,9 @@ describe('SubquoteComponent', () => {
       ],
 
       declarations: [SubquoteComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SubquoteComponent);

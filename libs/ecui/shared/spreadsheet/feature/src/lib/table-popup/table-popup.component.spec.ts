@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 
 import { TablePopupComponent } from './table-popup.component';
@@ -10,7 +11,10 @@ describe('TablePopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TablePopupComponent]
+      imports: [TablePopupComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

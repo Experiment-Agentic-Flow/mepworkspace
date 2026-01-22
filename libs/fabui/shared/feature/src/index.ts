@@ -6,3 +6,4 @@ export * from './lib/components/tag-badge/label-badge.component';
 export * from './lib/components/tag-badge/project-tag-badge.component';
 
 export * from './lib/components/side-panel-header/side-panel-header.component';
+export * from './lib/components/api-errors/api-errors.component';

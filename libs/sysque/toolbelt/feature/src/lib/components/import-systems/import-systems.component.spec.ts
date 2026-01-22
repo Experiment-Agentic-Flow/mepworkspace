@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MockComponent } from 'ng-mocks';
 import { DxButtonModule, DxTooltipComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
@@ -43,7 +43,9 @@ describe('ImportSystemsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ImportSystemsComponent, MockComponent(DxTooltipComponent)],
       imports: [CommonModule, FormsModule, AlertModule, SysqueFrameModule, DxButtonModule],
-      providers: [{ provide: IMPORT_SYSTEMS_FACADE_TOKEN, useValue: facade }],
+      providers: [{ provide: IMPORT_SYSTEMS_FACADE_TOKEN, useValue: facade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 

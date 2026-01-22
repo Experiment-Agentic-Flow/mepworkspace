@@ -5,7 +5,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { DistributionboardVoltagedropreserveComponent } from './distributionboard-voltagedropreserve.component';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardVoltagedropreserveComponent', () => {
   let component: DistributionboardVoltagedropreserveComponent;
@@ -144,7 +144,8 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
       ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
-         provideMockStore()
+         provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 
