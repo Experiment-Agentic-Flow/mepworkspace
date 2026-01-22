@@ -65,6 +65,18 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(updatedState.isEstimateItemReplaced).toEqual(false);
     });
+
+     it('should set isAssemblyReplaced to false ', () => {
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAssemblyReplaced: true,
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isAssemblyReplaced).toEqual(false);
+    });
   });
 
   describe('line item create success', () => {
