@@ -4,7 +4,7 @@ import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 
 describe('SupplySpecificPhaseComponent', () => {
@@ -27,7 +27,9 @@ describe('SupplySpecificPhaseComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),],
-      providers: [{ provide: SupplyFacade, useValue: supplyFacade }]
+      providers: [{ provide: SupplyFacade, useValue: supplyFacade },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplySpecificPhaseComponent);

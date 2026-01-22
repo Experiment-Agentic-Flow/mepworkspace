@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -30,6 +31,7 @@ describe('AppMenuComponent', () => {
       providers: [
         { provide: Router, useValue: router },
         { provide: NavigationFacade, useValue: navigationFacade },
+        provideZoneChangeDetection()
       ],
       declarations: [AppMenuComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
     }).compileComponents();

@@ -43,4 +43,10 @@ describe('ManufacturersFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(ManufacturersActions.loadManufacturers(props));
   });
+
+  it('resetState should dispatch resetState action', () => {
+    manufacturersFacade.resetState();
+
+    expect(store.dispatch).toHaveBeenCalledWith(ManufacturersActions.resetState());
+  });
 });

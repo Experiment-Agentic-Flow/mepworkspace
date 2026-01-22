@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HomePageBannerComponent } from './home-page-banner.component';
 
 describe('HomePageBannerComponent', () => {
@@ -9,7 +10,9 @@ describe('HomePageBannerComponent', () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [HomePageBannerComponent],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

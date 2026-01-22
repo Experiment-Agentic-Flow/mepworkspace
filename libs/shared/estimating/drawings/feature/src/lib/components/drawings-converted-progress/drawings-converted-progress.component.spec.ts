@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -20,7 +21,9 @@ describe('DrawingsConvertedProgressComponent', () => {
           },
         }),
       ],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

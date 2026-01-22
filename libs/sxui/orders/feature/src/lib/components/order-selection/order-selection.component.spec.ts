@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
@@ -34,7 +35,8 @@ describe('OrderSelectionComponent', () => {
         declarations: [OrderSelectionComponent],
         providers: [
             { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        ],
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
 
       fixture = TestBed.createComponent(OrderSelectionComponent);

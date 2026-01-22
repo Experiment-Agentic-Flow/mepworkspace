@@ -6,7 +6,7 @@ import { CableEntity, CableFacade, ViewCable } from '@hcworkspace/electricaldoma
 import { provideMockStore } from '@ngrx/store/testing';
 import { EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableConnectionComponent', () => {
   let component: CableConnectionComponent;
@@ -51,7 +51,9 @@ describe('CableConnectionComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
         })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }, provideMockStore<CableEntity>({})]
+      providers: [{ provide: CableFacade, useValue: cableFacade }, provideMockStore<CableEntity>({}),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableConnectionComponent);

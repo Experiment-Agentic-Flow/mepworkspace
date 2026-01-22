@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
@@ -81,6 +82,7 @@ describe('ProjectDetailsComponent', () => {
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -3,7 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ExportButtonComponent } from './export-button.component';
 import { DxDropDownButtonModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ExportButtonComponent', () => {
   let component: ExportButtonComponent;
@@ -43,7 +43,8 @@ describe('ExportButtonComponent', () => {
       imports: [DxDropDownButtonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -29,6 +29,8 @@ export class ManufacturersComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
+  pageNumber$: Observable<number>;
+  totalPages$: Observable<number>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isProductPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
@@ -39,9 +41,10 @@ export class ManufacturersComponent implements OnInit {
   isDownloadInProgressPopupVisible$: Observable<boolean>;
   redirectLink = '/search';
   manufacturersPageNum = 1;
-  manufacturersPageSize = 100;
+  manufacturersPageSize = 60;
   routePopupData: PopupState;
   productSuggestions: string[] = [];
+  currentPage = 1;
 
   constructor(
     private router: Router,
@@ -51,13 +54,17 @@ export class ManufacturersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.manufacturersFacade.resetState();
+
     this.subscribeToRouteFolderPopup();
-    this.subscribeToProductSuggestions();
+    //this.subscribeToProductSuggestions();
 
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 
     this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
     this.areManufacturersLoading$ = this.manufacturersFacade.areManufacturersLoading$;
+    this.pageNumber$ = this.manufacturersFacade.manufacturersPageNumber$;
+    this.totalPages$ = this.manufacturersFacade.manufacturersTotalPages$;
 
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
@@ -91,6 +98,18 @@ export class ManufacturersComponent implements OnInit {
     });
   }
 
+  onPageChange(event: CustomEvent): void {
+    const newPage = event.detail;
+    
+    // Prevent duplicate calls if page hasn't changed
+    if (newPage === this.currentPage) {
+      return;
+    }
+    
+    this.currentPage = newPage;
+    this.manufacturersFacade.loadManufacturersData(newPage, this.manufacturersPageSize);
+  }
+
   findProductSuggestions(searchQuery: string): void {
     this.searchFacade.loadProductSuggestions(searchQuery.trim());
   }
@@ -101,5 +120,6 @@ export class ManufacturersComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }

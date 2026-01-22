@@ -386,10 +386,13 @@ export class QuantityTakeoffManagerEffects {
   ): Observable<boolean> {
     const propertyValue = itemToUpdate[propertyName];
     const rawValue = this.extractPrimitiveValue(propertyValue);
-    const serializedValue = typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue);
+    
+    const serializedValue = rawValue === null 
+      ? null 
+      : (typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue));
 
     // 3D model changeset API expects string representation
-    // Numbers are JSON.stringified, strings are passed as-is
+    // Numbers are JSON.stringified, strings are passed as-is, null remains null
     const changeSetRequest: ChangeSetUpdateRequest = {
       id: itemToUpdate.id,
       estimateId: itemToUpdate.estimateId,

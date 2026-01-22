@@ -1,11 +1,16 @@
-@let cgSettings = {
-    calcValue: (calculatedCg$ | async) ?? null, 
+<ng-container *ngIf="{calcValue: (calculatedCg$ | async) ?? null, 
     overrideCg: (overrideCg$ | async) ?? null, 
     overrideCgOpts : (overrideCgOpts$ | async) ?? null,
     shouldOverrideCg: (shouldOverrideCg$ | async) ?? null,
     shouldOverrideCgOpts: (shouldOverrideCgOpts$ | async) ?? null
-};
-@if (cgSettings.overrideCgOpts && cgSettings.shouldOverrideCgOpts) {
+}  as cgSettings">
+
+    <ng-container *ngIf="cgSettings.calcValue !== null &&
+                         cgSettings.overrideCg !== null && 
+                         cgSettings.overrideCgOpts && 
+                         cgSettings.shouldOverrideCg !== null &&
+                         cgSettings.shouldOverrideCgOpts;
+                         else handleCaseOfMissingData">
 <div class="grp-arrangement-container derating-block">
     <div class="modus-text-input cable-temp-label-inputtext-container input-text">
         <div class="label-container override-label-container">
@@ -29,18 +34,17 @@
                         type="number" 
                         maxlength="10" 
                         #cgModel="ngModel"
-                        [(ngModel)]="cgSettings.overrideCg"
+                        [(ngModel)]="overrideCg"
                         (input)="onOverrideCgEditing(cgModel, cgSettings.overrideCgOpts)"
                         (change)="onOverrideCgEditComplete(cgModel.value, cgSettings.overrideCgOpts)" 
                         />
                 </div>
-                @if (!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)) {
-                    <label class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+               <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)"
+                        class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
                         {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue | number,
                         max:cgSettings.overrideCgOpts.maxValue | number})}}
                     </label>
-                }
-            }
+                  }
             @else {
                 <div class="input-container medium cable-temp-input-text modus-text-input-custom">
                     <input id="cg" name="cg" type="number" readonly [value]="cgSettings.calcValue" />
@@ -49,7 +53,8 @@
         </div>
     </div>
 </div>
-}
-@else {<!-- one of the required objects is null or undefined -->
-    <!-- todo: display a message and disable the Apply button. -->
-}
+   </ng-container>
+    <ng-template #handleCaseOfMissingData>
+        <!-- todo: handle the case of missing data -->
+    </ng-template>    
+</ng-container>

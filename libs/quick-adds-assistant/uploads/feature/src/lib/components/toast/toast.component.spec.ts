@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ToastComponent } from './toast.component';
 import { ToastConfig, LinkMessage } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -9,6 +10,9 @@ describe('ToastComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ToastComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToastComponent);

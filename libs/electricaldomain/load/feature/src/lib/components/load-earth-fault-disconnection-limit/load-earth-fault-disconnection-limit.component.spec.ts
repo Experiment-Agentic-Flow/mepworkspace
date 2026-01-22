@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { LoadEarthFaultDisconnectionLimitComponent } from './load-earth-fault-disconnection-limit.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('LoadEarthFaultDisconnectionLimitComponent', () => {
   let component: LoadEarthFaultDisconnectionLimitComponent;
@@ -29,7 +29,9 @@ describe('LoadEarthFaultDisconnectionLimitComponent', () => {
             defaultLang: 'en',
           }
         })],
-      providers: [{provide: LoadFacade, useValue: loadFacadeStub}, provideMockStore()]
+      providers: [{provide: LoadFacade, useValue: loadFacadeStub}, provideMockStore(),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

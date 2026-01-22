@@ -4,6 +4,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { of } from 'rxjs';
 import { LoginOrchestrationStateService } from './login-orchestration-state.service';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
@@ -29,12 +30,19 @@ describe('LoginOrchestrationStateService', () => {
       }),
     };
 
+    const userAccessLevelFacadeStub: Partial<UserAccessLevelFacade> = {
+      hasExtendedAccess$: of(true),
+      hasUnlicensedTIDAccess$: of(false),
+      isAuthenticated$: of(true),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationStateService,
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: UserAccessLevelFacade, useFactory: () => userAccessLevelFacadeStub },
       ],
     });
   });
@@ -61,6 +69,7 @@ describe('LoginOrchestrationStateService', () => {
       expect(emits[0]).toEqual({ region: 'region', industry: 'industry' });
     });
   });
+
   describe('license$', () => {
     it('should provide the license', () => {
       const subject = TestBed.inject(LoginOrchestrationStateService);
@@ -72,6 +81,7 @@ describe('LoginOrchestrationStateService', () => {
         uuid: '111',
       });
     });
+
     describe('subscriptionIdSKU$', () => {
       it('should provide the subscriptionIdSKU', () => {
         const subject = TestBed.inject(LoginOrchestrationStateService);
@@ -79,6 +89,33 @@ describe('LoginOrchestrationStateService', () => {
         subject.subscriptionIdSKU$.subscribe((e) => emits.push(e));
         expect(emits[0]).toEqual('vendorweb3dSku');
       });
+    });
+  });
+
+  describe('hasExtendedAccess$', () => {
+    it('should provide the hasExtendedAccess$', () => {
+      const subject = TestBed.inject(LoginOrchestrationStateService);
+      const emits: boolean[] = [];
+      subject.hasExtendedAccess$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBe(true);
+    });
+  });
+
+  describe('hasUnlicensedTIDAccess$', () => {
+    it('should provide the hasUnlicensedTIDAccess$', () => {
+      const subject = TestBed.inject(LoginOrchestrationStateService);
+      const emits: boolean[] = [];
+      subject.hasUnlicensedTIDAccess$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBe(false);
+    });
+  });
+
+  describe('isAuthenticated$', () => {
+    it('should provide the isAuthenticated$', () => {
+      const subject = TestBed.inject(LoginOrchestrationStateService);
+      const emits: boolean[] = [];
+      subject.isAuthenticated$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toBe(true);
     });
   });
 });

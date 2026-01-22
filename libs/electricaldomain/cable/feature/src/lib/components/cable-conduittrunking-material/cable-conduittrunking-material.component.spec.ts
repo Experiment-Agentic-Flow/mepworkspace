@@ -4,7 +4,7 @@ import { CableConduittrunkingMaterialComponent } from './cable-conduittrunking-m
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableConduittrunkingMaterialComponent', () => {
   let component: CableConduittrunkingMaterialComponent;
@@ -24,7 +24,9 @@ describe('CableConduittrunkingMaterialComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CableConduittrunkingMaterialComponent, TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
     

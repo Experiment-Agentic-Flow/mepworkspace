@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SelectModelItemTypesComponent } from './select-model-item-types.component';
 import { ItemType, ItemTypeGroup, ItemTypeCategory } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -75,7 +76,8 @@ describe('SelectModelItemTypesComponent', () => {
         providers: [
           { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
           { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
-        ],
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
 
       quantityTakeoffService = TestBed.inject(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
