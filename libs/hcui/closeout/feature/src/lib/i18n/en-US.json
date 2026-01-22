@@ -78,6 +78,10 @@
       "generalExpenses": "General Expenses",
       "subContractors": "Sub-contractors",
       "quotes": "Quotes"
+    },
+    "wbsCostAllocation": {
+      "noCostSelectedPlaceholderTitle": "No Cost Selected",
+      "noCostSelectedPlaceholderMessage": "Select one or more rows to allocate costs to work breakdowns."
     }
   }
 }

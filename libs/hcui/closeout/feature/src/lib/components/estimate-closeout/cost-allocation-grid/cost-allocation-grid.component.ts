@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -21,9 +21,12 @@ import { CostAllocationItem } from './models/cost-allocation.models';
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule],
   providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
 })
-export class CostAllocationGridComponent implements OnInit, AfterViewInit {
+export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
+  @Output() selectionChanged = new EventEmitter<number>();
+  private observer: MutationObserver | null = null;
+  private messageElement: Element | null = null;
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -37,6 +40,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
+
+    // Add selection changed handler
+    this.gridOptions.onSelectionChanged = (e) => {
+      const selectedRows = e.selectedRowsData || [];
+      this.selectionChanged.emit(selectedRows.length);
+    };
+
     this.itemCountChanged.emit(mockData.length);
   }
 
@@ -45,16 +55,16 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     this.applyNavigationFilter();
 
     // Use MutationObserver to detect when infographic appears in DOM
-    const observer = new MutationObserver(() => {
+    this.observer = new MutationObserver(() => {
       const infographic = document.getElementById('noDataInfographic');
       if (infographic) {
-        observer.disconnect();
+        this.observer?.disconnect();
         setTimeout(() => this.addNoDataText(), 100);
       }
     });
 
     // Observe the document for changes
-    observer.observe(document.body, {
+    this.observer.observe(document.body, {
       childList: true,
       subtree: true,
     });
@@ -62,10 +72,21 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     // Fallback: try immediately in case it's already there
     setTimeout(() => {
       if (document.getElementById('noDataInfographic')) {
-        observer.disconnect();
+        this.observer?.disconnect();
         this.addNoDataText();
       }
     }, 200);
+  }
+
+  ngOnDestroy(): void {
+    // Clean up observer
+    this.observer?.disconnect();
+
+    // Clean up event listener and restore original message
+    if (this.messageElement) {
+      this.messageElement.removeEventListener('navigate', this.handleNavigate);
+      this.messageElement.innerHTML = '';
+    }
   }
 
   /* istanbul ignore next */
@@ -124,9 +145,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     return isEmptyMode ? [] : mockData;
   }
 
+  private handleNavigate = (e: any) => {
+    this.router.navigate([e.detail]);
+  };
+
   private addNoDataText(): void {
-    const messageElement = document.querySelector('#noDataInfographic .infographic-message');
-    if (!messageElement || messageElement.querySelector('a')) return;
+    this.messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!this.messageElement || this.messageElement.querySelector('a')) return;
 
     const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
     const createLink = (textKey: string, route: string) =>
@@ -139,8 +164,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
       `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-    messageElement.innerHTML = message;
-    messageElement.addEventListener('navigate', (e: any) => this.router.navigate([e.detail]));
+    this.messageElement.innerHTML = message;
+    this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
   private applyNavigationFilter(): void {

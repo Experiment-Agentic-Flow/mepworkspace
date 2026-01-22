@@ -23,6 +23,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
+      contentViewType$: of('default'),
     };
 
     TestBed.configureTestingModule({
@@ -87,6 +88,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'laborQuantity',
       'priceTotal',
       'laborTotal',
+      'componentProperties.priceCode',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4',

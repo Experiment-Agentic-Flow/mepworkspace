@@ -1,8 +1,13 @@
 /* You can add global styles to this file, and also import other style files */
+@import './styles/devextreme-overrides';
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
 :root {
   --modus-wc-font-family: "Open Sans","Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",sans-serif,;
+}
+
+.modus-wc-checkbox {
+  --chkbg: #0063A3;
 }
 
 .dx-overlay-content[role='tooltip'] {
