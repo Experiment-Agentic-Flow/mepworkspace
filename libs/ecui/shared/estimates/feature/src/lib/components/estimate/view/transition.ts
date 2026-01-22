@@ -550,7 +550,6 @@ export class Transition {
             this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, estimateItemTemplates, costTypes, wbsTypes);
             this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
             this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
-            // TODO in the future need to add additional per-estimate EstimateInfo fields
             
             if (estimate) {
                 estimate.setFieldInfosByTypeId(EstimateItem.typeId, this.allEstimateItemFields);

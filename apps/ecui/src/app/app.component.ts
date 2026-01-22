@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, HostListener, inject, OnInit, OnDestroy, Renderer2, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { cloneDeep } from 'lodash';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
@@ -400,7 +401,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
-        this.estimatesFacade.updateEstimate(estimate);
+        this.estimatesFacade.updateEstimate(cloneDeep(estimate));
         this.titleBarItem.set({ id: estimate.id, name: estimate.name });
       }
     });
