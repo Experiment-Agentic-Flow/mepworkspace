@@ -344,7 +344,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
-    
+
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({
@@ -839,17 +839,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     // Force text selection for editable numeric columns (Net Price, DM, Labor)
-    if (e.parentType === 'dataRow' && 
-        (e.dataField === this.columnDefinitions.netPrice.dataField ||
-         e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
-         e.dataField === this.columnDefinitions.labor.dataField)) {
-      
+    if (
+      e.parentType === 'dataRow' &&
+      (e.dataField === this.columnDefinitions.netPrice.dataField ||
+        e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
+        e.dataField === this.columnDefinitions.labor.dataField)
+    ) {
       const originalOnInitialized = e.editorOptions.onInitialized;
       e.editorOptions.onInitialized = (args) => {
         if (originalOnInitialized) {
           originalOnInitialized(args);
         }
-        
+
         const component = args.component;
         if (component) {
           requestAnimationFrame(() => {
@@ -968,29 +969,38 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         environmentInjector: this.environmentInjector,
       });
 
-      // Set input properties
-      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
+      const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
         this.mepGrid.dxGrid.instance.getSelectedRowsData(),
-        this.hasGraphicalTakeoff
+        this.hasGraphicalTakeoff,
+        this.isTypicalsEnabled()
       );
 
-      // Subscribe to output events
+      // Wire up custom component outputs for nested/child items
+      menuDefinition.forEach((menuItem) => {
+        if (menuItem.items && menuItem.items.length > 0) {
+          menuItem.items.forEach((subMenuItem) => {
+            if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
+              subMenuItem.customComponentOutputs = {
+                createNewTypical: () => this.openCreateTypicalsDialog(),
+              };
+            }
+          });
+        }
+      });
+
+      componentRef.instance.menuOptions = menuDefinition;
       componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
         this.handleContextMenuAction(action);
       });
-
-      // Detect changes to ensure the component renders correctly
       componentRef.changeDetectorRef.detectChanges();
-
-      // Return the component's DOM element
       const htmlElement = componentRef.location.nativeElement;
-
       e.items = [
         {
           // Use the rendered component as HTML content
           template: () => htmlElement,
         },
       ];
+      this.contextMenuComponentRef = componentRef;
     });
   }
 
@@ -1016,6 +1026,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         break;
       case 'changeBreakdowns':
         this.changeWorkBreakdowns();
+        break;
+      case 'addToTypical':
+        // Handled by custom component outputs
         break;
       default:
         console.error(`Unhandled context menu action: ${action}`);
