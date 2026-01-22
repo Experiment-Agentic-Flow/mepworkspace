@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ItemDescriptionCellTemplateComponent } from './item-description-cell-template.component';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -42,6 +42,9 @@ describe('ItemDescriptionCellTemplateComponent', () => {
           }),
         ],
         declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

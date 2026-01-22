@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, firstValueFrom, of, skip, Subject } from 'rxjs';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
   ProductsViewTypes,
   FILTERS_TEST_DATA_MOCK,
@@ -199,6 +199,7 @@ describe('SearchComponent', () => {
         { provide: ProductSelectionService, useValue: selectionServiceMock },
         { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

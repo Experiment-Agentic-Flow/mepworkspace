@@ -15,7 +15,10 @@ describe('SysqueTextButtonComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ SysqueTextButtonComponent, MockComponent(DxButtonComponent) ],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });
@@ -67,7 +70,7 @@ import { isDisabled } from './sysque-text-button-types';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxButtonComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('isDisabled', () => {
   it('should return true if isDisabled function returns true', () => {

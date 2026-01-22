@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectListFilterComponent } from './project-list-filter.component';
 import { TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 
@@ -27,6 +28,7 @@ describe('ProjectListFilterComponent', () => {
       providers: [
         { provide: TranslocoService, useValue: mockTranslocoService },
         { provide: TRANSLOCO_SCOPE, useValue: null },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

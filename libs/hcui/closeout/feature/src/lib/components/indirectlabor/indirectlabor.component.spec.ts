@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, IndirectLaborCrewItemModel, LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of, ReplaySubject } from 'rxjs';
@@ -53,6 +54,7 @@ describe('IndirectlaborComponent', () => {
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

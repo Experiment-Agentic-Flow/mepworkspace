@@ -3,7 +3,7 @@ import { CableSoilThermalResistivityUi } from './cable-soil-thermal-resistivity.
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions } from '../../../test-setup';
 
@@ -101,7 +101,9 @@ describe('CableSoilThermalResistivityUi', () => {
       imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers : [{provide: CableFacade, useValue: cableFacade}]
+      providers : [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableSoilThermalResistivityUi);

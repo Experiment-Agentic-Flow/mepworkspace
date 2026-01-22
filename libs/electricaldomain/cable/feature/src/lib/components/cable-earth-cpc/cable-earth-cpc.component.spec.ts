@@ -4,7 +4,7 @@ import { CableEarthCpcComponent } from './cable-earth-cpc.component';
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableEarthCpcComponent', () => {
   let component: CableEarthCpcComponent;
@@ -22,7 +22,9 @@ describe('CableEarthCpcComponent', () => {
       imports: [CableEarthCpcComponent,
         TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})		
       ],
-      providers: [{provide:CableFacade, useValue:cableFacade}]
+      providers: [{provide:CableFacade, useValue:cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableEarthCpcComponent);
     component = fixture.componentInstance;

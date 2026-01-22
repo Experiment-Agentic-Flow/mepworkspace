@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
@@ -97,6 +97,7 @@ describe('ItemLibraryContainerComponent', () => {
           provide: MepToastService,
           useFactory: () => toastService,
         },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })

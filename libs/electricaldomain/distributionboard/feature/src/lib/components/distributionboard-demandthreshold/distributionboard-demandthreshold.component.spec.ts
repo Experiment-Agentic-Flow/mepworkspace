@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { DistributionboardDemandthresholdComponent } from './distributionboard-demandthreshold.component';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardDemandthresholdComponent', () => {
   let component: DistributionboardDemandthresholdComponent;
@@ -143,7 +143,9 @@ describe('DistributionboardDemandthresholdComponent', () => {
           }
         })
       ],
-      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub }],
+      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardDemandthresholdComponent);

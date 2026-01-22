@@ -7,7 +7,7 @@ import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-n
 import { Urls } from '../../assets/constants/project.constants';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input, provideZoneChangeDetection } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
@@ -141,6 +141,7 @@ describe('PurchaseListsComponent', () => {
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ElementRef, useValue: elementRef },
         { provide: PopupControlService, useValue: mockPopupControlService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

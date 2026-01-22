@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ChooseCompanyComponent } from './choose-company.component';
 import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
 import { MockErrorService } from '../../../../../src/testing/mocks/mock-error.service';
@@ -30,7 +31,8 @@ describe('ChooseCompanyComponent', () => {
         { provide: ErrorService, useClass: MockErrorService },
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useValue: mockStateService  },
-        { provide: IdentityService, useClass: MockIdentityService}
+        { provide: IdentityService, useClass: MockIdentityService},
+        provideZoneChangeDetection()
       ],
       imports: [FormsModule, ReactiveFormsModule, TypeaheadModule.forRoot()]
     })

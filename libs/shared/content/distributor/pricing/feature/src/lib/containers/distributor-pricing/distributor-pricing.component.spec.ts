@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { NavigationStart, Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent, MockService } from 'ng-mocks';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -65,6 +65,7 @@ describe('DistributorPricingComponent', () => {
       providers: [
         { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },
         { provide: StateService, useFactory: () => mockStateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

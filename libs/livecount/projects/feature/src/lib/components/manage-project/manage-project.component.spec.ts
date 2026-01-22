@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -16,7 +17,9 @@ describe('ManageProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ManageProjectComponent],
-      providers: [{ provide: Router, useValue: router }],
+      providers: [{ provide: Router, useValue: router },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent } from 'ng-mocks';
 import { MyBomsComponent } from './my-boms.component';
 import { BomListGridComponent } from '../../components/bom-list-grid/bom-list-grid.component';
@@ -18,6 +19,7 @@ describe('MyBomsComponent', () => {
       declarations: [MyBomsComponent, MockComponent(BomListGridComponent)],
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

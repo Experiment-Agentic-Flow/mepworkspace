@@ -3,7 +3,7 @@ import { FileReplacementPopupComponent } from './file-replacement-popup.componen
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { ReplaceFilesPopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { BehaviorSubject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('FileReplacementPopupComponent', () => {
   let component: FileReplacementPopupComponent;
@@ -19,7 +19,9 @@ describe('FileReplacementPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [FileReplacementPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

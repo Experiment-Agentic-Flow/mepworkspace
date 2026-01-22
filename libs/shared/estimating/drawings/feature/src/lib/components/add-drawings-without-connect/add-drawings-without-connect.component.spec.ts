@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddDrawingsWithoutConnectComponent } from './add-drawings-without-connect.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('AddDrawingsWithoutConnectComponent', () => {
@@ -40,6 +40,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

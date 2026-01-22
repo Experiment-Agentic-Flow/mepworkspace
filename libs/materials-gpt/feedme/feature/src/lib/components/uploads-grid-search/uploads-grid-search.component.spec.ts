@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { UploadsGridSearchComponent } from './uploads-grid-search.component';
 
 describe('UploadsGridSearchComponent', () => {
@@ -8,6 +9,9 @@ describe('UploadsGridSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UploadsGridSearchComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(UploadsGridSearchComponent);
     component = fixture.componentInstance;

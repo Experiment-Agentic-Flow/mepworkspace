@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule  } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { AiSchedulesPreviewGridComponent } from './ai-schedules-preview-grid.component';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 
@@ -52,6 +52,7 @@ describe('AiSchedulesPreviewGridComponent', () => {
       providers: [
         { provide: AiSchedulesPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },
         { provide: SchedulesFacade, useValue: schedulesFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
