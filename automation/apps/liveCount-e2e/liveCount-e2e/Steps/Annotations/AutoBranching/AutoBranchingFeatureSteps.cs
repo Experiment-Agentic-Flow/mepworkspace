@@ -101,20 +101,13 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     [Then(@"the estimator should see the starting points connected to the end point with correct quantities")]
     public void ThenTheEstimatorShouldSeeTheStartingPointsConnectedToTheEndPointWithCorrectQuantities()
     {
-      // point in length connected to end point
       PointCoords[] selectCoords = { new(85, 145) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("0 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("22.94 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-      // manual count connected to end point
-      PointCoords[] selectCoords1 = { new(100, 235) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords1);
-      Assert.Equal("0 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("16.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("0 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("4 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("38.94 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
+
     #endregion Scenario: Connect multiple points to an end point from context menu list
 
     #region Scenario: Connect multiple points to an end point while not crossing avoidance area
@@ -136,20 +129,13 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     [Then(@"the estimator should see the route line not crossing the avoidance area and the starting points connected to the end point with correct quantities")]
     public void ThenTheEstimatorShouldSeeTheRouteLineNotCrossingTheAvoidanceAreaAndTheStartingPointsConnectedToTheEndPointWithCorrectQuantities()
     {
-      // point in length connected to end point
       PointCoords[] selectCoords = { new(130, 85) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("0 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("22.94 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-      // manual count connected to end point
-      PointCoords[] selectCoords1 = { new(125, 160) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords1);
-      Assert.Equal("0 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("20.27 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("0 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("43.21 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
+
     #endregion Scenario: Connect multiple points to an end point while not crossing avoidance area
 
     #region Scenario: Connect point to an end point while following defined pathway route
@@ -180,7 +166,6 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
       Assert.Equal("No", _autoBranchingPage.ReturnTextLinkedStatusField());
       Assert.Equal("38.14 ft", _autoBranchingPage.ReturnTextTotalLengthField());
     }
-
 
     #endregion Scenario: Connect point to an end point while following defined pathway route
 

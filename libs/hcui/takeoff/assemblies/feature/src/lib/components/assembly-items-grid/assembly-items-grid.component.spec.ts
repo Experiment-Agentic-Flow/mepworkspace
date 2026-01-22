@@ -9,13 +9,14 @@ import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { skip, take } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import {
   AssemblyItemsGridDefinition,
   CalculationBaseTypeCombination,
 } from './configuration/assembly-items-grid-column-definition';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
@@ -123,6 +124,58 @@ describe('AssemblyItemsGridComponent', () => {
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  describe('takeoffStarted$', () => {
+    it('should call initFromAssemblyType every time takeoffStarted$ emits', fakeAsync(() => {
+      const takeoffStartedSubject = new Subject<any>();
+      const assemblyTypeSubject = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
+
+      coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
+        takeoffStarted$: takeoffStartedSubject.asObservable(),
+        activeTakeoff$: of({} as any),
+        isMeasureLinked$: of(false),
+        contentLoadFailed$: of(false),
+      });
+
+      assemblyFacadeStub = MockService(AssemblyFacade, {
+        assemblyType$: assemblyTypeSubject.asObservable(),
+      });
+
+      TestBed.overrideProvider(CoreTakeoffFacade, { useValue: coreTakeoffFacadeStub });
+      TestBed.overrideProvider(AssemblyFacade, { useValue: assemblyFacadeStub });
+
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+
+      jest.spyOn(component, 'initFromAssemblyType');
+
+      // First emission
+      takeoffStartedSubject.next({ mode: TakeoffMode.Edit, isLinked: false });
+      flush();
+      expect(component.initFromAssemblyType).toHaveBeenCalledTimes(1);
+      expect(component.initFromAssemblyType).toHaveBeenCalledWith(AssemblyType.Count);
+      expect(component.isInEditMode).toBe(true);
+      expect(component.isInLinkingMode).toBe(false);
+
+      // Second emission with different assembly type
+      assemblyTypeSubject.next(AssemblyType.Length);
+      takeoffStartedSubject.next({ mode: TakeoffMode.Add, isLinked: true });
+      flush();
+      expect(component.initFromAssemblyType).toHaveBeenCalledTimes(2);
+      expect(component.initFromAssemblyType).toHaveBeenCalledWith(AssemblyType.Length);
+      expect(component.isInEditMode).toBe(false);
+      expect(component.isInLinkingMode).toBe(true);
+
+      // Third emission with yet another assembly type
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount);
+      takeoffStartedSubject.next({ mode: TakeoffMode.Edit, isLinked: false });
+      flush();
+      expect(component.initFromAssemblyType).toHaveBeenCalledTimes(3);
+      expect(component.initFromAssemblyType).toHaveBeenCalledWith(AssemblyType.LengthAndCount);
+      expect(component.isInEditMode).toBe(true);
+      expect(component.isInLinkingMode).toBe(false);
+    }));
   });
 
   describe('Delete icon clicked', () => {

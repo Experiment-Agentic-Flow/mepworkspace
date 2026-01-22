@@ -1,0 +1,83 @@
+<ng-container *transloco="let t; read: translationBaseSelector">
+  <mep-slider-panel
+    id="columnChooserPanel"
+    [canTrapFocus]="true"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="'382'"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [showMepBusy]="false"
+    (close)="onPanelCloseClicked()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('columnChooser.title') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent *ngIf="isOpen">
+      <div class="panel-container">
+        <div *ngFor="let section of sections; let i = index">
+          <mat-expansion-panel [expanded]="i === 0">
+            <mat-expansion-panel-header>
+              <mat-panel-title class="section-title">{{ section.title }}</mat-panel-title>
+            </mat-expansion-panel-header>
+          
+            <div *ngIf="!section.hideSelectAllOption" class="section-item-container">
+              <modus-wc-checkbox 
+                size="sm"
+                [label]="t('columnChooser.selectAll')" 
+                [value]="section.numberOfVisibleColumns === section.columns.length"
+                [indeterminate]="isSelectAllIndeterminate(section)"
+                (inputChange)="selectAll($event, section.id)">
+              </modus-wc-checkbox>
+            </div>
+          
+            <div [ngClass]="{'padding-left-20': !section.hideSelectAllOption}" cdkDropList [cdkDropListData]="section.columns" [cdkDropListDisabled]="!section.dragAndDropEnabled" (cdkDropListDropped)="drop($event)">
+              <div *ngFor="let column of section.columns" cdkDrag>
+                <div class="section-item-container">
+                  <ng-container *ngIf="showToolTip && section.id === '0'; else plainCheckbox">
+                    <modus-wc-tooltip [content]="t('columnChooser.warningMsg')" position="bottom">
+                      <ng-container *ngTemplateOutlet="checkbox"></ng-container>
+                    </modus-wc-tooltip>
+                  </ng-container>
+
+                  <ng-template #plainCheckbox>
+                    <ng-container *ngTemplateOutlet="checkbox"></ng-container>
+                  </ng-template>
+              
+                  <i *ngIf="section.dragAndDropEnabled" class="modus-icons margin-left-auto" aria-hidden="true" cdkDragHandle>drag_indicator</i>
+
+                  <ng-template #checkbox>
+                    <modus-wc-checkbox 
+                      size="sm"
+                      [label]="column.caption" 
+                      [value]="column.visible"
+                      (inputChange)="selectItem($event, section.id, column.name)">
+                    </modus-wc-checkbox>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+          </mat-expansion-panel>
+        </div>
+      </div>
+    </ng-template>
+  
+    <ng-template #panelFooter>
+      <modus-wc-button color="primary" shape="rectangle" size="sm" variant="borderless" (click)="onResetClick()">{{ t('columnChooser.resetBtn') }}</modus-wc-button>
+      <modus-wc-button color="primary" shape="rectangle" size="sm" variant="filled" (click)="onSubmitClick()">{{ t('columnChooser.submitBtn') }}</modus-wc-button>
+    </ng-template>
+  </mep-slider-panel>  
+
+  <mep-info-modal 
+    [title]="t('infoModal.title')" 
+    [subtitle]="t('infoModal.subtitle')" 
+    [primaryBtnText]="t('infoModal.confirmBtn')"
+    [openModalEvent]="openInfoModalEvent" 
+    (submitEvent)="onSubmitEvent()" 
+    (cancelEvent)="onCancelEvent()">
+  </mep-info-modal>
+</ng-container>

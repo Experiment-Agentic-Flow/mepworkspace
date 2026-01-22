@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, LOCALE_ID } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import {
   LoadEntity,
   LoadFacade,
@@ -15,12 +16,13 @@ import {
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { Observable, of, Subscription } from 'rxjs';
-import { loader } from '../../transloco.scope';
-import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { Observable, Subscription, of } from 'rxjs';
+import { loader } from '../../transloco.scope';
 
 defineCustomElements();
 @Component({
@@ -76,7 +78,8 @@ export class LoadComponent {
     private readonly store: Store<LoadEntity>,
     route: ActivatedRoute,
     translocoService: TranslocoService,
-    private applyService: ApplyStateService) {
+    private applyService: ApplyStateService,
+    private uiConfigReaderService : UiConfigReaderService) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
@@ -97,6 +100,10 @@ export class LoadComponent {
 
     this.loadFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe((isloaded) => (this.loaded = isloaded));
     route.params.pipe(takeUntilDestroyed()).subscribe((routeParams) => this.routeChangesHandler(routeParams));
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if (configKey.length > 0) {
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    } 
   }
 
   private routeChangesHandler(routeParams: Params): void {
