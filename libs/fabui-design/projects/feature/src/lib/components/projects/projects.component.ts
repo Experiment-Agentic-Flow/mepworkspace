@@ -109,8 +109,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     sortBy: 'number',
   });
   
-  // Quick View state
-  quickViewProject = signal<Project | null>(null);
   
   // Filter panel state (left side - legacy)
   filterPanelOpen = signal<boolean>(false);
@@ -170,6 +168,32 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Computed signal for cards - prevents infinite loops from template method calls
   cards = computed(() => {
     return this.mapProjectsToCards(this.filteredProjects());
+  });
+
+  // Project summaries for dropdown (models, work packages, team members)
+  // Calculate counts based on project properties for realistic mock data
+  projectSummaries = computed<Record<string, { modelsCount: number; workPackagesCount: number; teamMembersCount: number }>>(() => {
+    const summaries: Record<string, { modelsCount: number; workPackagesCount: number; teamMembersCount: number }> = {};
+    this.filteredProjects().forEach(project => {
+      // Calculate models count based on project size and type
+      // Larger projects (higher budget) typically have more models
+      const baseModels = Math.max(3, Math.floor(project.budget / 100000)); // ~1 model per $100k budget
+      const modelsVariation = project.id.charCodeAt(project.id.length - 1) % 10; // Use last char of ID for variation
+      const modelsCount = baseModels + modelsVariation;
+      
+      // Calculate work packages count based on team size and project complexity
+      // More team members = more work packages, also factor in completion
+      const baseWorkPackages = Math.max(5, Math.floor((project.teamSize || 1) * 2.5));
+      const wpVariation = (project.completion || 0) % 15; // Use completion % for variation
+      const workPackagesCount = baseWorkPackages + wpVariation;
+      
+      summaries[project.id] = {
+        modelsCount: Math.min(modelsCount, 50), // Cap at 50
+        workPackagesCount: Math.min(workPackagesCount, 100), // Cap at 100
+        teamMembersCount: project.teamSize || 1,
+      };
+    });
+    return summaries;
   });
   
   // Dropdown visibility signals for custom dropdowns (if needed for modal)
@@ -1331,33 +1355,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   
   onQuickViewClick(card: ICard): void {
-    const project = this.projects().find((p) => p.id === card.id);
-    if (project) {
-      // Toggle quick view - if same project, close it; otherwise open new
-      if (this.quickViewProject()?.id === project.id) {
-        this.quickViewProject.set(null);
-        // Close the toolbar panel if it was showing this project
-        if (this.toolbarPanel && this.toolbarPanelOpen()) {
-          this.toolbarPanel.close();
-        }
-      } else {
-        this.quickViewProject.set(project);
-        // Open the toolbar panel with quick view
-        this.toolbarPanel?.setQuickViewProject(project);
-      }
-    }
-  }
-  
-  closeQuickView(): void {
-    this.quickViewProject.set(null);
-    // Close the toolbar panel if it was showing quick view
-    if (this.toolbarPanel && this.toolbarPanelOpen()) {
-      this.toolbarPanel.close();
-    }
-  }
-  
-  onQuickViewProjectChange(project: Project | null): void {
-    this.quickViewProject.set(project);
+    // Quick view now handled by dropdown in card component
+    // This method is kept for compatibility but does nothing
   }
 
   // Navigate to project details

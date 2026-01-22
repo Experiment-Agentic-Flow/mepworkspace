@@ -1,16 +1,14 @@
 <!-- FAB-6: Enhanced Projects UI with granular feature flags -->
-<!-- Toolbar Panel (right side - filters + quick view) -->
+<!-- Toolbar Panel (right side - filters) -->
 <fabui-projects-toolbar-panel
   #toolbarPanel
   [projects]="projects()"
   [currentFilterState]="currentFilterState()"
-  [quickViewProject]="quickViewProject()"
   [activeFilterCount]="activeFilterCount()"
   (opened)="onToolbarPanelOpened()"
   (closed)="onToolbarPanelClosed()"
   (filterChange)="onFilterPanelChange($event)"
-  (resizeChanged)="onToolbarPanelResizeChanged($event)"
-  (quickViewProjectChange)="onQuickViewProjectChange($event)" />
+  (resizeChanged)="onToolbarPanelResizeChanged($event)" />
 
 <div class="page-container" 
      [class.with-toolbar-panel]="toolbarPanelOpen()" 
@@ -232,6 +230,7 @@
   @if (!initialLoad()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
       <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
+        [projectSummaries]="projectSummaries()"
         tableTitle="Project" (cardClicked)="onCardClick($event)" (settingsClicked)="onSettingsClick($event)" (quickViewClicked)="onQuickViewClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
 
