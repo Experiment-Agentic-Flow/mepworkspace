@@ -136,7 +136,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToFilters();
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
-    this.subscribeToProductSuggestions();
+    //this.subscribeToProductSuggestions();
     this.checkUserAccess();
     this.initDownloadNotifications();
     this.initProductView();
