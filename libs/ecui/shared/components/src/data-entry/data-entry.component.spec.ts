@@ -319,10 +319,10 @@ describe(DataEntryComponent.name, () => {
     checkBoxComboBox.textInputLogic.value="?{}}";
     checkBoxComboBox.validateTextInputOnKey();
     checkBoxComboBox.validateTextInputOnBlur();
-    checkBoxComboBox.onCheckboxComboChanged({'id': 1});
+    checkBoxComboBox.onCheckboxComboChanged('1');
 
     checkBoxComboBox.dataEntryInfo.fieldName = undefined;
-    checkBoxComboBox.onCheckboxComboChanged({'id': 1});
+    checkBoxComboBox.onCheckboxComboChanged('1');
 
     checkBoxComboBox.onButtonClicked(true);
     checkBoxComboBox.dataEntryInfo.fieldName = 'code';
