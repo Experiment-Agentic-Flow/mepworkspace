@@ -24,6 +24,7 @@ describe('SummaryGridUkConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
+      contentViewType$: of('default'),
     };
 
     TestBed.configureTestingModule({
@@ -89,6 +90,7 @@ describe('SummaryGridUkConfig', () => {
       'laborQuantity',
       'priceTotal',
       'laborTotal',
+      'componentProperties.priceCode',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4',
