@@ -30,7 +30,7 @@ import {
 import {
   ConditionInfo
 } from '@hcworkspace/ecui/utils-common-model';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostType } from '../../../../data/CostType';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
 import { EstimateValidator } from '../../../create/create-estimate.component';
 import { cloneDeep } from 'lodash';

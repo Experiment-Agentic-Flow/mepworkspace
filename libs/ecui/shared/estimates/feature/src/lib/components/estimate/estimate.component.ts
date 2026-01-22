@@ -485,7 +485,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
     private formulaEngineService: FormulaEngineService,
-    private commandRouter: CommandRouter,
+    public commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
@@ -1400,7 +1400,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
       this.estimateItemsService.getByEstimateId(estimateId),
       this.viewInfoLoader.projectViewService.getForProject(projectId),
-      of([]),//this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
+      this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
       .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
