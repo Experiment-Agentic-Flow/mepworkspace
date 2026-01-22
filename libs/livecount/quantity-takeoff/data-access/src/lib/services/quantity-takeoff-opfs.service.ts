@@ -208,12 +208,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Load estimate items (parent items) from OPFS
-   * @param estimateId The ID of the estimate
    * @param projectFields Optional array of field names to include in the result (projection)
+   * @param estimateId Optional estimate ID (defaults to currently selected estimate)
    * @returns Observable of the loaded parent items
    */
-  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[]): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
+  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[], estimateId?: string): Observable<ConnectFileItem[]> {
+    const targetEstimateId = estimateId ?? this.estimateId;
+    return from(this.opfsService.loadEstimateItems(targetEstimateId)).pipe(
       switchMap((items) => {
         // If no projection needed or no items to process, return as-is
         if (!projectFields?.length || !items.length) {

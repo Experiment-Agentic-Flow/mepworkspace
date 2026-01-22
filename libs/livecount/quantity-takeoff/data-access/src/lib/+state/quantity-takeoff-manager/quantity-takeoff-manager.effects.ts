@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, debounceTime, exhaustMap, filter, map, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, debounceTime, exhaustMap, filter, groupBy, map, mergeMap, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { asyncScheduler, firstValueFrom, Observable, of, timer } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -19,11 +19,11 @@ import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade'
 export class QuantityTakeoffManagerEffects {
   constructor(
     private actions$: Actions,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private featureFlagsApi: FeatureFlagsApi,
-    private estimatesApi: EstimatesApi,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+    private estimatesApi: EstimatesApi
   ) {}
 
   delete3DTakeoffEntry$ = createEffect(() =>
@@ -482,20 +482,20 @@ export class QuantityTakeoffManagerEffects {
   }
 
   /**
-   * Auto-sync effect that automatically publishes takeoff data to WinEst 
-   * whenever quantity takeoff data changes.
+   * Automatically syncs takeoff data to WinEst after changes with independent timers per estimate.
    * 
-   * Trigger Events:
-   * - Add/Update/Delete takeoff entries (manual or 3D)
-   * - Process connect models (add/update models)
-   * - Remove property changeset
-   * - Grid state changes (activate property)
+   * Behavior:
+   * - Triggers on add/update/delete, model processing, changeset removal, grid state changes
+   * - Each estimate gets independent 30-second debounce timer
+   * - Batches rapid edits into single sync per estimate
+   * - Retries up to 3 times with exponential backoff (1s, 2s, 3s)
+   * - Cancels stale syncs if new changes arrive (always publishes latest data)
    * 
-   * Implementation Details:
-   * - debounceTime(30000): Waits 30 seconds after the last change before syncing
-   *   This batches rapid consecutive changes into a single sync operation
-   * - concatMap: Processes sync requests sequentially in order (no drops)
-   * - retry(3): Automatically retries failed syncs up to 3 times with exponential backoff
+   * Example: Editing multiple estimates simultaneously
+   * t=0s:  Edit Estimate A → Start timer A (30s)
+   * t=15s: Edit Estimate B → Start timer B (30s, independent from A)
+   * t=30s: Sync A completes
+   * t=45s: Sync B completes
    */
   autoPublishTakeoffData$ = createEffect(() =>
     this.actions$.pipe(
@@ -505,7 +505,7 @@ export class QuantityTakeoffManagerEffects {
         QuantityTakeoffManagerAction.updateTakeoffEntrySuccess,
         QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess,
         
-        // Model processing events
+        // Model processing events - add/update models
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
         
         // Property changeset removal
@@ -527,62 +527,92 @@ export class QuantityTakeoffManagerEffects {
         return true;
       }),
       
-      // Debounce: Wait 30 seconds after last change (batches rapid edits)
-      debounceTime(30000),
+      // Capture estimate ID IMMEDIATELY when action fires
+      map(() => this.estimatesApi.selectedEstimateId()),
       
-      // Get current estimate context
-      withLatestFrom(this.estimatesApi.selectedEstimate$),
-      
-      // ConcatMap: Process requests sequentially without dropping any
-      concatMap(([_, estimate]) => {
-        const estimateId = estimate?.id;
-        
-        if (!estimateId) {
+      // Filter: Skip if no estimate selected
+      filter((estimateId) => {
+        const hasEstimate = !!estimateId;
+        if (!hasEstimate) {
           console.warn('[Auto-Sync] No estimate selected - skipping auto-publish');
-          return of(QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({
-            error: new Error('No estimate selected'),
-            estimateId: 'unknown'
-          }));
         }
-        
-        // Get active columns from facade
-        return this.quantityTakeoffManagerFacade.getActiveColumns$().pipe(
-          switchMap((activeColumns) => {
-            // Load items from OPFS with active columns
-            return this.quantityTakeoffOPFSService.loadEstimateItems(activeColumns).pipe(
-              switchMap((connectFileItems) => {
-                // Publish to WinEst
-                return this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
-                  map((success) => {
-                    if (success) {
-                      console.log('[Auto-Sync] Successfully published takeoff data', { estimateId, itemCount: connectFileItems.length });
-                      return QuantityTakeoffManagerAction.autoPublishTakeoffDataSuccess({ estimateId });
-                    } else {
-                      console.error('[Auto-Sync] Publish returned false', { estimateId });
-                      return QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({
-                        error: new Error('Publish returned false'),
-                        estimateId
-                      });
-                    }
-                  })
+        return hasEstimate;
+      }),
+      
+      // Group by estimate ID - creates independent observable stream per estimate
+      // Each estimate gets its own debounce timer and sync queue
+      groupBy((estimateId) => estimateId),
+      
+      // Process each estimate group independently
+      mergeMap(estimateGroup$ =>
+        estimateGroup$.pipe(
+          // Debounce: Wait 30 seconds after last change for THIS estimate
+          // Independent timer per estimate - editing estimate B doesn't reset estimate A's timer
+          debounceTime(30000),
+          
+          // SwitchMap: Cancel in-flight syncs and start fresh with latest data
+          // Safe because we always load fresh data from OPFS; latest sync has most current state
+          switchMap((estimateId) => {
+            
+            // Get active columns from grid state
+            return this.getActiveColumns$().pipe(
+              switchMap((activeColumns) => {
+                // Load items from OPFS for the specific estimate
+                return this.quantityTakeoffOPFSService.loadEstimateItems(activeColumns, estimateId).pipe(
+                  switchMap((connectFileItems) => {
+                    // Publish to WinEst for the specific estimate
+                    return this.quantityTakeoffService.publishTakeoffData(connectFileItems, estimateId).pipe(
+                      map((success) => {
+                        if (success) {
+                          return QuantityTakeoffManagerAction.autoPublishTakeoffDataSuccess({ estimateId });
+                        } else {
+                          return QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({
+                            error: new Error('Publish returned false'),
+                            estimateId
+                          });
+                        }
+                      })
+                    );
+                  }),
+                  // Retry with exponential backoff on failure
+                  retry({
+                    count: 3,
+                    delay: (error, retryCount) => timer(retryCount * 1000) // 1s, 2s, 3s delays
+                  }),
+                  catchError((error) => 
+                    of(QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({ error, estimateId }))
+                  )
                 );
-              }),
-              // Retry with exponential backoff on failure
-              retry({
-                count: 3,
-                delay: (error, retryCount) => {
-                  console.warn(`[Auto-Sync] Retry attempt ${retryCount} after error:`, error);
-                  return timer(retryCount * 1000); // 1s, 2s, 3s delays
-                }
-              }),
-              catchError((error) => {
-                console.error('[Auto-Sync] Failed after retries', { error, estimateId });
-                return of(QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({ error, estimateId }));
               })
             );
           })
-        );
-      })
+        )
+      )
     )
   );
-}
+
+  /**
+   * Retrieves the list of active column names from the current grid state.
+   * Includes required columns (id, jobModelId, estimateId) plus active grid columns.
+   * Filters out internal columns (documentName, origin, rowSelector) that shouldn't be published.
+   * Private helper method used by auto-sync effect to determine which columns to publish.
+   * @returns Observable that emits an array of active column names
+   */
+  private getActiveColumns$(): Observable<string[]> {
+    return this.quantityTakeoffManagerFacade.getCurrentGridState$.pipe(
+      take(1),
+      map((gridState) => {
+        const requiredColumns = ['id', 'jobModelId', 'estimateId'];
+        
+        if (!gridState?.columns) {
+          return requiredColumns;
+        }
+        
+        const activeColumns = gridState.columns
+          .filter((col) => col.name !== 'documentName' && col.name !== 'origin' && col.name !== 'rowSelector')
+          .map((col: any) => col.name);
+        
+        return [...requiredColumns, ...activeColumns];
+      })
+    );
+  }}
