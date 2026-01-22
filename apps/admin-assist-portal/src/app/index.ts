@@ -12,3 +12,4 @@ export * from './models/responses/civic-address.model'
 export * from './models/responses/phone.model';
 export * from './models/responses/user.model';
 export * from './models/responses/company-detail.model';
+export * from './services/spinner.service';

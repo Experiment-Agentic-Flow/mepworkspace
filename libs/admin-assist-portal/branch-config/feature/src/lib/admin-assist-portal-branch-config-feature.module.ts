@@ -8,7 +8,7 @@ import { BranchConfigComponent } from './containers/branch-config.component';
 
 export const branchConfigFeatureRoutes: Routes = [
   {
-    path: '',
+    path: ':id',
     component: BranchConfigComponent,
   }
 ];

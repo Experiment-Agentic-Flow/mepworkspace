@@ -16,8 +16,8 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
         </div>
 
         <div slot="menu">
-          <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig()"></modus-wc-menu-item>
-          <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(true)"></modus-wc-menu-item>
+          <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig(cell.data.companyId)"></modus-wc-menu-item>
+          <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data.companyId, true)"></modus-wc-menu-item>
         </div>
       </modus-wc-dropdown-menu>
     </div>
@@ -28,11 +28,11 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 export class ActionsCellTemplateComponent {
   constructor(private router: Router) {}
 
-  navigateToBranchConfig(isDeveloper: boolean = false) {
+  navigateToBranchConfig(id:string, isDeveloper: boolean = false) {
     if(isDeveloper) {
-      this.router.navigate(['/', AdminAssistPortalRoutes.DeveloperBranchConfig]);
+      this.router.navigate(['/', AdminAssistPortalRoutes.DeveloperBranchConfig, id]);
     } else {
-      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig]);
+      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, id]);
     }
   }
 }

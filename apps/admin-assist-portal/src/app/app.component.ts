@@ -6,6 +6,7 @@ import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes'
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/user-card.model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { SpinnerService } from './services/spinner.service';
 
 validateDevExtremeLicense();
 
@@ -17,6 +18,7 @@ validateDevExtremeLicense();
 })
 export class AppComponent implements OnInit {
   title = 'Admin Assist Portal';
+  isBusy: boolean = false;
   showLayout: boolean = false;
   selectedPath: string = undefined;
   expanded: boolean = false;
@@ -29,6 +31,7 @@ export class AppComponent implements OnInit {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private spinnerService: SpinnerService,
     private stateService: LoginOrchestrationStateService
   ) {
     const navigationEnd$ = this.router.events.pipe(
@@ -50,6 +53,10 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.spinnerService.status.subscribe((isBusy) => {
+      this.isBusy = isBusy;
+    });
+    
     this.stateService.sessionToken$.subscribe((sessionToken) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;

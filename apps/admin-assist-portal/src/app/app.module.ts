@@ -36,10 +36,12 @@ import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
 import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
 import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 import { BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
+import { SpinnerService } from "./services/spinner.service";
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
+    SpinnerService,
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
