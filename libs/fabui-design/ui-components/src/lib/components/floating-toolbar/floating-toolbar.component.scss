@@ -360,6 +360,92 @@
   line-height: 1;
 }
 
+// ============================================
+// FAB MODE (Floating Action Button cluster)
+// ============================================
+.floating-toolbar.fab-mode {
+  position: fixed !important;
+  z-index: 1061 !important; // Above sheet panel (1060) and backdrop (1049)
+  border-radius: 999px !important; // Full pill shape - override .rounded class
+  padding: 6px !important;
+  gap: 2px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  pointer-events: auto; // Ensure clicks work
+  border: none !important; // Remove border for cleaner FAB look
+  
+  // Override compact mode padding
+  &.compact {
+    padding: 6px !important;
+    gap: 2px !important;
+  }
+  
+  // Larger touch targets in FAB mode
+  .toolbar-item {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 10px !important;
+    border-radius: 50% !important;
+    cursor: pointer;
+    pointer-events: auto; // Ensure clicks work on items
+    
+    &:hover:not(.disabled) {
+      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    }
+    
+    &:active:not(.disabled) {
+      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      transform: scale(0.95);
+    }
+    
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--modus-focus-ring, #0063a3);
+    }
+  }
+  
+  // FAB positioned at bottom-right corner
+  &.fab-bottom-right {
+    // Styles applied via inline styles for safe-area support
+  }
+  
+  // FAB positioned at bottom-left corner
+  &.fab-bottom-left {
+    // Styles applied via inline styles for safe-area support
+  }
+  
+  // FAB positioned at top-right corner
+  &.fab-top-right {
+    // Styles applied via inline styles for safe-area support
+  }
+  
+  // FAB positioned at top-left corner
+  &.fab-top-left {
+    // Styles applied via inline styles for safe-area support
+  }
+  
+  // Collapsed FAB - shows only primary item
+  &.fab-collapsed {
+    .toolbar-item:not(:first-child) {
+      display: none;
+    }
+    
+    .toolbar-divider {
+      display: none;
+    }
+  }
+  
+  // Dividers in FAB mode
+  .toolbar-divider {
+    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    opacity: 0.5;
+  }
+  
+  // Active state animation
+  .toolbar-item.active {
+    transform: scale(1.05);
+  }
+}
+
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
   .floating-toolbar {
@@ -517,5 +603,26 @@
       color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
     }
     
+  }
+  
+  // FAB mode dark mode - use glow effect instead of drop shadow
+  .floating-toolbar.fab-mode {
+    // Subtle white glow effect for dark mode
+    box-shadow: 
+      0 0 16px rgba(255, 255, 255, 0.15),
+      0 0 32px rgba(255, 255, 255, 0.08),
+      0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+    
+    // Enhanced glow on hover
+    &:hover {
+      box-shadow: 
+        0 0 20px rgba(255, 255, 255, 0.2),
+        0 0 40px rgba(255, 255, 255, 0.1),
+        0 4px 16px rgba(0, 0, 0, 0.4) !important;
+    }
   }
 }

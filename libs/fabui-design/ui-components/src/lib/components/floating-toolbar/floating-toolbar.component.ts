@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent } from '../button/button.component';
 import { ModusWcTooltipComponent } from '../tooltip/tooltip.component';
 import { ModusWcIconComponent } from '../icon/icon.component';
-import { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation } from '../../interfaces/component-interfaces';
+import { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant, MOBILE_BREAKPOINT } from '../../interfaces/component-interfaces';
 
 // Re-export types for convenience
-export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation } from '../../interfaces/component-interfaces';
+export { FloatingToolbarItem, ToolbarPosition, ToolbarOrientation, ToolbarVariant, MOBILE_BREAKPOINT } from '../../interfaces/component-interfaces';
 
 /**
  * Custom Modus Floating Toolbar Component
@@ -72,6 +72,16 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   variant = input<'white' | 'light-gray' | 'light-blue' | 'blue' | 'gray'>('white');
   ariaLabel = input<string>('Floating toolbar');
   
+  // FAB mode inputs - for mobile floating action button behavior
+  /** Enable FAB (Floating Action Button) mode - renders as compact floating cluster */
+  fabMode = input<boolean>(false);
+  /** FAB position corner when in FAB mode */
+  fabPosition = input<'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'>('bottom-right');
+  /** Offset from edge in FAB mode (respects safe areas) */
+  fabOffset = input<number>(16);
+  /** Whether FAB is currently expanded to show all items */
+  fabExpanded = input<boolean>(true);
+  
   // Outputs
   itemClick = output<FloatingToolbarItem>();
   positionChange = output<{ x: number; y: number }>();
@@ -92,32 +102,54 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   toolbarClasses = computed(() => {
     const classes: string[] = ['floating-toolbar'];
     
-    classes.push(`position-${this.position()}`);
-    classes.push(`orientation-${this.orientation()}`);
-    classes.push(`variant-${this.variant()}`);
-    
-    if (this.compact()) {
+    // FAB mode overrides many other settings
+    if (this.fabMode()) {
+      classes.push('fab-mode');
+      classes.push(`fab-${this.fabPosition()}`);
+      if (!this.fabExpanded()) {
+        classes.push('fab-collapsed');
+      }
+      // FAB mode is always compact and rounded
       classes.push('compact');
-    }
-    
-    if (this.showLabels()) {
-      classes.push('with-labels');
-    }
-    
-    if (this.rounded()) {
       classes.push('rounded');
-    }
-    
-    if (this.elevated()) {
       classes.push('elevated');
-    }
-    
-    if (this.docked()) {
-      classes.push('docked');
-    }
-    
-    if (this.draggable()) {
-      classes.push('draggable');
+      // Use horizontal orientation for bottom positions, vertical for side positions
+      const fabPos = this.fabPosition();
+      if (fabPos === 'bottom-right' || fabPos === 'bottom-left') {
+        classes.push('orientation-horizontal');
+      } else {
+        classes.push('orientation-vertical');
+      }
+      classes.push(`variant-${this.variant()}`);
+    } else {
+      // Standard toolbar mode
+      classes.push(`position-${this.position()}`);
+      classes.push(`orientation-${this.orientation()}`);
+      classes.push(`variant-${this.variant()}`);
+      
+      if (this.compact()) {
+        classes.push('compact');
+      }
+      
+      if (this.showLabels()) {
+        classes.push('with-labels');
+      }
+      
+      if (this.rounded()) {
+        classes.push('rounded');
+      }
+      
+      if (this.elevated()) {
+        classes.push('elevated');
+      }
+      
+      if (this.docked()) {
+        classes.push('docked');
+      }
+      
+      if (this.draggable()) {
+        classes.push('draggable');
+      }
     }
     
     if (this.isDragging) {
@@ -130,6 +162,48 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   // Computed styles for positioning
   toolbarStyles = computed(() => {
     const styles: { [key: string]: string } = {};
+    
+    // FAB mode positioning
+    if (this.fabMode()) {
+      const fabPos = this.fabPosition();
+      const offset = this.fabOffset();
+      
+      // Use CSS env() for safe area on devices with notches/home indicators
+      switch (fabPos) {
+        case 'bottom-right':
+          styles['position'] = 'fixed';
+          styles['bottom'] = `max(${offset}px, calc(${offset}px + env(safe-area-inset-bottom)))`;
+          styles['right'] = `${offset}px`;
+          styles['left'] = 'auto';
+          styles['top'] = 'auto';
+          break;
+        case 'bottom-left':
+          styles['position'] = 'fixed';
+          styles['bottom'] = `max(${offset}px, calc(${offset}px + env(safe-area-inset-bottom)))`;
+          styles['left'] = `${offset}px`;
+          styles['right'] = 'auto';
+          styles['top'] = 'auto';
+          break;
+        case 'top-right':
+          styles['position'] = 'fixed';
+          styles['top'] = `max(${offset}px, calc(${offset}px + env(safe-area-inset-top)))`;
+          styles['right'] = `${offset}px`;
+          styles['left'] = 'auto';
+          styles['bottom'] = 'auto';
+          break;
+        case 'top-left':
+          styles['position'] = 'fixed';
+          styles['top'] = `max(${offset}px, calc(${offset}px + env(safe-area-inset-top)))`;
+          styles['left'] = `${offset}px`;
+          styles['right'] = 'auto';
+          styles['bottom'] = 'auto';
+          break;
+      }
+      
+      return styles;
+    }
+    
+    // Standard toolbar positioning
     const pos = this.position();
     const offsetX = this.offsetX();
     const offsetY = this.offsetY();

@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, effect, WritableSignal, ElementRef, ViewChild, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidePanelHeaderComponent, SidePanelHeaderAction } from '../../../../../shared/feature/src/lib/components/side-panel-header/side-panel-header.component';
-import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords } from '../../interfaces/component-interfaces';
+import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords, MOBILE_BREAKPOINT } from '../../interfaces/component-interfaces';
 
 /**
  * Custom Modus Side Panel Component
@@ -52,6 +52,18 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   panelId = input<string>(''); // Unique ID for localStorage persistence
   allowDetach = input<boolean>(false); // Enable/disable detach functionality
   detachedUrl = input<string | undefined>(undefined); // URL for detached window
+  
+  // Mobile/Sheet mode inputs
+  /** Enable automatic sheet mode on mobile viewports (<=576px by default) */
+  enableMobileSheet = input<boolean>(true);
+  /** Custom breakpoint for mobile sheet mode (defaults to 576px) */
+  mobileBreakpoint = input<number>(MOBILE_BREAKPOINT);
+  /** Maximum height for sheet mode as percentage of viewport (0-1) */
+  sheetMaxHeightPercent = input<number>(0.9);
+  /** Whether to show backdrop overlay in sheet mode */
+  showSheetBackdrop = input<boolean>(true);
+  /** Whether to enable swipe-to-dismiss gesture on sheet */
+  enableSheetSwipeDismiss = input<boolean>(true);
 
   // Outputs
   panelClose = output<void>();
@@ -62,6 +74,8 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>(); // For compatibility
   panelDetached = output<void>();
   panelAttached = output<void>();
+  /** Emitted when mobile sheet mode changes (true = now in sheet mode) */
+  mobileSheetModeChanged = output<boolean>();
 
   // Internal state
   panelWidth = signal<number>(this.defaultWidth());
@@ -72,6 +86,27 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   floatingY = signal<number>(this.floatingOffsetY());
   isDetached = signal<boolean>(false);
   private lastPosition: PanelPosition | null = null; // Track position changes
+  /** Track previous isOpen state for detecting close transitions */
+  private wasOpen = false;
+  /** Flag to prevent double animation when close is initiated internally via onClose() */
+  private closeInitiatedInternally = false;
+  
+  // Mobile/Sheet state
+  /** Whether the current viewport is considered mobile */
+  isMobileViewport = signal<boolean>(false);
+  /** Sheet drag state for swipe-to-dismiss and resize */
+  private sheetDragStartY = 0;
+  private sheetDragCurrentY = 0;
+  private isSheetDragging = false;
+  /** Initial sheet height when drag started */
+  private sheetDragStartHeight = 0;
+  /** Current sheet translation during drag gesture (for dismiss animation) */
+  sheetDragOffset = signal<number>(0);
+  /** Current sheet height as percentage of viewport (0.3 to 0.95) */
+  sheetHeightPercent = signal<number>(0.85);
+  /** Media query for responsive breakpoint */
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
   
   private detachedWindow: Window | null = null;
 
@@ -95,30 +130,78 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   @ViewChild('panelElement', { static: false }) panelElement?: ElementRef<HTMLElement>;
 
   // Computed properties
+  
+  /** 
+   * Effective mode - automatically switches to 'sheet' on mobile if enabled.
+   * This allows consumers to use the same component API while getting
+   * mobile-optimized behavior automatically.
+   */
+  effectiveMode = computed(() => {
+    // If mobile sheet is enabled and we're on a mobile viewport, use sheet mode
+    if (this.enableMobileSheet() && this.isMobileViewport()) {
+      return 'sheet';
+    }
+    // Otherwise use the configured mode
+    return this.mode();
+  });
+
   panelClasses = computed(() => {
     const classes: string[] = ['modus-side-panel'];
-    classes.push(`mode-${this.mode()}`);
-    classes.push(`position-${this.position()}`);
+    const effectiveMode = this.effectiveMode();
+    classes.push(`mode-${effectiveMode}`);
+    // In sheet mode, position is always 'bottom' visually
+    if (effectiveMode === 'sheet') {
+      classes.push('position-bottom');
+    } else {
+      classes.push(`position-${this.position()}`);
+    }
     if (this.isCollapsed()) {
       classes.push('collapsed');
     }
     if (this.isClosing()) {
       classes.push('closing');
     }
+    // Sheet-specific classes
+    if (effectiveMode === 'sheet') {
+      if (this.isSheetDragging) {
+        classes.push('sheet-dragging');
+      }
+    }
     return classes.join(' ');
   });
   
-  // Show panel if open OR closing (to allow closing animation)
+  // Track panel visibility separately to allow closing animation
+  // This signal is set to true when panel opens, and delayed false when closing
+  private panelVisible = signal<boolean>(false);
+  
+  // Show panel if open, closing, OR visibility hasn't been turned off yet
   shouldShowPanel = computed(() => {
-    return this.isOpen()() || this.isClosing();
+    return this.isOpen()() || this.isClosing() || this.panelVisible();
   });
 
   panelStyles = computed(() => {
     const styles: { [key: string]: string } = {};
-    const mode = this.mode();
+    const effectiveMode = this.effectiveMode();
     const position = this.position();
 
-    if (mode === 'floating') {
+    if (effectiveMode === 'sheet') {
+      // Sheet mode - full width bottom panel with dynamic height
+      const currentHeightPercent = this.sheetHeightPercent();
+      const maxHeightPercent = this.sheetMaxHeightPercent();
+      // Use whichever is smaller
+      const heightPercent = Math.min(currentHeightPercent, maxHeightPercent);
+      styles['width'] = '100%';
+      styles['height'] = `${heightPercent * 100}vh`;
+      styles['max-height'] = `${maxHeightPercent * 100}vh`;
+      styles['left'] = '0';
+      styles['right'] = '0';
+      styles['bottom'] = '0';
+      // Apply drag offset transform if dragging (for dismiss gesture)
+      const dragOffset = this.sheetDragOffset();
+      if (dragOffset > 0) {
+        styles['transform'] = `translateY(${dragOffset}px)`;
+      }
+    } else if (effectiveMode === 'floating') {
       // Floating mode - position affects both placement and dimensions
       // Use consistent padding on all edges
       const offset = this.floatingOffsetX(); // Use same offset for all edges
@@ -190,16 +273,32 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   });
 
   showResizeHandle = computed(() => {
-    return this.resizable() && !this.isCollapsed();
+    // Disable resize in sheet mode (use swipe gesture instead)
+    return this.resizable() && !this.isCollapsed() && this.effectiveMode() !== 'sheet';
   });
 
   showDragHandle = computed(() => {
     // Only allow dragging for left/right positions (top/bottom span full width)
+    // Also disable in sheet mode
     const position = this.position();
+    const effectiveMode = this.effectiveMode();
     return this.draggable() && 
-           this.mode() === 'floating' && 
+           effectiveMode === 'floating' && 
            !this.isCollapsed() &&
            (position === 'left' || position === 'right');
+  });
+  
+  /** Whether to show the sheet drag handle (for swipe gestures) */
+  showSheetDragHandle = computed(() => {
+    return this.effectiveMode() === 'sheet' && this.enableSheetSwipeDismiss();
+  });
+  
+  /** Whether to show the backdrop overlay */
+  showBackdrop = computed(() => {
+    return this.effectiveMode() === 'sheet' && 
+           this.showSheetBackdrop() && 
+           this.isOpen()() &&
+           !this.isClosing();
   });
 
   computedHeaderActions = computed(() => {
@@ -284,6 +383,39 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
       const position = this.position();
       this.layoutChanged.emit(position);
     });
+    
+    // Watch for open/close transitions to manage visibility and animations
+    // This triggers the slide-out animation when the parent closes the panel externally
+    effect(() => {
+      const currentlyOpen = this.isOpen()();
+      const wasOpen = this.wasOpen;
+      const isSheetMode = this.effectiveMode() === 'sheet';
+      
+      // Update tracking state for next check
+      this.wasOpen = currentlyOpen;
+      
+      if (currentlyOpen && !wasOpen) {
+        // Opening: make visible immediately
+        this.panelVisible.set(true);
+        this.closeInitiatedInternally = false; // Reset flag on open
+      } else if (wasOpen && !currentlyOpen && isSheetMode && !this.closeInitiatedInternally) {
+        // External close in sheet mode (e.g., parent called close() directly)
+        // Trigger animation and delay visibility removal
+        this.isClosing.set(true);
+        this.panelVisible.set(true); // Keep visible during animation
+        
+        // After animation completes, clear states
+        setTimeout(() => {
+          this.isClosing.set(false);
+          this.panelVisible.set(false);
+        }, 300);
+      } else if (wasOpen && !currentlyOpen) {
+        // Internal close (handled by onClose()) or non-sheet mode
+        // Just update visibility - animation already handled
+        this.panelVisible.set(false);
+        this.closeInitiatedInternally = false; // Reset flag
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -309,12 +441,53 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
         }
       }, 1000);
     }
+    
+    // Initialize mobile viewport detection
+    this.initMobileDetection();
+  }
+  
+  /**
+   * Initialize mobile viewport detection using matchMedia.
+   * This is more efficient than listening to resize events.
+   */
+  private initMobileDetection(): void {
+    if (typeof window === 'undefined' || !this.enableMobileSheet()) {
+      return;
+    }
+    
+    const breakpoint = this.mobileBreakpoint();
+    this.mediaQuery = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    
+    // Set initial state
+    this.isMobileViewport.set(this.mediaQuery.matches);
+    
+    // Create handler for changes
+    this.mediaQueryHandler = (e: MediaQueryListEvent) => {
+      const wasMobile = this.isMobileViewport();
+      this.isMobileViewport.set(e.matches);
+      
+      // Emit event if mobile state changed
+      if (wasMobile !== e.matches) {
+        this.mobileSheetModeChanged.emit(e.matches);
+      }
+    };
+    
+    // Listen for changes
+    this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
 
   ngOnDestroy(): void {
     this.stopResize();
     this.stopDrag();
+    this.stopSheetDrag();
     window.removeEventListener('message', this.handleMessage.bind(this));
+    
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      this.mediaQuery = null;
+      this.mediaQueryHandler = null;
+    }
   }
 
   // Resize handlers
@@ -487,6 +660,9 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
 
   // Close handler
   onClose(): void {
+    // Mark that close was initiated internally to prevent double animation in effect
+    this.closeInitiatedInternally = true;
+    
     // Start closing animation
     this.isClosing.set(true);
     
@@ -495,6 +671,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
       this.panelClose.emit();
       this.isOpen().set(false);
       this.isClosing.set(false);
+      this.panelVisible.set(false);
     }, 300); // Match animation duration
   }
 
@@ -677,5 +854,198 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
 
   isVerticalLayout(): boolean {
     return this.position() === 'top' || this.position() === 'bottom';
+  }
+  
+  // ============================================
+  // SHEET DRAG/SWIPE HANDLERS
+  // ============================================
+  
+  /**
+   * Handle touch start on sheet drag handle
+   * Enables both resize (drag up/down) and dismiss (swipe down) gestures
+   */
+  onSheetDragStart(event: TouchEvent): void {
+    if (!this.enableSheetSwipeDismiss() || this.effectiveMode() !== 'sheet') {
+      return;
+    }
+    
+    event.preventDefault();
+    this.isSheetDragging = true;
+    this.sheetDragStartY = event.touches[0].clientY;
+    this.sheetDragCurrentY = this.sheetDragStartY;
+    this.sheetDragStartHeight = this.sheetHeightPercent(); // Capture initial height
+    
+    // Add touch listeners
+    document.addEventListener('touchmove', this.onSheetDragMoveBound, { passive: false });
+    document.addEventListener('touchend', this.onSheetDragEndBound);
+    document.addEventListener('touchcancel', this.onSheetDragEndBound);
+  }
+  
+  private onSheetDragMoveBound = this.onSheetDragMove.bind(this);
+  private onSheetDragEndBound = this.onSheetDragEnd.bind(this);
+  private onSheetMouseMoveBound = this.onSheetMouseMove.bind(this);
+  private onSheetMouseUpBound = this.onSheetMouseUp.bind(this);
+  
+  /**
+   * Handle mouse down on sheet drag handle (for desktop testing)
+   */
+  onSheetMouseDragStart(event: MouseEvent): void {
+    if (!this.enableSheetSwipeDismiss() || this.effectiveMode() !== 'sheet') {
+      return;
+    }
+    
+    event.preventDefault();
+    this.isSheetDragging = true;
+    this.sheetDragStartY = event.clientY;
+    this.sheetDragCurrentY = this.sheetDragStartY;
+    this.sheetDragStartHeight = this.sheetHeightPercent();
+    
+    // Add mouse listeners
+    document.addEventListener('mousemove', this.onSheetMouseMoveBound);
+    document.addEventListener('mouseup', this.onSheetMouseUpBound);
+  }
+  
+  /**
+   * Handle mouse move during sheet drag (desktop)
+   */
+  private onSheetMouseMove(event: MouseEvent): void {
+    if (!this.isSheetDragging) {
+      return;
+    }
+    
+    event.preventDefault();
+    this.sheetDragCurrentY = event.clientY;
+    this.updateSheetDragPosition();
+  }
+  
+  /**
+   * Handle mouse up after sheet drag (desktop)
+   */
+  private onSheetMouseUp(): void {
+    if (!this.isSheetDragging) {
+      return;
+    }
+    
+    document.removeEventListener('mousemove', this.onSheetMouseMoveBound);
+    document.removeEventListener('mouseup', this.onSheetMouseUpBound);
+    
+    this.finalizeSheetDrag();
+  }
+  
+  /**
+   * Handle touch move during sheet drag
+   * Supports both resizing (drag up/down to change height) and dismiss (drag down past threshold)
+   */
+  private onSheetDragMove(event: TouchEvent): void {
+    if (!this.isSheetDragging) {
+      return;
+    }
+    
+    event.preventDefault();
+    this.sheetDragCurrentY = event.touches[0].clientY;
+    this.updateSheetDragPosition();
+  }
+  
+  /**
+   * Shared logic for updating sheet position during drag (touch or mouse)
+   */
+  private updateSheetDragPosition(): void {
+    
+    // Calculate drag distance (negative = dragging up, positive = dragging down)
+    const dragDelta = this.sheetDragCurrentY - this.sheetDragStartY;
+    const viewportHeight = window.innerHeight;
+    
+    // Convert drag delta to height change (dragging up increases height)
+    const heightDelta = -dragDelta / viewportHeight;
+    const newHeightPercent = Math.min(0.95, Math.max(0.3, this.sheetDragStartHeight + heightDelta));
+    
+    // Update sheet height
+    this.sheetHeightPercent.set(newHeightPercent);
+    
+    // If dragging down below minimum height, show dismiss offset
+    if (newHeightPercent <= 0.3 && dragDelta > 0) {
+      const extraDrag = dragDelta - (this.sheetDragStartHeight - 0.3) * viewportHeight;
+      this.sheetDragOffset.set(Math.max(0, extraDrag));
+    } else {
+      this.sheetDragOffset.set(0);
+    }
+  }
+  
+  /**
+   * Handle touch end after sheet drag
+   */
+  private onSheetDragEnd(): void {
+    if (!this.isSheetDragging) {
+      return;
+    }
+    
+    this.stopSheetDrag();
+    this.finalizeSheetDrag();
+  }
+  
+  /**
+   * Shared logic for finalizing sheet drag (snapping or dismissing)
+   */
+  private finalizeSheetDrag(): void {
+    this.isSheetDragging = false;
+    
+    const currentHeight = this.sheetHeightPercent();
+    const dragOffset = this.sheetDragOffset();
+    const dismissThreshold = window.innerHeight * 0.15; // 15% of viewport to dismiss
+    
+    // Check if should dismiss (dragged down past threshold while at minimum height)
+    if (dragOffset > dismissThreshold) {
+      this.onClose();
+      // Reset height for next open
+      this.sheetHeightPercent.set(0.85);
+      this.sheetDragOffset.set(0);
+      return;
+    }
+    
+    // Snap to nearest height: 50% (half), 85% (default), or 95% (full)
+    const snapPoints = [0.5, 0.85, 0.95];
+    let closestSnap = snapPoints[0];
+    let minDistance = Math.abs(currentHeight - snapPoints[0]);
+    
+    for (const snap of snapPoints) {
+      const distance = Math.abs(currentHeight - snap);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestSnap = snap;
+      }
+    }
+    
+    // Animate to snap point
+    this.sheetHeightPercent.set(closestSnap);
+    this.sheetDragOffset.set(0);
+  }
+  
+  /**
+   * Stop sheet drag and clean up all listeners (touch and mouse)
+   */
+  private stopSheetDrag(): void {
+    // Clean up touch listeners
+    document.removeEventListener('touchmove', this.onSheetDragMoveBound);
+    document.removeEventListener('touchend', this.onSheetDragEndBound);
+    document.removeEventListener('touchcancel', this.onSheetDragEndBound);
+    // Clean up mouse listeners
+    document.removeEventListener('mousemove', this.onSheetMouseMoveBound);
+    document.removeEventListener('mouseup', this.onSheetMouseUpBound);
+  }
+  
+  /**
+   * Handle backdrop click in sheet mode
+   */
+  onBackdropClick(): void {
+    if (this.effectiveMode() === 'sheet') {
+      this.onClose();
+    }
+  }
+  
+  /**
+   * Check if currently in mobile sheet mode
+   */
+  isInSheetMode(): boolean {
+    return this.effectiveMode() === 'sheet';
   }
 }

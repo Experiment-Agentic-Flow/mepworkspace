@@ -1,9 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, inject, Signal, WritableSignal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, OnDestroy, inject, Signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
+import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -20,7 +21,7 @@ import {
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
 })
-export class Viewer3dComponent implements OnInit, AfterViewInit {
+export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private featureFlagsApi = inject(FeatureFlagsApi);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -56,10 +57,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   
   viewerAnimationsEnabled = signal<boolean>(false); // Disabled on load, enabled after first render
   
+  // Mobile viewport detection (for overlay vs push behavior)
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery?: MediaQueryList;
+  private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
+  
   // Computed margin for viewer when panels are open
   // Toolbar always overlays the viewer (no margin for toolbar)
-  // Only add margin for the panel content when open
+  // Only add margin for the panel content when open (desktop only - mobile uses overlay)
   viewerRightMargin = computed(() => {
+    // On mobile, panel overlays content (no margin needed)
+    if (this.isMobileViewport()) {
+      return 0;
+    }
     let margin = 0;
     if (this.modelPanelOpen()) {
       margin += this.modelPanelWidth();
@@ -268,9 +278,41 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
   
   ngOnInit(): void {
+    // Initialize mobile viewport detection
+    this.initMobileDetection();
+    
     // Check feature flag before initializing
     if (!this.show3DViewer()) {
       return;
+    }
+  }
+  
+  ngOnDestroy(): void {
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      if (this.mediaQuery.removeEventListener) {
+        this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      } else {
+        this.mediaQuery.removeListener(this.mediaQueryHandler);
+      }
+    }
+  }
+  
+  private initMobileDetection(): void {
+    // Check initial state
+    this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
+    
+    // Set up media query listener for responsive updates
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.mediaQueryHandler = (event: MediaQueryListEvent) => {
+      this.isMobileViewport.set(event.matches);
+    };
+    
+    // Use addEventListener for better browser support
+    if (this.mediaQuery.addEventListener) {
+      this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
+    } else {
+      this.mediaQuery.addListener(this.mediaQueryHandler);
     }
   }
   
