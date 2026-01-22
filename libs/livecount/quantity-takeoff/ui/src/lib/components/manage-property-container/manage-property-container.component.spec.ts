@@ -79,7 +79,7 @@ describe('ManagePropertyContainerComponent', () => {
     it('should initialize with two property types with translated names', () => {
       expect(component.propertyTypesList).toHaveLength(2);
       expect(component.propertyTypesList[0]).toEqual({
-        id: 'quantitativeProperties',
+        id: 'quantityProperties',
         name: expect.any(String),
         selected: true,
       });
@@ -280,9 +280,9 @@ describe('ManagePropertyContainerComponent', () => {
 
     it('should update property type selection without rebuilding property sets', () => {
       const event: FilterableItemSelectionEvent = {
-        type: FilterCategoryType.PropertyType,
+        type: FilterCategoryType.PropertyTypes,
         items: [
-          { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
           { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
         ],
       };
@@ -294,7 +294,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Verify property type selection was updated
       expect(component['currentPropertyTypeSelection'].size).toBe(2);
-      expect(component['currentPropertyTypeSelection'].has('quantitativeProperties')).toBe(true);
+      expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toBe(true);
       expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toBe(true);
       
       // Verify property sets were NOT rebuilt (they should remain unchanged)
@@ -311,9 +311,9 @@ describe('ManagePropertyContainerComponent', () => {
       component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
 
       const event: FilterableItemSelectionEvent = {
-        type: FilterCategoryType.PropertyType,
+        type: FilterCategoryType.PropertyTypes,
         items: [
-          { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
           { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
         ],
       };
@@ -325,7 +325,7 @@ describe('ManagePropertyContainerComponent', () => {
       expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3', 'col4']);
     });
 
-    it('should show only quantitative properties when quantitativeProperties is selected alone', () => {
+    it('should show only quantity properties when quantityProperties is selected alone', () => {
       component.inactiveColumnsList = [
         { id: 'col1', modelId: 'm1', setName: 'Set1', type: 0 } as PropertyInfo, // LengthMeasure (quantitative)
         { id: 'col2', modelId: 'm2', setName: 'Set1', type: 1 } as PropertyInfo, // AreaMeasure (quantitative)
@@ -336,15 +336,15 @@ describe('ManagePropertyContainerComponent', () => {
       component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
 
       const event: FilterableItemSelectionEvent = {
-        type: FilterCategoryType.PropertyType,
+        type: FilterCategoryType.PropertyTypes,
         items: [
-          { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
         ],
       };
 
       component.applyFilterSelection(event);
 
-      // Only quantitative properties should be visible
+      // Only quantity properties should be visible
       expect(component.filteredInactiveColumnsList).toHaveLength(3);
       expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3']);
     });
@@ -360,7 +360,7 @@ describe('ManagePropertyContainerComponent', () => {
       component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
 
       const event: FilterableItemSelectionEvent = {
-        type: FilterCategoryType.PropertyType,
+        type: FilterCategoryType.PropertyTypes,
         items: [
           { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
         ],
@@ -377,9 +377,9 @@ describe('ManagePropertyContainerComponent', () => {
 
     it('should update model selection and rebuild property sets when model selection changes', () => {
       component['currentPropertySetSelection'] = new Set(['Set1', 'Set2']);
-      component['currentPropertyTypeSelection'] = new Set(['quantitativeProperties']);
+      component['currentPropertyTypeSelection'] = new Set(['quantityProperties']);
       component.propertyTypesList = [
-        { id: 'quantitativeProperties', name: 'quantitativeProperties', selected: true },
+        { id: 'quantityProperties', name: 'quantityProperties', selected: true },
         { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
       ];
       
