@@ -35,6 +35,7 @@ import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
 import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
 import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
 import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
+import { BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -71,6 +72,10 @@ import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-porta
     }, 
     {
       provide: TransitionStateServiceInterface,
+      useExisting: AdminAssistStateService 
+    },
+    {
+      provide: BranchConfigStateServiceInterface,
       useExisting: AdminAssistStateService 
     }
   ],
