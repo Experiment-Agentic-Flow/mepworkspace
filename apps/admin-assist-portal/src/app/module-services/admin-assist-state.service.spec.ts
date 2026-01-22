@@ -10,6 +10,7 @@ import { CompanySummary } from '../models/responses/company-summary.model';
 import { CompanySearchResults } from '../models/responses/company-search-results.model';
 import * as env from '../../environments/environment';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
+import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
 
 describe('AdminAssistStateService', () => {
   let mockDistributorSummary = {
@@ -33,10 +34,21 @@ describe('AdminAssistStateService', () => {
     ] as CompanySummary[]
   } as CompanySearchResults<CompanySummary>;
 
+  let mockCompanySearchRequest = {
+    pagination: { pageNumber: 1, pageSize: 10 },
+    companyType: 'Distributor',
+    companyStatus: 'Active',
+    companyHierarchyLevel: 'Branch',
+    textFilterReferences: [],
+  } as SearchDistributorBranches;
+
   beforeEach(() => {
     const adminAssistFacadeStub = {
       get distributorSummary$() {
         return of(mockDistributorSummary);
+      },
+      get companySearchRequest$() {
+        return of(mockCompanySearchRequest);
       },
       get companySearchResults$() {
         return of(mockCompanySearchResults);
@@ -49,6 +61,7 @@ describe('AdminAssistStateService', () => {
       },
       getDistributorSummary: jest.fn(), 
       searchDistributorBranches: jest.fn(),
+      resetSearchResultsCache: jest.fn(),
     };
 
     const mepAuthenticationFacadeStub = {
@@ -94,6 +107,14 @@ describe('AdminAssistStateService', () => {
 
     expect(emits[0]).toEqual(mockDistributorSummary);
   });
+  
+  it('should provide the companySearchRequest from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.companySearchRequest$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(mockCompanySearchRequest);
+  });
 
   it('should provide the companySearchResults from facade', () => {
     const subject = TestBed.inject(AdminAssistStateService);
@@ -138,6 +159,16 @@ describe('AdminAssistStateService', () => {
     const subject = TestBed.inject(AdminAssistStateService);
     subject.getUserProfile();
     expect(loginOrchestrationFacade.getUserProfile).toHaveBeenCalled();
+  });
+
+  it('should call resetSearchResultsCache operation from AdminAssistFacade', () => {
+    const adminAssistFacade = TestBed.inject(AdminAssistFacade);
+    jest.spyOn(adminAssistFacade, 'resetSearchResultsCache');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.resetSearchResultsCache();
+
+    expect(adminAssistFacade.resetSearchResultsCache).toHaveBeenCalled();
   });
 
   it('should call getDistributorSummary operation from AdminAssistFacade', () => {

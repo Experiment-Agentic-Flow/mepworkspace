@@ -79,7 +79,7 @@ export class MaterialsGptUploadsEffects {
       ofType(UploadsActions.loadFileUploads),
       switchMap((action) => {
         return this.uploadsService
-          .getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText)
+          .getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText, action.documentTypes)
           .pipe(
             map((response) => {
               if (response.status === 204) {

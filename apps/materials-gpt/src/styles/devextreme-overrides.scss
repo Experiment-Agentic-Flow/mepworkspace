@@ -152,6 +152,14 @@
   .dx-datagrid-pager {
     border-top: 0;
   }
+
+  .dx-header-filter-empty {
+    color: $col_trimble_brand_neutral_gray;
+  }
+
+  .dx-header-filter:focus {
+    outline: none;
+  }
 }
 
 //To show toaster above all other components
@@ -352,5 +360,95 @@
   font: 20px / 21px DXIcons;
   &::before {
     color: $col_neutral_gray_8;
+  }
+}
+
+.dx-list-search.dx-textbox.dx-texteditor.dx-editor-outlined.dx-texteditor-empty {
+  margin: 16px;
+}
+
+.dx-header-filter-menu {
+  .dx-scrollable-content {
+    .dx-checkbox-icon {
+      font-size: 16px;
+      border: 2px solid $col_trimble_brand_neutral_gray;
+      border-radius: 3px !important;
+    }
+
+    .dx-item.dx-list-item.dx-state-focused {
+      .dx-checkbox-icon {
+        border: 2px solid $col_blue_light !important;
+      }
+    }
+
+    .dx-list-select-all {
+      display: flex;
+      &.dx-state-focused .dx-list-select-all-checkbox .dx-checkbox-icon {
+        border: 2px solid $col_blue_light !important;
+      }
+    }
+
+    .dx-list-select-all-checkbox {
+      margin-inline-start: 17px;
+    }
+
+    .dx-item-content.dx-list-item-content {
+      font-size: $font-size-16;
+      padding: 10px 0 10px 12px;
+    }
+
+    .dx-widget.dx-checkbox.dx-list-select-checkbox {
+      margin-inline-start: 17px !important;
+    }
+
+    .dx-item-content.dx-list-item-content,
+    .dx-list-select-all-label {
+      font-size: $font-size-16;
+      padding-left: 12px;
+    }
+
+    .dx-item.dx-list-item {
+      border: none;
+    }
+  }
+
+  .dx-toolbar {
+    padding: 16px;
+  }
+
+  .dx-checkbox-indeterminate .dx-checkbox-icon::before {
+    width: 0.49em;
+    height: 0.49em;
+  }
+
+  .dx-toolbar-items-container {
+    .dx-button-has-text .dx-button-content .dx-button-text {
+      color: $col_blue;
+    }
+
+    .dx-button {
+      border: none;
+      min-width: 90px;
+    }
+
+    .dx-button[aria-label='OK'] {
+      background-color: $col_blue;
+
+      .dx-button-text {
+        color: $white;
+      }
+    }
+
+    .dx-toolbar-item {
+      padding-inline-end: 4px !important;
+    }
+
+    .dx-toolbar-after {
+      right: 0;
+    }
+  }
+
+  .dx-overlay-content.dx-popup-normal {
+    width: 300px !important;
   }
 }

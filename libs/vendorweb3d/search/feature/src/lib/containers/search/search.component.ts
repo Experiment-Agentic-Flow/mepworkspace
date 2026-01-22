@@ -134,7 +134,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToFilters();
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
-    this.subscribeToProductSuggestions();
+    //this.subscribeToProductSuggestions();
     this.userAccessLevelFacade.authenticationState$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(state => {
