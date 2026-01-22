@@ -364,7 +364,8 @@ export class EstimateInfoData  {
     }
 
     dataEntryCellToLogic(cell: DataEntryCell) : DataEntryLogic {
-        const fieldDisplayName = this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sections." + cell.labelTranslocoKey);
+        // NOTE: cell.labelTranslocoKey can be empty for 'spacer' entries
+        const fieldDisplayName = cell.labelTranslocoKey ? this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sections." + cell.labelTranslocoKey) : "";
         const entry = new DataEntryInfo(
             cell.dataEntryMode,
             cell.fieldName,

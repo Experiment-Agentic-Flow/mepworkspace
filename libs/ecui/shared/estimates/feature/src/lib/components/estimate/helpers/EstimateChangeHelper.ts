@@ -216,12 +216,10 @@ export class EstimateChangeHelper extends ChangeHelper {
       
       if (objectTypeId === Estimate.typeId) {
         const parts = FieldPath.getObjectPathAsPartArray(fi.fieldName);
-        let sectionName: string;
+        // if this field is an estInfo section field, prefix the filed name with the section name.  Otherwise the text entry the user 
+        // // sees in history will not be clear.  For example, if the clinet name is changed, w want the fieldDisplayName to be "Client - Name"
         if (parts[1] === "sections" && parts[2]) {
-          sectionName = this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sectionNames." + parts[2]);
-        }
-
-        if (sectionName) {
+          const sectionName = this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sectionNames." + parts[2]);
           fi = cloneDeep(fi);
           fi.fieldDisplayName = sectionName + " - " + fi.fieldDisplayName;
         }

@@ -14,6 +14,7 @@ import {
   inject
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { cloneDeep } from 'lodash';
 import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -1449,7 +1450,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const fieldName = parts[2];
       const sectionKey = "fieldDisplayNames.estimateInfo.sectionNames." + section;
       const sectionText = this.translation.translate(sectionKey);
-      const fieldDisplayNameKey = "fieldDisplayNames.estimate.estimateInfo." + section + "." + fieldName;
+      const fieldDisplayNameKey = "fieldDisplayNames.estimate.estimateInfo.sections." + section + "." + fieldName;
       const fieldDisplayNameText = this.translation.translate(fieldDisplayNameKey);
       const translocoKey = "estimateInfo.errorMessage.updateFailedSectionFieldName";
 
@@ -3117,7 +3118,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       this.sharedEstimateService.updateEstimateName(this.estimate.id, this.estimate.name);
       this.estimateDataAccess.updateEstimate();
-      this.estimatesFacade.updateEstimate(this.estimate.mepEstimate.mepEstimateDto);      
+      this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
     }
   }
 
@@ -3162,7 +3163,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState.invalidateGrid(false);
     }
 
-    this.estimatesFacade.updateEstimate(this.estimate.mepEstimate.mepEstimateDto);
+    this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
 
     const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
     this.changeHelper.receiveChange(cm);
