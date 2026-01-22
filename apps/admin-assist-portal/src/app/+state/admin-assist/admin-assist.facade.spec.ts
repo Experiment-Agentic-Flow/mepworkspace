@@ -117,6 +117,16 @@ describe('AdminAssistFacade', () => {
     expect(component.companySearchResults$).toBeObservable(hot('a', { a: 'company search results' }));
   });
 
+  it('should capture load company detail failure action', () => {
+    const subject = TestBed.inject(AdminAssistFacade);
+    const emits = [];
+    subject.isLoadCompanyDetailFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new AdminAssistActions.LoadCompanyDetailFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new AdminAssistActions.LoadCompanyDetailFailure({ error: 'error' }));
+  });
+
   it('should capture load distributor summary failure action', () => {
     const subject = TestBed.inject(AdminAssistFacade);
     const emits = [];

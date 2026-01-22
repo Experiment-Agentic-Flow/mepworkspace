@@ -11,6 +11,7 @@ import { CompanySearchResults } from '../models/responses/company-search-results
 import * as env from '../../environments/environment';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
 import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
+import { CompanyDetail } from '../models/responses/company-detail.model';
 
 describe('AdminAssistStateService', () => {
   let mockDistributorSummary = {
@@ -42,8 +43,23 @@ describe('AdminAssistStateService', () => {
     textFilterReferences: [],
   } as SearchDistributorBranches;
 
+  let mockDetailCompany = {
+    companyId: '1',
+    companyBranchCode: '111',
+    companyName: 'test1',
+    tsoCompanyId: 1,
+    companyType: 'Type1',
+    cmsAccountCode: 'CMS123',
+    companyLogoUrl: 'http://logo.url',
+    companyWebsiteUrl: 'http://website.url',
+    users: []
+  } as CompanyDetail;
+
   beforeEach(() => {
     const adminAssistFacadeStub = {
+      get companyDetail$() {
+        return of(mockDetailCompany);
+      },
       get distributorSummary$() {
         return of(mockDistributorSummary);
       },
@@ -53,12 +69,16 @@ describe('AdminAssistStateService', () => {
       get companySearchResults$() {
         return of(mockCompanySearchResults);
       },
+      get isLoadCompanyDetailFailure$() {
+        return of(new AdminAssistActions.LoadCompanyDetailFailure({ error: 'error' }));
+      },
       get isLoadDistributorSummaryFailure$() {
         return of(new AdminAssistActions.LoadDistributorSummaryFailure({ error: 'error' }));
       },
       get isSearchDistributorBranchesFailure$() {
         return of(new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' }));
       },
+      getCompanyDetail: jest.fn(),
       getDistributorSummary: jest.fn(), 
       searchDistributorBranches: jest.fn(),
       resetSearchResultsCache: jest.fn(),
@@ -100,6 +120,14 @@ describe('AdminAssistStateService', () => {
     expect(service.sourcingReportsUrl).toBe(env.environment.sourcingReportsUrl);
   });
 
+   it('should provide the companyDetail from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.companyDetail$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(mockDetailCompany);
+  });
+
   it('should provide the distributorSummary from facade', () => {
     const subject = TestBed.inject(AdminAssistStateService);
     const emits = [];
@@ -130,6 +158,16 @@ describe('AdminAssistStateService', () => {
     subject.userName$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('John Doe');
+  });
+
+  it('should emit LoadCompanyDetailFailure action', () => {
+    const emits = [];
+    const subject = TestBed.inject(AdminAssistStateService);
+    const action = new AdminAssistActions.LoadCompanyDetailFailure({ error: 'error' });
+
+    subject.isLoadCompanyDetailFailure$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(action);
   });
 
   it('should emit LoadDistributorSummaryFailure action', () => {
@@ -169,6 +207,16 @@ describe('AdminAssistStateService', () => {
     subject.resetSearchResultsCache();
 
     expect(adminAssistFacade.resetSearchResultsCache).toHaveBeenCalled();
+  });
+
+  it('should call getCompanyDetail operation from AdminAssistFacade', () => {
+    const adminAssistFacade = TestBed.inject(AdminAssistFacade);
+    jest.spyOn(adminAssistFacade, 'getCompanyDetail');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.getCompanyDetail('fake-company-id');
+
+    expect(adminAssistFacade.getCompanyDetail).toHaveBeenCalledWith('fake-company-id');
   });
 
   it('should call getDistributorSummary operation from AdminAssistFacade', () => {
