@@ -20,9 +20,9 @@
     "cancel": "Cancel",
     "models": "Models",
     "propertySets": "Property sets",
-    "propertyType": "Property type",
+    "propertyTypes": "Property types",
     "all": "All",
-    "quantitativeProperties": "Quantity properties",
+    "quantityProperties": "Quantity properties",
     "descriptiveProperties": "Descriptive properties"
   }
 }

@@ -32,8 +32,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   propertySetsList: FilterableItem[] = [];
   propertyTypesList: FilterableItem[] = [
     { 
-      id: 'quantitativeProperties', 
-      name: this.translocoService.translate('quantityTakeoffUi.filterDropdown.quantitativeProperties'), 
+      id: 'quantityProperties', 
+      name: this.translocoService.translate('quantityTakeoffUi.filterDropdown.quantityProperties'), 
       selected: true 
     },
     { 
@@ -171,7 +171,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (event.type === FilterCategoryType.PropertyType) {
+    if (event.type === FilterCategoryType.PropertyTypes) {
       this.currentPropertyTypeSelection = newSelection;
       return false;
     }
@@ -193,7 +193,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   private applyFiltersToColumns(): void {
-    const quantitativePropertyTypes = [
+    const quantityPropertyTypes = [
       PropertyType.LengthMeasure,
       PropertyType.AreaMeasure,
       PropertyType.VolumeMeasure,
@@ -210,9 +210,9 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
         
         // If only ONE of the two is selected, we filter. (If 0 or 2 are selected, show everything)
         if (this.currentPropertyTypeSelection.size === 1) {
-          const isQuantitative = quantitativePropertyTypes.includes(col.type);
-          const showOnlyQuantitative = this.currentPropertyTypeSelection.has('quantitativeProperties');
-          matchesPropertyType = showOnlyQuantitative ? isQuantitative : !isQuantitative;
+          const isQuantity = quantityPropertyTypes.includes(col.type);
+          const showOnlyQuantity = this.currentPropertyTypeSelection.has('quantityProperties');
+          matchesPropertyType = showOnlyQuantity ? isQuantity : !isQuantity;
         }
 
         return matchesModel && matchesPropertySet && matchesPropertyType;
