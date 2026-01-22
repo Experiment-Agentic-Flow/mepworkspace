@@ -11,7 +11,8 @@ import {
     CellRange,
     CellRangeEventArgs,
     FormatItemEventArgs,
-    FlexGrid
+    FlexGrid,
+    RowColCollection
   } from '@mescius/wijmo.grid';
 
   class FlexGridMock {
@@ -41,18 +42,14 @@ import {
     }
 
     // Properties
-    public rows = {
-      beginUpdate: () => {},
-      endUpdate: () => {},
-      clear: () => {},
-      push: () => {},
-      splice: () => {},
-      last: () => ({}),
-      forEach: (callback) => {},
-      filter: () => [],
-      length: 0
-    };
-  
+    public rows = [] as RowColCollection;
+
+    constructor() {
+      this.rows = [] as RowColCollection;
+      this.rows.beginUpdate = function() {};
+      this.rows.endUpdate = function() {};
+    }
+
     public columns = {
       forEach: (callback) => {},
       length: 0
@@ -197,6 +194,28 @@ describe('FlexGridUpdatableWrapper', () => {
         expect(flexGridUpdatableWrapper.getSelectedRowIndexes()).toEqual([]);
         expect(flexGridUpdatableWrapper.getSelectedColumns()).toEqual([]);
         expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
+    });
+
+    it('should resetNumberOfPaddingRows',()=>{
+        const viewState = new ViewState();
+        const flexGridMock = new FlexGridMock();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+
+        // add padding rows
+        flexGridUpdatableWrapper.resetNumberOfPaddingRows();
+        expect(flexGridUpdatableWrapper.grid.rows.length).toBeGreaterThan(0);
+
+        const rowsLength = flexGridUpdatableWrapper.grid.rows.length;
+
+        // don't change the number of padding rows
+        flexGridUpdatableWrapper.resetNumberOfPaddingRows();
+        expect(flexGridUpdatableWrapper.grid.rows.length).toBe(rowsLength);
+
+        // remove excess padding rows
+        const padrow = flexGridMock.rows[0];
+        flexGridMock.rows.push(padrow);
+        flexGridUpdatableWrapper.resetNumberOfPaddingRows();
+        expect(flexGridUpdatableWrapper.grid.rows.length).toBe(rowsLength);
     });
 
     describe('setSelectionToRowsByIndexes', () => {
