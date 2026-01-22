@@ -14,12 +14,12 @@ describe('TypicalsApiService', () => {
       isTypicalSuccessfullyCreated$: of(false),
       getTypicalDefinition: jest.fn(),
       resetTypical: jest.fn(),
+      addItemsToTypical: jest.fn(),
     });
 
     typicalsService = MockService(TypicalsService, {
       getTypicalDefinition: jest.fn(),
     });
-
 
     TestBed.configureTestingModule({
       providers: [
@@ -50,7 +50,6 @@ describe('TypicalsApiService', () => {
       expect(typicalsApi.addItemsToTypicalSuccess$).toBe(typicalsFacade.addItemsToTypicalSuccess$);
     });
   });
-
 
   describe('itemsSuccesfullyAddedToTypical$', () => {
     it('should provide the value of itemsSuccesfullyAddedToTypical', () => {
@@ -93,5 +92,18 @@ describe('TypicalsApiService', () => {
     typicalsApi.resetTypical();
 
     expect(typicalsFacade.resetTypical).toHaveBeenCalled();
+  });
+
+  describe('addItemsToTypical', () => {
+    it('should call the addItemsToTypical from typicals facade', () => {
+      const typicalsApi = TestBed.inject(TypicalsApiService);
+      const typicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsApi.addItemsToTypical('typicalHeaderId', ['typicalDefinitionId1', 'typicalDefinitionId2']);
+
+      expect(typicalsFacade.addItemsToTypical).toHaveBeenCalledWith('typicalHeaderId', [
+        'typicalDefinitionId1',
+        'typicalDefinitionId2',
+      ]);
+    });
   });
 });
