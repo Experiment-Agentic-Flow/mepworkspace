@@ -8,6 +8,7 @@ import {
   SharedUserInterfaceMepGridModule
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
@@ -46,6 +47,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
+  private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
@@ -83,6 +85,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
 
     this.tabs.set(updatedTabs);
     this.activeTabId.set(tabId);
+    this.loadBreakdownItems();
   }
 
   ngOnInit(): void {
@@ -167,19 +170,44 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   private loadBreakdownItems(): void {
-    // TODO: Replace with actual API call to fetch breakdown items for the active WBS tab
-    // For now, using mock data
-    const mockItems: BreakdownItem[] = [
-      { id: '1', breakdown: 'Area 1', percentage: null, amount: null, containsTakeoffs: true },
-      { id: '2', breakdown: 'Area 2', percentage: null, amount: null, containsTakeoffs: true },
-      { id: '3', breakdown: 'Area 3', percentage: null, amount: null, containsTakeoffs: false }
-    ];
-    this.breakdownItems.set(mockItems);
+    const activeTab = this.activeTabId();
+    if (!activeTab) {
+      this.breakdownItems.set([]);
+      return;
+    }
+
+    // Get the active WBS tree to find its ID
+    const activeTree = this.estimatesApi.estimateWbsTreeList()
+      ?.find(tree => this.getWbsDataFieldName(tree.name) === activeTab);
+
+    if (!activeTree) {
+      this.breakdownItems.set([]);
+      return;
+    }
+
+    // Get all WBS nodes/tags from the API
+    const allNodes = this.wbsApi.wbsNodesList();
+
+    // Filter nodes for the active tree and map to BreakdownItem
+    let items: BreakdownItem[] = allNodes
+      .filter(node => node.treeId === activeTree.id)
+      .map(node => ({
+        id: node.id,
+        breakdown: node.nodeName,
+        percentage: null,
+        amount: null,
+        containsTakeoffs: false // TODO: Determine if node contains takeoffs from actual data
+      }));
+
+    // Sort items alphabetically by breakdown field (nodeName)
+    items = items.sort((a, b) => a.breakdown.localeCompare(b.breakdown));
+
+    this.breakdownItems.set(items);
 
     // Refresh grid options with new data
     if (this.gridOptions) {
       this.gridOptions = this.gridConfig.getGridOptions(
-        mockItems,
+        items,
         this.currencySymbol,
         () => this.calculateToBeDistributed()
       );
