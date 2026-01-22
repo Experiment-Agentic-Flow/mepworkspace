@@ -991,64 +991,73 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
   describe('Allocate Cost Toolbar Button', () => {
     describe('visibility', () => {
-      it('should be visible when feature flag is enabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      it('should be visible when costAllocationEnabled feature flag is true', () => {
+        const featureFlagsApi = MockService(FeatureFlagsApi, {
+          getFlagStatus: () => signal(true),
+        });
+
+        TestBed.overrideProvider(FeatureFlagsApi, { useValue: featureFlagsApi });
 
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
 
         component.ngOnInit();
 
-        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'allocateCost');
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
 
         expect(allocateCostButton).toBeDefined();
-        expect(allocateCostButton.options.visible).toBe(true);
+        expect(allocateCostButton.visible).toBe(true);
       });
 
-      it('should be hidden when feature flag is disabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+      it('should not be visible when costAllocationEnabled feature flag is false', () => {
+        const featureFlagsApi = MockService(FeatureFlagsApi, {
+          getFlagStatus: () => signal(false),
+        });
+
+        TestBed.overrideProvider(FeatureFlagsApi, { useValue: featureFlagsApi });
 
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
 
         component.ngOnInit();
 
-        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'allocateCost');
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
 
         expect(allocateCostButton).toBeDefined();
-        expect(allocateCostButton.options.visible).toBe(false);
+        expect(allocateCostButton.visible).toBe(false);
       });
     });
 
     describe('configuration', () => {
-      it('should have correct button configuration', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-        const translocoService = TestBed.inject(TranslocoService);
-        jest.spyOn(translocoService, 'translate').mockReturnValue('Allocate Cost');
-
+      it('should have correct button properties', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
+        const translocoService = TestBed.inject(TranslocoService);
 
         component.ngOnInit();
 
-        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'allocateCost');
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
 
-        expect(allocateCostButton.widget).toBe('dxButton');
-        expect(allocateCostButton.options.text).toBe('Allocate Cost');
-        expect(allocateCostButton.options.elementAttr.class).toBe('theme-button-primary-outline');
-        expect(allocateCostButton.options.elementAttr.id).toBe('btnAllocateCost');
+        expect(allocateCostButton).toBeDefined();
+        expect(allocateCostButton.id).toBe('allocateCost');
+        expect(allocateCostButton.text).toBe(
+          translocoService.translate('closeoutFeature.quotesGrid.allocateCost')
+        );
+        expect(allocateCostButton.tooltipText).toBe(
+          translocoService.translate('closeoutFeature.quotesGrid.allocateCostTooltip')
+        );
+        expect(allocateCostButton.templateCssClass).toBe('theme-button-primary-outline');
       });
     });
 
-    describe('onClick', () => {
-      it('should navigate to cost-allocation with Quotes filter when clicked', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
+    describe('itemClicked', () => {
+      it('should navigate to cost-allocation route with correct state when clicked', () => {
         const router = TestBed.inject(Router);
         jest.spyOn(router, 'navigate');
 
@@ -1057,87 +1066,33 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         component.ngOnInit();
 
-        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'allocateCost');
-        allocateCostButton.options.onClick();
-
-        expect(router.navigate).toHaveBeenCalledWith(
-          ['/estimate-closeout/cost-allocation'],
-          { state: { filterByCostCategory: 'Quotes' } }
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
         );
-      });
-    });
-  });
 
-  describe('Allocate Cost Tooltip', () => {
-    it('should render tooltip when feature flag is enabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+        allocateCostButton.itemClicked({});
 
-      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      const compiled = fixture.nativeElement;
-      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
-      
-      expect(tooltip).toBeTruthy();
-    });
-
-    it('should have correct show and hide events', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      const compiled = fixture.nativeElement;
-      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
-      
-      expect(tooltip.getAttribute('showevent')).toBe('dxhoverstart');
-      expect(tooltip.getAttribute('hideevent')).toBe('dxhoverend');
-    });
-
-    it('should display correct translated text', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
-        if (key === 'closeoutFeature.quotesGrid.allocateCostTooltip') {
-          return 'Allocate costs to projects';
-        }
-        return key;
+        expect(router.navigate).toHaveBeenCalledWith(['/estimate-closeout/cost-allocation'], {
+          state: { filterByCostCategory: 'Quotes' },
+        });
       });
 
-      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      fixture.detectChanges();
+      it('should call onAllocateCostClicked method when itemClicked is invoked', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
 
-      const compiled = fixture.nativeElement;
-      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
-      const tooltipText = tooltip.textContent.trim();
-      
-      expect(tooltipText).toContain('Allocate costs to projects');
-    });
+        jest.spyOn(component as any, 'onAllocateCostClicked');
 
-    it('should be present in DOM when feature flag is enabled (button visible)', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+        component.ngOnInit();
 
-      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      fixture.detectChanges();
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
 
-      const compiled = fixture.nativeElement;
-      const tooltip = compiled.querySelector('dx-tooltip[target="#btnAllocateCost"]');
-      
-      expect(tooltip).toBeTruthy();
-      expect(tooltip.getAttribute('target')).toBe('#btnAllocateCost');
+        allocateCostButton.itemClicked({});
+
+        expect((component as any).onAllocateCostClicked).toHaveBeenCalled();
+      });
     });
   });
 });
