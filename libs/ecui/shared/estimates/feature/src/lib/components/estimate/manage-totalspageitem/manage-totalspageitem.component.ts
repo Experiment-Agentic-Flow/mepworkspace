@@ -21,6 +21,7 @@ import {
   SnackbarService,
   CommandRouter,
   TableGetRowInfo,
+  ButtonTypes,
 } from '@hcworkspace/ecui/ui-common';
 import {
   DisplayCategory,
@@ -72,10 +73,14 @@ export class TotalsPageEditItem {
     this.setupCostTypeDisplay(costTypes);
   }
 
-  public get name(): string {
-    return this.totalsPageItem.name;
+  public get name(): string { 
+    return this.totalsPageItem.name;  
   }
 
+  public set name(value: string) { 
+    this.totalsPageItem.name = value; 
+  }
+  
   public get order(): number {
     return this.totalsPageItem.order;
   }
@@ -272,7 +277,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   @Output() restoreItem = new EventEmitter<TotalsPageItem>();
 
   undoRedoToolbarHelper: UndoRedoToolbarHelper;
-
+  protected ButtonTypes = ButtonTypes;
+  
   constructor(
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
@@ -355,7 +361,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const currentItem = this.totalsPageItemList[index];
     const previousItem = this.totalsPageItemList[index - 1];
 
-    if (currentItem.totalsPageItem.isGrandTotal) {
+    if (currentItem && previousItem && currentItem.totalsPageItem.isGrandTotal) {
       return previousItem.totalsPageItem.order + 1; 
     }
 
@@ -474,22 +480,22 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
           const incrementOrder = diff / (this.totalsPageItemList.length + 1);
           const order = currentItem.totalsPageItem.order + incrementOrder;
 
-          const totalsPageEditItem = cloneDeep(tpeiRow);
+          const duplicateTotalsPageEditItem = cloneDeep(tpeiRow);
           this.moreMenuItems.clear();
-          totalsPageEditItem.totalsPageItem.id = Guid.create().toString();
-          totalsPageEditItem.totalsPageItem.order = order;
-          totalsPageEditItem.totalsPageItem.name = FieldUtils.getCopyOfName(
+          duplicateTotalsPageEditItem.totalsPageItem.id = Guid.create().toString();
+          duplicateTotalsPageEditItem.totalsPageItem.order = order;
+          duplicateTotalsPageEditItem.totalsPageItem.name = FieldUtils.getCopyOfName(
             tpi.name,
             this.totalsPageItemList.map((e) => e.totalsPageItem.name),
             TotalsPageItemDto.constraints.subtotalName.maxLength,
             this.translation.translate('copyOf'),
             this.translation.translate('copyCountOf')
           );
-          this.totalsPageItem = totalsPageEditItem;
+          this.totalsPageItem = duplicateTotalsPageEditItem;
           this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
           //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
 
-          this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
+          this.totalsPageItemList.sort((tpi1, tpi2) => TotalsPageItem.sort(tpi1, tpi2));
           this.itemAdded.emit({ item: this.totalsPageItem.totalsPageItem, method: ChangeMethod.RowDuplicate });
           this.loadMemberMoreMenuItems();
         }

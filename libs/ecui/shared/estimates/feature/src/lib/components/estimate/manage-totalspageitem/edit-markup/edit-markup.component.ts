@@ -30,7 +30,6 @@ import {
 import {
   ConditionInfo
 } from '@hcworkspace/ecui/utils-common-model';
-import { CostType } from '../../../../data/CostType';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
 import { EstimateValidator } from '../../../create/create-estimate.component';
 import { cloneDeep } from 'lodash';
@@ -81,11 +80,11 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     newValue: string | number | boolean | string[] | ConditionInfo[];
   }>();
 
-  private _costTypes: CostType[];
-  get costTypes(): CostType[] {
+  private _costTypes: { id: string, code: string, name: string, isDeleted?: boolean }[];
+  get costTypes(): { id: string, code: string, name: string, isDeleted?: boolean }[] {
     return this._costTypes;
   }
-  @Input() set costTypes(value: CostType[]) {
+  @Input() set costTypes(value: { id: string, code: string, name: string, isDeleted?: boolean }[]) {
     this._costTypes = [];
 
     value.forEach((costType) => {
