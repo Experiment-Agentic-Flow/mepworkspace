@@ -15,3 +15,4 @@ export * from '../../feature/src/lib/components/skeleton-image-loader/skeleton-i
 export * from './lib/vendorweb3d-shared-feature.module';
 export * from '../../feature/src/lib/components/search-bar/search-bar.component';
 export * from '../../feature/src/lib/components/product-tile/product-tile.component';
+export { StateService as SharedStateServiceInterface } from './lib/services/application-service/state-service';

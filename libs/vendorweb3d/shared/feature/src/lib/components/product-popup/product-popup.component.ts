@@ -1,4 +1,5 @@
-import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { combineLatest, filter, first, Subject, takeUntil } from 'rxjs';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -13,11 +14,9 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, first, Subject, takeUntil } from 'rxjs';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import {
+  UserAccessLevelFacade ,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -38,6 +37,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   selectedDownloadOptions: DownloadOptions;
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
+  isAuthenticatedWithTIDButNoLicense: boolean;
   toastConfig: ToastConfig;
   isDownloading: boolean;
   downloadProgressPercent: number;
@@ -64,15 +64,21 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private popupService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private authenticateFacade: MepAuthenticateFacade,
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade
+    private userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {
-    this.checkUserAccess();
+
+ this.userAccessLevelFacade.authenticationState$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(state => {
+      this.hasExtendedAccess = state.hasExtendedAccess;
+      this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
+    });
+
     this.initializeProductDetails();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
@@ -88,7 +94,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   addFilesToDownloadList(event: DownloadOptions): void {
-    if (!this.hasExtendedAccess) {
+    if (!(this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense)) {
       this.promptUserToAuthenticate();
       return;
     }
@@ -118,7 +124,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.selectedDownloadOptions = event.downloadOptions;
     this.selectedFileId = event.fileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
-      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
+      if (!acceptedGuestTerms && !(this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense)) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
         this.popupService.switchPopup(true, PopupType.Guest);
       } else {
@@ -146,14 +152,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
-  }
-
-  private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
-        this.hasExtendedAccess = isAuthenticated && hasLicense;
-      });
   }
 
   private initializeProductDetails(): void {
@@ -211,7 +209,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       actionType,
       downloadCount,
       '560px',
-      this.hasExtendedAccess,
+      this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense,
       this.previousDownloadsListLength,
       this.currentDownloadListLength,
     );
@@ -315,7 +313,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
             ActionType.Download,
             downloadFilesData.filesIds.length,
             '560px',
-            this.hasExtendedAccess
+            this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense
           );
           this.displayToastNotification();
         }
