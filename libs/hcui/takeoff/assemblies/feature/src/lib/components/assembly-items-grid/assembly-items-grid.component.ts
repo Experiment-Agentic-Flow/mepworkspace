@@ -80,11 +80,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private mepGridHelperService: MEPGridHelperService) {
 
     this.coreTakeoffFacade.takeoffStarted$
-      .pipe(takeUntilDestroyed(), withLatestFrom(this.assemblyFacade.assemblyType$))
-      .subscribe(([takeoff, assemblyType]) => {
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.assemblyFacade.assemblyType$, this.assemblyItemsFacade.assemblyItems$))
+      .subscribe(([takeoff, assemblyType, items]) => {
         this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
         this.isInLinkingMode = takeoff.isLinked;
-        this.initFromAssemblyType(assemblyType);
+        this.configureGridFromAssemblyData(assemblyType, items);
       });
 
     this.coreTakeoffFacade.contentLoadFailed$
@@ -129,10 +129,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         items, 
         assemblyType,
       ]) => {
-        this.initFromAssemblyType(assemblyType);
-        this.initFromAssemblyItems(items, assemblyType);
-
-        this.selectedRow.next(undefined);  // initially no row is selected
+        this.configureGridFromAssemblyData(assemblyType, items);
       });
 
     this.coreTakeoffFacade.isMeasureLinked$.pipe(
@@ -146,11 +143,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         items,
       ]) => {
         this.isLinked = isMeasureLinked;
-        this.initFromAssemblyType(assemblyType);
-        this.initFromAssemblyItems(items, assemblyType);
-
-        this.selectedRow.next(undefined);  // initially no row is selected
+        this.configureGridFromAssemblyData(assemblyType, items);
       });
+  }
+
+  private configureGridFromAssemblyData(assemblyType: AssemblyType, items: AssemblyItem[]) {
+    this.initFromAssemblyType(assemblyType);
+    this.initFromAssemblyItems(items, assemblyType);
+
+    this.selectedRow.next(undefined);  // initially no row is selected
   }
 
   initFromAssemblyType(assemblyType: AssemblyType) {
@@ -209,7 +210,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.gridOptions.dataSource = clonedItems;
+    if (this.gridOptions && this.gridOptions.dataSource) {
+      this.gridOptions.dataSource = clonedItems;
+    }
 
     // It is tricky to get the MEP grid to refresh lines that have not changed, which 
     // is needed here. So we determinine these cases ourselves and manually refesh.
