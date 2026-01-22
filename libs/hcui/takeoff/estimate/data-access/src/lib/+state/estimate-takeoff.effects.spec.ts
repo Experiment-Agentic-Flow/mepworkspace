@@ -2,12 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { ComponentDefinition } from 'libs/hcui/takeoff/assemblies/model/src/lib/models/component';
 import { MockService } from 'ng-mocks';
 import * as rxjs from 'rxjs';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
@@ -16,12 +19,11 @@ import { SelectedItemsSignalService } from '../services/selected-items-signal.se
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
-import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
   let mockLineItem: EstimateLineItem;
+  let mockMappedComponent: ComponentDefinition;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -51,6 +53,34 @@ describe('EstimateTakeoffEffects', () => {
       wbsMetadata: undefined,
       annotationGroupId: 'id',
       laborValues: {},
+    };
+    mockMappedComponent = {
+      catalog: mockLineItem.catalog,
+      catalogNumber: mockLineItem.catalogNumber,
+      color: mockLineItem.componentProperties?.color,
+      discountMultiplier: mockLineItem.discountMultiplier,
+      finish: mockLineItem.componentProperties?.finish,
+      installationType: mockLineItem.componentProperties?.installationType,
+      itemDescription: mockLineItem.itemDescription,
+      itemId: mockLineItem.itemId,
+      itemType: mockLineItem.itemType,
+      labor: mockLineItem.labor,
+      laborOrigin: mockLineItem.laborOrigin,
+      laborQuantity: mockLineItem.laborQuantity,
+      laborType: mockLineItem.laborType,
+      laborValues: mockLineItem.laborValues,
+      manufacturer: mockLineItem.manufacturer,
+      material: mockLineItem.componentProperties?.material,
+      measureType: mockLineItem.measureType,
+      netPrice: mockLineItem.netPrice,
+      origin: mockLineItem.origin,
+      priceOrigin: mockLineItem.priceOrigin,
+      priceQuantity: mockLineItem.priceQuantity,
+      sizes: mockLineItem.sizes,
+      sizeString: mockLineItem.sizeString,
+      unitPrice: mockLineItem.unitPrice,
+      upc: mockLineItem.componentProperties?.upc,
+      tsi: mockLineItem.componentProperties?.tsi,
     };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       createComponentLineItem() {
@@ -92,6 +122,7 @@ describe('EstimateTakeoffEffects', () => {
 
     const estimateLineItemMapperStub = MockService(EstimateLineItemMapper, {
       mapEstimateLineItemToNewAssemblyComponent: jest.fn(),
+      mapEstimateLineItemToComponentDefinition: jest.fn(),
     });
 
     const router: Router = {
@@ -413,9 +444,7 @@ describe('EstimateTakeoffEffects', () => {
       );
 
       const emits = [];
-      effect.updateLineItemsQuantities$.subscribe(
-        (action) => emits.push(action),
-      );
+      effect.updateLineItemsQuantities$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(errorToastSpy).toHaveBeenCalled();
@@ -468,6 +497,11 @@ describe('EstimateTakeoffEffects', () => {
       };
       const isReplaceAllEnabled: boolean = true;
 
+      const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
+      const mapperSpy = jest
+        .spyOn(estimateLineItemMapper, 'mapEstimateLineItemToComponentDefinition')
+        .mockReturnValue(mockMappedComponent);
+
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'replaceEstimateLineItem').mockReturnValue(of(true));
 
@@ -493,6 +527,9 @@ describe('EstimateTakeoffEffects', () => {
       effect.replaceEstimateLineItem$.subscribe((action) => emits.push(action));
       expect(emits[0]).toEqual(EstimateTakeoffActions.replaceEstimateLineItemSuccess());
 
+      expect(mapperSpy).toHaveBeenCalledTimes(1);
+      expect(mapperSpy).toHaveBeenCalledWith({ ...selectedLineItem });
+
       expect(serviceSpy).toHaveBeenCalledTimes(1);
 
       const expectedRequestData = {
@@ -501,10 +538,7 @@ describe('EstimateTakeoffEffects', () => {
         existingItemId: itemToReplace.itemId,
         estimateLineItemId: itemToReplace.id,
         existingItemSizeString: itemToReplace.sizeString,
-        replacementComponent: expect.objectContaining({
-          ...selectedLineItem,
-          id: null,
-        }),
+        replacementComponent: mockMappedComponent,
       };
       expect(serviceSpy).toHaveBeenCalledWith(expectedRequestData);
 
@@ -525,6 +559,12 @@ describe('EstimateTakeoffEffects', () => {
         itemDescription: 'selectedLineItem',
       };
       const isReplaceAllEnabled: boolean = true;
+
+      const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
+      jest
+        .spyOn(estimateLineItemMapper, 'mapEstimateLineItemToComponentDefinition')
+        .mockReturnValue(mockMappedComponent);
+
       actions$.next(
         EstimateTakeoffActions.replaceEstimateLineItem({
           estimateId,
@@ -789,7 +829,7 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-   describe('replaceAssembly$', () => {
+  describe('replaceAssembly$', () => {
     it('should call replaceAssembly() method and dispatch replaceAssemblySuccess() action when service result is valid', () => {
       const estimateId = 'estimateId-123';
       const assemblyToReplace: EstimateLineItem = {
@@ -950,9 +990,7 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
 
-      jest
-        .spyOn(estimateLineItemMapper, 'mapEstimateLineItemToNewAssemblyComponent')
-        .mockReturnValue(mappedComponent);
+      jest.spyOn(estimateLineItemMapper, 'mapEstimateLineItemToNewAssemblyComponent').mockReturnValue(mappedComponent);
 
       const errorMessage = { message: '500 Server error', status: 500 };
       jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(throwError(errorMessage));
