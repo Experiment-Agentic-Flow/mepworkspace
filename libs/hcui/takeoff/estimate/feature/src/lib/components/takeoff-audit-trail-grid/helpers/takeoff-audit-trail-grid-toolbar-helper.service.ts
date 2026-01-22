@@ -294,6 +294,18 @@ export class TakeoffAuditTrailGridToolbarHelperService {
       rows.every((row) => row.annotationGroupId && row.catalog !== Catalog.Typical)
     );
   }
+
+  canAddToTypical(rows: EstimateLineItem[]): boolean {
+    if (rows.length === 0) {
+      return false;
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return false;
+    }
+
+    return true;
+  }
 }
 
 export type ChangeWorkBreakdownStatus =
