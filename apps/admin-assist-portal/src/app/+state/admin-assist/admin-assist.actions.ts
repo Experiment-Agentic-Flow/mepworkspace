@@ -3,6 +3,7 @@ import { DistributorSummary } from "../../models/responses/distributor-summary.m
 import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
 import { CompanySearchResults } from "../../models/responses/company-search-results.model";
 import { CompanySummary } from "../../models/responses/company-summary.model";
+import { CompanyDetail } from "../../models/responses/company-detail.model";
 
 export enum AdminAssistActionTypes {
   ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
@@ -11,6 +12,10 @@ export enum AdminAssistActionTypes {
   LoadDistributorSummary = '[Admin Assist] Load Distributor Summary',
   LoadDistributorSummarySuccess = '[Admin Assist] Load Distributor Summary Success',
   LoadDistributorSummaryFailure = '[Admin Assist] Load Distributor Summary Failure',
+
+  LoadCompanyDetail = '[Admin Assist] Load Company Detail',
+  LoadCompanyDetailSuccess = '[Admin Assist] Load Company Detail Success',
+  LoadCompanyDetailFailure = '[Admin Assist] Load Company Detail Failure',
 
   SearchDistributorBranches = '[Admin Assist] Search Distributor Branches',
   SearchDistributorBranchesSuccess = '[Admin Assist] Search Distributor Branches Success',
@@ -39,6 +44,21 @@ export class LoadDistributorSummaryFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class LoadCompanyDetail implements Action {
+  readonly type = AdminAssistActionTypes.LoadCompanyDetail;
+  constructor(public companyId: string) {}
+}
+
+export class LoadCompanyDetailSuccess implements Action {
+  readonly type = AdminAssistActionTypes.LoadCompanyDetailSuccess;
+  constructor(public companyDetail: CompanyDetail) {}
+}
+
+export class LoadCompanyDetailFailure implements Action {
+  readonly type = AdminAssistActionTypes.LoadCompanyDetailFailure;
+  constructor(public error: any) {}
+}
+
 export class SearchDistributorBranches implements Action {
   readonly type = AdminAssistActionTypes.SearchDistributorBranches;
   constructor(public request: SearchDistributorBranchesRequest) {}
@@ -60,6 +80,9 @@ export type AdminAssistActionsUnion =
   | LoadDistributorSummary
   | LoadDistributorSummarySuccess
   | LoadDistributorSummaryFailure
+  | LoadCompanyDetail
+  | LoadCompanyDetailSuccess
+  | LoadCompanyDetailFailure
   | SearchDistributorBranches
   | SearchDistributorBranchesSuccess
   | SearchDistributorBranchesFailure;

@@ -3,7 +3,7 @@ import { Store } from "@ngrx/store";
 import { EMPTY, ReplaySubject } from "rxjs";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AdminAssistFacade } from "./admin-assist.facade";
-import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache } from "./admin-assist.actions";
+import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache, LoadCompanyDetail } from "./admin-assist.actions";
 import { adminAssistQuery } from "./admin-assist.selector";
 import { provideMockActions } from "@ngrx/effects/testing";
 import * as AdminAssistActions from "./admin-assist.actions";
@@ -36,6 +36,17 @@ describe('AdminAssistFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new ResetSearchResultsCache());
   });
 
+  it(`should dispatch 'LoadCompanyDetail' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(AdminAssistFacade);
+    component.getCompanyDetail('fake-company-id');
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadCompanyDetail('fake-company-id'));
+  });
+
   it(`should dispatch 'LoadDistributorSummary' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -56,6 +67,18 @@ describe('AdminAssistFacade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new SearchDistributorBranches(undefined));
+  });
+
+  it('should provide the companyDetail object from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === adminAssistQuery.getCompanyDetail ? hot('a', { a: 'company detail' }) : hot('-')
+      );
+
+    const component = TestBed.inject(AdminAssistFacade);
+    expect(component.companyDetail$).toBeObservable(hot('a', { a: 'company detail' }));
   });
 
   it('should provide the distributor summary object from the store session', () => {

@@ -1,4 +1,4 @@
 export interface SummaryCounters {
-    counterType: string;
-    counterValue: number;
+  counterType: string;
+  counterValue: number;
 }
