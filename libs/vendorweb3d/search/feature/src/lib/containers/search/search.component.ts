@@ -368,9 +368,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  //findProductSuggestions(searchQuery: string): void {
-    //this.searchFacade.loadProductSuggestions(searchQuery.trim(), this.transformedFilters);
-  //}
+  findProductSuggestions(searchQuery: string): void {
+    this.searchFacade.loadProductSuggestions(searchQuery.trim(), this.transformedFilters);
+  }
 
   startSearchProcess(searchQuery: string) {
     this.productSuggestions = [];
