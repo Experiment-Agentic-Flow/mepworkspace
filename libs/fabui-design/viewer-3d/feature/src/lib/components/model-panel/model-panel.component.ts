@@ -1,4 +1,4 @@
-import { Component, signal, output, input, ViewChild, computed, AfterViewInit } from '@angular/core';
+import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode } from '@hcworkspace/fabui-design/ui-components';
 import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
@@ -59,7 +59,7 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
             [draggable]="mode() === 'floating'"
             [collapsible]="false"
             [minWidth]="280"
-            [maxWidth]="800"
+            [maxWidth]="maxWidth70vw()"
             [defaultWidth]="374"
             [floatingOffsetX]="0"
             [floatingOffsetY]="0"
@@ -252,12 +252,28 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
     '[class.position-right]': 'position() === "right"',
   }
 })
-export class ModelPanelComponent implements AfterViewInit {
+export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
   
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
+  
+  // Window resize listener for responsive max width
+  private resizeListener?: () => void;
+  
+  constructor() {
+    // Initialize viewport width
+    if (typeof window !== 'undefined') {
+      this.viewportWidth.set(window.innerWidth);
+      
+      // Set up resize listener
+      this.resizeListener = () => {
+        this.viewportWidth.set(window.innerWidth);
+      };
+      window.addEventListener('resize', this.resizeListener);
+    }
+  }
   
   ngAfterViewInit(): void {
     // Enable animations after initial render to prevent slide-in on page load
@@ -265,6 +281,13 @@ export class ModelPanelComponent implements AfterViewInit {
     requestAnimationFrame(() => {
       this.animationsEnabled.set(true);
     });
+  }
+  
+  ngOnDestroy(): void {
+    // Clean up resize listener
+    if (this.resizeListener && typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.resizeListener);
+    }
   }
   
   // Inputs
@@ -281,6 +304,12 @@ export class ModelPanelComponent implements AfterViewInit {
   
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(374);
+  
+  // Track viewport width for responsive max width calculation
+  viewportWidth = signal<number>(typeof window !== 'undefined' ? window.innerWidth : 1920);
+  
+  // Computed max width as 70vw
+  maxWidth70vw = computed(() => Math.floor(this.viewportWidth() * 0.7));
   
   // Model visibility states - lifted to panel level to persist across view switches
   // (modelId -> visible)

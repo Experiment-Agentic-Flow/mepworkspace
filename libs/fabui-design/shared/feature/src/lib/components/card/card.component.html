@@ -184,8 +184,11 @@
           <!-- Quick View Icon Button in Thumbnail -->
           <button
             class="card-quick-view-btn"
+            [class.active]="openDropdownCardId() === card.id"
             aria-label="Quick View"
             (click)="onQuickViewClick($event, card)"
+            (mouseenter)="onQuickViewMouseEnter(card)"
+            (mouseleave)="onQuickViewMouseLeave(card)"
             title="Quick View">
             <i class="modus-icons">visibility_on</i>
           </button>
@@ -311,4 +314,49 @@
   </div>
     }
 }
+
+<!-- Quick View Dropdown Container - positioned relative to cards -->
+<div #dropdownContainer class="quick-view-dropdown-container">
+  @for (card of cards(); track card.id) {
+    @if (openDropdownCardId() === card.id) {
+      <div 
+        class="quick-view-dropdown"
+        [attr.data-dropdown-for]="card.id"
+        [attr.data-card-id]="card.id"
+        (click)="$event.stopPropagation()"
+        (mouseenter)="onDropdownMouseEnter(card.id)"
+        (mouseleave)="onDropdownMouseLeave(card.id)">
+        @if (getProjectSummary(card.id); as summary) {
+          <div class="dropdown-item">
+            <div class="dropdown-icon-wrapper">
+              <i class="modus-icons">cube</i>
+            </div>
+            <div class="dropdown-content">
+              <span class="dropdown-label">Models</span>
+              <span class="dropdown-value">{{ summary.modelsCount }}</span>
+            </div>
+          </div>
+          <div class="dropdown-item">
+            <div class="dropdown-icon-wrapper">
+              <i class="modus-icons">package</i>
+            </div>
+            <div class="dropdown-content">
+              <span class="dropdown-label">Work Packages</span>
+              <span class="dropdown-value">{{ summary.workPackagesCount }}</span>
+            </div>
+          </div>
+          <div class="dropdown-item">
+            <div class="dropdown-icon-wrapper">
+              <i class="modus-icons">person</i>
+            </div>
+            <div class="dropdown-content">
+              <span class="dropdown-label">Team Members</span>
+              <span class="dropdown-value">{{ summary.teamMembersCount }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
 

@@ -7,7 +7,7 @@ import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel/pr
 import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterState } from '../projects-filter/projects-filter.component';
 
-export type ProjectsToolbarView = 'filters' | 'quickView' | 'settings';
+export type ProjectsToolbarView = 'filters' | 'settings';
 
 /**
  * ProjectsToolbarPanelComponent - Docked panel with attached toolbar for the Projects page
@@ -74,21 +74,6 @@ export type ProjectsToolbarView = 'filters' | 'quickView' | 'settings';
                 [currentFilterState]="currentFilterState()"
                 (filterChange)="filterChange.emit($event)"
                 (closeRequested)="onCloseRequested()" />
-            } @else if (activeView() === 'quickView' && quickViewProject()) {
-              <fabui-project-details-sidebar
-                [project]="quickViewProject()!"
-                [totalModels]="12"
-                [totalWorkPackages]="24"
-                [completedWorkPackages]="15"
-                [activeWorkPackages]="9"
-                [progressPercentage]="quickViewProject()!.completion || 0"
-                [teamMembers]="quickViewProject()!.teamSize || 1"
-                [projectManager]="quickViewProject()!.projectManager || 'Unassigned'"
-                [foreman]="quickViewProject()!.foreman || 'Unassigned'"
-                [priority]="quickViewProject()!.priority || 'medium'"
-                [projectTags]="quickViewProject()!.tags || []"
-                [createdDate]="quickViewProject()!.createdDate || 'N/A'"
-                [lastModifiedDate]="quickViewProject()!.lastModifiedDate || 'N/A'" />
             } @else if (activeView() === 'settings') {
               <div class="coming-soon-content">
                 <div class="coming-soon-icon">
@@ -290,7 +275,6 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
   // Data inputs
   projects = input<Project[]>([]);
   currentFilterState = input<ProjectsFilterState>();
-  quickViewProject = input<Project | null>(null);
   activeFilterCount = input<number>(0);
   
   // Signal to control panel visibility
@@ -337,19 +321,17 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
   closed = output<void>();
   filterChange = output<ProjectsFilterState>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
-  quickViewProjectChange = output<Project | null>();
 
   // Panel title based on active view
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'filters': return 'Filters';
-      case 'quickView': return this.quickViewProject()?.name || 'Project Details';
       case 'settings': return 'Settings';
       default: return 'Panel';
     }
   });
 
-  // Toolbar items - Filters, Quick View, and Settings buttons
+  // Toolbar items - Filters and Settings buttons
   toolbarItems = computed<FloatingToolbarItem[]>(() => [
     {
       id: 'filters',
@@ -358,14 +340,6 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
       tooltip: this.activeFilterCount() > 0 ? `${this.activeFilterCount()} filter(s) active` : 'Filters',
       active: this.isOpen() && this.activeView() === 'filters',
       badge: this.activeFilterCount() > 0 ? 1 : undefined
-    },
-    {
-      id: 'quick-view',
-      icon: 'visibility_on',
-      label: 'Quick View',
-      tooltip: this.quickViewProject() ? `View: ${this.quickViewProject()!.name}` : 'Quick View',
-      active: this.isOpen() && this.activeView() === 'quickView',
-      disabled: !this.quickViewProject()
     },
     {
       id: 'settings',
@@ -464,16 +438,6 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
         this.activeView.set('filters');
         this.open();
       }
-    } else if (item.id === 'quick-view') {
-      // Only allow opening quick view if there's a project selected
-      if (!this.quickViewProject()) return;
-      
-      if (this.isOpen() && this.activeView() === 'quickView') {
-        this.close();
-      } else {
-        this.activeView.set('quickView');
-        this.open();
-      }
     } else if (item.id === 'settings') {
       if (this.isOpen() && this.activeView() === 'settings') {
         this.close();
@@ -492,26 +456,4 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit {
     this.open();
   }
 
-  /**
-   * Open quick view panel programmatically
-   */
-  openQuickView(): void {
-    if (this.quickViewProject()) {
-      this.activeView.set('quickView');
-      this.open();
-    }
-  }
-
-  /**
-   * Set the quick view project and open the panel
-   */
-  setQuickViewProject(project: Project | null): void {
-    this.quickViewProjectChange.emit(project);
-    if (project) {
-      this.activeView.set('quickView');
-      this.open();
-    } else if (this.activeView() === 'quickView') {
-      this.close();
-    }
-  }
 }
