@@ -115,12 +115,12 @@ describe('SupportComponent', () => {
     });
   });
 
-  describe('findProductSuggestions', () => {
-    it('should call searchFacade.loadProductSuggestions with trimmed query', () => {
-      component.findProductSuggestions('  testQuery  ');
-      expect(searchFacadeStub.loadProductSuggestions).toHaveBeenCalledWith('testQuery');
-    });
-  });
+  // describe('findProductSuggestions', () => {
+  //   it('should call searchFacade.loadProductSuggestions with trimmed query', () => {
+  //     component.findProductSuggestions('  testQuery  ');
+  //     expect(searchFacadeStub.loadProductSuggestions).toHaveBeenCalledWith('testQuery');
+  //   });
+  // });
 
   describe('handleSuggestions', () => {
     it('should call handleSuggestion with correct arguments', () => {

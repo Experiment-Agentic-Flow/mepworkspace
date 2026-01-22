@@ -39,7 +39,7 @@ export class SupportComponent implements OnInit {
 
   ngOnInit() {
     this.subscribeToRouteFolderPopup();
-    this.subscribeToProductSuggestions();
+    //this.subscribeToProductSuggestions();
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
@@ -72,9 +72,9 @@ export class SupportComponent implements OnInit {
     });
   }
 
-  findProductSuggestions(searchQuery: string): void {
-    this.searchFacade.loadProductSuggestions(searchQuery.trim());
-  }
+  //findProductSuggestions(searchQuery: string): void {
+    //this.searchFacade.loadProductSuggestions(searchQuery.trim());
+  //}
 
   handleSuggestions(event: { suggestion: string }): void {
     this.startSearchProcess(event.suggestion);
