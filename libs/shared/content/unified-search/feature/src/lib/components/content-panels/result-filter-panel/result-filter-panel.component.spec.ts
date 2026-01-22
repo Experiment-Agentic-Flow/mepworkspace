@@ -6,7 +6,7 @@ import { ComponentCreatorService } from '../../../services/component-creator.ser
 import { ResultFilterPanelComponent } from './result-filter-panel.component';
 import { IResultFilterPanelComponent, ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/ui';
 import { MockService } from 'ng-mocks';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 
 describe('ResultFilterPanelComponent', () => {
   let resultFilterComponentMock: IResultFilterPanelComponent;
@@ -46,6 +46,7 @@ describe('ResultFilterPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

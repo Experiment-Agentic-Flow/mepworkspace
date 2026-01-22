@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -63,6 +64,7 @@ describe('LaborComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: Router, useValue: router },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(LaborComponent);

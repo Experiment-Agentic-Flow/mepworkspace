@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ResolutionEnum, OrderLineResponse, OrderStatusEnum, OrderResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -100,7 +101,8 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
       declarations: [OrderItemsResolutionCellTemplateComponent],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        { provide: OrderService, useFactory: () => orderServiceStub }
+        { provide: OrderService, useFactory: () => orderServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

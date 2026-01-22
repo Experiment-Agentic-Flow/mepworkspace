@@ -12,7 +12,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -171,7 +171,8 @@ describe('CableTrayFamilyInformation', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
           { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from "@angular/router/testing"
 import { TestHelper } from '../../test-helper';
 
@@ -13,6 +14,9 @@ describe(BsDropdownComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [BsDropdownComponent, RouterTestingModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

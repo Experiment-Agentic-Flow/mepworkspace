@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { WbsCreateComponent, WbsClientInfo } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -49,6 +50,7 @@ describe('WbsCreateComponent', () => {
       providers: [
         { provide: Store },
         WbsLoadSaveServiceStub.provide(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

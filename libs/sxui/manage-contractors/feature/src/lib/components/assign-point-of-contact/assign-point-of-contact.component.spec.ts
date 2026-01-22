@@ -13,7 +13,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { AssignPointOfContactComponent } from './assign-point-of-contact.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
 
@@ -194,7 +194,9 @@ describe('AssignPointOfContactComponent', () => {
         provide: ManageContractorsFacade,
         useFactory: () => manageContractorsFacadeStub
       },
-        { provide: MepToastService, useFactory: () => toastServiceStub }],
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();
 

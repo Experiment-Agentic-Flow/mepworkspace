@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -146,6 +147,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: SnackbarService, useValue: snackbarService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

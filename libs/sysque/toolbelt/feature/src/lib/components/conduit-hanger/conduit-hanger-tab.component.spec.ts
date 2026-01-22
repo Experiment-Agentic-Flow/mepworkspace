@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitHangerTabComponent } from './conduit-hanger-tab.component';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tab';
 
 describe('ConduitHangerTabComponent', () => {
@@ -17,7 +17,10 @@ describe('ConduitHangerTabComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ConduitHangerTabComponent, MockComponent(SysqueTabComponent)],
       imports: [CommonModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConduitHangerTabComponent);

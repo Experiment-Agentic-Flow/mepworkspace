@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UnitRowContainerComponent } from './unit-row-container.component';
@@ -157,7 +158,8 @@ describe('UnitsRowContainerComponent', () => {
       providers: [
         SnackbarService, { provide: Store },
         //{ provide: UnitService, useFactory: () => unitServiceStub },        
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

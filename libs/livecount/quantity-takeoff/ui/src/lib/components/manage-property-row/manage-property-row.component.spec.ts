@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
+import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
+import { QueryList } from '@angular/core';
 
 describe('ManagePropertyRowComponent', () => {
   let component: ManagePropertyRowComponent;
@@ -18,6 +21,9 @@ describe('ManagePropertyRowComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyRowComponent);
@@ -28,6 +34,47 @@ describe('ManagePropertyRowComponent', () => {
 
   it('should create component successfully', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('handleDropdownOpen', () => {
+    let mockDropdown1: MultiSelectDropdownComponent;
+    let mockDropdown2: MultiSelectDropdownComponent;
+
+    beforeEach(() => {
+      // Create mock dropdown components
+      mockDropdown1 = {
+        dropdownOpen: false,
+        close: jest.fn(),
+      } as unknown as MultiSelectDropdownComponent;
+
+      mockDropdown2 = {
+        dropdownOpen: true,
+        close: jest.fn(),
+      } as unknown as MultiSelectDropdownComponent;
+
+      // Mock the QueryList
+      component.dropdowns = {
+        forEach: jest.fn((callback) => {
+          [mockDropdown1, mockDropdown2].forEach(callback);
+        }),
+      } as unknown as QueryList<MultiSelectDropdownComponent>;
+    });
+
+    it('should close all other open dropdowns except the opened one', () => {
+      component.handleDropdownOpen(mockDropdown1);
+
+      expect(mockDropdown1.close).not.toHaveBeenCalled();
+      expect(mockDropdown2.close).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not close dropdowns that are already closed', () => {
+      mockDropdown2.dropdownOpen = false;
+
+      component.handleDropdownOpen(mockDropdown1);
+
+      expect(mockDropdown1.close).not.toHaveBeenCalled();
+      expect(mockDropdown2.close).not.toHaveBeenCalled();
+    });
   });
 
   it('should emit item ID through itemStateChanged when notifyItemStateChange is called', () => {
@@ -105,13 +152,13 @@ describe('ManagePropertyRowComponent', () => {
     expect(columnVisibilityChangedSpy).toHaveBeenCalledWith(property);
   });
 
-  it('should emit modelsSelectionApplied with models when applyModelSelection is called', () => {
+  it('should emit filterSelectionApplied with models when handleSelectionApplied is called', () => {
     const models = [
       { id: '1', name: 'Model 1', selected: true },
       { id: '2', name: 'Model 2', selected: false },
     ];
-    const emitSpy = jest.spyOn(component.modelsSelectionApplied, 'emit');
-    component.applyModelSelection(models);
+    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+    component.handleSelectionApplied(models);
     expect(emitSpy).toHaveBeenCalledWith(models);
   });
 });

@@ -5,7 +5,7 @@ import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { of } from "rxjs";
 
@@ -37,7 +37,8 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub }
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

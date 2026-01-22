@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
@@ -148,6 +149,7 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: Router, useValue: mockRouter },
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(ProjectsComponent, {

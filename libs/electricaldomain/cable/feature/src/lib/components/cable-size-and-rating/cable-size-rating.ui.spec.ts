@@ -3,7 +3,7 @@ import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableSizeRatingUi', () => {
   let component: CableSizeRatingUi;
@@ -38,7 +38,9 @@ describe('CableSizeRatingUi', () => {
       imports: [CableSizeRatingUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }]
+      providers: [{ provide: CableFacade, useValue: cableFacade },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableSizeRatingUi);

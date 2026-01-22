@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -28,7 +29,9 @@ describe('HvacTakeoffTabComponent', () => {
         MockComponent(TakeoffMeasureComponent),
         MockComponent(WbsExtendedSelectionComponent),
       ],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

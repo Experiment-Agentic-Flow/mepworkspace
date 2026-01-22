@@ -66,7 +66,7 @@ describe('PathwayIntersectionHelper', () => {
       expect(result).toEqual([]);
     });
 
-    it('should return length takeoff that intersects pathway at 2+ points (parallel lines)', () => {
+    it('should return length takeoff that has parallel overlapping segments with pathway', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
@@ -79,6 +79,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -108,7 +109,7 @@ describe('PathwayIntersectionHelper', () => {
       expect(result[0].id).toBe('length-1');
     });
 
-    it('should exclude length takeoff that intersects pathway at only 1 point (perpendicular)', () => {
+    it('should exclude length takeoff that is perpendicular (not parallel)', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
@@ -121,6 +122,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -149,7 +151,7 @@ describe('PathwayIntersectionHelper', () => {
       expect(result.length).toBe(0);
     });
 
-    it('should return length takeoff with shared endpoints (2 connection points)', () => {
+    it('should return length takeoff with parallel overlapping segments', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
@@ -162,6 +164,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 50,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
           {
             id: 'p2',
@@ -172,6 +175,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 50,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -201,7 +205,7 @@ describe('PathwayIntersectionHelper', () => {
       expect(result[0].id).toBe('length-1');
     });
 
-    it('should handle circle annotations in pathway', () => {
+    it('should exclude circle-only annotations (no parallel line segments)', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
@@ -251,11 +255,11 @@ describe('PathwayIntersectionHelper', () => {
 
       const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
 
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('length-1');
+      // Circles don't have line segments, so no parallel overlap is detected
+      expect(result.length).toBe(0);
     });
 
-    it('should handle mixed line and circle annotations', () => {
+    it('should handle mixed line and circle annotations when line segments are parallel', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
@@ -276,6 +280,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -309,6 +314,7 @@ describe('PathwayIntersectionHelper', () => {
 
       const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
 
+      // The line segment (l2) is parallel and overlaps with the pathway line (p2)
       expect(result.length).toBe(1);
       expect(result[0].id).toBe('length-1');
     });
@@ -326,6 +332,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -462,61 +469,7 @@ describe('PathwayIntersectionHelper', () => {
       expect(result).toEqual([]);
     });
 
-    it('should handle circle-to-circle intersections (tangent circles)', () => {
-      const pathwayGroup: AnnotationGroup = {
-        id: 'pathway-1',
-        annotations: [
-          {
-            id: 'p1',
-            type: AnnotationType.circle,
-            groupType: AnnotationGroupType.pathway,
-            left: 0,
-            top: 0,
-            radius: 10,
-          } as Annotation,
-          {
-            id: 'p2',
-            type: AnnotationType.circle,
-            groupType: AnnotationGroupType.pathway,
-            left: 50,
-            top: 0,
-            radius: 10,
-          } as Annotation,
-        ],
-      } as AnnotationGroup;
-
-      const annotationGroups: AnnotationGroup[] = [
-        pathwayGroup,
-        {
-          id: 'length-1',
-          annotations: [
-            {
-              id: 'l1',
-              type: AnnotationType.circle,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 0,
-              top: 0,
-              radius: 10,
-            } as Annotation,
-            {
-              id: 'l2',
-              type: AnnotationType.circle,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 50,
-              top: 0,
-              radius: 10,
-            } as Annotation,
-          ],
-        } as AnnotationGroup,
-      ];
-
-      const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
-
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('length-1');
-    });
-
-    it('should handle annotations with no intersections', () => {
+    it('should handle annotations with no parallel overlap', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
@@ -529,6 +482,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -572,6 +526,7 @@ describe('PathwayIntersectionHelper', () => {
             angle: 0,
             originX: 'center',
             originY: 'center',
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -618,6 +573,7 @@ describe('PathwayIntersectionHelper', () => {
             angle: 0,
             originX: 'center',
             originY: 'center',
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -674,6 +630,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -705,60 +662,6 @@ describe('PathwayIntersectionHelper', () => {
       expect(result[0].id).toBe('length-1');
     });
 
-    it('should handle line-to-circle intersection (line crosses circle)', () => {
-      const pathwayGroup: AnnotationGroup = {
-        id: 'pathway-1',
-        annotations: [
-          {
-            id: 'p1',
-            type: AnnotationType.circle,
-            groupType: AnnotationGroupType.pathway,
-            left: 50,
-            top: 0,
-            radius: 10,
-          } as Annotation,
-        ],
-      } as AnnotationGroup;
-
-      const annotationGroups: AnnotationGroup[] = [
-        pathwayGroup,
-        {
-          id: 'length-1',
-          annotations: [
-            {
-              id: 'l1',
-              type: AnnotationType.line,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 50,
-              top: 0,
-              width: 30,
-              height: 0,
-              angle: 0,
-              originX: 'center',
-              originY: 'center',
-            } as Annotation,
-            {
-              id: 'l2',
-              type: AnnotationType.line,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 50,
-              top: 0,
-              width: 20,
-              height: 0,
-              angle: 90, // Perpendicular line through circle center
-              originX: 'center',
-              originY: 'center',
-            } as Annotation,
-          ],
-        } as AnnotationGroup,
-      ];
-
-      const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
-
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('length-1');
-    });
-
     it('should return 0 for unsupported annotation type combinations', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
@@ -772,6 +675,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -808,6 +712,7 @@ describe('PathwayIntersectionHelper', () => {
             width: 100,
             height: 0,
             angle: 0,
+            strokeWidth: 5,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -822,10 +727,10 @@ describe('PathwayIntersectionHelper', () => {
               type: AnnotationType.line,
               groupType: AnnotationGroupType.lengthTakeoff,
               left: 25,
-              top: 10,
+              top: 20,
               width: 50,
               height: 0,
-              angle: 0, // Beyond tolerance (5px)
+              angle: 0, // Beyond tolerance (strokeWidth/2 = 2.5px)
             } as Annotation,
           ],
         } as AnnotationGroup,
@@ -836,17 +741,20 @@ describe('PathwayIntersectionHelper', () => {
       expect(result.length).toBe(0);
     });
 
-    it('should handle circle-to-line intersection where line passes through circle (no endpoints on circle)', () => {
+    it('should handle degenerate line (zero length) in pathway', () => {
       const pathwayGroup: AnnotationGroup = {
         id: 'pathway-1',
         annotations: [
           {
             id: 'p1',
-            type: AnnotationType.circle,
+            type: AnnotationType.line,
             groupType: AnnotationGroupType.pathway,
             left: 50,
             top: 0,
-            radius: 5,
+            width: 0, // Degenerate line (point)
+            height: 0,
+            angle: 0,
+            strokeWidth: 20,
           } as Annotation,
         ],
       } as AnnotationGroup;
@@ -861,20 +769,10 @@ describe('PathwayIntersectionHelper', () => {
               type: AnnotationType.line,
               groupType: AnnotationGroupType.lengthTakeoff,
               left: 50,
-              top: 2,
-              width: 20,
+              top: 5,
+              width: 50,
               height: 0,
-              angle: 0, // Line passes through circle but endpoints outside
-            } as Annotation,
-            {
-              id: 'l2',
-              type: AnnotationType.line,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 50,
-              top: 0,
-              width: 20,
-              height: 0,
-              angle: 90, // Vertical line through circle center
+              angle: 0,
             } as Annotation,
           ],
         } as AnnotationGroup,
@@ -882,131 +780,7 @@ describe('PathwayIntersectionHelper', () => {
 
       const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
 
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('length-1');
-    });
-
-    it('should handle circle-to-line intersection where only one endpoint is on circle', () => {
-      const pathwayGroup: AnnotationGroup = {
-        id: 'pathway-1',
-        annotations: [
-          {
-            id: 'p1',
-            type: AnnotationType.circle,
-            groupType: AnnotationGroupType.pathway,
-            left: 50,
-            top: 0,
-            radius: 10,
-          } as Annotation,
-        ],
-      } as AnnotationGroup;
-
-      const annotationGroups: AnnotationGroup[] = [
-        pathwayGroup,
-        {
-          id: 'length-1',
-          annotations: [
-            {
-              id: 'l1',
-              type: AnnotationType.line,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 60,
-              top: 0,
-              width: 20,
-              height: 0,
-              angle: 0, // On circle center to outside circle
-            } as Annotation,
-            {
-              id: 'l2',
-              type: AnnotationType.line,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 50,
-              top: 15,
-              width: 10,
-              height: 0,
-              angle: 90, // On circle edge to outside circle
-            } as Annotation,
-          ],
-        } as AnnotationGroup,
-      ];
-
-      const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
-
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('length-1');
-    });
-
-    it('should handle circle-to-circle intersection where circles are separated', () => {
-      const pathwayGroup: AnnotationGroup = {
-        id: 'pathway-1',
-        annotations: [
-          {
-            id: 'p1',
-            type: AnnotationType.circle,
-            groupType: AnnotationGroupType.pathway,
-            left: 0,
-            top: 0,
-            radius: 10,
-          } as Annotation,
-        ],
-      } as AnnotationGroup;
-
-      const annotationGroups: AnnotationGroup[] = [
-        pathwayGroup,
-        {
-          id: 'length-1',
-          annotations: [
-            {
-              id: 'l1',
-              type: AnnotationType.circle,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 100,
-              top: 0,
-              radius: 10,
-            } as Annotation,
-          ],
-        } as AnnotationGroup,
-      ];
-
-      const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
-
-      expect(result.length).toBe(0);
-    });
-
-    it('should handle circle-to-circle intersection where one circle contains another', () => {
-      const pathwayGroup: AnnotationGroup = {
-        id: 'pathway-1',
-        annotations: [
-          {
-            id: 'p1',
-            type: AnnotationType.circle,
-            groupType: AnnotationGroupType.pathway,
-            left: 0,
-            top: 0,
-            radius: 20,
-          } as Annotation,
-        ],
-      } as AnnotationGroup;
-
-      const annotationGroups: AnnotationGroup[] = [
-        pathwayGroup,
-        {
-          id: 'length-1',
-          annotations: [
-            {
-              id: 'l1',
-              type: AnnotationType.circle,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              left: 0,
-              top: 0,
-              radius: 5, // Contained within pathway circle
-            } as Annotation,
-          ],
-        } as AnnotationGroup,
-      ];
-
-      const result = service.getMeasurementsFollowingPathway(annotationGroups, pathwayGroup);
-
+      // Degenerate pathway line should not match (returns false in areLinesParallelAndOverlapping)
       expect(result.length).toBe(0);
     });
   });

@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
@@ -21,8 +22,9 @@ describe('HomeComponent', () => {
         providers: [
           { provide: CustomerService, useClass: MockCustomerService },
           { provide: StateService, useClass: MockStateService },
-          { provide: ToastService, useClass: MockToastService }
-        ],
+          { provide: ToastService, useClass: MockToastService },
+        provideZoneChangeDetection()
+      ],
         imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
       }).compileComponents();
     })

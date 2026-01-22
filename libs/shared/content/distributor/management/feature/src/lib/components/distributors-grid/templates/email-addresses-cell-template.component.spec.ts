@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from "devextreme-angular";
 import { EmailAddressesCellTemplateComponent } from "./email-addresses-cell-template.component";
@@ -38,7 +38,9 @@ describe('EmailAddressesCellTemplateComponent', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule],
         declarations: [WrapperComponent, EmailAddressesCellTemplateComponent, MockComponent(ChipComponent)],
-        providers: [provideNgReflectAttributes()],
+        providers: [provideNgReflectAttributes(),
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
     })
   );

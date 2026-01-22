@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PerformanceSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
@@ -38,7 +38,9 @@ describe('PerformanceSettingsComponent', () => {
         DxTabPanelModule,
       ],
       declarations: [PerformanceSettingsComponent],
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilder },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -6,6 +6,7 @@ import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaElectricalConfig } from './summary-grid-na-electrical.config';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SummaryGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -38,6 +39,12 @@ describe('SummaryGridNaElectricalConfig', () => {
       providers: [
         SummaryGridNaElectricalConfig,
         SummaryGridColumnDefinition,
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
+          },
+        },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideTranslocoLocale(),
       ],
