@@ -57,7 +57,6 @@ describe('AvoidanceAreaAnnotationToolHandler', () => {
       get canvasTool() {
         return signal({ name: AnnotationGroupType.avoidanceArea } as CanvasTool);
       },
-      loadedAnnotations: signal([]),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 

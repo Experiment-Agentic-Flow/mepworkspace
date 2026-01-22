@@ -11,7 +11,7 @@ import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../..
 import { CommonModule } from '@angular/common';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { MockComponent } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysQuePopupComponent } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 
 describe('AddFittingPopupComponent', () => {
@@ -44,7 +44,8 @@ describe('AddFittingPopupComponent', () => {
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facadeMock },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

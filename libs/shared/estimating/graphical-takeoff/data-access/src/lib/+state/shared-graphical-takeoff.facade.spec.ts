@@ -48,10 +48,10 @@ import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
+import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
@@ -1337,6 +1337,45 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.setCanvasTool).toHaveBeenCalledWith(
         {
           name: AnnotationGroupType.autoCountTakeoff,
+          addToGroupId: 'groupId',
+        },
+        false
+      );
+    });
+
+    it('should activate add to run tool for pathway', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.pathway,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'setCanvasTool').mockImplementation();
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.pathway,
           addToGroupId: 'groupId',
         },
         false

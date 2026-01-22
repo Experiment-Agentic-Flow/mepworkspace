@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { CreatePopoverMenuComponent } from './create-popover-menu.component';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -28,7 +29,9 @@ describe('CreatePopoverMenuComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [   { provide: TranslocoService, useFactory: () => translocoServiceStub }],
+      providers: [   { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

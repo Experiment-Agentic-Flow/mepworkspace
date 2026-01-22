@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -57,7 +57,9 @@ describe('CanvasSettingsComponent', () => {
         MockComponent(ToggleButtonComponent),
         MockDirective(ColorPickerDirective),
       ],
-      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

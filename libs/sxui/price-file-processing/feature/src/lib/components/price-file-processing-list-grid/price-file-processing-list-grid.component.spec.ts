@@ -3,7 +3,7 @@ import { PriceFileProcessingListGridComponent } from './price-file-processing-li
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { of } from "rxjs";
@@ -33,6 +33,7 @@ describe('PriceFileProcessingListGridComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
+        provideZoneChangeDetection()
       ]
     })
     .compileComponents();

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -58,6 +59,7 @@ describe('CreateEditLayerTemplateComponent', () => {
         { provide: TranslocoService },
         { provide: StateService, useValue: stateService },
         { provide: IndustriesApi, useValue: industriesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

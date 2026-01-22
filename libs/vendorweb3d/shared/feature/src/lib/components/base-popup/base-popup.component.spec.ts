@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BasePopupComponent } from './base-popup.component';
 import { DxPopupModule } from 'devextreme-angular';
 
@@ -9,7 +10,10 @@ describe('BasePopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [BasePopupComponent],
-      imports: [DxPopupModule]
+      imports: [DxPopupModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(BasePopupComponent);

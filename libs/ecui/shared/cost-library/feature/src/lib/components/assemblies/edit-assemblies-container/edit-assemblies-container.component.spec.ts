@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EditAssembliesContainerComponent } from './edit-assemblies-container.component';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -112,6 +113,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

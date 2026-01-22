@@ -4,7 +4,7 @@ import { CableArmouredCpcComponent } from './cable-armoured-cpc.component';
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableArmouredCpcComponent', () => {
   let component: CableArmouredCpcComponent;
@@ -20,7 +20,9 @@ describe('CableArmouredCpcComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [CableArmouredCpcComponent,TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})		],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableArmouredCpcComponent);
     component = fixture.componentInstance;
