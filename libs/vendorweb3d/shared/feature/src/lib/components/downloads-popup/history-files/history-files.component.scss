@@ -1,6 +1,18 @@
 @use 'trimbleThemes/theme.scss' as *;
 @use 'ferguson-colors.scss' as *;
 
+.tid-unlicensed-header-margin {
+  margin-left: 0px !important;
+}
+
+#product-grid-container {
+  max-width: fit-content !important;
+}
+
+.product-data-row.tid-unlicensed-compact-padding {
+  padding: 4px 4px;
+}
+
 .grid-container {
   p {
     font-size: $font-size-16;

@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { DEFAULT_IMAGE, DownloadHistory, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_IMAGE, DownloadHistory } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject, takeUntil } from 'rxjs';
 import { OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-history-files',
@@ -24,19 +25,30 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
+  isAuthenticatedWithTIDButNoLicense : boolean;
 
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private fileDownloadService: DownloadFilesService) {}
+  constructor(
+    private fileDownloadService: DownloadFilesService,
+    private userAccessLevelFacade: UserAccessLevelFacade
+  ) {}
 
   ngOnInit(): void {
+
+    this.userAccessLevelFacade.hasUnlicensedTIDAccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(value => {
+        this.isAuthenticatedWithTIDButNoLicense = value;
+      });
+
     this.fileDownloadService.clearFilesSelection.pipe(takeUntil(this.unsubscribe$)).subscribe((clear) => {
       if (clear && this.dataGrid && this.dataGrid.instance) {
         this.dataGrid.instance.clearSelection();
       }
     });
-  }
+}
 
   onSelectionChanged(event: SelectionChangedEvent) {
     this.selectFile.emit(event.selectedRowsData);
