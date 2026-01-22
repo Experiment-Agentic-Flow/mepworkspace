@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Observable, of, throwError } from 'rxjs';
 import { Project } from '../models/project.model';
 import { Task } from '../models/task.model';
@@ -80,6 +81,15 @@ describe('DataAccessEffects', () => {
         provideMockActions(() => actions$),
         { provide: DataAccessService, useValue: dataAccessServiceMock },
         { provide: MepToastService, useValue: mepToastServiceMock },
+      ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
     });
 
@@ -275,7 +285,7 @@ describe('DataAccessEffects', () => {
       effects.createProject$.subscribe((action) => {
         expect(action).toEqual(DataAccessActions.createProjectSuccess({ project: mockProjects[0] }));
         expect(dataAccessService.createProject).toHaveBeenCalledWith(projectData);
-        expect(mepToastService.success).toHaveBeenCalledWith('Project created successfully');
+        expect(mepToastService.success).toHaveBeenCalledWith('sharedComponentsDataAccess.success.projectCreated');
         done();
       });
     });
@@ -308,7 +318,7 @@ describe('DataAccessEffects', () => {
       effects.deleteProject$.subscribe((action) => {
         expect(action).toEqual(DataAccessActions.deleteProjectSuccess({ project: projectToDelete }));
         expect(dataAccessService.deleteProject).toHaveBeenCalledWith(projectToDelete);
-        expect(mepToastService.success).toHaveBeenCalledWith('Project deleted successfully');
+        expect(mepToastService.success).toHaveBeenCalledWith('sharedComponentsDataAccess.success.projectDeleted');
         done();
       });
     });

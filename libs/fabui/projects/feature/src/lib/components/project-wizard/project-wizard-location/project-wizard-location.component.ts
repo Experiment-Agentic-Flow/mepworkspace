@@ -9,6 +9,8 @@ import {
 	Validators,
 } from '@angular/forms';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 type LocationFormGroup = FormGroup<{
 	location: FormControl<string>;
@@ -29,7 +31,8 @@ type LocationFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-location',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+	providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
 	templateUrl: './project-wizard-location.component.html',
 	styleUrls: ['./project-wizard-location.component.scss'],
 })

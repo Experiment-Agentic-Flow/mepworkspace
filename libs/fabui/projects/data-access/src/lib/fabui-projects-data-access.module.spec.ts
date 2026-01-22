@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { ProjectsFacade } from './+state/projects.facade';
 import { ProjectsDataAccessConfig } from './config/projects.config';
@@ -13,6 +14,13 @@ describe('FabuiProjectsDataAccessModule', () => {
 			imports: [
 				StoreModule.forRoot({}),
 				EffectsModule.forRoot([]),
+				TranslocoTestingModule.forRoot({
+					langs: { 'en-US': {} },
+					translocoConfig: {
+						availableLangs: ['en-US'],
+						defaultLang: 'en-US',
+					},
+				}),
 				FabuiProjectsDataAccessModule.forRoot(config),
 			],
 		});
