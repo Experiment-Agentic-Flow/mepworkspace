@@ -211,7 +211,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           })),
         ];
         this.projectTypeSelectOptions = [
-          { value: '', label: ''},
+          { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
           ...projectTypePicklist.map((item) => ({
             value: item.key,
             label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`)
@@ -224,7 +224,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           }))
         ];
         this.buildingTypeOptions = [
-          { value: '', label: '' },
+          { value: '', label: this.translocoService.translate('projects.picklists.selectTypePlaceholder') },
           ...buildingTypePicklist.map((item) => ({
             value: item.key,
             label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`)
