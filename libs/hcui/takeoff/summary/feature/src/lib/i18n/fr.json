@@ -36,6 +36,7 @@
     },
     "installationType": "Type d'installation",
     "designation": "Désignation",
+    "priceCode": "Code de prix",
     "confirmEditDialog":{
       "title": "Enregistrer les modifications",
       "message": "Vous modifiez une vue groupée. Ces modifications seront appliquées à toutes les instances de cet élément, quel que soit leur groupement.",

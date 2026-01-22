@@ -36,6 +36,7 @@
     },
     "installationType": "Installation Type",
     "designation": "Designation",
+    "priceCode": "Price Code",
     "confirmEditDialog":{
       "title": "Save changes",
       "message": "You are making changes in a grouped view. Changes will be applied to all instances of this item regardless of grouping.",

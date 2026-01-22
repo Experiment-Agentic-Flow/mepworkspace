@@ -22,9 +22,10 @@ export class UploadsService {
     pageNumber: number,
     sortBy: string,
     sortDirection: string,
-    searchText?: string
+    searchText?: string,
+    documentTypes?: string
   ): Observable<HttpResponse<Paginated<UploadFile>>> {
-    const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}&sortBy=${sortBy}&sortDirection=${sortDirection}${searchText ? `&searchText=${searchText}` : ''}`;
+    const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}&sortBy=${sortBy}&sortDirection=${sortDirection}${searchText ? `&searchText=${searchText}` : ''}${documentTypes ? `&${documentTypes}` : ''}`;
     return this.httpClient.get<Paginated<UploadFile>>(url, {
       observe: 'response',
     });

@@ -13,7 +13,7 @@
   [showTitle]="false"
   [wrapperAttr]="{ class: 'user-profile-popup' }"
   [width]="210"
-  [height]="hasExtendedAccess ? 154 : 105"
+  [height]="(hasExtendedAccess$ | async) === true ? 154 : 105"
   [shading]="false"
   (onHidden)="onHidden()"
 >
@@ -24,14 +24,15 @@
       <div *dxTemplate="let data = data of 'content'">{{ userEmail }}</div>
     </dx-tooltip>
 
-    <dx-button
-      *ngIf="hasExtendedAccess"
-      icon="/assets/images/icons/white-flag-icon.svg"
-      text="Request Status"
-      stylingMode="text"
-      class="user-settings-button"
-      (onClick)="openRequestStatusPopup()"
-    ></dx-button>
+    @if ((hasExtendedAccess$ | async) === true) {
+      <dx-button
+        icon="/assets/images/icons/white-flag-icon.svg"
+        text="Request Status"
+        stylingMode="text"
+        class="user-settings-button"
+        (onClick)="openRequestStatusPopup()"
+      ></dx-button>
+    }
     <dx-button
       icon="/assets/images/icons/sign-out.svg"
       text="Log Out"
