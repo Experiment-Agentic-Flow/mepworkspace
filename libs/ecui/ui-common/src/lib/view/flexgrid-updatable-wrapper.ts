@@ -372,7 +372,7 @@ export class FlexGridUpdatableWrapper {
     return num;
   }
 
-  countPaddingRows(): number {
+  private countPaddingRows(): number {
     const paddingRows = this._flexGrid.rows.filter((x) => {
       const isViewRow = x instanceof ViewRow;
       if (isViewRow) {
