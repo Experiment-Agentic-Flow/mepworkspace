@@ -59,19 +59,19 @@ describe('DataAccessService', () => {
   describe('getPicklists', () => {
     it('should construct correct URL with multiple list names', (done) => {
       const mockApiResponse = {
-        picklistTypes: [
+        picklists: [
           {
             name: 'status',
             items: [
-              { value: 'active', displayName: 'Active' },
-              { value: 'pending', displayName: 'Pending' },
+              { value: 'active', label: 'Active' },
+              { value: 'pending', label: 'Pending' },
             ],
           },
           {
             name: 'priority',
             items: [
-              { value: 'high', displayName: 'High' },
-              { value: 'low', displayName: 'Low' },
+              { value: 'high', label: 'High' },
+              { value: 'low', label: 'Low' },
             ],
           },
         ],
@@ -87,19 +87,19 @@ describe('DataAccessService', () => {
 
     it('should map API response to correct format', (done) => {
       const mockApiResponse = {
-        picklistTypes: [
+        picklists: [
           {
             name: 'status',
             items: [
-              { value: 'active', displayName: 'Active' },
-              { value: 'pending', displayName: 'Pending' },
+              { value: 'active', label: 'Active' },
+              { value: 'pending', label: 'Pending' },
             ],
           },
           {
             name: 'priority',
             items: [
-              { value: 'high', displayName: 'High' },
-              { value: 'low', displayName: 'Low' },
+              { value: 'high', label: 'High' },
+              { value: 'low', label: 'Low' },
             ],
           },
         ],
@@ -130,12 +130,12 @@ describe('DataAccessService', () => {
 
     it('should handle single list name', (done) => {
       const mockApiResponse = {
-        picklistTypes: [
+        picklists: [
           {
             name: 'materialType',
             items: [
-              { value: 'steel', displayName: 'Steel' },
-              { value: 'aluminum', displayName: 'Aluminum' },
+              { value: 'steel', label: 'Steel' },
+              { value: 'aluminum', label: 'Aluminum' },
             ],
           },
         ],
@@ -154,7 +154,7 @@ describe('DataAccessService', () => {
 
     it('should handle empty list names array', (done) => {
       const mockApiResponse = {
-        picklistTypes: [],
+        picklists: [],
       };
 
       httpClient.get.mockReturnValue(of(mockApiResponse));
