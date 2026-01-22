@@ -34,7 +34,6 @@ export interface IFeatureToggle {
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
-
 }
 
 export class FeatureToggleData implements IFeatureToggle {
