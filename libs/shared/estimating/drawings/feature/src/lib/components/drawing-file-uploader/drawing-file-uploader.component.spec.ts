@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { DrawingFileUploaderComponent } from './drawing-file-uploader.component';
@@ -10,6 +11,9 @@ describe('DrawingFileUploaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DrawingFileUploaderComponent, MockComponent(DxFileUploaderComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = undefined;

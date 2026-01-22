@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -75,6 +76,7 @@ describe('BreakmasterComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

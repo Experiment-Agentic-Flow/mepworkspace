@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { FileReplacementPopupTitleComponent } from './file-replacement-popup-title.component';
 import { DxButtonModule } from 'devextreme-angular';
 
@@ -11,6 +12,9 @@ describe('FileReplacementPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [FileReplacementPopupTitleComponent],
       imports: [DxButtonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
 

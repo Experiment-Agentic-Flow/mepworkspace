@@ -105,6 +105,22 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  replaceAssembly(
+    estimateId: string,
+    assemblyToReplace: EstimateLineItem,
+    selectedReplacementAssembly: EstimateLineItem,
+    isReplaceAllEnabled: boolean
+  ) {
+    this.store.dispatch(
+      EstimateTakeoffActions.replaceAssembly({
+        estimateId,
+        assemblyToReplace,
+        selectedReplacementAssembly,
+        isReplaceAllEnabled,
+      })
+    );
+  }
+
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
       EstimateTakeoffActions.linkAnnotation({

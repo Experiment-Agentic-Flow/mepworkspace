@@ -1,3 +1,4 @@
+import { SearchDistributorBranches } from '../../models/requests/search-distributor-branches.model';
 import { CompanySearchResults } from '../../models/responses/company-search-results.model';
 import { CompanySummary } from '../../models/responses/company-summary.model';
 import { DistributorSummary } from '../../models/responses/distributor-summary.model';
@@ -31,10 +32,20 @@ describe('AdminAssistSelectors', () => {
     ] as CompanySummary[],
   } as CompanySearchResults<CompanySummary>;
 
+  let mockCompanySearchRequest = {
+    pagination: { pageNumber: 1, pageSize: 10 },
+    companyType: 'Distributor',
+    companyStatus: 'Active',
+    companyHierarchyLevel: 'Branch',
+    textFilterReferences: [],
+  } as SearchDistributorBranches;
+
   beforeEach(() => {
     storeState = {
       adminAssist: <any>{
         distributorSummary: undefined,
+        companySearchResults: undefined,
+        companySearchRequest: undefined
       },
     };
   });
@@ -88,6 +99,24 @@ describe('AdminAssistSelectors', () => {
         storeState.adminAssist.companySearchResults = value;
 
         const result = adminAssistQuery.getCompanySearchResults(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getCompanySearchRequest()', () => {
+    it('should return the getCompanySearchRequest object from store', () => {
+      storeState.adminAssist.companySearchRequest = mockCompanySearchRequest;
+
+      const result = adminAssistQuery.getCompanySearchRequest(storeState);
+      expect(result).toEqual(mockCompanySearchRequest);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if getCompanySearchRequest is ${value} in store`, () => {
+        storeState.adminAssist.companySearchRequest = value;
+
+        const result = adminAssistQuery.getCompanySearchRequest(storeState);
         expect(result).toEqual(value);
       });
     });

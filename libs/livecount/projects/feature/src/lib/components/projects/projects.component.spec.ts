@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -35,6 +36,7 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

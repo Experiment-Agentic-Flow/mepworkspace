@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -44,6 +45,7 @@ describe('RenameDrawingPopupComponent', () => {
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

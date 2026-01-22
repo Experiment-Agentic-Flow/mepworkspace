@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -83,6 +83,7 @@ describe('AddDistributorComponent', () => {
         { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: Router, useFactory: () => MockService(Router) },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

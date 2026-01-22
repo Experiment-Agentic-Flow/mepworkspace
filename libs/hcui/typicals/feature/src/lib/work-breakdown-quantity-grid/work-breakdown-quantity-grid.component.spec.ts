@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -86,6 +86,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         { provide: WorkBreakdownQuantityGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(WorkBreakdownQuantityGridComponent, {

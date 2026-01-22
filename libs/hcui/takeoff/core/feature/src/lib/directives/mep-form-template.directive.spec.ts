@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPFormTemplateDirective } from './mep-form-template.directive';
@@ -14,6 +14,9 @@ describe('MEPFormTemplateDirective', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [WrapperComponent, MEPFormTemplateDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -33,7 +34,8 @@ describe('DistributionboardNoofwaysComponent', () => {
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
         {provide: ProtectivedeviceFacade, useFactory: () => pdFacadeStub},
         {provide: ApplyStateService, useValue: applyService},
-         provideMockStore()
+         provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

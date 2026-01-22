@@ -4,7 +4,7 @@ import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { DestroyRef } from '@angular/core';
+import { DestroyRef, provideZoneChangeDetection } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ConversationsComponent } from '../conversations/conversations.component';
@@ -42,6 +42,7 @@ describe('SidebarComponent', () => {
         { provide: ActivatedRoute, useValue: {} },
         { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
         { provide: DestroyRef, useValue: {} },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -134,6 +134,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: PathwayIntersectionHelper, useValue: pathwayIntersectionHelper },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

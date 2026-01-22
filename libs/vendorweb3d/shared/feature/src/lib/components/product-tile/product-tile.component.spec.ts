@@ -3,7 +3,7 @@ import { ProductTileComponent } from './product-tile.component';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
 import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 const MOCK_ITEM: ProductDetails = {
@@ -40,6 +40,9 @@ describe('ProductTileComponent', () => {
       declarations: [ProductTileComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);

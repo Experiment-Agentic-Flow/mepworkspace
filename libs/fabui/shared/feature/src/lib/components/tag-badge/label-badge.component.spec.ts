@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabelBadgeComponent } from './label-badge.component';
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
-import { ComponentRef } from '@angular/core';
+import { ComponentRef, provideZoneChangeDetection } from '@angular/core';
 
 describe('LabelBadgeComponent', () => {
   let component: LabelBadgeComponent;
@@ -11,6 +11,9 @@ describe('LabelBadgeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LabelBadgeComponent, ModusWcBadge],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(LabelBadgeComponent);

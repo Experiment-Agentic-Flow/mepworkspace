@@ -14,7 +14,7 @@ import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, take, throwError } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { QUANTITY_TAKEOFF_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
+import { QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effects';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
@@ -93,7 +93,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore({
           initialState: {
-            [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
+            [QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY]: featureState,
           },
         }),
         { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceStub },
@@ -1264,6 +1264,44 @@ describe('QuantityTakeoffManagerEffects', () => {
             changeset: {
               fieldName: 'itemDescription',
               value: 'Updated Description' // Strings passed as-is
+            }
+          });
+          done();
+        });
+      });
+
+      it('should handle null values correctly in 3D model updates without stringifying to "null"', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: '3d-item-3',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          itemDescription: null,
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'itemDescription';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalledWith({
+            id: '3d-item-3',
+            estimateId: 'est1',
+            parentId: null,
+            changeset: {
+              fieldName: 'itemDescription',
+              value: null // null should remain null, not stringified to "null"
             }
           });
           done();
