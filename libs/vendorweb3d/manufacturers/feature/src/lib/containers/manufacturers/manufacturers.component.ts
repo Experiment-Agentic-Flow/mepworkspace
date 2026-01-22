@@ -57,7 +57,7 @@ export class ManufacturersComponent implements OnInit {
     this.manufacturersFacade.resetState();
 
     this.subscribeToRouteFolderPopup();
-    this.subscribeToProductSuggestions();
+    //this.subscribeToProductSuggestions();
 
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 
@@ -110,9 +110,9 @@ export class ManufacturersComponent implements OnInit {
     this.manufacturersFacade.loadManufacturersData(newPage, this.manufacturersPageSize);
   }
 
-  findProductSuggestions(searchQuery: string): void {
-    this.searchFacade.loadProductSuggestions(searchQuery.trim());
-  }
+  //findProductSuggestions(searchQuery: string): void {
+    //this.searchFacade.loadProductSuggestions(searchQuery.trim());
+  //}
 
   handleSuggestions(event: { suggestion: string }): void {
     this.startSearchProcess(event.suggestion);
