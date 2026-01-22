@@ -179,6 +179,23 @@
         cursor: grabbing;
       }
     }
+    
+    // Gray icons for header actions
+    ::ng-deep .side-panel-header .header-actions {
+      modus-wc-button.header-btn {
+        --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        
+        i.modus-icons,
+        .modus-icons,
+        i,
+        button i.modus-icons,
+        button .modus-icons,
+        button i {
+          color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+        }
+      }
+    }
   }
   
   // ============================================
@@ -403,6 +420,23 @@
     .panel-header {
       background: var(--modus-wc-color-base-100, #252a2e);
       border-bottom-color: var(--modus-wc-color-base-300, #464b52);
+      
+      // Gray icons for header actions in dark mode
+      ::ng-deep .side-panel-header .header-actions {
+        modus-wc-button.header-btn {
+          --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
+          --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
+          
+          i.modus-icons,
+          .modus-icons,
+          i,
+          button i.modus-icons,
+          button .modus-icons,
+          button i {
+            color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
+          }
+        }
+      }
     }
     
     .panel-content {
@@ -460,13 +494,49 @@
       display: none;
     }
     
-    // Sheet header styling
+    // Sheet header styling - more compact for mobile
     .panel-header {
       border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
       pointer-events: auto; // Ensure header is clickable
       
       &.sheet-header {
-        // Additional sheet-specific header styles if needed
+        // Compact header for mobile sheet mode
+      }
+      
+      // Target the side-panel-header component inside
+      ::ng-deep .side-panel-header {
+        min-height: 44px; // Reduced from 57px
+        padding: 8px 16px; // Reduced vertical padding
+        
+        .header-left {
+          gap: 8px;
+          
+          .panel-title {
+            font-size: 15px; // Slightly smaller
+          }
+        }
+        
+        .header-actions {
+          gap: 8px; // Tighter spacing
+          
+          // Gray icons for mobile sheet mode
+          modus-wc-button.header-btn {
+            --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+            --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+            
+            i.modus-icons,
+            .modus-icons,
+            i {
+              color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+            }
+            
+            button i.modus-icons,
+            button .modus-icons,
+            button i {
+              color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+            }
+          }
+        }
       }
     }
     
@@ -511,6 +581,8 @@
   padding: 12px 0 8px 0;
   cursor: grab;
   touch-action: none; // Prevent browser handling of touch
+  // Match the header background color
+  background: var(--modus-wc-color-base-page, #f9fafb);
   
   &:active {
     cursor: grabbing;
@@ -593,8 +665,30 @@
       
       .panel-header {
         border-bottom-color: var(--modus-wc-color-base-300, #464b52);
+        
+        // Gray icons for dark mode sheet header
+        ::ng-deep .side-panel-header .header-actions {
+          modus-wc-button.header-btn {
+            --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
+            --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
+            
+            i.modus-icons,
+            .modus-icons,
+            i,
+            button i.modus-icons,
+            button .modus-icons,
+            button i {
+              color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
+            }
+          }
+        }
       }
     }
+  }
+  
+  .sheet-drag-handle-container {
+    // Match the header background color in dark mode
+    background: var(--modus-wc-color-base-100, #1e1e1e);
   }
   
   .sheet-drag-handle {
