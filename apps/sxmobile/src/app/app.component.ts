@@ -140,7 +140,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       });
   }
 
-  @HostListener('window:resize', ['$event'])
+  @HostListener('window:resize')
   onResize() {
     const isMobileLandscape = this.isMobileLandscape();
     this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth || isMobileLandscape;

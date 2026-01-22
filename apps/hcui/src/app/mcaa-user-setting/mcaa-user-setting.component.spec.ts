@@ -8,7 +8,7 @@ import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Discriminator, Region } from '@hcworkspace/shared/application-settings/model';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('McaaUserSettingComponent', () => {
   beforeEach(() => {
@@ -30,6 +30,7 @@ describe('McaaUserSettingComponent', () => {
           provide: ApplicationSettingsApi,
           useFactory: () => MockService(ApplicationSettingsApi, { region: signal<Region>(null) }),
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

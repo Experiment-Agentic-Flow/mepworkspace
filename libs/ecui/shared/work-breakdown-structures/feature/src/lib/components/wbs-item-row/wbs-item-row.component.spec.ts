@@ -11,7 +11,7 @@ import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wb
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { EditingWbsRow } from '../../wbs-model';
 import { WbsItem, WbsType, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -60,6 +60,7 @@ describe('WbsItemsRowComponent', () => {
         { provide: Store },
         WbsLoadSaveServiceStub.provide(),
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

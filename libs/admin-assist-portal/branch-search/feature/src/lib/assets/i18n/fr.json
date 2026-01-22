@@ -15,5 +15,20 @@
     "infoText": "Max of 6 partial match results. Refine your search to be more specific.",
     "resetButton": "Reset",
     "searchButton": "Search",
-    "inputErrorMessage": "The maximum length allowed is 100"
+    "inputErrorMessage": "The maximum length allowed is 100",
+    "grid": {
+        "branchName": "Branch Name",
+        "branchId": "Branch ID",
+        "parentId": "Parent ID",
+        "address": "Address",
+        "companyPhone": "Company Phone",
+        "userName": "User Name",
+        "email": "Email",
+        "branchType": "Branch Type",
+        "status": "Status",
+        "actions": "Actions",
+        "noDataText": "No data available"
+    },
+    "gridTitle": "Branch Search Results",
+    "columnChooserTooltip": "Column Chooser"
 }

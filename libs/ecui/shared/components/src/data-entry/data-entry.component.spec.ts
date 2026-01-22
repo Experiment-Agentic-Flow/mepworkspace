@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
 
@@ -48,6 +49,9 @@ describe(DataEntryComponent.name, () => {
       declarations: [
         DataEntryComponent,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

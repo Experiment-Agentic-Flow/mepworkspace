@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManufacturerGridComponent } from './manufacturer-grid.component';
 
 describe('ManufacturerGridComponent', () => {
@@ -8,7 +9,9 @@ describe('ManufacturerGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ManufacturerGridComponent],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturerGridComponent);

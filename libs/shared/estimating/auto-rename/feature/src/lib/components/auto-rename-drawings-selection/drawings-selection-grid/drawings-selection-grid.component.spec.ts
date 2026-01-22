@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent } from 'ng-mocks';
 
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -30,6 +31,7 @@ describe('DrawingsSelectionGridComponent', () => {
           provide: DrawingsSelectionGridConfig,
           useFactory: () => gridConfigMock,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(DrawingsSelectionGridComponent, {

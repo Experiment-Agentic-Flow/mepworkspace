@@ -6,6 +6,7 @@ import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridUkConfig } from './summary-grid-uk.config';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SummaryGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -23,6 +24,7 @@ describe('SummaryGridUkConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
+      contentViewType$: of('default'),
     };
 
     TestBed.configureTestingModule({
@@ -39,6 +41,12 @@ describe('SummaryGridUkConfig', () => {
       providers: [
         SummaryGridUkConfig,
         SummaryGridColumnDefinition,
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
+          },
+        },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideTranslocoLocale(),
       ],
@@ -82,6 +90,7 @@ describe('SummaryGridUkConfig', () => {
       'laborQuantity',
       'priceTotal',
       'laborTotal',
+      'componentProperties.priceCode',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4',

@@ -1,4 +1,4 @@
-import { QueryList, signal } from '@angular/core';
+import { QueryList, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -303,6 +303,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {

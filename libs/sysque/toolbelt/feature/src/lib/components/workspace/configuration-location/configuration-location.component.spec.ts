@@ -17,7 +17,7 @@ import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-acce
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
@@ -65,8 +65,9 @@ describe('ConfigurationLocationComponent', () => {
         providers: [
             { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
             { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-            { provide: SysQueStateService, useValue: sysqueStateServiceMock }
-        ],
+            { provide: SysQueStateService, useValue: sysqueStateServiceMock },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });

@@ -1369,69 +1369,158 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
-  describe('applyChangeSetToItem', () => {
+  describe('convertAndAggregateItemsByGroup - Change Set Application', () => {
     let processor: ConnectFileProcessor;
+
     beforeEach(() => {
       processor = TestBed.inject(ConnectFileProcessor);
     });
-    function makeItem(
-      id: string,
-      countValue: number = 5,
-      itemType: string = QuantityTakeoffItemType.objectType,
-      origin: OriginType = OriginType.model3D
-    ): ConnectFileItem {
-      return {
-        id,
-        count: { value: countValue },
-        itemType,
-        origin,
-        referenceId: 'ref',
-        estimateId: 'est',
-        jobModelId: 'job',
-      } as ConnectFileItem;
-    }
-    it('should do nothing if changeSetDetails is undefined', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const original = JSON.parse(JSON.stringify(items));
-      processor[`applyChangeSetToItem`](items[0], undefined, new Map());
-      expect(items).toEqual(original);
-    });
-    it('should not update item if no changes in the changeSet', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [] }] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].count.value).toBe(5);
-      expect(items[0].count.isManuallyEdited).toBeUndefined();
+
+    it('should not apply changes when changeSetDetails is not provided', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails: [],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header.itemDescription).toBe('TestProduct');
+      expect(header.count.value).toBe(5);
     });
 
-    it('should not update item if no changes in the changeSet', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [{}] }] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].count.value).toBe(5);
-      expect(items[0].count.isManuallyEdited).toBeUndefined();
+    it('should not apply changes when changesets array is empty within existing ChangeSetDetails', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header.itemDescription).toBe('TestProduct');
+      expect(header.count.value).toBe(5);
     });
 
-    it('should not update item if no changes in the changeSet', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'itemDescription', value: 'New Description' }] },
-      ] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].itemDescription).toBe('New Description');
+    it('should apply primitive field changes (itemDescription)', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'itemDescription', value: 'New Description' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header.itemDescription).toBe('New Description');
     });
 
-    it('should create PropertyDetail if property does not exist or is not object', () => {
-      const item = makeItem('1');
-      const items: ConnectFileItem[] = [item];
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'Length', value: '10' }] },
-      ] as ChangeSetDetails[];
-      const psetMap: Map<string, PsetDefinition> = new Map([
-        ['Length', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
-      ]);
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], psetMap);
-      expect(items[0].Length).toEqual({
+    it('should create PropertyDetail for new properties with correct property type', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'Length,Product_model-1', value: '10' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+          { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header['Length,Product_model-1']).toEqual({
         isManuallyEdited: true,
         originalValue: null,
         propertyType: PropertyType.LengthMeasure,
@@ -1442,61 +1531,326 @@ describe('ConnectFileProcessor', () => {
       });
     });
 
-    it('should update value and set isManuallyEdited and originalValue if property exists as object', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '10' }] },
-      ] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].count.value).toBe(10);
-      expect(items[0].count.isManuallyEdited).toBe(true);
-      expect(items[0].count.originalValue).toBe(5);
+    it('should update existing PropertyDetail values and set isManuallyEdited flag', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_1',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'count', value: '10' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const child = result.find((item) => item.id === 'model-1_1');
+
+      expect(child.count.value).toBe(10);
+      expect(child.count.isManuallyEdited).toBe(true);
+      expect(child.count.originalValue).toBe(5);
     });
 
     it('should handle multiple changesets for one item', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      items[0].itemType = 'A';
-      const psetMap: Map<string, PsetDefinition> = new Map([
-        ['height', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
-      ]);
-      const changeSetDetails = [
+      const items: ConnectFileItem[] = [
         {
           id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
           estimateId: 'est-1',
           changesets: [
-            { fieldName: 'count', value: 10 },
-            { fieldName: 'height', value: '5' },
+            { fieldName: 'count', value: '10' },
+            { fieldName: 'Height,Product_model-1', value: '5' },
           ],
         },
-      ] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], psetMap);
-      expect(items[0].count.value).toBe(10);
-      expect(items[0].count.isManuallyEdited).toBe(true);
-      expect(items[0].count.originalValue).toBe(5);
-      expect(items[0].height).toBeDefined();
-      expect(items[0].height.value).toBe(5);
-      expect(items[0].height.isManuallyEdited).toBe(true);
-      expect(items[0].height.originalValue).toBe(null);
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+          { propertyType: PropertyType.LengthMeasure, propertyName: 'Height', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header.count.value).toBe(10);
+      expect(header.count.isManuallyEdited).toBe(true);
+      expect(header['Height,Product_model-1']).toBeDefined();
+      expect(header['Height,Product_model-1'].value).toBe(5);
+      expect(header['Height,Product_model-1'].isManuallyEdited).toBe(true);
+      expect(header['Height,Product_model-1'].originalValue).toBe(null);
     });
 
-    it('should convert numeric string values to numbers', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '42' }] },
-      ] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].count.value).toBe(42);
+    it('should convert numeric string values to numbers for quantitative properties', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_1',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'count', value: '42' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const child = result.find((item) => item.id === 'model-1_1');
+
+      expect(child.count.value).toBe(42);
+      expect(typeof child.count.value).toBe('number');
     });
 
-    it('should keep non-numeric string values as is', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      items[0].itemType = 'A';
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '2' }] },
-      ] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].count.value).toBe(2);
-      expect(items[0].count.isManuallyEdited).toBe(true);
+    it('should keep empty string as empty string for itemDescription when applying change sets', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'itemDescription', value: '' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header.itemDescription).toBe('');
+      expect(typeof header.itemDescription).toBe('string');
+    });
+
+    it('should keep empty string as empty string for non-quantitative custom properties when applying change sets', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'Level,Identity Data_model-1', value: '' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+          { propertyType: PropertyType.StringValue, propertyName: 'Level', pSetName: 'Identity Data' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header['Level,Identity Data_model-1'].value).toBe('');
+      expect(typeof header['Level,Identity Data_model-1'].value).toBe('string');
+    });
+
+    it('should convert numeric strings to numbers for quantitative properties (count) when applying change sets', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_1',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'count', value: '15' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const child = result.find((item) => item.id === 'model-1_1');
+
+      expect(child.count.value).toBe(15);
+      expect(typeof child.count.value).toBe('number');
+    });
+
+    it('should convert numeric strings to numbers for quantitative properties (length) when applying change sets', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_1',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'Length,Dimensions_model-1', value: '25.5' }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+          { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Dimensions' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const child = result.find((item) => item.id === 'model-1_1');
+
+      expect(child['Length,Dimensions_model-1'].value).toBe(25.5);
+      expect(typeof child['Length,Dimensions_model-1'].value).toBe('number');
+    });
+
+    it('should handle null values for descriptive properties when applying change sets', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product_model-1': 'TestProduct',
+        },
+      ] as ConnectFileItem[];
+
+      const changeSetDetails: ChangeSetDetails[] = [
+        {
+          id: 'model-1_TestProduct',
+          estimateId: 'est-1',
+          changesets: [{ fieldName: 'itemDescription', value: null }],
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: false,
+        psetDefinitions: [
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+        changeSetDetails,
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+      const header = result.find((item) => item.parentId === null);
+
+      expect(header.itemDescription).toBeNull();
     });
   });
 

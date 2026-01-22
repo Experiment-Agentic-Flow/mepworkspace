@@ -19,7 +19,7 @@
       [dataSource]="dataSource"
       [height]="'75vh'"
       [showBorders]="false"
-      [remoteOperations]="{ paging: true, sorting: true }"
+      [remoteOperations]="{ paging: true, sorting: true, filtering: true }"
       [columnAutoWidth]="true"
       [paging]="{ pageSize: 15 }"
       [scrolling]="{ useNative: false }"
@@ -108,12 +108,13 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="true"
-        [allowFiltering]="false"
+        [allowFiltering]="true"
         dataField="documentType"
         caption="Document Type"
         cellTemplate="documentType"
         alignment="left"
         [minWidth]="300"
+        [headerFilter]="{ dataSource: documentTypeHeaderFilter, allowSearch: true }"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">

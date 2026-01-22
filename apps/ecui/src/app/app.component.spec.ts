@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -266,6 +266,7 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     store = TestBed.inject(Store);

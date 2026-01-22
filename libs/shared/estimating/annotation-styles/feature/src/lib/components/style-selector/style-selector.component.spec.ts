@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { LineStyleViewerComponent, PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -43,6 +44,7 @@ describe('StyleSelectorComponent', () => {
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

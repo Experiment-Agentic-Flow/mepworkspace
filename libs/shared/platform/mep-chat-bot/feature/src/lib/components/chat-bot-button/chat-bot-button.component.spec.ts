@@ -1,4 +1,5 @@
 import { ChatBotApi } from "@hcworkspace/shared-platform-mep-chat-bot-api";
+import { provideZoneChangeDetection } from '@angular/core';
 import { ChatBotButtonComponent } from "./chat-bot-button.component";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
@@ -14,8 +15,9 @@ describe("ChatBotButtonComponent", () => {
         await TestBed.configureTestingModule({
             declarations: [ChatBotButtonComponent],
             providers: [
-                { provide: ChatBotApi, useValue: chatBotApiStub }
-            ]
+                { provide: ChatBotApi, useValue: chatBotApiStub },
+        provideZoneChangeDetection()
+      ]
         }).compileComponents();
 
         fixture = TestBed.createComponent(ChatBotButtonComponent);

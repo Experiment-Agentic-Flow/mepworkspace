@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SelectionComponent } from './selection.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DistributionRouter } from '../../distribution-router';
@@ -36,7 +37,9 @@ describe('SelectionComponent', () => {
         })
       ],
       declarations: [SelectionComponent],
-      providers: [DistributionRouter, SelectionService, DotNetRequestMessageService, Store]
+      providers: [DistributionRouter, SelectionService, DotNetRequestMessageService, Store,
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
