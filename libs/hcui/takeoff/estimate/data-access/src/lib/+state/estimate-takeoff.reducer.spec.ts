@@ -906,4 +906,34 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.isUpdatedWbsSuccessfully).toBe(false);
     });
   });
+
+  describe('replaceAssembly', () => {
+    it('should set isAssemblyReplaced to false', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAssemblyReplaced: true,
+      };
+
+      const action = EstimateTakeoffActions.replaceAssembly({ estimateId: 'est123', assemblyToReplace: <EstimateLineItem>{}, selectedReplacementAssembly: <EstimateLineItem>{}, isReplaceAllEnabled: false } );
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isAssemblyReplaced).toBe(false);
+    });
+  });
+  
+  describe('replaceAssemblySuccess', () => {
+    it('should set replaceAssemblySuccess to true', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAssemblyReplaced: false,
+      };
+
+      const action = EstimateTakeoffActions.replaceAssemblySuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isAssemblyReplaced).toBe(true);
+    });
+  });
 });
