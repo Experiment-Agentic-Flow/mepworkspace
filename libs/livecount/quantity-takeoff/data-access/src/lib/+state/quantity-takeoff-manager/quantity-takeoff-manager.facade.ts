@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { map, Subject, merge, take } from 'rxjs';
+import { map, Subject, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
@@ -159,25 +159,6 @@ export class QuantityTakeoffManagerFacade {
 
   elementResetCompleted() {
     this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
-  }
-
-  /**
-   * Retrieves the list of active column names from the current grid state.
-   * Used by auto-sync effect to determine which columns to include in published data.
-   * @returns Observable that emits an array of active column names
-   */
-  getActiveColumns$() {
-    return this.getCurrentGridState$.pipe(
-      take(1),
-      map((gridState) => {
-        if (!gridState?.columns) {
-          return [];
-        }
-        return gridState.columns
-          .filter((col) => col.name !== 'documentName' && col.name !== 'origin' && col.name !== 'rowSelector')
-          .map((col: any) => col.name);
-      })
-    );
   }
 
   ngOnDestroy() {
