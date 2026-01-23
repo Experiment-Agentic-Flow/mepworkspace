@@ -196,26 +196,28 @@ describe('FlexGridUpdatableWrapper', () => {
         expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
     });
 
-    it('should resetNumberOfPaddingRows',()=>{
-        const viewState = new ViewState();
-        const flexGridMock = new FlexGridMock();
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+    describe('resetNumberOfPaddingRows', () => {
+      it('should reset the number of padding rows', () => {
+          const viewState = new ViewState();
+          const flexGridMock = new FlexGridMock();
+          const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
 
-        // add padding rows
-        flexGridUpdatableWrapper.resetNumberOfPaddingRows();
-        expect(flexGridUpdatableWrapper.grid.rows.length).toBeGreaterThan(0);
+          // add padding rows
+          flexGridUpdatableWrapper.resetNumberOfPaddingRows();
+          expect(flexGridUpdatableWrapper.grid.rows.length).toBeGreaterThan(0);
 
-        const rowsLength = flexGridUpdatableWrapper.grid.rows.length;
+          const rowsLength = flexGridUpdatableWrapper.grid.rows.length;
 
-        // don't change the number of padding rows
-        flexGridUpdatableWrapper.resetNumberOfPaddingRows();
-        expect(flexGridUpdatableWrapper.grid.rows.length).toBe(rowsLength);
+          // don't change the number of padding rows
+          flexGridUpdatableWrapper.resetNumberOfPaddingRows();
+          expect(flexGridUpdatableWrapper.grid.rows.length).toBe(rowsLength);
 
-        // remove excess padding rows
-        const padrow = flexGridMock.rows[0];
-        flexGridMock.rows.push(padrow);
-        flexGridUpdatableWrapper.resetNumberOfPaddingRows();
-        expect(flexGridUpdatableWrapper.grid.rows.length).toBe(rowsLength);
+          // remove excess padding rows
+          const padrow = flexGridMock.rows[0];
+          flexGridMock.rows.push(padrow);
+          flexGridUpdatableWrapper.resetNumberOfPaddingRows();
+          expect(flexGridUpdatableWrapper.grid.rows.length).toBe(rowsLength);
+      });
     });
 
     describe('setSelectionToRowsByIndexes', () => {
