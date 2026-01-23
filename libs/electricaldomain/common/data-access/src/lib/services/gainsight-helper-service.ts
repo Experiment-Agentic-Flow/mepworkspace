@@ -8,12 +8,15 @@ import { AuthorizationClaims } from "libs/shared/platform/mep-authenticate/data-
 import { SessionToken } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model";
 import { TokenParserService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service';
 import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ClientAppInfo } from "../web-view-service";
 
 @Injectable({ providedIn: 'root' })
 export class GainsightHelperService {
     private readonly aptrinsicService = inject(AptrinsicService);
     private readonly electricalDomainAuthService = inject(ElectricalDomainAuthService);
     private readonly tokenParserService = inject(TokenParserService);
+    private clientAppInfo?: ClientAppInfo;
 
     prepareGainsightWhenAccessModeExternal() {
         if (this.electricalDomainAuthService.getAccessMode() !== accessModeExternal) {
@@ -32,6 +35,10 @@ export class GainsightHelperService {
             return;
         }
 
+        this.electricalDomainAuthService.clientAppInfo.pipe(takeUntilDestroyed()).subscribe((clientAppInfo) => {
+          this.clientAppInfo = clientAppInfo;
+        });
+        
         // Step 1: Initialize Gainsight
         this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
 
@@ -43,6 +50,8 @@ export class GainsightHelperService {
         userFields.firstName = "unknown";
         userFields.isElectricalUser = true;
         userFields.isMechanicalUser = false;
+        userFields.clientAppVersion = this.clientAppInfo?.appVersion || "unknown";
+        userFields.clientAppName = this.clientAppInfo?.appName || "unknown";
         userFields.BrowserLanguage = getBrowserCultureLang();
 
         let accountDetails = new GainsightAccount();
@@ -67,7 +76,8 @@ export class GainsightHelperService {
         userFields.isElectricalUser = true;
         userFields.isMechanicalUser = false;
         userFields.BrowserLanguage = getBrowserCultureLang();
-
+        userFields.clientAppVersion = this.clientAppInfo?.appVersion || "unknown";
+        userFields.clientAppName = this.clientAppInfo?.appName || "unknown";
         let accountDetails = new GainsightAccount();
         const nameParts = [userDetails.given_name, userDetails.family_name].filter(
             part => !!part

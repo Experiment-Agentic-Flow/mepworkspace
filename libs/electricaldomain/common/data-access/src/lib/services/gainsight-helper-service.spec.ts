@@ -1,3 +1,4 @@
+import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { environment } from 'apps/electricaldomain/src/environments/environment';
@@ -42,6 +43,14 @@ describe('GainsightHelperService', () => {
         electricalDomainAuthService = {
             getAccessMode: jest.fn(),
             getAccessToken: jest.fn(),
+            clientAppInfo: {
+              pipe: jest.fn().mockReturnValue({
+                  subscribe: jest.fn((cb) => {
+                      cb({ appVersion: "unknown", appName: "unknown" });
+                      return { unsubscribe: jest.fn() };
+                  })
+              })
+            }
         } as unknown as jest.Mocked<ElectricalDomainAuthService>;
 
         tokenParserService = {
@@ -98,7 +107,10 @@ describe('GainsightHelperService', () => {
                 family_name: 'Doe'
             });
 
-            service.prepareGainsightWhenAccessModeExternal();
+            const injector = TestBed.inject(Injector);
+            runInInjectionContext(injector, () => {
+                service.prepareGainsightWhenAccessModeExternal();
+            });
 
             const expectedUser = {
                 id: 'user-id',
@@ -107,7 +119,9 @@ describe('GainsightHelperService', () => {
                 firstName: 'unknown',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
+                clientAppName: "unknown",
+                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
@@ -148,7 +162,9 @@ describe('GainsightHelperService', () => {
                 firstName: 'John',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
+                clientAppName: "unknown",
+                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
@@ -184,7 +200,9 @@ describe('GainsightHelperService', () => {
                 firstName: 'unknown',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
+                clientAppName: "unknown",
+                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
@@ -220,7 +238,9 @@ describe('GainsightHelperService', () => {
                 firstName: 'unknown',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
+                clientAppName: "unknown",
+                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
