@@ -13,9 +13,9 @@ import { UserAccessLevelFacade , Vendorweb3dDownloadFilesFacade } from '@hcworks
 })
 export class HomePageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
+  hasBasicAccess: boolean;
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
-  isAuthenticatedWithTIDButNoLicense: boolean;
   downloadListLength: number;
 
   constructor(
@@ -29,9 +29,9 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
    this.userAccessLevelFacade.authenticationState$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(state => {
+        this.hasBasicAccess = state.hasBasicAccess;
         this.hasExtendedAccess = state.hasExtendedAccess;
         this.isAuthenticated = state.isAuthenticated;
-        this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
       });
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;

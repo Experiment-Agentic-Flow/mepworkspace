@@ -33,7 +33,7 @@ describe('HistoryFilesComponent', () => {
   };
 
    const mockUserAccessLevelFacade = {
-    hasUnlicensedTIDAccess$: new Subject<boolean>(),
+    hasBasicAccess$: new Subject<boolean>(),
   };
 
   const rowClickEvent: RowClickEvent = {
@@ -171,27 +171,8 @@ describe('HistoryFilesComponent', () => {
   });
 
   describe('TID authentication without license', () => {
-    it('should set isAuthenticatedWithTIDButNoLicense to true when user has unlicensed TID access', () => {
-      mockUserAccessLevelFacade.hasUnlicensedTIDAccess$.next(true);
-      
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
-    });
-
-    it('should set isAuthenticatedWithTIDButNoLicense to false when user does not have unlicensed TID access', () => {
-      mockUserAccessLevelFacade.hasUnlicensedTIDAccess$.next(false);
-      
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
-    });
-
-    it('should update isAuthenticatedWithTIDButNoLicense when access level changes', () => {
-      mockUserAccessLevelFacade.hasUnlicensedTIDAccess$.next(false);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
-
-      mockUserAccessLevelFacade.hasUnlicensedTIDAccess$.next(true);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
-
-      mockUserAccessLevelFacade.hasUnlicensedTIDAccess$.next(false);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+    it('should expose hasBasicAccess$ observable from userAccessLevelFacade', () => {
+      expect(component.hasBasicAccess$).toBe(mockUserAccessLevelFacade.hasBasicAccess$);
     });
   });
 });

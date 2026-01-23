@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 @use 'ferguson-colors.scss' as *;
 
-.tid-unlicensed-header-margin {
+.basic-access-header {
   margin-left: 0px !important;
 }
 
@@ -9,7 +9,7 @@
   max-width: fit-content !important;
 }
 
-.product-data-row.tid-unlicensed-compact-padding {
+.product-data-row.basic-access-compact-row {
   padding: 4px 4px;
 }
 

@@ -75,8 +75,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   productsGlobalSelectionState: boolean | null;
+  hasBasicAccess: boolean;
   hasExtendedAccess: boolean;
-  isAuthenticatedWithTIDButNoLicense: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
   isProductPopupVisible$: Observable<boolean>;
@@ -138,8 +138,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.userAccessLevelFacade.authenticationState$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(state => {
+        this.hasBasicAccess = state.hasBasicAccess;
         this.hasExtendedAccess = state.hasExtendedAccess;
-        this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
       })
 
     this.initDownloadNotifications();
@@ -561,13 +561,13 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openDownloadList(): void {
-  if (this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense) {
+  if (this.hasBasicAccess || this.hasExtendedAccess) {
     this.popupControlService.switchPopup(true, PopupType.Downloads);
   }
 }
 
   openDownloadHistory(): void {
-  if (this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense) {
+  if (this.hasBasicAccess || this.hasExtendedAccess) {
     this.popupControlService.switchPopup(true, PopupType.Downloads);
     this.fileDownloadService.openHistoryTab.next(true);
   }
@@ -582,7 +582,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   initDownloadNotifications(): void {
     this.downloadNotificationsService.initDownloadNotifications(
-    this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense
+    this.hasBasicAccess || this.hasExtendedAccess
   );
     this.downloadNotificationsService.toastConfig$
       .pipe(takeUntil(this.unsubscribe))

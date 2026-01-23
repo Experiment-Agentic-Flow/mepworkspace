@@ -3,7 +3,7 @@
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
-          @if (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) {
+          @if (hasBasicAccess || hasExtendedAccess) {
             <div
               class="chekbox-container"
               [ngClass]="{ 'disabled-checkbox': isDisabled }"
