@@ -1,13 +1,13 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
-import { Component, computed, HostListener, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, OnInit, OnDestroy, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
+import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 
 // File and folder interfaces
 interface FileItem {
@@ -129,7 +129,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsSidebarComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [
@@ -141,7 +141,18 @@ interface FilterOption {
     ]),
   ],
 })
-export class ProjectDetailsComponent implements OnInit {
+export class ProjectDetailsComponent implements OnInit, OnDestroy {
+  // Toolbar Panel
+  toolbarPanel = viewChild<ProjectDetailsToolbarPanelComponent>('toolbarPanel');
+  toolbarPanelOpen = signal<boolean>(false);
+  toolbarPanelWidth = signal<number>(320);
+  readonly toolbarWidth = 48; // Width of the floating toolbar
+  
+  // Mobile viewport detection
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
+  
   // State
   projectSlug = signal<string>('');
   project = signal<Project | null>(null);
@@ -928,6 +939,36 @@ export class ProjectDetailsComponent implements OnInit {
 
     this.projectSlug.set(slug);
     this.dataAccessFacade.getProjects();
+    
+    // Initialize mobile viewport detection
+    this.initMobileDetection();
+  }
+  
+  ngOnDestroy(): void {
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      this.mediaQuery = null;
+      this.mediaQueryHandler = null;
+    }
+  }
+  
+  /**
+   * Initialize mobile viewport detection
+   */
+  private initMobileDetection(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.isMobileViewport.set(this.mediaQuery.matches);
+    
+    this.mediaQueryHandler = (e: MediaQueryListEvent) => {
+      this.isMobileViewport.set(e.matches);
+    };
+    
+    this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
 
   // Navigation
@@ -1846,4 +1887,22 @@ export class ProjectDetailsComponent implements OnInit {
       this.wpAssignedToFilter() !== 'All'
     );
   });
+
+  // ============================================================
+  // Toolbar Panel Event Handlers
+  // ============================================================
+  
+  onToolbarPanelOpened(): void {
+    this.toolbarPanelOpen.set(true);
+  }
+
+  onToolbarPanelClosed(): void {
+    this.toolbarPanelOpen.set(false);
+  }
+
+  onToolbarPanelResizeChanged(event: { width?: number; height?: number; layout: string }): void {
+    if (event.width) {
+      this.toolbarPanelWidth.set(event.width);
+    }
+  }
 }

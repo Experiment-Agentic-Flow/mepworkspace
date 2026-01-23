@@ -3,7 +3,6 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -29,7 +28,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private readonly store: Store<AppState>,
-    private translocoService: TranslocoService,
     private readonly renderer: Renderer2,
     private toastService: MepToastService,
     private actions$: Actions,
@@ -113,22 +111,15 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Set up translations for user settings menu
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.navigationFacade.setUserSettings([
-          {
-            id: 'userSettingsMenuLink',
-            link: '/settings',
-            description: this.translocoService.translate('settingsMenu.userSettings') || 'User Settings',
-            isVisible: true,
-          }
-        ]);
-      });
+    // Set up user settings menu
+    this.navigationFacade.setUserSettings([
+      {
+        id: 'userSettingsMenuLink',
+        link: '/settings',
+        description: 'User Settings',
+        isVisible: true,
+      }
+    ]);
 
     // Initialize authentication session (login message handled by action handler above)
     this.mepAuthenticateFacade.sessionToken$

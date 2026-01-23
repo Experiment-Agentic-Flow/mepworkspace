@@ -25,6 +25,83 @@ import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabu
 
 ---
 
+## 🚨 Variant-First Approach (CRITICAL)
+
+> **STOP! Before writing ANY custom CSS, check if a variant solves your need.**
+
+Modus components have built-in variants for colors, sizes, and styles. **Use them instead of custom CSS.**
+
+### Decision Order
+
+1. **Color needed?** → Use `color` attribute (primary/secondary/tertiary/success/warning/danger)
+2. **Different style?** → Use `variant` attribute (filled/outlined/text/borderless)
+3. **Different size?** → Use `size` attribute (sm/md/lg)
+4. **Shape change?** → Use `shape` attribute (rectangle/square/circle)
+5. **Still need CSS?** → Use CSS custom properties or theme variables only
+
+### Quick Variant Reference
+
+| Component | color | variant | size | Other |
+|-----------|-------|---------|------|-------|
+| Button | primary, secondary, tertiary, warning, danger | filled, outlined, borderless | xs, sm, md, lg | shape, full-width |
+| Badge | primary, secondary, tertiary, success, warning, danger | filled, text, counter | sm, md, lg | - |
+| Alert | - | info, success, warning, error | - | dismissible |
+| Chip | - | filled, outline | sm, md, lg | active, has-error |
+| Progress | - | default, radial | - | indeterminate |
+| Card | - | - | - | layout, padding, bordered |
+| Text Input | - | - | sm, md, lg | bordered, include-search, include-clear |
+
+### Common Mistakes to Avoid
+
+```scss
+// ❌ BAD: Hard-coded colors
+modus-wc-button { color: #0063a3; }
+
+// ✅ GOOD: Use color attribute
+<modus-wc-button color="primary">
+
+// ❌ BAD: Recreating outlined style
+.outline-btn { background: transparent; border: 1px solid blue; }
+
+// ✅ GOOD: Use variant attribute
+<modus-wc-button variant="outlined">
+
+// ❌ BAD: Custom sizes
+modus-wc-badge { font-size: 12px; }
+
+// ✅ GOOD: Use size attribute
+<modus-wc-badge size="sm">
+```
+
+### When CSS IS Allowed
+
+```scss
+// ✅ CSS custom properties for fine-tuning
+modus-wc-card { --modus-card-border-radius: 8px; }
+
+// ✅ Theme variables for custom containers
+.my-panel { background: var(--modus-wc-color-base-100); }
+
+// ✅ Layout CSS around components
+.button-group { display: flex; gap: 8px; }
+```
+
+### Responsive Layout Pattern
+
+**CRITICAL:** Panels/overlays must behave differently on mobile vs desktop!
+
+```typescript
+// Always use the constant for mobile detection
+import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+
+// Desktop: push content | Mobile: overlay content
+[style.margin-right.px]="isMobileViewport() ? 0 : (panelOpen() ? panelWidth : 0)"
+```
+
+> **See also:** `component-styling-principles.mdc` for full guidelines including responsive patterns
+
+---
+
 ## 🚀 Basic Setup
 
 ### Component Setup (Modusy)

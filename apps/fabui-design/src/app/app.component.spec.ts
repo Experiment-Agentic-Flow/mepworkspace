@@ -3,7 +3,6 @@ import { AppComponent } from './app.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Store } from '@ngrx/store';
-import { TranslocoService } from '@jsverse/transloco';
 import { Renderer2, NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions } from '@ngrx/effects';
@@ -22,7 +21,6 @@ describe('AppComponent', () => {
   let mockStore: any;
   let mockRenderer: any;
   let mockActionsSubject: any;
-  let mockTranslocoService: any;
 
   beforeEach(async () => {
     // Mock services
@@ -67,14 +65,6 @@ describe('AppComponent', () => {
       })
     };
 
-    mockTranslocoService = { 
-      selectTranslate: () => of('translated'),
-      setActiveLang: jest.fn(),
-      events$: new Subject(),
-      translate: jest.fn().mockReturnValue('Translated Setting'),
-      config: { reRenderOnLangChange: true }
-    };
-
     mockActionsSubject = new Subject();
     
     await TestBed.configureTestingModule({
@@ -85,7 +75,6 @@ describe('AppComponent', () => {
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: Store, useValue: mockStore },
-        { provide: TranslocoService, useValue: mockTranslocoService },
         { provide: Renderer2, useValue: mockRenderer },
         { provide: MepToastService, useValue: mockToastService },
         { provide: Actions, useValue: mockActionsSubject },
@@ -143,19 +132,13 @@ describe('AppComponent', () => {
     expect(mockToastService.success).toHaveBeenCalled();
   }));
 
-  it('should initialize translation settings', fakeAsync(() => {
+  it('should initialize user settings', () => {
     // First initialize the component
     fixture.detectChanges();
     
-    // Then emit the translation event
-    mockTranslocoService.events$.next({ type: 'translationLoadSuccess', payload: {} });
-    
-    // We need tick to process the async pipe
-    tick();
-    
+    // User settings are set immediately on init now (no transloco)
     expect(mockNavigationFacade.setUserSettings).toHaveBeenCalled();
-    expect(mockTranslocoService.translate).toHaveBeenCalledWith('settingsMenu.userSettings');
-  }));
+  });
 
   it('should handle authentication state changes when initialized', () => {
     // Set the component as initialized after detection changes
@@ -273,32 +256,20 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should handle translations loading with proper language settings', fakeAsync(() => {
-    // Set up specific translation response
-    mockTranslocoService.translate.mockReturnValue('User Settings Translation');
-    
+  it('should set user settings with hardcoded values', () => {
     // First initialize the component
     fixture.detectChanges();
-    
-    // Simulate translation load event
-    mockTranslocoService.events$.next({
-      type: 'translationLoadSuccess',
-      payload: { lang: 'en' }
-    });
-    
-    // Need tick to process the async subscription
-    tick();
     
     // Verify the navigation facade was called with the correct user settings
     expect(mockNavigationFacade.setUserSettings).toHaveBeenCalledWith([
       expect.objectContaining({
         id: 'userSettingsMenuLink',
         link: '/settings',
-        description: 'User Settings Translation',
+        description: 'User Settings',
         isVisible: true,
       })
     ]);
-  }));
+  });
   
   it('should properly configure sidebar on initialization', () => {
     // Set up a spy for the setIsSidebarExpanded method
@@ -339,17 +310,12 @@ describe('AppComponent', () => {
     expect(component['unsubscribe$']).toBeDefined();
   });
 
-  it('should handle transloco service configuration', () => {
-    expect(mockTranslocoService.config.reRenderOnLangChange).toBe(true);
-    
-    // Set up the component and transloco service interactions
+  it('should properly set sidebar expanded state', () => {
+    // Set up the component
     fixture.detectChanges();
     
-    // Simulate transloco configuration being updated
-    mockTranslocoService.config.reRenderOnLangChange = false;
-    
-    // Check the updated configuration
-    expect(mockTranslocoService.config.reRenderOnLangChange).toBe(false);
+    // Verify sidebar was configured
+    expect(mockNavigationFacade.setIsSidebarExpanded).toHaveBeenCalled();
   });
   it('should handle simultaneous navigation and authentication events', fakeAsync(() => {
     // Initialize the component

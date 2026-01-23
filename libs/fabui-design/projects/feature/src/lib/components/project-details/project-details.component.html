@@ -17,7 +17,10 @@
   
   <!-- Main Content (always in DOM, controlled by visibility) -->
   @if (project(); as proj) {
-    <div class="content-container" [class.hidden]="loading() && !project()">
+    <div class="content-container" 
+         [class.hidden]="loading() && !project()"
+         [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
+         [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
       <!-- Content Wrapper (Left Column) -->
       <div class="content-wrapper">
 
@@ -1256,23 +1259,29 @@
       }
       </div>
       </div>
-      
-      <!-- Right Sidebar -->
-      <fabui-project-details-sidebar
-        [project]="proj"
-        [totalModels]="totalModels()"
-        [totalWorkPackages]="totalWorkPackages()"
-        [completedWorkPackages]="completedWorkPackages()"
-        [activeWorkPackages]="activeWorkPackages()"
-        [progressPercentage]="progressPercentage()"
-        [teamMembers]="teamMembers()"
-        [projectManager]="projectManager()"
-        [foreman]="foreman()"
-        [priority]="priority()"
-        [projectTags]="projectTags()"
-        [createdDate]="createdDate()"
-        [lastModifiedDate]="lastModifiedDate()">
-      </fabui-project-details-sidebar>
     </div>
+    
+    <!-- Docked Panel Container with Toolbar (Right Side) -->
+    <fabui-project-details-toolbar-panel
+      #toolbarPanel
+      [project]="proj"
+      position="right"
+      mode="docked"
+      [totalModels]="totalModels()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [progressPercentage]="progressPercentage()"
+      [teamMembers]="teamMembers()"
+      [projectManager]="projectManager()"
+      [foreman]="foreman()"
+      [priority]="priority()"
+      [projectTags]="projectTags()"
+      [createdDate]="createdDate()"
+      [lastModifiedDate]="lastModifiedDate()"
+      (opened)="onToolbarPanelOpened()"
+      (closed)="onToolbarPanelClosed()"
+      (resizeChanged)="onToolbarPanelResizeChanged($event)">
+    </fabui-project-details-toolbar-panel>
   }
 </div>

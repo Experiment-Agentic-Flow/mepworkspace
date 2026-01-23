@@ -41,13 +41,13 @@
       <h3>Variants</h3>
       <div class="button-row">
         <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="onButtonClick()">
-          Fill Primary
+          Filled Primary
         </modus-wc-button>
         <modus-wc-button color="primary" variant="outlined" size="md" (buttonClick)="onButtonClick()">
           Outlined Primary
         </modus-wc-button>
-        <modus-wc-button color="primary" variant="text" size="md" (buttonClick)="onButtonClick()">
-          Text Primary
+        <modus-wc-button color="primary" variant="borderless" size="md" (buttonClick)="onButtonClick()">
+          Borderless Primary
         </modus-wc-button>
       </div>
     </div>
@@ -67,9 +67,28 @@
     <div class="demo-group">
       <h3>Sizes</h3>
       <div class="button-row">
+        <modus-wc-button color="primary" variant="fill" size="xs">Extra Small</modus-wc-button>
         <modus-wc-button color="primary" variant="fill" size="sm">Small</modus-wc-button>
         <modus-wc-button color="primary" variant="fill" size="md">Medium</modus-wc-button>
         <modus-wc-button color="primary" variant="fill" size="lg">Large</modus-wc-button>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Shapes</h3>
+      <div class="button-row">
+        <modus-wc-button color="primary" variant="fill" size="md" shape="rectangle">
+          Rectangle
+        </modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" shape="square" iconOnly="true" ariaLabel="Settings">
+          <i class="modus-icons">settings</i>
+        </modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" shape="circle" iconOnly="true" ariaLabel="Add">
+          <i class="modus-icons">add</i>
+        </modus-wc-button>
+        <modus-wc-button color="secondary" variant="outlined" size="md" shape="circle" iconOnly="true" ariaLabel="Edit">
+          <i class="modus-icons">edit</i>
+        </modus-wc-button>
       </div>
     </div>
 
@@ -145,6 +164,47 @@
         placeholder="Cannot edit"
         [disabled]="true"
         value="Disabled value"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+
+    <div class="demo-group">
+      <h3>Sizes</h3>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;">
+        <modus-wc-text-input
+          label="Small"
+          placeholder="Small input"
+          size="sm">
+        </modus-wc-text-input>
+        <modus-wc-text-input
+          label="Medium"
+          placeholder="Medium input"
+          size="md">
+        </modus-wc-text-input>
+        <modus-wc-text-input
+          label="Large"
+          placeholder="Large input"
+          size="lg">
+        </modus-wc-text-input>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Read-Only</h3>
+      <modus-wc-text-input
+        label="Read-only Field"
+        value="This value cannot be edited"
+        [readOnly]="true"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+
+    <div class="demo-group">
+      <h3>With Clear Button</h3>
+      <modus-wc-text-input
+        label="Clearable Input"
+        placeholder="Type something..."
+        [includeClear]="true"
         size="md">
       </modus-wc-text-input>
     </div>
@@ -430,6 +490,7 @@
         <modus-wc-badge color="warning">Warning</modus-wc-badge>
         <modus-wc-badge color="danger">Danger</modus-wc-badge>
         <modus-wc-badge color="tertiary">Tertiary</modus-wc-badge>
+        <modus-wc-badge color="high-contrast">High Contrast</modus-wc-badge>
       </div>
     </div>
 
@@ -491,6 +552,17 @@
       <div class="progress-bars-container">
         <modus-wc-progress [value]="50" color="primary" size="default"></modus-wc-progress>
         <modus-wc-progress [value]="50" color="primary" size="small"></modus-wc-progress>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Radial Variant</h3>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-progress variant="radial" [value]="60" label="60%" ariaLabel="Radial progress"></modus-wc-progress>
+        <modus-wc-progress variant="radial" [value]="progressValue()" ariaLabel="Radial progress with icon">
+          <modus-wc-icon name="check" size="md"></modus-wc-icon>
+        </modus-wc-progress>
+        <modus-wc-progress variant="radial" [indeterminate]="true" ariaLabel="Radial indeterminate"></modus-wc-progress>
       </div>
     </div>
 
@@ -585,9 +657,40 @@
     <div class="demo-group">
       <h3>Sizes</h3>
       <div style="display: flex; gap: 24px; align-items: center;">
-        <modus-wc-loader color="primary" size="sm"></modus-wc-loader>
-        <modus-wc-loader color="primary" size="md"></modus-wc-loader>
-        <modus-wc-loader color="primary" size="lg"></modus-wc-loader>
+        <modus-wc-loader color="primary" size="xs" ariaLabel="Extra small loader"></modus-wc-loader>
+        <modus-wc-loader color="primary" size="sm" ariaLabel="Small loader"></modus-wc-loader>
+        <modus-wc-loader color="primary" size="md" ariaLabel="Medium loader"></modus-wc-loader>
+        <modus-wc-loader color="primary" size="lg" ariaLabel="Large loader"></modus-wc-loader>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Variants</h3>
+      <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+        <div style="text-align: center;">
+          <modus-wc-loader variant="spinner" color="primary" size="md" ariaLabel="Spinner loader"></modus-wc-loader>
+          <p style="font-size: 0.75rem; margin-top: 4px; color: var(--modus-wc-color-base-content-secondary);">Spinner</p>
+        </div>
+        <div style="text-align: center;">
+          <modus-wc-loader variant="ball" color="primary" size="md" ariaLabel="Ball loader"></modus-wc-loader>
+          <p style="font-size: 0.75rem; margin-top: 4px; color: var(--modus-wc-color-base-content-secondary);">Ball</p>
+        </div>
+        <div style="text-align: center;">
+          <modus-wc-loader variant="bars" color="primary" size="md" ariaLabel="Bars loader"></modus-wc-loader>
+          <p style="font-size: 0.75rem; margin-top: 4px; color: var(--modus-wc-color-base-content-secondary);">Bars</p>
+        </div>
+        <div style="text-align: center;">
+          <modus-wc-loader variant="dots" color="primary" size="md" ariaLabel="Dots loader"></modus-wc-loader>
+          <p style="font-size: 0.75rem; margin-top: 4px; color: var(--modus-wc-color-base-content-secondary);">Dots</p>
+        </div>
+        <div style="text-align: center;">
+          <modus-wc-loader variant="infinity" color="primary" size="md" ariaLabel="Infinity loader"></modus-wc-loader>
+          <p style="font-size: 0.75rem; margin-top: 4px; color: var(--modus-wc-color-base-content-secondary);">Infinity</p>
+        </div>
+        <div style="text-align: center;">
+          <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Ring loader"></modus-wc-loader>
+          <p style="font-size: 0.75rem; margin-top: 4px; color: var(--modus-wc-color-base-content-secondary);">Ring</p>
+        </div>
       </div>
     </div>
   </div>
@@ -732,12 +835,54 @@
 
     <div class="demo-group">
       <h3>Sizes</h3>
-      <modus-wc-tabs
-        [tabs]="tabsNoIcons"
-        [activeTabIndex]="0"
-        size="sm"
-        (tabChange)="onTabChange($event)">
-      </modus-wc-tabs>
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div>
+          <p style="margin-bottom: 8px; font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary);">Small</p>
+          <modus-wc-tabs
+            [tabs]="tabsNoIcons"
+            [activeTabIndex]="0"
+            size="sm">
+          </modus-wc-tabs>
+        </div>
+        <div>
+          <p style="margin-bottom: 8px; font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary);">Medium (default)</p>
+          <modus-wc-tabs
+            [tabs]="tabsNoIcons"
+            [activeTabIndex]="0"
+            size="md">
+          </modus-wc-tabs>
+        </div>
+        <div>
+          <p style="margin-bottom: 8px; font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary);">Large</p>
+          <modus-wc-tabs
+            [tabs]="tabsNoIcons"
+            [activeTabIndex]="0"
+            size="lg">
+          </modus-wc-tabs>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Tab Styles</h3>
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div>
+          <p style="margin-bottom: 8px; font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary);">Bordered (default)</p>
+          <modus-wc-tabs
+            [tabs]="tabsNoIcons"
+            [activeTabIndex]="0"
+            tabStyle="bordered">
+          </modus-wc-tabs>
+        </div>
+        <div>
+          <p style="margin-bottom: 8px; font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary);">Boxed</p>
+          <modus-wc-tabs
+            [tabs]="tabsNoIcons"
+            [activeTabIndex]="0"
+            tabStyle="boxed">
+          </modus-wc-tabs>
+        </div>
+      </div>
     </div>
   </div>
   }
@@ -775,6 +920,31 @@
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
         <modus-wc-chip label="Rounded" shape="rounded" size="md"></modus-wc-chip>
         <modus-wc-chip label="Circle" shape="circle" size="md"></modus-wc-chip>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>States</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-chip label="Active" [active]="true" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Error" [hasError]="true" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Disabled" [disabled]="true" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Error with Remove" [hasError]="true" [showRemove]="true" size="md"></modus-wc-chip>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>With Icons</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <modus-wc-chip label="Tag" size="md">
+          <modus-wc-icon name="tag" size="xs"></modus-wc-icon>
+        </modus-wc-chip>
+        <modus-wc-chip label="Checked" [active]="true" [showRemove]="true" size="md">
+          <modus-wc-icon name="check" size="xs"></modus-wc-icon>
+        </modus-wc-chip>
+        <modus-wc-chip label="Location" variant="outlined" size="md">
+          <modus-wc-icon name="map_pin" size="xs"></modus-wc-icon>
+        </modus-wc-chip>
       </div>
     </div>
   </div>
@@ -824,340 +994,185 @@
   </div>
   }
 
-  @if (isComponentVisible('floating-toolbar')) {
+  @if (isComponentVisible('collapse')) {
   <div class="demo-section">
-    <h2>Floating Toolbar</h2>
+    <h2>Collapse</h2>
     <div class="demo-group">
-      <p>A floating toolbar component that can be positioned anywhere on the screen. Supports horizontal and vertical orientations, dragging, compact mode, and customizable positioning.</p>
-    </div>
-    <div class="demo-group">
-      <h3>Basic Floating Toolbar</h3>
-      <div style="position: relative; height: 300px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
-        <modus-wc-floating-toolbar
-          [items]="floatingToolbarItems"
-          [position]="floatingToolbarPosition()"
-          [orientation]="floatingToolbarOrientation()"
-          [compact]="floatingToolbarCompact()"
-          [showLabels]="floatingToolbarShowLabels()"
-          [draggable]="floatingToolbarDraggable()"
-          [docked]="floatingToolbarDocked()"
-          [variant]="floatingToolbarVariant()"
-          [offsetX]="floatingToolbarDocked() ? 0 : 8"
-          [offsetY]="floatingToolbarDocked() ? 0 : 16"
-          (itemClick)="onFloatingToolbarItemClick($event)"
-          (positionChange)="onFloatingToolbarPositionChange($event)">
-        </modus-wc-floating-toolbar>
-        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none; z-index: 1;">
-          <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
-          <p style="font-size: 0.875rem; margin: 0;">Floating toolbar positioned at {{ floatingToolbarPosition() }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="demo-group">
-      <h3>Position Controls</h3>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
-        <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-left')">Top Left</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-center')">Top Center</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-right')">Top Right</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-left')">Bottom Left</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-center')">Bottom Center</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-right')">Bottom Right</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('left-center')">Left Center</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('right-center')">Right Center</modus-wc-button>
-      </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
-        <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Orientation:</span>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('horizontal')">Horizontal</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('vertical')">Vertical</modus-wc-button>
-      </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
-        <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Background:</span>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('white')">White</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('light-gray')">Light Gray</modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('gray')">Gray</modus-wc-button>
-      </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-        <modus-wc-switch
-          [checked]="floatingToolbarCompact()"
-          (switchClick)="floatingToolbarCompact.set(!floatingToolbarCompact())"
-          label="Compact Mode"
-          ariaLabel="Toggle compact mode">
-        </modus-wc-switch>
-        <modus-wc-switch
-          [checked]="floatingToolbarShowLabels()"
-          (switchClick)="floatingToolbarShowLabels.set(!floatingToolbarShowLabels())"
-          label="Show Labels"
-          ariaLabel="Toggle show labels">
-        </modus-wc-switch>
-        <modus-wc-switch
-          [checked]="floatingToolbarDraggable()"
-          (switchClick)="floatingToolbarDraggable.set(!floatingToolbarDraggable())"
-          label="Draggable"
-          ariaLabel="Toggle draggable">
-        </modus-wc-switch>
-        <modus-wc-switch
-          [checked]="floatingToolbarDocked()"
-          (switchClick)="floatingToolbarDocked.set(!floatingToolbarDocked())"
-          label="Docked"
-          ariaLabel="Toggle docked mode">
-        </modus-wc-switch>
-      </div>
-    </div>
-    <div class="demo-group">
-      <h3>Usage Example</h3>
-      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;!-- Standard Floating Toolbar --&gt;
-&lt;modus-wc-floating-toolbar
-  [items]="toolbarItems"
-  position="top-left"
-  orientation="horizontal"
-  [draggable]="true"
-  [compact]="false"
-  (itemClick)="onToolbarItemClick($event)"&gt;
-&lt;/modus-wc-floating-toolbar&gt;
-
-&lt;!-- Docked Toolbar (attached to edge) --&gt;
-&lt;modus-wc-floating-toolbar
-  [items]="toolbarItems"
-  position="right-center"
-  orientation="vertical"
-  [docked]="true"
-  [offsetX]="0"
-  [offsetY]="0"
-  [compact]="true"
-  (itemClick)="onToolbarItemClick($event)"&gt;
-&lt;/modus-wc-floating-toolbar&gt;</code></pre>
+      <p>Collapse component is demonstrated within the Accordion section above.</p>
     </div>
   </div>
   }
 
-  @if (isComponentVisible('docked-panel-container')) {
-  <div class="demo-section">
-    <h2>Docked Panel Container</h2>
-    <div class="demo-group">
-      <p>A reusable container for docked panels with attached toolbars. Supports positioning on any edge (left, right, top, bottom) with slide-in/out animations. The toolbar stays visible while the panel slides.</p>
-    </div>
-    <div class="demo-group">
-      <h3>Interactive Demo</h3>
-      <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-        <modus-wc-button 
-          color="primary" 
-          variant="fill" 
-          size="md" 
-          (buttonClick)="toggleDockedPanel()">
-          {{ dockedPanelOpen() ? 'Close' : 'Open' }} Panel
-        </modus-wc-button>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-          <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
-          <modus-wc-button 
-            color="secondary" 
-            [variant]="dockedPanelPosition() === 'left' ? 'fill' : 'outlined'" 
-            size="sm" 
-            (buttonClick)="dockedPanelPosition.set('left')">
-            Left
-          </modus-wc-button>
-          <modus-wc-button 
-            color="secondary" 
-            [variant]="dockedPanelPosition() === 'right' ? 'fill' : 'outlined'" 
-            size="sm" 
-            (buttonClick)="dockedPanelPosition.set('right')">
-            Right
-          </modus-wc-button>
-          <modus-wc-button 
-            color="secondary" 
-            [variant]="dockedPanelPosition() === 'top' ? 'fill' : 'outlined'" 
-            size="sm" 
-            (buttonClick)="dockedPanelPosition.set('top')">
-            Top
-          </modus-wc-button>
-          <modus-wc-button 
-            color="secondary" 
-            [variant]="dockedPanelPosition() === 'bottom' ? 'fill' : 'outlined'" 
-            size="sm" 
-            (buttonClick)="dockedPanelPosition.set('bottom')">
-            Bottom
-          </modus-wc-button>
         </div>
-      </div>
-      <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
-        <modus-wc-docked-panel-container
-          [position]="dockedPanelPosition()"
-          [panelSize]="dockedPanelSize()"
-          [isOpen]="dockedPanelOpen()"
-          (openChange)="onDockedPanelOpenChange($event)">
-          
-          <ng-template #toolbar>
-            <modus-wc-floating-toolbar
-              class="attached-toolbar"
-              [items]="dockedPanelToolbarItems"
-              [position]="getDockedToolbarPosition()"
-              [orientation]="dockedPanelPosition() === 'left' || dockedPanelPosition() === 'right' ? 'vertical' : 'horizontal'"
-              [compact]="true"
-              [showLabels]="false"
-              [draggable]="false"
-              [docked]="true"
-              variant="light-gray"
-              (itemClick)="onDockedPanelToolbarClick($event)">
-            </modus-wc-floating-toolbar>
-          </ng-template>
-          
-          <ng-template #panel>
-            <div style="background: white; height: 100%; display: flex; flex-direction: column; box-shadow: -2px 0 8px rgba(0,0,0,0.1);">
-              <div style="padding: 1rem; border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
-                <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">Panel Title</h3>
+      }
+
+      @if (shouldShowCategoryHeader('molecule')) {
+        <div class="category-section">
+          <div class="category-header">
+            <h2>Molecules</h2>
+            <p class="category-description">Composite components built from atoms</p>
+            <span class="component-count">{{ getCategoryComponentCount('molecule') }} components</span>
+          </div>
+
+          @if (isComponentVisible('modal')) {
+          <div class="demo-section">
+            <h2>Modal</h2>
+            <div class="demo-group">
+              <p>A modal dialog component for displaying important content that requires user attention or interaction.</p>
+            </div>
+            <div class="demo-group">
+              <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="openModal()">
+                Open Modal
+              </modus-wc-button>
+            </div>
+
+            <modus-wc-modal
+              #demoModal
+              modal-id="demo-modal"
+              (close)="onModalClose()">
+              <span slot="header">Modal Title</span>
+              <div slot="content">
+                <p>This is the modal content. You can add any content here.</p>
+                <p>Click outside the modal or press ESC to close it.</p>
               </div>
-              <div style="padding: 1rem; flex: 1; overflow: auto;">
-                <p style="margin: 0 0 1rem 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
-                  This is the panel content area. The panel slides in from the {{ dockedPanelPosition() }} edge while the toolbar remains visible.
-                </p>
-                <p style="margin: 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
-                  Try switching positions to see how the component adapts!
-                </p>
+              <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+                <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="demoModal?.closeModal()">
+                  Cancel
+                </modus-wc-button>
+                <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="demoModal?.closeModal()">
+                  Confirm
+                </modus-wc-button>
+              </div>
+            </modus-wc-modal>
+          </div>
+          }
+
+          @if (isComponentVisible('side-panel-header')) {
+          <div class="demo-section">
+            <h2>Side Panel Header</h2>
+            <div class="demo-group">
+              <p>A header component for side panels with title, badge, and action buttons.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Basic Side Panel Header</h3>
+              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff);">
+                <fabui-side-panel-header
+                  title="Items"
+                  badgeText="1,234 items"
+                  [showBadge]="true"
+                  [actions]="sidePanelHeaderActions">
+                </fabui-side-panel-header>
               </div>
             </div>
-          </ng-template>
-        </modus-wc-docked-panel-container>
-        
-        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none;">
-          <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
-          <p style="font-size: 0.875rem; margin: 0;">Panel position: {{ dockedPanelPosition() }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="demo-group">
-      <h3>Features</h3>
-      <ul style="color: var(--modus-wc-color-base-content-secondary, #6a6e79); line-height: 1.8;">
-        <li><strong>4 positions:</strong> left, right, top, bottom</li>
-        <li><strong>Slide animations:</strong> Panel slides in/out while toolbar stays visible</li>
-        <li><strong>Toolbar integration:</strong> Use with floating-toolbar for attached toolbar UX</li>
-        <li><strong>Helper methods:</strong> getToolbarPosition(), getToolbarOrientation()</li>
-        <li><strong>Programmatic control:</strong> open(), close(), toggle()</li>
-      </ul>
-    </div>
-    <div class="demo-group">
-      <h3>Usage Example</h3>
-      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-docked-panel-container
-  [position]="'right'"
-  [panelSize]="374"
-  [isOpen]="isOpen()"
-  (openChange)="onOpenChange($event)"&gt;
-  
-  &lt;ng-template #toolbar&gt;
-    &lt;modus-wc-floating-toolbar
-      class="attached-toolbar"
-      [items]="toolbarItems"
-      position="custom"
-      orientation="vertical"
-      [compact]="true"
-      [docked]="true"
-      (itemClick)="onToolbarClick($event)"&gt;
-    &lt;/modus-wc-floating-toolbar&gt;
-  &lt;/ng-template&gt;
-  
-  &lt;ng-template #panel&gt;
-    &lt;!-- Your panel content --&gt;
-  &lt;/ng-template&gt;
-&lt;/modus-wc-docked-panel-container&gt;</code></pre>
-    </div>
-  </div>
-  }
-
-  @if (isComponentVisible('side-panel')) {
-  <div class="demo-section">
-    <h2>Side Panel</h2>
-    <div class="demo-group">
-      <p>A unified panel component supporting both floating (absolute positioned over content) and docked (edge-attached) modes. Features include resizing, dragging (floating mode), collapsing, and multi-position placement.</p>
-    </div>
-    <div class="demo-group">
-      <h3>Side Panel Demo</h3>
-      <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-        <modus-wc-button 
-          color="primary" 
-          variant="fill" 
-          size="md" 
-          (buttonClick)="toggleSidePanel()">
-          {{ sidePanelOpen() ? 'Close' : 'Open' }} Panel
-        </modus-wc-button>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-          <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Mode:</span>
-          <modus-wc-button 
-            color="secondary" 
-            variant="outlined" 
-            size="sm" 
-            (buttonClick)="sidePanelMode.set('floating')">
-            Floating
-          </modus-wc-button>
-          <modus-wc-button 
-            color="secondary" 
-            variant="outlined" 
-            size="sm" 
-            (buttonClick)="sidePanelMode.set('docked')">
-            Docked
-          </modus-wc-button>
-        </div>
-        @if (sidePanelMode() === 'floating') {
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('left')">
-              Left
-            </modus-wc-button>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('right')">
-              Right
-            </modus-wc-button>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('top')">
-              Top
-            </modus-wc-button>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('bottom')">
-              Bottom
-            </modus-wc-button>
+            <div class="demo-group">
+              <h3>Without Badge</h3>
+              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff);">
+                <fabui-side-panel-header
+                  title="Settings"
+                  [showBadge]="false"
+                  [actions]="sidePanelHeaderActionsNoBadge">
+                </fabui-side-panel-header>
+              </div>
+            </div>
           </div>
-        } @else {
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('right')">
-              Right
-            </modus-wc-button>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('left')">
-              Left
-            </modus-wc-button>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('top')">
-              Top
-            </modus-wc-button>
-            <modus-wc-button 
-              color="secondary" 
-              variant="outlined" 
-              size="sm" 
-              (buttonClick)="sidePanelPosition.set('bottom')">
-              Bottom
-            </modus-wc-button>
+          }
+
+          @if (isComponentVisible('side-panel')) {
+          <div class="demo-section">
+            <h2>Side Panel</h2>
+            <div class="demo-group">
+              <p>A unified panel component supporting both floating (absolute positioned over content) and docked (edge-attached) modes. Features include resizing, dragging (floating mode), collapsing, and multi-position placement.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Side Panel Demo</h3>
+              <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <modus-wc-button 
+                  color="primary" 
+                  variant="fill" 
+                  size="md" 
+                  (buttonClick)="toggleSidePanel()">
+                  {{ sidePanelOpen() ? 'Close' : 'Open' }} Panel
+                </modus-wc-button>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                  <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Mode:</span>
+                  <modus-wc-button 
+                    color="secondary" 
+                    variant="outlined" 
+                    size="sm" 
+                    (buttonClick)="sidePanelMode.set('floating')">
+                    Floating
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    variant="outlined" 
+                    size="sm" 
+                    (buttonClick)="sidePanelMode.set('docked')">
+                    Docked
+                  </modus-wc-button>
+                </div>
+                @if (sidePanelMode() === 'floating') {
+                  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                    <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('left')">
+                      Left
+                    </modus-wc-button>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('right')">
+                      Right
+                    </modus-wc-button>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('top')">
+                      Top
+                    </modus-wc-button>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('bottom')">
+                      Bottom
+                    </modus-wc-button>
+                  </div>
+                } @else {
+                  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                    <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('right')">
+                      Right
+                    </modus-wc-button>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('left')">
+                      Left
+                    </modus-wc-button>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('top')">
+                      Top
+                    </modus-wc-button>
+                    <modus-wc-button 
+                      color="secondary" 
+                      variant="outlined" 
+                      size="sm" 
+                      (buttonClick)="sidePanelPosition.set('bottom')">
+                      Bottom
+                    </modus-wc-button>
                   </div>
                 }
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
@@ -1198,32 +1213,32 @@
                   (sizeChange)="onSidePanelSizeChange($event)"
                   (panelDetached)="alert('Panel detached!')"
                   (panelAttached)="alert('Panel attached!')">
-          <div style="padding: 1.5rem;">
-            <h4 style="margin-top: 0;">Panel Content</h4>
-            <p>This is a {{ sidePanelMode() }} panel positioned at the {{ sidePanelPosition() }}.</p>
-            <p><strong>Features:</strong></p>
-            <ul>
-              <li>Resizable - drag the handle to resize</li>
-              @if (sidePanelMode() === 'floating') {
-                <li>Draggable - drag from header to reposition</li>
-              }
-              <li>Collapsible - click the collapse button</li>
-              <li>Multi-position - supports all 4 positions</li>
-            </ul>
-            <p>Current size: <strong>{{ sidePanelWidth() }}px × {{ sidePanelHeight() }}px</strong></p>
-            <p>Collapsed: <strong>{{ sidePanelCollapsed() ? 'Yes' : 'No' }}</strong></p>
-            <div style="margin-top: 1rem;">
-              <modus-wc-button color="primary" variant="outlined" size="sm" (buttonClick)="alert('Button clicked!')">
-                Test Button
-              </modus-wc-button>
+                  <div style="padding: 1.5rem;">
+                    <h4 style="margin-top: 0;">Panel Content</h4>
+                    <p>This is a {{ sidePanelMode() }} panel positioned at the {{ sidePanelPosition() }}.</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                      <li>Resizable - drag the handle to resize</li>
+                      @if (sidePanelMode() === 'floating') {
+                        <li>Draggable - drag from header to reposition</li>
+                      }
+                      <li>Collapsible - click the collapse button</li>
+                      <li>Multi-position - supports all 4 positions</li>
+                    </ul>
+                    <p>Current size: <strong>{{ sidePanelWidth() }}px × {{ sidePanelHeight() }}px</strong></p>
+                    <p>Collapsed: <strong>{{ sidePanelCollapsed() ? 'Yes' : 'No' }}</strong></p>
+                    <div style="margin-top: 1rem;">
+                      <modus-wc-button color="primary" variant="outlined" size="sm" (buttonClick)="alert('Button clicked!')">
+                        Test Button
+                      </modus-wc-button>
+                    </div>
+                  </div>
+                </modus-wc-side-panel>
+              </div>
             </div>
-          </div>
-        </modus-wc-side-panel>
-      </div>
-    </div>
-    <div class="demo-group">
-      <h3>Usage Example</h3>
-      <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-side-panel
+            <div class="demo-group">
+              <h3>Usage Example</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-side-panel
   mode="floating"
   position="left"
   [isOpen]="panelOpen"
@@ -1235,210 +1250,247 @@
   (panelClose)="onClose()"&gt;
   &lt;div&gt;Panel content here&lt;/div&gt;
 &lt;/modus-wc-side-panel&gt;</code></pre>
-    </div>
-  </div>
-  }
-
-  @if (isComponentVisible('modal')) {
-  <div class="demo-section">
-    <h2>Modal</h2>
-    <div class="demo-group">
-      <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="openModal()">
-        Open Modal
-      </modus-wc-button>
-    </div>
-
-    <modus-wc-modal
-      #demoModal
-      modal-id="demo-modal"
-      (close)="onModalClose()">
-      <span slot="header">Modal Title</span>
-      <div slot="content">
-        <p>This is the modal content. You can add any content here.</p>
-        <p>Click outside the modal or press ESC to close it.</p>
-      </div>
-      <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
-        <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="demoModal?.closeModal()">
-          Cancel
-        </modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="demoModal?.closeModal()">
-          Confirm
-        </modus-wc-button>
-      </div>
-    </modus-wc-modal>
-  </div>
-  }
-
-  @if (isComponentVisible('collapse')) {
-  <div class="demo-section">
-    <h2>Collapse</h2>
-    <div class="demo-group">
-      <p>Collapse component is demonstrated within the Accordion section above.</p>
-    </div>
-  </div>
-  }
-
-  @if (isComponentVisible('reactive-forms')) {
-  <div class="demo-section">
-    <h2>Reactive Forms Integration</h2>
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <modus-wc-text-input
-          formControlName="email"
-          label="Email"
-          placeholder="Enter your email"
-          helperText="We'll never share your email"
-          [errorText]="form.get('email')?.hasError('required') ? 'Email is required' : form.get('email')?.hasError('email') ? 'Invalid email format' : ''"
-          size="md">
-        </modus-wc-text-input>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-text-input
-          formControlName="password"
-          label="Password"
-          placeholder="Enter password"
-          helperText="Minimum 8 characters"
-          [errorText]="form.get('password')?.hasError('required') ? 'Password is required' : form.get('password')?.hasError('minlength') ? 'Password must be at least 8 characters' : ''"
-          size="md">
-        </modus-wc-text-input>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-select
-          formControlName="country"
-          label="Country"
-          placeholder="Select a country"
-          [options]="countryOptions"
-          [errorText]="form.get('country')?.hasError('required') ? 'Country is required' : ''"
-          size="md">
-        </modus-wc-select>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-textarea
-          formControlName="bio"
-          label="Bio"
-          placeholder="Tell us about yourself"
-          [rows]="4"
-          [maxLength]="200"
-          helperText="Maximum 200 characters"
-          [errorText]="form.get('bio')?.hasError('required') ? 'Bio is required' : form.get('bio')?.hasError('maxlength') ? 'Bio must be 200 characters or less' : ''"
-          size="md">
-        </modus-wc-textarea>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-switch
-          formControlName="notifications"
-          label="Enable email notifications"
-          ariaLabel="Enable notifications">
-        </modus-wc-switch>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-checkbox
-          formControlName="terms"
-          label="I agree to the terms and conditions"
-          [errorText]="form.get('terms')?.hasError('required') ? 'You must agree to the terms' : ''"
-          size="md">
-        </modus-wc-checkbox>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-radio
-          name="plan"
-          value="basic"
-          label="Basic Plan"
-          formControlName="plan"
-          size="md">
-        </modus-wc-radio>
-        <modus-wc-radio
-          name="plan"
-          value="premium"
-          label="Premium Plan"
-          formControlName="plan"
-          size="md">
-        </modus-wc-radio>
-        <modus-wc-radio
-          name="plan"
-          value="enterprise"
-          label="Enterprise Plan"
-          formControlName="plan"
-          size="md">
-        </modus-wc-radio>
-      </div>
-
-      <div class="form-group">
-        <modus-wc-number-input
-          formControlName="quantity"
-          label="Quantity"
-          [min]="1"
-          [max]="100"
-          [step]="1"
-          helperText="Enter a number between 1 and 100"
-          [errorText]="form.get('quantity')?.hasError('required') ? 'Quantity is required' : form.get('quantity')?.hasError('min') ? 'Minimum value is 1' : form.get('quantity')?.hasError('max') ? 'Maximum value is 100' : ''"
-          size="md">
-        </modus-wc-number-input>
-      </div>
-
-      <div class="form-actions">
-        <modus-wc-button type="submit" color="primary" variant="fill" size="md">
-          Submit Form
-        </modus-wc-button>
-        <modus-wc-button type="button" color="secondary" variant="outlined" size="md" (buttonClick)="resetForm()">
-          Reset
-        </modus-wc-button>
-      </div>
-
-      <div class="form-status">
-        <p><strong>Form valid:</strong> {{ form.valid ? 'Yes' : 'No' }}</p>
-        <p><strong>Form value:</strong> {{ form.value | json }}</p>
-      </div>
-    </form>
-  </div>
-  }
-        </div>
-      }
-
-      @if (shouldShowCategoryHeader('molecule')) {
-        <div class="category-section">
-          <div class="category-header">
-            <h2>Molecules</h2>
-            <p class="category-description">Composite components built from atoms</p>
-            <span class="component-count">{{ getCategoryComponentCount('molecule') }} components</span>
-          </div>
-
-          @if (isComponentVisible('side-panel-header')) {
-          <div class="demo-section">
-            <h2>Side Panel Header</h2>
-            <div class="demo-group">
-              <p>A header component for side panels with title, badge, and action buttons.</p>
-            </div>
-            <div class="demo-group">
-              <h3>Basic Side Panel Header</h3>
-              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff);">
-                <fabui-side-panel-header
-                  title="Items"
-                  badgeText="1,234 items"
-                  [showBadge]="true"
-                  [actions]="sidePanelHeaderActions">
-                </fabui-side-panel-header>
-              </div>
-            </div>
-            <div class="demo-group">
-              <h3>Without Badge</h3>
-              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; padding: 1rem; background: var(--modus-wc-color-base-100, #fff);">
-                <fabui-side-panel-header
-                  title="Settings"
-                  [showBadge]="false"
-                  [actions]="sidePanelHeaderActionsNoBadge">
-                </fabui-side-panel-header>
-              </div>
             </div>
           </div>
           }
 
+          @if (isComponentVisible('floating-toolbar')) {
+          <div class="demo-section">
+            <h2>Floating Toolbar</h2>
+            <div class="demo-group">
+              <p>A floating toolbar component that can be positioned anywhere on the screen. Supports horizontal and vertical orientations, dragging, compact mode, and customizable positioning.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Basic Floating Toolbar</h3>
+              <div style="position: relative; height: 300px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+                <modus-wc-floating-toolbar
+                  [items]="floatingToolbarItems"
+                  [position]="floatingToolbarPosition()"
+                  [orientation]="floatingToolbarOrientation()"
+                  [compact]="floatingToolbarCompact()"
+                  [showLabels]="floatingToolbarShowLabels()"
+                  [draggable]="floatingToolbarDraggable()"
+                  [docked]="floatingToolbarDocked()"
+                  [variant]="floatingToolbarVariant()"
+                  [offsetX]="floatingToolbarDocked() ? 0 : 8"
+                  [offsetY]="floatingToolbarDocked() ? 0 : 16"
+                  (itemClick)="onFloatingToolbarItemClick($event)"
+                  (positionChange)="onFloatingToolbarPositionChange($event)">
+                </modus-wc-floating-toolbar>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none; z-index: 1;">
+                  <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+                  <p style="font-size: 0.875rem; margin: 0;">Floating toolbar positioned at {{ floatingToolbarPosition() }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Position Controls</h3>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-left')">Top Left</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-center')">Top Center</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('top-right')">Top Right</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-left')">Bottom Left</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-center')">Bottom Center</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('bottom-right')">Bottom Right</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('left-center')">Left Center</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarPosition.set('right-center')">Right Center</modus-wc-button>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Orientation:</span>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('horizontal')">Horizontal</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarOrientation.set('vertical')">Vertical</modus-wc-button>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Background:</span>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('white')">White</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('light-gray')">Light Gray</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="floatingToolbarVariant.set('gray')">Gray</modus-wc-button>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <modus-wc-switch
+                  [checked]="floatingToolbarCompact()"
+                  (switchClick)="floatingToolbarCompact.set(!floatingToolbarCompact())"
+                  label="Compact Mode"
+                  ariaLabel="Toggle compact mode">
+                </modus-wc-switch>
+                <modus-wc-switch
+                  [checked]="floatingToolbarShowLabels()"
+                  (switchClick)="floatingToolbarShowLabels.set(!floatingToolbarShowLabels())"
+                  label="Show Labels"
+                  ariaLabel="Toggle show labels">
+                </modus-wc-switch>
+                <modus-wc-switch
+                  [checked]="floatingToolbarDraggable()"
+                  (switchClick)="floatingToolbarDraggable.set(!floatingToolbarDraggable())"
+                  label="Draggable"
+                  ariaLabel="Toggle draggable">
+                </modus-wc-switch>
+                <modus-wc-switch
+                  [checked]="floatingToolbarDocked()"
+                  (switchClick)="floatingToolbarDocked.set(!floatingToolbarDocked())"
+                  label="Docked"
+                  ariaLabel="Toggle docked mode">
+                </modus-wc-switch>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Usage Example</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;!-- Standard Floating Toolbar --&gt;
+&lt;modus-wc-floating-toolbar
+  [items]="toolbarItems"
+  position="top-left"
+  orientation="horizontal"
+  [draggable]="true"
+  [compact]="false"
+  (itemClick)="onToolbarItemClick($event)"&gt;
+&lt;/modus-wc-floating-toolbar&gt;
+
+&lt;!-- Docked Toolbar (attached to edge) --&gt;
+&lt;modus-wc-floating-toolbar
+  [items]="toolbarItems"
+  position="right-center"
+  orientation="vertical"
+  [docked]="true"
+  [offsetX]="0"
+  [offsetY]="0"
+  [compact]="true"
+  (itemClick)="onToolbarItemClick($event)"&gt;
+&lt;/modus-wc-floating-toolbar&gt;</code></pre>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('docked-panel-container')) {
+          <div class="demo-section">
+            <h2>Docked Panel Container</h2>
+            <div class="demo-group">
+              <p>A reusable container for docked panels with attached toolbars. Supports positioning on any edge (left, right, top, bottom) with slide-in/out animations. The toolbar stays visible while the panel slides.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Interactive Demo</h3>
+              <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <modus-wc-button 
+                  color="primary" 
+                  variant="fill" 
+                  size="md" 
+                  (buttonClick)="toggleDockedPanel()">
+                  {{ dockedPanelOpen() ? 'Close' : 'Open' }} Panel
+                </modus-wc-button>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                  <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+                  <modus-wc-button 
+                    color="secondary" 
+                    [variant]="dockedPanelPosition() === 'left' ? 'fill' : 'outlined'" 
+                    size="sm" 
+                    (buttonClick)="dockedPanelPosition.set('left')">
+                    Left
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    [variant]="dockedPanelPosition() === 'right' ? 'fill' : 'outlined'" 
+                    size="sm" 
+                    (buttonClick)="dockedPanelPosition.set('right')">
+                    Right
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    [variant]="dockedPanelPosition() === 'top' ? 'fill' : 'outlined'" 
+                    size="sm" 
+                    (buttonClick)="dockedPanelPosition.set('top')">
+                    Top
+                  </modus-wc-button>
+                  <modus-wc-button 
+                    color="secondary" 
+                    [variant]="dockedPanelPosition() === 'bottom' ? 'fill' : 'outlined'" 
+                    size="sm" 
+                    (buttonClick)="dockedPanelPosition.set('bottom')">
+                    Bottom
+                  </modus-wc-button>
+                </div>
+              </div>
+              <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+                <modus-wc-docked-panel-container
+                  [position]="dockedPanelPosition()"
+                  [panelSize]="dockedPanelSize()"
+                  [isOpen]="dockedPanelOpen()"
+                  (openChange)="onDockedPanelOpenChange($event)">
+                  
+                  <ng-template #toolbar>
+                    <modus-wc-floating-toolbar
+                      class="attached-toolbar"
+                      [items]="dockedPanelToolbarItems"
+                      [position]="getDockedToolbarPosition()"
+                      [orientation]="dockedPanelPosition() === 'left' || dockedPanelPosition() === 'right' ? 'vertical' : 'horizontal'"
+                      [compact]="true"
+                      [showLabels]="false"
+                      [draggable]="false"
+                      [docked]="true"
+                      variant="light-gray"
+                      (itemClick)="onDockedPanelToolbarClick($event)">
+                    </modus-wc-floating-toolbar>
+                  </ng-template>
+                  
+                  <ng-template #panel>
+                    <div style="background: white; height: 100%; display: flex; flex-direction: column; box-shadow: -2px 0 8px rgba(0,0,0,0.1);">
+                      <div style="padding: 1rem; border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                        <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">Panel Title</h3>
+                      </div>
+                      <div style="padding: 1rem; flex: 1; overflow: auto;">
+                        <p style="margin: 0 0 1rem 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                          This is the panel content area. The panel slides in from the {{ dockedPanelPosition() }} edge while the toolbar remains visible.
+                        </p>
+                        <p style="margin: 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                          Try switching positions to see how the component adapts!
+                        </p>
+                      </div>
+                    </div>
+                  </ng-template>
+                </modus-wc-docked-panel-container>
+                
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none;">
+                  <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+                  <p style="font-size: 0.875rem; margin: 0;">Panel position: {{ dockedPanelPosition() }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Features</h3>
+              <ul style="color: var(--modus-wc-color-base-content-secondary, #6a6e79); line-height: 1.8;">
+                <li><strong>4 positions:</strong> left, right, top, bottom</li>
+                <li><strong>Slide animations:</strong> Panel slides in/out while toolbar stays visible</li>
+                <li><strong>Toolbar integration:</strong> Use with floating-toolbar for attached toolbar UX</li>
+                <li><strong>Helper methods:</strong> getToolbarPosition(), getToolbarOrientation()</li>
+                <li><strong>Programmatic control:</strong> open(), close(), toggle()</li>
+              </ul>
+            </div>
+            <div class="demo-group">
+              <h3>Usage Example</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-docked-panel-container
+  [position]="'right'"
+  [panelSize]="374"
+  [isOpen]="isOpen()"
+  (openChange)="onOpenChange($event)"&gt;
+  
+  &lt;ng-template #toolbar&gt;
+    &lt;modus-wc-floating-toolbar
+      class="attached-toolbar"
+      [items]="toolbarItems"
+      position="custom"
+      orientation="vertical"
+      [compact]="true"
+      [docked]="true"
+      (itemClick)="onToolbarClick($event)"&gt;
+    &lt;/modus-wc-floating-toolbar&gt;
+  &lt;/ng-template&gt;
+  
+  &lt;ng-template #panel&gt;
+    &lt;!-- Your panel content --&gt;
+  &lt;/ng-template&gt;
+&lt;/modus-wc-docked-panel-container&gt;</code></pre>
+            </div>
+          </div>
+          }
 
           @if (isComponentVisible('stat-cards')) {
           <div class="demo-section">
@@ -1660,6 +1712,140 @@
                 (quickViewClicked)="alert('Quick view clicked: ' + $event.name)">
               </fabui-card>
             </div>
+          </div>
+          }
+        </div>
+      }
+
+      @if (shouldShowCategoryHeader('pattern')) {
+        <div class="category-section">
+          <div class="category-header">
+            <h2>Patterns</h2>
+            <p class="category-description">Integration examples and usage patterns</p>
+            <span class="component-count">{{ getCategoryComponentCount('pattern') }} examples</span>
+          </div>
+
+          @if (isComponentVisible('reactive-forms')) {
+          <div class="demo-section">
+            <h2>Reactive Forms Integration</h2>
+            <div class="demo-group">
+              <p>This example demonstrates how to integrate Modus Web Components with Angular Reactive Forms for form validation and state management.</p>
+            </div>
+            <form [formGroup]="form" (ngSubmit)="onSubmit()">
+              <div class="form-group">
+                <modus-wc-text-input
+                  formControlName="email"
+                  label="Email"
+                  placeholder="Enter your email"
+                  helperText="We'll never share your email"
+                  [errorText]="form.get('email')?.hasError('required') ? 'Email is required' : form.get('email')?.hasError('email') ? 'Invalid email format' : ''"
+                  size="md">
+                </modus-wc-text-input>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-text-input
+                  formControlName="password"
+                  label="Password"
+                  placeholder="Enter password"
+                  helperText="Minimum 8 characters"
+                  [errorText]="form.get('password')?.hasError('required') ? 'Password is required' : form.get('password')?.hasError('minlength') ? 'Password must be at least 8 characters' : ''"
+                  size="md">
+                </modus-wc-text-input>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-select
+                  formControlName="country"
+                  label="Country"
+                  placeholder="Select a country"
+                  [options]="countryOptions"
+                  [errorText]="form.get('country')?.hasError('required') ? 'Country is required' : ''"
+                  size="md">
+                </modus-wc-select>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-textarea
+                  formControlName="bio"
+                  label="Bio"
+                  placeholder="Tell us about yourself"
+                  [rows]="4"
+                  [maxLength]="200"
+                  helperText="Maximum 200 characters"
+                  [errorText]="form.get('bio')?.hasError('required') ? 'Bio is required' : form.get('bio')?.hasError('maxlength') ? 'Bio must be 200 characters or less' : ''"
+                  size="md">
+                </modus-wc-textarea>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-switch
+                  formControlName="notifications"
+                  label="Enable email notifications"
+                  ariaLabel="Enable notifications">
+                </modus-wc-switch>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-checkbox
+                  formControlName="terms"
+                  label="I agree to the terms and conditions"
+                  [errorText]="form.get('terms')?.hasError('required') ? 'You must agree to the terms' : ''"
+                  size="md">
+                </modus-wc-checkbox>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-radio
+                  name="plan"
+                  value="basic"
+                  label="Basic Plan"
+                  formControlName="plan"
+                  size="md">
+                </modus-wc-radio>
+                <modus-wc-radio
+                  name="plan"
+                  value="premium"
+                  label="Premium Plan"
+                  formControlName="plan"
+                  size="md">
+                </modus-wc-radio>
+                <modus-wc-radio
+                  name="plan"
+                  value="enterprise"
+                  label="Enterprise Plan"
+                  formControlName="plan"
+                  size="md">
+                </modus-wc-radio>
+              </div>
+
+              <div class="form-group">
+                <modus-wc-number-input
+                  formControlName="quantity"
+                  label="Quantity"
+                  [min]="1"
+                  [max]="100"
+                  [step]="1"
+                  helperText="Enter a number between 1 and 100"
+                  [errorText]="form.get('quantity')?.hasError('required') ? 'Quantity is required' : form.get('quantity')?.hasError('min') ? 'Minimum value is 1' : form.get('quantity')?.hasError('max') ? 'Maximum value is 100' : ''"
+                  size="md">
+                </modus-wc-number-input>
+              </div>
+
+              <div class="form-actions">
+                <modus-wc-button type="submit" color="primary" variant="fill" size="md">
+                  Submit Form
+                </modus-wc-button>
+                <modus-wc-button type="button" color="secondary" variant="outlined" size="md" (buttonClick)="resetForm()">
+                  Reset
+                </modus-wc-button>
+              </div>
+
+              <div class="form-status">
+                <p><strong>Form valid:</strong> {{ form.valid ? 'Yes' : 'No' }}</p>
+                <p><strong>Form value:</strong> {{ form.value | json }}</p>
+              </div>
+            </form>
           </div>
           }
         </div>

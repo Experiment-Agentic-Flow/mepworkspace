@@ -113,15 +113,10 @@ export class UiComponentsDemoComponent {
         { id: 'tabs', label: 'Tabs', icon: '' },
         { id: 'accordion', label: 'Accordion', icon: '' },
         { id: 'collapse', label: 'Collapse', icon: '' },
-        { id: 'modal', label: 'Modal', icon: '' },
         { id: 'tooltip', label: 'Tooltip', icon: '' },
-        { id: 'side-panel', label: 'Side Panel', icon: '' },
-        { id: 'floating-toolbar', label: 'Floating Toolbar', icon: '' },
-        { id: 'docked-panel-container', label: 'Docked Panel Container', icon: '' },
         { id: 'tag-badge', label: 'Tag Badge', icon: '' },
         { id: 'label-badge', label: 'Label Badge', icon: '' },
         { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
-        { id: 'reactive-forms', label: 'Reactive Forms', icon: '' },
       ],
     },
     {
@@ -129,19 +124,30 @@ export class UiComponentsDemoComponent {
       label: 'Molecules',
       icon: 'widgets',
       children: [
-        { id: 'side-panel-header', label: 'Side Panel Header', icon: '' },
+        { id: 'modal', label: 'Modal', icon: '' },
         { id: 'side-panel', label: 'Side Panel', icon: '' },
+        { id: 'side-panel-header', label: 'Side Panel Header', icon: '' },
+        { id: 'floating-toolbar', label: 'Floating Toolbar', icon: '' },
+        { id: 'docked-panel-container', label: 'Docked Panel Container', icon: '' },
         { id: 'stat-cards', label: 'Stat Cards', icon: '' },
         { id: 'mini-sidenav', label: 'Mini Sidenav', icon: '' },
         { id: 'filter-panel', label: 'Filter Panel', icon: '' },
         { id: 'card', label: 'Card', icon: '' },
       ],
     },
+    {
+      id: 'patterns',
+      label: 'Patterns',
+      icon: 'code',
+      children: [
+        { id: 'reactive-forms', label: 'Reactive Forms', icon: '' },
+      ],
+    },
   ];
 
   // Component catalog for filtering
-  components: Array<{ id: string; name: string; category: 'atom' | 'molecule' }> = [
-    // Atoms
+  components: Array<{ id: string; name: string; category: 'atom' | 'molecule' | 'pattern' }> = [
+    // Atoms - Basic building blocks
     { id: 'button', name: 'Button', category: 'atom' },
     { id: 'text-input', name: 'Text Input', category: 'atom' },
     { id: 'select', name: 'Select', category: 'atom' },
@@ -161,21 +167,22 @@ export class UiComponentsDemoComponent {
     { id: 'tabs', name: 'Tabs', category: 'atom' },
     { id: 'accordion', name: 'Accordion', category: 'atom' },
     { id: 'collapse', name: 'Collapse', category: 'atom' },
-    { id: 'modal', name: 'Modal', category: 'atom' },
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
-    { id: 'side-panel', name: 'Side Panel', category: 'atom' },
-    { id: 'floating-toolbar', name: 'Floating Toolbar', category: 'atom' },
-    { id: 'docked-panel-container', name: 'Docked Panel Container', category: 'atom' },
     { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
     { id: 'label-badge', name: 'Label Badge', category: 'atom' },
     { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
-    { id: 'reactive-forms', name: 'Reactive Forms', category: 'atom' },
-    // Molecules
+    // Molecules - Composite components
+    { id: 'modal', name: 'Modal', category: 'molecule' },
+    { id: 'side-panel', name: 'Side Panel', category: 'molecule' },
     { id: 'side-panel-header', name: 'Side Panel Header', category: 'molecule' },
+    { id: 'floating-toolbar', name: 'Floating Toolbar', category: 'molecule' },
+    { id: 'docked-panel-container', name: 'Docked Panel Container', category: 'molecule' },
     { id: 'stat-cards', name: 'Stat Cards', category: 'molecule' },
     { id: 'mini-sidenav', name: 'Mini Sidenav', category: 'molecule' },
     { id: 'filter-panel', name: 'Filter Panel', category: 'molecule' },
     { id: 'card', name: 'Card', category: 'molecule' },
+    // Patterns - Integration examples
+    { id: 'reactive-forms', name: 'Reactive Forms', category: 'pattern' },
   ];
 
   onComponentSectionChange(sectionId: string): void {
@@ -183,12 +190,12 @@ export class UiComponentsDemoComponent {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  private getComponentCategory(componentId: string): 'atom' | 'molecule' | null {
+  private getComponentCategory(componentId: string): 'atom' | 'molecule' | 'pattern' | null {
     const component = this.components.find(c => c.id === componentId);
     return component ? component.category : null;
   }
 
-  shouldShowCategoryHeader(category: 'atom' | 'molecule'): boolean {
+  shouldShowCategoryHeader(category: 'atom' | 'molecule' | 'pattern'): boolean {
     const activeSection = this.activeComponentSection();
     // Show header if category is selected OR if any component in that category is selected
     if (activeSection === category || activeSection === `${category}s`) {
@@ -199,7 +206,7 @@ export class UiComponentsDemoComponent {
     return componentCategory !== null && componentCategory === category;
   }
 
-  getCategoryComponentCount(category: 'atom' | 'molecule'): number {
+  getCategoryComponentCount(category: 'atom' | 'molecule' | 'pattern'): number {
     return this.components.filter(c => c.category === category).length;
   }
 
@@ -208,8 +215,13 @@ export class UiComponentsDemoComponent {
     const componentCategory = this.getComponentCategory(componentId);
     
     // If a category is selected, show all components in that category
-    if (activeSection === 'atoms' || activeSection === 'molecules') {
-      const targetCategory = activeSection === 'atoms' ? 'atom' : 'molecule';
+    if (activeSection === 'atoms' || activeSection === 'molecules' || activeSection === 'patterns') {
+      const categoryMap: Record<string, 'atom' | 'molecule' | 'pattern'> = {
+        'atoms': 'atom',
+        'molecules': 'molecule',
+        'patterns': 'pattern'
+      };
+      const targetCategory = categoryMap[activeSection];
       return componentCategory === targetCategory;
     }
     

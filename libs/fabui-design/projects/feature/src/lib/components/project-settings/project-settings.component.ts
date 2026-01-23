@@ -4,7 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project as ProjectModel } from '@hcworkspace/fabui-design/shared/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
-import { TranslocoModule } from '@jsverse/transloco';
 import { 
   TagStandardsService, 
   TagType, 
@@ -217,7 +216,6 @@ interface Project {
   standalone: true,
   imports: [
     CommonModule,
-    TranslocoModule,
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
     ModusWcTextareaComponent,
