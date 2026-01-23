@@ -430,7 +430,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: true }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalSuccess());
     });
 
     it('should handle error when updating takeoff item fails', () => {
@@ -451,7 +451,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: false }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalFailure({ error: 'Update failed' }));
     });
   });
 
@@ -889,7 +889,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     // Assert
     effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
-        QuantityTakeoffAction.addTakeoffEntrySuccess({ result: false })
+        QuantityTakeoffAction.addTakeoffEntryFailure({ error: expect.any(Error) })
       );
       expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({ itemsToUpsert: manualTakeoffEntries });
       done();
@@ -1827,7 +1827,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         jest.advanceTimersByTime(30000);
       });
 
-      it('should trigger auto-publish on setPropertyChangesetRemovalResult', (done) => {
+      it('should trigger auto-publish on setPropertyChangesetRemovalSuccess', (done) => {
         const estimateId = 'estimate-trigger-5';
         const mockItems: ConnectFileItem[] = [{ id: 'item5', estimateId } as ConnectFileItem];
 
@@ -1843,7 +1843,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           done();
         });
 
-        actions$.next(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: true }));
+        actions$.next(QuantityTakeoffAction.setPropertyChangesetRemovalSuccess());
         jest.advanceTimersByTime(30000);
       });
 

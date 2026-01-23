@@ -132,11 +132,14 @@ export class QuantityTakeoffManagerEffects {
     ofType(QuantityTakeoffManagerAction.removePropertyChangeset),
     switchMap((action) =>
       this.quantityTakeoffService.updateTakeoffItem(action.removePropertyChangesetRequest).pipe(
-        map((result) =>
-          QuantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: result })
-        ),
-        catchError(() =>
-          of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: false }))
+        map((result) => {
+          if (!result) {
+            return QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error: 'Changeset removal failed' });
+          }
+          return QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess();
+        }),
+        catchError((error) =>
+          of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error }))
         )
       )
     )
@@ -246,8 +249,14 @@ export class QuantityTakeoffManagerEffects {
             // Calculate overall success
             const allSuccess = elementsSuccess && newParentsSuccess && parentUpdateSuccess;
             
-            // Return success action with combined result
-            return QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: allSuccess });
+            // Return appropriate action based on OPFS success
+            if (!allSuccess) {
+              return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
+                error: new Error('Failed to update OPFS after adding takeoff entries')
+              });
+            }
+            
+            return QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: true });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
         )
@@ -509,23 +518,11 @@ export class QuantityTakeoffManagerEffects {
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
         
         // Property changeset removal
-        QuantityTakeoffManagerAction.setPropertyChangesetRemovalResult,
+        QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess,
         
         // Grid state changes (activating properties)
         QuantityTakeoffManagerAction.setCurrentGridState
       ),
-      
-      // Filter: Only proceed if operation was successful
-      filter((action) => {
-        if ('result' in action) {
-          return action.result === true;
-        }
-        if ('isSuccess' in action) {
-          return action.isSuccess === true;
-        }
-        // setCurrentGridState doesn't have result/isSuccess - always proceed
-        return true;
-      }),
       
       // Capture estimate ID IMMEDIATELY when action fires
       map(() => this.estimatesApi.selectedEstimateId()),
