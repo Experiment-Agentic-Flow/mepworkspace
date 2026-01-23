@@ -1,16 +1,17 @@
-import { KnownAppWindow, Message } from 'ngx-multi-window';
 import { Subject, Observable } from 'rxjs';
+import { TabInfo } from './tab-manager';
+import { Message } from './multi-window-manager';
 
 export class MockMultiWindowService {
   public id = 'test-window-id';
   public name = '';
-  private mockWindows: KnownAppWindow[] = [];
+  private mockWindows: TabInfo[] = [];
   private messageSubject = new Subject<Message>();
-  private windowsSubject = new Subject<KnownAppWindow[]>();
+  private windowsSubject = new Subject<TabInfo[]>();
 
   constructor() { }
 
-  onWindows(): Observable<KnownAppWindow[]> {
+  onWindows(): Observable<TabInfo[]> {
     return this.windowsSubject.asObservable();
   }
 
@@ -22,12 +23,12 @@ export class MockMultiWindowService {
     // Mock implementation
   }
 
-  getKnownWindows(): KnownAppWindow[] {
+  getKnownWindows(): TabInfo[] {
     return this.mockWindows;
   }
 
   // Test helper methods
-  setMockWindows(windows: KnownAppWindow[]): void {
+  setMockWindows(windows: TabInfo[]): void {
     this.mockWindows = windows;
     this.windowsSubject.next(this.mockWindows);
   }
@@ -36,14 +37,11 @@ export class MockMultiWindowService {
     this.messageSubject.next(message);
   }
 
-  // Helper method to create a KnownAppWindow
-  createWindow(id: string, name: string): KnownAppWindow {
+  // Helper method to create a TabInfo
+  createWindow(id: string, name: string): TabInfo {
     return {
       id,
-      name,
-      stalled: false,
-      self: false, // Mocked, not used in the production code at the moment
-      heartbeat: Date.now()
+      name
     };
   }
 }

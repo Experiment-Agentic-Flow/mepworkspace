@@ -1,7 +1,13 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window'
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { effect, Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+import { TabInfo, TabManager } from './tab-manager';
+
+export interface Message {
+  recipientId: string;
+  event: string;
+  data?: any;
+  senderId: string;
+}
 
 export interface CommunicationStatusChangedPayload
 {
@@ -19,6 +25,7 @@ class MultiWindowRelation
 }
 
 /*
+ * TODOSS
  * Wrapper over the ngx-multi-window MultiWindowService, which limits the communication to
  * a two-way parent-child relationship. This was initially designed to support
  * the graphical takeoff feature, where we have a parent window (the main estimate window)
@@ -32,7 +39,7 @@ class MultiWindowRelation
 export class MultiWindowManager implements OnDestroy {
   private readonly parentSuffix = ';parent'; // If this suffix is present in the window name, it means this window is a parent for that respective estimate, whose id is also set in the name
   private readonly childSuffix = ';child'; // If this suffix is present in the window name, it means this window is a child for that respective estimate, whose id is also set in the name
-  private readonly isLoggingEnabled = false; // Set to true to enable logging
+  private readonly isLoggingEnabled = true; // Set to true to enable logging // TODOSS
 
   private cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
   private messageSubject = new Subject<Message>();
@@ -45,27 +52,41 @@ export class MultiWindowManager implements OnDestroy {
   // This is mostly used to highlight or not the drawings navigation side menu item 
   public readonly multiWindowRelationStatusChanged$: Observable<CommunicationStatusChangedPayload> = this.multiWindowRelationStatusSubject$.asObservable();
 
+  private channel = new BroadcastChannel('app_sync_channel');
+  private windows : TabInfo[] = [];
+
   constructor(
-    private multiWindowService: MultiWindowService
+    private tabManager: TabManager
   ) {
-    this.writeToConsole(`Initializing ${this.multiWindowService.name} (${this.multiWindowService.id})`);
-    this.multiWindowService.name = ''; // Clear the name of the window to avoid conflicts
+    this.writeToConsole(`Initializing MultiWindowManager for ${this.tabManager.getTabInfo().name} (${this.tabManager.getTabInfo().id})`);
 
     // Clean up any existing relations that are no longer valid
-    this.multiWindowService.onWindows().pipe(takeUntilDestroyed()).subscribe((windows : KnownAppWindow[]) => {
-      this.updateRelations(windows);
+    effect(() => {
+      const otherWindows = [...this.tabManager.otherTabs()];
+      this.writeToConsole(`Other tabs changed, other windows:`, JSON.stringify(otherWindows, null, 2));
+
+      this.windows = otherWindows;
+      this.windows.push(this.tabManager.getTabInfo()); // Include self in the known windows
+
+      this.writeToConsole(`Other tabs changed, all windows:`, JSON.stringify(this.windows, null, 2));
+
+      this.updateRelations(this.windows);
     });
 
-    this.multiWindowService.onMessage().pipe(takeUntilDestroyed()).subscribe((message) => {
-      this.writeToConsole(`Received message: ${message.event} with payload: ${message.payload}`);
 
-      this.messageSubject.next(message);
-    });
+    this.channel.onmessage = (event) => {
+      this.writeToConsole(`Received message: ${event.data.event} with payload: ${event.data.payload}`);
+      if (event.data.recipientId !== this.tabManager.getTabInfo().id) {
+        this.writeToConsole(`Message not intended for this window (recipientId: ${event.data.recipientId}). Ignoring.`);
+        return;
+      }
+
+      this.messageSubject.next(event.data);
+    };
   }
 
   ngOnDestroy(): void {
-    this.writeToConsole(`Destroying ${this.multiWindowService.name} (${this.multiWindowService.id})`);
-    this.multiWindowService.name = ''; // Clear the name of the window to avoid possible conflicts
+    this.writeToConsole(`Destroying ${this.tabManager.getTabInfo().name} (${this.tabManager.getTabInfo().id})`);
   }
 
   /*
@@ -73,7 +94,7 @@ export class MultiWindowManager implements OnDestroy {
    * A registered listener will receive notifications on multiWindowRelationStatusChanged$, regarding the parent-child relationship of the estimateId.
    */
   public registerAsListener(estimateId: string): boolean {
-    this.writeToConsole(`Starting to register as listener with estimate Id: ${estimateId} and window Id: ${this.multiWindowService.id}`);
+    this.writeToConsole(`Starting to register as listener with estimate Id: ${estimateId} and window Id: ${this.tabManager.getTabInfo().id}`);
 
     if (!estimateId) {
       console.error('MultiWindowManager: Cannot register listener with empty estimate Id');
@@ -100,7 +121,7 @@ export class MultiWindowManager implements OnDestroy {
 
 
     // Successfully register as listener
-    this.multiWindowService.name = estimateId;
+    this.tabManager.setTabName(estimateId);
     return true;
   }
 
@@ -109,8 +130,7 @@ export class MultiWindowManager implements OnDestroy {
    * This should be called when the user navigates away from the estimate.
    */
   public unregister(): void {
-    this.writeToConsole(`Unregistering as listener with window Id: ${this.multiWindowService.id}`);
-    this.multiWindowService.name = '';
+    this.writeToConsole(`Unregistering as listener with window Id: ${this.tabManager.getTabInfo().id}`);
   }
 
   /*
@@ -124,11 +144,11 @@ export class MultiWindowManager implements OnDestroy {
       return false;
     }
 
-    this.writeToConsole(`Registering parent with estimate Id: ${estimateId} and window Id: ${this.multiWindowService.id}`);
+    this.writeToConsole(`Registering parent with estimate Id: ${estimateId} and window Id: ${this.tabManager.getTabInfo().id}`);
 
-    const existingParentId = this.getExistingParentId(this.multiWindowService.getKnownWindows(), estimateId);
+    const existingParentId = this.getExistingParentId(this.windows, estimateId);
     if (existingParentId) {
-      if (existingParentId === this.multiWindowService.id) {
+      if (existingParentId === this.tabManager.getTabInfo().id) {
         this.writeToConsole(`This window is already registered as the parent for estimate Id: ${estimateId}.`);
         return true;
       }
@@ -138,7 +158,7 @@ export class MultiWindowManager implements OnDestroy {
     }
 
     // Successfully register as parent
-    this.multiWindowService.name = `${estimateId}${this.parentSuffix}`;
+    this.tabManager.setTabName(`${estimateId}${this.parentSuffix}`);
     return true;
   }
 
@@ -148,36 +168,41 @@ export class MultiWindowManager implements OnDestroy {
    * It is expected that the parent window is already opened and registered as a parent for the estimateId.
    */
   public registerAsChild(estimateId: string): boolean {
-    if (!estimateId) {
-      console.error('MultiWindowManager: Cannot register child with empty estimate Id');
-      return false;
-    }
-
-    this.writeToConsole(`Registering child with estimate Id: ${estimateId} and ` + `window Id: ${this.multiWindowService.id}`);
-
-    const parentWindowId = this.getExistingParentId(this.multiWindowService.getKnownWindows(), estimateId);
-    if (!parentWindowId) {
-      this.writeToConsole(`No parent window found for child Id: ${estimateId}. Possibly the parent registration wasn't picked up yet.`);
-
-      const getListenersForEstimateId = this.getListenersForEstimateId(this.multiWindowService.getKnownWindows(), estimateId);
-      if (getListenersForEstimateId.length == 0) {
-        this.writeToConsole(`No listeners found for estimate Id: ${estimateId}. Cannot register as child.`);
+    this.writeToConsole(`Attempting to register as child for estimate Id: ${estimateId}`);
+      setTimeout(() => {
+        
+      if (!estimateId) {
+        console.error('MultiWindowManager: Cannot register child with empty estimate Id');
         return false;
       }
-    }
-    const existingChildId = this.getExistingChildId(this.multiWindowService.getKnownWindows(), estimateId);
-    if (existingChildId) {
-      if (existingChildId === this.multiWindowService.id) {
-        this.writeToConsole(`This window is already registered as the child for estimate Id: ${estimateId}.`);
-        return true;
-      } else {
-        console.error(`Estimate Id ${estimateId} already has a registered child: ${existingChildId}. Cannot register as child.`);
-        return false;
-      }
-    }
 
-    // Register the child window
-    this.multiWindowService.name = `${estimateId};child`;
+      this.writeToConsole(`Registering child with estimate Id: ${estimateId} and ` + `window Id: ${this.tabManager.getTabInfo().id}`);
+
+      const parentWindowId = this.getExistingParentId(this.windows, estimateId);
+      if (!parentWindowId) {
+        this.writeToConsole(`No parent window found for child Id: ${estimateId}. Possibly the parent registration wasn't picked up yet.`);
+
+        const getListenersForEstimateId = this.getListenersForEstimateId(this.windows, estimateId);
+        if (getListenersForEstimateId.length == 0) {
+          this.writeToConsole(`No listeners found for estimate Id: ${estimateId}. Cannot register as child.`);
+          return false;
+        }
+      }
+      const existingChildId = this.getExistingChildId(this.windows, estimateId);
+      if (existingChildId) {
+        if (existingChildId === this.tabManager.getTabInfo().id) {
+          this.writeToConsole(`This window is already registered as the child for estimate Id: ${estimateId}.`);
+          return true;
+        } else {
+          console.error(`Estimate Id ${estimateId} already has a registered child: ${existingChildId}. Cannot register as child.`);
+          return false;
+        }
+      }
+
+      // Register the child window
+      this.writeToConsole(`Successfully registered child with estimate Id: ${estimateId} and ` + `window Id: ${this.tabManager.getTabInfo().id}`);
+      this.tabManager.setTabName(`${estimateId};child`);
+    }, 3000); // Allow enough time for the other tabs to announce themselves.
     return true;
   }
 
@@ -194,10 +219,16 @@ export class MultiWindowManager implements OnDestroy {
 
     this.writeToConsole('Sending message to parent with event: ', event, 'and payload: ', payload);
 
-    const parentWindowId = this.getExistingParentId(this.multiWindowService.getKnownWindows(), estimateId);
+    const parentWindowId = this.getExistingParentId(this.windows, estimateId);
     if (parentWindowId) {
       if (this.isSelfChild()) {
-        this.multiWindowService.sendMessage(parentWindowId, event, payload);
+        const message : Message = {
+          recipientId: parentWindowId,
+          event: event,
+          data: payload,
+          senderId: this.tabManager.getTabInfo().id
+        }
+        this.channel.postMessage(message);
       } else {
         this.writeToConsole(`This window is not registered as a child for estimateId: ${estimateId}. Cannot send message to parent.`);
       }
@@ -219,7 +250,7 @@ export class MultiWindowManager implements OnDestroy {
 
     this.writeToConsole('Sending message to child with event: ', event, 'and payload: ', payload);
     
-    const childWindowId = this.getExistingChildId(this.multiWindowService.getKnownWindows(), estimateId);
+    const childWindowId = this.getExistingChildId(this.windows, estimateId);
     if (!childWindowId) {
       this.writeToConsole(`No children window found for estimateId: ${estimateId}`);
       return;
@@ -230,23 +261,29 @@ export class MultiWindowManager implements OnDestroy {
       return;
     }
     
-    this.multiWindowService.sendMessage(childWindowId, event, payload);
+    const message : Message = {
+      recipientId: childWindowId,
+      event: event,
+      data: payload,
+      senderId: this.tabManager.getTabInfo().id
+    }
+    this.channel.postMessage(message);
   }
 
   /*
    * Checks if this window has registered a child for the current estimateId.
    * This is used to determine if the graphical takeoff window is already opened for the current estimate.
    */
-  hasRegisteredChild() : boolean {
+  public hasRegisteredChild() : boolean {
     const estimateId = this.getEstimateId();
     if (!estimateId) {
       return false;
     }
 
-    return !!this.getExistingChildId(this.multiWindowService.getKnownWindows(), estimateId);
+    return !!this.getExistingChildId(this.windows, estimateId);
   }
 
-  private updateRelations(windows: KnownAppWindow[]) {
+  private updateRelations(windows: TabInfo[]) {
     const estimateId = this.getEstimateId();
     if (!estimateId) {
       // This window is not registered to any estimate, so it doesn't need notifications
@@ -268,7 +305,7 @@ export class MultiWindowManager implements OnDestroy {
       this.writeToConsole(`The child window for estimateId: ${estimateId} has been closed. Unregistering as parent and registering as listener.`);
 
       // Successfully register as listener
-      this.multiWindowService.name = estimateId;
+      this.tabManager.setTabName(estimateId);
     }
 
     if (selfIsChild && !newParentId) {
@@ -291,7 +328,7 @@ export class MultiWindowManager implements OnDestroy {
     }
   }
 
-  private getExistingParentId(knownWindows: KnownAppWindow[], estimateId: string): string | null {
+  private getExistingParentId(knownWindows: TabInfo[], estimateId: string): string | null {
     const parentIds = this.getParentsForEstimateId(knownWindows, estimateId);
     if (parentIds.length > 1) {
       console.error(`MultiWindowManager: More than one parent found for estimateId: ${estimateId}. This is not supported.`);
@@ -300,11 +337,11 @@ export class MultiWindowManager implements OnDestroy {
     return parentIds.length > 0 ? parentIds[0] : null;
   }
 
-  private getParentsForEstimateId(knownWindows: KnownAppWindow[], estimateId: string): string[] {
+  private getParentsForEstimateId(knownWindows: TabInfo[], estimateId: string): string[] {
     return knownWindows.filter(window => window.name.startsWith(estimateId) && this.isParent(window.name)).map(window => window.id);
   }
   
-  private getExistingChildId(knownWindows: KnownAppWindow[], estimateId: string): string | null {
+  private getExistingChildId(knownWindows: TabInfo[], estimateId: string): string | null {
     const childIds = this.getChildrenForEstimateId(knownWindows, estimateId);
     if (childIds.length > 1) {
       console.error(`MultiWindowManager: More than one child found for estimateId: ${estimateId}. This is not supported.`);
@@ -313,26 +350,26 @@ export class MultiWindowManager implements OnDestroy {
     return childIds.length > 0 ? childIds[0] : null;
   }
 
-  private getChildrenForEstimateId(knownWindows: KnownAppWindow[], estimateId: string): string[] {
+  private getChildrenForEstimateId(knownWindows: TabInfo[], estimateId: string): string[] {
     return knownWindows.filter(window => window.name.startsWith(estimateId) && this.isChild(window.name)).map(window => window.id);
   }
 
-  private getListenersForEstimateId(knownWindows: KnownAppWindow[], estimateId: string): string[] {
+  private getListenersForEstimateId(knownWindows: TabInfo[], estimateId: string): string[] {
     return knownWindows.filter(window => window.name.startsWith(estimateId) && !this.isParent(window.name) && !this.isChild(window.name)).map(window => window.id);
   }
 
   private getEstimateId() : string | null
   {
-    if (!this.multiWindowService.name) {
+    if (!this.tabManager.getTabInfo().name) {
       return null;
     }
     
-    const parts = this.multiWindowService.name.split(';');
+    const parts = this.tabManager.getTabInfo().name.split(';');
     return parts.length > 0 ? parts[0] : null;
   }
 
   private isSelfParent(): boolean {
-    return this.isParent(this.multiWindowService.name);
+    return this.isParent(this.tabManager.getTabInfo().name);
   }
 
   private isParent(windowName: string): boolean {
@@ -340,7 +377,7 @@ export class MultiWindowManager implements OnDestroy {
   }
 
   private isSelfChild(): boolean {
-    return this.isChild(this.multiWindowService.name);
+    return this.isChild(this.tabManager.getTabInfo().name);
   }
 
   private isChild(windowName: string): boolean {
@@ -349,7 +386,7 @@ export class MultiWindowManager implements OnDestroy {
   
   private writeToConsole(...args: unknown[]): void {
     if (this.isLoggingEnabled) {
-      console.log(`${new Date().toISOString()}: MultiWindowManager ${this.multiWindowService.id}:`, ...args);
+      console.log(`${new Date().toISOString()}: MultiWindowManager ${this.tabManager.getTabInfo().id}:`, ...args);
     }
   }
 
