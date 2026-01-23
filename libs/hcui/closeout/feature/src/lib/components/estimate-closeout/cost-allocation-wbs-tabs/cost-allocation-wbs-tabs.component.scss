@@ -1,5 +1,4 @@
 @use 'trimbleThemes/theme.scss' as *;
-@use 'trimbleThemes/core/colors.scss' as colors;
 
 .wbs-tabs-container {
   display: flex;
@@ -42,43 +41,140 @@
     padding-bottom: 0;
   }
 
-  .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid-content .dx-data-row td.read-only-cell,
-  .dx-datagrid-content .dx-data-row td.dx-editor-cell {
-    background-color: colors.$col_neutral_gray_light;
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    height: 32px;
+    line-height: normal;
 
-    * {
-      background-color: colors.$col_neutral_gray_light;
+    .dx-template-wrapper{
+      display: flex;
+      align-items: center;
+      height: 32px;
+      line-height: normal;
+    }
+  }
+
+  .dx-datagrid-headers .dx-header-row td,
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
+    background-color: $col_neutral_gray_light;
+    height: 32px;
+    line-height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
+      background-color: $col_neutral_gray_light;
+      height: 32px;
+      line-height: 32px;
+    }
+  }
+
+  .dx-datagrid-headers .dx-header-row td {
+    .dx-datagrid-text-content {
+      line-height: 32px;
+      height: 32px;
+    }
+  }
+
+  .dx-checkbox {
+    height: auto;
+
+    .dx-checkbox-icon {
+      width: 16px;
+      height: 16px;
+      min-height: 16px;
+      max-height: 16px;
     }
   }
 
   .dx-data-row td[aria-label*="Contains Takeoffs"] {
-    color: colors.$col_green;
+    color: $col_green;
     font-size: 1.2rem;
     font-weight: bold;
+    height: 32px;
+  }
+
+  .dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $col_green_dark;
+    border-color: $col_green_dark;
+  }
+
+  .dx-checkbox-checked:hover .dx-checkbox-icon {
+    background-color: $col_green_dark;
+    border-color: $col_green_dark;
+  }
+
+  .dx-datagrid-total-footer>.dx-datagrid-content {
+    padding-top: 0;
+    padding-bottom: 0;
   }
 
   .dx-datagrid-total-footer {
-    position: relative;
+    height: 32px;
+    max-height: 32px;
+    min-height: 32px;
+
+    table, tbody, tr, td {
+      height: 32px;
+      max-height: 32px;
+      min-height: 32px;
+    }
+
+    .dx-row {
+      height: 32px;
+      max-height: 32px;
+      min-height: 32px;
+    }
 
     .dx-row > td {
       border-right: none;
       overflow: visible;
+      height: 32px;
+      max-height: 32px;
+      min-height: 32px;
+      line-height: 32px;
+      padding-top: 0;
+      padding-bottom: 0;
+      vertical-align: middle;
+
+      * {
+        height: 32px;
+        max-height: 32px;
+        min-height: 32px;
+        line-height: 32px;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+
+      div, span {
+        height: 32px;
+        max-height: 32px;
+        line-height: 32px;
+      }
     }
 
     .dx-row > td:first-child {
       border-left: none;
     }
 
-    .dx-datagrid-summary-item.overall-total {
-      padding-right: 0;
+    .dx-datagrid-summary-item {
+      line-height: 32px;
+      height: 32px;
+      max-height: 32px;
+      padding-top: 0;
+      padding-bottom: 0;
+
+      &.overall-total {
+        padding-right: 0;
+        margin-top: 0;
+      }
     }
 
     .allocation-summary-text {
       font-weight: 600;
-      position: absolute;
       right: 16px;
-      text-align: right;
+      line-height: 32px;
+      height: 32px;
     }
   }
 }
