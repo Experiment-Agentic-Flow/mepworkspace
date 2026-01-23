@@ -4,6 +4,7 @@
     "supplierPriceTooltip": "Net Price set by Supplier Pricing",
     "netPriceUserIconTooltip": "Net Price set by user",
     "laborUserIconTooltip": "Labor set by user",
-    "netPriceReadOnlyTooltip": "Designation net price editing is only supported for count-based Designations"
+    "netPriceReadOnlyTooltip": "Designation net price editing is only supported for count-based Designations",
+    "laborReadOnlyTooltip": "Designation labour editing is only supported for count-based Designations"
   }
 }
