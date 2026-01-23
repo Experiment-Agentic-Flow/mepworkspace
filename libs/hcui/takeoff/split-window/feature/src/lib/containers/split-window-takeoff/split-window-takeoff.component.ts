@@ -46,7 +46,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   );
 
   isSpinnerVisible = computed(() => {
-    return !this.isWindowDrawingLoaded() || this.takeoffOrchestratorApi.isChangeScaleInProgress();
+    return !this.isWindowDrawingLoaded() ||  false //this.takeoffOrchestratorApi.isChangeScaleInProgress();
   });
 
   ngOnInit(): void {

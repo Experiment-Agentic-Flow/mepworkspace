@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -750,32 +750,31 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  scaleChange$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(scaleChange),
-        mergeMap((action) => {
-          const { newScale, drawing, scaleMultiplier } = action;
-          if (!newScale || !drawing) {
-            return EMPTY;
-          }
-          if (this.drawingsConfigService.isHcuiContext) {
-           
-            return EMPTY;
-          }
-          this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
-          const isUpdateAnnotationValid =
-            newScale?.scaleType !== ScaleType.NoScale &&
-            drawing?.scale?.scaleType !== ScaleType.NoScale &&
-            scaleMultiplier !== 1 &&
-            scaleMultiplier !== Infinity;
-          if (isUpdateAnnotationValid) {
-            this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
-          }
+  scaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(scaleChange),
+      mergeMap((action) => {
+        const { newScale, drawing, scaleMultiplier } = action;
+        if (!newScale || !drawing) {
           return EMPTY;
-        })
-      ),
-    { dispatch: false }
+        }
+
+        if (this.drawingsConfigService.isHcuiContext) {
+          return of(DrawingsEvents.externalScaleChangeRequested({ newScale, drawing, scaleMultiplierRatio: scaleMultiplier }));          
+        }
+        
+        this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
+        const isUpdateAnnotationValid =
+          newScale?.scaleType !== ScaleType.NoScale &&
+          drawing?.scale?.scaleType !== ScaleType.NoScale &&
+          scaleMultiplier !== 1 &&
+          scaleMultiplier !== Infinity;
+        if (isUpdateAnnotationValid) {
+          this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+        }
+        return EMPTY;
+      })
+    )
   );
 
   ngrxOnInitEffects() {

@@ -26,11 +26,12 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mergeMap, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorAction } from '../..';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
+import { SplitWindowDrawingApi, SplitWindowDrawingCommands } from '@hcworkspace/hcui/takeoff/split-window/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -49,7 +50,8 @@ export class TakeoffOrchestratorEffects {
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private authenticateApi: AuthenticateApi,
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
-    private store: Store<TakeoffOrchestratorPartialState>
+    private store: Store<TakeoffOrchestratorPartialState>,
+    private splitWindowDrawingApi: SplitWindowDrawingApi
   ) {}
 
   private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
@@ -562,27 +564,40 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  updateTakeoffByScaleChange$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
-      switchMap((action) =>
-        this.takeoffOrchestratorService
-          .updateTakeoffByScaleChange(action.updateByScaleChange, this.takeoffOrchestratorApi.transactionIdSignal())
-          .pipe(
-            switchMap(() => {
-              return EMPTY;
-            }),
-            catchError((error) => {
-              return of(
-                TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
-                  errorMessage: error,
-                  drawingId: action.updateByScaleChange.drawingId,
-                })
-              );
-            })
-          )
-      )
-    )
+  updateTakeoffByScaleChange$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(DrawingsEvents.externalScaleChangeRequested),
+        withLatestFrom(this.splitWindowDrawingApi.isPrimaryDrawingDetached$),
+        tap(([action, isPrimaryDrawingDetached]) => {
+          if (isPrimaryDrawingDetached) {
+            this.store.dispatch(SplitWindowDrawingCommands.scaleChangeInProgress(action));
+          }
+        }),
+        switchMap(([action]) =>
+          this.takeoffOrchestratorService
+            .updateTakeoffByScaleChange(
+              {
+                estimateId: action.drawing.estimateId,
+                newScale: action.newScale,
+                drawingId: action.drawing.id,
+                scaleMultiplierRatio: action.scaleMultiplierRatio,
+              },
+              this.takeoffOrchestratorApi.transactionIdSignal()
+            )
+            .pipe(
+              catchError((error) => {
+                return of(
+                  TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+                    errorMessage: error,
+                    drawingId: action.drawing.id,
+                  })
+                );
+              })
+            )
+        )
+      ),
+    { dispatch: false }
   );
 
   editTypical$ = createEffect(() =>
