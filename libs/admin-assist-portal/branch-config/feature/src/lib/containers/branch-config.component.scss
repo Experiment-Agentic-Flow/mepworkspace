@@ -50,13 +50,6 @@
   flex: 1;
 }
 
-.buttons-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap:25px;
-}
-
 .flex-row {
   display: flex;
   flex-direction: row;
@@ -71,15 +64,18 @@
 }
 
 .title {
-  font-family: "Open Sans", sans-serif;
+  display: inline-block;
   font-weight: 400;
   color: #171C1E;
   font-size: 30px;
-  line-height: 40px;
+  line-height: 35px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 107.5rem;
 }
 
 .card-title {
-  font-family: "Open Sans", sans-serif;
   font-weight: 600;
   color: #171C1E;
   font-size: 20px;
@@ -88,23 +84,13 @@
 }
 
 .section-title {
-  font-family: "Open Sans", sans-serif;
   font-weight: 600;
   color: #171C1E;
   font-size: 18px;
   line-height: 32px;
 }
 
-.normal-text {
-  font-family: "Open Sans", sans-serif;
-  font-weight: 600;
-  color: #171C1E;
-  font-size: 16px;
-  line-height: 28px;
-}
-
 .info-title {
-  font-family: "Open Sans", sans-serif;
   font-weight: 700;
   color: #6A6E79;
   font-size: 14px;
@@ -112,7 +98,6 @@
 }
 
 .info-value {
-  font-family: "Open Sans", sans-serif;
   font-weight: 400;
   color: #171C1E;
   font-size: 14px;
@@ -124,7 +109,13 @@
     margin-bottom: 0px !important;
   }
 
+  .custom-button {
+    background-color: transparent !important;
+    --tw-shadow: none !important;
+  }
+
   .modus-wc-divider-vertical {
+    height: 8px !important;
     margin: 5px !important;
   }
 
@@ -140,5 +131,16 @@
   .modus-wc-card-subtitle,
   .modus-wc-card-actions {
     display: none;
+  }
+
+  .modus-wc-input-label {
+    margin-left: 0px;
+    padding: 0;
+    color: #171C1E;
+    font-family: "Open Sans", sans-serif;
+    font-weight: 400 !important;
+    font-size: 14px !important;
+    line-height: 24px !important;
+    margin-bottom: 0px;
   }
 }
