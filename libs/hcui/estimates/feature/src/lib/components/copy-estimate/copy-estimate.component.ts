@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../estimates-flags';
+import { DuplicateOptions } from '@hcworkspace/hcui/estimates/model';
 
 @Component({
   selector: 'mep-copy-estimate',
@@ -45,15 +46,18 @@ export class CopyEstimateComponent {
 
   isPartiallyChecked = false;
   duplicateOptions = [
-    { controlId: 'duplicateDrawings', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateDrawings' },
+    { controlId: 'copyDrawings', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateDrawings' },
     {
-      controlId: 'duplicateEstimateWorkBreakdowns',
+      controlId: 'copyEstimateWbs',
       labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateEstimateWorkBreakdowns',
     },
-    { controlId: 'duplicateTakeoffs', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateTakeoffs' },
-    { controlId: 'duplicateCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateCloseout' },
+    {
+      controlId: 'copyEstimateLineItems',
+      labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateTakeoffs',
+    },
+    { controlId: 'copyCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateCloseout' },
   ];
-  readonly duplicateAll = 'duplicateAll';
+  readonly copyAll = 'copyAll';
 
   constructor() {
     this.estimateFacade.isCopyEstimateWithTakeoffSuccess$
@@ -90,10 +94,10 @@ export class CopyEstimateComponent {
     return this.duplicateEstimateForm?.controls.estimateName.errors?.whitespace;
   }
 
-  onDuplicateAll() {
-    const duplicateAll = this.duplicateEstimateForm.get(this.duplicateAll).value === true;
-    this.setCheckboxesOptions(duplicateAll);
-    if (duplicateAll === true) {
+  onCopyAll() {
+    const copyAll = this.duplicateEstimateForm.get(this.copyAll).value === true;
+    this.setCheckboxesOptions(copyAll);
+    if (copyAll === true) {
       this.isPartiallyChecked = false;
     }
   }
@@ -107,7 +111,7 @@ export class CopyEstimateComponent {
     const anyChecked = checkedStates.some((checked) => checked);
 
     this.isPartiallyChecked = anyChecked && !allChecked;
-    this.duplicateEstimateForm.get(this.duplicateAll)?.setValue(allChecked);
+    this.duplicateEstimateForm.get(this.copyAll)?.setValue(allChecked);
   }
 
   onSubmit(): void {
@@ -116,18 +120,28 @@ export class CopyEstimateComponent {
     }
 
     const estimateName = this.trimString(this.duplicateEstimateForm.get('estimateName').value);
-    this.estimateFacade.setIsOnCopyEstimateWithTakeoff(true, estimateName);
+    const copyDrawings = this.duplicateEstimateForm.get('copyDrawings').value;
+    const copyEstimateWbs = this.duplicateEstimateForm.get('copyEstimateWbs').value;
+    const copyEstimateLineItems = this.duplicateEstimateForm.get('copyEstimateLineItems').value;
+    const copyCloseout = this.duplicateEstimateForm.get('copyCloseout').value;
+    const duplicateOptions = {
+      copyDrawings,
+      copyEstimateWbs,
+      copyEstimateLineItems,
+      copyCloseout,
+    } as DuplicateOptions;
+    this.estimateFacade.setIsOnCopyEstimateWithTakeoff(true, estimateName, duplicateOptions);
   }
 
   private buildForm() {
     this.duplicateEstimateForm = this.formBuilder.group({
       id: [],
       estimateName: ['', [this.whitespaceValidator]],
-      duplicateAll: [true],
-      duplicateDrawings: [true],
-      duplicateEstimateWorkBreakdowns: [true],
-      duplicateTakeoffs: [true],
-      duplicateCloseout: [true],
+      copyAll: [true],
+      copyDrawings: [true],
+      copyEstimateWbs: [true],
+      copyEstimateLineItems: [true],
+      copyCloseout: [true],
     });
   }
 
@@ -139,7 +153,7 @@ export class CopyEstimateComponent {
   private mapViewModelToFormFields() {
     this.setControlValue('estimateName', this.duplicateEstimate().name);
     this.setControlValue('id', this.duplicateEstimate().id);
-    this.setControlValue(this.duplicateAll, true);
+    this.setControlValue(this.copyAll, true);
     this.setCheckboxesOptions(true);
   }
 

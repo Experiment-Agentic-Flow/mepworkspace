@@ -6,7 +6,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { DuplicateOptions, EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable } from 'rxjs';
 
@@ -43,8 +43,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
-  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean,  estimateName: string) {
-    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff, estimateName }));
+  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean,  estimateName: string, duplicateOptions?: DuplicateOptions) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff, estimateName, duplicateOptions }));
   }
 
   setIsInvalidMcaaToken(invalid: boolean) {
