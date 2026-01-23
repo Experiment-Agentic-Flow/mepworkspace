@@ -1,11 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import {
-  ActionType,
-  AnnotationGroupType,
-  CircleStyle,
-  PathwayAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType, CircleStyle, PathwayAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricPathwayAnnotation,
@@ -15,9 +11,10 @@ import {
   PathwayAnnotationTool,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
+import ActiveCanvas from '../+state/active-canvas';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -38,11 +35,11 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectFactory = inject(ObjectFactory);
   private readonly translocoService = inject(TranslocoService);
   private readonly utilities = inject(Utilities);
+  private readonly annotationsApi = inject(AnnotationsApi);
 
   private runStarted = false;
   private readonly lines: FabricPathwayLineAnnotation[] = [];
   private readonly objectsToSave: FabricPathwayAnnotation[] = [];
-  private groupLength = 0;
 
   onMouseUp(event) {
     if (event.e.button !== 0) {
@@ -123,9 +120,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     const objectsToSave = [...this.objectsToSave];
     this.utilities.moveObjectsToMainCanvas(objectsToSave);
 
-    this.annotationSaveProcessor.saveAnnotationObjects(objectsToSave, {
-      actionType: ActionType.createGroup,
-    });
+    this.annotationSaveProcessor.commitPendingAnnotationGroup(this.options.groupId);
 
     this.resetToolState();
     this.canvas.requestRenderAll();
@@ -133,25 +128,16 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
 
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PathwayAnnotationTool;
-
-    this.objectsToSave.forEach((obj, index) => {
-      if (!tool.addToGroupId) {
+    if (tool.addToGroupId) {
+      this.objectsToSave.forEach((obj) => {
+        ActiveCanvas.foregroundCanvas.remove(obj);
+      });
+      this.annotationsApi.discardPendingAnnotationGroups([this.options.groupId]);
+    } else {
+      this.objectsToSave.forEach((obj) => {
         ObjectUtils.destroy(obj);
-        return;
-      }
-
-      const isAdditionStartObject = tool.additionStartId
-        ? obj.id === tool.additionStartId // specified start point for Add to run
-        : index === this.groupLength - 1; // last point from existing run
-
-      if (isAdditionStartObject) {
-        const circle = obj as FabricPathwayCircleAnnotation;
-        const startConnection = circle.connections.find((c) => c.attach === 'start');
-        circle.removeConnection(startConnection?.line?.id);
-      } else if (index > this.groupLength - 1) {
-        ObjectUtils.destroy(obj);
-      }
-    });
+      });
+    }
 
     this.canvas.requestRenderAll();
 
@@ -221,14 +207,13 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     this.runStarted = true;
     this.options.groupId = tool.addToGroupId;
     const group = Selector.getObjectGroup(this.options.groupId) as FabricPathwayAnnotation[];
-    this.groupLength = this.options.ordinal = group.length;
+    this.options.ordinal = group.length;
 
     const { lastCircle, lastLine } = this.getObjectsToAddTo(group, tool.additionStartId);
     const startPoints = { x: lastCircle.left, y: lastCircle.top };
     Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
 
     const line = this.buildLine(startPoints);
-    this.lines.push(line);
     this.canvas.add(line);
 
     const connection: ObjectConnection[] = [{ attach: 'start', line }];
@@ -270,7 +255,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
       opacity: lastCircle.opacity,
       radius: lastCircle.radius,
       stroke: lastLine.baseStroke,
-      strokeWidth: lastLine.strokeWidth,
+      strokeWidth: lastCircle.strokeWidth,
       styleId: lastLine.styleId,
       vertexStroke: lastCircle.baseVertexStroke,
       workspaceId: lastCircle.workspaceId,
@@ -288,7 +273,6 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   }
 
   protected resetToolState() {
-    this.groupLength = 0;
     this.objectsToSave.length = 0;
     this.lines.length = 0;
     this.runStarted = false;

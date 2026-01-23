@@ -83,6 +83,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       get selectedAnnotationGroups() {
         return signal([]);
       },
+      get selectedAnnotationIds() {
+        return signal([]);
+      },
       get currentAdderOrElevationValue() {
         return signal(null as number);
       },
@@ -1120,9 +1123,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should not activate add to run tool if are selected multiple annotations groups', async () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       jest
-        .spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get')
-        .mockReturnValue(
-          of([{ annotations: [], id: '1' } as AnnotationGroup, { annotations: [], id: '2' } as AnnotationGroup])
+        .spyOn(annotationsApi, 'selectedAnnotationGroups')
+        .mockImplementation(
+          signal([{ annotations: [], id: '1' } as AnnotationGroup, { annotations: [], id: '2' } as AnnotationGroup])
         );
       jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
 
@@ -1136,8 +1139,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should not activate add to run tool if there is an annotation in progress', async () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1168,8 +1171,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1200,8 +1203,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1233,8 +1236,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1273,8 +1276,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1312,8 +1315,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1351,14 +1354,14 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
               {
                 id: 'annotationId',
-                type: AnnotationType.circle,
+                type: AnnotationType.line,
                 groupType: AnnotationGroupType.pathway,
                 groupId: 'groupId',
               },
@@ -1382,6 +1385,47 @@ describe('SharedGraphicalTakeoffFacade', () => {
       );
     });
 
+    it('should activate add to run tool for pathway with additionStartId if selected annotation is circle', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.pathway,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['annotationId']));
+      jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'setCanvasTool').mockImplementation();
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.pathway,
+          addToGroupId: 'groupId',
+          additionStartId: 'annotationId',
+        },
+        false
+      );
+    });
+
     it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', async () => {
       fakeSelector(
         SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
@@ -1390,8 +1434,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -1430,8 +1474,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
         } as TakeoffInProgress)
       );
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
-        of([
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(
+        signal([
           {
             id: 'groupId',
             annotations: [
@@ -2003,7 +2047,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should link the annotation group to estimating', () => {
       jest
         .spyOn(annotationsApi, 'selectedAnnotationGroups')
-        .mockImplementation(signal([{ id: 'annotation-group-id' } as AnnotationGroup] as AnnotationGroup[]));
+        .mockImplementation(signal([{ id: 'annotation-group-id' } as AnnotationGroup]));
       fakeSelector(
         SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
         of({
@@ -2025,7 +2069,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should optimistically remove the setSelectionInfo info', () => {
       jest
         .spyOn(annotationsApi, 'selectedAnnotationGroups')
-        .mockImplementation(signal([{ id: 'annotation-group-id' } as AnnotationGroup] as AnnotationGroup[]));
+        .mockImplementation(signal([{ id: 'annotation-group-id' } as AnnotationGroup]));
       fakeSelector(
         SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
         of({
