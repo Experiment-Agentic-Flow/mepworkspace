@@ -214,10 +214,10 @@ export class EstimateChangeHelper extends ChangeHelper {
     } else if (objectTypeId === Estimate.typeId || objectTypeId === WbsItem.typeId) {
       let fi = this.estimate.getFieldInfosByTypeId(objectTypeId).find((fi) => fi.fieldName === fieldName);
       
-      if (objectTypeId === Estimate.typeId) {
+      // if this field is an estInfo section (e.g. Client section), prefix the field name with the section name.  Otherwise the text entry the user 
+      // sees in history could be ambiguous.  For example, if the client name is changed, we want the fieldDisplayName to be "Client - Name", not just "Name"
+      if (objectTypeId === Estimate.typeId && fi) {
         const parts = FieldPath.getObjectPathAsPartArray(fi.fieldName);
-        // if this field is an estInfo section field, prefix the filed name with the section name.  Otherwise the text entry the user 
-        // // sees in history will not be clear.  For example, if the clinet name is changed, w want the fieldDisplayName to be "Client - Name"
         if (parts[1] === "sections" && parts[2]) {
           const sectionName = this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sectionNames." + parts[2]);
           fi = cloneDeep(fi);
@@ -342,6 +342,8 @@ export class EstimateChangeHelper extends ChangeHelper {
     cm.changeMethod = tc.changeMethod;
     cm.values = [];
     cm.changeTypeText = '';
+    cm.objectTypeId = tc.typeIdOfRecord;
+    cm.objectId = tc.idOfRecord;
 
     try {
       cm.changeTypeText = this.formatChangeType(cm);
@@ -351,9 +353,6 @@ export class EstimateChangeHelper extends ChangeHelper {
         const tcu = tc as TrackableChangeUpdate;
 
         cm.baseFieldName = tcu.baseChangeFieldName;
-        cm.objectTypeId = tcu.typeIdOfRecord;
-        cm.objectId = tcu.idOfRecord;
-
         this.propToChangeModel(tc.baseChangeFieldName, tcu, cm);
       } else if (tc instanceof TrackableChangeAddRecord) {
         const ca = tc as TrackableChangeAddRecord;
@@ -468,7 +467,6 @@ export class EstimateChangeHelper extends ChangeHelper {
     const cm = EstimateChangeHelper.fromDto(dto);
     cm.changeTypeText = this.formatChangeType(cm);
     cm.changeMethodText = this.formatChangeMethod(cm);
-
     if (!!dto.addedRecord) {
       this.initAdded(dto.typeIdOfRecord, dto.addedRecord, cm);
     } else if (!!dto.deletedRecord) {
