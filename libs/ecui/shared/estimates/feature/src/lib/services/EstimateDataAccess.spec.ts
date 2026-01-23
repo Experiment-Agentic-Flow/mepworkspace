@@ -2,7 +2,7 @@ import { of, throwError } from 'rxjs';
 import { EstimateChangeNotifier, EstimateDataAccess } from './EstimateDataAccess';
 import { TypeId } from '../data/TypeId';
 import { EstimateItem } from '../data/EstimateItem';
-import { Estimate, EstimateInfo } from '../data/Estimate';
+import { Estimate } from '../data/Estimate';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TotalsPageItem } from '../data/totalspageitem';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
@@ -242,6 +242,18 @@ describe(EstimateDataAccess.name, () => {
             expect(spyUpdateEst).toHaveBeenCalledTimes(1);
             expect(spyError).toHaveBeenCalled();
         });
+    });
+
+    it('should deal with Unknown method', () => {
+      let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      let trackableChangeUpdate = new TrackableChangeUpdate("id1", "id1", EstimateItem.typeId, "description");
+      const estimateItem = new EstimateItem('estimate', 'id1');
+      subject.updateItem(EstimateItem.typeId, estimateItem, "description", trackableChangeUpdate, ChangeMethod.RowUpdate);
+      expect(trackableChangeUpdate.changeMethod).toBe(ChangeMethod.RowUpdate);
+
+      trackableChangeUpdate.changeMethod = ChangeMethod.AnnotationUpdate;
+      subject.updateItem(EstimateItem.typeId, estimateItem, "description", trackableChangeUpdate, ChangeMethod.RowUpdate);
+      expect(trackableChangeUpdate.changeMethod).toBe(ChangeMethod.AnnotationUpdate);
     });
 
     it('should update EstimateItem when there are pending updates', () => {

@@ -5,7 +5,7 @@ import {
     ChangeModel, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
 import { ConditionCriteria, ChangeType, ChangeMethod, DataType, FieldInfo, ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate, EstimateInfo } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
 import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
@@ -97,6 +97,23 @@ describe(EstimateChangeHelper.name, () => {
             expect(cm.values.length).toBe(1);
             expect(cm.values[0].fieldName).toBe(tcu.baseChangeFieldName);
         });
+    });
+
+    it('should handle formatChangeMethod with ChangeMethod.Edit', () => {
+      const pairs = [ 
+        {typeId: Estimate.typeId, text: 'editItemByType.estimate'},
+        {typeId: TotalsPageItem.typeId, text: 'editItemByType.totalsPageItem'},
+        {typeId: EstimateItem.typeId, text: 'editItemByType.estimateItem'},
+      ];
+
+      pairs.forEach(pair => {
+          const fieldName = 'name';
+          const tcu = new TrackableChangeUpdate(eid, eid, pair.typeId, fieldName);
+          tcu.addFieldChange(fieldName, undefined, 'Joe');
+          tcu.changeMethod = ChangeMethod.Edit;
+          const cm = subject.toChangeModel(uid, userName, tcu);
+          expect(cm.changeMethodText).toContain(pair.text); 
+      });
     });
 
     it('should work for estimate item', () => {
@@ -256,6 +273,34 @@ describe(EstimateChangeHelper.name, () => {
 
         const cm = subject.toChangeModelFromDto(estimate, dto);
         expect(cm).toBeDefined();
+    });
+
+    it('should work w/ Estimate DTO', () => {
+      const dto = new TrackableChangeDto();
+      dto.id = '1';
+      dto.idOfRecord = '3';
+      dto.typeIdOfRecord = TypeId.Estimate;
+      dto.changeType = ChangeType.Update;
+      dto.changeMethod = ChangeMethod.CellEdit;
+      dto.baseChangeFieldName = 'estimateInfo.sections.client.address1';
+      dto.timeStamp = new Date();
+      dto.userId = uid;
+      dto.userName = userName;
+      dto.fromValues = {
+          estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.toValues = {
+          estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.addedRecord = null;
+      dto.deletedRecord = null;
+     
+      const cm = subject.toChangeModelFromDto(estimate, dto);
+      expect(cm).toBeDefined();
+      let typeofTo = typeof dto.toValues['estimateInfo'];
+      let typeofFrom = typeof dto.fromValues['estimateInfo'];
+      expect(typeofTo).toBe('object');
+      expect(typeofFrom).toBe('object');
     });
 
     it('Coverage', () => {
