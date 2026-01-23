@@ -5,5 +5,7 @@ export abstract class StateService {
   abstract companyDetail$ : Observable<CompanyDetail>;
   abstract isLoadCompanyDetailFailure$: Observable<void>;
 
+  abstract showSpinner();
+  abstract hideSpinner();
   abstract getCompanyDetail(companyId: string);
 }

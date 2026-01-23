@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -6,7 +6,7 @@ import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes'
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/user-card.model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { SpinnerService } from './services/spinner.service';
+import { SpinnerFacade } from './+state/spinner/spinner.facade';
 
 validateDevExtremeLicense();
 
@@ -30,8 +30,9 @@ export class AppComponent implements OnInit {
 
   constructor(
     private router: Router,
+    private cd: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private spinnerService: SpinnerService,
+    private spinnerFacade: SpinnerFacade,
     private stateService: LoginOrchestrationStateService
   ) {
     const navigationEnd$ = this.router.events.pipe(
@@ -53,8 +54,9 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.spinnerService.status.subscribe((isBusy) => {
-      this.isBusy = isBusy;
+    this.spinnerFacade.showSpinner$.subscribe((show) => {
+      this.isBusy = show;
+      this.cd.detectChanges();
     });
     
     this.stateService.sessionToken$.subscribe((sessionToken) => {
