@@ -149,47 +149,4 @@ describe('MaterialsGptUploadsFacade', () => {
     facade.clearPreviewFile();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearPreviewFile());
   });
-
-  describe('extractDocumentTypeFilter', () => {
-    const gridMock = (excluded?: string[] | null) =>
-      ({
-        instance: {
-          columnOption: jest.fn().mockReturnValue(excluded),
-        },
-      }) as any;
-
-    it('should return undefined when grid is undefined', () => {
-      expect(facade.extractDocumentTypeFilter(undefined as any)).toBeUndefined();
-    });
-
-    it('should return undefined when excluded filterValues are empty', () => {
-      expect(facade.extractDocumentTypeFilter(gridMock([]))).toBeUndefined();
-    });
-
-    it('should return undefined when excluded filterValues are null', () => {
-      expect(facade.extractDocumentTypeFilter(gridMock(null))).toBeUndefined();
-    });
-
-    it('should build query params for included document types based on excluded values', () => {
-      const excluded = ['Catalogs', 'Invoices'];
-      const grid = gridMock(excluded);
-
-      const expected = DocumentTypeHeaderFilter.filter((f) => !excluded.includes(f.value))
-        .map((f) => `documentTypes=${encodeURIComponent(f.value)}`)
-        .join('&');
-
-      expect(facade.extractDocumentTypeFilter(grid)).toBe(expected);
-      expect(grid.instance.columnOption).toHaveBeenCalledWith('documentType', 'filterValues');
-    });
-
-    it('should return undefined when all types are excluded', () => {
-      const excluded = DocumentTypeHeaderFilter.map((f) => f.value);
-      expect(facade.extractDocumentTypeFilter(gridMock(excluded))).toBeUndefined();
-    });
-
-    it('should not throw if a wrong argument is passed (legacy tests safety)', () => {
-      expect(() => facade.extractDocumentTypeFilter([['documentType', '=', 'Invoices']] as any)).not.toThrow();
-      expect(facade.extractDocumentTypeFilter([['documentType', '=', 'Invoices']] as any)).toBeUndefined();
-    });
-  });
 });

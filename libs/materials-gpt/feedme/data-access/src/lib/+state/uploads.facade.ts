@@ -6,16 +6,11 @@ import { Actions } from '@ngrx/effects';
 import { uploadsQuery } from './uploads.selectors';
 import { filter, firstValueFrom, map } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
-import {
-  DocumentTypeHeaderFilter,
-  UploadsGridSortBy,
-  UploadsGridSortDirection,
-} from '@hcworkspace/materials-gpt/feedme/model';
+import { UploadsGridSortBy, UploadsGridSortDirection } from '@hcworkspace/materials-gpt/feedme/model';
 import {
   mapSortBy,
   mapSortDirection,
 } from '../../../../feature/src/lib/components/uploads-grid/uploads-grid-sort.utils';
-import { DxDataGridComponent } from 'devextreme-angular';
 
 @Injectable()
 export class MaterialsGptUploadsFacade {
@@ -77,12 +72,12 @@ export class MaterialsGptUploadsFacade {
   getGridDataSource(
     totalResultCountChange?: (count: number) => void,
     searchText?: string,
-    grid?: DxDataGridComponent
+    getIncludedDocumentTypes?: () => string | undefined
   ): CustomStore {
     return new CustomStore({
       key: 'id',
       load: (loadOptions) => {
-        const documentTypes = this.extractDocumentTypeFilter(grid);
+        const documentTypes = getIncludedDocumentTypes?.();
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
         let sortDescriptor = loadOptions.sort?.[0];
@@ -106,20 +101,6 @@ export class MaterialsGptUploadsFacade {
         );
       },
     });
-  }
-
-  extractDocumentTypeFilter(grid?: DxDataGridComponent): string | undefined {
-    const excluded = grid?.instance?.columnOption('documentType', 'filterValues') as string[] | null | undefined;
-    if (!excluded?.length) {
-      return;
-    }
-
-    const included = DocumentTypeHeaderFilter.filter((filter) => !excluded.includes(filter.value));
-    if (!included.length) {
-      return;
-    }
-
-    return included.map((filter) => `documentTypes=${encodeURIComponent(filter.value)}`).join('&');
   }
 
   toggleUploadsGridSearch(): void {
