@@ -427,24 +427,7 @@ const providers: EnvironmentProviders | Provider = [
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
   },
   { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-  provideDrawingsConfig(() => {
-    const store = inject(Store);
-
-    return {
-      get handleScaleChange() {
-        return (scale, drawingId, estimateId, multiplier) => {
-          store.dispatch(
-            handleScaleChangeRequested({
-              newScale: scale,
-              drawingId: drawingId,
-              estimateId: estimateId,
-              scaleMultiplier: multiplier,
-            })
-          );
-        };
-      },
-    };
-  }),
+  provideDrawingsConfig(() => ({})),
   provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {
