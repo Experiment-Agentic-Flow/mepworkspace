@@ -1,11 +1,12 @@
 import { Location } from '@angular/common';
-import { Component, HostListener, inject, OnInit, OnDestroy, Renderer2, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, Renderer2, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import {
   FormatParse,
+  Message,
   ModalUrlService,
   MultiWindowManager,
   TranslationUtils,
@@ -22,7 +23,6 @@ import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { Message, MultiWindowService } from 'ngx-multi-window';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
@@ -125,17 +125,6 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  beforeUnloadHandler(event: FocusEvent): void {
-    this.multiWindowService.clear();
-  }
-
-  @HostListener('window:unload', ['$event'])
-  unloadHandler(event: FocusEvent): void {
-    this.multiWindowService.clear();
-  }
-
-  private multiWindowService: MultiWindowService = inject(MultiWindowService);
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
 
   constructor(

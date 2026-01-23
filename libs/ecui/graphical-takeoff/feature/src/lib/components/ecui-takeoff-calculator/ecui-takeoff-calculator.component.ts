@@ -17,12 +17,11 @@ import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, S
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
-import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
-import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowManager, Message } from '@hcworkspace/ecui/utils-common';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
