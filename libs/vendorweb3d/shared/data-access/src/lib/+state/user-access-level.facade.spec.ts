@@ -82,7 +82,7 @@ describe('UserAccessLevelFacade', () => {
     });
   });
 
-  describe('hasUnlicensedTIDAccess$', () => {
+  describe('hasBasicAccess$', () => {
     describe('when feature flag is enabled', () => {
       beforeEach(() => {
         allowTIDWithoutLicense = true;
@@ -95,8 +95,8 @@ describe('UserAccessLevelFacade', () => {
         mockAuthenticateFacade.userId$.next('user123');
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
-        facade.hasUnlicensedTIDAccess$.subscribe((hasAccess) => {
-          expect(hasAccess).toBe(true);
+        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
+          expect(hasBasicAccess).toBe(true);
           done();
         });
       });
@@ -106,8 +106,8 @@ describe('UserAccessLevelFacade', () => {
         mockAuthenticateFacade.userId$.next('user123');
         mockLicenseFacade.licenseCheckedOut$.next(true);
 
-        facade.hasUnlicensedTIDAccess$.subscribe((hasAccess) => {
-          expect(hasAccess).toBe(false);
+        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
+          expect(hasBasicAccess).toBe(false);
           done();
         });
       });
@@ -117,8 +117,8 @@ describe('UserAccessLevelFacade', () => {
         mockAuthenticateFacade.userId$.next(null);
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
-        facade.hasUnlicensedTIDAccess$.subscribe((hasAccess) => {
-          expect(hasAccess).toBe(false);
+        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
+          expect(hasBasicAccess).toBe(false);
           done();
         });
       });
@@ -128,8 +128,8 @@ describe('UserAccessLevelFacade', () => {
         mockAuthenticateFacade.userId$.next(null);
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
-        facade.hasUnlicensedTIDAccess$.subscribe((hasAccess) => {
-          expect(hasAccess).toBe(false);
+        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
+          expect(hasBasicAccess).toBe(false);
           done();
         });
       });
@@ -139,8 +139,8 @@ describe('UserAccessLevelFacade', () => {
         mockAuthenticateFacade.userId$.next('');
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
-        facade.hasUnlicensedTIDAccess$.subscribe((hasAccess) => {
-          expect(hasAccess).toBe(false);
+        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
+          expect(hasBasicAccess).toBe(false);
           done();
         });
       });
@@ -166,8 +166,8 @@ describe('UserAccessLevelFacade', () => {
         mockAuthenticateFacade.userId$.next('user123');
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
-        facade.hasUnlicensedTIDAccess$.subscribe((hasAccess) => {
-          expect(hasAccess).toBe(false);
+        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
+          expect(hasBasicAccess).toBe(false);
           done();
         });
       });
@@ -182,9 +182,9 @@ describe('UserAccessLevelFacade', () => {
 
       facade.authenticationState$.subscribe((state) => {
         expect(state).toEqual({
+          hasBasicAccess: false,
           hasExtendedAccess: true,
           isAuthenticated: true,
-          hasUnlicensedTIDAccess: false,
         });
         done();
       });
@@ -197,9 +197,9 @@ describe('UserAccessLevelFacade', () => {
 
       facade.authenticationState$.subscribe((state) => {
         expect(state).toEqual({
+          hasBasicAccess: true,
           hasExtendedAccess: false,
           isAuthenticated: true,
-          hasUnlicensedTIDAccess: true,
         });
         done();
       });
@@ -212,9 +212,9 @@ describe('UserAccessLevelFacade', () => {
 
       facade.authenticationState$.subscribe((state) => {
         expect(state).toEqual({
+          hasBasicAccess: false,
           hasExtendedAccess: false,
           isAuthenticated: false,
-          hasUnlicensedTIDAccess: false,
         });
         done();
       });
@@ -222,9 +222,9 @@ describe('UserAccessLevelFacade', () => {
 
     it('should emit synchronized values when all three properties change simultaneously', (done) => {
       const emissions: Array<{
+        hasBasicAccess: boolean;
         hasExtendedAccess: boolean;
         isAuthenticated: boolean;
-        hasUnlicensedTIDAccess: boolean;
       }> = [];
 
       facade.authenticationState$.subscribe((state) => {
@@ -240,17 +240,17 @@ describe('UserAccessLevelFacade', () => {
       setTimeout(() => {
         // First emission: initial state
         expect(emissions[0]).toEqual({
+          hasBasicAccess: false,         
           hasExtendedAccess: false,
           isAuthenticated: false,
-          hasUnlicensedTIDAccess: false,
         });
 
         // Final emission: after all changes
         const finalEmission = emissions[emissions.length - 1];
         expect(finalEmission).toEqual({
+          hasBasicAccess: false,
           hasExtendedAccess: true,
           isAuthenticated: true,
-          hasUnlicensedTIDAccess: false,
         });
         done();
       }, 0);
@@ -258,9 +258,9 @@ describe('UserAccessLevelFacade', () => {
 
     it('should guarantee atomic synchronization - all three values from same emission', () => {
       const emissions: Array<{
+        hasBasicAccess: boolean;
         hasExtendedAccess: boolean;
         isAuthenticated: boolean;
-        hasUnlicensedTIDAccess: boolean;
       }> = [];
 
       facade.authenticationState$.subscribe((state) => {
@@ -272,11 +272,11 @@ describe('UserAccessLevelFacade', () => {
           expect(state.isAuthenticated).toBe(true);
         }
 
-        // 2. Cannot have both extended access and unlicensed TID access
-        expect(state.hasExtendedAccess && state.hasUnlicensedTIDAccess).toBe(false);
+        // 2. Cannot have both extended access and basic access
+        expect(state.hasExtendedAccess && state.hasBasicAccess).toBe(false);
 
-        // 3. Cannot have unlicensed TID access without being authenticated
-        if (state.hasUnlicensedTIDAccess) {
+        // 3. Cannot have basic access without being authenticated
+        if (state.hasBasicAccess) {
           expect(state.isAuthenticated).toBe(true);
         }
       });
@@ -298,9 +298,9 @@ describe('UserAccessLevelFacade', () => {
 
     it('should handle transition from extended access to unlicensed TID access', (done) => {
       const emissions: Array<{
+        hasBasicAccess: boolean;
         hasExtendedAccess: boolean;
         isAuthenticated: boolean;
-        hasUnlicensedTIDAccess: boolean;
       }> = [];
 
       facade.authenticationState$.subscribe((state) => {
@@ -317,28 +317,28 @@ describe('UserAccessLevelFacade', () => {
 
       // Initial state (first emission)
       expect(emissions[0]).toEqual({
+        hasBasicAccess: false,
         hasExtendedAccess: false,
         isAuthenticated: false,
-        hasUnlicensedTIDAccess: false,
       });
 
       // Find the emission with extended access
       const extendedAccessEmission = emissions.find(
-        (e) => e.hasExtendedAccess && e.isAuthenticated && !e.hasUnlicensedTIDAccess
+        (e) => e.hasExtendedAccess && e.isAuthenticated && !e.hasBasicAccess
       );
       expect(extendedAccessEmission).toBeDefined();
       expect(extendedAccessEmission).toEqual({
+        hasBasicAccess: false,
         hasExtendedAccess: true,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: false,
       });
 
-      // Final state: unlicensed TID access
+      // Final state: basic access
       const finalEmission = emissions[emissions.length - 1];
       expect(finalEmission).toEqual({
+        hasBasicAccess: true,
         hasExtendedAccess: false,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: true,
       });
 
       done();
@@ -346,9 +346,9 @@ describe('UserAccessLevelFacade', () => {
 
     it('should handle user logout - transition from authenticated to not authenticated', (done) => {
       let finalState: {
+        hasBasicAccess: boolean;
         hasExtendedAccess: boolean;
         isAuthenticated: boolean;
-        hasUnlicensedTIDAccess: boolean;
       } | null = null;
 
       facade.authenticationState$.subscribe((state) => {
@@ -362,9 +362,9 @@ describe('UserAccessLevelFacade', () => {
 
       // Verify authenticated state
       expect(finalState).toEqual({
+        hasBasicAccess: false,
         hasExtendedAccess: true,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: false,
       });
 
       // User logs out
@@ -373,9 +373,9 @@ describe('UserAccessLevelFacade', () => {
       mockLicenseFacade.licenseCheckedOut$.next(false);
 
       expect(finalState).toEqual({
+        hasBasicAccess: false,
         hasExtendedAccess: false,
         isAuthenticated: false,
-        hasUnlicensedTIDAccess: false,
       });
       done();
     });

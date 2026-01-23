@@ -4,16 +4,16 @@
       @if (hasExtendedAccess) {
         <mep-navbar-icon></mep-navbar-icon>
       }
-      <div class="list-icon" (click)="(hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) ? openDownloadsPopup() : openSingInPopup()">
+      <div class="list-icon" (click)="hasBasicAccess || hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"
           [src]="
-            (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)
+            hasBasicAccess || hasExtendedAccess
               ? '/assets/images/icons/downloadable-list-icon.svg'
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "
         />
-        @if (downloadListLength && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)) {
+        @if (downloadListLength && (hasBasicAccess || hasExtendedAccess)) {
           <span class="badge">{{ downloadListLength }}</span>
         }
         <dx-tooltip

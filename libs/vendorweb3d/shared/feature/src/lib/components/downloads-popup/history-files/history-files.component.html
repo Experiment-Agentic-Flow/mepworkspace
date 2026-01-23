@@ -1,5 +1,5 @@
 <div class="grid-container">
-  <p [ngClass]="isAuthenticatedWithTIDButNoLicense ? 'tid-unlicensed-header-margin': ''">Files ({{ dataSource.length }})</p>
+  <p [ngClass]="{'basic-access-header': (hasBasicAccess$ | async)}">Files ({{ dataSource.length }})</p>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -11,7 +11,7 @@
       (onSelectionChanged)="onSelectionChanged($event)"
       (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
     >
-      @if (!isAuthenticatedWithTIDButNoLicense) {
+      @if (!(hasBasicAccess$ | async)) {
         <dxo-selection 
           [selectAllMode]="'allPages'" 
           [showCheckBoxesMode]="'always'" 
@@ -27,7 +27,7 @@
         [width]="445"
       >
         <div *dxTemplate="let mkc of 'fileName'">
-          <div class="product-data-row" [ngClass]="{'tid-unlicensed-compact-padding': isAuthenticatedWithTIDButNoLicense}">
+          <div class="product-data-row" [ngClass]="{'basic-access-compact-row': (hasBasicAccess$ | async)}">
             @if (mkc.data.image) {
               @if (!productFilesImageLoadStateMap[mkc.data.id]) {
                 <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
@@ -80,7 +80,7 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'reportFittingIssues'">
-          @if (!isAuthenticatedWithTIDButNoLicense) {
+          @if (!(hasBasicAccess$ | async)) {
             <img
               id="report-fitting-issues-icon-{{ mkc.data.id }}"
               class="report-fitting-issues-img"
@@ -114,7 +114,7 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
-          @if (!isAuthenticatedWithTIDButNoLicense) {
+          @if (!(hasBasicAccess$ | async)) {
             <img
               id="add-download-file-icon-{{ mkc.data.id }}"
               class="add-img"

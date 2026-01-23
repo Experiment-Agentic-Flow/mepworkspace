@@ -11,7 +11,7 @@ export class UserAccessLevelFacade {
   /**
    * User authenticated with Trimble ID but has no license (respects feature flag)
    */
-  hasUnlicensedTIDAccess$: Observable<boolean>;
+  hasBasicAccess$: Observable<boolean>;
 
   /**
    * User has extended access (authenticated with Trimble ID AND has license)
@@ -27,9 +27,9 @@ export class UserAccessLevelFacade {
    * Combined authentication state for components
    */
   authenticationState$: Observable<{
+    hasBasicAccess : boolean;
     hasExtendedAccess: boolean;
     isAuthenticated: boolean;
-    hasUnlicensedTIDAccess: boolean;
   }>;
 
   constructor(
@@ -44,7 +44,7 @@ export class UserAccessLevelFacade {
     ]).pipe(map(([isAuthenticated, hasLicense]) => isAuthenticated && hasLicense));
 
     // authenticated with Trimble ID but no license
-    this.hasUnlicensedTIDAccess$ = combineLatest([
+    this.hasBasicAccess$ = combineLatest([
       this.authenticateFacade.validAuthentication$,
       this.authenticateFacade.userId$,
       this.licenseFacade.licenseCheckedOut$,
@@ -57,14 +57,14 @@ export class UserAccessLevelFacade {
 
     // Combined state for convenience
     this.authenticationState$ = combineLatest([
+      this.hasBasicAccess$,
       this.hasExtendedAccess$,
       this.authenticateFacade.validAuthentication$,
-      this.hasUnlicensedTIDAccess$,
     ]).pipe(
-      map(([hasExtendedAccess, isAuthenticated, hasUnlicensedTIDAccess]) => ({
+      map(([hasBasicAccess, hasExtendedAccess, isAuthenticated]) => ({
+        hasBasicAccess,
         hasExtendedAccess,
         isAuthenticated,
-        hasUnlicensedTIDAccess: hasUnlicensedTIDAccess,
       }))
     );
   }
