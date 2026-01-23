@@ -6,12 +6,16 @@ import { Actions } from '@ngrx/effects';
 import { uploadsQuery } from './uploads.selectors';
 import { filter, firstValueFrom, map } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
-import { UploadsGridSortBy, UploadsGridSortDirection } from '@hcworkspace/materials-gpt/feedme/model';
+import {
+  DocumentTypeHeaderFilter,
+  UploadsGridSortBy,
+  UploadsGridSortDirection,
+} from '@hcworkspace/materials-gpt/feedme/model';
 import {
   mapSortBy,
   mapSortDirection,
 } from '../../../../feature/src/lib/components/uploads-grid/uploads-grid-sort.utils';
-type DxFilter = [string, string, string | number | boolean | null] | DxFilter[] | null | undefined;
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Injectable()
 export class MaterialsGptUploadsFacade {
@@ -70,12 +74,15 @@ export class MaterialsGptUploadsFacade {
     this.store.dispatch(UploadsActions.clearCatalogSuppliers());
   }
 
-  getGridDataSource(totalResultCountChange?: (count: number) => void, searchText?: string): CustomStore {
+  getGridDataSource(
+    totalResultCountChange?: (count: number) => void,
+    searchText?: string,
+    grid?: DxDataGridComponent
+  ): CustomStore {
     return new CustomStore({
       key: 'id',
       load: (loadOptions) => {
-        const documentTypes = this.extractDocumentTypeFilter(loadOptions.filter);
-        console.log(documentTypes);
+        const documentTypes = this.extractDocumentTypeFilter(grid);
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
         let sortDescriptor = loadOptions.sort?.[0];
@@ -101,26 +108,18 @@ export class MaterialsGptUploadsFacade {
     });
   }
 
-  extractDocumentTypeFilter(filter: DxFilter): string | undefined {
-    if (!Array.isArray(filter)) {
+  extractDocumentTypeFilter(grid?: DxDataGridComponent): string | undefined {
+    const excluded = grid?.instance?.columnOption('documentType', 'filterValues') as string[] | null | undefined;
+    if (!excluded?.length) {
       return;
     }
-    if (filter.length === 3 && filter[0] === 'documentType' && filter[1] === '=') {
-      return `documentTypes=${filter[2]}`;
+
+    const included = DocumentTypeHeaderFilter.filter((filter) => !excluded.includes(filter.value));
+    if (!included.length) {
+      return;
     }
 
-    let result = '';
-
-    for (const item of filter) {
-      if (Array.isArray(item)) {
-        const nested = this.extractDocumentTypeFilter(item);
-        if (nested) {
-          result += nested + '&';
-        }
-      }
-    }
-
-    return result ? result.replace(/&+$/, '') : undefined;
+    return included.map((filter) => `documentTypes=${encodeURIComponent(filter.value)}`).join('&');
   }
 
   toggleUploadsGridSearch(): void {

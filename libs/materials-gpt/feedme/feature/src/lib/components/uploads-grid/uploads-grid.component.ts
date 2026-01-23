@@ -72,7 +72,7 @@ export class UploadsGridComponent implements OnInit {
     this.dataSource = this.uploadsFacade.getGridDataSource((count) => {
       this.totalResultCount = count;
       this.totalResultCountChange.emit(count);
-    });
+    }, undefined, this.dataGrid);
   }
 
   onGridContentReady() {
