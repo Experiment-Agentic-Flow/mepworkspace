@@ -168,32 +168,32 @@ describe('HomePageComponent', () => {
       } as any;
     });
 
-    // it('should populate suggestions with matching filter names and categories', () => {
-    //   component.findSuggestionsProcess('Acc');
-    //   expect(component.suggestions).toContain('Accessories');
-    //   expect(component.suggestions.length).toBeGreaterThanOrEqual(1);
-    // });
+    it('should populate suggestions with matching filter names and categories', () => {
+      component.findSuggestionsProcess('Acc');
+      expect(component.suggestions).toContain('Accessories');
+      expect(component.suggestions.length).toBeGreaterThanOrEqual(1);
+    });
 
-    // it('should sort suggestions alphabetically and limit to 10', () => {
-    //   component.filters = {
-    //     categories: [
-    //       { name: 'A1', value: 'a1' },
-    //       { name: 'A2', value: 'a2' },
-    //       { name: 'A3', value: 'a3' },
-    //       { name: 'A4', value: 'a4' },
-    //       { name: 'A5', value: 'a5' },
-    //       { name: 'A6', value: 'a6' },
-    //       { name: 'A7', value: 'a7' },
-    //       { name: 'A8', value: 'a8' },
-    //       { name: 'A9', value: 'a9' },
-    //       { name: 'A10', value: 'a10' },
-    //       { name: 'A11', value: 'a11' },
-    //     ]
-    //   } as any;
-    //   component.findSuggestionsProcess('A');
-    //   expect(component.suggestions.length).toBe(10);
-    //   expect(component.suggestions).toEqual(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']);
-    // });
+    it('should sort suggestions alphabetically and limit to 10', () => {
+      component.filters = {
+        categories: [
+          { name: 'A1', value: 'a1' },
+          { name: 'A2', value: 'a2' },
+          { name: 'A3', value: 'a3' },
+          { name: 'A4', value: 'a4' },
+          { name: 'A5', value: 'a5' },
+          { name: 'A6', value: 'a6' },
+          { name: 'A7', value: 'a7' },
+          { name: 'A8', value: 'a8' },
+          { name: 'A9', value: 'a9' },
+          { name: 'A10', value: 'a10' },
+          { name: 'A11', value: 'a11' },
+        ]
+      } as any;
+      component.findSuggestionsProcess('A');
+      expect(component.suggestions.length).toBe(10);
+      expect(component.suggestions).toEqual(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10']);
+    });
 
     it('should emit findProductSuggestions if no filter suggestions found', () => {
       const spy = jest.spyOn(component.findProductSuggestions, 'emit');

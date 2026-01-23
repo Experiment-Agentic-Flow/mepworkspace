@@ -99,33 +99,32 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   }
 
   findSuggestionsProcess(userInput: string): void {
-    //this.showSuggestions = true;
-    this.showSuggestions = false;
+    this.showSuggestions = true;
     this.suggestions = [];
-    //const seenValues = new Set<string>();
+    const seenValues = new Set<string>();
 
     // clean up user input: keep only alphanumeric characters, hyphens, underscores, and hashes
     userInput = this.sanitizeUserInput(userInput);
 
-    // Object.values(this.filters ?? {}).forEach(subFilters => {
-    //   if (Array.isArray(subFilters)) {
-    //     subFilters.forEach(item => {
-    //       if (
-    //         (item.name && item.name.toLowerCase().startsWith(userInput.toLowerCase())) ||
-    //         (item.value && item.value.toLowerCase().startsWith(userInput.toLowerCase()))
-    //       ) {
-    //         const name = item.name;
-    //         if (name && !seenValues.has(name.toLowerCase())) {
-    //           seenValues.add(name.toLowerCase());
-    //           this.suggestions.push(name);
-    //         }
-    //       }
-    //     });
-    //   }
-    // });
+    Object.values(this.filters ?? {}).forEach(subFilters => {
+      if (Array.isArray(subFilters)) {
+        subFilters.forEach(item => {
+          if (
+            (item.name && item.name.toLowerCase().startsWith(userInput.toLowerCase())) ||
+            (item.value && item.value.toLowerCase().startsWith(userInput.toLowerCase()))
+          ) {
+            const name = item.name;
+            if (name && !seenValues.has(name.toLowerCase())) {
+              seenValues.add(name.toLowerCase());
+              this.suggestions.push(name);
+            }
+          }
+        });
+      }
+    });
 
-    // // limit results to 10 suggestions
-    // this.suggestions = this.suggestions.slice(0, 10);
+    // limit results to 10 suggestions
+    this.suggestions = this.suggestions.slice(0, 10);
 
     if(!this.suggestions.length) {
       // find suggestions in product if there are no filters available
