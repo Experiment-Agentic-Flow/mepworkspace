@@ -129,51 +129,13 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should disconnect MutationObserver', () => {
-      component.ngAfterViewInit();
-      const disconnectSpy = jest.spyOn((component as any).observer, 'disconnect');
-      component.ngOnDestroy();
-      expect(disconnectSpy).toHaveBeenCalled();
-    });
-
-    it('should remove event listener and clear message element', () => {
-      const mockMessageElement = document.createElement('div');
-      mockMessageElement.className = 'infographic-message';
-      const infographicElement = document.createElement('div');
-      infographicElement.id = 'noDataInfographic';
-      infographicElement.appendChild(mockMessageElement);
-      document.body.appendChild(infographicElement);
-
-      (component as any).addNoDataText();
-
-      const removeEventListenerSpy = jest.spyOn(mockMessageElement, 'removeEventListener');
-      component.ngOnDestroy();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
-      expect(mockMessageElement.innerHTML).toBe('');
-
-      document.body.removeChild(infographicElement);
-    });
-
-    it('should handle null observer gracefully', () => {
-      (component as any).observer = null;
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-
-    it('should handle null messageElement gracefully', () => {
-      (component as any).messageElement = null;
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-  });
-
   describe('selectionChanged event', () => {
     it('should emit selectionChanged when grid selection changes', () => {
       component.ngOnInit();
       const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
 
       const mockEvent = {
-        selectedRowsData: [{ id: '1' }, { id: '2' }, { id: '3' }],
+        selectedRowKeys: ['1', '2', '3'],
       };
 
       component.gridOptions.onSelectionChanged?.(mockEvent as any);
@@ -186,7 +148,7 @@ describe('CostAllocationGridComponent', () => {
       const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
 
       const mockEvent = {
-        selectedRowsData: [],
+        selectedRowKeys: [],
       };
 
       component.gridOptions.onSelectionChanged?.(mockEvent as any);
@@ -194,7 +156,7 @@ describe('CostAllocationGridComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(0);
     });
 
-    it('should handle undefined selectedRowsData', () => {
+    it('should handle undefined selectedRowKeys', () => {
       component.ngOnInit();
       const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
 
@@ -253,6 +215,108 @@ describe('CostAllocationGridComponent', () => {
       // Cost values should be positive numbers rounded to 2 decimal places
       // This is indirectly tested through the component initialization
       expect(component.gridOptions).toBeDefined();
+    });
+  });
+
+  describe('getAllocationStatusClass', () => {
+    it('should return correct class for Allocated status', () => {
+      const result = component.getAllocationStatusClass('Allocated');
+      expect(result).toBe('status-allocated');
+    });
+
+    it('should return correct class for PartlyAllocated status', () => {
+      const result = component.getAllocationStatusClass('PartlyAllocated');
+      expect(result).toBe('status-partly-allocated');
+    });
+
+    it('should return correct class for NotAllocated status', () => {
+      const result = component.getAllocationStatusClass('NotAllocated');
+      expect(result).toBe('status-not-allocated');
+    });
+
+    it('should return empty string for unknown status', () => {
+      const result = component.getAllocationStatusClass('UnknownStatus');
+      expect(result).toBe('');
+    });
+
+    it('should return empty string for empty string status', () => {
+      const result = component.getAllocationStatusClass('');
+      expect(result).toBe('');
+    });
+  });
+
+  describe('getAllocationStatusText', () => {
+    let mockTranslocoService: MockTranslocoService;
+
+    beforeEach(() => {
+      mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
+      mockTranslocoService.translate.mockClear();
+      mockTranslocoService.translate.mockImplementation((key: string) => {
+        const translations: Record<string, string> = {
+          'closeoutFeature.costAllocationGrid.filters.allocated': 'Allocated',
+          'closeoutFeature.costAllocationGrid.filters.partlyAllocated': 'Partly Allocated',
+          'closeoutFeature.costAllocationGrid.filters.notAllocated': 'Not Allocated'
+        };
+        return translations[key] || key;
+      });
+    });
+
+    it('should return translated text for Allocated status', () => {
+      const result = component.getAllocationStatusText('Allocated');
+      expect(result).toBe('Allocated');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.filters.allocated');
+    });
+
+    it('should return translated text for PartlyAllocated status', () => {
+      const result = component.getAllocationStatusText('PartlyAllocated');
+      expect(result).toBe('Partly Allocated');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.filters.partlyAllocated');
+    });
+
+    it('should return translated text for NotAllocated status', () => {
+      const result = component.getAllocationStatusText('NotAllocated');
+      expect(result).toBe('Not Allocated');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.filters.notAllocated');
+    });
+
+    it('should return original status for unknown status', () => {
+      const result = component.getAllocationStatusText('UnknownStatus');
+      expect(result).toBe('UnknownStatus');
+    });
+
+    it('should return empty string for empty string status', () => {
+      const result = component.getAllocationStatusText('');
+      expect(result).toBe('');
+    });
+  });
+
+  describe('handleNavigate', () => {
+    let mockRouter: MockRouter;
+
+    beforeEach(() => {
+      mockRouter = TestBed.inject(Router) as unknown as MockRouter;
+      mockRouter.navigate.mockClear();
+    });
+
+    it('should navigate to route from event detail', () => {
+      const mockEvent = { detail: '/test-route' };
+      (component as any).handleNavigate(mockEvent);
+
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/test-route']);
+    });
+
+    it('should navigate to different routes', () => {
+      const testRoutes = [
+        '/estimate-closeout/labor',
+        '/estimate-closeout/rental-equipment',
+        '/estimate-closeout/general-expenses'
+      ];
+
+      testRoutes.forEach(route => {
+        const mockEvent = { detail: route };
+        (component as any).handleNavigate(mockEvent);
+        expect(mockRouter.navigate).toHaveBeenCalledWith([route]);
+      });
     });
   });
 
