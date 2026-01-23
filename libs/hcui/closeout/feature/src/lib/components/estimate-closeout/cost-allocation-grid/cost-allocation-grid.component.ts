@@ -53,6 +53,9 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    // Apply filter from navigation state if present
+    this.applyNavigationFilter();
+
     // Use MutationObserver to detect when infographic appears in DOM
     const observer = new MutationObserver(() => {
       const infographic = document.getElementById('noDataInfographic');
@@ -202,5 +205,18 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
 
     messageElement.innerHTML = message;
     messageElement.addEventListener('navigate', (e: any) => this.router.navigate([e.detail]));
+  }
+
+  private applyNavigationFilter(): void {
+    const navigationState = this.router.getCurrentNavigation()?.extras?.state || history.state;
+    const filterByCostCategory = navigationState?.['filterByCostCategory'];
+
+    if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
+      setTimeout(() => {
+        this.mepGrid.dxGrid.instance.columnOption('costCategory', 'filterValue', filterByCostCategory);
+      }, 0);
+    } else {
+      this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
   }
 }

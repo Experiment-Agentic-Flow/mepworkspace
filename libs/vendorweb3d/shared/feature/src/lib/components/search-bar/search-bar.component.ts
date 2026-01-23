@@ -50,16 +50,18 @@ export class SearchBarComponent implements OnInit, OnDestroy {
       this.subscribeToFilters();
     }
 
-    this.searchInput$
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        filter(userInput => userInput.length >= 3),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(userInput => {
-        this.findSuggestionsProcess(userInput);
-      });
+    // We decided to disable suggestions for now because of the search issue 
+    // and PROD release deadline.
+    // this.searchInput$
+    //   .pipe(
+    //     debounceTime(300),
+    //     distinctUntilChanged(),
+    //     filter(userInput => userInput.length >= 3),
+    //     takeUntil(this.unsubscribe$)
+    //   )
+    //   .subscribe(userInput => {
+    //     this.findSuggestionsProcess(userInput);
+    //   });
   } 
 
   subscribeToFilters(): void {

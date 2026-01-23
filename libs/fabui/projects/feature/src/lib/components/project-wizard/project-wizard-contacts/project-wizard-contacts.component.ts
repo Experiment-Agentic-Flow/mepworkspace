@@ -8,6 +8,9 @@ import {
 	ReactiveFormsModule,
 } from '@angular/forms';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
+
 
 type ContactsFormGroup = FormGroup<{
 	foreman: FormControl<string | null>;
@@ -26,9 +29,16 @@ type ContactsFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-contacts',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
 	templateUrl: './project-wizard-contacts.component.html',
 	styleUrls: ['./project-wizard-contacts.component.scss'],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class ProjectWizardContactsComponent {
 	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();

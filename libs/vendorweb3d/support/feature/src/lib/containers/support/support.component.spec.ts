@@ -6,8 +6,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of } from 'rxjs';
 import { 
-  Vendorweb3dSearchFacade, 
-  SearchSuggestionService 
+  Vendorweb3dSearchFacade
 } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 
@@ -23,10 +22,6 @@ describe('SupportComponent', () => {
     loadProductSuggestions: jest.fn(),
     setFiltersState: jest.fn(),
   });
-
-  const searchSuggestionService = {
-    handleSuggestionSelected: jest.fn(),
-  } as any;
   
   const routerStub = { 
     navigateByUrl: jest.fn(),
@@ -47,7 +42,6 @@ describe('SupportComponent', () => {
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceStub },
-        { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
         provideZoneChangeDetection()
       ],

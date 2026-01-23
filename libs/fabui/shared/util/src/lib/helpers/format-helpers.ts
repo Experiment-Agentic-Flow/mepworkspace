@@ -1,6 +1,8 @@
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 
-export function getProjectAddress(project: Project): string {
+export function getProjectAddress(project: Project, translateFn?: (key: string) => string): string {
   // Build address from shipping fields (excluding zip code and country)
   const parts: string[] = [];
 
@@ -13,16 +15,16 @@ export function getProjectAddress(project: Project): string {
     return parts.join(', ');
   }
 
-  return 'No location specified';
+  return translateFn ? translateFn('sharedComponents.common.noLocationSpecified') : 'No location specified';
 }
 
 // Format date using browser's locale settings
-export function formatDateShortMonth(date: string | Date | null | undefined): string {
+export function formatDateShortMonth(date: string | Date | null | undefined, translateFn?: (key: string) => string): string {
   return date
     ? new Intl.DateTimeFormat(navigator.language, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
       }).format(new Date(date))
-    : 'N/A';
+    : translateFn ? translateFn('sharedComponents.common.na') : 'N/A';
 }
