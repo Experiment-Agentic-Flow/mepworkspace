@@ -15,8 +15,8 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   imports: [CommonModule, DxDropDownButtonModule, TypicalSelectionBaseComponent],
 })
 export class TypicalDropdownComponent {
-  private typicalsService = inject(TypicalsService);
-  private typicalsApiService = inject(TypicalsApi);
+  private readonly typicalsService = inject(TypicalsService);
+  private readonly typicalsApiService = inject(TypicalsApi);
 
   @ViewChild(DxDropDownButtonComponent, { static: false })
   dropDownButton: DxDropDownButtonComponent;
