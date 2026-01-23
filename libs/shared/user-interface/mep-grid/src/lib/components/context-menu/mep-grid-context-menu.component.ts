@@ -37,7 +37,6 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly renderer = inject(Renderer2);
-  private openSubmenuId: string | null = null;
 
   ngAfterViewInit(): void {
     this.loadCustomComponents();
@@ -70,10 +69,6 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
     const { submenuParent, submenu } = submenuElements;
     this.openSubmenu(submenuParent, submenu);
-  }
-
-  isSubmenuOpen(menuId: string): boolean {
-    return this.openSubmenuId === menuId;
   }
 
   private findSubmenuElements(event: MouseEvent): { submenuParent: HTMLElement; submenu: HTMLElement } | null {
@@ -116,9 +111,6 @@ export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy 
 
   private activateSubmenu(parent: HTMLElement): void {
     this.renderer.addClass(parent, 'submenu-open');
-
-    const anchor = parent.querySelector('a');
-    this.openSubmenuId = anchor?.id || null;
   }
 
   private positionSubmenu(parentElement: HTMLElement, submenuElement: HTMLElement): void {

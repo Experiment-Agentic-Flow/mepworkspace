@@ -34,9 +34,6 @@
     <a
       id="{{ menu.id }}"
       role="menuitem"
-      [attr.aria-haspopup]="'menu'"
-      [attr.aria-expanded]="isSubmenuOpen(menu.id)"
-      [attr.aria-controls]="'submenu-' + menu.id"
       (click)="onParentMenuItemClicked($event, menu)"
       (mouseenter)="onParentMenuHover($event)"
     >
