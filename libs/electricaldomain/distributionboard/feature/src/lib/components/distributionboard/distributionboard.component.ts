@@ -35,7 +35,7 @@ defineCustomElements();
     UiconfigDirective,
   ],
   templateUrl: './distributionboard.component.html',
-  styleUrls: ['./distributionboard.component.scss'],
+  styleUrls: ['../../../../../../common/styles/common.styles.scss','./distributionboard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
@@ -120,7 +120,7 @@ export class DistributionBoardComponent {
 
     this.saveService.emitSaveProtectionEvent();
   }
-  
+
   onMouseOverApply() {
     this.applyService.mouseOverApplyState = true;
   }
