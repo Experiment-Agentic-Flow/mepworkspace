@@ -15,7 +15,7 @@
       display: flex;
       right: 0;
       top: 0;
-      width: 63%;
+      width: 70%;
       gap: 6px;
     }
   }
@@ -97,8 +97,7 @@
 :host ::ng-deep .dx-searchbox {
   top: 0;
   z-index: 1000;
-  width: 37%;
-  max-width: 37%;
+  width: 30%;
   background-color: var(--neutral-white, #fff);
 }
 
