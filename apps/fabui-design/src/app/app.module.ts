@@ -1,7 +1,8 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
+import { of } from 'rxjs';
 import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
@@ -30,7 +31,7 @@ import {
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { provideTransloco, TranslocoLoader, TranslocoModule, Translation } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -48,13 +49,20 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
-import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import {
   ASSEMBLY_FEATURE_KEY,
   assemblyReducer,
   initialAssemblyState,
   AssemblyEffects
 } from '@hcworkspace/fabui-design/shared/data-access';
+
+// Minimal loader for shared libraries that require Transloco
+@Injectable({ providedIn: 'root' })
+class EmptyTranslocoLoader implements TranslocoLoader {
+  getTranslation() {
+    return of({} as Translation);
+  }
+}
 
 @NgModule({
   declarations: [AppComponent],
@@ -77,7 +85,7 @@ import {
     EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, ProjectsEffects, AssemblyEffects]),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
-    TranslocoModule,
+    TranslocoModule, // Required by shared libraries
     TranslocoLocaleModule,
     FabuiLayoutComponent, // FAB UI-specific layout
     ConnectionInterruptedComponent, // Network connection status
@@ -92,9 +100,16 @@ import {
       useExisting: NavigationStateService,
     },
     { provide: ProjectsConfig, useValue: projectsConfig },
+    // Minimal Transloco config required by shared libraries (navigation, legacy-ui)
     provideTransloco({
-      config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader,
+      config: {
+        availableLangs: ['en'],
+        defaultLang: 'en',
+        fallbackLang: 'en',
+        reRenderOnLangChange: false,
+        prodMode: true,
+      },
+      loader: EmptyTranslocoLoader,
     }),
     provideTranslocoLocale(),
   ],

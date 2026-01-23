@@ -19,8 +19,8 @@
     <div class="page-header">
       <div class="header-content">
         <div>
-          <h1>{{ 'projects.title' | transloco }}</h1>
-          <p class="subtitle">{{ 'projects.subtitle' | transloco }}</p>
+          <h1>Projects</h1>
+          <p class="subtitle">Manage your fabrication projects and track progress</p>
         </div>
         <div class="header-actions">
           @if (showAdvancedModal) {
@@ -32,7 +32,7 @@
               variant="fill"
               (buttonClick)="openCreateModal()">
               <i class="modus-icons button-icon">add</i>
-              <span class="button-text">{{ 'projects.newProject' | transloco }}</span>
+              <span class="button-text">New Project</span>
             </modus-wc-button>
           } @else {
             <!-- Simple "Create Project" button (fallback) -->
@@ -74,7 +74,7 @@
               </div>
               <div class="stat-content">
                 <div class="stat-value">{{ activeProjectsCount }}</div>
-                <div class="stat-label">{{ 'projects.activeProjects' | transloco }}</div>
+                <div class="stat-label">Active Projects</div>
               </div>
             </div>
           </div>
@@ -86,7 +86,7 @@
               </div>
               <div class="stat-content">
                 <div class="stat-value">{{ totalProjects() * 12 }}</div>
-                <div class="stat-label">{{ 'projects.totalAssemblies' | transloco }}</div>
+                <div class="stat-label">Total Assemblies</div>
               </div>
             </div>
           </div>
@@ -98,7 +98,7 @@
               </div>
               <div class="stat-content">
                 <div class="stat-value">{{ averageCompletion }}%</div>
-                <div class="stat-label">{{ 'projects.avgCompletion' | transloco }}</div>
+                <div class="stat-label">Avg. Completion</div>
               </div>
             </div>
           </div>
@@ -373,8 +373,8 @@
 <!-- Create Project Modal - Custom Modus-style Modal -->
 <fabui-modal
   [visible]="showCreateModal()"
-  title="{{ 'projects.createNewProject' | transloco }}"
-  subtitle="{{ 'projects.createNewProjectSubtitle' | transloco }}"
+  title="Create New Project"
+  subtitle="Add a new fabrication project to your workspace"
   width="900px"
   (closed)="closeCreateModal()"
   [closeOnBackdropClick]="false">
@@ -387,14 +387,14 @@
           class="tab-button"
           [class.active]="activeTab() === 'quick'"
           (click)="switchTab('quick')">
-          {{ 'projects.quickCreate' | transloco }}
+          Quick Create
         </button>
         <button
           [disabled]="!this.dataAccessFacade.sandboxMode()"
           class="tab-button"
           [class.active]="activeTab() === 'advanced'"
           (click)="switchTab('advanced')">
-          {{ 'projects.advanced' | transloco }} Settings
+          Advanced Settings
         </button>
       </div>
 

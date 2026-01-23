@@ -22,7 +22,6 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { getProjectAddress } from '@hcworkspace/fabui-design/shared/util';
-import { TranslocoModule } from '@jsverse/transloco';
 import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
@@ -45,7 +44,6 @@ interface SelectOption {
   standalone: true,
   imports: [
     CommonModule,
-    TranslocoModule,
     ModalComponent,
     CardComponent,
     ProjectsFilterComponent,

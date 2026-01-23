@@ -10,7 +10,6 @@ import {
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
@@ -48,7 +47,6 @@ interface SavedContact {
   standalone: true,
   imports: [
     CommonModule,
-    TranslocoModule,
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
     ModusWcSelectComponent,
