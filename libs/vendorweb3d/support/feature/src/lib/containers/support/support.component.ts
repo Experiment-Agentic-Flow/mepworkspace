@@ -72,9 +72,9 @@ export class SupportComponent implements OnInit {
     });
   }
 
-  findProductSuggestions(searchQuery: string): void {
-    this.searchFacade.loadProductSuggestions(searchQuery.trim());
-  }
+  //findProductSuggestions(searchQuery: string): void {
+    //this.searchFacade.loadProductSuggestions(searchQuery.trim());
+  //}
 
   handleSuggestions(event: { suggestion: string }): void {
     this.startSearchProcess(event.suggestion);
