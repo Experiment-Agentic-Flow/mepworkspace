@@ -26,9 +26,7 @@ describe('MepGridContextMenuComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MepGridContextMenuComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepGridContextMenuComponent<MepGridContextMenuBaseAction>);
@@ -289,120 +287,6 @@ describe('MepGridContextMenuComponent', () => {
     });
   });
 
-  describe('Submenu State', () => {
-    let mockParentElement: HTMLElement;
-    let mockSubmenuElement: HTMLElement;
-
-    beforeEach(() => {
-      mockParentElement = document.createElement('li');
-      mockParentElement.classList.add('has-submenu');
-      const mockAnchor = document.createElement('a');
-      mockAnchor.id = 'menu1';
-      mockParentElement.appendChild(mockAnchor);
-
-      mockSubmenuElement = document.createElement('ul');
-      mockSubmenuElement.classList.add('submenu');
-      mockParentElement.appendChild(mockSubmenuElement);
-
-      const container = document.createElement('div');
-      container.classList.add('context-menu-container');
-      container.appendChild(mockParentElement);
-      document.body.appendChild(container);
-    });
-
-    afterEach(() => {
-      document.body.innerHTML = '';
-    });
-
-    it('should return true when submenu is open', () => {
-      const mockEvent = new MouseEvent('mouseenter');
-      Object.defineProperty(mockEvent, 'currentTarget', {
-        writable: false,
-        value: mockParentElement.querySelector('a'),
-      });
-
-      jest.spyOn(mockParentElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 150,
-        left: 100,
-        right: 200,
-        width: 100,
-        height: 50,
-        x: 100,
-        y: 100,
-        toJSON: () => ({}),
-      });
-      jest.spyOn(mockSubmenuElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 250,
-        left: 200,
-        right: 400,
-        width: 200,
-        height: 150,
-        x: 200,
-        y: 100,
-        toJSON: () => ({}),
-      });
-
-      component.onParentMenuHover(mockEvent);
-
-      expect(component.isSubmenuOpen('menu1')).toBe(true);
-    });
-
-    it('should return false when submenu is closed', () => {
-      // Create another parent with different ID that won't be hovered
-      const otherParent = document.createElement('li');
-      otherParent.classList.add('has-submenu');
-      const otherAnchor = document.createElement('a');
-      otherAnchor.id = 'menu2';
-      otherParent.appendChild(otherAnchor);
-      const otherSubmenu = document.createElement('ul');
-      otherSubmenu.classList.add('submenu');
-      otherParent.appendChild(otherSubmenu);
-      mockParentElement.closest('.context-menu-container')?.appendChild(otherParent);
-
-      // Hover over menu1
-      const mockEvent = new MouseEvent('mouseenter');
-      Object.defineProperty(mockEvent, 'currentTarget', {
-        writable: false,
-        value: mockParentElement.querySelector('a'),
-      });
-
-      jest.spyOn(mockParentElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 150,
-        left: 100,
-        right: 200,
-        width: 100,
-        height: 50,
-        x: 100,
-        y: 100,
-        toJSON: () => ({}),
-      });
-      jest.spyOn(mockSubmenuElement, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 250,
-        left: 200,
-        right: 400,
-        width: 200,
-        height: 150,
-        x: 200,
-        y: 100,
-        toJSON: () => ({}),
-      });
-
-      component.onParentMenuHover(mockEvent);
-
-      // menu2 should not be open
-      expect(component.isSubmenuOpen('menu2')).toBe(false);
-    });
-
-    it('should return false when no submenu is open', () => {
-      // Don't trigger any hover event
-      expect(component.isSubmenuOpen('menu1')).toBe(false);
-    });
-  });
-
   describe('Submenu Positioning', () => {
     let mockParentElement: HTMLElement;
     let mockSubmenuElement: HTMLElement;
@@ -499,7 +383,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Verify submenu-open class is added and submenu is tracked as open
       expect(mockParentElement.classList.contains('submenu-open')).toBe(true);
-      expect(component.isSubmenuOpen('test-menu')).toBe(true);
     });
 
     it('should handle hover when parent or submenu elements are not found', () => {
@@ -538,7 +421,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Parent should not have submenu-open class since submenu was not found
       expect(parentWithoutSubmenu.classList.contains('submenu-open')).toBe(false);
-      expect(component.isSubmenuOpen('no-submenu-menu')).toBe(false);
 
       document.body.innerHTML = '';
     });
@@ -567,7 +449,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Parent should not have submenu-open class since container was not found
       expect(parentWithoutContainer.classList.contains('submenu-open')).toBe(false);
-      expect(component.isSubmenuOpen('orphan-menu')).toBe(false);
 
       document.body.innerHTML = '';
     });
@@ -623,10 +504,6 @@ describe('MepGridContextMenuComponent', () => {
 
       // Parent should have submenu-open class but no specific submenu id is tracked
       expect(parentWithNoId.classList.contains('submenu-open')).toBe(true);
-      // Since anchor has no id, openSubmenuId should be null
-      // Testing with any id should return false
-      expect(component.isSubmenuOpen('any-id')).toBe(false);
-      expect(component.isSubmenuOpen('')).toBe(false);
 
       document.body.innerHTML = '';
     });

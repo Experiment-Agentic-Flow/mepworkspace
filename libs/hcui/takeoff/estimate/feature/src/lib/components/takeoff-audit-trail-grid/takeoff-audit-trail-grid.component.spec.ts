@@ -343,7 +343,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
             updateUserSettings: jest.fn(),
           },
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -398,6 +398,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.ngOnDestroy();
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
+    });
+
+    it('should destroy context menu component ref if it exists', () => {
+      initComponent();
+
+      const mockContextMenuRef = {
+        destroy: jest.fn(),
+      } as any;
+      component['contextMenuComponentRef'] = mockContextMenuRef;
+
+      component.ngOnDestroy();
+
+      expect(mockContextMenuRef.destroy).toHaveBeenCalled();
+    });
+
+    it('should not throw error when context menu component ref does not exist', () => {
+      initComponent();
+
+      component['contextMenuComponentRef'] = undefined;
+
+      expect(() => component.ngOnDestroy()).not.toThrow();
     });
   });
 
