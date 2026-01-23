@@ -10,4 +10,6 @@ export class GainsightUser {
   BrowserLanguage: string;
   isElectricalUser: boolean = true; // The field is not dependent on the industry anymore, might be retired/refactored in the future
   isMechanicalUser: boolean = true; // The field is not dependent on the industry anymore, might be retired/refactored in the future
+  clientAppName: string;
+  clientAppVersion: string;
 }
