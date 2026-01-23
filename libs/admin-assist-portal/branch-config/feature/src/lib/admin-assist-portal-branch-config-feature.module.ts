@@ -5,6 +5,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { BranchConfigComponent } from './containers/branch-config.component';
+import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 
 export const branchConfigFeatureRoutes: Routes = [
   {
@@ -18,6 +19,7 @@ export const branchConfigFeatureRoutes: Routes = [
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
+    AdminAssistPortalSharedFeatureModule,
     RouterModule.forChild(branchConfigFeatureRoutes)
   ],
   declarations: [BranchConfigComponent],
