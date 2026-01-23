@@ -2,11 +2,20 @@ import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, PLATF
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
 import { PortalModule } from '@angular/cdk/portal';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'fabui-modal',
   standalone: true,
-  imports: [CommonModule, PortalModule],
+  imports: [CommonModule, PortalModule, TranslocoModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss']
 })

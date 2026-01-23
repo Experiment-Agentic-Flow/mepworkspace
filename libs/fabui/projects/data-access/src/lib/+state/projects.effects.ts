@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as ProjectsActions from './projects.actions';
@@ -38,7 +39,7 @@ export class ProjectsEffects {
       mergeMap((action) =>
         this.projectsService.createProject(action.project).pipe(
           map((project) => {
-            this.mepToastService.success('Project created successfully');
+            this.mepToastService.success(this.translocoService.translate('projects-data-access.success.projectCreated'));
             return ProjectsActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
@@ -59,7 +60,7 @@ export class ProjectsEffects {
         const projectClone = { ...action.project };
         return this.projectsService.deleteProject(action.project).pipe(
           map((_) => {
-            this.mepToastService.success('Project deleted successfully');
+            this.mepToastService.success(this.translocoService.translate('projects-data-access.success.projectDeleted'));
             return ProjectsActions.deleteProjectSuccess({ project: projectClone });
           }),
           catchError((error) => {
@@ -76,6 +77,7 @@ export class ProjectsEffects {
   constructor(
     private actions$: Actions,
     private projectsService: ProjectsService,
-    private mepToastService: MepToastService
+    private mepToastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 }

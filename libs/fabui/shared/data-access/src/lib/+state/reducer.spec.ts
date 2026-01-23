@@ -57,18 +57,18 @@ describe('DataAccessReducer', () => {
 
   describe('getPicklists actions', () => {
     const mockPicklists = [
-      { listName: 'LocationRegion', list: [{ key: 'NA', value: 'North America' }] },
-      { listName: 'ProjectType', list: [{ key: 'RES', value: 'Residential' }] },
-      { listName: 'ProjectSortOption', list: [{ key: 'NAME', value: 'Name' }] },
-      { listName: 'BuildingType', list: [{ key: 'COMM', value: 'Commercial' }] },
-      { listName: 'MaterialOption', list: [{ key: 'STEEL', value: 'Steel' }] },
-      { listName: 'MaterialType', list: [{ key: 'PIPE', value: 'Pipe' }] },
-      { listName: 'Country', list: [{ key: 'US', value: 'United States' }] },
-      { listName: 'ContractType', list: [{ key: 'FIXED', value: 'Fixed Price' }] },
+      { listName: 'locationRegion', list: [{ key: 'NA', value: 'North America' }] },
+      { listName: 'projectType', list: [{ key: 'RES', value: 'Residential' }] },
+      { listName: 'projectSortOption', list: [{ key: 'NAME', value: 'Name' }] },
+      { listName: 'buildingType', list: [{ key: 'COMM', value: 'Commercial' }] },
+      { listName: 'materialOption', list: [{ key: 'STEEL', value: 'Steel' }] },
+      { listName: 'materialType', list: [{ key: 'PIPE', value: 'Pipe' }] },
+      { listName: 'country', list: [{ key: 'US', value: 'United States' }] },
+      { listName: 'contractType', list: [{ key: 'FIXED', value: 'Fixed Price' }] },
     ];
 
     it('should set loading to true on getPicklists', () => {
-      const action = DataAccessActions.getPicklists();
+      const action = DataAccessActions.getPicklists({ listNames: ['locationRegion', 'projectType'] });
       const result = dataAccessReducer(initialState, action);
 
       expect(result.loading).toBe(true);
@@ -97,8 +97,8 @@ describe('DataAccessReducer', () => {
 
     it('should handle getPicklistsSuccess with partial lists', () => {
       const partialPicklists = [
-        { listName: 'LocationRegion', list: [{ key: 'NA', value: 'North America' }] },
-        { listName: 'Country', list: [{ key: 'US', value: 'United States' }] },
+        { listName: 'locationRegion', list: [{ key: 'NA', value: 'North America' }] },
+        { listName: 'country', list: [{ key: 'US', value: 'United States' }] },
       ];
       const action = DataAccessActions.getPicklistsSuccess({ lists: partialPicklists });
       const result = dataAccessReducer(initialState, action);
@@ -159,7 +159,7 @@ describe('DataAccessReducer', () => {
 
   describe('getProjects actions', () => {
     it('should set loading to true on getProjects', () => {
-      const action = DataAccessActions.getProjects();
+      const action = DataAccessActions.getProjects({ page: 1, pageSize: 10 });
       const result = dataAccessReducer(initialState, action);
 
       expect(result.loading).toBe(true);
@@ -171,7 +171,12 @@ describe('DataAccessReducer', () => {
         ...initialState,
         loading: true,
       };
-      const action = DataAccessActions.getProjectsSuccess({ projects: mockProjects });
+      const action = DataAccessActions.getProjectsSuccess({
+        projects: mockProjects,
+        totalCount: 1,
+        totalActiveProjects: 1,
+        totalAvgCompletion: 50,
+      });
       const result = dataAccessReducer(loadingState, action);
 
       expect(result.projects).toEqual(mockProjects);
@@ -403,7 +408,12 @@ describe('DataAccessReducer', () => {
 
   describe('state immutability', () => {
     it('should not mutate the previous state', () => {
-      const action = DataAccessActions.getProjectsSuccess({ projects: mockProjects });
+      const action = DataAccessActions.getProjectsSuccess({
+        projects: mockProjects,
+        totalCount: 1,
+        totalActiveProjects: 1,
+        totalAvgCompletion: 50,
+      });
       const result = dataAccessReducer(initialState, action);
 
       expect(result).not.toBe(initialState);

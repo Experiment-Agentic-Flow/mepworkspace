@@ -28,7 +28,14 @@ describe('CellValidationComponent', () => {
     quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
     spyOnAllFunctions(quantityTakeoffGridsNewRowManagementService);
     drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing: signal({ id: 'drawing-123', connectFileId: 'file-456', name: 'Sample Drawing' } as Drawing),
+      selectedDrawing: signal({ 
+        id: 'drawing-123', 
+        connectFileId: 'file-456', 
+        name: 'Sample Drawing',
+        scale: {
+          id: 'scale-456',
+        } as Scale
+      } as Drawing),
     });
 
     await TestBed.configureTestingModule({
@@ -117,6 +124,46 @@ describe('CellValidationComponent', () => {
 
       // Assert
       expect(result).toBe(true);
+    });
+
+    it('should return true when drawing has valid scale', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
+      };
+
+      // Act
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false when drawing has no scale', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
+      };
+      
+      // Update only scale property while preserving existing properties
+      drawingsApi.selectedDrawing.set({ 
+        ...drawingsApi.selectedDrawing(),
+        scale: null
+      } as Drawing);
+
+      // Act
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
     });
 
     it('should return false when drawing is not selected', () => {

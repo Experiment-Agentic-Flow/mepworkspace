@@ -22,6 +22,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
 export class ProductListItemComponent implements OnChanges {
   @Input() item: ProductDetails;
   @Input() hasExtendedAccess: boolean;
+  @Input() isAuthenticatedWithTIDButNoLicense: boolean;
   @Input() selected = false;
   @Input() isMaxSelectionReached: boolean;
   @Input() toggleTreeView: boolean;
@@ -55,9 +56,11 @@ export class ProductListItemComponent implements OnChanges {
 
   handleProductClick(event: MouseEvent, product: ProductDetails) {
     event.stopPropagation();
-    if (this.isDisabled || !this.hasExtendedAccess || (!event.shiftKey && !event.ctrlKey)) {
-      this.productClicked.emit(product);
-    } else {
+    const hasAnyAccess = this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense;
+     
+    if (this.isDisabled || !hasAnyAccess || (!event.shiftKey && !event.ctrlKey)) {
+    this.productClicked.emit(product);
+  } else {
       const eventParam = { product, isShiftPressed: event.shiftKey };
 
       if (!this.selected) {
