@@ -3,8 +3,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
-import { filter, Subject, takeUntil } from 'rxjs';
-import { CompanyDetail, SpinnerService } from '@hcworkspace/admin-assist-portal/app';
+import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
+import { CompanyDetail } from '@hcworkspace/admin-assist-portal/app';
 import { StatusEnum } from 'libs/admin-assist-portal/branch-search/feature/src/lib/enums/status.enum';
 import { AddressFormatPipe } from 'libs/admin-assist-portal/branch-search/feature/src/lib/pipes/address-format.pipe';
 
@@ -23,7 +23,6 @@ export class BranchConfigComponent implements OnInit {
 
   constructor(
     private stateService: StateService,
-    private spinnerService: SpinnerService,
     private activatedRoute: ActivatedRoute,
     private translocoService: TranslocoService
   ) {}
@@ -31,16 +30,17 @@ export class BranchConfigComponent implements OnInit {
   ngOnInit() {
     this.setupBreadcrumbs();
 
-    this.activatedRoute.params.subscribe((params) => {
-      let companyId = params['id'];
-
-      //this.spinnerService.showSpinner(true);
-      this.stateService.getCompanyDetail(companyId);
-
-      this.stateService.companyDetail$.pipe(takeUntil(this.unsubscribe$), filter(companyDetail => !!companyDetail)).subscribe((companyDetail) => {
-        this.companyDetail = companyDetail;
-        //this.spinnerService.showSpinner(false);
-      });
+    this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
+      tap(() => this.stateService[1].showSpinner()),
+      switchMap((params) => {
+        const companyId = params['id'];
+        this.stateService[0].getCompanyDetail(companyId)
+        
+        return this.stateService[0].companyDetail$.pipe(skip(1), filter(data => !!data));
+      })
+    ).subscribe((companyDetail) => {
+      this.companyDetail = companyDetail;
+      this.stateService[1].hideSpinner();
     });
   }
 

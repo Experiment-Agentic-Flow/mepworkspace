@@ -30,18 +30,18 @@ import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-or
 import { AppEndpointModule } from "./app-endpoint.module";
 import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
 import * as adminReducer from './+state/admin-assist/admin-assist.reducer';
+import * as spinnerReducer from './+state/spinner/spinner.reducer';
 import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
 import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
 import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
 import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
 import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 import { BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
-import { SpinnerService } from "./services/spinner.service";
+import { SpinnerStateService } from "./module-services/spinner-state.service";
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
-    SpinnerService,
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
@@ -78,7 +78,13 @@ import { SpinnerService } from "./services/spinner.service";
     },
     {
       provide: BranchConfigStateServiceInterface,
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistStateService,
+      multi: true 
+    },
+    {
+      provide: BranchConfigStateServiceInterface,
+      useExisting: SpinnerStateService,
+      multi: true 
     }
   ],
   imports: [
@@ -99,6 +105,7 @@ import { SpinnerService } from "./services/spinner.service";
     }),
     StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
     StoreModule.forFeature(adminReducer.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
+    StoreModule.forFeature(spinnerReducer.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
