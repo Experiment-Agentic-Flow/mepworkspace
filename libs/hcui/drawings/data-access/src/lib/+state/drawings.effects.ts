@@ -4,8 +4,8 @@ import { map, withLatestFrom, switchMap } from 'rxjs/operators';
 import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { handleScaleChangeRequested } from './drawings.actions';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { SplitWindowDrawingApi, SplitWindowDrawingCommands } from '@hcworkspace/hcui/takeoff/split-window/api';
-import { of } from 'rxjs';
+import { SplitWindowDrawingApi} from '@hcworkspace/hcui/takeoff/split-window/api';
+import { EMPTY, of } from 'rxjs';
 
 @Injectable()
 export class DrawingsEffects {
@@ -20,14 +20,7 @@ export class DrawingsEffects {
       withLatestFrom(this.splitWindowDrawingApi.isPrimaryDrawingDetached$),
       switchMap(([action, isDetached]) => {
         if (isDetached) {
-          return of(
-            SplitWindowDrawingCommands.updateTakeoffByScaleChange({
-              estimateId: action.estimateId,
-              scale: action.newScale,
-              drawingId: action.drawingId,
-              scaleMultiplier: action.scaleMultiplier,
-            })
-          );
+          return EMPTY;
         } else {
           return of(
             TakeoffOrchestratorCommands.updateTakeoffByScaleChange({

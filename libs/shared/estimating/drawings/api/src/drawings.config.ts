@@ -1,14 +1,10 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
-export interface DrawingsConfig {
-  handleScaleChange?: (newScale: Scale, drawingId: string, estimateId: string, scaleMultiplier: number) => void;
-  /**
-   * Determines whether a spinner should be shown during scale change operations.
-   * Default is false. Applications can set this to true if they need spinner behavior.
-   */
-  showSpinnerDuringScaleChange?: boolean;
-}
+/**
+ * Marker interface to indicate the HCUI application context.
+ * Presence of this configuration indicates the code is running within HCUI.
+ */
+export interface DrawingsConfig {}
 
 const DRAWINGS_CONFIG = new InjectionToken<DrawingsConfig>('DRAWINGS_CONFIG');
 
@@ -25,14 +21,10 @@ export function provideDrawingsConfig(configFactory: () => DrawingsConfig) {
 export class DrawingsConfigService {
   constructor(@Optional() @Inject(DRAWINGS_CONFIG) private config?: DrawingsConfig) {}
 
-  get handleScaleChange() {
-    return this.config?.handleScaleChange
-      ? (newScale: Scale, drawingId: string, estimateId: string, scaleMultiplier: number) =>
-          this.config.handleScaleChange!(newScale, drawingId, estimateId, scaleMultiplier)
-      : undefined;
-  }
-
-  get showSpinnerDuringScaleChange(): boolean {
-    return this.config?.showSpinnerDuringScaleChange ?? false;
+  /**
+   * Returns true if running in HCUI application context (config is provided).
+   */
+  get isHcuiContext(): boolean {
+    return this.config !== null && this.config !== undefined;
   }
 }

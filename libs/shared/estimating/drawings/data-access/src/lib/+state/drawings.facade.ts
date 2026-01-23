@@ -186,7 +186,7 @@ export class DrawingsFacade {
   unmanagedActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveAndInactiveDrawings);
 
   get showSpinnerDuringScaleChange(): boolean {
-    return this.drawingsConfigService.showSpinnerDuringScaleChange;
+    return this.drawingsConfigService.isHcuiContext;
   }
 
   /** Upload drawing files for conversion via Trimble.Conversion */
