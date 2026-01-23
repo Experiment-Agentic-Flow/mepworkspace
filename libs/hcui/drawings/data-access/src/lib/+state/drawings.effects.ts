@@ -11,29 +11,7 @@ import { EMPTY, of } from 'rxjs';
 export class DrawingsEffects {
   constructor(
     private actions$: Actions,
-    private splitWindowDrawingApi: SplitWindowDrawingApi
   ) {}
-
-  handleScaleChangeRequested$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(handleScaleChangeRequested),
-      withLatestFrom(this.splitWindowDrawingApi.isPrimaryDrawingDetached$),
-      switchMap(([action, isDetached]) => {
-        if (isDetached) {
-          return EMPTY;
-        } else {
-          return of(
-            TakeoffOrchestratorCommands.updateTakeoffByScaleChange({
-              estimateId: action.estimateId,
-              newScale: action.newScale,
-              drawingId: action.drawingId,
-              scaleMultiplierRatio: action.scaleMultiplier,
-            })
-          );
-        }
-      })
-    )
-  );
 
   scaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(

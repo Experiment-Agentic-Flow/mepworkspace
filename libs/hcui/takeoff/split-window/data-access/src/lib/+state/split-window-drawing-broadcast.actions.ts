@@ -6,6 +6,7 @@ import {
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
@@ -199,6 +200,11 @@ export const broadcastEditTypicalSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
+export const broadcastScaleChangeInProgress = createAction(
+  '[Split Window Drawing Broadcast] Scale Change In Progress',
+  props<{ newScale: Scale; drawing: Drawing; scaleMultiplierRatio: number }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -238,4 +244,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffSuccess,
   broadcastCommitGraphicalTakeoff,
   broadcastEditTypicalSuccess,
+  broadcastScaleChangeInProgress
 };
