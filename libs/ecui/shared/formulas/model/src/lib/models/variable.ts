@@ -10,7 +10,7 @@ export enum RoundingOption {
 
 export class Variable {
     static constraints = {
-        name: { maxLength: 300 },
+        name: { maxLength: 100 },
         value: { maxLength: 15 }
     };
     

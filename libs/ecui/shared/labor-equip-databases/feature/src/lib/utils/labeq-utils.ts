@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { forkJoin, Observable, of } from "rxjs";
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradeService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradeService, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { CrewService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { DatabaseService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { RateTableService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -17,11 +17,18 @@ export class LabEqDataLoader {
   } 
 
   loadAll(): Observable<LabEqAllData> {
-    const databases = this.labEqDatabaseService.getRateTableDbs();
-    const trades = this.labEqTradeService.getAllTrades();
-    const crews = this.labEqCrewService.getAllCrews();
-    const rateTables = this.labEqRateTableService.getAllRateTables();
-    const rateTableMembers = this.labEqRateTableService.getAllRateTableMembers();
+    // const databases = this.labEqDatabaseService.getRateTableDbs();
+    // const trades = this.labEqTradeService.getAllTrades();
+    // const crews = this.labEqCrewService.getAllCrews();
+    // const rateTables = this.labEqRateTableService.getAllRateTables();
+    // const rateTableMembers = this.labEqRateTableService.getAllRateTableMembers();
+
+
+    const databases = of(MockLabEqDbDto.getMockDbs());
+    const trades = of(MockLabEqTradeDto.getMockTrades());
+    const crews = of(MockLabEqCrewDto.getMockCrews());
+    const rateTables = of(MockLabEqRateTableDto.getMockRateTables());
+    const rateTableMembers = of(MockLabEqRateTableMemberDto.getMockRateTableMembers());
 
     return forkJoin({ 
       databases: databases,

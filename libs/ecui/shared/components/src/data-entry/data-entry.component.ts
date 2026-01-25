@@ -15,7 +15,6 @@ export class DataEntryComponent {
     @Input() logic: DataEntryLogic;
     @Input() isCssMedium = true;
     @Input() isLocked = false;
-    @Input() textColor = "";
     @Input() dataTestField = "";
     @Input() backgroundColor = "";
     @Output() onFocusEvent = new EventEmitter();    

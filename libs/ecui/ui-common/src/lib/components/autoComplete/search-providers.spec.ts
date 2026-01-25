@@ -1,5 +1,7 @@
 import { 
-  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType} from "./search-providers"
+  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType,
+  CodeNumberAndNameSearchProvider,
+  CodeNumberAndNameSearchType} from "./search-providers"
 
 class TestEntity {
   id: string;
@@ -16,6 +18,12 @@ class UnitDto {
 class LabEqTradeDto {
   id: string;
   code: string;
+  name: string;
+}
+
+class VariableChoice {
+  order: number;
+  code: number;
   name: string;
 }
 
@@ -171,5 +179,51 @@ describe("CodeAndNameSearchProvider", () => {
     const ss = new SuggestionSelection();
     ss.suggestion = new CodeAndNameSearchType(trades[0], "CARP");
     expect(subject.getSelectedValue(ss)).toBe("CARP");
+  });
+});
+
+
+describe("CodeNumberAndNameSearchProvider", () => {
+  let subject: CodeNumberAndNameSearchProvider<{code: string, name: string}>;
+
+  beforeEach(() => subject = new CodeNumberAndNameSearchProvider());
+
+  it("Should init properly", () => {
+    expect(subject.canEdit).toBeTruthy();
+    expect(subject.hasItems).toBeFalsy();
+    expect(subject.suggestions.length).toBe(0);
+  });
+
+  it("can handle data", () => {
+    const choices: VariableChoice[] = [];
+    let choice1 = new VariableChoice();
+    choice1.name = "3000 PSI";
+    choice1.code = 3000;
+    choices.push(choice1);
+
+    let choice2 = new VariableChoice();
+    choice2.name = "4000 PSI";
+    choice2.code = 4000;
+    choices.push(choice2);
+
+    subject.setItems(choices);
+    subject.reloadSuggestions();
+
+    const existingChoiceText = subject.formatCodeAndName(4000, "4000 PSI");
+    const nonExistingChoiceText = subject.formatCodeAndName(4000, "4000 PSI");
+    expect(subject.hasItems).toBeTruthy();
+    expect(subject.suggest(existingChoiceText)).toBe(1);
+    expect(subject.suggest(nonExistingChoiceText)).toBe(0);
+
+    var c1 = subject.findItem("4000");
+    expect(c1.namedValue).toBe(choice2)
+    var c2 = subject.matchItem(existingChoiceText);
+    expect(c2.namedValue).toBe(choice2)
+    var c3 = subject.matchItemCode(4000);
+    expect(c3.namedValue).toBe(choice2)
+
+    const ss = new SuggestionSelection();
+    ss.suggestion = new CodeNumberAndNameSearchType(choices[0], "3000");
+    expect(subject.getSelectedValue(ss)).toBe("3,000");
   });
 });
