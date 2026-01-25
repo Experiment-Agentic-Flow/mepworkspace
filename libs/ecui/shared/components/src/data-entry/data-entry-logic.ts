@@ -20,7 +20,6 @@ export class DataEntryLogic {
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
-    textColor = "";
     noBorder = false;
     showPlaceHolders: boolean;
     placeHolder: string;

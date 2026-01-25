@@ -107,42 +107,77 @@
         </div>
       }
       <div #variableField id="variableField" class="col" [style.overflow]="heightOfVariablesList() == 'auto' ? 'hidden' : 'auto'" style="align-items: flex-start;" [style.height]="heightOfVariablesList()">
-        @for (item of variablesList; track item; let ix = $index)
+        @for (item of variablesList; track item.id; let ix = $index)
         {
         <div style="padding-top: 10px; height: auto">
           @if (!hideVariables)
           {
             <div class="row justify-content-between align-items-end mb-1">
               <div [ngClass]="(showLinkButtons || showShowLinkedButtons) ? 'col-9' : 'col-12'">
-                <text-input
-                  #variableInput
-                  [id]="item.id"
-                  [textInput]="item.textInputLogic"
-                  [includeMagicLabel]="true"
-                  [label]="item.variable.name"
-                  [alwaysShowLabel]="true"
-                  [placeHolder]="getVariablePlaceholder(item)"
-                  [isReadOnly]="getVariableIsReadonly(item)"
-                  [maxLength]=""
-                  [title]="item.toolTip"
-                  [isBubbleErrorToolTip]="true"
-                  [leftIcon]="getVariableAutoLinkIcon(item)"
-                  [leftIconFontSize]="20" 
-                  leftIconColor="#8C8B96" 
-                  [rightLabel]="true"
-                  [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
-                  [isRightLabelReadOnly]="true"
-                  [rightTextTitle]="item.variable.unit"
-                  rightTextSize="12px"
-                  [isCssMedium]="true"
-                  [restoreFocusOnError]="false"
-                  [isReadOnly]="item.linked"
-                  (focus)="onFocusVariable(item)"
-                  (inputTextChanged)="onEnteringVariableValue($event, item)"
-                  (editingComplete)="onChangeVariableValue(item)"
-                >
-                </text-input>
+                @if (item.hasChoices) 
+                {
+                  <auto-complete
+                    [id]="item.id"
+                    [searchProvider]="item.choicesSearchProvider"
+                    [textInput]="item.textInputLogic"
+                    [includeMagicLabel]="true"
+                    [label]="item.variable.name"
+                    [alwaysShowLabel]="true"
+                    placeHolder=""
+                    width="100%"
+                    menuWidth="100%"
+                    height="36px"
+                    inputDivHeight="37px"            
+                    [maxLength]=""
+                    [title]="item.toolTip"
+                    [isBubbleErrorToolTip]="true"
+                    [leftIcon]="item.linked ? 'link' : ''"
+                    [leftIconFontSize]="20" 
+                    [rightLabel]="true"
+                    [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
+                    [isRightLabelReadOnly]="true"
+                    [rightTextTitle]="item.variable.unit"
+                    rightTextSize="12px"
+                    [overrideCss]="true"                  
+                    [isReadOnly]="item.linked"
+                    (suggestionSelected)="onVariableChoiceSelected($event, item)"
+                    (suggestionEntered)="onVariableChoiceEntered(item)"
+                  >
+                  </auto-complete>
+                } 
+                @else 
+                {
+                  <text-input
+                    #variableInput
+                    [id]="item.id"
+                    [textInput]="item.textInputLogic"
+                    [includeMagicLabel]="true"
+                    [label]="item.variable.name"
+                    [alwaysShowLabel]="true"
+                    [placeHolder]="getVariablePlaceholder(item)"
+                    [isReadOnly]="getVariableIsReadonly(item)"
+                    [maxLength]=""
+                    [title]="item.toolTip"
+                    [isBubbleErrorToolTip]="true"
+                    [leftIcon]="getVariableAutoLinkIcon(item)"
+                    [leftIconFontSize]="20" 
+                    leftIconColor="#8C8B96" 
+                    [rightLabel]="true"
+                    [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
+                    [isRightLabelReadOnly]="true"
+                    [rightTextTitle]="item.variable.unit"
+                    rightTextSize="12px"
+                    [isCssMedium]="true"
+                    [restoreFocusOnError]="false"
+                    [isReadOnly]="item.linked"
+                    (focus)="onFocusVariable(item)"
+                    (inputTextChanged)="onEnteringVariableValue($event, item)"
+                    (editingComplete)="onChangeVariableValue(item)"
+                  >
+                  </text-input>
+                }
               </div>
+              
               @if (showVariableLinkButton(item))
               {
                 <div class="col ml-1">
