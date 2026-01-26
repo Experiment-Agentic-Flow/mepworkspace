@@ -431,7 +431,7 @@ export class LinkedMeasurementsService {
     }
 
     let failureReason: string = null;
-    if (measurementValue) {
+    if (!measurementValue) {
       failureReason = this.translocoService.translate('updateFromLinkedMeasurements.measurementUnitDoesntMatchPass') + ` ${unitTypeDisplayName}`;
     }
 
