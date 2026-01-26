@@ -35,12 +35,6 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$.pipe(map(() => undefined));
   unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$.pipe(map(() => undefined));
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
-  updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
-    ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
-    map((action) => ({
-      drawingId: action.updateInformation.drawingId,
-    }))
-  );
   updateTakeoffSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
     map((action) => ({ estimateLineItemIds: action.estimateLineItemIds }))
