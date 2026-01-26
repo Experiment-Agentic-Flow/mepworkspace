@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Security Analysis
-description: Template for PRD Security Analysis section (5. Security Analysis)
+name: Specs Section - Security Analysis
+description: Template for Specs Security Analysis section (5. Security Analysis)
 ---
 
 # 5. Security Analysis

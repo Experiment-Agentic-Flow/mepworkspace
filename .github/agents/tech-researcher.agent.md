@@ -4,9 +4,9 @@ description: Research the codebase and produce a Technical Context and implement
 tools: ['read/readFile', 'agent', 'search', 'nx-mcp-server/*']
 infer: true
 handoffs:
-  - label: Generate PRD
-    agent: PRD Writer
-    prompt: Create a formal PRD document from the requirement brief and technical context above.
+  - label: Generate Spec
+    agent: Specs Writer
+    prompt: Create a formal Spec document from the requirement brief and technical context above.
     send: false
 ---
 
@@ -16,7 +16,7 @@ Specialized mode for researching the codebase and planning technical implementat
 
 Focus Areas: Codebase exploration, dependency analysis, API design, schema design, feasibility check.
 
-Note: The Technical Context produced by this agent **MUST** be a comprehensive, implementation-ready specification (not a PRD) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns.
+Note: The Technical Context produced by this agent **MUST** be a comprehensive, implementation-ready specification (not the final Specs document) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns.
 
 ## Scope
 
@@ -104,7 +104,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 ## 8. Pre-Output Validation Gate
 
-**Purpose**: Ensure backend service documentation is accurate and complete before Technical Context is returned to PRD Writer.
+**Purpose**: Ensure backend service documentation is accurate and complete before Technical Context is returned to the Specs Writer.
 
 See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 

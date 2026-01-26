@@ -4,9 +4,9 @@ description: Produce focused Technical Context for a Spike/Research ticket
 tools: ['read/readFile', 'agent', 'search/fileSearch', 'search/listDirectory', 'search/textSearch', 'azure-mcp/search', 'nx-mcp-server/*']
 infer: true
 handoffs:
-  - label: Generate Spike PRD
-    agent: PRD Writer (Spike)
-    prompt: Create a Spike PRD using the experiments plan and Technical Context above.
+  - label: Generate Spike Spec
+    agent: Specs Writer (Spike)
+    prompt: Create a Spike Spec using the experiments plan and Technical Context above.
     send: false
 ---
 
@@ -36,7 +36,7 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 
 6. **Pre-Output Validation Gate (Spike Variant)**:
 
-**Purpose**: Ensure backend API contracts are documented for spike experiments before Technical Context is returned to PRD Writer.
+**Purpose**: Ensure backend API contracts are documented for spike experiments before Technical Context is returned to the Specs Writer.
 
 See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 
@@ -106,7 +106,7 @@ See `.github/agents/_shared/subagent-invocation-guide.md` for invocation best pr
 
 ## Output
 
-- Spike Research Doc skeleton suitable for PRD writer, including:
+- Spike Research Doc skeleton suitable for Specs writer, including:
 	- Experiments plan with timeboxed tasks
 	- Measurable success criteria
 	- **Backend Service Dependencies**:
@@ -147,7 +147,7 @@ See `.github/agents/_shared/subagent-invocation-guide.md` for invocation best pr
 
 ### Pre-Submission Verification
 
-Before returning Technical Context to PRD Writer (Spike), verify:
+Before returning Technical Context to the Specs Writer (Spike), verify:
 
 - [ ] Swagger validation explicitly mentioned (or marked "N/A")
 - [ ] "Backend Service Dependencies" section present with sample data
