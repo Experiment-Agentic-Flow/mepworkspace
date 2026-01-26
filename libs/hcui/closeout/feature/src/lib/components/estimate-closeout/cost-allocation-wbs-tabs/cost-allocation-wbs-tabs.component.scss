@@ -87,11 +87,17 @@
     }
   }
 
-  .dx-data-row td[aria-label*="Contains Takeoffs"] {
-    color: $col_green;
-    font-size: 1.2rem;
-    font-weight: bold;
+  .dx-data-row td[aria-label*="Contains Takeoffs"],
+  .dx-data-row td.contains-takeoffs-column {
     height: 32px;
+    line-height: 32px;
+    color: $col_green_dark;
+    font-size: 1.4rem;
+    font-weight: bold;
+
+    .dx-checkbox {
+      pointer-events: none;
+    }
   }
 
   .dx-checkbox-checked .dx-checkbox-icon {

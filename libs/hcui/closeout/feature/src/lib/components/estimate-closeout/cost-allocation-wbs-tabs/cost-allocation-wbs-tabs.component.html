@@ -16,14 +16,13 @@
   </dx-toolbar>
 
   <div class="tab-content">
-    @for (tab of tabs(); track tab.id) {
-      <div [id]="tab.id + 'Container'" [hidden]="activeTabId() !== tab.id" class="tab-panel">
-        <mep-grid
-          id="wbsCostAllocationGrid"
-          [gridOptions]="gridOptions"
-        >
-        </mep-grid>
-      </div>
-    }
+    <div class="tab-panel">
+      <mep-grid
+        id="wbsCostAllocationGrid"
+        [gridOptions]="gridOptions"
+        (onSelectionChanged)="onSelectionChanged($event)"
+      >
+      </mep-grid>
+    </div>
   </div>
 </div>
