@@ -1031,7 +1031,7 @@
             <div class="demo-group">
               <h3>Visibility Options</h3>
               <p>Configure which elements are visible in the navbar:</p>
-              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>navbarVisibility = {{ '{' }}
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>navbarVisibility = &#123;
   mainMenu: true,     // Hamburger menu button
   user: true,         // User profile menu
   apps: false,        // Apps grid button
@@ -1040,16 +1040,16 @@
   searchInput: false, // Inline search input
   help: true,         // Help button
   ai: false           // AI assistant button
-{{ '}' }}</code></pre>
+&#125;</code></pre>
             </div>
 
             <div class="demo-group">
               <h3>User Card Configuration</h3>
-              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>userCard = {{ '{' }}
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>userCard = &#123;
   name: 'John Doe',
   email: 'john.doe@example.com',
   avatarSrc: undefined // Optional avatar image URL
-{{ '}' }}</code></pre>
+&#125;</code></pre>
             </div>
 
             <div class="demo-group">
@@ -1136,7 +1136,7 @@
   (expandedChange)="onExpandedChange($event)"&gt;
   
   &lt;modus-wc-menu size="md"&gt;
-    @for (item of menuItems(); track item.id) {{ '{' }}
+    &#64;for (item of menuItems(); track item.id) &#123;
       &lt;modus-wc-menu-item
         [label]="item.label"
         [value]="item.id"
@@ -1144,7 +1144,7 @@
         (itemSelect)="onSelectMenu(item)"&gt;
         &lt;modus-wc-icon slot="start-icon" [name]="item.icon"&gt;&lt;/modus-wc-icon&gt;
       &lt;/modus-wc-menu-item&gt;
-    {{ '}' }}
+    &#125;
   &lt;/modus-wc-menu&gt;
   
 &lt;/modus-wc-side-navigation&gt;</code></pre>
