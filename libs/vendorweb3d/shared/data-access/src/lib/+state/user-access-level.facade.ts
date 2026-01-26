@@ -48,7 +48,7 @@ export class UserAccessLevelFacade {
       this.licenseFacade.licenseCheckedOut$,
     ]).pipe(
       map(([isAuthenticated, hasLicense]) => {
-        return isAuthenticated && !hasLicense && this.allowBasicAccessForUsersWithoutLicense;
+        return this.allowBasicAccessForUsersWithoutLicense && isAuthenticated && !hasLicense;
       })
     );
 
