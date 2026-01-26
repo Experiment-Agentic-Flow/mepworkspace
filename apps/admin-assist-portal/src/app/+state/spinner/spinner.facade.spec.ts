@@ -1,18 +1,13 @@
 import { TestBed } from "@angular/core/testing";
 import { Store } from "@ngrx/store";
-import { EMPTY, ReplaySubject } from "rxjs";
+import { EMPTY } from "rxjs";
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { AdminAssistFacade } from "./spinner.facade";
-import { provideMockActions } from "@ngrx/effects/testing";
+import { SpinnerFacade } from "./spinner.facade";
 import { HideSpinner, ShowSpinner } from "./spinner.actions";
 import { spinnerQuery } from "./spinner.selector";
 
-describe('SpinnerFacade', () => {
-  let actions$: ReplaySubject<any>;
-  
+describe('SpinnerFacade', () => {  
   beforeEach(() => {
-    actions$ = new ReplaySubject();
-
     const storeStub = {
       select: () => EMPTY,
       selectSignal: () => '',
@@ -20,7 +15,7 @@ describe('SpinnerFacade', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [AdminAssistFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
+      providers: [SpinnerFacade, { provide: Store, useValue: storeStub }],
     });
   });
 
@@ -28,7 +23,7 @@ describe('SpinnerFacade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-    const component = TestBed.inject(AdminAssistFacade);
+    const component = TestBed.inject(SpinnerFacade);
     component.showSpinner();
     getTestScheduler().flush();
 
@@ -39,7 +34,7 @@ describe('SpinnerFacade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-    const component = TestBed.inject(AdminAssistFacade);
+    const component = TestBed.inject(SpinnerFacade);
     component.hideSpinner();
     getTestScheduler().flush();
 
@@ -54,7 +49,7 @@ describe('SpinnerFacade', () => {
         selector === spinnerQuery.getShowSpinner ? hot('a', { a: true }) : hot('-')
       );
 
-    const component = TestBed.inject(AdminAssistFacade);
+    const component = TestBed.inject(SpinnerFacade);
     expect(component.showSpinner$).toBeObservable(hot('a', { a: true }));
   });
 });
