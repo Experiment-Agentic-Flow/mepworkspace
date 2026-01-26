@@ -22,7 +22,7 @@ export const getAiDesignationsSuccess = createAction(
   props<{ listName: string, scheduleId?: string, drawingId: string }>()
 );
 
-export const orchestrateGetAiDesignations = createAction(
+export const getAiDesignations = createAction(
   '[AI Designations] Get AI Designations',
   props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
