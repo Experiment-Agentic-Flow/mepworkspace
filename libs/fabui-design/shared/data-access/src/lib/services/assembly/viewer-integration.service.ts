@@ -74,10 +74,6 @@ export class ViewerIntegrationService {
   private setupViewerListeners(viewer: any): void {
     if (!viewer) return;
 
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-integration.service.ts:setupViewerListeners',message:'Setting up viewer listeners',data:{hasViewer:!!viewer,hasAddEventListener:typeof viewer?.addEventListener === 'function',viewerType:viewer?.constructor?.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H5-viewer-instance'})}).catch(()=>{});
-    // #endregion
-
     try {
       // Listen for selection changes - the viewer fires 'selection' event (not 'selectionChanged')
       viewer.addEventListener?.('selection', (event: any) => {
@@ -264,15 +260,8 @@ export class ViewerIntegrationService {
    * Handle selection change from viewer
    */
   private handleSelectionChange(event: any): void {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-integration.service.ts:handleSelectionChange',message:'Selection event received',data:{eventType:typeof event,hasDetail:!!event?.detail,selectedIds:event?.detail?.selectedIds || event?.selectedIds || [],eventKeys:Object.keys(event||{})},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H1-viewer-events'})}).catch(()=>{});
-    // #endregion
     try {
       const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
-      
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-integration.service.ts:handleSelectionChange',message:'Dispatching to facade',data:{selectedIdsCount:selectedIds.length,selectedIds:selectedIds.slice(0,5)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2-facade-dispatch'})}).catch(()=>{});
-      // #endregion
       
       // Update the assembly facade with selected element IDs
       this.assemblyFacade.setSelectedElements(selectedIds);

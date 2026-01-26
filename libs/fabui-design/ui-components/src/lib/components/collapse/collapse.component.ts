@@ -1,5 +1,5 @@
-import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit, inject, OnInit, OnDestroy, HostBinding } from '@angular/core';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 
 export interface CollapseOptions {
   title: string;
@@ -7,6 +7,17 @@ export interface CollapseOptions {
   icon?: string;
   iconAriaLabel?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
+}
+
+// Cache the Modus 2.0 detection result
+let _isModus2Mode: boolean | null = null;
+
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-collapse') !== undefined;
+  }
+  return _isModus2Mode;
 }
 
 /**
@@ -25,12 +36,23 @@ export interface CollapseOptions {
 @Component({
   selector: 'modus-wc-collapse',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgTemplateOutlet],
   templateUrl: './collapse.component.html',
   styleUrls: ['./collapse.component.scss']
 })
-export class ModusWcCollapseComponent implements AfterViewInit {
+export class ModusWcCollapseComponent implements AfterViewInit, OnInit, OnDestroy {
   @ViewChild('contentRef', { static: false }) contentRef!: ElementRef<HTMLDivElement>;
+  private elementRef = inject(ElementRef);
+  
+  // Modus 2.0 detection
+  get isModus2Mode(): boolean {
+    return checkModus2Mode();
+  }
+  
+  @HostBinding('class.modus2-mode')
+  get modus2ModeClass(): boolean {
+    return this.isModus2Mode;
+  }
   
   // Inputs matching Modus 2.0 API
   expanded = input<boolean>(false);
@@ -87,9 +109,70 @@ export class ModusWcCollapseComponent implements AfterViewInit {
     });
   }
   
+  // Forward properties to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      
+      // Forward simple attributes
+      if (this.expanded()) {
+        el.setAttribute('expanded', '');
+      } else {
+        el.removeAttribute('expanded');
+      }
+      
+      if (this.bordered()) {
+        el.setAttribute('bordered', '');
+      } else {
+        el.removeAttribute('bordered');
+      }
+      
+      if (this.collapseId()) {
+        el.setAttribute('collapse-id', this.collapseId());
+      }
+      
+      if (this.customClass()) {
+        el.setAttribute('custom-class', this.customClass());
+      }
+      
+      // Forward options as property (object can't be attribute)
+      const opts = this.options();
+      if (opts) {
+        el.options = opts;
+      }
+    }
+  });
+  
+  // Event listener for Modus 2.0 web component expandedChange event
+  private webComponentEventHandler = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const expanded = customEvent.detail?.expanded ?? false;
+    
+    // Update internal state
+    this.internalExpanded.set(expanded);
+    
+    // Forward to Angular output
+    this.expandedChange.emit(customEvent);
+  };
+  
+  ngOnInit(): void {
+    if (this.isModus2Mode) {
+      // Listen for native web component events
+      this.elementRef.nativeElement.addEventListener('expandedChange', this.webComponentEventHandler);
+    }
+  }
+  
   ngAfterViewInit(): void {
-    // Set initial expanded state
-    setTimeout(() => this.updateContentHeight(), 0);
+    // Set initial expanded state (only for Modusy mode)
+    if (!this.isModus2Mode) {
+      setTimeout(() => this.updateContentHeight(), 0);
+    }
+  }
+  
+  ngOnDestroy(): void {
+    if (this.isModus2Mode) {
+      this.elementRef.nativeElement.removeEventListener('expandedChange', this.webComponentEventHandler);
+    }
   }
   
   // Toggle expanded state

@@ -1,7 +1,17 @@
-import { Component, input, output, signal, computed, forwardRef, effect, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, effect, ElementRef, ViewChild, AfterViewInit, HostBinding, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { ComponentSize } from '../../interfaces/component-interfaces';
+
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-text-input') !== undefined;
+  }
+  return _isModus2Mode;
+}
 
 export interface InputFeedback {
   level: 'error' | 'info' | 'success' | 'warning';
@@ -11,6 +21,8 @@ export interface InputFeedback {
 /**
  * Custom Modus Text Input Component
  * Replicates Modus 2.0 text input functionality with ControlValueAccessor support
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough.
  * 
  * Usage:
  * ```html
@@ -43,6 +55,10 @@ export interface InputFeedback {
   ]
 })
 export class ModusWcTextInputComponent implements ControlValueAccessor, AfterViewInit {
+  private elementRef = inject(ElementRef);
+  
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
   // Inputs matching Modus 2.0 API
   value = input<string>('');
   placeholder = input<string>('');
@@ -70,6 +86,48 @@ export class ModusWcTextInputComponent implements ControlValueAccessor, AfterVie
   
   // Reference to the native input element
   @ViewChild('inputElement', { static: false }) inputElementRef?: ElementRef<HTMLInputElement>;
+  
+  @HostBinding('class.modus2-mode')
+  get modus2ModeClass(): boolean {
+    return this.isModus2Mode;
+  }
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      // Forward all inputs as properties on the host element
+      el.value = this.internalValue() || this.value();
+      el.placeholder = this.placeholder();
+      el.label = this.label();
+      el.size = this.size();
+      el.disabled = this.disabled() || this.internalDisabled();
+      el.readOnly = this.readonly(); // Note: Modus 2.0 uses 'readOnly' (camelCase)
+      el.required = this.required();
+      if (this.maxLength()) el.maxLength = this.maxLength();
+      if (this.includeSearchIcon()) el.includeSearch = true;
+      if (this.includeClear()) el.includeClear = true;
+      el.bordered = this.bordered();
+      
+      // Forward feedback/error - Modus 2.0 uses 'feedback' object
+      const feedbackInput = this.feedback();
+      const errorText = this.errorText();
+      const helperText = this.helperText();
+      
+      if (feedbackInput) {
+        // Use provided feedback object
+        el.feedback = feedbackInput;
+      } else if (errorText) {
+        // Convert errorText to feedback object
+        el.feedback = { level: 'error', message: errorText };
+      } else if (helperText) {
+        // Convert helperText to info feedback
+        el.feedback = { level: 'info', message: helperText };
+      } else {
+        el.feedback = undefined;
+      }
+    }
+  });
   
   // Output matching Modus 2.0 API
   valueChange = output<CustomEvent>();

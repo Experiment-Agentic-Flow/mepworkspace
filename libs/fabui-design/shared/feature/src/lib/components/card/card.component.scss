@@ -259,7 +259,85 @@
   position: relative; // For positioning settings button
 }
 
-.card-settings-btn {
+// Card buttons - works for both Modusy and Modus 2.0
+modus-wc-button.card-settings-btn,
+modus-wc-button.card-quick-view-btn {
+  // Ensure element is displayed and positioned
+  display: inline-block;
+  position: absolute;
+  top: 0.5rem;
+  z-index: 10;
+  
+  // Dimensions
+  width: 32px;
+  height: 32px;
+  
+  // Visual styles
+  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.9));
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  opacity: 0.85;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  // Force icon color to be visible (gray, not white)
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  --modus-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  
+  // Modusy mode - style the internal button and icon
+  ::ng-deep {
+    button.modus-button {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+    
+    // Icon color for both Modusy and Modus 2.0
+    i.modus-icons,
+    .modus-icon,
+    modus-wc-icon i {
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
+    }
+  }
+  
+  &:hover {
+    background: var(--modus-wc-color-base-100, #fff);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    opacity: 1;
+    color: var(--modus-wc-color-primary, #0063a3);
+    --modus-icon-color: var(--modus-wc-color-primary, #0063a3);
+    
+    ::ng-deep {
+      button.modus-button {
+        color: var(--modus-wc-color-primary, #0063a3);
+      }
+      
+      i.modus-icons,
+      .modus-icon,
+      modus-wc-icon i {
+        color: var(--modus-wc-color-primary, #0063a3) !important;
+      }
+    }
+  }
+}
+
+modus-wc-button.card-settings-btn {
+  right: 0.5rem;
+}
+
+modus-wc-button.card-quick-view-btn {
+  right: 3rem;
+}
+
+// Backward compatibility for raw button elements
+button.card-settings-btn,
+button.card-quick-view-btn {
   background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.9));
   border: none;
   padding: 0.5rem;
@@ -274,12 +352,11 @@
   flex-shrink: 0;
   position: absolute;
   top: 0.5rem;
-  right: 0.5rem;
-  opacity: 0.85; // Always visible with slight transparency
+  opacity: 0.85;
   transform: scale(1);
-  pointer-events: auto; // Always clickable
+  pointer-events: auto;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10; // Above thumbnail image
+  z-index: 10;
   
   i {
     font-size: 1.25rem;
@@ -290,7 +367,7 @@
     background-color: var(--modus-wc-color-base-100, #fff);
     color: var(--modus-wc-color-primary, #0063a3);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    opacity: 1; // Fully opaque on hover
+    opacity: 1;
   }
   
   &:active {
@@ -303,49 +380,12 @@
   }
 }
 
-// Quick View Button - positioned to the left of settings button
-.card-quick-view-btn {
-  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.9));
-  border: none;
-  padding: 0.5rem;
-  margin: 0;
-  cursor: pointer;
-  border-radius: 0.25rem;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  flex-shrink: 0;
-  position: absolute;
-  top: 0.5rem;
-  right: 3rem; // To the left of settings button
-  opacity: 0.85; // Always visible with slight transparency
-  transform: scale(1);
-  pointer-events: auto; // Always clickable
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10; // Above thumbnail image
-  
-  i {
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-  
-  &:hover {
-    background-color: var(--modus-wc-color-base-100, #fff);
-    color: var(--modus-wc-color-primary, #0063a3);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    opacity: 1; // Fully opaque on hover
-  }
-  
-  &:active {
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-  }
-  
-  &:focus-visible {
-    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
-    outline-offset: 2px;
-  }
+button.card-settings-btn {
+  right: 0.5rem;
+}
+
+button.card-quick-view-btn {
+  right: 3rem;
 }
 
 .card-color-bar {
@@ -523,10 +563,18 @@
   gap: 0.5rem;
 }
 
+// Detail icons - supports both modus-wc-icon and raw i elements
 .detail-icon {
   font-size: 1.125rem;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+modus-wc-icon.detail-icon {
+  --modus-wc-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }
 
 .detail-label {
@@ -598,9 +646,15 @@
   font-weight: 500;
   margin-top: auto;
 
-  .modus-icons {
+  // Support both modus-wc-icon and raw i.modus-icons
+  .modus-icons,
+  modus-wc-icon {
     font-size: 1.25rem;
     flex-shrink: 0;
+  }
+  
+  modus-wc-icon {
+    --modus-wc-icon-color: #1e8e5e;
   }
 
   span {
@@ -991,9 +1045,15 @@
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       flex-shrink: 0;
       
-      i.modus-icons {
+      // Support both modus-wc-icon and raw i.modus-icons
+      i.modus-icons,
+      modus-wc-icon {
         font-size: 0.875rem;
         color: var(--modus-wc-color-trimble-blue, #0063a3);
+      }
+      
+      modus-wc-icon {
+        --modus-wc-icon-color: var(--modus-wc-color-trimble-blue, #0063a3);
       }
     }
     
@@ -1024,7 +1084,18 @@
 }
 
 // Active state for quick view button when dropdown is open
-.card-quick-view-btn.active {
+modus-wc-button.card-quick-view-btn.active {
+  --modus-wc-button-background-color: var(--modus-wc-color-primary, #0063a3);
+  --modus-wc-button-text-color: var(--modus-wc-color-base-100, #ffffff);
+  opacity: 1;
+  
+  &:hover {
+    --modus-wc-button-background-color: var(--modus-wc-color-primary-dark, #004d7a);
+  }
+}
+
+// Backward compatibility for raw button active state
+button.card-quick-view-btn.active {
   background-color: var(--modus-wc-color-primary, #0063a3);
   color: var(--modus-wc-color-base-100, #ffffff);
   opacity: 1;

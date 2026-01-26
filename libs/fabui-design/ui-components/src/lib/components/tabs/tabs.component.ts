@@ -1,4 +1,4 @@
-import { Component, input, output, computed, signal, effect } from '@angular/core';
+import { Component, input, output, computed, signal, effect, inject, ElementRef, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
@@ -9,9 +9,22 @@ export interface Tab {
   disabled?: boolean;
 }
 
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-tabs') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
 /**
  * Custom Modus Tabs Component
  * Replicates Modus 2.0 tabs functionality with pure CSS and Angular
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough
+ * and lets the web component handle rendering.
  * 
  * Usage:
  * ```html
@@ -30,7 +43,12 @@ export interface Tab {
   templateUrl: './tabs.component.html',
   styleUrls: ['./tabs.component.scss']
 })
-export class ModusWcTabsComponent {
+export class ModusWcTabsComponent implements OnInit, OnDestroy {
+  private elementRef = inject(ElementRef);
+  
+  // Flag to check if in Modus 2.0 mode
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
   // Inputs matching Modus 2.0 API
   tabs = input<Tab[]>([]);
   activeTabIndex = input<number>(0);
@@ -43,6 +61,52 @@ export class ModusWcTabsComponent {
   
   // Output matching Modus 2.0 API
   tabChange = output<CustomEvent<{ previousTab: number; newTab: number }>>();
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      // Tabs is an array, set as property
+      el.tabs = this.tabs();
+      el.setAttribute('active-tab-index', this._activeIndex().toString());
+      el.setAttribute('size', this.normalizedSize());
+      if (this.customClass()) {
+        el.setAttribute('custom-class', this.customClass());
+      }
+      if (this.label()) {
+        el.setAttribute('label', this.label());
+      }
+    }
+  });
+  
+  // Event listener for Modus 2.0 web component
+  private webComponentEventHandler = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const previousTab = customEvent.detail?.previousTab ?? this._activeIndex();
+    const newTab = customEvent.detail?.newTab ?? 0;
+    
+    this._activeIndex.set(newTab);
+    
+    // Forward to Angular output
+    const outputEvent = new CustomEvent('tabChange', {
+      bubbles: true,
+      cancelable: true,
+      detail: { previousTab, newTab }
+    }) as CustomEvent<{ previousTab: number; newTab: number }>;
+    this.tabChange.emit(outputEvent);
+  };
+  
+  ngOnInit(): void {
+    if (this.isModus2Mode) {
+      this.elementRef.nativeElement.addEventListener('tabChange', this.webComponentEventHandler);
+    }
+  }
+  
+  ngOnDestroy(): void {
+    if (this.isModus2Mode) {
+      this.elementRef.nativeElement.removeEventListener('tabChange', this.webComponentEventHandler);
+    }
+  }
   
   // Computed size (normalize 'small'/'medium'/'large' to 'sm'/'md'/'lg')
   normalizedSize = computed(() => {

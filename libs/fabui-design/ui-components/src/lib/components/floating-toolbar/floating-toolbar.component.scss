@@ -226,6 +226,7 @@
   }
 }
 
+// Toolbar items - custom styled divs with modus-wc-icon inside
 .toolbar-item {
   display: flex;
   align-items: center;
@@ -273,6 +274,10 @@
     align-items: center;
     justify-content: center;
   }
+}
+
+// Common styles for toolbar items (both button and div)
+.toolbar-item {
   
   .icon-wrapper {
     position: relative;
@@ -462,6 +467,7 @@
     }
   }
   
+  // Dark mode for toolbar items
   .toolbar-item {
     color: var(--modus-wc-color-base-content, #e8e8e8);
     

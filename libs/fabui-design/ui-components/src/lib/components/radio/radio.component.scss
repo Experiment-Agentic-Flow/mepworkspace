@@ -47,13 +47,13 @@
   position: relative; // Ensure consistent positioning
   
   .modus-radio--checked & {
-    border-color: var(--modus-wc-color-primary, #0063a3);
+    border-color: var(--modus-wc-color-gray-9, #252a2e); // Black instead of blue
     // Keep border width consistent to prevent jump
     border-width: 2px;
   }
   
   .modus-radio:hover:not(.modus-radio--disabled) & {
-    border-color: var(--modus-wc-color-primary, #0063a3);
+    border-color: var(--modus-wc-color-gray-6, #6a6e79); // Dark gray on hover
   }
   
   .modus-radio--disabled & {
@@ -65,7 +65,7 @@
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 50%;
-  background-color: var(--modus-wc-color-primary, #0063a3);
+  background-color: var(--modus-wc-color-gray-9, #252a2e); // Black instead of blue
   position: absolute; // Position absolutely to prevent layout shift
   top: 50%;
   left: 50%;

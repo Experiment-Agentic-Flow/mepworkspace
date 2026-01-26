@@ -1,72 +1,76 @@
-<div class="modus-text-input-wrapper">
-  @if (label()) {
-    <label class="modus-text-input-label">
-      {{ label() }}
-      @if (required()) {
-        <span class="modus-text-input-required">*</span>
-      }
-    </label>
-  }
-  
-  <div class="modus-text-input-container" 
-       [class.modus-text-input-container--with-icon]="includeSearchIcon()"
-       [class.modus-text-input-container--with-clear]="includeClear()">
-    @if (includeSearchIcon()) {
-      <i class="modus-icons modus-text-input-icon">search</i>
+@if (isModus2Mode) {
+  <ng-content></ng-content>
+} @else {
+  <div class="modus-text-input-wrapper">
+    @if (label()) {
+      <label class="modus-text-input-label">
+        {{ label() }}
+        @if (required()) {
+          <span class="modus-text-input-required">*</span>
+        }
+      </label>
     }
-    <input
-      #inputElement
-      type="text"
-      [class]="inputClasses()"
-      [ngModel]="internalValue()"
-      (ngModelChange)="onModelChange($event)"
-      (input)="onInput($event)"
-      (focus)="onFocus($event)"
-      (keydown)="onKeydown($event)"
-      [placeholder]="placeholder()"
-      [disabled]="isDisabled()"
-      [readonly]="readonly()"
-      [required]="required()"
-      [maxLength]="maxLength() || undefined"
-      [attr.aria-label]="label() || placeholder() || null"
-      [attr.aria-required]="required() ? 'true' : null"
-      [attr.aria-invalid]="hasError() ? 'true' : null"
-      [attr.aria-describedby]="(helperText() || feedbackMessage()) ? 'helper-text' : null"
-      (blur)="onBlur()"
-    />
-    @if (includeClear() && internalValue()) {
-      <button
-        type="button"
-        class="modus-text-input-clear"
-        [attr.aria-label]="'Clear text'"
-        (click)="onClear()"
-        tabindex="-1">
-        <i class="modus-icons" aria-hidden="true">close</i>
-      </button>
+    
+    <div class="modus-text-input-container" 
+         [class.modus-text-input-container--with-icon]="includeSearchIcon()"
+         [class.modus-text-input-container--with-clear]="includeClear()">
+      @if (includeSearchIcon()) {
+        <i class="modus-icons modus-text-input-icon">search</i>
+      }
+      <input
+        #inputElement
+        type="text"
+        [class]="inputClasses()"
+        [ngModel]="internalValue()"
+        (ngModelChange)="onModelChange($event)"
+        (input)="onInput($event)"
+        (focus)="onFocus($event)"
+        (keydown)="onKeydown($event)"
+        [placeholder]="placeholder()"
+        [disabled]="isDisabled()"
+        [readonly]="readonly()"
+        [required]="required()"
+        [maxLength]="maxLength() || undefined"
+        [attr.aria-label]="label() || placeholder() || null"
+        [attr.aria-required]="required() ? 'true' : null"
+        [attr.aria-invalid]="hasError() ? 'true' : null"
+        [attr.aria-describedby]="(helperText() || feedbackMessage()) ? 'helper-text' : null"
+        (blur)="onBlur()"
+      />
+      @if (includeClear() && internalValue()) {
+        <button
+          type="button"
+          class="modus-text-input-clear"
+          [attr.aria-label]="'Clear text'"
+          (click)="onClear()"
+          tabindex="-1">
+          <i class="modus-icons" aria-hidden="true">close</i>
+        </button>
+      }
+    </div>
+    
+    @if (feedbackMessage()) {
+      @if (feedbackLevel() === 'error' || errorText()) {
+        <div class="modus-text-input-error" id="helper-text" role="alert">
+          {{ feedbackMessage() }}
+        </div>
+      } @else if (feedbackLevel() === 'warning') {
+        <div class="modus-text-input-warning" id="helper-text">
+          {{ feedbackMessage() }}
+        </div>
+      } @else if (feedbackLevel() === 'success') {
+        <div class="modus-text-input-success" id="helper-text">
+          {{ feedbackMessage() }}
+        </div>
+      } @else if (feedbackLevel() === 'info') {
+        <div class="modus-text-input-info" id="helper-text">
+          {{ feedbackMessage() }}
+        </div>
+      }
+    } @else if (helperText()) {
+      <div class="modus-text-input-helper" id="helper-text">
+        {{ helperText() }}
+      </div>
     }
   </div>
-  
-  @if (feedbackMessage()) {
-    @if (feedbackLevel() === 'error' || errorText()) {
-      <div class="modus-text-input-error" id="helper-text" role="alert">
-        {{ feedbackMessage() }}
-      </div>
-    } @else if (feedbackLevel() === 'warning') {
-      <div class="modus-text-input-warning" id="helper-text">
-        {{ feedbackMessage() }}
-      </div>
-    } @else if (feedbackLevel() === 'success') {
-      <div class="modus-text-input-success" id="helper-text">
-        {{ feedbackMessage() }}
-      </div>
-    } @else if (feedbackLevel() === 'info') {
-      <div class="modus-text-input-info" id="helper-text">
-        {{ feedbackMessage() }}
-      </div>
-    }
-  } @else if (helperText()) {
-    <div class="modus-text-input-helper" id="helper-text">
-      {{ helperText() }}
-    </div>
-  }
-</div>
+}

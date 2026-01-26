@@ -9,6 +9,16 @@
   position: relative;
 }
 
+// When in Modus 2.0 mode, make host transparent so web component can render
+:host(.modus2-mode) {
+  display: contents; // Remove host from layout, children render in its place
+  
+  // Hide the Modusy button element
+  .modus-button {
+    display: none !important;
+  }
+}
+
 .modus-button {
   display: var(--modus-wc-button-display, inline-flex);
   align-items: var(--modus-wc-button-align-items, center);
@@ -17,7 +27,7 @@
   padding: var(--modus-wc-button-padding, 0.5rem 1rem);
   font-size: var(--modus-wc-button-font-size, 0.875rem);
   font-weight: var(--modus-wc-button-font-weight, 600);
-  border-radius: var(--modus-wc-button-border-radius, 0.25rem);
+  border-radius: var(--modus-wc-button-border-radius, 0.5rem);
   border: 1px solid transparent;
   cursor: pointer;
   @include transition();
@@ -65,7 +75,7 @@
   
   // Shape variants
   &--square {
-    border-radius: 0;
+    border-radius: var(--modus-wc-button-border-radius, 0.5rem);
     aspect-ratio: 1;
     padding: 0.5rem;
   }

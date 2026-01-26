@@ -150,9 +150,6 @@ export class AssembliesTabComponent implements OnInit {
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ result }) => {
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:createAssemblySuccess$',message:'Create success received in tab',data:{success:result.success,assemblyId:result.assemblyId,assemblyName:result.assembly?.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H7-success-reception'})}).catch(()=>{});
-        // #endregion
         if (result.success && result.assembly) {
           // Clear form
           this.showCreateForm.set(false);
@@ -163,9 +160,6 @@ export class AssembliesTabComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:ngOnInit',message:'AssembliesTab initialized',data:{selectedElementIdsCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H4-assemblies-tab-input'})}).catch(()=>{});
-    // #endregion
     // Auto-show create form if elements are selected
     if (this.selectedElementIds().length > 0) {
       this.generatePreview();
@@ -214,9 +208,6 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
 
   onShowCreateForm(): void {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onShowCreateForm',message:'Show create form clicked',data:{selectedCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-visibility'})}).catch(()=>{});
-    // #endregion
     this.showCreateForm.set(true);
     this.generatePreview();
   }
@@ -227,14 +218,8 @@ export class AssembliesTabComponent implements OnInit {
   }
 
   onFormSubmitted(formData: AssemblyFormData): void {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onFormSubmitted',message:'Form submitted',data:{formName:formData.name,formDomain:formData.domain,selectedCount:this.selectedElementIds().length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-submission'})}).catch(()=>{});
-    // #endregion
     const elementIds = this.selectedElementIds();
     if (elementIds.length === 0 || !formData.name) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onFormSubmitted',message:'Validation failed - early return',data:{elementCount:elementIds.length,hasName:!!formData.name},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-submission'})}).catch(()=>{});
-      // #endregion
       return;
     }
 
@@ -247,9 +232,6 @@ export class AssembliesTabComponent implements OnInit {
       color: formData.color || this.nextAssemblyColor(),
     };
 
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assemblies-tab.component.ts:onFormSubmitted',message:'Creating assembly via facade',data:{name:request.name,elementCount:request.elementIds.length,domain:request.domain},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H6-form-submission'})}).catch(()=>{});
-    // #endregion
     this.createRequested.emit(request);
     this.assemblyFacade.createAssembly(request);
   }

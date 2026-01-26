@@ -5,6 +5,16 @@ import { ComponentSize } from '../../interfaces/component-interfaces';
 export type ChipVariant = 'filled' | 'outlined';
 export type ChipShape = 'circle' | 'rounded';
 
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-chip') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
 /**
  * Custom Modus Chip Component
  * Replicates Modus 2.0 chip functionality with pure CSS and Angular
@@ -31,6 +41,7 @@ export type ChipShape = 'circle' | 'rounded';
   styleUrls: ['./chip.component.scss']
 })
 export class ModusWcChipComponent {
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
   // Inputs matching Modus 2.0 API
   label = input<string>('');
   value = input<string>(''); // Alternative to label (Modus 2.0 supports both)

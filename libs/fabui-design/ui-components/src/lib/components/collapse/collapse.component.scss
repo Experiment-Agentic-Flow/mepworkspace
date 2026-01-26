@@ -3,6 +3,15 @@
 @import '../../styles/base';
 @import '../../styles/dark-mode';
 
+// Modus 2.0 passthrough mode - make host transparent
+:host(.modus2-mode) {
+  display: contents;
+  
+  .modus-collapse {
+    display: none !important;
+  }
+}
+
 .modus-collapse {
   display: flex;
   flex-direction: column;

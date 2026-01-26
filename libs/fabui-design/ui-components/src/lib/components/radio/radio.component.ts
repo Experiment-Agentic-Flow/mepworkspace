@@ -1,9 +1,22 @@
-import { Component, input, output, signal, computed, forwardRef, effect } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-radio-group') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
 /**
  * Custom Modus Radio Component
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough
+ * and lets the web component handle rendering.
  */
 @Component({
   selector: 'modus-wc-radio',
@@ -19,7 +32,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     }
   ]
 })
-export class ModusWcRadioComponent implements ControlValueAccessor {
+export class ModusWcRadioComponent implements ControlValueAccessor, OnInit, OnDestroy {
+  private elementRef = inject(ElementRef);
+  
+  // Flag to check if in Modus 2.0 mode
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
   checked = input<boolean>(false);
   label = input<string>('');
   name = input<string>('');
@@ -37,6 +55,57 @@ export class ModusWcRadioComponent implements ControlValueAccessor {
   
   private onChange = (value: string) => {};
   private onTouched = () => {};
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      if (this.internalChecked() || this.checked()) {
+        el.setAttribute('checked', '');
+      } else {
+        el.removeAttribute('checked');
+      }
+      el.setAttribute('label', this.label());
+      el.setAttribute('name', this.name());
+      el.setAttribute('value', this.value());
+      if (this.isDisabled()) {
+        el.setAttribute('disabled', '');
+      } else {
+        el.removeAttribute('disabled');
+      }
+    }
+  });
+  
+  // Event listener for Modus 2.0 web component
+  private webComponentEventHandler = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const radioValue = customEvent.detail?.value ?? this.value();
+    
+    this.internalChecked.set(true);
+    this.lastExternalValue = radioValue;
+    this.onChange(radioValue);
+    this.onTouched();
+    
+    // Forward to Angular output
+    const outputEvent = new CustomEvent('radioClick', {
+      bubbles: true,
+      cancelable: true,
+      detail: { value: radioValue }
+    });
+    this.radioClick.emit(outputEvent);
+  };
+  
+  ngOnInit(): void {
+    if (this.isModus2Mode) {
+      this.elementRef.nativeElement.addEventListener('inputChange', this.webComponentEventHandler);
+    }
+  }
+  
+  ngOnDestroy(): void {
+    if (this.isModus2Mode) {
+      this.elementRef.nativeElement.removeEventListener('inputChange', this.webComponentEventHandler);
+    }
+  }
   
   // Computed for disabled state (combines input and internal)
   isDisabled = computed(() => this.disabled() || this.internalDisabled());

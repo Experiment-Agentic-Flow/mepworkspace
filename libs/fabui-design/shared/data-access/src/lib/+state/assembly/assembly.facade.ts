@@ -173,9 +173,6 @@ export class AssemblyFacade {
   // ============================================
 
   public setSelectedElements(elementIds: string[]): void {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assembly.facade.ts:setSelectedElements',message:'Facade dispatching action',data:{elementIdsCount:elementIds.length,elementIds:elementIds.slice(0,5)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H2-facade-dispatch'})}).catch(()=>{});
-    // #endregion
     this.store.dispatch(AssemblyActions.setSelectedElements({ elementIds }));
   }
 
@@ -224,9 +221,6 @@ export class AssemblyFacade {
   // ============================================
 
   public createAssembly(request: AssemblyCreateRequest): void {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'assembly.facade.ts:createAssembly',message:'Dispatching createAssembly action',data:{name:request.name,elementCount:request.elementIds.length,domain:request.domain},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'H3-facade'})}).catch(()=>{});
-    // #endregion
     this.store.dispatch(AssemblyActions.createAssembly({ request }));
   }
 

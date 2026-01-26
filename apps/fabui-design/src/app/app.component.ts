@@ -23,7 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'fabui-design';
   private initialized = false;
   showLayout$: Observable<boolean>;
-
+  
   constructor(
     private navigationFacade: NavigationFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,

@@ -182,25 +182,33 @@
           }
           
           <!-- Quick View Icon Button in Thumbnail -->
-          <button
+          <modus-wc-button
             class="card-quick-view-btn"
             [class.active]="openDropdownCardId() === card.id"
-            aria-label="Quick View"
-            (click)="onQuickViewClick($event, card)"
+            variant="borderless"
+            shape="square"
+            size="sm"
+            color="secondary"
+            [attr.aria-label]="'Quick View'"
+            (buttonClick)="onQuickViewClick($event, card)"
             (mouseenter)="onQuickViewMouseEnter(card)"
             (mouseleave)="onQuickViewMouseLeave(card)"
-            title="Quick View">
-            <i class="modus-icons">visibility_on</i>
-          </button>
+            [attr.title]="'Quick View'">
+            <i class="modus-icons" aria-hidden="true" style="font-size: 1rem; color: #6a6e79;">visibility_on</i>
+          </modus-wc-button>
           
           <!-- Settings Icon Button in Thumbnail -->
-          <button
+          <modus-wc-button
             class="card-settings-btn"
-            aria-label="Project Settings"
-            (click)="onSettingsClick($event, card)"
-            title="Project Settings">
-            <i class="modus-icons">settings</i>
-          </button>
+            variant="borderless"
+            shape="square"
+            size="sm"
+            color="secondary"
+            [attr.aria-label]="'Project Settings'"
+            (buttonClick)="onSettingsClick($event, card)"
+            [attr.title]="'Project Settings'">
+            <i class="modus-icons" aria-hidden="true" style="font-size: 1rem; color: #6a6e79;">settings</i>
+          </modus-wc-button>
         </div>
         <div class="card-content">
           <!-- Card Header -->
@@ -248,17 +256,17 @@
           @if (viewMode() !== 'list') {
           <div class="card-details">
             <div class="detail-row">
-              <i class="modus-icons detail-icon">map_marker</i>
+              <modus-wc-icon name="map_marker" size="sm" class="detail-icon"></modus-wc-icon>
               <span class="detail-value">{{ card.location }}</span>
             </div>
             <div class="detail-row">
-              <i class="modus-icons detail-icon">calendar_clock</i>
+              <modus-wc-icon name="calendar_clock" size="sm" class="detail-icon"></modus-wc-icon>
               <span class="detail-value">{{ formatDate(card.estimatedCompletion) }}
               </span>
             </div>
             @if (card.generalContractor) {
                 <div class="detail-row">
-                  <i class="modus-icons detail-icon">hard_hat</i>
+                  <modus-wc-icon name="hard_hat" size="sm" class="detail-icon"></modus-wc-icon>
                   <span class="detail-value">{{ card.generalContractor }}</span>
                 </div>
                 }
@@ -281,7 +289,7 @@
             <!-- Progress Section -->
           @if (card.statusText === 'Completed') {
                 <div class="delivery-badge">
-                  <i class="modus-icons">check_circle</i>
+                  <modus-wc-icon name="check_circle" size="sm"></modus-wc-icon>
                   <span>{{ tableTitle() }} delivered on {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span>
                 </div>
               } @else {
@@ -329,7 +337,7 @@
         @if (getProjectSummary(card.id); as summary) {
           <div class="dropdown-item">
             <div class="dropdown-icon-wrapper">
-              <i class="modus-icons">cube</i>
+              <modus-wc-icon name="cube" size="sm"></modus-wc-icon>
             </div>
             <div class="dropdown-content">
               <span class="dropdown-label">Models</span>
@@ -338,7 +346,7 @@
           </div>
           <div class="dropdown-item">
             <div class="dropdown-icon-wrapper">
-              <i class="modus-icons">package</i>
+              <modus-wc-icon name="package" size="sm"></modus-wc-icon>
             </div>
             <div class="dropdown-content">
               <span class="dropdown-label">Work Packages</span>
@@ -347,7 +355,7 @@
           </div>
           <div class="dropdown-item">
             <div class="dropdown-icon-wrapper">
-              <i class="modus-icons">person</i>
+              <modus-wc-icon name="person" size="sm"></modus-wc-icon>
             </div>
             <div class="dropdown-content">
               <span class="dropdown-label">Team Members</span>

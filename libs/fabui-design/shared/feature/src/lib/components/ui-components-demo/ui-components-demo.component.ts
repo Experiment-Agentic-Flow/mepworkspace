@@ -284,10 +284,7 @@ export class UiComponentsDemoComponent {
   ];
 
   constructor(private fb: FormBuilder) {
-    // #region agent log
-    const compClass = this.constructor as any;
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'ui-components-demo.component.ts:139',message:'UiComponentsDemoComponent constructor called',data:{className:compClass.name,hasStandalone:!!compClass.ɵcmp?.standalone,hasComponentDef:!!compClass.ɵcmp},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
-    // #endregion
+    // Constructor intentionally empty - FormBuilder injected for form demos
   }
 
   onButtonClick() {

@@ -1,52 +1,56 @@
-<div class="modus-number-input-wrapper">
-  @if (label()) {
-    <label class="modus-number-input-label">
-      {{ label() }}
-    </label>
-  }
-  
-  <div class="modus-number-input-container">
-    <button
-      type="button"
-      class="modus-number-input-button modus-number-input-button--decrement"
-      [disabled]="isDisabled() || readonly()"
-      (click)="decrement()"
-      aria-label="Decrease value">
-      <i class="modus-icons">remove</i>
-    </button>
+@if (isModus2Mode) {
+  <!-- Modus 2.0 web component handles rendering -->
+} @else {
+  <div class="modus-number-input-wrapper">
+    @if (label()) {
+      <label class="modus-number-input-label">
+        {{ label() }}
+      </label>
+    }
     
-    <input
-      #inputElement
-      type="number"
-      [class]="inputClasses()"
-      [value]="internalValue() ?? ''"
-      [min]="min() || undefined"
-      [max]="max() || undefined"
-      [step]="step()"
-      [disabled]="isDisabled()"
-      [readonly]="readonly()"
-      [attr.aria-label]="label() || null"
-      [attr.aria-invalid]="hasError() ? 'true' : null"
-      (input)="onInput($event)"
-      (blur)="onBlur()">
+    <div class="modus-number-input-container">
+      <button
+        type="button"
+        class="modus-number-input-button modus-number-input-button--decrement"
+        [disabled]="isDisabled() || readonly()"
+        (click)="decrement()"
+        aria-label="Decrease value">
+        <i class="modus-icons">remove</i>
+      </button>
+      
+      <input
+        #inputElement
+        type="number"
+        [class]="inputClasses()"
+        [value]="internalValue() ?? ''"
+        [min]="min() || undefined"
+        [max]="max() || undefined"
+        [step]="step()"
+        [disabled]="isDisabled()"
+        [readonly]="readonly()"
+        [attr.aria-label]="label() || null"
+        [attr.aria-invalid]="hasError() ? 'true' : null"
+        (input)="onInput($event)"
+        (blur)="onBlur()">
+      
+      <button
+        type="button"
+        class="modus-number-input-button modus-number-input-button--increment"
+        [disabled]="isDisabled() || readonly()"
+        (click)="increment()"
+        aria-label="Increase value">
+        <i class="modus-icons">add</i>
+      </button>
+    </div>
     
-    <button
-      type="button"
-      class="modus-number-input-button modus-number-input-button--increment"
-      [disabled]="isDisabled() || readonly()"
-      (click)="increment()"
-      aria-label="Increase value">
-      <i class="modus-icons">add</i>
-    </button>
+    @if (errorText()) {
+      <div class="modus-number-input-error">
+        {{ errorText() }}
+      </div>
+    } @else if (helperText()) {
+      <div class="modus-number-input-helper">
+        {{ helperText() }}
+      </div>
+    }
   </div>
-  
-  @if (errorText()) {
-    <div class="modus-number-input-error">
-      {{ errorText() }}
-    </div>
-  } @else if (helperText()) {
-    <div class="modus-number-input-helper">
-      {{ helperText() }}
-    </div>
-  }
-</div>
+}

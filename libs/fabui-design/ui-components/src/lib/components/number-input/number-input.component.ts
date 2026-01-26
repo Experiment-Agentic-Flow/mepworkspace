@@ -1,10 +1,23 @@
-import { Component, input, output, signal, computed, forwardRef, effect, ViewChild, ElementRef } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, effect, ViewChild, ElementRef, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-number-input') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
 /**
  * Custom Modus Number Input Component
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough
+ * and lets the web component handle rendering.
  */
 @Component({
   selector: 'modus-wc-number-input',
@@ -20,7 +33,12 @@ import { ComponentSize } from '../../interfaces/component-interfaces';
     }
   ]
 })
-export class ModusWcNumberInputComponent implements ControlValueAccessor {
+export class ModusWcNumberInputComponent implements ControlValueAccessor, OnInit, OnDestroy {
+  private hostElementRef = inject(ElementRef);
+  
+  // Flag to check if in Modus 2.0 mode
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
   value = input<number | null>(null);
   min = input<number | undefined>(undefined);
   max = input<number | undefined>(undefined);
@@ -44,6 +62,74 @@ export class ModusWcNumberInputComponent implements ControlValueAccessor {
   
   private onChange = (value: number | null) => {};
   private onTouched = () => {};
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.hostElementRef.nativeElement;
+      if (this.internalValue() !== null) {
+        el.setAttribute('value', this.internalValue()!.toString());
+      } else {
+        el.removeAttribute('value');
+      }
+      if (this.min() !== undefined) {
+        el.setAttribute('min', this.min()!.toString());
+      }
+      if (this.max() !== undefined) {
+        el.setAttribute('max', this.max()!.toString());
+      }
+      el.setAttribute('step', this.step().toString());
+      el.setAttribute('label', this.label());
+      if (this.helperText()) {
+        el.setAttribute('helper-text', this.helperText());
+      }
+      if (this.errorText()) {
+        el.setAttribute('error-text', this.errorText());
+      }
+      el.setAttribute('size', this.size());
+      if (this.isDisabled()) {
+        el.setAttribute('disabled', '');
+      } else {
+        el.removeAttribute('disabled');
+      }
+      if (this.readonly()) {
+        el.setAttribute('readonly', '');
+      } else {
+        el.removeAttribute('readonly');
+      }
+    }
+  });
+  
+  // Event listener for Modus 2.0 web component
+  private webComponentEventHandler = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const newValue = customEvent.detail?.value ?? null;
+    const parsedValue = newValue !== null ? parseFloat(newValue) : null;
+    
+    this.internalValue.set(parsedValue);
+    this.onChange(parsedValue);
+    this.onTouched();
+    
+    // Forward to Angular output
+    const outputEvent = new CustomEvent('valueChange', {
+      bubbles: true,
+      cancelable: true,
+      detail: { value: parsedValue }
+    });
+    this.valueChange.emit(outputEvent);
+  };
+  
+  ngOnInit(): void {
+    if (this.isModus2Mode) {
+      this.hostElementRef.nativeElement.addEventListener('valueChange', this.webComponentEventHandler);
+    }
+  }
+  
+  ngOnDestroy(): void {
+    if (this.isModus2Mode) {
+      this.hostElementRef.nativeElement.removeEventListener('valueChange', this.webComponentEventHandler);
+    }
+  }
   
   // Computed for disabled state (combines input and internal)
   isDisabled = computed(() => this.disabled() || this.internalDisabled());
