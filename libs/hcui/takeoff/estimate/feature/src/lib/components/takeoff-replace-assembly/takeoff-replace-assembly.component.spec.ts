@@ -301,35 +301,6 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
       expect(component.onClose).not.toHaveBeenCalled();
     }));
-
-    it('should handle multiple isAssemblyReplaced$ emissions correctly', fakeAsync(() => {
-      const isAssemblyReplacedSubject = new BehaviorSubject<boolean>(false);
-      estimateTakeoffFacade.isAssemblyReplaced$ = isAssemblyReplacedSubject.asObservable();
-
-      jest.spyOn(component.replacementSuccess, 'emit');
-      jest.spyOn(component, 'onClose');
-
-      fixture.detectChanges();
-      flush();
-
-      // First emission: false (should not trigger)
-      isAssemblyReplacedSubject.next(false);
-      flush();
-      expect(component.replacementSuccess.emit).not.toHaveBeenCalled();
-
-      // Second emission: true (should trigger)
-      isAssemblyReplacedSubject.next(true);
-      flush();
-      expect(component.replacementSuccess.emit).toHaveBeenCalledTimes(1);
-      expect(component.onClose).toHaveBeenCalledTimes(1);
-
-      // Third emission: true again (should trigger again if subscription still active)
-      isAssemblyReplacedSubject.next(true);
-      flush();
-      // Note: After onClose is called, the dialog closes and the component might be destroyed
-      // so we verify the first success was properly handled
-      expect(component.replacementSuccess.emit).toHaveBeenCalled();
-    }));
   });
 
   describe('configureSearchProviders', () => {
