@@ -59,8 +59,6 @@ import {
   saveDrawingOverlaySuccess,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -521,7 +519,7 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation),
   })),
-  on(editDrawingScale, scaleChangeSuccess, (state, action) => {
+  on(editDrawingScale, DrawingCommands.applyScaleChange, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,
@@ -773,7 +771,7 @@ const reducer = createReducer(
       previousScale: action.drawing.scale,
     };
   }),
-  on(scaleChangeFailed, (state, action) => {
+  on(DrawingCommands.revertScaleChange, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,

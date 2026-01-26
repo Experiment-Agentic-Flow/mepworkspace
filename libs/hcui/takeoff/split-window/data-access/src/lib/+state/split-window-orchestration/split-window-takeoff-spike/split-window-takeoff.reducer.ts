@@ -19,5 +19,13 @@ export const splitWindowTakeoffReducer = createReducer(
   on(SplitWindowDrawingBroadcastActions.broadcastScaleChangeInProgress, (state) => ({
     ...state,
     scaleChangeInProgress: true,
-  }))
+  })),
+  on(
+    SplitWindowDrawingBroadcastActions.broadcastScaleChangeSuccess,
+    SplitWindowDrawingBroadcastActions.broadcastScaleChangeFailed,
+    (state) => ({
+      ...state,
+      scaleChangeInProgress: false,
+    })
+  )
 );

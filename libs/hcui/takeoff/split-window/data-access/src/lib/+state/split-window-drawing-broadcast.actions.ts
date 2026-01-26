@@ -205,6 +205,16 @@ export const broadcastScaleChangeInProgress = createAction(
   props<{ newScale: Scale; drawing: Drawing; scaleMultiplierRatio: number }>()
 );
 
+export const broadcastScaleChangeSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Success',
+  props<{ drawingId: string; newScale: Scale }>()
+);
+
+export const broadcastScaleChangeFailed = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
+  props<{ drawingId: string }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -244,5 +254,7 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffSuccess,
   broadcastCommitGraphicalTakeoff,
   broadcastEditTypicalSuccess,
-  broadcastScaleChangeInProgress
+  broadcastScaleChangeInProgress,
+  broadcastScaleChangeSuccess,
+  broadcastScaleChangeFailed,
 };
