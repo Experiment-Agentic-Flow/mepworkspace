@@ -21,11 +21,21 @@ import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state
 import { SplitWindowDrawingDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-delete.orchestrator.effects';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { SplitWindowDrawingApiService } from './api-services/split-window-drawing-api.services';
+import {
+  SPLIT_WINDOW_TAKEOFF_FEATURE_KEY,
+  splitWindowTakeoffReducer,
+  initialState as splitWindowTakeoffInitialState,
+} from './+state/split-window-orchestration/split-window-takeoff-spike/split-window-takeoff.reducer';
+import { ConsumeSplitWindowTakeoffEffects } from './+state/split-window-orchestration/split-window-takeoff-spike/consume-split-window-takeoff.effects';
+import { BroadcastSplitWindowDrawingEffects } from './+state/split-window-orchestration/split-window-drawing-spike/broadcast-split-window-drawing.effects';
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(SPLIT_WINDOW_DRAWING_FEATURE_KEY, windowDrawingReducer, {
       initialState: initialState,
+    }),
+    StoreModule.forFeature(SPLIT_WINDOW_TAKEOFF_FEATURE_KEY, splitWindowTakeoffReducer, {
+      initialState: splitWindowTakeoffInitialState,
     }),
     EffectsModule.forFeature([
       SplitWindowDrawingBroadcastEffects,
@@ -38,6 +48,8 @@ import { SplitWindowDrawingApiService } from './api-services/split-window-drawin
       SplitWindowDrawingUpdateOrchestratorEffects,
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
       SplitWindowDrawingDeleteOrchestratorEffects,
+      BroadcastSplitWindowDrawingEffects,
+      ConsumeSplitWindowTakeoffEffects,
     ]),
   ],
   providers: [
