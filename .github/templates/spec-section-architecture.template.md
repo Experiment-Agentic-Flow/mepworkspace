@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Technical Architecture
-description: Template for PRD Technical Architecture section (4. Technical Architecture)
+name: Specs Section - Technical Architecture
+description: Template for Specs Technical Architecture section (4. Technical Architecture)
 ---
 
 # 4. Technical Architecture

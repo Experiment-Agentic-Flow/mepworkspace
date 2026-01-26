@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Testing & Acceptance
-description: Template for PRD Testing & Acceptance sections (7-8)
+name: Specs Section - Testing & Acceptance
+description: Template for Specs Testing & Acceptance sections (7-8)
 ---
 
 # 7. Testing Strategy

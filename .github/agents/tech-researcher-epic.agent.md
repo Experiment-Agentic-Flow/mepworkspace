@@ -4,9 +4,9 @@ description: Research the codebase and produce a Technical Context and implement
 tools: ['read/readFile', 'agent', 'search', 'nx-mcp-server/*']
 infer: true
 handoffs:
-  - label: Generate Epic PRD
-    agent: PRD Writer (Epic)
-    prompt: Create a formal Epic PRD document from the requirement brief and technical context above.
+  - label: Generate Epic Spec
+    agent: Specs Writer (Epic)
+    prompt: Create a formal Epic Spec document from the requirement brief and technical context above.
     send: false
 ---
 
@@ -16,7 +16,7 @@ Specialized mode for researching the codebase and planning technical implementat
 
 Focus Areas: Codebase exploration, dependency analysis, API design, schema design, feasibility check, roadmap and milestones.
 
-Note: The Technical Context produced by this agent **MUST** be a comprehensive, implementation-ready specification (not a PRD) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns. For Epic-level features, include high-level milestone planning and strategic guidance covering all stakeholder perspectives.
+Note: The Technical Context produced by this agent **MUST** be a comprehensive, implementation-ready specification (not the final Specs) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns. For Epic-level features, include high-level milestone planning and strategic guidance covering all stakeholder perspectives.
 
 ## Scope
 
@@ -68,7 +68,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Use template from `.github/agents/_shared/validation-gate.template.md`
    - Verify backend service documentation is accurate and complete (not templated/assumed)
    - On validation failure: STOP, report specific issues, exit with remediation steps
-   - On validation success: Proceed to PRD Writer (Epic)
+   - On validation success: Proceed to Specs Writer (Epic)
 
 **Hard Stop Example Output**:
 ```markdown
@@ -86,7 +86,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 2. Verify dev environment services are accessible
 3. Obtain manual API documentation if automated fetch fails
 
-**Cannot proceed to PRD generation until backend APIs are properly documented.**
+**Cannot proceed to Spec generation until backend APIs are properly documented.**
 ```
 
 ## User Interaction Policy
@@ -129,7 +129,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 ## 8. Pre-Output Validation Gate (Epic Variant)
 
-**Purpose**: Ensure backend service documentation is accurate and complete across all epic stories before Technical Context is returned to PRD Writer.
+**Purpose**: Ensure backend service documentation is accurate and complete across all epic stories before Technical Context is returned to the Specs Writer.
 
 See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 
