@@ -79,7 +79,7 @@ export const updateScheduleCategory = createAction(
 );
 
 export const loadSchedules = createAction(
-  '[AI Designations] Update Schedule Category',
+  '[AI Designations] Load Schedules',
   props<{ estimateId: string; listCategories: string[] }>()
 );
 

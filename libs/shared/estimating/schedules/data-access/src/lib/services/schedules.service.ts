@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { SCHEDULES_BASE_URI } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { AiDesignationsOrchestrationRequest, CreateAiDesignationsAndContentListRequest } from '@hcworkspace/shared/estimating/schedules/model';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +26,7 @@ export class SchedulesService {
 
   getAiDesignationsByListIds(listIds: string[]) {
     if (listIds.length === 0) {
-      return;
+      return of([]);
     }
     return this.httpClient.get<any>(`${this.schedulesBaseURI}/assemblies/getbylistIds?listIds=${listIds}`);
   }
