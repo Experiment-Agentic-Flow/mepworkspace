@@ -997,6 +997,174 @@
         </div>
       }
 
+      @if (shouldShowCategoryHeader('navigation')) {
+        <div class="category-section">
+          <div class="category-header">
+            <h2>Navigation</h2>
+            <p class="category-description">App-level navigation components for layout structure</p>
+            <span class="component-count">{{ getCategoryComponentCount('navigation') }} components</span>
+          </div>
+
+          @if (isComponentVisible('navbar')) {
+          <div class="demo-section">
+            <h2>Navbar (Top Navigation)</h2>
+            <div class="demo-group">
+              <p>The navbar component provides top-level navigation with app branding, user menu, and optional features like search, notifications, and help.</p>
+            </div>
+            
+            <div class="demo-group">
+              <h3>Basic Navbar</h3>
+              <div style="border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; overflow: hidden;">
+                <modus-wc-navbar
+                  [userCard]="navbarUserCard()"
+                  [visibility]="navbarVisibility"
+                  (mainMenuOpenChange)="onNavbarHamburgerClick()"
+                  (signOutClick)="alert('Sign out clicked')">
+                  <div slot="start" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <modus-wc-icon name="apps" size="md"></modus-wc-icon>
+                    <span style="font-size: 1.125rem; font-weight: 600;">My App</span>
+                  </div>
+                </modus-wc-navbar>
+              </div>
+            </div>
+
+            <div class="demo-group">
+              <h3>Visibility Options</h3>
+              <p>Configure which elements are visible in the navbar:</p>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>navbarVisibility = {{ '{' }}
+  mainMenu: true,     // Hamburger menu button
+  user: true,         // User profile menu
+  apps: false,        // Apps grid button
+  notifications: true, // Notifications bell
+  search: true,       // Search button
+  searchInput: false, // Inline search input
+  help: true,         // Help button
+  ai: false           // AI assistant button
+{{ '}' }}</code></pre>
+            </div>
+
+            <div class="demo-group">
+              <h3>User Card Configuration</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>userCard = {{ '{' }}
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  avatarSrc: undefined // Optional avatar image URL
+{{ '}' }}</code></pre>
+            </div>
+
+            <div class="demo-group">
+              <h3>Usage Example</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-navbar
+  [userCard]="userCard"
+  [visibility]="navbarVisibility"
+  (mainMenuOpenChange)="onHamburgerClick()"
+  (signOutClick)="onLogout()"&gt;
+  &lt;div slot="start"&gt;
+    &lt;img src="logo.svg" alt="Logo"&gt;
+    &lt;span&gt;App Name&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/modus-wc-navbar&gt;</code></pre>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('side-navigation')) {
+          <div class="demo-section">
+            <h2>Side Navigation</h2>
+            <div class="demo-group">
+              <p>A collapsible side navigation component that works with the navbar to provide app-level navigation. Supports expanded/collapsed states with smooth transitions.</p>
+            </div>
+            
+            <div class="demo-group">
+              <h3>Interactive Demo</h3>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center;">
+                <modus-wc-button 
+                  color="primary" 
+                  variant="outlined" 
+                  size="sm" 
+                  (buttonClick)="navbarDemoExpanded.set(!navbarDemoExpanded())">
+                  {{ navbarDemoExpanded() ? 'Collapse' : 'Expand' }} Navigation
+                </modus-wc-button>
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                  State: {{ navbarDemoExpanded() ? 'Expanded' : 'Collapsed' }}
+                </span>
+              </div>
+              <div style="display: flex; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; overflow: hidden; height: 400px;">
+                <modus-wc-side-navigation
+                  [expanded]="navbarDemoExpanded()"
+                  [collapseOnClickOutside]="false"
+                  maxWidth="256px"
+                  (expandedChange)="navbarDemoExpanded.set($event.detail)">
+                  
+                  <modus-wc-menu size="md">
+                    @for (item of sideNavDemoMenuItems(); track item.id) {
+                      <modus-wc-menu-item
+                        [label]="item.label"
+                        [value]="item.id"
+                        [selected]="sideNavDemoSelectedItem() === item.id"
+                        (itemSelect)="onSideNavDemoItemSelect(item)">
+                        <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+                      </modus-wc-menu-item>
+                    }
+                  </modus-wc-menu>
+                  
+                </modus-wc-side-navigation>
+                
+                <div style="flex: 1; padding: 1.5rem; background: var(--modus-wc-color-base-page, #f9fafb);">
+                  <h3 style="margin-top: 0;">Content Area</h3>
+                  <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                    Selected: <strong>{{ sideNavDemoSelectedItem() }}</strong>
+                  </p>
+                  <p style="color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                    The side navigation pushes content when expanded and collapses to show only icons.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-group">
+              <h3>Menu Sizes</h3>
+              <p>The menu supports different sizes: <code>sm</code>, <code>md</code>, <code>lg</code></p>
+            </div>
+
+            <div class="demo-group">
+              <h3>Usage Example</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-side-navigation
+  [expanded]="sideNavExpanded()"
+  [collapseOnClickOutside]="true"
+  maxWidth="256px"
+  (expandedChange)="onExpandedChange($event)"&gt;
+  
+  &lt;modus-wc-menu size="md"&gt;
+    @for (item of menuItems(); track item.id) {{ '{' }}
+      &lt;modus-wc-menu-item
+        [label]="item.label"
+        [value]="item.id"
+        [selected]="isActive(item.href)"
+        (itemSelect)="onSelectMenu(item)"&gt;
+        &lt;modus-wc-icon slot="start-icon" [name]="item.icon"&gt;&lt;/modus-wc-icon&gt;
+      &lt;/modus-wc-menu-item&gt;
+    {{ '}' }}
+  &lt;/modus-wc-menu&gt;
+  
+&lt;/modus-wc-side-navigation&gt;</code></pre>
+            </div>
+
+            <div class="demo-group">
+              <h3>Key Features</h3>
+              <ul style="color: var(--modus-wc-color-base-content-secondary, #6a6e79); line-height: 1.8;">
+                <li><strong>Push Layout:</strong> Content is pushed aside, not overlaid</li>
+                <li><strong>Collapse on Click Outside:</strong> Automatically collapse when clicking outside</li>
+                <li><strong>Icon-only Mode:</strong> Shows only icons when collapsed</li>
+                <li><strong>Smooth Transitions:</strong> Animated expand/collapse</li>
+                <li><strong>Menu Items:</strong> Use modus-wc-menu and modus-wc-menu-item for navigation</li>
+              </ul>
+            </div>
+          </div>
+          }
+        </div>
+      }
+
       @if (shouldShowCategoryHeader('molecule')) {
         <div class="category-section">
           <div class="category-header">

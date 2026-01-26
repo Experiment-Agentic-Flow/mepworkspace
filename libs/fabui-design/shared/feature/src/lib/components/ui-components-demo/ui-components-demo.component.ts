@@ -33,6 +33,14 @@ import {
   ToolbarOrientation,
   DockedPanelPosition,
 } from '@hcworkspace/fabui-design/ui-components';
+
+// Navigation components from Modus Angular wrappers
+import {
+  ModusWcNavbar,
+  ModusWcSideNavigation,
+  ModusWcMenu,
+  ModusWcMenuItem,
+} from '@trimble-oss/moduswebcomponents-angular';
 import { 
   FilterPanelComponent, 
   FilterPanelConfig, 
@@ -75,6 +83,10 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcDockedPanelContainerComponent,
+    ModusWcNavbar,
+    ModusWcSideNavigation,
+    ModusWcMenu,
+    ModusWcMenuItem,
     FilterPanelComponent,
     MiniSidenavComponent,
     SidePanelHeaderComponent,
@@ -116,6 +128,15 @@ export class UiComponentsDemoComponent {
       ],
     },
     {
+      id: 'navigation',
+      label: 'Navigation',
+      icon: 'menu',
+      children: [
+        { id: 'navbar', label: 'Navbar', icon: '' },
+        { id: 'side-navigation', label: 'Side Navigation', icon: '' },
+      ],
+    },
+    {
       id: 'molecules',
       label: 'Molecules',
       icon: 'widgets',
@@ -142,7 +163,7 @@ export class UiComponentsDemoComponent {
   ];
 
   // Component catalog for filtering
-  components: Array<{ id: string; name: string; category: 'atom' | 'molecule' | 'pattern' }> = [
+  components: Array<{ id: string; name: string; category: 'atom' | 'navigation' | 'molecule' | 'pattern' }> = [
     // Atoms - Basic building blocks
     { id: 'button', name: 'Button', category: 'atom' },
     { id: 'text-input', name: 'Text Input', category: 'atom' },
@@ -163,6 +184,9 @@ export class UiComponentsDemoComponent {
     { id: 'tabs', name: 'Tabs', category: 'atom' },
     { id: 'accordion', name: 'Accordion', category: 'atom' },
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
+    // Navigation - App-level navigation components
+    { id: 'navbar', name: 'Navbar', category: 'navigation' },
+    { id: 'side-navigation', name: 'Side Navigation', category: 'navigation' },
     // Molecules - Composite components
     { id: 'modal', name: 'Modal', category: 'molecule' },
     { id: 'side-panel', name: 'Side Panel', category: 'molecule' },
@@ -176,18 +200,53 @@ export class UiComponentsDemoComponent {
     // Patterns - Integration examples
     { id: 'reactive-forms', name: 'Reactive Forms', category: 'pattern' },
   ];
+  
+  // Navigation demo state
+  navbarDemoExpanded = signal(true);
+  navbarUserCard = signal({
+    name: 'John Doe',
+    email: 'john.doe@example.com',
+    avatarSrc: undefined
+  });
+  navbarVisibility = {
+    mainMenu: true,
+    user: true,
+    apps: false,
+    notifications: true,
+    search: true,
+    searchInput: false,
+    help: true,
+    ai: false
+  };
+  
+  sideNavDemoMenuItems = signal([
+    { id: 'home', label: 'Home', icon: 'home', href: '#' },
+    { id: 'projects', label: 'Projects', icon: 'folder_project', href: '#' },
+    { id: 'reports', label: 'Reports', icon: 'bar_graph', href: '#' },
+    { id: 'settings', label: 'Settings', icon: 'settings', href: '#' },
+  ]);
+  
+  sideNavDemoSelectedItem = signal('home');
+  
+  onNavbarHamburgerClick(): void {
+    this.navbarDemoExpanded.update(v => !v);
+  }
+  
+  onSideNavDemoItemSelect(item: { id: string; label: string; icon: string; href: string }): void {
+    this.sideNavDemoSelectedItem.set(item.id);
+  }
 
   onComponentSectionChange(sectionId: string): void {
     this.activeComponentSection.set(sectionId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  private getComponentCategory(componentId: string): 'atom' | 'molecule' | 'pattern' | null {
+  private getComponentCategory(componentId: string): 'atom' | 'navigation' | 'molecule' | 'pattern' | null {
     const component = this.components.find(c => c.id === componentId);
     return component ? component.category : null;
   }
 
-  shouldShowCategoryHeader(category: 'atom' | 'molecule' | 'pattern'): boolean {
+  shouldShowCategoryHeader(category: 'atom' | 'navigation' | 'molecule' | 'pattern'): boolean {
     const activeSection = this.activeComponentSection();
     // Show header if category is selected OR if any component in that category is selected
     if (activeSection === category || activeSection === `${category}s`) {
@@ -198,7 +257,7 @@ export class UiComponentsDemoComponent {
     return componentCategory !== null && componentCategory === category;
   }
 
-  getCategoryComponentCount(category: 'atom' | 'molecule' | 'pattern'): number {
+  getCategoryComponentCount(category: 'atom' | 'navigation' | 'molecule' | 'pattern'): number {
     return this.components.filter(c => c.category === category).length;
   }
 
