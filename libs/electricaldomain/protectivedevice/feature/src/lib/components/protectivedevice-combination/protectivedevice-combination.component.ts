@@ -114,6 +114,10 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(this.projectId, this.ownerId, this.locationId, deviceType);
   }
+
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+  } 
   
   saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
     this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId }));

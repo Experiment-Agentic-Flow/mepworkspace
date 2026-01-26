@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ProjectListStatsComponent } from './project-list-stats.component';
-
+import { featureScopeFactory } from '../../transloco.scope';
+import enUS from '../../assets/i18n/en-US.json';
+import { provideZoneChangeDetection } from '@angular/core';
 describe('ProjectListStatsComponent', () => {
   let component: ProjectListStatsComponent;
   let fixture: ComponentFixture<ProjectListStatsComponent>;
@@ -14,27 +15,24 @@ describe('ProjectListStatsComponent', () => {
       imports: [
         ProjectListStatsComponent,
         TranslocoTestingModule.forRoot({
-          langs: {
-            en: {
-              'projects.activeProjects': 'Active Projects',
-              'projects.totalAssemblies': 'Total Assemblies',
-              'projects.avgCompletion': 'Average Completion',
-            },
-          },
+          langs: { 'en-US': { projects: enUS } },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
           },
         }),
+        TranslocoLocaleModule,
       ],
-      providers: [
+     providers: [
         provideZoneChangeDetection()
-      ]
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectListStatsComponent);
     component = fixture.componentInstance;
     compiled = fixture.nativeElement as HTMLElement;
+    // Note: Do NOT call detectChanges() here - component has required inputs
+    // Each test must set inputs before calling detectChanges()
   });
 
   it('should create', () => {

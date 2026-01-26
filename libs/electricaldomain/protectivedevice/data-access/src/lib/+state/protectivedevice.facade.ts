@@ -86,4 +86,8 @@ export class ProtectivedeviceFacade {
         break;
     }
   }
+
+  updateIsExemptFromEarthFaultSelectivityChecks(isExemptFromEarthFaultSelectivityChecks: boolean, deviceType: CircuitProtectionDeviceType): void {
+    this.store.dispatch(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({ isExemptFromEarthFaultSelectivityChecks, deviceType }));
+  };
 }

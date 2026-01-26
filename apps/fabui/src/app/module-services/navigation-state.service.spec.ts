@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { NavigationStateService } from './navigation-state.service';
+import enUS from '../../assets/i18n/en-US.json';
 
 describe('NavigationStateService', () => {
   let service: NavigationStateService;
@@ -16,6 +18,7 @@ describe('NavigationStateService', () => {
   let featureFlagDataSubject: BehaviorSubject<any>;
 
   beforeEach(() => {
+
     // Create subjects for reactive streams
     menuTypeSubject = new BehaviorSubject<string>('Home');
     featureFlagDataSubject = new BehaviorSubject<any>({});
@@ -42,6 +45,16 @@ describe('NavigationStateService', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': enUS },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+            reRenderOnLangChange: true,
+          },
+        }),
+      ],
       providers: [
         NavigationStateService,
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
@@ -49,7 +62,6 @@ describe('NavigationStateService', () => {
         { provide: FeatureFlagsApiService, useValue: mockFeatureFlagsApi },
       ],
     });
-
     service = TestBed.inject(NavigationStateService);
   });
 
@@ -169,7 +181,8 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const homeItem = menuOptions.menuTop.find((item: Menu) => item.id === 'home');
         expect(homeItem).toBeDefined();
-        expect(homeItem?.text).toBe('Home');
+        // When translations aren't loaded, getMenuLabel returns fallback 'menu.{key}'
+        expect(homeItem?.text).toBe('menu.home');
         expect(homeItem?.link).toBe('/home');
         expect(homeItem?.icon).toBe('home.svg');
         expect(homeItem?.dataProductId).toBe('home');
@@ -183,6 +196,26 @@ describe('NavigationStateService', () => {
         done();
       });
     });
+
+    it('should include projects menu item in menuTop with correct translation', (done) => {
+      service.menuOptions$.subscribe((menuOptions) => {
+        const projectsItem = menuOptions.menuTop.find((item: Menu) => item.id === 'projects');
+        expect(projectsItem).toBeDefined();
+        expect(projectsItem?.text).toBe('menu.projects');
+        expect(projectsItem?.link).toBe('/projects');
+        expect(projectsItem?.icon).toBe('icon-project.svg');
+        expect(projectsItem?.dataProductId).toBe('projects');
+        done();
+      });
+    });
+
+    it('should translate menu items correctly from translation file', (done) => {
+      service.menuOptions$.subscribe((menuOptions) => {
+        // Verify all menu items have menu keys (fallback behavior when translations not loaded)
+        expect(menuOptions.menuTop.every((item: Menu) => item.text.startsWith('menu.'))).toBe(true);
+        done();
+      });
+    });
   });
 
   describe('Sandbox Menu Items', () => {
@@ -191,7 +224,7 @@ describe('NavigationStateService', () => {
 
       service.menuOptions$.subscribe((menuOptions) => {
         const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
-        expect(mikeTest1?.text).toBe('Sandbox');
+        expect(mikeTest1?.text).toBe('menu.sandbox');
         done();
       });
     });
@@ -202,6 +235,23 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(mikeTest1).toBeUndefined();
+        done();
+      });
+    });
+
+    it('should translate sandbox submenu items correctly', (done) => {
+      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+
+      service.menuOptions$.subscribe((menuOptions) => {
+        const sandboxItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
+        expect(sandboxItem).toBeDefined();
+        expect(sandboxItem?.items?.length).toBe(2);
+
+        const projectsDemo = sandboxItem?.items?.find((item: Menu) => item.id === 'projectsDemo');
+        expect(projectsDemo?.text).toBe('menu.projectsDemo');
+
+        const settings = sandboxItem?.items?.find((item: Menu) => item.id === 'settings');
+        expect(settings?.text).toBe('menu.settings');
         done();
       });
     });

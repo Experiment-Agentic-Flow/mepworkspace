@@ -109,6 +109,10 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         }
     }
 
+    onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+        this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+    }
+
     saveCableProtection(): void {
         if (this._projectId && this._ownerId && this._locationId) {
             this.protectivedeviceFacade.applyCombinationChanges(this._projectId, this._ownerId, this._locationId);

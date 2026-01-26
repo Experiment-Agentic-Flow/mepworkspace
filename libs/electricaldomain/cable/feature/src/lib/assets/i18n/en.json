@@ -48,7 +48,7 @@
         "wallsOrPartitions": "walls or partitions",
         "compliant": "Compliant",
         "nonCompliant": "Non-Compliant",
-        "distance": "Distance",
+        "distance": "Distance through insulation",
         "conduit": "Conduit",
         "trunking": "Trunking",
         "30mARCD": "30 mA RCD is required",
@@ -61,7 +61,7 @@
             "overriddenDeratingFactor": "Overridden {{deratingFactor}} should be between {{min}} and {{max}}.",
             "temperature": "Temperature should be an integer between {{min}} °C and {{max}} °C.",
             "depthOfLay": "Depth of lay should be between {{min}} m and {{max}} m.",
-            "distance": "Distance should be between {{min}} m and {{max}} m."
+            "distance": "Distance should be between {{min}} mm and {{max}} mm."
         }
     },
     "connection": {
