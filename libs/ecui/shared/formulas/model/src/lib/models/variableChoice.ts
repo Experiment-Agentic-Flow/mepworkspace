@@ -1,6 +1,6 @@
 export class VariableChoice {
     static constraints = {
-        name: { maxLength: 100 },
+        name: { maxLength: 300 },
         code: { maxLength: 15 }
     };  
     
