@@ -255,7 +255,6 @@ export class AutomateSearchCategoryComponent {
           this.translocoService.translate('assemblies.designationsAutoCreate.createDesignationsFailed')
         )
       }
-      this.schedulesApi.deleteAllSchedules();
     }
   }
 

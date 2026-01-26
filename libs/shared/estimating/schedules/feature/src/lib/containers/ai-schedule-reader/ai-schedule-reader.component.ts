@@ -141,7 +141,6 @@ export class AiScheduleReaderComponent {
   resetReader(){
     this.schedulesFacade.scheduleDrawingSelected(null);
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.schedulesFacade.deleteAllSchedules();
   }
 
   onCloseSchedulesPanel() {
