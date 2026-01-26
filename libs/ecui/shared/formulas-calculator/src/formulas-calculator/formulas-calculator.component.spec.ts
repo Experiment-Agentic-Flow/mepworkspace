@@ -16,14 +16,14 @@ describe('FormulasCalculatorComponent', () => {
   const events$ = new Subject<any>();
 
   const translocoStub: Partial<TranslocoService> = {
-    translate: (key: string) => key,
+    translate: (<T = string>(key: any) => key as T) as any,
     langChanges$: of('en'),
     events$: events$ as any,
     config: { reRenderOnLangChange: false } as any,
   };
 
   const formulaEngineManagerStub: Partial<FormulaEngineManager> = {
-    emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 123, unit: 'EA' } }),
+    emptyFormulaEvaluateResult: ((_: any) => ({ resultVariableValue: { value: 123, unit: 'EA' } })) as any,
     evaluateFormula: () =>
       of({
         resultVariableValue: { value: 456, unit: 'EA' },
@@ -255,7 +255,6 @@ describe('FormulasCalculatorComponent', () => {
 
   it('handles NaN result values by coercing to 0', () => {
     component.takeoffCalculatorState.formulaResult = { id: 'f', name: 'n', value: Number.NaN, unit: 'EA' } as any;
-    component.takeoffCalculatorState.formulaCalculationCompleteSubject.next({ formulaId: 'f' });
     expect(component.calculationResultLogic.floatingPointValue).toBe(0);
   });
 

@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable, computed } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
+import { Subscription } from 'rxjs';
+import { patchState, signalState } from '@ngrx/signals';
 
 import { Formula, FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -13,30 +15,92 @@ export enum FormulasCalculatorStatus {
   Calculating = 'calculating',
 }
 
+type FormulasCalculatorInternalState = {
+  formulaResult: FormulaResult;
+  formulaUnit: string;
+  status: FormulasCalculatorStatus;
+
+  errorArgs: string[] | undefined;
+  formulaNotFound: boolean;
+
+  primaryErrorMessage: string;
+  primaryWarningMessage: string;
+};
+
+@Injectable()
 export class FormulasCalculatorState {
   public readonly messageSeparator = '\r\n\r\n';
 
-  public formulaResult: FormulaResult = new FormulaResult();
-  public formulaUnit = '';
-  public status = FormulasCalculatorStatus.None;
+  private readonly state = signalState<FormulasCalculatorInternalState>({
+    formulaResult: new FormulaResult(),
+    formulaUnit: '',
+    status: FormulasCalculatorStatus.None,
+    errorArgs: undefined,
+    formulaNotFound: false,
+    primaryErrorMessage: '',
+    primaryWarningMessage: '',
+  });
 
-  public errorArgs: string[] | undefined;
-  public formulaNotFound = false;
+  private formulaEvaluationSubscription: Subscription | undefined;
 
-  private itemDescription = '';
-  private itemUnit = '';
+  private readonly warningMessageSignal = computed(() => {
+    let warningMessage = '';
 
-  private primaryErrorMessage = '';
-  private primaryWarningMessage = '';
+    if (this.state.formulaNotFound()) {
+      const message = this.translate('memberItemDeleted');
+      warningMessage = this.appendToMessage(
+        warningMessage,
+        message.replace('[[0]]', this.state.errorArgs()?.join(', ') ?? '')
+      );
+    }
 
-  public readonly formulaCalculationCompleteSubject = new Subject<{ formulaId: string }>();
-  public readonly formulaCalculationComplete$ = this.formulaCalculationCompleteSubject.asObservable();
+    const primaryWarningMessage = this.state.primaryWarningMessage();
+    if (primaryWarningMessage) {
+      warningMessage = this.appendToMessage(warningMessage, primaryWarningMessage);
+    }
+
+    return warningMessage;
+  });
 
   constructor(
     private readonly translation: TranslocoService,
     private readonly formulaEngineManager: FormulaEngineManager,
-    private readonly canConvertUnits: (unit1: string, unit2: string) => boolean
   ) {}
+
+  get formulaResult(): FormulaResult {
+    return this.state.formulaResult();
+  }
+  set formulaResult(value: FormulaResult) {
+    patchState(this.state, { formulaResult: value });
+  }
+
+  get formulaUnit(): string {
+    return this.state.formulaUnit();
+  }
+  set formulaUnit(value: string) {
+    patchState(this.state, { formulaUnit: value ?? '' });
+  }
+
+  get status(): FormulasCalculatorStatus {
+    return this.state.status();
+  }
+  set status(value: FormulasCalculatorStatus) {
+    patchState(this.state, { status: value });
+  }
+
+  get errorArgs(): string[] | undefined {
+    return this.state.errorArgs();
+  }
+  set errorArgs(value: string[] | undefined) {
+    patchState(this.state, { errorArgs: value });
+  }
+
+  get formulaNotFound(): boolean {
+    return this.state.formulaNotFound();
+  }
+  set formulaNotFound(value: boolean) {
+    patchState(this.state, { formulaNotFound: value });
+  }
 
   static getErrorMessageFromHttpErrorResponse(translation: TranslocoService, error: HttpErrorResponse): string {
     const status = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translation, error);
@@ -49,37 +113,40 @@ export class FormulasCalculatorState {
   }
 
   clear(): void {
-    this.formulaResult = new FormulaResult();
-    this.clearErrorMessage();
-    this.status = FormulasCalculatorStatus.None;
-    this.errorArgs = undefined;
-    this.formulaNotFound = false;
+    this.formulaEvaluationSubscription?.unsubscribe();
+    this.formulaEvaluationSubscription = undefined;
+
+    patchState(this.state, {
+      formulaResult: new FormulaResult(),
+      formulaUnit: '',
+      status: FormulasCalculatorStatus.None,
+      errorArgs: undefined,
+      formulaNotFound: false,
+      primaryErrorMessage: '',
+      primaryWarningMessage: '',
+    });
   }
 
-  prepareForLoad(itemDescription: string, itemUnit: string): void {
-    this.itemDescription = itemDescription ?? '';
-    this.itemUnit = itemUnit ?? '';
-    this.formulaUnit = '';
-    this.status = FormulasCalculatorStatus.None;
-    this.formulaNotFound = false;
-    this.errorArgs = undefined;
-    this.primaryErrorMessage = '';
-    this.primaryWarningMessage = '';
+  prepareForLoad(): void {
+    patchState(this.state, {
+      formulaUnit: '',
+      status: FormulasCalculatorStatus.None,
+      formulaNotFound: false,
+      errorArgs: undefined,
+      primaryErrorMessage: '',
+      primaryWarningMessage: '',
+    });
   }
 
   formulaLoaded(formula: Formula): void {
     try {
-      this.formulaUnit = formula.unit;
-      this.formulaResult = new FormulaResult(formula.id, formula.name, 0, formula.unit);
-      this.status = FormulasCalculatorStatus.None;
-
-      // Unit mismatch is not surfaced in the dedicated formula test calculator.
-      // Keeping the computation path here avoids surprises if it becomes needed later.
-      void this.canConvertUnits(this.formulaUnit, this.itemUnit);
-
-      this.primaryErrorMessage = '';
-      this.primaryWarningMessage = '';
-      this.formulaResult.value = 0;
+      patchState(this.state, {
+        formulaUnit: formula.unit,
+        formulaResult: new FormulaResult(formula.id, formula.name, 0, formula.unit),
+        status: FormulasCalculatorStatus.None,
+        primaryErrorMessage: '',
+        primaryWarningMessage: '',
+      });
     } catch (error) {
       TwineException.logException(error);
     }
@@ -90,39 +157,23 @@ export class FormulasCalculatorState {
   }
 
   private appendToMessage(message: string, append: string): string {
-    if (message) {
-      message += this.messageSeparator;
-    }
-
-    message += append;
-    return message;
+    return message ? message.concat(this.messageSeparator, append) : append;
   }
 
   get warningMessage(): string {
-    let warningMessage = '';
-
-    if (this.formulaNotFound) {
-      const message = this.translate('memberItemDeleted');
-      warningMessage = this.appendToMessage(warningMessage, message.replace('[[0]]', this.errorArgs?.join(', ') ?? ''));
-    }
-
-    if (this.primaryWarningMessage) {
-      warningMessage = this.appendToMessage(warningMessage, this.primaryWarningMessage);
-    }
-
-    return warningMessage;
+    return this.warningMessageSignal();
   }
 
   get errorMessage(): string {
-    return this.primaryErrorMessage ?? '';
+    return this.state.primaryErrorMessage() ?? '';
   }
 
   setErrorMessage(text: string): void {
-    this.primaryErrorMessage = text ?? '';
+    patchState(this.state, { primaryErrorMessage: text ?? '' });
   }
 
   clearErrorMessage(): void {
-    this.primaryErrorMessage = '';
+    patchState(this.state, { primaryErrorMessage: '' });
   }
 
   calculateQuantityResultSingle(
@@ -133,73 +184,96 @@ export class FormulasCalculatorState {
     try {
       if (!formula) {
         TwineException.logException({});
-        this.status = FormulasCalculatorStatus.None;
+        patchState(this.state, { status: FormulasCalculatorStatus.None });
         return;
       }
+
+      this.formulaEvaluationSubscription?.unsubscribe();
+      this.formulaEvaluationSubscription = undefined;
 
       if (!formula.formulaDefinition) {
         const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
-        this.formulaResult = new FormulaResult(
-          formula.id,
-          formula.name,
-          result.resultVariableValue.value ?? 0,
-          result.resultVariableValue.unit ?? ''
-        );
-        this.formulaCalculationCompleteSubject.next({ formulaId: formula.id });
+        patchState(this.state, {
+          status: FormulasCalculatorStatus.None,
+          formulaResult: new FormulaResult(
+            formula.id,
+            formula.name,
+            result.resultVariableValue.value ?? 0,
+            result.resultVariableValue.unit ?? ''
+          ),
+        });
         return;
       }
 
-      this.status = FormulasCalculatorStatus.Calculating;
-      this.primaryErrorMessage = '';
-      this.primaryWarningMessage = '';
+      patchState(this.state, {
+        status: FormulasCalculatorStatus.Calculating,
+        primaryErrorMessage: '',
+        primaryWarningMessage: '',
+      });
 
-      this.formulaEngineManager.evaluateFormula(formula, values, getUnitByKey).subscribe({
+      this.formulaEvaluationSubscription = this.formulaEngineManager.evaluateFormula(formula, values, getUnitByKey).subscribe({
         next: (result) => {
-          this.status = FormulasCalculatorStatus.None;
+          this.formulaEvaluationSubscription?.unsubscribe();
+          this.formulaEvaluationSubscription = undefined;
+
+          let primaryErrorMessage = '';
+          let primaryWarningMessage = '';
+
           if (!result) return;
 
           if (result.errors?.length) {
-            this.primaryErrorMessage = this.appendToMessage(
-              this.primaryErrorMessage,
+            primaryErrorMessage = this.appendToMessage(
+              primaryErrorMessage,
               result.errors.map((e) => e.message).join(this.messageSeparator)
             );
           }
 
           if (result.userErrorMessages?.length) {
-            this.primaryErrorMessage = this.appendToMessage(
-              this.primaryErrorMessage,
+            primaryErrorMessage = this.appendToMessage(
+              primaryErrorMessage,
               result.userErrorMessages.join(this.messageSeparator)
             );
           }
 
           if (result.userWarningMessages?.length) {
-            this.primaryWarningMessage = this.appendToMessage(
-              this.primaryWarningMessage,
+            primaryWarningMessage = this.appendToMessage(
+              primaryWarningMessage,
               result.userWarningMessages.join(this.messageSeparator)
             );
           }
 
-          this.formulaResult = new FormulaResult(
-            formula.id,
-            formula.name,
-            result.resultVariableValue?.value ?? 0,
-            result.resultVariableValue?.unit ?? formula.unit
-          );
-
-          this.formulaCalculationCompleteSubject.next({ formulaId: formula.id });
+          patchState(this.state, {
+            status: FormulasCalculatorStatus.None,
+            primaryErrorMessage,
+            primaryWarningMessage,
+            formulaResult: new FormulaResult(
+              formula.id,
+              formula.name,
+              result.resultVariableValue?.value ?? 0,
+              result.resultVariableValue?.unit ?? formula.unit
+            ),
+          });
         },
         error: (error) => {
-          this.status = FormulasCalculatorStatus.None;
+          this.formulaEvaluationSubscription?.unsubscribe();
+          this.formulaEvaluationSubscription = undefined;
+
+          let primaryErrorMessage = '';
           if (error && error.name === 'HttpErrorResponse' && typeof error.status === 'number') {
-            this.primaryErrorMessage = FormulasCalculatorState.getErrorMessageFromHttpErrorResponse(this.translation, error);
+            primaryErrorMessage = FormulasCalculatorState.getErrorMessageFromHttpErrorResponse(this.translation, error);
           } else {
-            this.primaryErrorMessage = JSON.stringify(error);
+            primaryErrorMessage = JSON.stringify(error);
           }
+
+          patchState(this.state, {
+            status: FormulasCalculatorStatus.None,
+            primaryErrorMessage,
+          });
         },
       });
     } catch (error) {
       TwineException.logException(error);
-      this.status = FormulasCalculatorStatus.None;
+      patchState(this.state, { status: FormulasCalculatorStatus.None });
     }
   }
 }

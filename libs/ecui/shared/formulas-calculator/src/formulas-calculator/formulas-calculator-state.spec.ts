@@ -11,7 +11,7 @@ import { FormulasCalculatorState, FormulasCalculatorStatus } from './formulas-ca
 describe('FormulasCalculatorState', () => {
   const events$ = new Subject<any>();
   const translocoStub: Partial<TranslocoService> = {
-    translate: (key: string) => key,
+    translate: (<T = string>(key: any) => key as T) as any,
     langChanges$: of('en'),
     events$: events$ as any,
     config: { reRenderOnLangChange: false } as any,
@@ -19,16 +19,16 @@ describe('FormulasCalculatorState', () => {
 
   it('prepareForLoad resets state', () => {
     const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
-    state.prepareForLoad('X', 'EA');
+    state.prepareForLoad();
     expect(state.status).toBe(FormulasCalculatorStatus.None);
     expect(state.errorMessage).toBe('');
   });
 
   it('clear and setErrorMessage behave as expected', () => {
     const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     state.setErrorMessage('boom');
     expect(state.errorMessage).toBe('boom');
@@ -42,7 +42,7 @@ describe('FormulasCalculatorState', () => {
 
   it('warningMessage includes formulaNotFound info when set', () => {
     const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     state.formulaNotFound = true;
     state.errorArgs = ['X', 'Y'];
@@ -54,7 +54,7 @@ describe('FormulasCalculatorState', () => {
       emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 10, unit: 'EA' } }),
       evaluateFormula: jest.fn(),
     };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -64,13 +64,10 @@ describe('FormulasCalculatorState', () => {
 
     const values: VariableValue[] = [];
 
-    let completed = false;
-    state.formulaCalculationComplete$.subscribe(() => (completed = true));
-
     state.calculateQuantityResultSingle(formula, values, () => undefined as any);
 
     expect(state.formulaResult.value).toBe(10);
-    expect(completed).toBe(true);
+    expect(state.status).toBe(FormulasCalculatorStatus.None);
   });
 
   it('calculateQuantityResultSingle aggregates errors and warnings', () => {
@@ -85,7 +82,7 @@ describe('FormulasCalculatorState', () => {
         }),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -107,7 +104,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: () => of({ resultVariableValue: { value: 7 }, errors: [], userErrorMessages: [], userWarningMessages: [] }),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -125,7 +122,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: () => throwError(() => ({ name: 'OtherError', message: 'nope' })),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -145,7 +142,7 @@ describe('FormulasCalculatorState', () => {
       },
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -163,7 +160,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: jest.fn(),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
     state.calculateQuantityResultSingle(undefined as any, [], () => undefined as any);
     expect(state.status).toBe(FormulasCalculatorStatus.None);
   });
@@ -174,7 +171,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: () => throwError(() => new HttpErrorResponse({ status: 500, statusText: 'fail' })),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager, () => true);
+    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
 
     const formula = new Formula();
     formula.id = 'f1';
