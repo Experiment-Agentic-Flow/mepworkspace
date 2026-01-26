@@ -7,7 +7,7 @@ import { SnackbarEntryActionType } from "./snackbar-entry"
 import { TranslocoPipe } from "@jsverse/transloco";
 
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
-// It shows generic messages for non-destructive events (like adding a role which can be undow with delete), and specific ones otherwise and with undo.
+// It shows generic messages for non-destructive events (like adding a role which can be undone with delete), and specific ones otherwise and with undo.
 @Component({
     selector: "snackbar",
     templateUrl: "./snackbar.component.html",
