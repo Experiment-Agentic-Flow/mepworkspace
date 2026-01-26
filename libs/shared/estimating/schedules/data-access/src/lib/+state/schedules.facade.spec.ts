@@ -13,6 +13,9 @@ import { schedulesQuery } from './schedules.selectors';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { AiDesignationsOrchestrationRequest, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
+import {
+  ContentListManagementCommands,
+} from '@hcworkspace/shared/content/list-management/api';
 
 describe('SchedulesFacade', () => {
   const initialState = {
@@ -80,6 +83,19 @@ describe('SchedulesFacade', () => {
     expect(emits[0]).toEqual(expectedValue);
   });
 
+   it('aiSchedulesPending$ should return a list of schedules pending creation', () => {
+    const expectedValue = [{ id: '422875' }, { id: '741292' }];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getAiSchedulesPending, <any>expectedValue);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    const emits = [];
+    subject.aiSchedulesPending$.subscribe((drawing) => emits.push(drawing));
+
+    expect(emits[0]).toEqual(expectedValue);
+  });
+
   describe('createAiDesignationsSuccess$', () => {
     it('should emit when designations were created successfully', () => {
       const subject = TestBed.inject(SchedulesFacade);
@@ -95,6 +111,24 @@ describe('SchedulesFacade', () => {
       );
 
       expect(emits[0]).toEqual({ drawingId: 'drawing-123', description: 'Test Description', type: '[AI Designations] Create AI Designations Success' });
+    });
+  });
+
+  describe('loadSchedulesSuccess$', () => {
+    it('should emit when schedules are loaded', () => {
+      const expectedValue = <any>[{ id: '422875' }, { id: '741292' }];
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.loadSchedulesSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(
+        AiDesignationsActions.loadSchedulesSuccess({
+          schedules: expectedValue
+        })
+      );
+
+      expect(emits[0]).toEqual({ schedules: expectedValue, type: '[AI Designations] Load Schedules Success' });
     });
   });
 
@@ -133,6 +167,16 @@ describe('SchedulesFacade', () => {
     subject.aiSelectedDrawing$.subscribe((drawing) => emits.push(drawing));
 
     expect(emits[0]).toEqual(expectedValue);
+  });
+
+  it('aiSchedulesPending should return a list of schedules', () => {
+    const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getAiSchedulesPending, expectedValue);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    expect(subject.aiSchedulesPending()).toEqual(expectedValue);
   });
 
   it('aiSchedules should return a list of schedules', () => {
@@ -202,10 +246,10 @@ describe('SchedulesFacade', () => {
       estimateId: '1098765',
     };
 
-    subject.getAiDesignations(aiDesignationsRequest, true);
+    subject.getAiDesignations(aiDesignationsRequest);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest, forceUniqueScheduleNames: true })
+      AiDesignationsActions.getAiDesignations({ aiDesignationsRequest})
     );
   });
 
@@ -232,12 +276,21 @@ describe('SchedulesFacade', () => {
     });
   });
 
+   describe('loadSchedules', () => {
+    it('should dispatch ContentListManagementCommands.loadLists action', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      subject.loadSchedules("est_1234", ["Category1", "Category2"]);
+
+      expect(store.dispatch).toHaveBeenCalledWith(ContentListManagementCommands.loadLists({categories: ["Category1", "Category2"], entityId:"est_1234" }));
+    });
+  });
+
    describe('updateScheduleCategory', () => {
     it('should dispatch updateScheduleCategory action', () => {
       const subject = TestBed.inject(SchedulesFacade);
-      subject.updateScheduleCategory("12345", ScheduleCategory.controlsAndSensors);
+      subject.updateScheduleCategory("12345", ScheduleCategory.ControlsAndSensors);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.updateScheduleCategory({scheduleId: "12345", newCategory: ScheduleCategory.controlsAndSensors}));
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.updateScheduleCategory({scheduleId: "12345", newCategory: ScheduleCategory.ControlsAndSensors}));
     });
   });
 
@@ -249,7 +302,7 @@ describe('SchedulesFacade', () => {
       'est_1234',
       'Estimating:Designations_est_1234',
       [{
-          designations: [{ id: 'des_567' }],
+          designations: [<any>{ id: 'des_567' }],
           contentList: <any>{ name: 'List 1' },
           drawingId: 'drawing_890',
       }]

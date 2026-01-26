@@ -32,6 +32,28 @@ describe('AiDesignations Selectors', () => {
     });
   });
 
+  describe('getAiSchedulesPending()', () => {
+    it('should return the initial AI schedules array', () => {
+      const expected = [];
+
+      const result = schedulesQuery.getAiSchedulesPending(storeState);
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should return the AI schedules array', () => {
+      const expected = [
+        { id: '1', scheduleName: 'Schedule 1' },
+        { id: '2', scheduleName: 'Schedule 2' },
+      ];
+      storeState[SCHEDULES_FEATURE_KEY].aiSchedulesPending = <any>expected;
+
+      const result = schedulesQuery.getAiSchedulesPending(storeState);
+
+      expect(result).toEqual(expected);
+    });
+  });
+
   describe('getAiSchedulesCreated()', () => {
     it('should return the initial AI schedules array', () => {
       const expected = [];
@@ -61,16 +83,6 @@ describe('AiDesignations Selectors', () => {
       const result = schedulesQuery.getAiSchedulesInProgress(storeState);
 
       expect(result).toEqual(expected);
-    });
-  });
-
-   describe('getForceUniqueScheduleNames ()', () => {
-    it('should return the value for getForceUniqueScheduleNames', () => {
-      storeState[SCHEDULES_FEATURE_KEY].forceUniqueScheduleNames = true;
-
-      const result = schedulesQuery.getForceUniqueScheduleNames(storeState);
-
-      expect(result).toEqual(true);
     });
   });
 
