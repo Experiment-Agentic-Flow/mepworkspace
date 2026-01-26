@@ -50,6 +50,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-sele
 export class TakeoffReplaceAssemblyComponent implements OnInit {
   @Input() assemblyToReplace: EstimateLineItem;
   @Output() close = new EventEmitter<void>();
+  @Output() replacementSuccess = new EventEmitter<void>();
 
   private estimatesApi = inject(EstimatesApi);
   private authenticateApi = inject(AuthenticateApi);
@@ -94,17 +95,29 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
       .subscribe((selectedEstimateId) => {
         this.estimateId = selectedEstimateId;
 
-      this.numberOfAssemblies$ = this.estimateLineItemService
-        .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
-        .pipe(
-          map((numberOfAssemblies) => numberOfAssemblies - 1),
-          filter((numberOfAssemblies) => numberOfAssemblies > 0)
-        );
-    });
+        this.numberOfAssemblies$ = this.estimateLineItemService
+          .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+          .pipe(
+            map((numberOfAssemblies) => numberOfAssemblies - 1),
+            filter((numberOfAssemblies) => numberOfAssemblies > 0)
+          );
+      });
 
-    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe((selectedLineItem) => {
-      this.selectedReplacementAssembly = selectedLineItem;
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selectedLineItem) => {
+        this.selectedReplacementAssembly = selectedLineItem;
+      });
+
+    // Subscribe to assembly replacement success
+    this.estimateTakeoffFacade.isAssemblyReplaced$
+      .pipe(
+        filter((success) => success),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.replacementSuccess.emit();
+        this.onClose();
       });
   }
 
@@ -125,7 +138,6 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
       this.selectedReplacementAssembly,
       this.isReplaceAllEnabled
     );
-    this.onClose();
   }
 
   onReplaceCheckboxChange(event: any): void {
