@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Epic Overview & Milestones
-description: Template for Epic PRD Overview and Milestones sections
+name: Specs Section - Epic Overview & Milestones
+description: Template for Epic Specs Overview and Milestones sections
 ---
 
 # 1. Overview

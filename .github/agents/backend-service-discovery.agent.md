@@ -338,7 +338,7 @@ Before returning results, perform these checks:
 
 ### Blocker
 
-❌ **Cannot proceed with PRD generation** - backend API specification is required but could not be retrieved.
+❌ **Cannot proceed with Spec generation** - backend API specification is required but could not be retrieved.
 
 ### Required Actions
 

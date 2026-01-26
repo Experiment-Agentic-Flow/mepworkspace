@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Requirements
-description: Template for PRD Requirements section (3. Requirements)
+name: Specs Section - Requirements
+description: Template for Specs Requirements section (3. Requirements)
 ---
 
 # 3. Requirements
