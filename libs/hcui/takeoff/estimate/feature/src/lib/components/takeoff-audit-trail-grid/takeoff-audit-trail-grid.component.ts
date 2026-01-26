@@ -44,16 +44,17 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
   MepGridApi,
   MepGridContextMenuComponent,
+  createCustomLoad,
+  createCustomSave,
   createExtensionMethods,
   createSelectionOptions,
-  createCustomSave,
-  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -65,13 +66,13 @@ import {
   getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, OriginTranslated, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, Subject, combineLatest, merge, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
@@ -85,8 +86,6 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { SplitWindowTakeoffApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 
 export const auditTrailGrid_settingsKey = 'auditTrailGrid';
 
@@ -181,8 +180,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private contentViewTypeService: ContentViewTypeService,
     private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService,
-    private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition,
-    private splitWindowTakeoffApi: SplitWindowTakeoffApi
+    private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.contentViewTypeService.viewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -193,8 +191,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
 
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
-      // Refresh the audit trail when an estimate item is updated
-      this.refreshGrid();
+      // Reload the audit trail when an estimate item is updated
+      this.reloadGrid();
       // Clear expanded rows to force assemblies and typicals to reload
       this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     });
@@ -650,23 +648,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe(() => {
         this.refreshGrid();
-      });
-
-    merge(
-      this.splitWindowTakeoffApi.scaleChangeSuccess$,
-      this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
-    )
-      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
-      .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        const drawingId = result.drawingId;
-        auditTrailExpandedRowDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-            if (item.lineItems.some((lineItem) => lineItem.drawingId === drawingId)) {
-              this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
-            }
-          }
-        });
-        this.reloadGrid();
       });
   }
 

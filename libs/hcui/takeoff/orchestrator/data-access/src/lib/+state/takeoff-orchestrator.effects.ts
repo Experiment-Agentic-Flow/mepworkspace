@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -49,7 +50,8 @@ export class TakeoffOrchestratorEffects {
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private authenticateApi: AuthenticateApi,
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
-    private store: Store<TakeoffOrchestratorPartialState>
+    private store: Store<TakeoffOrchestratorPartialState>,
+    private notifyService: EstimateItemUpdateNotificationsService
   ) {}
 
   private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
@@ -681,6 +683,9 @@ export class TakeoffOrchestratorEffects {
   updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+      tap(() => {
+        this.notifyService.notifyEstimateItemUpdate();
+      }),
       mergeMap((action) => {
         return [
           AnnotationCommands.reloadAnnotationGroups(),
