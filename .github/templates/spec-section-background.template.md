@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Background & Context
-description: Template for PRD Background & Context section (2. Background & Context)
+name: Specs Section - Background & Context
+description: Template for Specs Background & Context section (2. Background & Context)
 ---
 
 # 2. Background & Context

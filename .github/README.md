@@ -8,8 +8,8 @@ This directory contains:
 
 - **Configuration files** for GitHub Copilot and AI-assisted development
 - **Instruction files** documenting workspace patterns, security practices, and automation workflows
-- **Agent configurations** for specialized AI tasks (PRD generation, code review, requirement analysis, backend discovery)
-- **Prompts and templates** for PRDs, reviews, and Angular/Nx code snippets
+- **Agent configurations** for specialized AI tasks (Specs generation, code review, requirement analysis, backend discovery)
+- **Prompts and templates** for Specs, reviews, and Angular/Nx code snippets
 
 ## Directory Structure
 
@@ -23,9 +23,9 @@ This directory contains:
 │   ├── backend-service-discovery.agent.md            # Automates Swagger/OpenAPI extraction
 │   ├── git-operator.agent.md                         # Manage branches, commits, and pushes
 │   ├── jira-analyst.agent.md                         # Extract requirements from Jira tickets
-│   ├── prd-writer.agent.md                           # Generate Story/Task PRDs
-│   ├── prd-writer-epic.agent.md                      # Generate Epic PRDs with milestones
-│   ├── prd-writer-spike.agent.md                     # Generate Spike research documents
+│   ├── specs-writer.agent.md                         # Generate Story/Task Specs
+│   ├── specs-writer-epic.agent.md                    # Generate Epic Specs with milestones
+│   ├── specs-writer-spike.agent.md                   # Generate Spike research documents
 │   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation
 │   ├── tech-researcher-epic.agent.md                 # Epic-specific technical research
 │   └── tech-researcher-spike.agent.md                # Spike-specific research agent
@@ -34,24 +34,24 @@ This directory contains:
 │   ├── security.instructions.md                      # Security practices & threat patterns
 │   └── workspace-context.instructions.md             # Workspace structure & naming conventions
 ├── prompts/                                          # Code templates & snippets
-│   ├── create-prd.prompt.md                          # AI-powered PRD generation workflow
+│   ├── create-specs.prompt.md                        # AI-powered Specs generation workflow
 │   ├── review-branch-changes.prompt.md               # Branch-level review workflow
 │   └── snippet-ts.prompt.md                          # Angular/TypeScript templates
 ├── skills/                                           # Domain-specific knowledge modules
 │   ├── backend-service-discovery/                    # Auto-discover backend APIs
 │   └── google-docs-extraction/                       # Extract content from Google Docs
-└── templates/                                        # PRD section building blocks
-    ├── prd-section-architecture.template.md          # PRD architecture section
-    ├── prd-section-background.template.md            # PRD background section
-    ├── prd-section-epic-children.template.md         # Epic child ticket section
-    ├── prd-section-epic-overview.template.md         # Epic overview/milestones section
-    ├── prd-section-implementation.template.md        # Implementation section
-    ├── prd-section-overview.template.md              # PRD overview section
-    ├── prd-section-requirements.template.md          # Requirements section
-    ├── prd-section-risk.template.md                  # Risk section
-    ├── prd-section-security.template.md              # Security section
-    ├── prd-section-spike-details.template.md         # Spike structure section
-    └── prd-section-testing.template.md               # Testing/acceptance section
+└── templates/                                        # Spec section building blocks
+    ├── spec-section-architecture.template.md         # Spec architecture section
+    ├── spec-section-background.template.md           # Spec background section
+    ├── spec-section-epic-children.template.md        # Epic child ticket section
+    ├── spec-section-epic-overview.template.md        # Epic overview/milestones section
+    ├── spec-section-implementation.template.md       # Implementation section
+    ├── spec-section-overview.template.md             # Spec overview section
+    ├── spec-section-requirements.template.md         # Requirements section
+    ├── spec-section-risk.template.md                 # Risk section
+    ├── spec-section-security.template.md             # Security section
+    ├── spec-section-spike-details.template.md        # Spike structure section
+    └── spec-section-testing.template.md              # Testing/acceptance section
 ```
 
 ## Key Features
@@ -60,7 +60,7 @@ This directory contains:
 
 | Feature | Command | Purpose |
 | --------- | --------- | --------- |
-| **PRD Generation** | `/create-prd <JIRA-KEY>` | Convert Jira ticket → implementation-ready PRD |
+| **Specs Generation** | `/create-specs <JIRA-KEY>` | Convert Jira ticket → implementation-ready Spec |
 | **Code Review** | `/review pr <ID>` | Comprehensive PR review (architecture, security, testing) |
 | **Branch Review** | `/review branch` | Compare current branch vs develop using branch review prompt |
 | **Code Snippets** | `/snippet component` | Generate Angular component template |
@@ -71,24 +71,24 @@ This directory contains:
 
 - **Jira Analyst**: Extracts requirements from Jira tickets, handles linked issues, processes Google Docs attachments
 - **Tech Researcher**: Analyzes codebase, identifies impacts, leverages backend service discovery, invokes Plan Agent
-- **PRD Writers** (Standard/Epic/Spike): Generate formal PRDs using requirement briefs and technical context
+- **Specs Writers** (Standard/Epic/Spike): Generate formal Specs using requirement briefs and technical context
 - **Backend Service Discovery Agent**: Automates Swagger/OpenAPI extraction for backend dependencies
 - **Git Operator**: Manages feature branch creation, commits, and pushes with safety checks
-- **Angular Reviewer**: Validates PRD quality, audits architecture, checks Angular patterns, computes risk scores
+- **Angular Reviewer**: Validates Spec quality, audits architecture, checks Angular patterns, computes risk scores
 
 ## Quick Start
 
-### 1. Generate a PRD from a Jira Ticket
+### 1. Generate Specs from a Jira Ticket
 
 ```bash
-/create-prd HON-123
+/create-specs HON-123
 ```
 
 This fully automated workflow:
 
 - Analyzes Jira requirements
 - Researches codebase impacts
-- Generates comprehensive PRD
+- Generates comprehensive Spec
 - Validates quality
 - Creates feature branch with local commit
 - Prompts for branch push confirmation
@@ -96,7 +96,7 @@ This fully automated workflow:
 Use `--push` flag to auto-push:
 
 ```bash
-/create-prd HON-123 --push
+/create-specs HON-123 --push
 ```
 
 ### 2. Review a Pull Request
@@ -137,11 +137,11 @@ Returns structured review with:
 
 - **[instructions/workspace-context.instructions.md](instructions/workspace-context.instructions.md)** — Workspace structure, naming conventions
 - **[prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)** — Code templates for components, services, tests
-- **[templates/prd-section-overview.template.md](templates/prd-section-overview.template.md)** — PRD section building blocks
+- **[templates/spec-section-overview.template.md](templates/spec-section-overview.template.md)** — Spec section building blocks
 
 ### For Automation
 
-- **[prompts/create-prd.prompt.md](prompts/create-prd.prompt.md)** — Complete PRD workflow, agent interactions, validation gates
+- **[prompts/create-specs.prompt.md](prompts/create-specs.prompt.md)** — Complete Specs workflow, agent interactions, validation gates
 - **[agents/jira-analyst.agent.md](agents/jira-analyst.agent.md)** — Requirement analysis, Jira integration
 - **[agents/tech-researcher.agent.md](agents/tech-researcher.agent.md)** — Technical planning, codebase analysis
 - **[prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md)** — Branch review workflow
@@ -195,8 +195,8 @@ npx nx affected --target=test    # Run tests for affected projects
 ### Workflow Automation
 
 ```bash
-/create-prd HON-123              # Generate PRD from Jira ticket
-git checkout -b feature/HON-123  # (auto-created by PRD workflow)
+/create-specs HON-123            # Generate Specs from Jira ticket
+git checkout -b feature/HON-123  # (auto-created by Specs workflow)
 npx nx lint <project>            # Validate code quality
 /review pr 1234                  # Get comprehensive review feedback
 ```
@@ -209,10 +209,10 @@ npx nx lint <project>            # Validate code quality
 | Daily Workflow | [AGENTS.md](../AGENTS.md) |
 | Nx Conventions | [instructions/nx.instructions.md](instructions/nx.instructions.md) |
 | Security Practices | [instructions/security.instructions.md](instructions/security.instructions.md) |
-| PRD Workflow | [prompts/create-prd.prompt.md](prompts/create-prd.prompt.md) |
+| Specs Workflow | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
-| PRD Section Templates | [templates/prd-section-overview.template.md](templates/prd-section-overview.template.md) |
+| Spec Section Templates | [templates/spec-section-overview.template.md](templates/spec-section-overview.template.md) |
 | Agent Personas | [agents/](agents) |
 
 ## Version Information

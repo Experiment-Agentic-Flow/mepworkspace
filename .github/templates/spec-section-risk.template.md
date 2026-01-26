@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Risk & Rollout
-description: Template for PRD Risk Assessment and Rollout sections (9-10)
+name: Specs Section - Risk & Rollout
+description: Template for Specs Risk Assessment and Rollout sections (9-10)
 ---
 
 # 9. Risk Assessment
