@@ -31,20 +31,22 @@ export class AiSymbolRequestComponent {
       case Industry.ICT:
         return [
           {
-            name: 'Conduits and Raceways',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
-          },
-          {
-            name: 'Lighting Fixtures',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
-          },
-          {
             name: 'Outlets and Receptacles',
             label: this.transloco.translate('autoCount.aiSymbolRequest.OutletsAndReceptacles'),
           },
           {
             name: 'Switches and Sensors',
             label: this.transloco.translate('autoCount.aiSymbolRequest.SwitchesAndSensors'),
+          },
+          {
+            name: 'Lighting Fixtures',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
+          },
+          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
+          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
+          {
+            name: 'Communications',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
           },
           {
             name: 'Motors and Controls',
@@ -54,17 +56,15 @@ export class AiSymbolRequestComponent {
             name: 'Motorized and HVAC Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.MotorizedAndHVACEquipment'),
           },
-          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
-          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
           {
             name: 'Power Distribution Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.PowerDistributionEquipment'),
           },
           {
-            name: 'Communications',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
+            name: 'Conduits and Raceways',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
           },
-        ].sort((a, b) => a.label.localeCompare(b.label));
+        ];
       case Industry.Mechanical:
       case Industry.SheetMetal:
         return [
@@ -108,7 +108,7 @@ export class AiSymbolRequestComponent {
             name: 'Tanks and Storage',
             label: this.transloco.translate('autoCount.aiSymbolRequest.TanksAndStorage'),
           },
-        ].sort((a, b) => a.label.localeCompare(b.label));
+        ];
       case Industry.SpecialtyConstruction:
       case Industry.GeneralConstruction:
         return [
@@ -129,20 +129,22 @@ export class AiSymbolRequestComponent {
       default:
         return [
           {
-            name: 'Conduits and Raceways',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
-          },
-          {
-            name: 'Lighting Fixtures',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
-          },
-          {
             name: 'Outlets and Receptacles',
             label: this.transloco.translate('autoCount.aiSymbolRequest.OutletsAndReceptacles'),
           },
           {
             name: 'Switches and Sensors',
             label: this.transloco.translate('autoCount.aiSymbolRequest.SwitchesAndSensors'),
+          },
+          {
+            name: 'Lighting Fixtures',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
+          },
+          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
+          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
+          {
+            name: 'Communications',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
           },
           {
             name: 'Motors and Controls',
@@ -152,15 +154,13 @@ export class AiSymbolRequestComponent {
             name: 'Motorized and HVAC Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.MotorizedAndHVACEquipment'),
           },
-          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
-          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
           {
             name: 'Power Distribution Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.PowerDistributionEquipment'),
           },
           {
-            name: 'Communications',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
+            name: 'Conduits and Raceways',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
           },
           { name: 'HVAC Systems', label: this.transloco.translate('autoCount.aiSymbolRequest.HVACSystems') },
           { name: 'Ductwork', label: this.transloco.translate('autoCount.aiSymbolRequest.Ductwork') },
@@ -215,7 +215,7 @@ export class AiSymbolRequestComponent {
           { name: 'Doors', label: this.transloco.translate('autoCount.aiSymbolRequest.Doors') },
           { name: 'Windows', label: this.transloco.translate('autoCount.aiSymbolRequest.Windows') },
           { name: 'Furniture', label: this.transloco.translate('autoCount.aiSymbolRequest.Furniture') },
-        ].sort((a, b) => a.label.localeCompare(b.label));
+        ];
     }
   });
 
