@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, effect } from '@angular/core';
+import { Component, input, output, signal, computed, effect, CUSTOM_ELEMENTS_SCHEMA, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface NavItem {
@@ -12,8 +12,10 @@ export interface NavItem {
   selector: 'fabui-settings-layout',
   standalone: true,
   imports: [CommonModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings-layout.component.html',
   styleUrls: ['./settings-layout.component.scss'],
+  encapsulation: ViewEncapsulation.None,
 })
 export class SettingsLayoutComponent {
   // Navigation configuration

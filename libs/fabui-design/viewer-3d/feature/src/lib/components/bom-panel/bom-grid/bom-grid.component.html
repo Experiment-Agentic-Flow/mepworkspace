@@ -2,79 +2,67 @@
 <div class="bom-grid-container">
   <!-- Toolbar -->
   <div class="bom-toolbar">
-    <!-- Search & Filters Accordion -->
-    <modus-wc-accordion>
-      <modus-wc-collapse>
-        <!-- Custom header with search input -->
-        <div slot="header" class="search-header">
-          <modus-wc-text-input
-            placeholder="Search by part #, name, material..."
-            [value]="searchTerm()"
-            (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
-            [includeSearchIcon]="true"
-            size="sm">
-          </modus-wc-text-input>
-        </div>
+    <!-- Search Input (always visible) -->
+    <div class="search-row">
+      <modus-wc-text-input
+        class="search-input"
+        placeholder="Search by part #, name, material..."
+        [value]="searchTerm()"
+        (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
+        [includeSearchIcon]="true"
+        size="sm">
+      </modus-wc-text-input>
+      
+      <!-- Quick action buttons -->
+      <div class="quick-actions">
+        <!-- Column Chooser Button -->
+        <modus-wc-button
+          variant="icon"
+          color="primary"
+          size="small"
+          [attr.aria-label]="'Show/Hide Columns'"
+          (buttonClick)="toggleColumnChooser()">
+          <i class="modus-icons">columns</i>
+        </modus-wc-button>
         
-        <!-- Collapsible content -->
-        <div slot="content">
-          <!-- Options -->
-          <div class="toolbar-section options-section">
-            <!-- Data Load Size Selector -->
-            <modus-wc-select
-              [options]="loadSizeOptions"
-              [value]="itemCount.toString()"
-              (valueChange)="onDataLoadCountChange($event)"
-              size="sm">
-            </modus-wc-select>
-            
-            <!-- Link to 3D Toggle -->
-            <div class="option-group">
-              <div 
-                class="link-to-3d-content"
-                (mouseenter)="onLinkTo3DMouseEnter()"
-                (mouseleave)="onLinkTo3DMouseLeave()">
-                <modus-wc-tooltip 
-                  #linkTo3DTooltip
-                  text="Link the selection to the 3d object selection"
-                  variant="toolbar"
-                  position="right"
-                  [disabled]="true">
-                  <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <label class="option-label">Link to 3D</label>
-                    <modus-wc-switch
-                      size="sm"
-                      [checked]="autoSelectEnabled"
-                      (switchClick)="onAutoSelectToggle($event)">
-                    </modus-wc-switch>
-                  </div>
-                </modus-wc-tooltip>
-              </div>
+        <!-- Export Button -->
+        <modus-wc-button
+          variant="icon"
+          color="primary"
+          size="small"
+          [attr.aria-label]="'Export to CSV'"
+          (buttonClick)="exportToCSV()">
+          <i class="modus-icons">download</i>
+        </modus-wc-button>
+      </div>
+    </div>
+    
+    <!-- Options Row -->
+    <div class="options-row">
+      <!-- Link to 3D Toggle -->
+      <div class="option-group">
+        <div 
+          class="link-to-3d-content"
+          (mouseenter)="onLinkTo3DMouseEnter()"
+          (mouseleave)="onLinkTo3DMouseLeave()">
+          <modus-wc-tooltip 
+            #linkTo3DTooltip
+            text="Link the selection to the 3d object selection"
+            variant="toolbar"
+            position="right"
+            [disabled]="true">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label class="option-label">Link to 3D</label>
+              <modus-wc-switch
+                size="sm"
+                [checked]="autoSelectEnabled"
+                (switchClick)="onAutoSelectToggle($event)">
+              </modus-wc-switch>
             </div>
-            
-            <!-- Column Chooser Button -->
-            <modus-wc-button
-              variant="icon"
-              color="primary"
-              size="small"
-              [attr.aria-label]="'Show/Hide Columns'"
-              (buttonClick)="toggleColumnChooser()">
-              <i class="modus-icons">columns</i>
-            </modus-wc-button>
-            
-            <!-- Export Button -->
-            <modus-wc-button
-              variant="icon"
-              color="primary"
-              size="small"
-              [attr.aria-label]="'Export to CSV'"
-              (buttonClick)="exportToCSV()">
-              <i class="modus-icons">download</i>
-            </modus-wc-button>
-          </div>
+          </modus-wc-tooltip>
         </div>
-      </modus-wc-collapse>
-    </modus-wc-accordion>
+      </div>
+    </div>
   </div>
   
   <!-- Active Filters Chips -->

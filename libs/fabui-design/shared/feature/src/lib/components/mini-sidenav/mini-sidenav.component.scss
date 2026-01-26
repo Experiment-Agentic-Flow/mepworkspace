@@ -1,8 +1,9 @@
 .mini-sidenav {
   background-color: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.25rem;
+  border-radius: 0.5rem;
   overflow: visible;
+  padding: 0.5rem;
 }
 
 .mini-nav-list {
