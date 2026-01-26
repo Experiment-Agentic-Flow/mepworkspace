@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
 import { ProjectPriority, ProjectStatus, Project, TDateISO } from '@hcworkspace/fabui/projects/models';
@@ -12,7 +13,16 @@ function iso(date: string): TDateISO {
 describe('ProjectWizardBasicsComponent', () => {
   async function setup(initialProject: Partial<Project> = BASE_PROJECT) {
     await TestBed.configureTestingModule({
-      imports: [ProjectWizardBasicsComponent],
+      imports: [
+        ProjectWizardBasicsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': {} },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [
         provideZoneChangeDetection()
       ]

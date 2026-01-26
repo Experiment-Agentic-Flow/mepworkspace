@@ -3,6 +3,8 @@ import { ICard } from '@hcworkspace/fabui/shared/data-access';
 import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
 import { ModusWcBadge, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 /**
  * Card component to display content in a card layout
@@ -13,7 +15,14 @@ import { DxDataGridModule } from 'devextreme-angular';
   standalone: true,
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
-  imports: [ModusWcBadge, ModusWcProgress, DxDataGridModule],
+  imports: [ModusWcBadge, ModusWcProgress, DxDataGridModule, TranslocoModule],
+ providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CardComponent {

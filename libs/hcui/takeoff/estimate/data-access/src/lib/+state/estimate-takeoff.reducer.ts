@@ -19,6 +19,7 @@ export interface EstimateTakeoffState {
   isEstimateItemReplaced: boolean;
   auditTrailExpandedRowDetails: AuditTrailExpandedRowDetails[];
   isUpdatedWbsSuccessfully: boolean; // used to track if WBS is updated successfully
+  isAssemblyReplaced: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -39,6 +40,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemReplaced: false,
   auditTrailExpandedRowDetails: [],
   isUpdatedWbsSuccessfully: false,
+  isAssemblyReplaced: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -59,6 +61,7 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: undefined,
         availableLineItemSizes: [],
         isEstimateItemReplaced: false,
+        isAssemblyReplaced: false,
       };
       break;
     }
@@ -304,6 +307,20 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isUpdatedWbsSuccessfully: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.replaceAssembly.type: {
+      state = {
+        ...state,
+        isAssemblyReplaced: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.replaceAssemblySuccess.type: {
+      state = {
+        ...state,
+        isAssemblyReplaced: true,
       };
       break;
     }

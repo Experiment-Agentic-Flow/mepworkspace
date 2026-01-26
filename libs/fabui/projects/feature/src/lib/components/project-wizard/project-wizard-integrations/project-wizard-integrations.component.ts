@@ -10,6 +10,8 @@ import {
 } from '@angular/forms';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { ModusWcRadio, ModusWcCheckbox, ModusWcTextInput, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 type ProjectSightMode = 'create' | 'link';
 type TrimbleConnectMode = 'create' | 'link';
@@ -35,9 +37,17 @@ type IntegrationsFormGroup = FormGroup<{
     ModusWcCheckbox,
     ModusWcTextInput,
 		ModusWcSelect,
+		TranslocoModule,
   ],
 	templateUrl: './project-wizard-integrations.component.html',
 	styleUrls: ['./project-wizard-integrations.component.scss'],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ]
 })
 export class ProjectWizardIntegrationsComponent {
 	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
@@ -46,12 +56,13 @@ export class ProjectWizardIntegrationsComponent {
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
+	private readonly transloco = inject(TranslocoService);
 
 	readonly projectSightModes: ReadonlyArray<ProjectSightMode> = ['create', 'link'];
 	readonly trimbleConnectModes: ReadonlyArray<TrimbleConnectMode> = ['create', 'link'];
-	readonly autoSyncAccessLabel = 'Automatically sync access permissions when project members change';
-	readonly projectSightPortfolioLabel = 'ProjectSight portfolio';
-	readonly projectSightPortfolioPlaceholder = 'Existing ProjectSight portfolio or project ID';
+	readonly autoSyncAccessLabel = this.transloco.translate('projects.wizard.steps.integrations.autoSyncAccessLabel');
+	readonly projectSightPortfolioLabel = this.transloco.translate('projects.wizard.steps.integrations.projectSightPortfolioLabel');
+	readonly projectSightPortfolioPlaceholder = this.transloco.translate('projects.wizard.steps.integrations.projectSightPortfolioPlaceholder');
 	readonly trimbleConnectLinkCandidates: ReadonlyArray<IntegrationLinkCandidate> = [
 		{ id: 'tc-workspace-100', displayName: 'Main Fabrication Workspace' },
 		{ id: 'tc-workspace-208', displayName: 'Prefabrication West Workspace' },
@@ -60,7 +71,7 @@ export class ProjectWizardIntegrationsComponent {
 		{ id: 'ps-project-500', displayName: 'ProjectSight Retrofit Downtown' },
 		{ id: 'ps-project-812', displayName: 'ProjectSight Hospital Expansion' },
 	];
-	readonly linkSelectPlaceholder = { label: 'Select an option...', value: '' } as const;
+	readonly linkSelectPlaceholder = { label: this.transloco.translate('projects.wizard.steps.integrations.selectAnOption'), value: '' } as const;
 	readonly trimbleConnectSelectOptions = [
 		this.linkSelectPlaceholder,
 		...this.trimbleConnectLinkCandidates.map(({ id, displayName }) => ({
@@ -120,11 +131,11 @@ export class ProjectWizardIntegrationsComponent {
 	}
 
 	integrationModeLabel(mode: ProjectSightMode): string {
-		return mode === 'create' ? 'Create new project' : 'Link existing project';
+		return mode === 'create' ? this.transloco.translate('projects.wizard.steps.integrations.createNewProject') : this.transloco.translate('projects.wizard.steps.integrations.linkExistingProject');
 	}
 
 	connectModeLabel(mode: TrimbleConnectMode): string {
-		return mode === 'create' ? 'Create new workspace' : 'Link existing workspace';
+		return mode === 'create' ? this.transloco.translate('projects.wizard.steps.integrations.createNewWorkspace') : this.transloco.translate('projects.wizard.steps.integrations.linkExistingWorkspace');
 	}
 
 	onTrimbleConnectModeChange(mode: TrimbleConnectMode, event: CustomEvent<InputEvent>): void {
