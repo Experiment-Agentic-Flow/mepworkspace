@@ -947,6 +947,7 @@ describe('AssembliesEffects', () => {
       const assembliesResponse = of([
         {
           id: '854925',
+          key: 'A1',
           description: 'Asset',
           created: '10.02.2023',
           modified: '10.02.2023',
@@ -954,6 +955,7 @@ describe('AssembliesEffects', () => {
         },
         {
           id: '466752',
+          key: 'A2',
           description: 'Asset Creation ',
           created: '09.02.2023',
           modified: '09.02.2023',
@@ -983,12 +985,14 @@ describe('AssembliesEffects', () => {
       const assembliesResponse = of([
         {
           id: '854925',
+          key: 'A1',
           description: 'Asset',
           created: '10.02.2023',
           modified: '10.02.2023',
         },
         {
           id: '466752',
+          key: 'A2',
           description: 'Asset Creation ',
           created: '09.02.2023',
           modified: '09.02.2023',

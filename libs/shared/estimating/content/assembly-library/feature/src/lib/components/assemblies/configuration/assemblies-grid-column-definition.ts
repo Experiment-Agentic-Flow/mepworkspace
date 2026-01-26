@@ -18,6 +18,18 @@ export class AssembliesGridColumnDefinition {
     });
   }
 
+  get key() {
+    return createColumnOptions({
+      caption: this.translocoService.translate('assemblies.assembliesGrid.key'),
+      dataField: 'key',
+      allowResizing: true,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '5%',
+      minWidth: 100,
+    });
+  }
+
   get designationDescription() {
     return createColumnOptions({
       caption: this.translocoService.translate('assemblies.assembliesGrid.designationDescription'),
@@ -25,7 +37,7 @@ export class AssembliesGridColumnDefinition {
       allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      width: '40%',
+      width: '35%',
       minWidth: 150,
     });
   }
