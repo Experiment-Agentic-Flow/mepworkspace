@@ -13,7 +13,17 @@ export class PublishContentListManagementEventsEffects {
       ofType(ContentListActions.checkListExistsComplete),
       map((action) => {
         return ContentListManagementEvents.checkListExistsComplete({
-          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId
+          exists: action.exists, description: action.description, categories: action.categories, parentId: action.parentId, entityId: action.entityId, requestId: action.requestId
+        });
+      })
+    ));
+
+  expandedListsLoadedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.expandedListsLoadedSuccess),
+      map((action) => {
+        return ContentListManagementEvents.expandedListsLoadedSuccess({
+          loadedLists: action.loadedLists 
         });
       })
     ));

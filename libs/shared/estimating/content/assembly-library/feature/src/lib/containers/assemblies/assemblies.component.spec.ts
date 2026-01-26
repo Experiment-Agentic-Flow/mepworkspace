@@ -63,7 +63,7 @@ describe('AssembliesComponent', () => {
       scheduleDrawingSelected: jest.fn(),
       deleteAllSchedules: jest.fn(),
       createAiDesignationsAndContentList: jest.fn(),
-      aiSchedules: signal([]),
+      aiSchedulesPending: signal([]),
       aiSchedulesCreated: signal([]),
     });
 
@@ -463,7 +463,7 @@ describe('AssembliesComponent', () => {
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
       
-      schedulesApi.aiSchedules = signal([
+      schedulesApi.aiSchedulesPending = signal([
         { id: '1',
           drawingId: 'drawing1',
           designations: [],
@@ -508,7 +508,7 @@ describe('AssembliesComponent', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
-      schedulesApi.aiSchedules = signal([
+      schedulesApi.aiSchedulesPending  = signal([
         { id: '1',
           drawingId: 'drawing1',
           designations: [],
@@ -554,7 +554,7 @@ describe('AssembliesComponent', () => {
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
       
-      schedulesApi.aiSchedules = signal([
+      schedulesApi.aiSchedulesPending  = signal([
         { id: '1',
           drawingId: 'drawing1',
           designations: [],

@@ -9,7 +9,7 @@ export const drawingSelected = createAction('[AISchedules] Drawing Selected', pr
 
 export const getAiDesignationsReturned = createAction(
   '[AI Designations] Get AI Designations Returned',
-  props<{ aiSchedule: AISchedule }>()
+  props<{ aiSchedule: AISchedule, listCategories: string[] }>()
 );
 
 export const getAiDesignationsNoResultsFound = createAction(
@@ -19,12 +19,12 @@ export const getAiDesignationsNoResultsFound = createAction(
 
 export const getAiDesignationsSuccess = createAction(
   '[AI Designations] Get AI Designations Success',
-  props<{ listName: string, scheduleId?: string }>()
+  props<{ listName: string, scheduleId?: string, drawingId: string }>()
 );
 
 export const orchestrateGetAiDesignations = createAction(
   '[AI Designations] Get AI Designations',
-  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames: boolean }>()
+  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
 
 export const getAiDesignationsStarted = createAction('[AI Designations] Get AI Designations started');
@@ -76,4 +76,14 @@ export const deleteAllSchedules = createAction('[AI Designations] Delete All Sch
 export const updateScheduleCategory = createAction(
   '[AI Designations] Update Schedule Category',
   props<{ scheduleId: string; newCategory: ScheduleCategory }>()
+);
+
+export const loadSchedules = createAction(
+  '[AI Designations] Update Schedule Category',
+  props<{ estimateId: string; listCategories: string[] }>()
+);
+
+export const loadSchedulesSuccess = createAction(
+  '[AI Designations] Load Schedules Success',
+  props<{ schedules: AISchedule[]}>()
 );

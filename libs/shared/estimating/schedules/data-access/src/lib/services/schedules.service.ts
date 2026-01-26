@@ -22,4 +22,11 @@ export class SchedulesService {
       request
     );
   }
+
+  getAiDesignationsByListIds(listIds: string[]) {
+    if (listIds.length === 0) {
+      return;
+    }
+    return this.httpClient.get<any>(`${this.schedulesBaseURI}/assemblies/getbylistIds?listIds=${listIds}`);
+  }
 }

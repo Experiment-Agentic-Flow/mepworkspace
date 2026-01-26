@@ -3,7 +3,8 @@ import { Observable, of } from 'rxjs';
 import { SchedulesFacade } from '../+state/schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, Designation } from '@hcworkspace/shared/estimating/schedules/model';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 /**
  * `SchedulesApiService`
@@ -12,13 +13,16 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 @Injectable({
   providedIn: 'root',
 })
-export class SchedulesApiService {
+export class SchedulesApiService implements SchedulesApi {
   readonly createAiDesignationsSuccess$: Observable<{drawingId: string}> = this.schedulesFacade.createAiDesignationsSuccess$;
   readonly createAiDesignationsFailed$: Observable<{ correlationId: string, description: string, errorMessage: string }> = this.schedulesFacade.createAiDesignationsFailed$;
+  readonly loadSchedulesSuccess$: Observable<{schedules: AISchedule[]}> = this.schedulesFacade.loadSchedulesSuccess$;
   readonly aiSelectedDrawing: Signal<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing;
   readonly aiSelectedDrawing$: Observable<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing$;
-  readonly aiSchedules: Signal<AISchedule[]> = this.schedulesFacade.aiSchedules;
+  readonly aiSchedulesPending: Signal<AISchedule[]> = this.schedulesFacade.aiSchedulesPending;
   readonly aiSchedulesCreated: Signal<AISchedule[]> = this.schedulesFacade.aiSchedulesCreated;
+  readonly aiSchedules: Signal<AISchedule[]> = this.schedulesFacade.aiSchedules;
+  readonly aiSchedules$: Observable<AISchedule[]> = this.schedulesFacade.aiSchedules$;
   
   constructor(private schedulesFacade: SchedulesFacade) {}
 
@@ -34,7 +38,7 @@ export class SchedulesApiService {
     estimateId: string,
     listCategories: string,
     schedules: Array<{
-      designations: any[];
+      designations: Designation[];
       contentList: ContentList;
       drawingId: string;
     }>
@@ -44,5 +48,9 @@ export class SchedulesApiService {
 
   onShowHideAISChedulesPreviewPanelClicked(): void {
     this.schedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
+  }
+
+  loadSchedules(estimateId: string, listCategories: string[]): void { 
+    this.schedulesFacade.loadSchedules(estimateId, listCategories);
   }
 }
