@@ -23,6 +23,7 @@ export class TabManager implements OnDestroy {
 
     // Recover candidate ID from sessionStorage
     const storedId = sessionStorage.getItem('TAB_ID');
+    const storedName = sessionStorage.getItem('TAB_NAME');
     
     // Generate a unique session key to detect duplicates
     const sessionKey = `TAB_SESSION_${Date.now()}_${Math.random()}`;
@@ -30,19 +31,21 @@ export class TabManager implements OnDestroy {
     
     // If sessionStorage was copied (duplicate/new tab from parent), 
     // the session key will match — generate new ID
-    if (storedId && existingSessionKey && sessionStorage.getItem('TAB_INITIALIZED') === 'true') {
+    if (storedId && existingSessionKey) {
       // This is a duplicated tab - generate new ID
       this.myTab.id = uuidv4();
+      this.myTab.name = '';
       this.writeToConsole('Duplicate tab detected, generating new ID');
     } else {
       // Normal refresh or fresh tab
       this.myTab.id = storedId || uuidv4();
+      this.myTab.name = storedName || '';
     }
     
     // Mark this tab as initialized and store the ID
     sessionStorage.setItem('TAB_ID', this.myTab.id);
     sessionStorage.setItem('TAB_SESSION_KEY', sessionKey);
-    sessionStorage.setItem('TAB_INITIALIZED', 'true');
+    sessionStorage.setItem('TAB_NAME', this.myTab.name);
 
     this.writeToConsole('My Tab ID is', this.myTab.id);
 
@@ -72,6 +75,7 @@ export class TabManager implements OnDestroy {
     this.writeToConsole('Setting tab name to', name);
 
     this.myTab.name = name;
+    sessionStorage.setItem('TAB_NAME', name);
     this.channel.postMessage({ type: 'SET_NAME', from: this.myTab.id, name });
   }
 
@@ -113,7 +117,7 @@ export class TabManager implements OnDestroy {
   }
 
   private announcePresence() {
-     this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, name });
+     this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, name: this.myTab.name });
   }
 
   ngOnDestroy() {
