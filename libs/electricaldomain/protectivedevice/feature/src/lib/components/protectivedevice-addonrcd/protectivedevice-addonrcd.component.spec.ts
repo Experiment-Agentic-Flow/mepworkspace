@@ -1,16 +1,42 @@
-import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of } from 'rxjs';
 
+import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceAddonrcdComponent } from './protectivedevice-addonrcd.component';
 
+jest.mock('../../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
+    TokenParserService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
+    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({
+        authenticatedLogin: jest.fn()
+    }))
+}));
+
 describe('ProtectivedeviceAddonrcdComponent', () => {
   let component: ProtectivedeviceAddonrcdComponent;
+  let gainsightHelperService: jest.Mocked<GainsightHelperService>;
+  let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
 
   beforeEach(async () => {
+
+    gainsightHelperService = {
+      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      identifyGainsightUser: jest.fn(),
+    } as unknown as jest.Mocked<GainsightHelperService>
+    uiConfigReaderService = {
+      getUiConfig : jest.fn(),
+      setClientConfiguration : jest.fn()
+    } as unknown as jest.Mocked<UiConfigReaderService>;
+    
     await TestBed.configureTestingModule({
       imports: [
         ProtectivedeviceAddonrcdComponent,
@@ -53,7 +79,9 @@ describe('ProtectivedeviceAddonrcdComponent', () => {
             },
           },
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
+        { provide: GainsightHelperService, useValue: gainsightHelperService },
+        { provide: UiConfigReaderService, useValue: uiConfigReaderService },
       ],
     }).compileComponents();
 
