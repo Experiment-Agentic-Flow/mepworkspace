@@ -6,6 +6,9 @@ export const SPLIT_WINDOW_TAKEOFF_FEATURE_KEY = 'splitWindowTakeoff';
 export interface SplitWindowTakeoffState {
   scaleChangeInProgress: boolean;
 }
+export interface SplitWindowTakeoffPartialState {
+  readonly [SPLIT_WINDOW_TAKEOFF_FEATURE_KEY]: SplitWindowTakeoffState;
+}
 
 export const initialState: SplitWindowTakeoffState = {
   scaleChangeInProgress: false,
