@@ -20,6 +20,5 @@ export class ConsumeSplitWindowTakeoffEffects {
           });
         })
       ),
-    { dispatch: false }
   );
 }
