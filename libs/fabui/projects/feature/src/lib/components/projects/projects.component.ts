@@ -18,7 +18,7 @@ import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/proj
 import { DataAccessFacade, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
@@ -60,6 +60,7 @@ interface SelectOption {
 export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
+  private readonly translocoService = inject(TranslocoService);
   public readonly projectsFacade = inject(ProjectsFacade);
   public readonly sharedFacade = inject(DataAccessFacade);
   private scrollContainer: HTMLElement | null = null;
@@ -203,17 +204,31 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(takeUntilDestroyed())
       .subscribe(({ locationRegionPicklist, projectTypePicklist, projectSortPicklist, buildingTypePicklist }) => {
         this.locationOptions = [
-          { value: '', label: 'Please select' },
-          ...locationRegionPicklist.map((item) => ({ value: item.key, label: item.value })),
+          { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
+          ...locationRegionPicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.locationRegion.${item.key}`)
+          })),
         ];
         this.projectTypeSelectOptions = [
-          { value: '', label: 'Please select' },
-          ...projectTypePicklist.map((item) => ({ value: item.key, label: item.value })),
+          { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
+          ...projectTypePicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`)
+          })),
         ];
-        this.sortOptions = [...projectSortPicklist.map((item) => ({ value: item.key, label: item.value }))];
+        this.sortOptions = [
+          ...projectSortPicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.sortOptions.${item.key}`)
+          }))
+        ];
         this.buildingTypeOptions = [
-          { value: '', label: 'Select type' },
-          ...buildingTypePicklist.map((item) => ({ value: item.key, label: item.value })),
+          { value: '', label: this.translocoService.translate('projects.picklists.selectTypePlaceholder') },
+          ...buildingTypePicklist.map((item) => ({
+            value: item.key,
+            label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`)
+          })),
         ];
       });
 
@@ -531,34 +546,34 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getStatusLabel(status: string | ProjectStatus): string {
-    if (status === 'all') return 'All Status';
-    if (!status) return 'Unknown';
+    if (status === 'all') return this.translocoService.translate('projects.status.all');
+    if (!status) return this.translocoService.translate('projects.status.unknown');
 
     switch (status) {
       case ProjectStatus.Active:
-        return 'Active';
+        return this.translocoService.translate('projects.status.ACTIVE');
       case ProjectStatus.Completed:
-        return 'Completed';
+        return this.translocoService.translate('projects.status.COMPLETED');
       case ProjectStatus.OnHold:
-        return 'On Hold';
+        return this.translocoService.translate('projects.status.ON_HOLD');
       case ProjectStatus.Planning:
-        return 'Planning';
+        return this.translocoService.translate('projects.status.PLANNING');
       default:
-        return status || 'Unknown';
+        return status || this.translocoService.translate('projects.status.unknown');
     }
   }
 
   getPriorityLabel(priority: string | ProjectPriority): string {
-    if (priority === 'all') return 'All Priority';
+    if (priority === 'all') return this.translocoService.translate('projects.priority.all');
     switch (priority) {
       case ProjectPriority.Critical:
-        return 'Critical';
+        return this.translocoService.translate('projects.priority.CRITICAL');
       case ProjectPriority.High:
-        return 'High';
+        return this.translocoService.translate('projects.priority.HIGH');
       case ProjectPriority.Medium:
-        return 'Medium';
+        return this.translocoService.translate('projects.priority.MEDIUM');
       case ProjectPriority.Low:
-        return 'Low';
+        return this.translocoService.translate('projects.priority.LOW');
       default:
         return priority;
     }
@@ -681,28 +696,28 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
       // Re-validate all required fields
       if (!project.name || (typeof project.name === 'string' && project.name.trim().length === 0)) {
-        errors['name'] = 'Project Name is required.';
+        errors['name'] = this.translocoService.translate('validation.projectNameRequired');
       }
       if (!project.sequence || (typeof project.sequence === 'string' && project.sequence.trim().length === 0)) {
-        errors['sequence'] = 'Sequence is required.';
+        errors['sequence'] = this.translocoService.translate('validation.sequenceRequired');
       }
       if (!project.startDate) {
-        errors['startDate'] = 'Start Date is required.';
+        errors['startDate'] = this.translocoService.translate('validation.startDateRequired');
       }
       if (!project.estimatedCompletion) {
-        errors['estimatedCompletion'] = 'End Date is required.';
+        errors['estimatedCompletion'] = this.translocoService.translate('validation.endDateRequired');
       }
       if (
         !project.projectType ||
         (typeof project.projectType === 'string' && project.projectType.trim().length === 0)
       ) {
-        errors['projectType'] = 'Project Type is required.';
+        errors['projectType'] = this.translocoService.translate('validation.projectTypeRequired');
       }
       if (
         !project.locationRegion ||
         (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)
       ) {
-        errors['locationRegion'] = 'Region / Location is required.';
+        errors['locationRegion'] = this.translocoService.translate('validation.regionLocationRequired');
       }
       this.validationErrors.set(errors);
     }
@@ -789,32 +804,32 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Required: Project Name
     if (!project.name || project.name.trim().length === 0) {
-      errors['name'] = 'Project name is required';
+      errors['name'] = this.translocoService.translate('validation.projectNameRequired');
     }
 
     // Required: Project Type
     if (!project.projectType || project.projectType.trim().length === 0) {
-      errors['projectType'] = 'Project type is required';
+      errors['projectType'] = this.translocoService.translate('validation.projectTypeRequired');
     }
 
     // Required: Start Date
     if (!project.startDate) {
-      errors['startDate'] = 'Start date is required';
+      errors['startDate'] = this.translocoService.translate('validation.startDateRequired');
     }
 
     // Required: End Date
     if (!project.estimatedCompletion) {
-      errors['estimatedCompletion'] = 'End date is required';
+      errors['estimatedCompletion'] = this.translocoService.translate('validation.endDateRequired');
     }
 
     // Required: Region/Location
     if (!project.locationRegion || project.locationRegion.trim().length === 0) {
-      errors['locationRegion'] = 'Region/Location is required';
+      errors['locationRegion'] = this.translocoService.translate('validation.regionLocationRequired');
     }
 
     // Required: Sequence (for project number generation)
     if (!project.sequence || project.sequence.trim().length === 0) {
-      errors['sequence'] = 'Sequence is required';
+      errors['sequence'] = this.translocoService.translate('validation.sequenceRequired');
     }
 
     this.validationErrors.set(errors);

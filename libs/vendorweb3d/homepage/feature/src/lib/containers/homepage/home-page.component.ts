@@ -55,7 +55,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.searchFacade.clearSearchResults();
     this.loadItems();
     this.subscribeToRouteFolderPopup();
-    //this.subscribeToProductSuggestions();
+    this.subscribeToProductSuggestions();
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;

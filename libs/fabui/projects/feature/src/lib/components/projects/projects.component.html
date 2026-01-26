@@ -19,7 +19,7 @@
               variant="fill"
               (buttonClick)="openCreateModal()">
               <i class="modus-icons button-icon">add</i>
-              <span class="button-text">{{ 'projects.newProject' | transloco }}</span>
+              <span class="button-text">{{ t('newProject') }}</span>
             </modus-wc-button>
           } @else {
             <!-- Simple "Create Project" button (fallback) -->
@@ -27,7 +27,7 @@
               color="primary"
               size="md"
               (buttonClick)="openCreateModal()">
-              Create Project
+              {{ t('createProject') }}
             </modus-wc-button>
           }
 
@@ -36,7 +36,7 @@
             size="md"
             (buttonClick)="openWizardPage()"
           >
-              Launch Wizard
+            {{ t('launchWizard') }}
           </modus-wc-button>
 
         </div>
@@ -141,7 +141,7 @@
   @if (!initialLoad()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
       <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
-        tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
+        [tableTitle]="t('tableTitle')" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
 
       <!-- Empty State -->
@@ -149,14 +149,14 @@
         <div class="empty-state">
           <div class="empty-state-content">
             <i class="modus-icons empty-state-icon">search</i>
-            <h3>No projects found</h3>
-            <p>Try reloading app or</p>
+            <h3>{{ t('noProjectsMessage') }}</h3>
+            <p>{{ t('tryReloadingAppOr') }}</p>
             <modus-wc-button
               color="primary"
               size="sm"
               variant="outlined"
               (buttonClick)="openCreateModal()">
-              Create New Project
+              {{ t('createNewProject') }}
             </modus-wc-button>
           </div>
         </div>
@@ -225,7 +225,7 @@
     <!-- All Loaded Message -->
     @if (!hasMore() && projects().length > 0) {
       <div class="all-loaded-message">
-        <span>All {{ totalProjects() }} projects loaded</span>
+        <span>{{t('allProjectsLoaded', { count: totalProjects() })}}</span>
       </div>
     }
   }

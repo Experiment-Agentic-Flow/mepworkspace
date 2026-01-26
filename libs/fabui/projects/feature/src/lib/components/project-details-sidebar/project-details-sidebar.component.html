@@ -1,5 +1,5 @@
-<div class="sidebar">
-  <h3 class="sidebar-title">Project Details</h3>
+<div class="sidebar" *transloco="let t; read: 'projects.sidebar'">
+  <h3 class="sidebar-title">{{ t('projectDetails') }}</h3>
   <div class="sidebar-content">
     <!-- Project Info -->
     <div class="project-info-box">
@@ -26,7 +26,7 @@
         <div class="sidebar-stat-card">
           <div class="sidebar-stat-content">
             <div class="sidebar-stat-value">{{ totalModels() }}</div>
-            <div class="sidebar-stat-label">Models</div>
+            <div class="sidebar-stat-label">{{ t('models') }}</div>
           </div>
         </div>
       </div>
@@ -36,13 +36,13 @@
         <div class="sidebar-stat-card">
           <div class="sidebar-stat-content">
             <div class="sidebar-stat-value">{{ totalWorkPackages() }}</div>
-            <div class="sidebar-stat-label">Work Packages</div>
+            <div class="sidebar-stat-label">{{ t('workPackages') }}</div>
             @if (completedWorkPackages() > 0 || activeWorkPackages() > 0) {
               <div class="sidebar-stat-detail">
-                <span>{{ completedWorkPackages() }} complete</span>
+                <span>{{ completedWorkPackages() }} {{ t('complete') }}</span>
                 @if (activeWorkPackages() > 0) {
                   <span class="stat-separator">•</span>
-                  <span>{{ activeWorkPackages() }} active</span>
+                  <span>{{ activeWorkPackages() }} {{ t('active') }}</span>
                 }
               </div>
             }
@@ -55,7 +55,7 @@
         <div class="sidebar-stat-card">
           <div class="sidebar-stat-content">
             <div class="sidebar-stat-value">{{ progressPercentage() }}%</div>
-            <div class="sidebar-stat-label">Progress</div>
+            <div class="sidebar-stat-label">{{ t('progress') }}</div>
             <div class="sidebar-progress-bar">
               <div class="sidebar-progress-fill" [style.width.%]="progressPercentage()" [class.complete]="progressPercentage() === 100"></div>
             </div>
@@ -68,7 +68,7 @@
         <div class="sidebar-stat-card">
           <div class="sidebar-stat-content">
             <div class="sidebar-stat-value">{{ teamMembers() }}</div>
-            <div class="sidebar-stat-label">Team Members</div>
+            <div class="sidebar-stat-label">{{ t('teamMembers') }}</div>
           </div>
         </div>
       </div>
@@ -84,7 +84,7 @@
           <i class="modus-icons detail-icon">location_on</i>
         </div>
         <div class="detail-info">
-          <div class="detail-label">Location</div>
+          <div class="detail-label">{{ t('location') }}</div>
           <div class="detail-value">{{ getProjectAddress() }}</div>
         </div>
       </div>
@@ -94,7 +94,7 @@
           <i class="modus-icons detail-icon">calendar_today</i>
         </div>
         <div class="detail-info">
-          <div class="detail-label">Due Date</div>
+          <div class="detail-label">{{ t('dueDate') }}</div>
           <div class="detail-value">{{ formatDate(project().estimatedCompletion) }}</div>
         </div>
       </div>
@@ -104,7 +104,7 @@
           <i class="modus-icons detail-icon">check_circle</i>
         </div>
         <div class="detail-info">
-          <div class="detail-label">Status</div>
+          <div class="detail-label">{{ t('status') }}</div>
           <div class="detail-value status">{{ project().status }}</div>
         </div>
       </div>
@@ -115,7 +115,7 @@
             <i class="modus-icons detail-icon">person</i>
           </div>
           <div class="detail-info">
-            <div class="detail-label">Project Manager</div>
+            <div class="detail-label">{{ t('projectManager') }}</div>
             <div class="detail-value">{{ projectManager() }}</div>
           </div>
         </div>
@@ -127,7 +127,7 @@
             <i class="modus-icons detail-icon">user_account</i>
           </div>
           <div class="detail-info">
-            <div class="detail-label">Foreman</div>
+            <div class="detail-label">{{ t('foreman') }}</div>
             <div class="detail-value">{{ foreman() }}</div>
           </div>
         </div>
@@ -139,7 +139,7 @@
       <div class="sidebar-divider"></div>
 
       <div class="tags-section">
-        <h4 class="details-section-title">Tags</h4>
+        <h4 class="details-section-title">{{ t('tags') }}</h4>
         <div class="tags-list">
           @for (tag of projectTags(); track tag) {
             <fabui-project-tag-badge [tag]="tag"></fabui-project-tag-badge>
@@ -152,14 +152,14 @@
     <div class="sidebar-divider"></div>
 
     <div class="details-section metadata-section">
-      <h4 class="details-section-title">Metadata</h4>
+      <h4 class="details-section-title">{{ t('metadata') }}</h4>
 
       <div class="detail-item">
         <div class="detail-icon-wrapper">
           <i class="modus-icons detail-icon">calendar_event</i>
         </div>
         <div class="detail-info">
-          <div class="detail-label">Created</div>
+          <div class="detail-label">{{ t('created') }}</div>
           <div class="detail-value">{{ createdDate() }}</div>
         </div>
       </div>
@@ -169,7 +169,7 @@
           <i class="modus-icons detail-icon">update</i>
         </div>
         <div class="detail-info">
-          <div class="detail-label">Last Modified</div>
+          <div class="detail-label">{{ t('lastModified') }}</div>
           <div class="detail-value">{{ lastModifiedDate() }}</div>
         </div>
       </div>

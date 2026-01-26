@@ -1,18 +1,18 @@
-<section class="wizard" aria-labelledby="project-wizard-title">
+<section class="wizard" aria-labelledby="project-wizard-title" *transloco="let t; read: 'projects.wizard'">
 	<header class="wizard__header">
 		<div class="wizard__headline">
-			<h1 class="wizard__title" id="project-wizard-title">{{ wizardTitle }}</h1>
-			<p class="wizard__subtitle">{{ wizardDescription }}</p>
+			<h1 class="wizard__title" id="project-wizard-title">{{ wizardTitle() }}</h1>
+			<p class="wizard__subtitle">{{ wizardDescription() }}</p>
 		</div>
 		<div class="wizard__progress" aria-live="polite">
 			<div class="wizard__progress-bar" role="presentation">
 				<span class="wizard__progress-bar-fill" [style.width.%]="progress() * 100"></span>
 			</div>
-			<span class="wizard__progress-label">{{ completedStepsCount() }} / {{ steps.length }} steps complete</span>
+			<span class="wizard__progress-label">{{ t('progressLabel', { completed: completedStepsCount(), total: steps().length }) }}</span>
 		</div>
-    <nav class="wizard__nav" aria-label="Wizard steps">
+    <nav class="wizard__nav" [attr.aria-label]="t('wizardStepsAriaLabel')">
       <ol class="wizard__step-list">
-        @for (step of steps; track step.id; let index = $index) {
+        @for (step of steps(); track step.id; let index = $index) {
           <li class="wizard__step-item">
             <button
               type="button"
@@ -130,7 +130,7 @@
         variant="outlined"
         (buttonClick)="resetWizard()"
       >
-        Reset
+        {{ t('reset') }}
       </modus-wc-button>
     </div>
     <div class="wizard__footer-right">
@@ -142,7 +142,7 @@
         (buttonClick)="previous()"
         [disabled]="isFirstStep()"
       >
-        Back
+        {{ t('back') }}
       </modus-wc-button>
       @if (!isLastStep()) {
         <modus-wc-button
@@ -153,7 +153,7 @@
           (buttonClick)="next()"
           [disabled]="!canAdvance()"
         >
-          Next
+          {{ t('next') }}
         </modus-wc-button>
       }
       @if (isLastStep()) {
@@ -166,10 +166,10 @@
           [disabled]="!canSubmit() || loading()"
         >
           @if (loading()) {
-            <span>Saving...</span>
+            <span>{{ t('saving') }}</span>
           }
           @if (!loading()) {
-            <span>Save</span>
+            <span>{{ t('save') }}</span>
           }
         </modus-wc-button>
       }
