@@ -114,40 +114,6 @@ body {
   --fab-shadow-overlay: rgba(37, 41, 51, 0.7);
 }
 
-/* ========================================
-   🔘 MODUS BUTTON CSS CUSTOM PROPERTIES
-   ======================================== */
-
-// Fix for buttons not showing in external browsers
-// These CSS custom properties ensure Modus buttons render correctly
-:root {
-  // Button sizing
-  --modus-wc-button-height: 2.5rem;
-  --modus-wc-button-min-height: 2.5rem;
-  --modus-wc-button-padding: 0.5rem 1rem;
-  
-  // Button colors (primary)
-  --modus-wc-button-background-color: #0063a3;
-  --modus-wc-button-color: #ffffff;
-  --modus-wc-button-border-color: #0063a3;
-  
-  // Button typography
-  --modus-wc-button-font-size: 0.875rem;
-  --modus-wc-button-font-weight: 600;
-  --modus-wc-button-border-radius: 0.25rem;
-  
-  // Button states
-  --modus-wc-button-hover-background-color: #004d7f;
-  --modus-wc-button-hover-border-color: #004d7f;
-  --modus-wc-button-active-background-color: #003d66;
-  --modus-wc-button-active-border-color: #003d66;
-  
-  // Button display (critical for visibility)
-  --modus-wc-button-display: inline-flex;
-  --modus-wc-button-align-items: center;
-  --modus-wc-button-justify-content: center;
-}
-
 // Dark mode uses standard Modus colors (no overrides needed)
 :root[data-theme='modus-modern-dark'],
 :root[data-theme='modus-classic-dark'] {

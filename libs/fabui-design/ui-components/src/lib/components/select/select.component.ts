@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, forwardRef, HostListener, HostBinding, ElementRef, ViewChild, effect, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, HostListener, HostBinding, ElementRef, ViewChild, effect, AfterViewInit, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ModusWcIconComponent } from '../icon/icon.component';
@@ -46,13 +46,22 @@ function checkModus2Mode(): boolean {
     }
   ]
 })
-export class ModusWcSelectComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
+export class ModusWcSelectComponent implements ControlValueAccessor, OnInit, AfterViewInit, OnDestroy {
   private hostElementRef = inject(ElementRef);
   
   get isModus2Mode(): boolean { return checkModus2Mode(); }
   
   // Bind class for CSS to hide Angular template when in Modus 2.0 mode
   @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
+  
+  // Event handler for Modus 2.0 inputChange event
+  private inputChangeHandler = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const newValue = (event.target as HTMLSelectElement).value;
+    this.selectedValue.set(newValue);
+    this.onChange(newValue);
+    this.valueChange.emit(customEvent);
+  };
   
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef<HTMLDivElement>;
   @ViewChild('selectButton') selectButton!: ElementRef<HTMLButtonElement>;
@@ -266,8 +275,20 @@ export class ModusWcSelectComponent implements ControlValueAccessor, AfterViewIn
     }
   }
   
+  ngOnInit(): void {
+    // In Modus 2.0 mode, listen for inputChange event from web component
+    if (this.isModus2Mode) {
+      this.hostElementRef.nativeElement.addEventListener('inputChange', this.inputChangeHandler);
+    }
+  }
+  
   ngOnDestroy(): void {
     this.removeRepositionListeners();
+    
+    // Clean up Modus 2.0 event listener
+    if (this.isModus2Mode) {
+      this.hostElementRef.nativeElement.removeEventListener('inputChange', this.inputChangeHandler);
+    }
   }
   
   ngAfterViewInit(): void {
