@@ -1,13 +1,15 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap } from 'rxjs/operators';
+import { map, mergeMap, tap } from 'rxjs/operators';
 import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 @Injectable()
 export class ConsumeSplitWindowTakeoffEffects {
-  constructor(private actions$: Actions) {}
+  private readonly actions$ = inject(Actions);
+  private notifyService = inject(EstimateItemUpdateNotificationsService);
 
   scaleChangeInProgress$ = createEffect(() =>
     this.actions$.pipe(
@@ -25,6 +27,9 @@ export class ConsumeSplitWindowTakeoffEffects {
   scaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastScaleChangeSuccess),
+      tap(() => {
+        this.notifyService.notifyEstimateItemUpdate();
+      }),
       mergeMap((action) => {
         return [
           AnnotationCommands.reloadAnnotationGroups(),

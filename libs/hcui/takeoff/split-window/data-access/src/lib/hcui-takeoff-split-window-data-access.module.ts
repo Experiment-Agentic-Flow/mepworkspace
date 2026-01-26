@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { SplitWindowDrawingApi, SplitWindowTakeoffApi } from '@hcworkspace/hcui/takeoff/split-window/api';
+import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -27,7 +27,6 @@ import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff.orchestrator.effects';
 import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { SplitWindowDrawingApiService } from './api-services/split-window-drawing-api.services';
-import { SplitWindowTakeoffApiService } from './api-services/split-window-takeoff-api.services';
 import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
@@ -60,7 +59,6 @@ import { featureScopeFactory } from './transloco.scope';
       multi: true,
     },
     { provide: SplitWindowDrawingApi, useExisting: SplitWindowDrawingApiService },
-    { provide: SplitWindowTakeoffApi, useExisting: SplitWindowTakeoffApiService },
   ],
 })
 export class HcuiTakeoffSplitWindowDataAccessModule {}

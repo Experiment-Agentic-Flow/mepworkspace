@@ -1,18 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, tap, withLatestFrom } from 'rxjs/operators';
 import { SplitWindowBroadcastActions as SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
 export class BroadcastSplitWindowDrawingEffects {
-  constructor(
-    private actions$: Actions,
-    private broadcastService: BroadcastService,
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade
-  ) {}
+  private readonly actions$ = inject(Actions);
+  private readonly broadcastService = inject(BroadcastService);
+  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
 
   scaleChangeInProgress$ = createEffect(
     () =>
