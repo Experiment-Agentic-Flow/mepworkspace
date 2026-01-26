@@ -39,7 +39,7 @@ export const CONTENT_HOST_OVERRIDE_URI = new InjectionToken<string>('CONTENT_HOS
   factory: () => '',
 });
 
-export const ALLOW_TID_USERS_WITHOUT_LICENSE = new InjectionToken<boolean>(
+export const ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE = new InjectionToken<boolean>(
   'Feature flag: enable limited VendorWeb3D access for authenticated Trimble ID users without active license',
   { providedIn: 'root', factory: () => true } // default = true
 );
