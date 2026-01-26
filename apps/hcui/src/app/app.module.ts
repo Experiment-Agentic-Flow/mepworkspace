@@ -148,8 +148,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
-
-import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
@@ -492,7 +490,6 @@ if (env.environment.type === 'dev') {
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
-      DrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),

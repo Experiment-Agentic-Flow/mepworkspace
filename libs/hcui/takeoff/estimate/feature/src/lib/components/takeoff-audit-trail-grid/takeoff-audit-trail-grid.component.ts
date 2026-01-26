@@ -71,7 +71,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, merge, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
@@ -86,6 +86,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { SplitWindowTakeoffApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 
 export const auditTrailGrid_settingsKey = 'auditTrailGrid';
 
@@ -180,7 +181,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private contentViewTypeService: ContentViewTypeService,
     private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService,
-    private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition
+    private contextMenuDefinition: TakeoffAuditTrailGridContextMenuDefinition,
+    private splitWindowTakeoffApi: SplitWindowTakeoffApi
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.contentViewTypeService.viewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -650,12 +652,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.refreshGrid();
       });
 
-    this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
+    merge(
+      this.splitWindowTakeoffApi.scaleChangeSuccess$,
+      this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
+    )
       .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
+        const drawingId = result.drawingId;
         auditTrailExpandedRowDetails.forEach((item) => {
           if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-            this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
+            if (item.lineItems.some((lineItem) => lineItem.drawingId === drawingId)) {
+              this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
+            }
           }
         });
         this.reloadGrid();

@@ -10,7 +10,7 @@ import {
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -684,6 +684,10 @@ export class TakeoffOrchestratorEffects {
       mergeMap((action) => {
         return [
           AnnotationCommands.reloadAnnotationGroups(),
+          DrawingCommands.applyScaleChange({
+            drawingId: action.updateInformation.drawingId,
+            newScale: action.updateInformation.newScale,
+          }),
           TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
             drawingId: action.updateInformation.drawingId,
             newScale: action.updateInformation.newScale,
@@ -696,8 +700,11 @@ export class TakeoffOrchestratorEffects {
   updateTakeoffByScaleChangeFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),
-      map((action) => {
-        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId });
+      mergeMap((action) => {
+        return [
+          DrawingCommands.revertScaleChange({ drawingId: action.drawingId }),
+          TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId }),
+        ];
       })
     )
   );

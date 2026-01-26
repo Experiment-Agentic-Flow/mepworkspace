@@ -1,7 +1,7 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -57,8 +57,6 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -94,11 +92,11 @@ export class DrawingsFacade {
       .subscribe(() => this._isScaleChangeInProgress.set(true));
 
     this.actions$
-      .pipe(ofType(scaleChangeSuccess), takeUntilDestroyed())
+      .pipe(ofType(DrawingCommands.applyScaleChange), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(false));
 
     this.actions$
-      .pipe(ofType(scaleChangeFailed), takeUntilDestroyed())
+      .pipe(ofType(DrawingCommands.revertScaleChange), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(false));
   }
 
