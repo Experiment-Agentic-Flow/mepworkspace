@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {

@@ -23,7 +23,7 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {

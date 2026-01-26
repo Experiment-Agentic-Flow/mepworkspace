@@ -6,7 +6,7 @@ import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/est
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   ExportService,

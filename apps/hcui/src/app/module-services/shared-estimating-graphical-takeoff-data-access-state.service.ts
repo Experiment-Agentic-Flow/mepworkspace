@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { CanvasRenderSettings, defaultData } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';

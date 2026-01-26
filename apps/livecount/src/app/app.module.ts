@@ -74,8 +74,8 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings-api';
-import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';

@@ -101,7 +101,7 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 
@@ -154,7 +154,7 @@ import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/su
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';

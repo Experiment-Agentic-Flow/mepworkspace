@@ -10,8 +10,8 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
-import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -126,7 +126,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         {
           provide: SharedUserCompanySettingsFacade,
-          useFactory: () => sharedUserCompanySettingsFacade,
+          useValue: () => sharedUserCompanySettingsFacade,
         },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },

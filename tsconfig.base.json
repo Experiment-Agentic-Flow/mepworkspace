@@ -584,13 +584,13 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
         "libs/shared/estimating/graphical-takeoff-main/flags"
       ],
-      "@hcworkspace/shared/estimating/user-company-settings-api": [
+      "@hcworkspace/shared/estimating/user-company-settings/api": [
         "libs/shared/estimating/user-company-settings/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/user-company-settings-data-access": [
+      "@hcworkspace/shared/estimating/user-company-settings/data-access": [
         "libs/shared/estimating/user-company-settings/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/user-company-settings-feature": [
+      "@hcworkspace/shared/estimating/user-company-settings/feature": [
         "libs/shared/estimating/user-company-settings/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/user-company-settings/model": [

@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from './+state/shared-user-company-settings.facade';
 import { SharedUserCompanySettingsApiService } from './api-services/user-company-api-service';
 

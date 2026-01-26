@@ -1,8 +1,8 @@
 import { Location } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings-api';
-import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
+import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -43,7 +43,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     private location: Location,
     private readonly userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private performanceSettingsFeatures: UserCompanySettingsFeatures
+    private userCompanySettingsFeatures: UserCompanySettingsFeatures
   ) {}
 
   ngOnInit() {
@@ -69,7 +69,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       dataProductId: 'userSettingsTakeoffLink',
     });
 
-    if (this.isTruEst_DEV_Company_Details() && this.performanceSettingsFeatures.companyDetails()) {
+    if (this.isTruEst_DEV_Company_Details() && this.userCompanySettingsFeatures.companyDetails()) {
       companySettingsSection.links.push({
         template: 'companyDetails',
         name: 'companyDetails',

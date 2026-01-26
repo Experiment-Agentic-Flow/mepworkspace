@@ -6,8 +6,8 @@ import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StylesOverviewComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
-import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings-api';
-import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
+import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -100,7 +100,7 @@ describe('SettingsManagementComponent', () => {
     back: jest.fn(() => 'back'),
   };
   let featureFlagsApi: FeatureFlagsApi;
-  let performanceSettingsFeatures: UserCompanySettingsFeatures;
+  let userCompanySettingsFeatures: UserCompanySettingsFeatures;
 
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
@@ -116,7 +116,7 @@ describe('SettingsManagementComponent', () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
-    performanceSettingsFeatures = MockService(UserCompanySettingsFeatures, {
+    userCompanySettingsFeatures = MockService(UserCompanySettingsFeatures, {
       companyDetails: signal(false),
     });
     activatedRoute = MockService(ActivatedRoute);
@@ -155,7 +155,7 @@ describe('SettingsManagementComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: UserCompanySettingsFeatures,
-          useValue: performanceSettingsFeatures,
+          useValue: userCompanySettingsFeatures,
         },
         {
           provide: ActivatedRoute,
@@ -264,7 +264,7 @@ describe('SettingsManagementComponent', () => {
 
   it('should add company details link when feature flags TruEst_DEV_Company_Details are enabled and have companyDetails feature', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    const performanceSettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
+    const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
 
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === 'TruEst_DEV_Company_Details') {
@@ -272,7 +272,7 @@ describe('SettingsManagementComponent', () => {
       }
     });
 
-    jest.spyOn(performanceSettingsFeatures, 'companyDetails').mockReturnValue(true);
+    jest.spyOn(userCompanySettingsFeatures, 'companyDetails').mockReturnValue(true);
 
     createComponent();
 
@@ -288,13 +288,13 @@ describe('SettingsManagementComponent', () => {
   });
   it('should not add company details link when feature flags TruEst_DEV_Company_Details is disabled', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    const performanceSettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
+    const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === 'TruEst_DEV_Company_Details') {
         return signal(false);
       }
     });
-    jest.spyOn(performanceSettingsFeatures, 'companyDetails').mockReturnValue(true);
+    jest.spyOn(userCompanySettingsFeatures, 'companyDetails').mockReturnValue(true);
     createComponent();
     const companySettingsSection = component.settingsToolbarSections[1];
     const companyLinks = companySettingsSection.links;
@@ -304,13 +304,13 @@ describe('SettingsManagementComponent', () => {
 
   it('should not add company details link when feature flags companyDetails is false', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    const performanceSettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
+    const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === 'TruEst_DEV_Company_Details') {
         return signal(true);
       }
     });
-    jest.spyOn(performanceSettingsFeatures, 'companyDetails').mockReturnValue(false);
+    jest.spyOn(userCompanySettingsFeatures, 'companyDetails').mockReturnValue(false);
     createComponent();
     const companySettingsSection = component.settingsToolbarSections[1];
     const companyLinks = companySettingsSection.links;

@@ -36,7 +36,7 @@ import { KeyValueOriginalOrderPipe } from './pipes/key-value-original-order.pipe
 import { featureScopeFactory } from './transloco.scope';
 import { CompanyDetailsComponent } from './components/company-details/company-details.component';
 
-export const graphicalUserCompanyRoute: Route[] = [
+export const userCompanySettingsRoute: Route[] = [
   {
     path: '',
     component: SettingsManagementComponent,
@@ -61,7 +61,7 @@ export const graphicalUserCompanyRoute: Route[] = [
     DxNumberBoxModule,
     DxSliderModule,
     NgSelectModule,
-    RouterModule.forChild(graphicalUserCompanyRoute),
+    RouterModule.forChild(userCompanySettingsRoute),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
     SharedLayersFeatureModule,
