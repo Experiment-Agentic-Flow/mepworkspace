@@ -12,7 +12,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,

@@ -2,7 +2,7 @@ import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   FabricAnnotation,
   FabricObjectWith,

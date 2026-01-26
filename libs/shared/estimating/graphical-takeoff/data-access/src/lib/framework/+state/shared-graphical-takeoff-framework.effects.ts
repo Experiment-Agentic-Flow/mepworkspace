@@ -2,7 +2,7 @@ import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';

@@ -1,7 +1,7 @@
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings-data-access';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
   KeyboardShortcutTriggerOption,
   KEY_BINDING_ACTION,

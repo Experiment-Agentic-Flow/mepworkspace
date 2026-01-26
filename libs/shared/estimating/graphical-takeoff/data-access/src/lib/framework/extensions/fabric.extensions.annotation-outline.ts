@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { MiscFabricType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
