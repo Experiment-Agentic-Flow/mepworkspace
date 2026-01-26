@@ -7,6 +7,15 @@
   width: 100%;
 }
 
+// Modus 2.0 passthrough mode - make host transparent
+:host(.modus2-mode) {
+  display: contents;
+  
+  .modus-text-input-wrapper {
+    display: none !important;
+  }
+}
+
 .modus-text-input-wrapper {
   display: flex;
   flex-direction: column;

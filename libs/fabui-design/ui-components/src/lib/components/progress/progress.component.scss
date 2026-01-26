@@ -2,6 +2,20 @@
 @import '../../styles/mixins';
 @import '../../styles/base';
 
+:host {
+  display: block;
+  width: 100%;
+}
+
+// When in Modus 2.0 mode, make host transparent so web component can render
+:host(.modus2-mode) {
+  display: contents;
+  
+  .modus-progress {
+    display: none !important;
+  }
+}
+
 .modus-progress {
   display: flex;
   flex-direction: column;

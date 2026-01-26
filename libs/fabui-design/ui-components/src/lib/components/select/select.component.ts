@@ -1,11 +1,23 @@
-import { Component, input, output, signal, computed, forwardRef, HostListener, HostBinding, ElementRef, ViewChild, effect, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, HostListener, HostBinding, ElementRef, ViewChild, effect, AfterViewInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ComponentSize, SelectOption } from '../../interfaces/component-interfaces';
 
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-select') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
 /**
  * Custom Modus Select Component
  * Replicates Modus 2.0 select functionality with dropdown menu and keyboard navigation
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough.
  * 
  * Usage:
  * ```html
@@ -34,6 +46,9 @@ import { ComponentSize, SelectOption } from '../../interfaces/component-interfac
   ]
 })
 export class ModusWcSelectComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
+  private hostElementRef = inject(ElementRef);
+  
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef<HTMLDivElement>;
   @ViewChild('selectButton') selectButton!: ElementRef<HTMLButtonElement>;
   
@@ -44,6 +59,28 @@ export class ModusWcSelectComponent implements ControlValueAccessor, AfterViewIn
   placeholder = input<string>('Select...');
   size = input<ComponentSize>('md');
   disabled = input<boolean>(false);
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.hostElementRef.nativeElement;
+      el.options = this.options();
+      el.value = this.selectedValue() || this.value();
+      el.label = this.label();
+      el.placeholder = this.placeholder();
+      el.size = this.size();
+      el.disabled = this.disabled() || this.internalDisabled();
+      el.required = this.required();
+      
+      // Forward errorText as feedback object for Modus 2.0
+      const errorText = this.errorText();
+      if (errorText) {
+        el.feedback = { level: 'error', message: errorText };
+      } else {
+        el.feedback = undefined;
+      }
+    }
+  });
   required = input<boolean>(false);
   errorText = input<string>('');
   fullWidth = input<boolean>(false);

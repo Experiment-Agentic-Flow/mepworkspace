@@ -22,6 +22,137 @@ import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabu
 - ✅ Import components like standard Angular components
 - ✅ Full TypeScript support and IntelliSense
 - ✅ Component names: `ModusWcButtonComponent`, `ModusWcBadgeComponent`, etc.
+- ✅ **Alias exports available:** Both `ModusWcButtonComponent` AND `ModusWcButton` work
+
+---
+
+## 🔄 Component System Toggle (Experimental)
+
+fabui-design has an **experimental toggle** for switching between **Modusy** (custom Angular wrappers) and **Modus 2.0** (official Trimble web components):
+
+### How It Works
+
+1. Go to **Settings > Preferences**
+2. Find **UI Component System Preference** toggle
+3. Toggle to switch between systems (page will reload)
+
+### Architecture
+
+The toggle works by:
+
+1. **Storing preference** in `localStorage` (`fabui-design-component-system`: `'modusy'` or `'modus2'`)
+2. **Conditionally registering** Modus 2.0 web components in `main.ts` BEFORE Angular bootstraps
+3. **Passthrough mode**: When Modus 2.0 is active, Modusy Angular components detect this at runtime and:
+   - Render only `<ng-content>` (passing content to web component's slot)
+   - Forward Angular inputs to the host element as attributes/properties
+   - Listen for web component events and forward to Angular outputs
+
+### Key Files
+
+| File | Purpose |
+|------|---------|
+| `apps/fabui-design/src/main.ts` | Conditionally calls `defineCustomElements()` based on localStorage |
+| `libs/fabui-design/shared/util/.../component-system.service.ts` | Service to manage toggle state |
+| `libs/fabui-design/ui-components/src/lib/components/*/` | Each component has passthrough logic |
+
+### How Passthrough Works (in each Modusy component)
+
+```typescript
+// Check if Modus 2.0 web components are registered
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-button') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
+@Component({...})
+export class ModusWcButtonComponent {
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Forward inputs to host element for web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      el.setAttribute('color', this.color());
+      el.setAttribute('variant', this.variant());
+      // ... etc
+    }
+  });
+}
+```
+
+Template uses `ng-template` + `ngTemplateOutlet` for content:
+```html
+<ng-template #contentTpl><ng-content></ng-content></ng-template>
+
+@if (isModus2Mode) {
+  <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+} @else {
+  <button [class]="buttonClasses()">
+    <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+  </button>
+}
+```
+
+### Components with Passthrough Support
+
+**Form Components:**
+- `ModusWcButtonComponent`
+- `ModusWcSwitchComponent` (listens for `inputChange` event)
+- `ModusWcSelectComponent`
+- `ModusWcTextInputComponent`
+- `ModusWcTextareaComponent`
+- `ModusWcCheckboxComponent`
+- `ModusWcRadioComponent` (listens for `inputChange` event)
+- `ModusWcNumberInputComponent` (listens for `valueChange` event)
+
+**UI Components:**
+- `ModusWcBadgeComponent`
+- `ModusWcIconComponent`
+- `ModusWcChipComponent`
+- `ModusWcTooltipComponent`
+
+**Layout Components:**
+- `ModusWcCollapseComponent` (forwards `options` as property, listens for `expandedChange`)
+- `ModusWcAccordionComponent` (wrapper for collapse components)
+- `ModusWcTabsComponent` (listens for `tabChange` event)
+- `ModusWcModalComponent` (slot-based content projection)
+
+**Feedback Components:**
+- `ModusWcLoaderComponent` (uses `modus-wc-spinner`)
+- `ModusWcProgressComponent` (uses `modus-wc-progress-bar`)
+- `ModusWcAlertComponent` (listens for `dismissClick` event)
+- `ModusWcSkeletonComponent`
+
+### Known Limitations
+
+1. **Requires page reload** - Web components must be registered before Angular bootstraps
+2. **Event bridging** - Some Modus 2.0 events have different names (e.g., `inputChange` vs `switchClick`)
+3. **Property mapping** - Some properties differ (e.g., Modus 2.0 switch uses `value` not `checked`)
+4. **Custom components excluded** - `docked-panel-container`, `floating-toolbar`, and `side-panel` are custom implementations without Modus 2.0 equivalents
+5. **DevExtreme components** - `date` component uses DevExtreme and doesn't have Modus 2.0 passthrough
+
+### Using the Service Directly
+
+```typescript
+import { ComponentSystemService } from '@hcworkspace/fabui-design/shared/util';
+
+@Component({...})
+export class MyComponent {
+  private componentSystem = inject(ComponentSystemService);
+  
+  useModus2 = this.componentSystem.useModus2; // Signal<boolean>
+  
+  // Programmatically change (will need page reload)
+  switchToModus2() {
+    this.componentSystem.setComponentSystem('modus2');
+    window.location.reload();
+  }
+}
+```
 
 ---
 

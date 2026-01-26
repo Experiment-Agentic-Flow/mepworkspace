@@ -1,9 +1,22 @@
-import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit, Renderer2, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit, Renderer2, inject, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
+
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-modal') !== undefined;
+  }
+  return _isModus2Mode;
+}
 
 /**
  * Custom Modus Modal Component
  * Replicates Modus 2.0 modal functionality with pure CSS and Angular
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough
+ * and lets the web component handle rendering.
  * 
  * Usage:
  * ```html
@@ -20,12 +33,16 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'modus-wc-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgTemplateOutlet],
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss']
 })
-export class ModusWcModalComponent implements AfterViewInit {
+export class ModusWcModalComponent implements AfterViewInit, OnInit, OnDestroy {
   private renderer = inject(Renderer2);
+  private hostElementRef = inject(ElementRef);
+  
+  // Flag to check if in Modus 2.0 mode
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
   
   // Inputs matching Modus 2.0 API
   modalId = input<string>('');
@@ -38,11 +55,50 @@ export class ModusWcModalComponent implements AfterViewInit {
   // Output matching Modus 2.0 API
   close = output<CustomEvent>();
   
-  @ViewChild('dialog', { static: true }) dialogElement!: ElementRef<HTMLDialogElement>;
+  @ViewChild('dialog', { static: false }) dialogElement?: ElementRef<HTMLDialogElement>;
   
   // Unique IDs for ARIA (public for template access)
   readonly headerId = `modus-modal-header-${Math.random().toString(36).substr(2, 9)}`;
   readonly contentId = `modus-modal-content-${Math.random().toString(36).substr(2, 9)}`;
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.hostElementRef.nativeElement;
+      if (this.modalId()) {
+        el.setAttribute('modal-id', this.modalId());
+      }
+      if (this.customClass()) {
+        el.setAttribute('custom-class', this.customClass());
+      }
+    }
+  });
+  
+  // Event listener for Modus 2.0 web component
+  private webComponentEventHandler = (event: Event) => {
+    this.isVisible.set(false);
+    
+    // Forward to Angular output
+    const customEvent = new CustomEvent('close', {
+      bubbles: true,
+      cancelable: true,
+      detail: {}
+    });
+    this.close.emit(customEvent);
+  };
+  
+  ngOnInit(): void {
+    if (this.isModus2Mode) {
+      this.hostElementRef.nativeElement.addEventListener('close', this.webComponentEventHandler);
+    }
+  }
+  
+  ngOnDestroy(): void {
+    if (this.isModus2Mode) {
+      this.hostElementRef.nativeElement.removeEventListener('close', this.webComponentEventHandler);
+    }
+    this.removeBackdrop();
+  }
   
   // Computed classes for styling
   modalClasses = computed(() => {
@@ -54,27 +110,37 @@ export class ModusWcModalComponent implements AfterViewInit {
   });
   
   ngAfterViewInit(): void {
-    // Set modal ID if provided
-    if (this.modalId()) {
-      this.dialogElement.nativeElement.id = this.modalId();
-    }
-    
-    // Listen for close events from the dialog element
-    this.dialogElement.nativeElement.addEventListener('close', () => {
-      this.handleClose();
-    });
-    
-    // Listen for click outside (backdrop click)
-    this.dialogElement.nativeElement.addEventListener('click', (event) => {
-      if (event.target === this.dialogElement.nativeElement) {
-        this.handleClose();
+    // Only setup for Modusy mode
+    if (!this.isModus2Mode && this.dialogElement?.nativeElement) {
+      // Set modal ID if provided
+      if (this.modalId()) {
+        this.dialogElement.nativeElement.id = this.modalId();
       }
-    });
+      
+      // Listen for close events from the dialog element
+      this.dialogElement.nativeElement.addEventListener('close', () => {
+        this.handleClose();
+      });
+      
+      // Listen for click outside (backdrop click)
+      this.dialogElement.nativeElement.addEventListener('click', (event) => {
+        if (event.target === this.dialogElement?.nativeElement) {
+          this.handleClose();
+        }
+      });
+    }
   }
   
   // Public API methods matching Modus 2.0
   showModal(): void {
-    if (this.dialogElement?.nativeElement) {
+    if (this.isModus2Mode) {
+      // Call the web component's showModal method
+      const el = this.hostElementRef.nativeElement;
+      if (el.showModal) {
+        el.showModal();
+      }
+      this.isVisible.set(true);
+    } else if (this.dialogElement?.nativeElement) {
       this.dialogElement.nativeElement.showModal();
       this.isVisible.set(true);
       this.createBackdrop();
@@ -83,7 +149,16 @@ export class ModusWcModalComponent implements AfterViewInit {
   }
   
   closeModal(): void {
-    if (this.dialogElement?.nativeElement) {
+    if (this.isModus2Mode) {
+      // Call the web component's closeModal method
+      const el = this.hostElementRef.nativeElement;
+      if (el.closeModal) {
+        el.closeModal();
+      } else if (el.close) {
+        el.close();
+      }
+      this.isVisible.set(false);
+    } else if (this.dialogElement?.nativeElement) {
       this.dialogElement.nativeElement.close();
       this.handleClose();
     }

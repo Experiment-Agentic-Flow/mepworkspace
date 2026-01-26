@@ -1,7 +1,17 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, effect, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-icon') !== undefined;
+  }
+  return _isModus2Mode;
+}
 
 /**
  * Custom Modus Icon Component
@@ -21,10 +31,32 @@ export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   styleUrls: ['./icon.component.scss']
 })
 export class ModusWcIconComponent {
+  private elementRef = inject(ElementRef);
+  
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
   // Inputs matching Modus 2.0 API
   name = input.required<string>();
   size = input<IconSize | string>('md');
   decorative = input<boolean>(true);
+  
+  // Forward inputs to web component when in Modus 2.0 mode
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      el.setAttribute('name', this.name());
+      el.setAttribute('size', this.size());
+      // Set decorative as a property (boolean) for Stencil compatibility
+      // Also set as attribute for fallback
+      if (this.decorative()) {
+        el.setAttribute('decorative', '');
+        (el as any).decorative = true;
+      } else {
+        el.removeAttribute('decorative');
+        (el as any).decorative = false;
+      }
+    }
+  });
   
   // Computed size class
   sizeClass = computed(() => {

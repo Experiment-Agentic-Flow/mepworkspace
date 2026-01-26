@@ -2,6 +2,15 @@
 @import '../../styles/mixins';
 @import '../../styles/base';
 
+// Modus 2.0 passthrough mode - make host transparent
+:host(.modus2-mode) {
+  display: contents;
+  
+  .modus-accordion {
+    display: none !important;
+  }
+}
+
 .modus-accordion {
   display: flex;
   flex-direction: column;

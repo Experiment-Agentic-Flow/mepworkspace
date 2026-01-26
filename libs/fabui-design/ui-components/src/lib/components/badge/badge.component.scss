@@ -2,6 +2,20 @@
 @import '../../styles/mixins';
 @import '../../styles/base';
 
+:host {
+  display: inline-flex;
+}
+
+// When in Modus 2.0 mode, make host transparent so web component can render
+:host(.modus2-mode) {
+  display: contents; // Remove host from layout, children render in its place
+  
+  // Hide the Modusy badge element
+  .modus-badge {
+    display: none !important;
+  }
+}
+
 .modus-badge {
   display: inline-flex;
   align-items: center;

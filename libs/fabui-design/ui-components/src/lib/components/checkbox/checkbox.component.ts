@@ -1,7 +1,17 @@
-import { Component, input, output, signal, computed, forwardRef, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy, HostBinding } from '@angular/core';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ComponentSize } from '../../interfaces/component-interfaces';
+
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-checkbox') !== undefined;
+  }
+  return _isModus2Mode;
+}
 
 /**
  * Custom Modus Checkbox Component
@@ -9,7 +19,7 @@ import { ComponentSize } from '../../interfaces/component-interfaces';
 @Component({
   selector: 'modus-wc-checkbox',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgTemplateOutlet],
   templateUrl: './checkbox.component.html',
   styleUrls: ['./checkbox.component.scss'],
   providers: [
@@ -20,7 +30,16 @@ import { ComponentSize } from '../../interfaces/component-interfaces';
     }
   ]
 })
-export class ModusWcCheckboxComponent implements ControlValueAccessor {
+export class ModusWcCheckboxComponent implements ControlValueAccessor, OnInit, OnDestroy {
+  private elementRef = inject(ElementRef);
+  
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  @HostBinding('class.modus2-mode')
+  get modus2ModeClass(): boolean {
+    return this.isModus2Mode;
+  }
+  
   checked = input<boolean>(false);
   label = input<string>('');
   size = input<ComponentSize>('md');
@@ -107,5 +126,70 @@ export class ModusWcCheckboxComponent implements ControlValueAccessor {
         this.internalIndeterminate.set(inputIndeterminate);
       }
     });
+  }
+  
+  // Forward properties to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      
+      // Modus 2.0 uses 'value' for checked state (not 'checked')
+      el.value = this.internalChecked();
+      
+      if (this.label()) {
+        el.setAttribute('label', this.label());
+      }
+      
+      if (this.size()) {
+        el.setAttribute('size', this.size());
+      }
+      
+      if (this.isDisabled()) {
+        el.setAttribute('disabled', '');
+      } else {
+        el.removeAttribute('disabled');
+      }
+      
+      if (this.internalIndeterminate()) {
+        el.setAttribute('indeterminate', '');
+      } else {
+        el.removeAttribute('indeterminate');
+      }
+    }
+  });
+  
+  // Event listener for Modus 2.0 web component (uses 'inputChange' event)
+  private webComponentEventHandler = (event: Event) => {
+    const target = event.target as any;
+    // Modus 2.0 checkbox uses 'value' property for checked state
+    const checked = !!target?.value;
+    
+    // Update internal state
+    this.internalChecked.set(checked);
+    this.internalIndeterminate.set(false);
+    this.lastExternalChecked = checked;
+    this.onChange(checked);
+    this.onTouched();
+    
+    // Forward to Angular output (create checkboxClick event for compatibility)
+    const customEvent = new CustomEvent('checkboxClick', {
+      bubbles: true,
+      cancelable: true,
+      detail: { checked }
+    });
+    this.checkboxClick.emit(customEvent);
+  };
+  
+  ngOnInit(): void {
+    if (this.isModus2Mode) {
+      // Listen for native web component events
+      this.elementRef.nativeElement.addEventListener('inputChange', this.webComponentEventHandler);
+    }
+  }
+  
+  ngOnDestroy(): void {
+    if (this.isModus2Mode) {
+      this.elementRef.nativeElement.removeEventListener('inputChange', this.webComponentEventHandler);
+    }
   }
 }

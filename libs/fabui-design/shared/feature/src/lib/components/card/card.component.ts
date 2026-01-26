@@ -2,7 +2,7 @@ import { Component, input, output, signal, HostListener, ElementRef, ViewChild, 
 import { CommonModule } from '@angular/common';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
-import { ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 
 /**
@@ -20,7 +20,7 @@ export interface ProjectSummary {
   standalone: true,
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
-  imports: [CommonModule, ModusWcBadgeComponent, ModusWcProgressComponent, DxDataGridModule],
+  imports: [CommonModule, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent, DxDataGridModule],
 })
 export class CardComponent implements AfterViewInit, OnDestroy {
   cards = input<ICard[]>([]);

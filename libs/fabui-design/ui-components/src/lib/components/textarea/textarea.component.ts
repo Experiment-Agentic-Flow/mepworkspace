@@ -1,7 +1,22 @@
-import { Component, input, output, signal, computed, forwardRef, effect, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input, output, signal, computed, forwardRef, effect, ViewChild, ElementRef, AfterViewInit, inject, HostBinding } from '@angular/core';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { ComponentSize } from '../../interfaces/component-interfaces';
+
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-textarea') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
+export interface TextareaFeedback {
+  level: 'error' | 'info' | 'success' | 'warning';
+  message?: string;
+}
 
 /**
  * Custom Modus Textarea Component
@@ -9,7 +24,7 @@ import { ComponentSize } from '../../interfaces/component-interfaces';
 @Component({
   selector: 'modus-wc-textarea',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgTemplateOutlet],
   templateUrl: './textarea.component.html',
   styleUrls: ['./textarea.component.scss'],
   providers: [
@@ -21,6 +36,15 @@ import { ComponentSize } from '../../interfaces/component-interfaces';
   ]
 })
 export class ModusWcTextareaComponent implements ControlValueAccessor, AfterViewInit {
+  private hostElementRef = inject(ElementRef);
+  
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  @HostBinding('class.modus2-mode')
+  get modus2ModeClass(): boolean {
+    return this.isModus2Mode;
+  }
+  
   value = input<string>('');
   placeholder = input<string>('');
   label = input<string>('');
@@ -204,6 +228,34 @@ export class ModusWcTextareaComponent implements ControlValueAccessor, AfterView
     this.internalDisabled.set(isDisabled);
   }
   
+  // Forward properties to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.hostElementRef.nativeElement;
+      // Forward all inputs as properties on the host element
+      el.value = this.internalValue() || this.value();
+      el.placeholder = this.placeholder();
+      el.label = this.label();
+      el.rows = this.rows();
+      el.disabled = this.disabled() || this.internalDisabled();
+      el.readOnly = this.readonly();
+      el.required = this.required();
+      if (this.maxLength()) el.maxLength = this.maxLength();
+      
+      // Forward feedback/error - Modus 2.0 uses 'feedback' object
+      const errorText = this.errorText();
+      const helperText = this.helperText();
+      
+      if (errorText) {
+        el.feedback = { level: 'error', message: errorText };
+      } else if (helperText) {
+        el.feedback = { level: 'info', message: helperText };
+      } else {
+        el.feedback = undefined;
+      }
+    }
+  });
+
   constructor() {
     // Sync value input to internal state (only when value input changes externally from parent)
     effect(() => {

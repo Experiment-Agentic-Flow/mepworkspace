@@ -1,14 +1,25 @@
-<button
-  [class]="buttonClasses()"
-  [disabled]="disabled()"
-  [attr.aria-label]="ariaLabel() || null"
-  [attr.aria-disabled]="disabled() ? 'true' : null"
-  [attr.aria-pressed]="pressed() ? 'true' : null"
-  (click)="onClick($event)"
-  (keydown)="onKeyDown($event)"
-  type="button">
+<!-- Capture projected content in a template -->
+<ng-template #projectedContent>
   <ng-content></ng-content>
-  @if (indicator()) {
-    <span class="button-indicator" aria-hidden="true"></span>
-  }
-</button>
+</ng-template>
+
+@if (isModus2Mode) {
+  <!-- Modus 2.0: Content in light DOM for web component slot -->
+  <ng-container *ngTemplateOutlet="projectedContent"></ng-container>
+} @else {
+  <!-- Modusy: Content inside our styled button -->
+  <button
+    [class]="buttonClasses()"
+    [disabled]="disabled()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [attr.aria-pressed]="pressed() ? 'true' : null"
+    (click)="onClick($event)"
+    (keydown)="onKeyDown($event)"
+    type="button">
+    <ng-container *ngTemplateOutlet="projectedContent"></ng-container>
+    @if (indicator()) {
+      <span class="button-indicator" aria-hidden="true"></span>
+    }
+  </button>
+}

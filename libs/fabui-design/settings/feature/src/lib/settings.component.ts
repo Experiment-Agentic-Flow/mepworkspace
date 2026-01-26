@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem } from '@hcworkspace/fabui-design/shared/feature';
-import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
+import { ThemeService, ThemePreference, ComponentSystemService } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 type SettingsSection = 
@@ -337,14 +337,9 @@ export class SettingsComponent {
   // Inject services
   private themeService = inject(ThemeService);
   private dataAccessFacade = inject(DataAccessFacade);
+  private componentSystemService = inject(ComponentSystemService);
   
   constructor() {
-    // #region agent log
-    const log7 = {location:'settings.component.ts:353',message:'SettingsComponent constructor called',data:{customElementsAvailable:typeof customElements !== 'undefined',modusWcButtonDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-button') !== undefined,modusWcTextInputDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-text-input') !== undefined,modusWcSelectDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-select') !== undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'};
-    console.log('[DEBUG]', log7);
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(log7)}).catch(()=>{});
-    // #endregion
-    
     // Initialize theme from service
     this.theme.set(this.themeService.getThemePreference());
     
@@ -360,14 +355,8 @@ export class SettingsComponent {
       this.dataAccessFacade.setMockDataMode(true);
     }
     
-    // #region agent log
-    // Check again after a short delay to see if elements get registered
-    setTimeout(() => {
-      const log8 = {location:'settings.component.ts:370',message:'SettingsComponent: delayed check after 100ms',data:{modusWcButtonDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-button') !== undefined,modusWcTextInputDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-text-input') !== undefined,modusWcSelectDefined:typeof customElements !== 'undefined' && customElements.get('modus-wc-select') !== undefined},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'};
-      console.log('[DEBUG]', log8);
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(log8)}).catch(()=>{});
-    }, 100);
-    // #endregion
+    // Initialize component system toggle from service
+    this.useModus2.set(this.componentSystemService.isModus2());
   }
   
   // Expose enums to template
@@ -469,6 +458,7 @@ export class SettingsComponent {
   autoSave = true;
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
+  useModus2 = signal<boolean>(false); // Component system toggle: false = Modusy, true = Modus 2.0
   
   // Preferences dropdown options
   languageOptions = [
@@ -1702,6 +1692,30 @@ export class SettingsComponent {
     // Force reload projects with new data source
     // The projects component will pick this up through the facade signal
     window.location.reload();
+  }
+
+  onComponentSystemToggle(event: any): void {
+    // Prevent any default behavior
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    
+    // Toggle the current value (more reliable than reading from event)
+    const currentValue = this.useModus2();
+    const newValue = !currentValue;
+    
+    this.useModus2.set(newValue);
+    
+    // Write directly to localStorage SYNCHRONOUSLY before reload
+    const newSystem = newValue ? 'modus2' : 'modusy';
+    localStorage.setItem('fabui-design-component-system', newSystem);
+    
+    // Also update the service for consistency
+    this.componentSystemService.setComponentSystem(newSystem);
+    
+    // Delay to ensure localStorage write completes before reload
+    setTimeout(() => {
+      window.location.reload();
+    }, 300);
   }
 
   onFullNameChange(event: any): void {

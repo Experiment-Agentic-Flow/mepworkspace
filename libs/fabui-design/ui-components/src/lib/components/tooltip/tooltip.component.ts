@@ -1,12 +1,25 @@
-import { Component, input, computed, signal, effect, ElementRef, ViewChild, AfterViewInit, OnDestroy, Renderer2 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input, computed, signal, effect, ElementRef, ViewChild, AfterViewInit, OnDestroy, Renderer2, inject } from '@angular/core';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 
 export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 export type TooltipVariant = 'default' | 'toolbar';
 
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-tooltip') !== undefined;
+  }
+  return _isModus2Mode;
+}
+
 /**
  * Custom Modus Tooltip Component
  * Replicates Modus 2.0 tooltip functionality with pure CSS and Angular
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough
+ * and lets the web component handle rendering.
  * 
  * Usage:
  * ```html
@@ -23,11 +36,16 @@ export type TooltipVariant = 'default' | 'toolbar';
 @Component({
   selector: 'modus-wc-tooltip',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgTemplateOutlet],
   templateUrl: './tooltip.component.html',
   styleUrls: ['./tooltip.component.scss']
 })
 export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
+  private hostElementRef = inject(ElementRef);
+  
+  // Flag to check if in Modus 2.0 mode
+  get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
   // Inputs matching Modus 2.0 API
   text = input<string>('');
   position = input<TooltipPosition>('top');
@@ -43,6 +61,20 @@ export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
   private listeners: (() => void)[] = [];
   private setupComplete = false;
   
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.hostElementRef.nativeElement;
+      el.setAttribute('text', this.text());
+      el.setAttribute('position', this.position());
+      if (this.disabled()) {
+        el.setAttribute('disabled', '');
+      } else {
+        el.removeAttribute('disabled');
+      }
+    }
+  });
+  
   // Computed classes for styling
   tooltipClasses = computed(() => {
     const classes: string[] = ['modus-tooltip'];
@@ -55,11 +87,11 @@ export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
   });
   
   constructor(private renderer: Renderer2) {
-    // Watch for disabled changes and re-setup tooltip
+    // Watch for disabled changes and re-setup tooltip (only for Modusy mode)
     effect(() => {
       const disabled = this.disabled();
-      // Only re-setup if we've already initialized
-      if (this.setupComplete || this.tooltipTrigger?.nativeElement) {
+      // Only re-setup if we've already initialized and not in Modus 2.0 mode
+      if (!this.isModus2Mode && (this.setupComplete || this.tooltipTrigger?.nativeElement)) {
         // Use setTimeout to avoid running during change detection
         setTimeout(() => {
           this.setupTooltip();
@@ -69,10 +101,13 @@ export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
   }
   
   ngAfterViewInit(): void {
-    // Use setTimeout to ensure content projection is complete
-    setTimeout(() => {
-      this.setupTooltip();
-    }, 0);
+    // Only setup for Modusy mode - Modus 2.0 handles its own tooltip logic
+    if (!this.isModus2Mode) {
+      // Use setTimeout to ensure content projection is complete
+      setTimeout(() => {
+        this.setupTooltip();
+      }, 0);
+    }
   }
   
   private setupTooltip(): void {

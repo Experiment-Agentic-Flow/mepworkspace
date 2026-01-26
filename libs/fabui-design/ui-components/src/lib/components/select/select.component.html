@@ -1,66 +1,70 @@
-<div [class]="wrapperClasses()">
-  @if (label()) {
-    <label class="modus-select-label">
-      {{ label() }}
-      @if (required()) {
-        <span class="modus-select-required">*</span>
-      }
-    </label>
-  }
-  
-  <div class="modus-select-container">
-    <button
-      #selectButton
-      type="button"
-      [class]="selectClasses()"
-      [disabled]="isDisabled()"
-      [attr.aria-label]="label() || placeholder() || null"
-      [attr.aria-expanded]="isOpen()"
-      [attr.aria-haspopup]="'listbox'"
-      [attr.aria-controls]="ariaControls()"
-      [attr.aria-activedescendant]="ariaActiveDescendant()"
-      [attr.aria-describedby]="ariaDescribedBy()"
-      [attr.aria-required]="required() ? 'true' : null"
-      [attr.aria-invalid]="errorText() ? 'true' : null"
-      (click)="toggleDropdown()">
-      <span class="modus-select-value">
-        {{ selectedLabel() || placeholder() }}
-      </span>
-      <i class="modus-icons modus-select-chevron" [class.modus-select-chevron--open]="isOpen()">
-        expand_more
-      </i>
-    </button>
+@if (isModus2Mode) {
+  <ng-content></ng-content>
+} @else {
+  <div [class]="wrapperClasses()">
+    @if (label()) {
+      <label class="modus-select-label">
+        {{ label() }}
+        @if (required()) {
+          <span class="modus-select-required">*</span>
+        }
+      </label>
+    }
     
-    @if (isOpen()) {
-      <div class="modus-select-dropdown" #dropdownMenu [id]="dropdownId">
-        <ul class="modus-select-options" role="listbox">
-          @for (option of filteredOptions(); track option.value; let i = $index) {
-            <li
-              class="modus-select-option"
-              [id]="getOptionId(i)"
-              [class.modus-select-option--selected]="isSelected(option)"
-              [class.modus-select-option--highlighted]="isHighlighted(i)"
-              [class.modus-select-option--disabled]="option.disabled"
-              [attr.role]="'option'"
-              [attr.aria-selected]="isSelected(option)"
-              [attr.aria-disabled]="option.disabled ? 'true' : null"
-              (click)="selectOption(option)">
-              {{ option.label }}
-            </li>
-          }
-          @if (filteredOptions().length === 0) {
-            <li class="modus-select-option modus-select-option--no-results">
-              No options found
-            </li>
-          }
-        </ul>
+    <div class="modus-select-container">
+      <button
+        #selectButton
+        type="button"
+        [class]="selectClasses()"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="label() || placeholder() || null"
+        [attr.aria-expanded]="isOpen()"
+        [attr.aria-haspopup]="'listbox'"
+        [attr.aria-controls]="ariaControls()"
+        [attr.aria-activedescendant]="ariaActiveDescendant()"
+        [attr.aria-describedby]="ariaDescribedBy()"
+        [attr.aria-required]="required() ? 'true' : null"
+        [attr.aria-invalid]="errorText() ? 'true' : null"
+        (click)="toggleDropdown()">
+        <span class="modus-select-value">
+          {{ selectedLabel() || placeholder() }}
+        </span>
+        <i class="modus-icons modus-select-chevron" [class.modus-select-chevron--open]="isOpen()">
+          expand_more
+        </i>
+      </button>
+      
+      @if (isOpen()) {
+        <div class="modus-select-dropdown" #dropdownMenu [id]="dropdownId">
+          <ul class="modus-select-options" role="listbox">
+            @for (option of filteredOptions(); track option.value; let i = $index) {
+              <li
+                class="modus-select-option"
+                [id]="getOptionId(i)"
+                [class.modus-select-option--selected]="isSelected(option)"
+                [class.modus-select-option--highlighted]="isHighlighted(i)"
+                [class.modus-select-option--disabled]="option.disabled"
+                [attr.role]="'option'"
+                [attr.aria-selected]="isSelected(option)"
+                [attr.aria-disabled]="option.disabled ? 'true' : null"
+                (click)="selectOption(option)">
+                {{ option.label }}
+              </li>
+            }
+            @if (filteredOptions().length === 0) {
+              <li class="modus-select-option modus-select-option--no-results">
+                No options found
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    
+    @if (errorText()) {
+      <div class="modus-select-error" [id]="errorId" role="alert">
+        {{ errorText() }}
       </div>
     }
   </div>
-  
-  @if (errorText()) {
-    <div class="modus-select-error" [id]="errorId" role="alert">
-      {{ errorText() }}
-    </div>
-  }
-</div>
+}

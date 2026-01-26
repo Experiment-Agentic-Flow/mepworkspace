@@ -1,10 +1,23 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { Component, input, output, signal, computed, inject, ElementRef, effect, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../interfaces/component-interfaces';
+
+// Check if Modus 2.0 web components are registered (cached after first check)
+let _isModus2Mode: boolean | null = null;
+function checkModus2Mode(): boolean {
+  if (_isModus2Mode === null) {
+    _isModus2Mode = typeof customElements !== 'undefined' && 
+      customElements.get('modus-wc-button') !== undefined;
+  }
+  return _isModus2Mode;
+}
 
 /**
  * Custom Modus Button Component
  * Replicates Modus 2.0 button functionality with pure CSS and Angular
+ * 
+ * When Modus 2.0 web components are registered, this component becomes a passthrough
+ * and lets the web component handle rendering.
  * 
  * Usage:
  * ```html
@@ -21,6 +34,18 @@ import { ButtonColor, ButtonVariant, ComponentSize } from '../../interfaces/comp
   styleUrls: ['./button.component.scss']
 })
 export class ModusWcButtonComponent {
+  private elementRef = inject(ElementRef);
+  
+  // Flag to check if in Modus 2.0 mode (for template) - checked at runtime
+  get isModus2Mode(): boolean {
+    return checkModus2Mode();
+  }
+  
+  // Add class to host when in Modus 2.0 mode for CSS targeting
+  @HostBinding('class.modus2-mode') get modus2ModeClass() {
+    return this.isModus2Mode;
+  }
+  
   // Inputs matching Modus 2.0 API
   color = input<ButtonColor>('primary');
   variant = input<ButtonVariant | 'icon'>('fill'); // Support 'icon' variant, 'filled' maps to 'fill'
@@ -36,6 +61,49 @@ export class ModusWcButtonComponent {
   
   // Output matching Modus 2.0 API
   buttonClick = output<CustomEvent>();
+  
+  // Forward inputs to host element for Modus 2.0 web component
+  private forwardToWebComponent = effect(() => {
+    if (this.isModus2Mode) {
+      const el = this.elementRef.nativeElement;
+      // Map 'fill' to 'filled' for Modus 2.0
+      const variant = this.variant();
+      const isIconVariant = variant === 'icon';
+      const mappedVariant = variant === 'fill' ? 'filled' : (isIconVariant ? 'borderless' : variant);
+      
+      // For icon-only buttons, use square shape if not explicitly set to circle
+      const shape = this.shape();
+      const mappedShape = isIconVariant && shape === 'rectangle' ? 'square' : shape;
+      
+      // Set as both attributes and properties for Stencil compatibility
+      el.setAttribute('color', this.color());
+      el.setAttribute('variant', mappedVariant);
+      el.setAttribute('size', this.size());
+      el.setAttribute('shape', mappedShape);
+      
+      if (this.disabled()) {
+        el.setAttribute('disabled', '');
+      } else {
+        el.removeAttribute('disabled');
+      }
+      
+      if (this.pressed()) {
+        el.setAttribute('pressed', '');
+      } else {
+        el.removeAttribute('pressed');
+      }
+      
+      if (this.fullWidth()) {
+        el.setAttribute('full-width', '');
+      } else {
+        el.removeAttribute('full-width');
+      }
+      
+      if (this.ariaLabel()) {
+        el.setAttribute('aria-label', this.ariaLabel());
+      }
+    }
+  });
   
   // Computed classes for styling
   buttonClasses = computed(() => {
@@ -116,4 +184,7 @@ export class ModusWcButtonComponent {
       this.onClick(event as any);
     }
   }
+  
+  // Note: In Modus 2.0 mode, Angular's (buttonClick) binding automatically catches
+  // the native CustomEvent from the web component. We don't need a manual event listener.
 }
