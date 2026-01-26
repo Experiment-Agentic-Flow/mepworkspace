@@ -190,6 +190,7 @@
             size="sm"
             color="secondary"
             [attr.aria-label]="'Quick View'"
+            (click)="$event.stopPropagation()"
             (buttonClick)="onQuickViewClick($event, card)"
             (mouseenter)="onQuickViewMouseEnter(card)"
             (mouseleave)="onQuickViewMouseLeave(card)"
@@ -205,6 +206,7 @@
             size="sm"
             color="secondary"
             [attr.aria-label]="'Project Settings'"
+            (click)="$event.stopPropagation()"
             (buttonClick)="onSettingsClick($event, card)"
             [attr.title]="'Project Settings'">
             <i class="modus-icons" aria-hidden="true" style="font-size: 1rem; color: #6a6e79;">settings</i>

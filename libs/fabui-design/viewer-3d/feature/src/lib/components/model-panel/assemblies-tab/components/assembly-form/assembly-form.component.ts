@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DomainType, IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -20,7 +20,8 @@ export interface AssemblyFormData {
     ReactiveFormsModule,
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
-    ModusWcSelectComponent
+    ModusWcSelectComponent,
+    ModusWcIconComponent
   ],
   template: `
     <div class="assembly-form" [class.disabled]="!canCreate()">
@@ -47,7 +48,7 @@ export interface AssemblyFormData {
               [class.active]="form.get('domain')?.value === option.value"
               [disabled]="!canCreate()"
               (click)="onDomainSelect(option.value)">
-              <i class="modus-icons">{{ option.icon }}</i>
+              <modus-wc-icon [name]="option.icon" decorative size="sm"></modus-wc-icon>
               {{ option.label }}
             </button>
           }
@@ -69,7 +70,7 @@ export interface AssemblyFormData {
                 <option [value]="wp.id">{{ wp.name }}</option>
               }
             </select>
-            <i class="modus-icons select-icon">expand_more</i>
+            <modus-wc-icon name="expand_more" decorative size="sm" class="select-icon"></modus-wc-icon>
           </div>
         </div>
       }
@@ -96,16 +97,16 @@ export interface AssemblyFormData {
           Cancel
         </modus-wc-button>
         <modus-wc-button
-          variant="fill"
+          variant="filled"
           color="primary"
           size="sm"
           [disabled]="!isValid() || loading()"
           (buttonClick)="onSubmit()">
           @if (loading()) {
-            <i class="modus-icons spinning">sync</i>
+            <modus-wc-icon name="sync" decorative size="sm" class="spinning"></modus-wc-icon>
             Creating...
           } @else {
-            <i class="modus-icons">check</i>
+            <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
             Create Assembly
           }
         </modus-wc-button>
@@ -137,10 +138,10 @@ export class AssemblyFormComponent implements OnInit {
     color: [null]
   });
 
-  // Domain options
+  // Domain options (using valid Modus icon names)
   readonly domainOptions = [
-    { value: DomainType.Pipe, label: 'Piping', icon: 'water_drop' },
-    { value: DomainType.Duct, label: 'Ductwork', icon: 'air' },
+    { value: DomainType.Pipe, label: 'Piping', icon: 'raindrop' },
+    { value: DomainType.Duct, label: 'Ductwork', icon: 'wind' },
     { value: DomainType.Electrical, label: 'Electrical', icon: 'bolt' }
   ];
 

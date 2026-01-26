@@ -432,17 +432,18 @@ export class FilterPanelComponent {
     // Check if this is a range chip (id ends with '-range')
     const isRangeChip = chip.id.endsWith('-range');
     
+    // Always emit chipRemoved so parent can handle immediate application
+    // (Chip removal should apply immediately without requiring "Apply Filters")
+    this.chipRemoved.emit(chip);
+    
     if (this.isBatchMode()) {
       if (isRangeChip) {
-        // In batch mode, clear the range
+        // In batch mode, also clear the range in pending state
         this.onSectionClearRange(chip.sectionId);
       } else {
-        // In batch mode, treat chip removal as a filter change
+        // In batch mode, also update the pending filter state
         this.onSectionFilterChange(chip.sectionId, chip.value, false);
       }
-    } else {
-      // In live mode, emit immediately
-      this.chipRemoved.emit(chip);
     }
   }
   

@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcCollapseComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcCollapseComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
 
 /**
@@ -17,7 +17,7 @@ export interface SelectedElement {
 @Component({
   selector: 'fabui-selection-section',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcCheckboxComponent, ModusWcCollapseComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcCheckboxComponent, ModusWcCollapseComponent, ModusWcIconComponent],
   template: `
     <modus-wc-collapse
       [expanded]="isExpanded()"
@@ -27,7 +27,7 @@ export interface SelectedElement {
       <!-- Custom Header -->
       <div slot="header" class="selection-header-content">
         <div class="header-left">
-          <i class="modus-icons selection-icon">touch_app</i>
+          <modus-wc-icon name="hand" decorative size="sm" class="selection-icon"></modus-wc-icon>
           <span class="selection-title">Selection</span>
           @if (selectedCount() > 0) {
             <modus-wc-badge color="primary" size="sm">
@@ -38,30 +38,32 @@ export interface SelectedElement {
         <div class="header-actions" (click)="$event.stopPropagation()">
           @if (selectedCount() > 0) {
             <modus-wc-button
-              variant="icon"
+              variant="borderless"
               color="tertiary"
               size="sm"
+              shape="square"
               title="Highlight selection in viewer"
               (buttonClick)="highlightRequested.emit()">
-              <i class="modus-icons">highlight</i>
+              <modus-wc-icon name="cursor" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
             <modus-wc-button
-              variant="icon"
+              variant="borderless"
               color="tertiary"
               size="sm"
+              shape="square"
               title="Clear selection"
               (buttonClick)="clearRequested.emit()">
-              <i class="modus-icons">close</i>
+              <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
           }
         </div>
       </div>
 
       <!-- Content -->
-      <div class="selection-content">
+      <div slot="content" class="selection-content">
           @if (selectedCount() === 0) {
             <div class="empty-selection">
-              <i class="modus-icons">ads_click</i>
+              <modus-wc-icon name="cursor" decorative size="lg"></modus-wc-icon>
               <p>No elements selected</p>
               <span class="hint">Click elements in the 3D viewer to select them</span>
             </div>
@@ -94,14 +96,14 @@ export interface SelectedElement {
                 <span class="list-title">Selected Elements</span>
                 <div class="list-actions">
                   <modus-wc-button
-                    variant="text"
+                    variant="borderless"
                     color="primary"
                     size="sm"
                     (buttonClick)="selectAllRequested.emit()">
                     Select All
                   </modus-wc-button>
                   <modus-wc-button
-                    variant="text"
+                    variant="borderless"
                     color="secondary"
                     size="sm"
                     (buttonClick)="deselectAllRequested.emit()">
@@ -135,12 +137,12 @@ export interface SelectedElement {
                 size="sm"
                 [class.active]="isAddingMore()"
                 (buttonClick)="onAddMoreClick()">
-                <i class="modus-icons">{{ isAddingMore() ? 'check' : 'add' }}</i>
+                <modus-wc-icon [name]="isAddingMore() ? 'check' : 'add'" decorative size="sm"></modus-wc-icon>
                 {{ isAddingMore() ? 'Click elements to add' : 'Add More Elements' }}
               </modus-wc-button>
               @if (isAddingMore()) {
                 <modus-wc-button
-                  variant="text"
+                  variant="borderless"
                   color="secondary"
                   size="sm"
                   (buttonClick)="cancelAddMore()">

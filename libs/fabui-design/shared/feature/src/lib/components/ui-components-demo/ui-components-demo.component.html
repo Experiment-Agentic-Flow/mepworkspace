@@ -582,27 +582,27 @@
   <div class="demo-section">
     <h2>Alert</h2>
     <div class="demo-group">
-      <modus-wc-alert type="info" message="This is an informational message."></modus-wc-alert>
+      <modus-wc-alert variant="info" alert-title="This is an informational message."></modus-wc-alert>
     </div>
 
     <div class="demo-group">
-      <modus-wc-alert type="success" message="Operation completed successfully!"></modus-wc-alert>
+      <modus-wc-alert variant="success" alert-title="Operation completed successfully!"></modus-wc-alert>
     </div>
 
     <div class="demo-group">
-      <modus-wc-alert type="warning" message="Please review your input before submitting."></modus-wc-alert>
+      <modus-wc-alert variant="warning" alert-title="Please review your input before submitting."></modus-wc-alert>
     </div>
 
     <div class="demo-group">
-      <modus-wc-alert type="error" message="An error occurred. Please try again."></modus-wc-alert>
+      <modus-wc-alert variant="error" alert-title="An error occurred. Please try again."></modus-wc-alert>
     </div>
 
     <div class="demo-group">
       <modus-wc-alert 
-        type="info" 
-        message="This alert can be dismissed." 
+        variant="info" 
+        alert-title="This alert can be dismissed." 
         [dismissible]="true"
-        (dismissed)="onAlertDismiss()">
+        (dismissClick)="onAlertDismiss()">
       </modus-wc-alert>
     </div>
   </div>
@@ -755,17 +755,17 @@
         <modus-wc-collapse 
           collapseId="item1"
           [options]="{ title: 'Item One', description: 'First accordion item', icon: 'star' }">
-          <div>Content for item one. This can contain any HTML content.</div>
+          <div slot="content">Content for item one. This can contain any HTML content.</div>
         </modus-wc-collapse>
         <modus-wc-collapse 
           collapseId="item2"
           [options]="{ title: 'Item Two', description: 'Second accordion item', icon: 'settings' }">
-          <div>Content for item two. When you expand this, item one will collapse automatically.</div>
+          <div slot="content">Content for item two. When you expand this, item one will collapse automatically.</div>
         </modus-wc-collapse>
         <modus-wc-collapse 
           collapseId="item3"
           [options]="{ title: 'Item Three', description: 'Third accordion item', icon: 'help' }">
-          <div>Content for item three. This demonstrates the accordion behavior where only one item can be open at a time.</div>
+          <div slot="content">Content for item three. This demonstrates the accordion behavior where only one item can be open at a time.</div>
         </modus-wc-collapse>
       </modus-wc-accordion>
     </div>
@@ -777,7 +777,7 @@
         [bordered]="true"
         [expanded]="true"
         [options]="{ title: 'Bordered Collapse', description: 'This collapse has a border', icon: 'info' }">
-        <div>This is a standalone collapse with a border. It can be used independently or inside an accordion.</div>
+        <div slot="content">This is a standalone collapse with a border. It can be used independently or inside an accordion.</div>
       </modus-wc-collapse>
     </div>
 
@@ -787,22 +787,22 @@
         <modus-wc-collapse 
           collapseId="size-xs"
           [options]="{ title: 'Extra Small', size: 'xs' }">
-          <div>Extra small size collapse</div>
+          <div slot="content">Extra small size collapse</div>
         </modus-wc-collapse>
         <modus-wc-collapse 
           collapseId="size-sm"
           [options]="{ title: 'Small', size: 'sm' }">
-          <div>Small size collapse</div>
+          <div slot="content">Small size collapse</div>
         </modus-wc-collapse>
         <modus-wc-collapse 
           collapseId="size-md"
           [options]="{ title: 'Medium (Default)', size: 'md' }">
-          <div>Medium size collapse (default)</div>
+          <div slot="content">Medium size collapse (default)</div>
         </modus-wc-collapse>
         <modus-wc-collapse 
           collapseId="size-lg"
           [options]="{ title: 'Large', size: 'lg' }">
-          <div>Large size collapse</div>
+          <div slot="content">Large size collapse</div>
         </modus-wc-collapse>
       </div>
     </div>
@@ -901,8 +901,8 @@
     <div class="demo-group">
       <h3>With Remove Button</h3>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <modus-wc-chip label="Removable" [showRemove]="true" (chipClose)="onChipClose()" size="md"></modus-wc-chip>
-        <modus-wc-chip label="Active Chip" [showRemove]="true" [active]="true" (chipClose)="onChipClose()" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Removable" [showRemove]="true" (chipRemove)="onChipClose()" size="md"></modus-wc-chip>
+        <modus-wc-chip label="Active Chip" [showRemove]="true" [active]="true" (chipRemove)="onChipClose()" size="md"></modus-wc-chip>
       </div>
     </div>
 
@@ -1897,7 +1897,7 @@
                   label="Email"
                   placeholder="Enter your email"
                   helperText="We'll never share your email"
-                  [errorText]="form.get('email')?.hasError('required') ? 'Email is required' : form.get('email')?.hasError('email') ? 'Invalid email format' : ''"
+                  [feedback]="form.get('email')?.hasError('required') ? { level: 'error', message: 'Email is required' } : form.get('email')?.hasError('email') ? { level: 'error', message: 'Invalid email format' } : null"
                   size="md">
                 </modus-wc-text-input>
               </div>
@@ -1908,7 +1908,7 @@
                   label="Password"
                   placeholder="Enter password"
                   helperText="Minimum 8 characters"
-                  [errorText]="form.get('password')?.hasError('required') ? 'Password is required' : form.get('password')?.hasError('minlength') ? 'Password must be at least 8 characters' : ''"
+                  [feedback]="form.get('password')?.hasError('required') ? { level: 'error', message: 'Password is required' } : form.get('password')?.hasError('minlength') ? { level: 'error', message: 'Password must be at least 8 characters' } : null"
                   size="md">
                 </modus-wc-text-input>
               </div>
@@ -1919,7 +1919,7 @@
                   label="Country"
                   placeholder="Select a country"
                   [options]="countryOptions"
-                  [errorText]="form.get('country')?.hasError('required') ? 'Country is required' : ''"
+                  [feedback]="form.get('country')?.hasError('required') ? { level: 'error', message: 'Country is required' } : null"
                   size="md">
                 </modus-wc-select>
               </div>
@@ -1932,7 +1932,7 @@
                   [rows]="4"
                   [maxLength]="200"
                   helperText="Maximum 200 characters"
-                  [errorText]="form.get('bio')?.hasError('required') ? 'Bio is required' : form.get('bio')?.hasError('maxlength') ? 'Bio must be 200 characters or less' : ''"
+                  [feedback]="form.get('bio')?.hasError('required') ? { level: 'error', message: 'Bio is required' } : form.get('bio')?.hasError('maxlength') ? { level: 'error', message: 'Bio must be 200 characters or less' } : null"
                   size="md">
                 </modus-wc-textarea>
               </div>
@@ -1949,7 +1949,7 @@
                 <modus-wc-checkbox
                   formControlName="terms"
                   label="I agree to the terms and conditions"
-                  [errorText]="form.get('terms')?.hasError('required') ? 'You must agree to the terms' : ''"
+                  [feedback]="form.get('terms')?.hasError('required') ? { level: 'error', message: 'You must agree to the terms' } : null"
                   size="md">
                 </modus-wc-checkbox>
               </div>
@@ -1986,7 +1986,7 @@
                   [max]="100"
                   [step]="1"
                   helperText="Enter a number between 1 and 100"
-                  [errorText]="form.get('quantity')?.hasError('required') ? 'Quantity is required' : form.get('quantity')?.hasError('min') ? 'Minimum value is 1' : form.get('quantity')?.hasError('max') ? 'Maximum value is 100' : ''"
+                  [feedback]="form.get('quantity')?.hasError('required') ? { level: 'error', message: 'Quantity is required' } : form.get('quantity')?.hasError('min') ? { level: 'error', message: 'Minimum value is 1' } : form.get('quantity')?.hasError('max') ? { level: 'error', message: 'Maximum value is 100' } : null"
                   size="md">
                 </modus-wc-number-input>
               </div>

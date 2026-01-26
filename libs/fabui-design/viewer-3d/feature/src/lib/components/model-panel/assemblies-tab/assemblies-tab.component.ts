@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   IFabItem, 
   AssemblyPreview, 
@@ -32,6 +32,7 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
     DecimalPipe, 
     ModusWcButtonComponent, 
     ModusWcBadgeComponent,
+    ModusWcIconComponent,
     SelectionSectionComponent,
     AssemblyFormComponent,
     AssemblyListComponent,
@@ -79,11 +80,11 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
       @if (!showCreateForm() && !batchModeEnabled() && selectedElementIds().length > 0) {
         <div class="create-button-section">
           <modus-wc-button
-            variant="fill"
+            variant="filled"
             color="primary"
             size="md"
             (buttonClick)="onShowCreateForm()">
-            <i class="modus-icons">add</i>
+            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
             Create Assembly
             <modus-wc-badge color="primary" size="sm" style="margin-left: 8px;">
               {{ selectedElementIds().length }}

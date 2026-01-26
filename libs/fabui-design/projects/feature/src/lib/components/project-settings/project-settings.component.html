@@ -2,6 +2,7 @@
   <!-- Page Header (for standalone page) -->
   <fabui-project-settings-header
     [isStandalone]="isStandalonePage()"
+    [projectName]="project().name || ''"
     (backClicked)="onBackToProject()">
   </fabui-project-settings-header>
 

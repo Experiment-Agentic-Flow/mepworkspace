@@ -411,7 +411,7 @@
                     placeholder="Enter project name"
                     [value]="newProject().name"
                     [required]="true"
-                    [errorText]="validationErrors().name || ''"
+                    [feedback]="validationErrors().name ? { level: 'error', message: validationErrors().name } : null"
                     (valueChange)="onModusInputChange('name', $event)"
                   ></modus-wc-text-input>
                 </div>
@@ -432,7 +432,7 @@
                       placeholder="Sequence"
                       [value]="newProject().sequence || ''"
                       [required]="true"
-                      [errorText]="validationErrors().sequence || ''"
+                      [feedback]="validationErrors().sequence ? { level: 'error', message: validationErrors().sequence } : null"
                       (valueChange)="onModusInputChange('sequence', $event)"
                     ></modus-wc-text-input>
                   </div>
@@ -491,7 +491,7 @@
 					  [weekStartDay]="datePickerWeekStartDay()"
                       [value]="newProject().startDate|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
-                      [errorText]="validationErrors().startDate || ''"
+                      [feedback]="validationErrors().startDate ? { level: 'error', message: validationErrors().startDate } : null"
                       (valueChange)="onModusDateChange('startDate', $event)"
                     ></modus-wc-date>
                   </div>
@@ -502,7 +502,7 @@
 					  [weekStartDay]="datePickerWeekStartDay()"
                       [value]="newProject().estimatedCompletion|modusWcDateFormat:datePickerFormat():'datepicker'"
                       [required]="true"
-                      [errorText]="validationErrors().estimatedCompletion || ''"
+                      [feedback]="validationErrors().estimatedCompletion ? { level: 'error', message: validationErrors().estimatedCompletion } : null"
                       (valueChange)="onModusDateChange('estimatedCompletion', $event)"
                     ></modus-wc-date>
                   </div>
@@ -516,7 +516,7 @@
                     [options]="projectTypeSelectOptions"
                     [value]="newProject().projectType || ''"
                     [required]="true"
-                    [errorText]="validationErrors().projectType || ''"
+                    [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : null"
                     (valueChange)="onModusSelectChange('projectType', $event)"
                   ></modus-wc-select>
                 </div>
@@ -528,7 +528,7 @@
                     placeholder="Enter general contractor name"
                     [value]="newProject().generalContractor || ''"
                     [required]="true"
-                    [errorText]="validationErrors().generalContractor || ''"
+                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : null"
                     (valueChange)="onModusInputChange('generalContractor', $event)"
                   ></modus-wc-text-input>
                 </div>
@@ -546,7 +546,7 @@
                     [options]="locationOptions"
                     [value]="newProject().locationRegion || ''"
                     [required]="true"
-                    [errorText]="validationErrors().locationRegion || ''"
+                    [feedback]="validationErrors().locationRegion ? { level: 'error', message: validationErrors().locationRegion } : null"
                     (valueChange)="onModusSelectChange('locationRegion', $event)"
                   ></modus-wc-select>
                 </div>

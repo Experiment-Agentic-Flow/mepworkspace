@@ -17,22 +17,24 @@
       <div class="quick-actions">
         <!-- Column Chooser Button -->
         <modus-wc-button
-          variant="icon"
+          variant="borderless"
           color="primary"
-          size="small"
+          size="sm"
+          shape="square"
           [attr.aria-label]="'Show/Hide Columns'"
           (buttonClick)="toggleColumnChooser()">
-          <i class="modus-icons">columns</i>
+          <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
         
         <!-- Export Button -->
         <modus-wc-button
-          variant="icon"
+          variant="borderless"
           color="primary"
-          size="small"
+          size="sm"
+          shape="square"
           [attr.aria-label]="'Export to CSV'"
           (buttonClick)="exportToCSV()">
-          <i class="modus-icons">download</i>
+          <modus-wc-icon name="download" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
     </div>

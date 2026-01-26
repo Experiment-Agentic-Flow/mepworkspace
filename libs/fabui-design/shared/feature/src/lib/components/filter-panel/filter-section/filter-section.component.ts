@@ -77,15 +77,12 @@ export class FilterSectionComponent {
     return selectedCount > 0 && selectedCount < filtered.length;
   });
   
-  // Computed: has active filter (some options are selected)
+  // Computed: has active filter (any options are selected)
   readonly hasActiveFilter = computed(() => {
-    const filtered = this.filteredOptions();
     const selected = this.selectedValues();
     
-    if (filtered.length === 0) return false;
-    
-    // Show dot when some (but not all) options are selected
-    return filtered.some(opt => selected.includes(opt.value)) && !this.allSelected();
+    // Show dot when any options are selected
+    return selected.length > 0;
   });
   
   

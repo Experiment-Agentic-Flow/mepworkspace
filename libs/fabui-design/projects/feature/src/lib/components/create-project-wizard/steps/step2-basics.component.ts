@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, DestroyRef, computed, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, DestroyRef, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,7 +27,6 @@ interface SavedContact {
 @Component({
   selector: 'fabui-wizard-step2-basics',
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -160,23 +159,29 @@ export class Step2BasicsComponent implements OnInit {
   }
 
   // Methods
+  // Extract value from inputChange event
+  // Modus 2.0 inputChange: event.target is the modus-wc-* element with .value property
+  private extractValue(event: any): string {
+    return event?.target?.value ?? '';
+  }
+
   onNameChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractValue(event);
     this.form.patchValue({ name: value });
   }
 
   onPrefixChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractValue(event);
     this.form.patchValue({ prefix: value });
   }
 
   onSequenceChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractValue(event);
     this.form.patchValue({ sequence: value });
   }
 
   onSuffixChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractValue(event);
     this.form.patchValue({ suffix: value });
   }
 
@@ -197,12 +202,12 @@ export class Step2BasicsComponent implements OnInit {
   }
 
   onProjectTypeChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    const value = this.extractValue(event);
     this.form.patchValue({ projectType: value });
   }
 
   onDescriptionChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractValue(event);
     this.form.patchValue({ description: value });
   }
 
@@ -224,7 +229,7 @@ export class Step2BasicsComponent implements OnInit {
   }
 
   onGeneralContractorInput(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractValue(event);
     this.generalContractor.set(value);
     this.showGCDropdown.set(true);
     this.generalContractorChange.emit(value);

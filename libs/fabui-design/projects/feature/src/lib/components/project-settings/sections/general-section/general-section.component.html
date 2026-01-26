@@ -8,7 +8,7 @@
           placeholder="Enter project name"
           [value]="form.get('name')?.value || ''"
           [required]="true"
-          [errorText]="validationErrors()['name'] || ''"
+          [feedback]="validationErrors()['name'] ? { level: 'error', message: validationErrors()['name'] } : null"
           (valueChange)="onNameChange($event)">
         </modus-wc-text-input>
       </div>
@@ -29,7 +29,7 @@
             placeholder="Sequence"
             [value]="form.get('sequence')?.value || ''"
             [required]="true"
-            [errorText]="validationErrors()['sequence'] || ''"
+            [feedback]="validationErrors()['sequence'] ? { level: 'error', message: validationErrors()['sequence'] } : null"
             (valueChange)="onSequenceChange($event)">
           </modus-wc-text-input>
         </div>
@@ -182,7 +182,7 @@
             placeholder="Enter or select general contractor"
             [value]="form.get('generalContractor')?.value || ''"
             [required]="true"
-            [errorText]="validationErrors()['generalContractor'] || ''"
+            [feedback]="validationErrors()['generalContractor'] ? { level: 'error', message: validationErrors()['generalContractor'] } : null"
             (valueChange)="onGeneralContractorChange($event)"
             (focus)="onGCFocus()"
             (blur)="onGCBlur()">
