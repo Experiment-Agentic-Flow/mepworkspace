@@ -285,9 +285,108 @@ describe('DrawingCompareSidePanelComponent', () => {
   });
 
   describe('getDrawingName', () => {
+    it('should return drawing name with numberText prefix when both are present', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
+        { id: 'drawing-1', name: 'Floor Plan', numberText: 'A-101' },
+      ]);
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.overlaySettingsComponent = <any>{ resetSettings() {} };
+
+      component.currentOverlay = null;
+      component.activeDrawing = { id: 'drawing-1', name: 'Floor Plan', numberText: 'A-101' } as Drawing;
+      const expectedOverlay = {
+        id: '456',
+        name: 'Test2',
+        initialDrawingId: 'drawing-1',
+        initialDrawingPath: 'test-initial-drawing-path',
+        revisedDrawingId: 'drawing-2',
+        revisedDrawingPath: 'test-revised-drawing-path',
+        initialDrawingColor: 'test-initial-color',
+        initialDrawingTransparency: 0,
+        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: 'test-revised-color',
+        revisedDrawingTransparency: 35,
+        revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+      } as DrawingOverlay;
+      component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+
+      component.onShowOverlayClicked({ show: true, overlayId: '456' });
+
+      expect(component.activeDrawingName).toEqual('A-101 - Floor Plan');
+    });
+
+    it('should return only drawing name when numberText is not present', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
+        { id: 'drawing-1', name: 'Floor Plan', numberText: undefined },
+      ]);
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.overlaySettingsComponent = <any>{ resetSettings() {} };
+
+      component.currentOverlay = null;
+      component.activeDrawing = { id: 'drawing-1', name: 'Floor Plan' } as Drawing;
+      const expectedOverlay = {
+        id: '456',
+        name: 'Test2',
+        initialDrawingId: 'drawing-1',
+        initialDrawingPath: 'test-initial-drawing-path',
+        revisedDrawingId: 'drawing-2',
+        revisedDrawingPath: 'test-revised-drawing-path',
+        initialDrawingColor: 'test-initial-color',
+        initialDrawingTransparency: 0,
+        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: 'test-revised-color',
+        revisedDrawingTransparency: 35,
+        revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+      } as DrawingOverlay;
+      component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+
+      component.onShowOverlayClicked({ show: true, overlayId: '456' });
+
+      expect(component.activeDrawingName).toEqual('Floor Plan');
+    });
+
+    it('should return empty string when drawing name is not present', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
+        { id: 'drawing-1', name: undefined, numberText: 'A-101' },
+      ]);
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.overlaySettingsComponent = <any>{ resetSettings() {} };
+
+      component.currentOverlay = null;
+      component.activeDrawing = { id: 'drawing-1', numberText: 'A-101' } as Drawing;
+      const expectedOverlay = {
+        id: '456',
+        name: 'Test2',
+        initialDrawingId: 'drawing-1',
+        initialDrawingPath: 'test-initial-drawing-path',
+        revisedDrawingId: 'drawing-2',
+        revisedDrawingPath: 'test-revised-drawing-path',
+        initialDrawingColor: 'test-initial-color',
+        initialDrawingTransparency: 0,
+        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: 'test-revised-color',
+        revisedDrawingTransparency: 35,
+        revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+      } as DrawingOverlay;
+      component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+
+      component.onShowOverlayClicked({ show: true, overlayId: '456' });
+
+      expect(component.activeDrawingName).toEqual('');
+    });
+
     it('should set the overlay drawingname to deleted drawing if the overlay drawing has been deleted', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[{ id: 'initial_1234', name: 'active-drawing' }]);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[{ id: 'test-initial-drawing-id', name: 'active-drawing' }]);
 
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
@@ -318,6 +417,41 @@ describe('DrawingCompareSidePanelComponent', () => {
       expect(component.activeDrawingName).toEqual('active-drawing');
       expect(component.overlayDrawingName).toEqual('sharedAnnotations.drawingCompare.deletedDrawing');
     });
+
+    it('should format overlay drawing name with numberText when available', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
+        { id: 'initial_1234', name: 'active-drawing', numberText: 'A-100' },
+        { id: 'test-revised-drawing-id', name: 'revised-drawing', numberText: 'A-200' },
+      ]);
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.overlaySettingsComponent = <any>{ resetSettings() {} };
+
+      component.currentOverlay = null;
+      component.activeDrawing = { id: 'initial_1234', name: 'active-drawing', numberText: 'A-100' } as Drawing;
+      const expectedOverlay = {
+        id: '456',
+        name: 'Test2',
+        initialDrawingId: 'initial_1234',
+        initialDrawingPath: 'test-initial-drawing-path',
+        revisedDrawingId: 'test-revised-drawing-id',
+        revisedDrawingPath: 'test-revised-drawing-path',
+        initialDrawingColor: 'test-initial-color',
+        initialDrawingTransparency: 0,
+        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: 'test-revised-color',
+        revisedDrawingTransparency: 35,
+        revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+      } as DrawingOverlay;
+      component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
+
+      component.onShowOverlayClicked({ show: true, overlayId: '456' });
+
+      expect(component.activeDrawingName).toEqual('A-100 - active-drawing');
+      expect(component.overlayDrawingName).toEqual('A-200 - revised-drawing');
+    });
   });
 
   describe('onShowOverlayClicked', () => {
@@ -326,8 +460,8 @@ describe('DrawingCompareSidePanelComponent', () => {
         it('should set the overlay on the canvas using revised data', () => {
           const drawingsApi = TestBed.inject(DrawingsApi);
           drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
-            { id: 'initial_1234', name: 'active-drawing' },
-            { id: 'test-revised-drawing-id', name: 'overlay-drawing' },
+            { id: 'test-initial-drawing-id', name: 'active-drawing', numberText: 'A-001' },
+            { id: 'test-revised-drawing-id', name: 'overlay-drawing', numberText: 'A-002' },
           ]);
 
           const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
@@ -338,7 +472,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           jest.spyOn(component.overlaySettingsComponent, 'resetSettings').mockReturnValue();
           component.currentOverlay = null;
-          component.activeDrawing = { id: 'test-initial-drawing-id', name: 'active-drawing' } as Drawing;
+          component.activeDrawing = { id: 'test-initial-drawing-id', name: 'active-drawing', numberText: 'A-001' } as Drawing;
           const expectedOverlay = {
             id: '456',
             name: 'Test2',
@@ -370,8 +504,8 @@ describe('DrawingCompareSidePanelComponent', () => {
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
-          expect(component.activeDrawingName).toEqual('active-drawing');
-          expect(component.overlayDrawingName).toEqual('overlay-drawing');
+          expect(component.activeDrawingName).toEqual('A-001 - active-drawing');
+          expect(component.overlayDrawingName).toEqual('A-002 - overlay-drawing');
           expect(component.overlaySettingsComponent.resetSettings).toHaveBeenCalled();
         });
       });
@@ -380,8 +514,8 @@ describe('DrawingCompareSidePanelComponent', () => {
         it('if the active drawing does NOT have a transform matrix, should set the overlay on the canvas using initial data and inverted revised transform matrix', () => {
           const drawingsApi = TestBed.inject(DrawingsApi);
           drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
-            { id: 'test-initial-drawing-id', name: 'initial-drawing' },
-            { id: 'test-revised-drawing-id', name: 'overlay-drawing' },
+            { id: 'test-initial-drawing-id', name: 'initial-drawing', numberText: 'B-100' },
+            { id: 'test-revised-drawing-id', name: 'revised-drawing', numberText: 'B-200' },
           ]);
           const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
           const component = fixture.componentInstance;
@@ -391,7 +525,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           jest.spyOn(component.overlaySettingsComponent, 'resetSettings').mockReturnValue();
           component.currentOverlay = null;
-          component.activeDrawing = { id: 'test-revised-drawing-id', name: 'revised-drawing' } as Drawing;
+          component.activeDrawing = { id: 'test-revised-drawing-id', name: 'revised-drawing', numberText: 'B-200' } as Drawing;
           const expectedOverlay = {
             id: '456',
             name: 'Test2',
@@ -421,8 +555,8 @@ describe('DrawingCompareSidePanelComponent', () => {
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
-          expect(component.activeDrawingName).toEqual('revised-drawing');
-          expect(component.overlayDrawingName).toEqual('initial-drawing');
+          expect(component.activeDrawingName).toEqual('B-200 - revised-drawing');
+          expect(component.overlayDrawingName).toEqual('B-100 - initial-drawing');
           expect(component.overlaySettingsComponent.resetSettings).toHaveBeenCalled();
         });
 
