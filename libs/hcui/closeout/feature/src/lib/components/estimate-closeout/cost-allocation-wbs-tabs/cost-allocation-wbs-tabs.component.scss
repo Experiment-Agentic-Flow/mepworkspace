@@ -9,7 +9,7 @@
     margin-right: 8px;
 
     &.active {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
       color: $col_blue;
       border-bottom: 2px solid $col_blue;
     }
@@ -45,7 +45,7 @@
     height: 32px;
     line-height: normal;
 
-    .dx-template-wrapper{
+    .dx-template-wrapper {
       display: flex;
       align-items: center;
       height: 32px;
@@ -87,7 +87,7 @@
     }
   }
 
-  .dx-data-row td[aria-label*="Contains Takeoffs"] {
+  .dx-data-row td[aria-label*='Contains Takeoffs'] {
     color: $col_green;
     font-size: 1.2rem;
     font-weight: bold;
@@ -104,7 +104,7 @@
     border-color: $col_green_dark;
   }
 
-  .dx-datagrid-total-footer>.dx-datagrid-content {
+  .dx-datagrid-total-footer > .dx-datagrid-content {
     padding-top: 0;
     padding-bottom: 0;
   }
@@ -114,7 +114,10 @@
     max-height: 32px;
     min-height: 32px;
 
-    table, tbody, tr, td {
+    table,
+    tbody,
+    tr,
+    td {
       height: 32px;
       max-height: 32px;
       min-height: 32px;
@@ -146,7 +149,8 @@
         padding-bottom: 0;
       }
 
-      div, span {
+      div,
+      span {
         height: 32px;
         max-height: 32px;
         line-height: 32px;

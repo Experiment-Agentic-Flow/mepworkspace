@@ -6,12 +6,12 @@
 
 .image-dropdownbutton {
   @include trimble-toolbar-icon-wrapper;
-  --fill: #{$col_gray_8};
+  --fill: #{$col_neutral_gray_8};
 
   .btn-disabled {
     pointer-events: none;
-    color: $col_gray_2;
-    --fill: #{$col_gray_2};
+    color: $col_neutral_gray_2;
+    --fill: #{$col_neutral_gray_2};
   }
 
   ::ng-deep .dx-button-content {

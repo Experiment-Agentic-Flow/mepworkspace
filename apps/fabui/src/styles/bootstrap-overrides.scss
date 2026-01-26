@@ -8,8 +8,8 @@
   max-width: 672px;
 }
 
-.nav{
-  background-color: $col_trimble_blue_mid;
+.nav {
+  background-color: $col_blue;
   color: $col_neutral_white;
   height: 48px;
 }
@@ -27,11 +27,12 @@
 }
 
 // Typography
-.text-white{
+.text-white {
   color: $col_neutral_white;
 }
 
-.h4, h4{
+.h4,
+h4 {
   font-size: $font-size-large;
   font-weight: $font-weight-bold;
 }

@@ -1,107 +1,105 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+#estimateQuotesContainer {
+  height: 100%;
 
-#estimateQuotesContainer{
-    height: 100%;
-
-    .contacts-panel-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1501;
-        background-color: rgba(0,0,0, .33);
-        pointer-events: all;
-        user-select: none;
-    }
+  .contacts-panel-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1501;
+    background-color: rgba(0, 0, 0, 0.33);
+    pointer-events: all;
+    user-select: none;
+  }
 }
 
 :host ::ng-deep #estimateQuotesGrid {
-    .dx-bordered-bottom-view {
-        border-bottom: none;
-        border-left: none;
-        border-right: none;
-    }
-    .dx-datagrid-header-panel{
-        border-top: $col_neutral_gray_2 solid 1px;
-        border-left: $col_neutral_gray_2 solid 1px;;
-        border-right: $col_neutral_gray_2 solid 1px;
-    }
+  .dx-bordered-bottom-view {
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+  }
+  .dx-datagrid-header-panel {
+    border-top: $col_neutral_gray_2 solid 1px;
+    border-left: $col_neutral_gray_2 solid 1px;
+    border-right: $col_neutral_gray_2 solid 1px;
+  }
 
-    #noDataInfographic {
-        left: 40%;
-        top: 45%;
-        .infographic-content {
-            padding: 28px;
-        }
+  #noDataInfographic {
+    left: 40%;
+    top: 45%;
+    .infographic-content {
+      padding: 28px;
     }
+  }
 
-    .dx-datagrid-rowsview .dx-row {
-        border: 1px solid $col_neutral_gray_2;
-        border-top: none;
-    }
+  .dx-datagrid-rowsview .dx-row {
+    border: 1px solid $col_neutral_gray_2;
+    border-top: none;
+  }
 
-    .dx-row.dx-freespace-row {
-        display: none;
-    }
+  .dx-row.dx-freespace-row {
+    display: none;
+  }
 
-    .dx-datagrid-rowsview .read-only-cell {
-        background-color: $col_trimble_gray_light;
-        > .dx-template-wrapper {
-            background-color: $col_trimble_gray_light;
-        }
+  .dx-datagrid-rowsview .read-only-cell {
+    background-color: $col_neutral_gray_light;
+    > .dx-template-wrapper {
+      background-color: $col_neutral_gray_light;
     }
-    
-    .dx-datagrid-rowsview .dx-state-hover .read-only-cell {
-        background-color: #FAF5DF;
-        > .dx-template-wrapper {
-            background-color: #FAF5DF;
-        }
-    }
-    
-    // Row selected
-    .dx-datagrid-rowsview .dx-selection .read-only-cell {
-        background-color: #DCEDF9;
-        > .dx-template-wrapper {
-            background-color: #DCEDF9;
-        }
-    }
-    
-    .dx-datagrid-rowsview .dx-selection.dx-state-hover .read-only-cell {
-        background-color: #FAF5DF;
-        > .dx-template-wrapper {
-            background-color: #FAF5DF;
-        }
-    }
-    
-    // Row selector
-    td.row-selector.read-only-cell,
-    td.row-selector.read-only-cell.dx-cell-focus-disabled {
-        background-color: #F9F9FB !important;
-        border-color: $col_neutral_gray_2;
-    }
-    
-    .dx-selection td.row-selector.read-only-cell {
-        background-color: #B7B9C3 !important;
-        border-color: #7D808D;
-    }
+  }
 
-    // Description
-    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="2"] {
-        padding-left: 16px;
+  .dx-datagrid-rowsview .dx-state-hover .read-only-cell {
+    background-color: #faf5df;
+    > .dx-template-wrapper {
+      background-color: #faf5df;
     }
-    
-    // Supplier dropdown
-    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="3"] {
-        padding: 0;
-    }
+  }
 
-    .dx-error-row {
-        display: none !important;
-        height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
+  // Row selected
+  .dx-datagrid-rowsview .dx-selection .read-only-cell {
+    background-color: #dcedf9;
+    > .dx-template-wrapper {
+      background-color: #dcedf9;
     }
+  }
+
+  .dx-datagrid-rowsview .dx-selection.dx-state-hover .read-only-cell {
+    background-color: #faf5df;
+    > .dx-template-wrapper {
+      background-color: #faf5df;
+    }
+  }
+
+  // Row selector
+  td.row-selector.read-only-cell,
+  td.row-selector.read-only-cell.dx-cell-focus-disabled {
+    background-color: #f9f9fb !important;
+    border-color: $col_neutral_gray_2;
+  }
+
+  .dx-selection td.row-selector.read-only-cell {
+    background-color: #b7b9c3 !important;
+    border-color: #7d808d;
+  }
+
+  // Description
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex='2'] {
+    padding-left: 16px;
+  }
+
+  // Supplier dropdown
+  .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex='3'] {
+    padding: 0;
+  }
+
+  .dx-error-row {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 }
-    
