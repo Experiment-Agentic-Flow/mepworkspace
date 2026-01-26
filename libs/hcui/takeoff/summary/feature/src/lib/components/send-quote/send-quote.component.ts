@@ -1,17 +1,28 @@
-import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  ElementRef,
+  ViewChild,
+  OnDestroy,
+  inject,
+} from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { MantaEmailRequest, SummaryFacade, StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { map, take, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-send-quote',
   templateUrl: './send-quote.component.html',
   styleUrls: ['./send-quote.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SendQuoteComponent implements OnInit, OnDestroy {
   @Output() closeSendQuotePanel = new EventEmitter<any>();
@@ -19,7 +30,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   @Output() contactsPanelFormChanged = new EventEmitter<any>();
 
   @Input() showSendQuotePanel: boolean;
-  @Input() sendQuoteModel: MantaEmailRequest;
+
   @Input() numSelected: number;
 
   @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
@@ -28,6 +39,7 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
   @ViewChild('contactsPanel') contactsPanel;
 
+  sendQuoteModel: MantaEmailRequest;
   editingSubject = false;
   isTranslationNeeded = true;
   isQuoteMessageInvalid = false;
@@ -40,6 +52,8 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   isContactsSpinnerVisible$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
   alive = true;
+
+  private readonly authenticateApi = inject(AuthenticateApi);
 
   constructor(
     private translocoService: TranslocoService,
@@ -56,6 +70,8 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
         this.contactsPanel.reset();
       }
     });
+
+    this.initializeNewQuoteModel();
 
     if (!this.sendQuoteModel.subject) {
       this.startEditSubject();
@@ -343,5 +359,25 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   isTextAreaEmpty(): boolean {
     const textArea = document.getElementById('send-quote-message') as HTMLInputElement;
     return textArea.value.trim() ? false : true;
+  }
+
+  private initializeNewQuoteModel() {
+    this.authenticateApi.sessionToken$
+      .pipe(
+        take(1),
+        map((user) => {
+          return <MantaEmailRequest>{
+            subject: '',
+            fromName: user.name,
+            fromAddress: user.email,
+            vendors: [{ vendorName: '', vendorEmail: '' }],
+            htmlContent: null,
+            attachments: [],
+          };
+        })
+      )
+      .subscribe((quoteModel) => {
+        this.sendQuoteModel = quoteModel;
+      });
   }
 }

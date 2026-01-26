@@ -24,15 +24,13 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
-  MantaEmailRequestModel,
-  QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
   StateService,
   ManufacturerPriceUpdateFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { concatMap, filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, lastValueFrom, Observable } from 'rxjs';
@@ -70,7 +68,6 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { SummaryGridQuotesService } from './services/summary-grid-quotes.service';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -91,7 +88,6 @@ export const summaryGrid_dontShowGroupEditWarning = 'summaryGrid_dontShowGroupEd
     SummaryGridNaMechanicalConfig,
     SummaryGridUkConfig,
     SummaryGridColumnDefinition,
-    SummaryGridQuotesService
   ],
   standalone: false,
 })
@@ -124,7 +120,6 @@ export class SummaryGridComponent implements OnInit {
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
-  newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
   selectedRows$ = new BehaviorSubject<any[]>([]);
 
@@ -185,10 +180,18 @@ export class SummaryGridComponent implements OnInit {
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
     private readonly dialogService: MepDialogService,
-    private readonly userSettingsApi: UserSettingsApi,
-    private summaryGridQuotesService: SummaryGridQuotesService,
+    private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => (this.estimate = estimate));
+
+    this.summaryFacade.createAndSendQuoteSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+      this.reloadGridData();
+    });
+
+    this.summaryFacade.createAndSendQuoteError$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+    });
   }
 
   ngOnInit() {
@@ -661,7 +664,6 @@ export class SummaryGridComponent implements OnInit {
         id: 'summary-send-for-quote',
         itemClicked: () => {
           if (!this.isQuotePanelVisible) {
-            this.initializeNewQuoteModel();
             this.toggleQuotePanelVisible(true);
           }
         },
@@ -889,28 +891,13 @@ export class SummaryGridComponent implements OnInit {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
-
-    this.summaryGridQuotesService.createAndSendQuote(itemIds, sendQuoteModel).subscribe({
-      next: () => {
-        this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
-        this.reloadGridData();
-      },
-      error: () => {
-        this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
-      },
-    });
+    this.summaryFacade.createAndSendQuote(itemIds, sendQuoteModel);
 
     this.toggleQuotePanelVisible(false);
   }
 
   onQuotePanelCloseClicked() {
     this.toggleQuotePanelVisible(false);
-  }
-
-  private initializeNewQuoteModel() {
-    this.summaryGridQuotesService.initializeNewQuoteModel().subscribe((quoteModel) => {
-      this.newQuoteModel = quoteModel;
-    });
   }
 
   onContactsPanelFormChanged(event) {
