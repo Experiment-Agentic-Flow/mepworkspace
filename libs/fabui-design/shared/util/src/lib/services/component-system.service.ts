@@ -44,7 +44,7 @@ export class ComponentSystemService {
     } catch {
       // localStorage not available (SSR, private mode, etc.)
     }
-    return 'modusy'; // Default to Modusy components
+    return 'modus2'; // Default to Modus 2.0 components
   }
   
   /**
