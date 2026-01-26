@@ -1372,7 +1372,7 @@
       "estimateName": "nl - Estimate name",
       "jobSize": "nl - Job Size",
       "jobSizePlaceholder": "nl - Optional",
-      "untitled": "nl - Estimate"
+      "waitingforUnitsMessage": "nl - The list of Units has not loaded yet.  Wait a moment and click 'Create' again."
     },
     "cannotMoveEstimate": {
       "title": "nl - Cannot move this Estimate",
