@@ -1,5 +1,5 @@
 {
-  "name": "formulas-calculator",
+  "name": "ecui-shared-formulas-calculator",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/ecui/shared/formulas-calculator/src",
   "prefix": "twineworkspace",

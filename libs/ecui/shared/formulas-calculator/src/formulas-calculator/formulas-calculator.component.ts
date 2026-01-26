@@ -1,17 +1,8 @@
-import {
-  AfterViewChecked,
-  Component,
-  Input,
-  OnDestroy,
-  OnInit,
-  signal,
-} from '@angular/core';
+import {  AfterViewChecked,  Component,  Input,  OnDestroy,  effect,  signal,} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { Subscription } from 'rxjs';
 
 import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -22,10 +13,11 @@ import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 @Component({
   selector: 'twineworkspace-formulas-calculator',
   imports: [CommonModule, TranslocoModule, UiCommonModule],
+  providers: [FormulasCalculatorState],
   templateUrl: './formulas-calculator.component.html',
   styleUrl: './formulas-calculator.component.scss',
 })
-export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
+export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy {
   // Kept for drop-in template compatibility with the old takeoff calculator usage.
   @Input() showAddSubButtons = false;
   @Input() showPassControls = false;
@@ -61,8 +53,6 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy,
   private readonly translationLanguageChanged: TranslationLanguageChanged;
   private readonly focusHelper = new FocusHelper();
 
-  private formulaCalculationCompleteSubscription: Subscription | undefined;
-
   public variablesList: FormulasCalculatorVariable[] = [];
   public calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
 
@@ -72,7 +62,6 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy,
 
   public statusTextLoading = '';
   public statusTextCalculating = '';
-  public resultLabel = '';
   public calculationResultLabel = '';
 
   private values: VariableValue[] = [];
@@ -87,20 +76,21 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy,
 
   constructor(
     private readonly translation: TranslocoService,
-    private readonly formulaEngineManager: FormulaEngineManager
+    takeoffCalculatorState: FormulasCalculatorState
   ) {
-    this.takeoffCalculatorState = new FormulasCalculatorState(
-      translation,
-      formulaEngineManager,
-      () => true
-    );
+    this.takeoffCalculatorState = takeoffCalculatorState;
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
 
-    this.formulaCalculationCompleteSubscription = this.takeoffCalculatorState.formulaCalculationComplete$.subscribe(() => {
-      this.setResultValue();
-      this.takeoffCalculatorState.status = FormulasCalculatorStatus.None;
+    effect(() => {
+      const status = this.takeoffCalculatorState.status;
+      // Track formulaResult as a reactive dependency.
+      this.takeoffCalculatorState.formulaResult;
+
+      if (status === FormulasCalculatorStatus.None) {
+        this.setResultValue();
+      }
     });
   }
 
@@ -122,22 +112,16 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy,
     this.setFormula(formula);
   }
 
-  ngOnInit(): void {
-    // no-op
-  }
-
   ngAfterViewChecked(): void {
     this.focusHelper.setFocus();
   }
 
   ngOnDestroy(): void {
     this.translationLanguageChanged.destroy();
-    this.formulaCalculationCompleteSubscription?.unsubscribe();
   }
 
   private languageChanged(): void {
-    this.resultLabel = this.translation.translate('takeoffCalculator.result');
-    this.calculationResultLabel = this.resultLabel;
+    this.calculationResultLabel = this.translation.translate('takeoffCalculator.result');
     this.loadStatusLabels();
     this.calculationResultLogic.localeChanged();
     this.variablesList?.forEach((v) => v.textInputLogic.localeChanged());
@@ -205,7 +189,7 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy,
       return;
     }
 
-    this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? '');
+    this.takeoffCalculatorState.prepareForLoad();
     this.takeoffCalculatorState.formulaLoaded(formula);
 
     this.values = (formula.variables ?? []).map((v) => Variable.toVariableValue(v));

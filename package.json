@@ -68,6 +68,7 @@
     "@ngrx/effects": "19.2.1",
     "@ngrx/entity": "19.2.1",
     "@ngrx/router-store": "19.2.1",
+    "@ngrx/signals": "21.0.1",
     "@ngrx/store": "19.2.1",
     "@ngx-formly/bootstrap": "6.1.8",
     "@ngx-formly/core": "6.1.8",
