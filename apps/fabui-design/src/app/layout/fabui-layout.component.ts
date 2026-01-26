@@ -1,11 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
-import { Router, RouterModule, NavigationEnd } from '@angular/router';
+import { Component, OnDestroy, OnInit, signal, HostListener, computed } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationStateService } from '../module-services/navigation-state.service';
-import { Subject, filter } from 'rxjs';
+import { Subject } from 'rxjs';
+
+// Modus 2.0 Components
+import {
+  ModusWcNavbar,
+  ModusWcSideNavigation,
+  ModusWcMenu,
+  ModusWcMenuItem,
+  ModusWcIcon
+} from '@trimble-oss/moduswebcomponents-angular';
 
 interface MenuItem {
   id: string;
@@ -16,22 +25,27 @@ interface MenuItem {
 }
 
 /**
- * FAB UI-specific layout component with custom navigation
- * Supports both top menu and bottom menu with expandable sub-menus
+ * FAB UI Design layout component using Modus 2.0 navigation components
+ * Uses modus-wc-navbar for top navigation and modus-wc-side-navigation for sidebar
+ * Supports expandable sub-menus for Developer Tools section
  */
 @Component({
   selector: 'fabui-layout',
   standalone: true,
   imports: [
     CommonModule,
-    RouterModule
+    RouterModule,
+    ModusWcNavbar,
+    ModusWcSideNavigation,
+    ModusWcMenu,
+    ModusWcMenuItem,
+    ModusWcIcon
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss']
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
-  private destroyRef = inject(DestroyRef);
 
   // Responsive state
   isMobileView = signal(false);
@@ -46,11 +60,30 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   topMenuItems = signal<MenuItem[]>([]);
   bottomMenuItems = signal<MenuItem[]>([]);
   
-  // Sub-menu expansion state
-  expandedMenuId = signal<string | null>(null);
+  // Flattened menu items (all items at same level, no nesting)
+  flattenedTopMenuItems = computed(() => this.flattenMenuItems(this.topMenuItems()));
+  flattenedBottomMenuItems = computed(() => this.flattenMenuItems(this.bottomMenuItems()));
   
-  // Profile dropdown state
+  // Profile dropdown state (kept for compatibility)
   showProfileDropdown = signal(false);
+
+  // Modus Navbar configuration
+  userCard = computed(() => ({
+    name: this.userName(),
+    email: '',
+    avatarSrc: undefined
+  }));
+
+  navbarVisibility = {
+    mainMenu: true,
+    user: true,
+    apps: false,
+    notifications: false,
+    search: false,
+    searchInput: false,
+    help: false,
+    ai: false
+  };
 
   constructor(
     private navigationFacade: NavigationFacade,
@@ -97,13 +130,6 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         
         this.topMenuItems.set(topItems);
         this.bottomMenuItems.set(bottomItems);
-        
-        // Auto-expand Developer Tools if we're on settings or dev route
-        const currentUrl = this.router.url;
-        const developerToolsItem = bottomItems.find(item => item.id === 'developerTools');
-        if (developerToolsItem && (currentUrl.startsWith('/settings') || currentUrl.startsWith('/dev'))) {
-          this.expandedMenuId.set('developerTools');
-        }
       });
       
   }
@@ -111,26 +137,6 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Check initial screen size and set mobile view
     this.checkScreenSize();
-    
-    // Auto-expand Developer Tools when navigating to settings or dev routes
-    this.router.events
-      .pipe(
-        filter(event => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(() => {
-        const currentUrl = this.router.url;
-        const bottomItems = this.bottomMenuItems();
-        const developerToolsItem = bottomItems.find(item => item.id === 'developerTools');
-        if (developerToolsItem && (currentUrl.startsWith('/settings') || currentUrl.startsWith('/dev'))) {
-          this.expandedMenuId.set('developerTools');
-        } else if (currentUrl.startsWith('/settings') === false && currentUrl.startsWith('/dev') === false) {
-          // Collapse if navigating away from settings/dev routes
-          if (this.expandedMenuId() === 'developerTools') {
-            this.expandedMenuId.set(null);
-          }
-        }
-      });
   }
   
   /**
@@ -191,22 +197,36 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     this.sideNavExpanded.set(false);
     this.navigationFacade.setIsSidebarExpanded(false);
   }
+
+  /**
+   * Handle side navigation expanded state change (from modus-wc-side-navigation)
+   */
+  onExpandedChange(event: CustomEvent<boolean>): void {
+    const expanded = event.detail;
+    this.sideNavExpanded.set(expanded);
+    this.navigationFacade.setIsSidebarExpanded(expanded);
+  }
   
   /**
-   * Toggle sub-menu expansion
+   * Flatten menu items - extracts all nested items to top level
+   * Parent items with children are replaced by their children
    */
-  toggleSubMenu(item: MenuItem): void {
-    if (item.items && item.items.length > 0) {
-      // Toggle the sub-menu
-      if (this.expandedMenuId() === item.id) {
-        this.expandedMenuId.set(null);
+  private flattenMenuItems(items: MenuItem[]): MenuItem[] {
+    const result: MenuItem[] = [];
+    
+    for (const item of items) {
+      if (item.items && item.items.length > 0) {
+        // If item has children, add the children instead of the parent
+        result.push(...this.flattenMenuItems(item.items));
       } else {
-        this.expandedMenuId.set(item.id);
+        // Add items that have a valid href (not just '#')
+        if (item.href && item.href !== '#') {
+          result.push(item);
+        }
       }
-    } else {
-      // No sub-menu, navigate directly
-      this.onSelectMenu(item);
     }
+    
+    return result;
   }
 
   /**
@@ -261,23 +281,6 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     }
   }
   
-  /**
-   * Check if a menu item or any of its sub-items is active
-   */
-  isMenuItemActive(item: MenuItem): boolean {
-    // Check if the item itself is active
-    if (this.isLinkActive(item.href)) {
-      return true;
-    }
-    
-    // Check if any sub-item is active
-    if (item.items && item.items.length > 0) {
-      return item.items.some(subItem => this.isMenuItemActive(subItem));
-    }
-    
-    return false;
-  }
-
   /**
    * Check if a navigation item is active (including child routes)
    * For example, /projects/:id should keep the /projects tab active

@@ -118,6 +118,92 @@ body {
 }
 
 /* ========================================
+   🎨 MODUS NAVBAR CUSTOMIZATIONS
+   ======================================== */
+
+// Navbar customizations - white background, no shadow, hide Trimble logo
+modus-wc-navbar .modus-wc-navbar {
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+// Hide the Trimble logo button
+modus-wc-navbar .trimble-logo,
+modus-wc-navbar button.trimble-logo,
+modus-wc-navbar .modus-wc-btn.trimble-logo,
+modus-wc-navbar modus-wc-button.trimble-logo {
+  display: none !important;
+}
+
+// Dark mode navbar
+[data-theme='modus-modern-dark'] modus-wc-navbar .modus-wc-navbar,
+[data-theme='modus-classic-dark'] modus-wc-navbar .modus-wc-navbar {
+  background: #252a2e !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+// Side navigation - force solid white background, light shadow, fixed width behavior
+modus-wc-side-navigation .modus-wc-side-navigation {
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.06) !important;
+  // Prevent content from affecting width during transitions
+  overflow: hidden !important;
+}
+
+// Prevent menu items from jumping/resizing during expand/collapse
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item button {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+// Icon sizes in side navigation
+modus-wc-side-navigation modus-wc-icon {
+  --modus-wc-icon-size: 20px !important;
+  font-size: 20px !important;
+  margin-left: 1px !important;
+  margin-right: 2px !important;
+}
+
+modus-wc-side-navigation modus-wc-icon .modus-wc-icon {
+  font-size: 20px !important;
+}
+
+/* ========================================
+   🎨 SETTINGS PAGE SIDEBAR STYLING
+   ======================================== */
+
+// Settings page menu - add padding to container
+.settings-nav modus-wc-menu .modus-wc-menu {
+  padding: 0.5rem !important;
+}
+
+// Settings page menu items - rounded corners
+.settings-nav modus-wc-menu-item .modus-wc-menu-item {
+  border-radius: 4px !important;
+  margin: 2px 0 !important;
+}
+
+// Dark mode side navigation
+[data-theme='modus-modern-dark'] modus-wc-side-navigation .modus-wc-side-navigation,
+[data-theme='modus-classic-dark'] modus-wc-side-navigation .modus-wc-side-navigation {
+  background: #171c1e !important;
+  background-image: none !important;
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+
+
+
+/* ========================================
    🎨 THEME-AWARE CSS VARIABLES
    ======================================== */
 
@@ -130,6 +216,9 @@ body {
   --modus-wc-color-base-100: #fff; // Keep cards white
   --modus-wc-color-base-200: #f1f1f6; // Custom hover state
   --modus-wc-color-base-300: #e0e1e9; // Custom border color
+  
+  // Force white for side navigation background
+  --modus-side-navigation-bg: #ffffff;
   
   // Theme-aware shadow variables
   --fab-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -148,6 +237,8 @@ body {
 // Fix for buttons not showing in external browsers
 // These CSS custom properties ensure Modus buttons render correctly
 :root {
+  // Force white side navigation background (must be at :root for Shadow DOM)
+  --modus-side-navigation-bg: #ffffff;
   // Button sizing
   --modus-wc-button-height: 2.5rem;
   --modus-wc-button-min-height: 2.5rem;
@@ -188,6 +279,9 @@ body {
   --modus-wc-color-base-300: #464b52;
   --modus-wc-color-base-content: #f1f1f6;
   --modus-wc-color-base-content-secondary: #b7b9c3;
+  
+  // Dark background for side navigation
+  --modus-side-navigation-bg: #171c1e;
   
   // Warning colors for dark mode
   --fab-warning-background: rgba(232, 119, 34, 0.15);

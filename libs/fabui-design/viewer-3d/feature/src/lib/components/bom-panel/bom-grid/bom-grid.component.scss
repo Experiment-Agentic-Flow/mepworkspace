@@ -27,83 +27,39 @@ $danger-color: #da212c;
 // Toolbar
 .bom-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start; // Changed to flex-start for accordion
+  flex-direction: column;
   gap: 8px;
   padding: 8px 12px;
   background: var(--modus-wc-color-base-page, #f9fafb);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
-  // Accordion needs to be full width
-  modus-wc-accordion {
+  // Search row - always visible
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 100%;
-    flex: 1;
-    min-width: 0;
     
-    // Ensure select dropdowns can escape accordion overflow
-    modus-wc-select {
-      position: relative; // Ensure select has positioning context
-      
-      ::ng-deep .modus-select-dropdown {
-        // When dropdown uses fixed positioning (detected overflow), ensure high z-index
-        &[style*="position: fixed"] {
-          z-index: 10001 !important; // Higher than side panel and accordion
-        }
-      }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
   }
   
-  // Override collapse toggle button icon to use tune icon
-  ::ng-deep modus-wc-collapse {
-    .modus-collapse-toggle-btn {
-      .modus-icons.modus-collapse-chevron {
-        // Hide the default expand_more/expand_less text by making it invisible
-        color: transparent !important;
-        font-size: 0 !important;
-        line-height: 0 !important;
-        position: relative !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 20px !important;
-        height: 20px !important;
-        transform: none !important; // Remove rotation
-        
-        // Add tune icon via ::before pseudo-element
-        &::before {
-          content: 'tune';
-          font-family: 'modus-icons' !important;
-          font-size: 20px !important;
-          line-height: 1 !important;
-          display: inline-block !important;
-          position: absolute !important;
-          color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-          transition: color 0.2s ease !important;
-          transform: none !important; // Remove rotation
-        }
-      }
-      
-      &:hover .modus-icons.modus-collapse-chevron::before {
-        color: var(--modus-wc-color-base-content, #252a2e) !important;
-      }
-    }
-    
-    // Override the collapse component's rotation transforms
-    &.modus-collapse--expanded .modus-collapse-toggle-btn .modus-icons.modus-collapse-chevron,
-    &:not(.modus-collapse--expanded) .modus-collapse-toggle-btn .modus-icons.modus-collapse-chevron {
-      transform: none !important;
-      
-      &::before {
-        transform: none !important;
-      }
-    }
-  }
-  
-  // Search header in accordion
-  .search-header {
-    flex: 1;
-    min-width: 0;
+  // Options row
+  .options-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
   }
   
   // Section title styling within accordion

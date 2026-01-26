@@ -7,11 +7,23 @@ import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabu
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
+import { ProjectStatsGridComponent } from './sections/project-stats-grid.component';
+import { ProjectDetailsSectionComponent } from './sections/project-details-section.component';
+import { ProjectMetadataSectionComponent } from './sections/project-metadata-section.component';
+import { ProjectInfoBoxComponent } from './sections/project-info-box.component';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
   standalone: true,
-  imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent],
+  imports: [
+    CommonModule,
+    LabelBadgeComponent,
+    ProjectTagBadgeComponent,
+    ProjectStatsGridComponent,
+    ProjectDetailsSectionComponent,
+    ProjectMetadataSectionComponent,
+    ProjectInfoBoxComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

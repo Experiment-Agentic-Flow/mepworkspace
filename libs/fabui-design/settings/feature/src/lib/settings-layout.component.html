@@ -1,48 +1,45 @@
 <div class="settings-layout">
-  <!-- Side Navigation -->
+  <!-- Side Navigation using Modus 2.0 components -->
   <nav class="settings-nav">
-    <ul class="nav-list">
+    <div class="settings-menu-wrapper">
+      <modus-wc-menu size="md" class="settings-menu">
       @for (item of navItems(); track item.id) {
-        <li class="nav-item">
-          @if (item.children && item.children.length > 0) {
-            <!-- Parent menu item with children -->
-            <button 
-              class="nav-link nav-parent"
-              [class.expanded]="isMenuExpanded()(item.id)"
-              (click)="toggleMenu(item.id)">
-              <i class="modus-icons nav-icon">{{ item.icon }}</i>
-              <span class="nav-label">{{ item.label }}</span>
-              <i class="modus-icons expand-icon">{{ isMenuExpanded()(item.id) ? 'expand_less' : 'expand_more' }}</i>
-            </button>
-            
-            @if (isMenuExpanded()(item.id)) {
-              <!-- Child menu items -->
-              <ul class="nav-submenu">
-                @for (child of item.children; track child.id) {
-                  <li class="nav-item">
-                    <button 
-                      class="nav-link nav-child"
-                      [class.active]="activeSection() === child.id"
-                      (click)="setActiveSection(child.id)">
-                      <span class="nav-label">{{ child.label }}</span>
-                    </button>
-                  </li>
-                }
-              </ul>
+        @if (item.children && item.children.length > 0) {
+          <!-- Parent menu item with children -->
+          <modus-wc-menu-item
+            [label]="item.label"
+            [value]="item.id"
+            [attr.start-icon]="item.icon"
+            (click)="toggleMenu(item.id); $event.stopPropagation()">
+            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+            <modus-wc-icon slot="end-icon" [name]="isMenuExpanded()(item.id) ? 'expand_less' : 'expand_more'"></modus-wc-icon>
+          </modus-wc-menu-item>
+          
+          @if (isMenuExpanded()(item.id)) {
+            <!-- Child menu items -->
+            @for (child of item.children; track child.id) {
+              <modus-wc-menu-item
+                class="child-menu-item"
+                [label]="child.label"
+                [value]="child.id"
+                [selected]="activeSection() === child.id"
+                (itemSelect)="setActiveSection(child.id)">
+              </modus-wc-menu-item>
             }
-          } @else {
-            <!-- Regular menu item without children -->
-            <button 
-              class="nav-link"
-              [class.active]="activeSection() === item.id"
-              (click)="setActiveSection(item.id)">
-              <i class="modus-icons nav-icon">{{ item.icon }}</i>
-              <span class="nav-label">{{ item.label }}</span>
-            </button>
           }
-        </li>
+        } @else {
+          <!-- Regular menu item without children -->
+          <modus-wc-menu-item
+            [label]="item.label"
+            [value]="item.id"
+            [selected]="activeSection() === item.id"
+            (itemSelect)="setActiveSection(item.id)">
+            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+          </modus-wc-menu-item>
+        }
       }
-    </ul>
+    </modus-wc-menu>
+    </div>
   </nav>
 
   <!-- Main Content Area -->
