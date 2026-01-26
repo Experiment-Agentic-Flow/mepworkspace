@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitWindowDrawingFacade, SplitWindowTakeoffFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
@@ -29,6 +29,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly splitWindowTakeoffFacade = inject(SplitWindowTakeoffFacade);
 
   activeContainer = TakeoffContainerType.AuditTrail;
   isPrimaryDrawingLoaded = false;
@@ -46,7 +47,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   );
 
   isSpinnerVisible = computed(() => {
-    return !this.isWindowDrawingLoaded() ||  false //this.takeoffOrchestratorApi.isChangeScaleInProgress();
+    return !this.isWindowDrawingLoaded() ||  this.splitWindowTakeoffFacade.isScaleChangeInProgress();
   });
 
   ngOnInit(): void {
