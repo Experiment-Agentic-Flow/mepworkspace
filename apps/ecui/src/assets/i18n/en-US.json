@@ -1377,7 +1377,7 @@
       "estimateName": "Estimate name",
       "jobSize": "Job Size",
       "jobSizePlaceholder": "Optional",
-      "untitled": "Estimate"
+      "waitingforUnitsMessage": "The list of Units has not loaded yet.  Wait a moment and click 'Create' again."
     },
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
