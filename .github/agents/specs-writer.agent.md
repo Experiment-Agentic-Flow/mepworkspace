@@ -80,12 +80,14 @@ The Spec MUST follow this exact structure and include all sections. The generate
 
 The following modular templates compose the Spec structure and should be assembled in order:
 
-- **Sections 1-2 (Overview, Background)**: See `.github/templates/spec-section-overview.template.md` and `.github/templates/spec-section-background.template.md`
+- **Section 1 (Overview)**: See `.github/templates/spec-section-overview.template.md`
+- **Section 2 (Background & Context)**: See `.github/templates/spec-section-background.template.md`
 - **Section 3 (Requirements)**: See `.github/templates/spec-section-requirements.template.md`
 - **Section 4 (Technical Architecture)**: See `.github/templates/spec-section-architecture.template.md`
 - **Section 5 (Security Analysis)**: See `.github/templates/spec-section-security.template.md`
-- **Sections 6-7 (Implementation & Testing)**: See `.github/templates/spec-section-implementation.template.md`
-- **Sections 8-11 (Acceptance, Risk, Rollout, Appendix)**: See `.github/templates/spec-section-testing.template.md` and `.github/templates/spec-section-risk.template.md`
+- **Section 6 (Implementation Plan)**: See `.github/templates/spec-section-implementation.template.md`
+- **Section 7 (Testing Strategy & Acceptance Criteria)**: See `.github/templates/spec-section-testing.template.md`
+- **Sections 9-11 (Risk Assessment, Rollout & Migration, Appendix)**: See `.github/templates/spec-section-risk.template.md`
 
 ---
 
