@@ -1,20 +1,22 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
+import { customerConfigRoute, noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
+import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
-import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
-import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
-import { Store } from '@ngrx/store';
-import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
@@ -49,7 +51,9 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService,
-    private readonly store: Store<ProtectivedeviceEntity>
+    private readonly store: Store<ProtectivedeviceEntity>,
+    private gainsightHelperService: GainsightHelperService,
+    private uiConfigReaderService: UiConfigReaderService,
   ) {
     this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -64,6 +68,11 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
 
     this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
+    const configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if (configKey.length > 0) {
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    }
+    this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
   }
 
   ngOnInit(): void {

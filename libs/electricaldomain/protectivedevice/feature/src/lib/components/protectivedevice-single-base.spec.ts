@@ -1,13 +1,26 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-
-import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
-import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { of } from 'rxjs';
+import { GainsightHelperService } from '../../../../../../electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { UiConfigReaderService } from '../../../../../../electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, NavigationServiceAction, VoltageLevel } from '../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
+
+jest.mock('../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
+    TokenParserService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
+    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({
+        authenticatedLogin: jest.fn()
+    }))
+}));
 
 class MockProtectivedeviceFacade {
     deviceCombinationEntity$ = of(null);
@@ -48,6 +61,8 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     let component: TestProtectivedeviceSingleComponent;
     let protectivedeviceFacade: MockProtectivedeviceFacade;
     let navigationService: MockNavigationService;
+    let gainsightHelperService: jest.Mocked<GainsightHelperService>;
+    let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
 
     // Shared test constants
     const projectId = 'project1';
@@ -55,11 +70,24 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     const locationId = 'location1';
 
     beforeEach(() => {
+
+        gainsightHelperService = {
+          prepareGainsightWhenAccessModeExternal : jest.fn(),
+          identifyGainsightUser: jest.fn(),
+        } as unknown as jest.Mocked<GainsightHelperService>;
+
+        uiConfigReaderService = {
+          getUiConfig : jest.fn(),
+          setClientConfiguration : jest.fn()
+        } as unknown as jest.Mocked<UiConfigReaderService>;
+
         TestBed.configureTestingModule({
             providers: [
                 { provide: ProtectivedeviceFacade, useClass: MockProtectivedeviceFacade },
                 { provide: ProtectivedeviceSelectorNavigationService, useClass: MockNavigationService },
                 { provide: TranslocoService, useClass: MockTranslocoService },
+                { provide: GainsightHelperService, useValue: gainsightHelperService },
+                { provide: UiConfigReaderService, useValue: uiConfigReaderService },
                 {
                     provide: ActivatedRoute,
                     useValue: {
