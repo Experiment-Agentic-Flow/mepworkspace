@@ -51,7 +51,8 @@ describe('AssembliesGridConfig', () => {
 
     it('should provide the right columns to the grid for when the assemblyCategory is a designation', () => {
       const expectedColumns = [
-        { dataField: 'description', width: '40%', minWidth: 150 },
+        { dataField: 'key', width: '5%', minWidth: 100 },
+        { dataField: 'description', width: '35%', minWidth: 150 },
         { dataField: 'assemblyType', width: '26%', minWidth: 100 },
         { dataField: 'created', width: '17%', minWidth: 100 },
         { dataField: 'modified', width: '17%', minWidth: 100 },
@@ -60,11 +61,13 @@ describe('AssembliesGridConfig', () => {
       const columnDefinitions = TestBed.inject(AssembliesGridColumnDefinition);
       const assemblySpy = jest.spyOn(columnDefinitions, 'assemblyDescription', 'get');
       const designationSpy = jest.spyOn(columnDefinitions, 'designationDescription', 'get');
+      const keySpy = jest.spyOn(columnDefinitions, 'key', 'get');
 
       const gridOptions = config.getGridOptions(AssemblyCategory.Designation);
       expect(gridOptions.columns.length).toEqual(expectedColumns.length);
       expect(assemblySpy).not.toHaveBeenCalled();
       expect(designationSpy).toHaveBeenCalled();
+      expect(keySpy).toHaveBeenCalled();
       expectedColumns.forEach((expected, index) => {
         expect(gridOptions.columns[index].dataField).toEqual(expected.dataField);
         expect(gridOptions.columns[index].width).toEqual(expected.width);

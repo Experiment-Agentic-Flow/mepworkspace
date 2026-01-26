@@ -1,5 +1,6 @@
 ﻿{
   "assembliesGrid": {
+    "key": "Identifiant",
     "assemblyDescription": "Description de l'assemblage",
     "designationDescription": "Désignation Description",
     "takeoffType": "Type de décollage",
