@@ -35,7 +35,7 @@
               <img
                 [src]="mkc.data.image"
                 mepImageFallback="{{ DEFAULT_IMAGE }}"
-                alt="Product Image"
+                alt="Product"
                 class="product-image"
                 [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
                 (load)="setFileImageLoadedState(mkc.data.id)"
@@ -46,7 +46,7 @@
             <div class="file-name" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
             @if (mkc.data.isUpdateAvailable) {
               <div class="update">
-              <img [src]="'/assets/images/icons/stars-icon.svg'" alt="Stars Image" />
+              <img [src]="'/assets/images/icons/stars-icon.svg'" alt="Stars" />
                 <span>Update available</span>
               </div>
             }

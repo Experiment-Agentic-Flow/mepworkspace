@@ -16,9 +16,9 @@ export class RouteFolderPopupFooterComponent {
   hideRoutePopup: boolean = false;
 
   constructor(
-    private downloadFilesService: DownloadFilesService,
-    private popupControlService: PopupControlService,
-    private downloadsFacade: Vendorweb3dDownloadFilesFacade
+    private readonly downloadFilesService: DownloadFilesService,
+    private readonly popupControlService: PopupControlService,
+    private readonly downloadsFacade: Vendorweb3dDownloadFilesFacade
   ) {}
 
   close() {

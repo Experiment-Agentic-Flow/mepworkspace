@@ -39,7 +39,7 @@ export class ProductListItemComponent implements OnChanges {
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   descriptionTooltip: boolean = false;
 
-  constructor(private elementRef: ElementRef) {}
+  constructor(private readonly elementRef: ElementRef) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     this.isDisabled = this.selected === false && changes['isMaxSelectionReached']?.currentValue;

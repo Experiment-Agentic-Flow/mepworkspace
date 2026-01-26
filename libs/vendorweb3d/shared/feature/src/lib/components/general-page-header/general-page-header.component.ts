@@ -19,10 +19,10 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   downloadListLength: number;
 
   constructor(
-    private popupControlService: PopupControlService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private router: Router,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly popupControlService: PopupControlService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private readonly router: Router,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {

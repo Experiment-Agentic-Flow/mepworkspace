@@ -26,7 +26,7 @@ export class ProductTileComponent implements OnChanges {
   descriptionTooltip: boolean = false;
   productLineTooltip: boolean = false;
 
-  constructor(private elementRef: ElementRef) {}
+  constructor(private readonly elementRef: ElementRef) {}
 
   ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
     this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;

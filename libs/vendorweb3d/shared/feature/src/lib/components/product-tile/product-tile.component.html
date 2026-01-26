@@ -56,12 +56,12 @@
           <img
             [src]="item.image"
             mepImageFallback="{{ DEFAULT_IMAGE }}"
-            alt="Product Image"
+            alt="Product"
             [ngClass]="{ 'hide-image': !isProductImageLoaded }"
             (load)="isProductImageLoaded = true"
           />
         } @else {
-          <img [src]="DEFAULT_IMAGE" alt="No image available" />
+          <img [src]="DEFAULT_IMAGE" alt="Product not available" />
         }
       </div>
     </div>
@@ -88,12 +88,12 @@
     <div class="footer">
       <div>
         @if (item.isFergusonApproved) {
-          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" />
+          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Ferguson Approved" />
         }
       </div>
       <div class="review">
         <div>Review</div>
-        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="View Product Details" /></div>
       </div>
     </div>
   </div>

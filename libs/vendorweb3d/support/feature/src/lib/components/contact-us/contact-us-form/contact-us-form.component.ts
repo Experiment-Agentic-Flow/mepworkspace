@@ -43,11 +43,11 @@ export class ContactUsFormComponent implements OnInit {
   }
 
   constructor(
-    private formBuilder: FormBuilder,
-    private contactUsService: ContactUsService,
-    private toastService: MepToastService,
-    private location: Location,
-    private challengeService: ChallengeService
+    private readonly formBuilder: FormBuilder,
+    private readonly contactUsService: ContactUsService,
+    private readonly toastService: MepToastService,
+    private readonly location: Location,
+    private readonly challengeService: ChallengeService
   ) {}
 
   ngOnInit() {

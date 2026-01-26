@@ -6,7 +6,7 @@ import { ALLOW_TID_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared
 
 @Injectable({ providedIn: 'root' })
 export class UserAccessLevelFacade {
-  private allowTIDWithoutLicense = inject(ALLOW_TID_USERS_WITHOUT_LICENSE);
+  private readonly allowTIDWithoutLicense = inject(ALLOW_TID_USERS_WITHOUT_LICENSE);
 
   /**
    * User authenticated with Trimble ID but has no license (respects feature flag)
@@ -33,8 +33,8 @@ export class UserAccessLevelFacade {
   }>;
 
   constructor(
-    private authenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade
+    private readonly authenticateFacade: MepAuthenticateFacade,
+    private readonly licenseFacade: LicenseFacade
   ) {
 
     //hasExtendedAccess (authenticated with Trimble ID + license) - using for Full Access

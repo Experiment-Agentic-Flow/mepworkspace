@@ -26,7 +26,7 @@
               <img
                 [src]="mkc.data.image"
                 mepImageFallback="{{ DEFAULT_IMAGE }}"
-                alt="Product Image"
+                alt="Product"
                 class="product-image"
                 [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
                 (load)="setFileImageLoadedState(mkc.data.id)"

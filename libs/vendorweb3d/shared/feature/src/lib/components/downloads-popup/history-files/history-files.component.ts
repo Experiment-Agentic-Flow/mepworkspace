@@ -31,8 +31,8 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private fileDownloadService: DownloadFilesService,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly fileDownloadService: DownloadFilesService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {

@@ -61,13 +61,13 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   };
 
   constructor(
-    private popupService: PopupControlService,
-    private fileDownloadService: DownloadFilesService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private toastControlService: ToastControlService,
-    private guestTermsFacade: Vendorweb3dGuestTermsFacade,
-    private guestTermsService: GuestTermsService,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly popupService: PopupControlService,
+    private readonly fileDownloadService: DownloadFilesService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private readonly toastControlService: ToastControlService,
+    private readonly guestTermsFacade: Vendorweb3dGuestTermsFacade,
+    private readonly guestTermsService: GuestTermsService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {

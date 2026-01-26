@@ -85,7 +85,7 @@
               [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
               (click)="toggleProductsView(productsViewTypes.GridView)"
             >
-              <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
+              <img [src]="'/assets/images/icons/grid-view-icon.svg'" alt="Grid view" />
               <dx-tooltip
                 target="#card-view-icon"
                 showEvent="mouseenter"
@@ -106,7 +106,7 @@
               [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
               (click)="toggleProductsView(productsViewTypes.ListView)"
             >
-              <img [src]="'/assets/images/icons/list-view-icon.svg'" />
+              <img [src]="'/assets/images/icons/list-view-icon.svg'" alt="List view" />
 
               <dx-tooltip
                 target="#list-view-icon"

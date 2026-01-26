@@ -20,10 +20,10 @@ export class LoginOrchestrationStateService extends StateService {
   isAuthenticated$: Observable<boolean>;
 
   constructor(
-    private customerFacade: CustomerFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,
-    private userAccessLevelFacade: UserAccessLevelFacade 
+    private readonly customerFacade: CustomerFacade,
+    private readonly appSettingsFacade: ApplicationSettingsFacade,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade 
   ) {
     super();
     this.customer$ = this.customerFacade.customer$;
