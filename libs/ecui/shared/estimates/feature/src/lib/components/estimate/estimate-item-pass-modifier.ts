@@ -154,7 +154,7 @@ export class EstimateItemPassModifier {
     const takeoffUnit = estimateItem.takeoffUnit ?? '';
 
     const convertedValue = unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);      
-    if (convertedValue) {
+    if (!convertedValue) {
       return { failureReason: CONVERSION_ERROR };
     }
 
