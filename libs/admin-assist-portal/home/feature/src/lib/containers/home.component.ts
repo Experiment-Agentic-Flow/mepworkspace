@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { StateService } from '../application-services/state.service';
-import { CounterTypeEnum, DistributorSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
+import { CounterTypeEnum, DistributorSummary, SummaryCounters, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { PieColorEnum } from '../models/pie-color.enum';
 import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { PieSection } from '../models/pie-section.model';
-import { filter, take } from 'rxjs';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'mep-home',
@@ -15,7 +15,6 @@ import { filter, take } from 'rxjs';
 })
 export class HomeComponent implements OnInit {
   abs = Math.abs;
-  showToast: boolean = false;
   showSkeleton: boolean = false;
   firstName: string = undefined;
   lastUpdate: string = undefined;
@@ -46,8 +45,8 @@ export class HomeComponent implements OnInit {
     this.stateService.getDistributorSummary();
 
     this.stateService.isLoadDistributorSummaryFailure$.subscribe((_) => {
-      this.showToast = true;
       this.showSkeleton = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to load the page data!', 'error'));
     });
 
     this.stateService.distributorSummary$.pipe(filter((summary): summary is DistributorSummary => !!summary)).subscribe((summary) => {

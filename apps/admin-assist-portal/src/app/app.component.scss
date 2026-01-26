@@ -123,6 +123,10 @@ label {
 }
 
 :host ::ng-deep {
+  .modus-wc-toast {
+    z-index: 1;
+  }
+  
   .modus-wc-side-navigation {
     top: 56px;
     position: fixed;

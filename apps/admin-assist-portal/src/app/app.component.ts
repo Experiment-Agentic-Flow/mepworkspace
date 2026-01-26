@@ -7,6 +7,8 @@ import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/user-card.model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
+import { ToastMessageConfig } from './models/toast-message-config.model';
+import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
 
 validateDevExtremeLicense();
 
@@ -18,7 +20,7 @@ validateDevExtremeLicense();
 })
 export class AppComponent implements OnInit {
   title = 'Admin Assist Portal';
-  isBusy: boolean = false;
+  showSpinner: boolean = false;
   showLayout: boolean = false;
   selectedPath: string = undefined;
   expanded: boolean = false;
@@ -27,12 +29,14 @@ export class AppComponent implements OnInit {
   navBarItems = { mainMenu: true, user: false };
   userCard: UserCard = new UserCard();
   copyrightCurrentYear = new Date().getFullYear();
+  toastMessageConfig: ToastMessageConfig = undefined;
 
   constructor(
     private router: Router,
     private cd: ChangeDetectorRef,
     private route: ActivatedRoute,
     private spinnerFacade: SpinnerFacade,
+    private toastMessageFacade: ToastMessageFacade,
     private stateService: LoginOrchestrationStateService
   ) {
     const navigationEnd$ = this.router.events.pipe(
@@ -54,10 +58,16 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.spinnerFacade.showSpinner$.subscribe((show) => {
-      this.isBusy = show;
+    this.spinnerFacade.showSpinner$.subscribe((showSpinner) => {
+      this.showSpinner = showSpinner;
       this.cd.detectChanges();
     });
+
+    this.toastMessageFacade.toastMessage$.pipe(filter(toastMessage => !!toastMessage)).subscribe((toastMessage) => {
+      this.toastMessageConfig = toastMessage;
+      this.cd.detectChanges();
+    });
+
     
     this.stateService.sessionToken$.subscribe((sessionToken) => {
       if (sessionToken) {

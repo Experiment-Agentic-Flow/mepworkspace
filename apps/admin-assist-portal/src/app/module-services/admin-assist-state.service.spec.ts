@@ -12,6 +12,9 @@ import * as env from '../../environments/environment';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
 import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
 import { CompanyDetail } from '../models/responses/company-detail.model';
+import { ToastMessageConfig } from '../models/toast-message-config.model';
+import { SpinnerFacade } from '../+state/spinner/spinner.facade';
+import { ToastMessageFacade } from '../+state/toast-message/toast-message.facade';
 
 describe('AdminAssistStateService', () => {
   let mockDistributorSummary = {
@@ -55,6 +58,13 @@ describe('AdminAssistStateService', () => {
     users: []
   } as CompanyDetail;
 
+  let mockToastMessageConfig = {
+    delay: 5000,
+    position: 'top-right',
+    type: 'success',
+    message: 'Operation completed successfully.'
+  } as ToastMessageConfig;
+
   beforeEach(() => {
     const adminAssistFacadeStub = {
       get companyDetail$() {
@@ -94,9 +104,23 @@ describe('AdminAssistStateService', () => {
       getUserProfile: jest.fn(),
     }
 
+    const spinnerFacadeStub = {
+      get showSpinner$() {
+        return of(true);
+      },
+      showSpinner: jest.fn(),
+      hideSpinner: jest.fn(),
+    };
+
+    const toastMessageFacadeStub = {
+      showToastMessage: jest.fn()
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AdminAssistStateService,
+        { provide: SpinnerFacade, useFactory: () => spinnerFacadeStub },
+        { provide: ToastMessageFacade, useFactory: () => toastMessageFacadeStub },
         { provide: AdminAssistFacade, useFactory: () => adminAssistFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub },
         { provide: LoginOrchestrationFacade, useFactory: () => loginOrchestrationFacadeStub },
@@ -120,7 +144,15 @@ describe('AdminAssistStateService', () => {
     expect(service.sourcingReportsUrl).toBe(env.environment.sourcingReportsUrl);
   });
 
-   it('should provide the companyDetail from facade', () => {
+  it('should provide the spinner value from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.showSpinner$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should provide the companyDetail from facade', () => {
     const subject = TestBed.inject(AdminAssistStateService);
     const emits = [];
     subject.companyDetail$.subscribe((e) => emits.push(e));
@@ -190,7 +222,34 @@ describe('AdminAssistStateService', () => {
     expect(emits[0]).toEqual(action);
   });
 
-   it('should call getUserProfile operation from AdminAssistFacade', () => {
+  it('should call showSpinner operation from SpinnerFacade', () => {
+    const spinnerFacade = TestBed.inject(SpinnerFacade);
+    jest.spyOn(spinnerFacade, 'showSpinner');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.showSpinner();
+    expect(spinnerFacade.showSpinner).toHaveBeenCalled();
+  });
+
+  it('should call hideSpinner operation from SpinnerFacade', () => {
+    const spinnerFacade = TestBed.inject(SpinnerFacade);
+    jest.spyOn(spinnerFacade, 'hideSpinner');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.hideSpinner();
+    expect(spinnerFacade.hideSpinner).toHaveBeenCalled();
+  });
+
+  it('should call showToastMessage operation from ToastMessageFacade', () => {
+    const toastMessageFacade = TestBed.inject(ToastMessageFacade);
+    jest.spyOn(toastMessageFacade, 'showToastMessage');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.showToastMessage(mockToastMessageConfig);
+    expect(toastMessageFacade.showToastMessage).toHaveBeenCalled();
+  });
+
+  it('should call getUserProfile operation from AdminAssistFacade', () => {
     const loginOrchestrationFacade = TestBed.inject(LoginOrchestrationFacade);
     jest.spyOn(loginOrchestrationFacade, 'getUserProfile');
 

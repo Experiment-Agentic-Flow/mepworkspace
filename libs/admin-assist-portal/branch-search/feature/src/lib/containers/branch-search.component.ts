@@ -3,7 +3,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   SearchDistributorBranches, 
   SortDirectionEnum, 
-  TextFilterReferences 
+  TextFilterReferences, 
+  ToastMessageConfig
 } from '@hcworkspace/admin-assist-portal/app';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
@@ -24,7 +25,6 @@ export class BranchSearchComponent implements OnInit {
   @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
   
   searchFormGroup: FormGroup;
-  showToast: boolean = false;
   branchTypes = Object.values(HierarchyLevelEnum);
   statuses = Object.values(StatusEnum);
 
@@ -97,8 +97,8 @@ export class BranchSearchComponent implements OnInit {
       this.stateService.searchDistributorBranches(request);
 
       this.stateService.isSearchDistributorBranchesFailure$.subscribe((_) => {
-        this.showToast = true;
         this.branchSearchGrid.isLoading = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Search failed to return results.', 'error'));
       });
     }
   }
