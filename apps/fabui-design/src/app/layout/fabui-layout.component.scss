@@ -15,6 +15,11 @@
 modus-wc-navbar {
   // Override background to white (navbar uses --modus-wc-color-base-page internally)
   --modus-wc-color-base-page: #ffffff;
+  
+  // Add subtle bottom drop shadow
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 1002; // Above side navigation
 }
 
 // ===== Layout Container (Side Nav + Main Content) =====
@@ -25,7 +30,7 @@ modus-wc-navbar {
   position: relative;
 }
 
-// ===== Side Navigation - Push Layout (not overlay) =====
+// ===== Side Navigation - Desktop/Tablet Push Layout =====
 modus-wc-side-navigation {
   // Make side nav participate in flex layout (push content, not overlay)
   // Override the component's default absolute positioning
@@ -34,14 +39,14 @@ modus-wc-side-navigation {
   flex-shrink: 0;
   height: 100%;
   
-  // Smooth width transition
+  // Smooth width transition for desktop/tablet
   transition: width 0.2s ease-out;
   
   // Collapsed state (default)
   width: 4rem; // 64px standard Modus collapsed width
   
-  // Expanded state
-  &[expanded="true"] {
+  // Expanded state - use class selector for reliability with Angular
+  &.is-expanded {
     width: 256px;
   }
   
@@ -54,6 +59,38 @@ modus-wc-side-navigation {
   // Reduce icon sizes in side nav
   modus-wc-icon {
     font-size: 20px !important;
+  }
+}
+
+// ===== Mobile Side Navigation - Overlay Layout (≤768px) =====
+modus-wc-side-navigation.is-mobile {
+  // Switch to fixed overlay positioning on mobile
+  position: fixed !important;
+  top: 56px; // Below navbar (standard navbar height)
+  left: 0;
+  bottom: 0;
+  height: auto;
+  z-index: 1001; // Above backdrop (1000)
+  
+  // Default: hidden off-screen
+  width: 256px; // Full width when visible
+  transform: translateX(-100%);
+  
+  // Smooth slide animation
+  transition: transform 0.3s ease;
+  
+  // Expanded state: slide into view
+  &.is-expanded {
+    transform: translateX(0);
+    width: 256px;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
+  }
+}
+
+// Main content takes full width on mobile
+@media (max-width: 768px) {
+  .main-content {
+    width: 100%;
   }
 }
 
@@ -100,12 +137,12 @@ modus-wc-side-navigation {
 // ===== Mobile Navigation Backdrop =====
 .mobile-nav-backdrop {
   position: fixed;
-  top: 0;
+  top: 56px; // Below navbar (standard navbar height)
   left: 0;
   right: 0;
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 998; // Below side-navigation (999) but above content
+  z-index: 1000; // Below side-navigation (1001) but above content
   animation: fadeIn 0.3s ease;
 }
 

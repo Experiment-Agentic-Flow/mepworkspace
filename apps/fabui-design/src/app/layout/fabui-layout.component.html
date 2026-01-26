@@ -12,11 +12,14 @@
     </div>
   </modus-wc-navbar>
 
-  <div class="layout-container">
+  <div class="layout-container" [class.mobile-nav-open]="sideNavExpanded() && isMobileView()">
     <!-- Modus 2.0 Side Navigation (push layout, collapse on click outside) -->
     <modus-wc-side-navigation
       [expanded]="sideNavExpanded()"
-      [collapseOnClickOutside]="true"
+      [attr.expanded]="sideNavExpanded() ? '' : null"
+      [collapseOnClickOutside]="!isMobileView()"
+      [class.is-mobile]="isMobileView()"
+      [class.is-expanded]="sideNavExpanded()"
       maxWidth="256px"
       (expandedChange)="onExpandedChange($event)">
       
