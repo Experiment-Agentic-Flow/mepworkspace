@@ -1,12 +1,12 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-assembly-list-item',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent],
   template: `
     <div 
       class="assembly-item"
@@ -25,7 +25,7 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
         <div class="assembly-name">{{ assembly().name }}</div>
         <div class="assembly-meta">
           <span class="part-count">
-            <i class="modus-icons">layers</i>
+            <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
             {{ assembly().itemIds?.length || 0 }} parts
           </span>
           <modus-wc-badge 
@@ -39,36 +39,40 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
       <!-- Quick actions -->
       <div class="assembly-actions">
         <modus-wc-button
-          variant="icon"
+          variant="borderless"
           color="tertiary"
           size="sm"
+          shape="square"
           [attr.title]="assembly().isColorized ? 'Hide color' : 'Show color'"
           (buttonClick)="onColorToggle($event)">
-          <i class="modus-icons">{{ assembly().isColorized ? 'palette' : 'format_color_fill' }}</i>
+          <modus-wc-icon [name]="assembly().isColorized ? 'palette' : 'paint_bucket'" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          variant="icon"
+          variant="borderless"
           color="tertiary"
           size="sm"
+          shape="square"
           title="Highlight in viewer"
           (buttonClick)="onHighlight($event)">
-          <i class="modus-icons">highlight</i>
+          <modus-wc-icon name="cursor" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          variant="icon"
+          variant="borderless"
           color="tertiary"
           size="sm"
+          shape="square"
           title="Isolate in viewer"
           (buttonClick)="onIsolate($event)">
-          <i class="modus-icons">filter_center_focus</i>
+          <modus-wc-icon name="window" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          variant="icon"
+          variant="borderless"
           color="tertiary"
           size="sm"
+          shape="square"
           title="Delete assembly"
           (buttonClick)="onDelete($event)">
-          <i class="modus-icons">delete</i>
+          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
     </div>

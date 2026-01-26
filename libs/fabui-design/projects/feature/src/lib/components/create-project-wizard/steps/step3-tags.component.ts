@@ -58,7 +58,7 @@ export class Step3TagsComponent implements OnInit {
 
   // Methods
   onTagInputChange(event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = event?.target?.value ?? '';
     this.currentTagInput.set(value);
     this.showTagDropdown.set(value.trim().length > 0 && this.filteredTagSuggestions().length > 0);
   }

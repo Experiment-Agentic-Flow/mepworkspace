@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -310,7 +310,6 @@ interface TemplateField {
 @Component({
   selector: 'fabui-settings',
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     FormsModule,

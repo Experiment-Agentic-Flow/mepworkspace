@@ -1994,6 +1994,7 @@ export class FiltersTabComponent {
   
   onFilterPanelChipRemoved(chip: FilterPanelActiveFilterChip): void {
     // Convert FilterPanelActiveFilterChip to our ActiveFilterChip format and handle
+    // Apply immediately without requiring "Apply Filters" button (like Clear All)
     if (chip.sectionId === 'length') {
       // Handle length chip removal - clear the range filter
       this.onClearLengthFilter();
@@ -2004,6 +2005,9 @@ export class FiltersTabComponent {
         selected: false
       });
     }
+    
+    // Emit the change immediately so the filter is applied without pressing "Apply Filters"
+    this.filterChanged.emit({ ...this.pendingFilterState() });
   }
   
   onFilterPanelRangeChange(event: RangeFilterChangeEvent): void {

@@ -1,13 +1,13 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from './assembly-list-item.component';
 
 @Component({
   selector: 'fabui-assembly-list',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, AssemblyListItemComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, AssemblyListItemComponent],
   template: `
     <div class="assembly-list-container">
       <!-- List Header -->
@@ -28,16 +28,17 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
               size="sm"
               title="Show all assemblies"
               (buttonClick)="showAllRequested.emit()">
-              <i class="modus-icons">visibility</i>
+              <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
               Show All
             </modus-wc-button>
             <modus-wc-button
-              variant="outlined"
+              variant="borderless"
               color="secondary"
               size="sm"
+              shape="square"
               title="Colorize all assemblies"
               (buttonClick)="colorizeAllRequested.emit()">
-              <i class="modus-icons">palette</i>
+              <modus-wc-icon name="palette" decorative size="sm"></modus-wc-icon>
             </modus-wc-button>
           }
         </div>
@@ -46,7 +47,7 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
       <!-- Search Bar -->
       @if (assemblies().length > 5) {
         <div class="search-bar">
-          <i class="modus-icons">search</i>
+          <modus-wc-icon name="search" decorative size="sm"></modus-wc-icon>
           <modus-wc-text-input
             [value]="searchTerm()"
             placeholder="Search assemblies..."
@@ -61,13 +62,13 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
         @if (filteredAssemblies().length === 0) {
           @if (assemblies().length === 0) {
             <div class="empty-state">
-              <i class="modus-icons">inventory_2</i>
+              <modus-wc-icon name="package" decorative size="lg"></modus-wc-icon>
               <p>No assemblies created</p>
               <span class="hint">Select elements in the 3D viewer and create an assembly</span>
             </div>
           } @else {
             <div class="empty-state">
-              <i class="modus-icons">search_off</i>
+              <modus-wc-icon name="cancel_circle" decorative size="lg"></modus-wc-icon>
               <p>No results found</p>
               <span class="hint">Try a different search term</span>
             </div>

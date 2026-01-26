@@ -189,42 +189,6 @@
                   }
                 </p>
               </div>
-              
-              <!-- Component System Toggle -->
-              <div class="setting-row" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--modus-wc-color-divider, #e0e1e9);">
-                <div class="setting-info">
-                  <label class="setting-label">UI Component System Preference</label>
-                  <p class="setting-description">Set preference for Modusy (custom Angular) vs Modus 2.0 (official Trimble) components</p>
-                </div>
-                <modus-wc-switch 
-                  [value]="useModus2()"
-                  (switchClick)="onComponentSystemToggle($event)">
-                </modus-wc-switch>
-              </div>
-              
-              <!-- Current Mode Indicator -->
-              <div class="setting-details" style="margin-top: 12px;">
-                @if (useModus2()) {
-                  <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border: 1px solid #4caf50; border-radius: 6px;">
-                    <i class="modus-icons" style="color: #2e7d32;">check_circle</i>
-                    <span style="color: #1b5e20; font-weight: 600;">Modus 2.0 Active</span>
-                    <span style="color: #388e3c; font-size: 12px;">(official Trimble web components)</span>
-                  </div>
-                } @else {
-                  <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 1px solid #2196f3; border-radius: 6px;">
-                    <i class="modus-icons" style="color: #1565c0;">check_circle</i>
-                    <span style="color: #0d47a1; font-weight: 600;">Modusy Active</span>
-                    <span style="color: #1976d2; font-size: 12px;">(custom Angular components)</span>
-                  </div>
-                }
-              </div>
-              
-              <div class="setting-details" style="margin-top: 12px;">
-                <p class="setting-helper-text" style="color: var(--modus-wc-color-warning, #e87722);">
-                  <i class="modus-icons">refresh</i>
-                  <span><strong>Note:</strong> Toggling will reload the page. The component system must be set before the app starts.</span>
-                </p>
-              </div>
             </div>
           </div>
           <div class="settings-actions">
@@ -3282,7 +3246,7 @@
             (valueChange)="onTagFormFieldChange('name', $event.detail)"
             placeholder="Enter tag name"
             [required]="true"
-            [errorText]="tagValidationErrors().name || ''"
+            [feedback]="tagValidationErrors().name ? { level: 'error', message: tagValidationErrors().name } : null"
             size="md">
           </modus-wc-text-input>
         </div>
@@ -3398,7 +3362,7 @@
               [value]="tagModalForm().workshopId || ''"
               (valueChange)="onWorkshopSelectChange($event.detail)"
               [required]="true"
-              [errorText]="tagValidationErrors().workshopId || ''"
+              [feedback]="tagValidationErrors().workshopId ? { level: 'error', message: tagValidationErrors().workshopId } : null"
               size="md"
             ></modus-wc-select>
           </div>
@@ -3413,7 +3377,7 @@
               (valueChange)="onTagFormFieldChange('projectId', $event.detail)"
               placeholder="Enter project ID"
               helperText="Project-scoped tags are for demo purposes"
-              [errorText]="tagValidationErrors().projectId || ''"
+              [feedback]="tagValidationErrors().projectId ? { level: 'error', message: tagValidationErrors().projectId } : null"
               size="md">
             </modus-wc-text-input>
           </div>

@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DomainType, getNextAssemblyColor, ASSEMBLY_COLORS } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyFormData } from '../assembly-form/assembly-form.component';
 
@@ -16,7 +16,7 @@ export interface BatchAssemblyGroup {
 @Component({
   selector: 'fabui-batch-mode',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcIconComponent],
   template: `
     <div class="batch-mode-panel">
       <!-- Header -->
@@ -86,12 +86,13 @@ export interface BatchAssemblyGroup {
                   </div>
                 </div>
                 <modus-wc-button
-                  variant="icon"
+                  variant="borderless"
                   color="tertiary"
                   size="sm"
+                  shape="square"
                   title="Remove group"
                   (buttonClick)="removeGroup(i)">
-                  <i class="modus-icons">close</i>
+                  <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
                 </modus-wc-button>
               </div>
             }
@@ -107,12 +108,12 @@ export interface BatchAssemblyGroup {
               Cancel
             </modus-wc-button>
             <modus-wc-button
-              variant="fill"
+              variant="filled"
               color="primary"
               size="sm"
               [disabled]="!canCreateAll()"
               (buttonClick)="createAllAssemblies()">
-              <i class="modus-icons">check_all</i>
+              <modus-wc-icon name="check" decorative size="sm"></modus-wc-icon>
               Create All ({{ validGroupCount() }})
             </modus-wc-button>
           </div>

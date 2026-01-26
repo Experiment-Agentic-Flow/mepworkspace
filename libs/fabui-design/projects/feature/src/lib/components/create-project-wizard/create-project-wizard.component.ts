@@ -492,6 +492,36 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField('estimatedCompletion', data.estimatedCompletion);
     this.updateProjectField('projectType', data.projectType);
     this.updateProjectField('description', data.description);
+    
+    // Clear validation errors for fields that now have values
+    // This provides immediate feedback as user fills in required fields
+    const errors = { ...this.validationErrors() };
+    let hasChanges = false;
+    
+    if (data.name && data.name.trim().length > 0 && errors['name']) {
+      delete errors['name'];
+      hasChanges = true;
+    }
+    if (data.sequence && data.sequence.trim().length > 0 && errors['sequence']) {
+      delete errors['sequence'];
+      hasChanges = true;
+    }
+    if (data.startDate && data.startDate.trim().length > 0 && errors['startDate']) {
+      delete errors['startDate'];
+      hasChanges = true;
+    }
+    if (data.estimatedCompletion && data.estimatedCompletion.trim().length > 0 && errors['estimatedCompletion']) {
+      delete errors['estimatedCompletion'];
+      hasChanges = true;
+    }
+    if (data.projectType && data.projectType.trim().length > 0 && errors['projectType']) {
+      delete errors['projectType'];
+      hasChanges = true;
+    }
+    
+    if (hasChanges) {
+      this.validationErrors.set(errors);
+    }
   }
 
   onStep2ValidityChange(valid: boolean): void {
@@ -736,43 +766,49 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       // Step 1: Integrations - always valid (no required fields)
       return this.step1Valid();
     } else if (currentStep === 2) {
-      // Step 2: Basics - check form validity and explicitly set errors if invalid
-      const isValid = this.step2Valid();
+      // Step 2: Basics - validate based on newProject() which is the source of truth
+      // Updated via updateProjectField when form values change
+      const project = this.newProject();
+      const errors: Record<string, string> = {};
       
-      if (!isValid) {
-        // Get the latest data from the child component
-        const data = this.step2BasicsData();
-        const errors: Record<string, string> = {};
-        
-        // Check each required field
-        if (!data?.name || data.name.trim().length === 0) {
-          errors['name'] = 'Project name is required';
-        }
-        if (!data?.sequence || data.sequence.trim().length === 0) {
-          errors['sequence'] = 'Sequence is required';
-        }
-        if (!data?.startDate || data.startDate.trim().length === 0) {
-          errors['startDate'] = 'Start date is required';
-        }
-        if (!data?.estimatedCompletion || data.estimatedCompletion.trim().length === 0) {
-          errors['estimatedCompletion'] = 'End date is required';
-        }
-        if (!data?.projectType || data.projectType.trim().length === 0) {
-          errors['projectType'] = 'Project type is required';
-        }
-        
+      // Check each required field against the project data (source of truth)
+      const hasName = project?.name && String(project.name).trim().length > 0;
+      const hasSequence = project?.sequence && String(project.sequence).trim().length > 0;
+      const hasStartDate = project?.startDate && String(project.startDate).trim().length > 0;
+      const hasEndDate = project?.estimatedCompletion && String(project.estimatedCompletion).trim().length > 0;
+      const hasProjectType = project?.projectType && String(project.projectType).trim().length > 0;
+      
+      // Only add errors for fields that are actually missing
+      if (!hasName) {
+        errors['name'] = 'Project name is required';
+      }
+      if (!hasSequence) {
+        errors['sequence'] = 'Sequence is required';
+      }
+      if (!hasStartDate) {
+        errors['startDate'] = 'Start date is required';
+      }
+      if (!hasEndDate) {
+        errors['estimatedCompletion'] = 'End date is required';
+      }
+      if (!hasProjectType) {
+        errors['projectType'] = 'Project type is required';
+      }
+      
+      // If any errors, set them and return false
+      if (Object.keys(errors).length > 0) {
         this.validationErrors.set(errors);
         return false;
       }
       
-      // Form is valid - clear any errors
-      const errors = { ...this.validationErrors() };
-      delete errors['name'];
-      delete errors['sequence'];
-      delete errors['startDate'];
-      delete errors['estimatedCompletion'];
-      delete errors['projectType'];
-      this.validationErrors.set(errors);
+      // All required fields have values - clear errors and return true
+      const currentErrors = { ...this.validationErrors() };
+      delete currentErrors['name'];
+      delete currentErrors['sequence'];
+      delete currentErrors['startDate'];
+      delete currentErrors['estimatedCompletion'];
+      delete currentErrors['projectType'];
+      this.validationErrors.set(currentErrors);
       return true;
     } else if (currentStep === 3) {
       // Step 3: Tags - always valid (no required fields)
@@ -806,13 +842,29 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   // Event handlers for form inputs
+  // Extract value from event - handles both Modusy wrapper and Modus 2.0 event structures
+  private extractEventValue(event: any): string {
+    // Modusy wrapper: event.detail = { value, target: { value } }
+    // Modus 2.0: event.detail = value directly
+    // Native: event.target.value
+    if (event?.detail !== undefined) {
+      // Check if detail is an object with value property (Modusy)
+      if (typeof event.detail === 'object' && event.detail !== null && 'value' in event.detail) {
+        return event.detail.value ?? '';
+      }
+      // Otherwise detail is the value directly (Modus 2.0)
+      return String(event.detail ?? '');
+    }
+    return event?.target?.value ?? '';
+  }
+
   onModusInputChange(field: string, event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? '';
+    const value = this.extractEventValue(event);
     this.updateProjectField(field, value);
   }
 
   onModusSelectChange(field: string, event: any): void {
-    const value = event.detail?.target?.value ?? event.target?.value ?? event.detail;
+    const value = this.extractEventValue(event);
     console.log(`Select change - field: ${field}, value: "${value}"`);
     this.updateProjectField(field, value);
   }

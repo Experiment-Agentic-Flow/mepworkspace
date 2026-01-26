@@ -1,4 +1,4 @@
-import { Component, signal, ViewChild, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 // Standard Modus 2.0 components
@@ -68,7 +68,6 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
 @Component({
   selector: 'fabui-ui-components-demo',
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     ReactiveFormsModule,

@@ -10,7 +10,7 @@
             label="Add Tag"
             placeholder="Type a tag and press Enter"
             [value]="currentTagInput()"
-            (valueChange)="onTagInputChange($event)"
+            (inputChange)="onTagInputChange($event)"
             (keydown.enter)="onTagInputEnter($event)"
             (blur)="onTagInputBlur()">
           </modus-wc-text-input>
