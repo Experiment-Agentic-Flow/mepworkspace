@@ -18,7 +18,6 @@ import {
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   refreshDrawings,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -79,7 +78,6 @@ export class OrchestrationEffects {
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        SchedulesActions.deleteAllSchedules(),
       ])
     )
   );
@@ -185,7 +183,6 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(), 
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          SchedulesActions.deleteAllSchedules(),
         ];
       })
     )

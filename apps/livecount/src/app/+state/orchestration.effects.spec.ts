@@ -20,7 +20,6 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   refreshDrawings,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -229,17 +228,15 @@ describe('OrchestrationEffects', () => {
   describe('selectEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} 
       and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
-      and ${SchedulesActions.deleteAllSchedules}
       actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', {
         a: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }),
       });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectEstimate$).toBeObservable(
-        cold('(abc)', {
+        cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: SchedulesActions.deleteAllSchedules(),
         })
       );
     });
@@ -405,7 +402,6 @@ describe('OrchestrationEffects', () => {
   describe('openJobOnCreateSuccess$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} 
       and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
-      and ${SchedulesActions.deleteAllSchedules}
       actions on ${EstimateActions.createEstimateSuccess} 
       and 
       and update the last opened estimate`, () => {
@@ -415,10 +411,9 @@ describe('OrchestrationEffects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.openJobOnCreateSuccess$).toBeObservable(
-        cold('(abc)', {
+        cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: SchedulesActions.deleteAllSchedules(),
         })
       );
 

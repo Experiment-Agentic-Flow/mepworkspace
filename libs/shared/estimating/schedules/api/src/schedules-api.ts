@@ -15,14 +15,22 @@ export abstract class SchedulesApi {
 
   createAiDesignationsFailed$: Observable<{ correlationId: string, description: string, errorMessage: string }>;
 
+  loadSchedulesSuccess$: Observable<{schedules: AISchedule[]}>;
+
    /**
    * Currently selected thumbnail drawing for Schedules as an Observable.
    */
   aiSelectedDrawing: Signal<Drawing | undefined>;
 
-  aiSchedules: Signal<AISchedule[]>;
+  aiSchedulesPending: Signal<AISchedule[]>;
 
   aiSchedulesCreated: Signal<AISchedule[]>;
+
+  aiSchedules: Signal<AISchedule[]>;
+
+  aiSchedules$: Observable<AISchedule[]>;
+
+  
 
   /**
    * Currently selected thumbnail drawing for Schedules as a signal.
@@ -44,6 +52,6 @@ export abstract class SchedulesApi {
   ): void;
 
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
- 
 
+  abstract loadSchedules(estimateId: string, listCategories: string[]): void;
 }

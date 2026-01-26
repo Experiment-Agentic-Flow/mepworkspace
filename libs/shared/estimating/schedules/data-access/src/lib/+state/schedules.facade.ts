@@ -8,7 +8,10 @@ import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { SchedulesPartialState } from './schedules.reducer';
-import { AiDesignationsOrchestrationRequest, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AiDesignationsOrchestrationRequest, Designation, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import {
+  ContentListManagementCommands,
+} from '@hcworkspace/shared/content/list-management/api';
 
 @Injectable({
   providedIn: 'root',
@@ -20,21 +23,23 @@ export class SchedulesFacade {
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
-  aiSchedules$ = this.store.select(schedulesQuery.getAiSchedules);
+  aiSchedulesPending$ = this.store.select(schedulesQuery.getAiSchedulesPending);
   showAISchedulesPreviewPanel = this.store.selectSignal(schedulesQuery.getShowAISchedulesPreviewPanel);
   aiSelectedDrawing = this.store.selectSignal(schedulesQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
+  aiSchedulesPending = this.store.selectSignal(schedulesQuery.getAiSchedulesPending);
   aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
+  aiSchedules$ = this.store.select(schedulesQuery.getAiSchedules);
   aiSchedulesCreated = this.store.selectSignal(schedulesQuery.getAiSchedulesCreated);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
   currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
-  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsFailed));
-  forceUniqueScheduleNames = this.store.selectSignal(schedulesQuery.getForceUniqueScheduleNames);
+  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsFailed));  
+  loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulessActions.loadSchedulesSuccess));
 
-  getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest, forceUniqueScheduleNames: boolean) {
+  getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(
-      SchedulessActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest, forceUniqueScheduleNames })
+      SchedulessActions.getAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
     );
   }
 
@@ -83,7 +88,7 @@ export class SchedulesFacade {
     estimateId: string,
     listCategories: string,
     schedules: Array<{
-      designations: any[];
+      designations: Designation[];
       contentList: ContentList;
       drawingId: string;
     }>,
@@ -95,5 +100,9 @@ export class SchedulesFacade {
 
   updateScheduleCategory(scheduleId: string, newCategory: ScheduleCategory) {
     this.store.dispatch(SchedulessActions.updateScheduleCategory({ scheduleId, newCategory }));
+  }
+
+  loadSchedules(estimateId: string, listCategories: string[]) {
+    this.store.dispatch(ContentListManagementCommands.loadLists({ categories: listCategories, entityId: estimateId }));
   }
 }
