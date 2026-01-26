@@ -3,7 +3,7 @@
     <div class="container-fluid container-wrapper d-flex">
       <div class="buildable-logo">
         <a routerLink="/homepage">
-          <img src="/assets/images/logos/buildable-logo-sm.svg" />
+          <img src="/assets/images/logos/buildable-logo-sm.svg" alt="Buildable Content" />
         </a>
       </div>
       <ng-content></ng-content>
@@ -13,6 +13,7 @@
       <div class="list-icon" (click)="(hasBasicAccess || hasExtendedAccess) ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"
+          alt="Your Downloads"
           [src]="
             (hasBasicAccess || hasExtendedAccess)
               ? '/assets/images/icons/downloadable-list-icon.svg'
@@ -43,7 +44,7 @@
         </div>
       } @else {
         <div class="sign-in" (click)="login()">
-          <img src="/assets/images/icons/sign-in-icon.svg" />
+          <img src="/assets/images/icons/sign-in-icon.svg" alt="Sign in" />
           Sign in
         </div>
       }

@@ -34,10 +34,10 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   suggestions: string[] = [];
   searchInput$ = new Subject<string>();
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
   ) {}
 
   ngOnInit(): void {

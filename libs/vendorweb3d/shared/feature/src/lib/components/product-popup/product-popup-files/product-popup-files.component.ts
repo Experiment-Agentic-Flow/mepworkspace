@@ -50,7 +50,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  constructor(private downloadFilesFacade: Vendorweb3dDownloadFilesFacade) {}
+  constructor(private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade) {}
 
   ngOnInit(): void {
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {

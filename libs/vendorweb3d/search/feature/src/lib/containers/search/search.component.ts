@@ -15,7 +15,6 @@ import {
 } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
-import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
@@ -34,17 +33,18 @@ import {
   FILTERS_TYPES,
   FiltersState,
   SearchLoadTypes,
+  ProductsViewTypes, Filters, Schedule
 } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DownloadFilesService,
   PopupControlService,
   ToastControlService,
+  QueryParamsService, SearchControlService,
+  ProductTileComponent
 } from '@hcworkspace/vendorweb3d/shared/feature';
 import { UserAccessLevelFacade , Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
-import { ProductTileComponent } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-search',
@@ -102,21 +102,21 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   productSuggestions: string[] = [];
   previousSelectedIndex: Record<number, number> = {};
 
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     public selectionService: ProductSelectionService,
-    private productFacade: Vendorweb3dProductFacade,
-    private searchFacade: Vendorweb3dSearchFacade,
-    private searchService: SearchService,
-    private searchControlService: SearchControlService,
-    private queryParamsService: QueryParamsService,
-    private route: ActivatedRoute,
-    private popupControlService: PopupControlService,
-    private fileDownloadService: DownloadFilesService,
-    private downloadNotificationsService: DownloadNotificationsService,
-    private toastControlService: ToastControlService,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly productFacade: Vendorweb3dProductFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly searchService: SearchService,
+    private readonly searchControlService: SearchControlService,
+    private readonly queryParamsService: QueryParamsService,
+    private readonly route: ActivatedRoute,
+    private readonly popupControlService: PopupControlService,
+    private readonly fileDownloadService: DownloadFilesService,
+    private readonly downloadNotificationsService: DownloadNotificationsService,
+    private readonly toastControlService: ToastControlService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit() {
