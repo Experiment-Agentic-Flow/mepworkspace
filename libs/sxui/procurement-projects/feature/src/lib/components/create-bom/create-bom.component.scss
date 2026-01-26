@@ -14,12 +14,11 @@ b {
 hr {
   width: 542px;
   height: 0px;
-  border: 1px solid $col_gray_neutral_light;
+  border: 1px solid $col_neutral_gray_0;
   flex: none;
   order: 0;
   align-self: stretch;
   flex-grow: 0;
-
 }
 
 .theme-input-label {
@@ -34,7 +33,6 @@ input {
   width: 100%;
 }
 
-
 label {
   height: 15px;
   font-family: $primary-font;
@@ -43,11 +41,10 @@ label {
   font-size: 10px;
   letter-spacing: 0.005em;
 
-  color: #464B52;
-
+  color: #464b52;
 }
 
-.bom-description-input{
+.bom-description-input {
   height: 125px;
   box-sizing: border-box;
   flex-direction: row;
@@ -61,7 +58,7 @@ label {
   resize: none;
 }
 
-#dropzone{
+#dropzone {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -98,39 +95,39 @@ h6 {
   color: #6a6e79;
 }
 
-div{
+div {
   padding: 0px 3px 3px 3px;
 }
 
-#dialog-buttons{
+#dialog-buttons {
   padding-top: 30px;
 }
 
- .cancel-button-container{
+.cancel-button-container {
   padding-right: 10px;
- }
+}
 
- :host ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
+:host ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
   border-radius: 0px;
   border: 1px solid #e0e1e9;
   height: 32px;
-  border-bottom: 1px solid #6A6E79;
-   & input.dx-texteditor-input {
+  border-bottom: 1px solid #6a6e79;
+  & input.dx-texteditor-input {
     border-radius: 0px;
-   }
- }
+  }
+}
 
- #uploadFile {
+#uploadFile {
   display: block;
   margin-left: auto;
   margin-right: auto;
- }
+}
 
-.fx-flex-50{
+.fx-flex-50 {
   @include fx-flex-width(50%);
 }
 
-.fx-flex-100{
+.fx-flex-100 {
   @include fx-flex-width(100%);
 }
 
@@ -214,7 +211,6 @@ div{
   h6 {
     line-height: 130%;
   }
-
 }
 
 @media screen and (max-width: 1024px) {
@@ -261,7 +257,6 @@ div{
   .dx-select-box.dx-texteditor.dx-editor-outlined {
     height: 28px;
   }
-
 }
 
 .mep-spinner-background {

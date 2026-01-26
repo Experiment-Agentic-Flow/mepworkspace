@@ -16,7 +16,7 @@
   }
 
   a {
-    color: $col_white;
+    color: $col_neutral_white;
     display: inline-block;
     height: 40px;
     width: 100%;
@@ -34,7 +34,7 @@
   .menu-active {
     background: $col_blue_light !important;
     border-bottom: 0;
-    border-left: 3px $col_white solid;
+    border-left: 3px $col_neutral_white solid;
     .menu-item-content {
       padding-left: 15px;
     }
@@ -90,7 +90,7 @@
 
   .menu-separator {
     height: 1px;
-    background-color: $col_gray_2;
+    background-color: $col_neutral_gray_2;
   }
 
   .menu-text-children {

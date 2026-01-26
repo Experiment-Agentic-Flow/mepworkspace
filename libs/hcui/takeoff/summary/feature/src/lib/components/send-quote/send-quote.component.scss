@@ -7,7 +7,7 @@
   top: 48px;
   background-color: white;
   height: calc(100% - 64px);
-  border-left: 1px solid $col_gray_1;
+  border-left: 1px solid $col_neutral_gray_1;
   z-index: 1550;
   display: block;
 }
@@ -18,11 +18,11 @@
 
 .field-label {
   font-size: 10px;
-  color: $col_gray_6;
+  color: $col_neutral_gray_6;
 }
 
 .field-input {
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
   outline: none;
   width: 100%;
   height: 32px;
@@ -66,7 +66,7 @@ div.field-label:not(:first-of-type) {
 }
 
 #send-quote-title-edit {
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
   outline: none;
   width: 100%;
   flex-basis: 100%;
@@ -88,17 +88,17 @@ div.field-label:not(:first-of-type) {
 
 .subject-info {
   padding: 8px;
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
 }
 
 .estimator-info {
   padding: 16px;
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
 }
 
 .vendor-info,
 .contacts-selector {
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
   padding: 16px 16px 8px 16px;
 }
 
@@ -108,7 +108,7 @@ div.field-label:not(:first-of-type) {
 }
 
 .single-vendor:not(:first-of-type) {
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
   padding-top: 16px;
 }
 
@@ -125,12 +125,12 @@ div.field-label:not(:first-of-type) {
 
 .delete-vendor i {
   padding-top: 12px;
-  color: $col_gray_6;
+  color: $col_neutral_gray_6;
   cursor: pointer;
 }
 
 .add-vendor {
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
   font-size: 14px;
   padding-top: 8px;
   height: 48px;
@@ -142,7 +142,7 @@ div.field-label:not(:first-of-type) {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed $col_gray_1;
+  border: 1px dashed $col_neutral_gray_1;
   border-radius: 8px;
   color: $col_blue_dark;
   width: 100%;
@@ -152,7 +152,7 @@ div.field-label:not(:first-of-type) {
 }
 
 .add-vendor-button:hover {
-  background-color: $col_blue_pale_2;
+  background-color: $col_blue_pale;
   border-color: $col_blue_dark;
 }
 
@@ -163,21 +163,21 @@ div.field-label:not(:first-of-type) {
 }
 
 .send-options {
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
   padding: 8px 16px;
 }
 
 .selected-items-count {
   border: 1px solid #e3decf;
   border-radius: 2px;
-  background-color: $col_yellow_pale_darkened;
+  background-color: #faf5df;
   height: 48px;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: $col_gray_9;
+  color: #595868;
 }
 
 .num-items {
@@ -202,7 +202,7 @@ div.field-label:not(:first-of-type) {
   padding: 8px;
   height: calc(100% - 31px);
   min-height: 200px;
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
 }
 
 .additional-attachments label {
@@ -213,7 +213,7 @@ div.field-label:not(:first-of-type) {
   font-size: 12px;
   padding: 0px 8px;
   cursor: pointer;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 }
 
 .additional-attachments label i {
@@ -241,7 +241,7 @@ div.field-label:not(:first-of-type) {
 }
 
 .additional-attachments .additional-attachment {
-  background-color: $col_gray_half;
+  background-color: #f9f9fb;
   padding: 0px 8px;
   height: 40px;
   line-height: 38px;
@@ -272,7 +272,7 @@ div.field-label:not(:first-of-type) {
 }
 
 .send-quote-buttons {
-  border-top: 1px solid $col_gray_1;
+  border-top: 1px solid $col_neutral_gray_1;
   padding: 8px;
   display: flex;
   position: absolute;
