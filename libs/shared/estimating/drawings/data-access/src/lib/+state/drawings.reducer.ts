@@ -75,6 +75,7 @@ import {
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -756,7 +757,7 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(scaleChange, (state, action) => {
+  on(scaleChange, DrawingCommands.scaleChangeInProgress,(state, action) => {
     const changes = [
       {
         drawingId: action.drawing.id,
