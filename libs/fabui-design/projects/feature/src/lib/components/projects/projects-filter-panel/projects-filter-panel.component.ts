@@ -1,7 +1,6 @@
 import { Component, signal, output, input, ViewChild, computed, AfterViewInit, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent } from '@hcworkspace/fabui-design/ui-components';
-import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcSidePanelComponent, PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectsFilterPanelContentComponent } from './projects-filter-panel-content/projects-filter-panel-content.component';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterState } from '../projects-filter/projects-filter.component';

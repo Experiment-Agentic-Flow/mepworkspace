@@ -15,13 +15,12 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
       </label>
       
       <modus-wc-select
-        class="project-select"
+        class="project-select full-width"
         size="md"
         [options]="projectOptions()"
         [value]="selectedProjectId()"
         (valueChange)="onProjectChange($event)"
-        [disabled]="loadingProjects()"
-        [fullWidth]="true">
+        [disabled]="loadingProjects()">
       </modus-wc-select>
       
       @if (loadingProjects()) {

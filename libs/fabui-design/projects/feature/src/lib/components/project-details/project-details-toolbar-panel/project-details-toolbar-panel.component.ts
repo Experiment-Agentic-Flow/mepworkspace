@@ -1,7 +1,6 @@
 import { Component, signal, output, input, computed, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
-import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
 

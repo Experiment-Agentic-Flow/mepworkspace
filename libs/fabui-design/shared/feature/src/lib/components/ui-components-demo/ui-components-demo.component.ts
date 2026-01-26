@@ -1,38 +1,50 @@
-import { Component, signal, ViewChild } from '@angular/core';
+import { Component, signal, ViewChild, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+// Standard Modus 2.0 components
 import {
-  ModusWcButtonComponent,
-  ModusWcTextInputComponent,
-  ModusWcSelectComponent,
-  ModusWcSwitchComponent,
-  ModusWcTextareaComponent,
-  ModusWcCheckboxComponent,
-  ModusWcRadioComponent,
-  ModusWcNumberInputComponent,
-  ModusWcDateComponent,
-  ModusWcBadgeComponent,
-  ModusWcProgressComponent,
-  ModusWcAlertComponent,
-  ModusWcIconComponent,
-  ModusWcLoaderComponent,
-  ModusWcSkeletonComponent,
-  ModusWcTabsComponent,
-  ModusWcChipComponent,
-  ModusWcTooltipComponent,
-  ModusWcModalComponent,
-  ModusWcAccordionComponent,
-  ModusWcCollapseComponent,
+  ModusWcButton,
+  ModusWcTextInput,
+  ModusWcSelect,
+  ModusWcSwitch,
+  ModusWcTextarea,
+  ModusWcCheckbox,
+  ModusWcRadio,
+  ModusWcNumberInput,
+  ModusWcDate,
+  ModusWcBadge,
+  ModusWcProgress,
+  ModusWcAlert,
+  ModusWcIcon,
+  ModusWcLoader,
+  ModusWcTabs,
+  ModusWcChip,
+  ModusWcTooltip,
+  ModusWcModal,
+  ModusWcAccordion,
+  ModusWcCollapse,
+  ModusWcSkeleton,
+} from '@trimble-oss/moduswebcomponents-angular';
+
+// Custom panel components (not in Modus 2.0)
+import {
   ModusWcSidePanelComponent,
   ModusWcFloatingToolbarComponent,
   ModusWcDockedPanelContainerComponent,
   SelectOption,
-  Tab,
   FloatingToolbarItem,
   ToolbarPosition,
   ToolbarOrientation,
   DockedPanelPosition,
-} from '@hcworkspace/fabui-design/ui-components';
+} from '../custom-panels';
+
+// Tab type for tabs component
+interface Tab {
+  id: string;
+  label: string;
+  icon?: string;
+  disabled?: boolean;
+}
 
 // Navigation components from Modus Angular wrappers
 import {
@@ -56,37 +68,42 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
 @Component({
   selector: 'fabui-ui-components-demo',
   standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ModusWcButtonComponent,
-    ModusWcTextInputComponent,
-    ModusWcSelectComponent,
-    ModusWcSwitchComponent,
-    ModusWcTextareaComponent,
-    ModusWcCheckboxComponent,
-    ModusWcRadioComponent,
-    ModusWcNumberInputComponent,
-    ModusWcDateComponent,
-    ModusWcBadgeComponent,
-    ModusWcProgressComponent,
-    ModusWcAlertComponent,
-    ModusWcIconComponent,
-    ModusWcLoaderComponent,
-    ModusWcSkeletonComponent,
-    ModusWcTabsComponent,
-    ModusWcChipComponent,
-    ModusWcTooltipComponent,
-    ModusWcModalComponent,
-    ModusWcAccordionComponent,
-    ModusWcCollapseComponent,
+    // Standard Modus 2.0 components
+    ModusWcButton,
+    ModusWcTextInput,
+    ModusWcSelect,
+    ModusWcSwitch,
+    ModusWcTextarea,
+    ModusWcCheckbox,
+    ModusWcRadio,
+    ModusWcNumberInput,
+    ModusWcDate,
+    ModusWcBadge,
+    ModusWcProgress,
+    ModusWcAlert,
+    ModusWcIcon,
+    ModusWcLoader,
+    ModusWcSkeleton,
+    ModusWcTabs,
+    ModusWcChip,
+    ModusWcTooltip,
+    ModusWcModal,
+    ModusWcAccordion,
+    ModusWcCollapse,
+    // Custom panel components
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcDockedPanelContainerComponent,
+    // Navigation components
     ModusWcNavbar,
     ModusWcSideNavigation,
     ModusWcMenu,
     ModusWcMenuItem,
+    // Shared feature components
     FilterPanelComponent,
     MiniSidenavComponent,
     SidePanelHeaderComponent,
@@ -316,7 +333,7 @@ export class UiComponentsDemoComponent {
 
   // Molecule demo state
 
-  @ViewChild('demoModal') demoModal?: ModusWcModalComponent;
+  @ViewChild('demoModal') demoModal?: any; // ModusWcModal web component
 
   // Tabs data
   tabs: Tab[] = [

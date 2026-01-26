@@ -1,9 +1,0 @@
-@if (isModus2Mode) {
-  <ng-content></ng-content>
-} @else {
-  <i 
-    [class]="iconFontClass() + ' ' + sizeClass() + ' ' + customClass()"
-    [style]="sizeStyle()"
-    [attr.aria-hidden]="decorative() ? 'true' : null"
-    [attr.aria-label]="decorative() ? null : (name() || 'Icon')">{{ name() }}</i>
-}

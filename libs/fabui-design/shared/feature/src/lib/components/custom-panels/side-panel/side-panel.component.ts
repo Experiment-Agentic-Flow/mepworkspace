@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, effect, WritableSignal, ElementRef, ViewChild, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SidePanelHeaderComponent, SidePanelHeaderAction } from '../../../../../shared/feature/src/lib/components/side-panel-header/side-panel-header.component';
-import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords, MOBILE_BREAKPOINT } from '../../interfaces/component-interfaces';
+import { SidePanelHeaderComponent, SidePanelHeaderAction } from '../../side-panel-header/side-panel-header.component';
+import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords, MOBILE_BREAKPOINT } from '../component-interfaces';
 
 /**
  * Custom Modus Side Panel Component

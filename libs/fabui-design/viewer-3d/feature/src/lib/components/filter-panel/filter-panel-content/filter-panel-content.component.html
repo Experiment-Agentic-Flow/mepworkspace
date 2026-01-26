@@ -7,7 +7,7 @@
         @for (option of statusOptions; track option.value) {
           <modus-wc-checkbox
             [label]="option.label"
-            [checked]="isSelected(selectedStatus(), option.value)"
+            [value]="isSelected(selectedStatus(), option.value)"
             (checkboxClick)="onStatusChange(option.value, $event.detail.checked)">
           </modus-wc-checkbox>
         }
@@ -21,7 +21,7 @@
         @for (option of priorityOptions; track option.value) {
           <modus-wc-checkbox
             [label]="option.label"
-            [checked]="isSelected(selectedPriority(), option.value)"
+            [value]="isSelected(selectedPriority(), option.value)"
             (checkboxClick)="onPriorityChange(option.value, $event.detail.checked)">
           </modus-wc-checkbox>
         }
@@ -35,7 +35,7 @@
         @for (option of projectTypeOptions; track option.value) {
           <modus-wc-checkbox
             [label]="option.label"
-            [checked]="isSelected(selectedProjectType(), option.value)"
+            [value]="isSelected(selectedProjectType(), option.value)"
             (checkboxClick)="onProjectTypeChange(option.value, $event.detail.checked)">
           </modus-wc-checkbox>
         }
@@ -49,7 +49,7 @@
         @for (option of dueDateOptions; track option.value) {
           <modus-wc-checkbox
             [label]="option.label"
-            [checked]="isSelected(selectedDueDate(), option.value)"
+            [value]="isSelected(selectedDueDate(), option.value)"
             (checkboxClick)="onDueDateChange(option.value, $event.detail.checked)">
           </modus-wc-checkbox>
         }
@@ -64,7 +64,7 @@
           @for (option of generalContractorOptions(); track option.value) {
             <modus-wc-checkbox
               [label]="option.label"
-              [checked]="isSelected(selectedGeneralContractor(), option.value)"
+              [value]="isSelected(selectedGeneralContractor(), option.value)"
               (checkboxClick)="onGeneralContractorChange(option.value, $event.detail.checked)">
             </modus-wc-checkbox>
           }
@@ -80,7 +80,7 @@
           @for (option of projectManagerOptions(); track option.value) {
             <modus-wc-checkbox
               [label]="option.label"
-              [checked]="isSelected(selectedProjectManager(), option.value)"
+              [value]="isSelected(selectedProjectManager(), option.value)"
               (checkboxClick)="onProjectManagerChange(option.value, $event.detail.checked)">
             </modus-wc-checkbox>
           }
@@ -96,7 +96,7 @@
           @for (option of shopForemanOptions(); track option.value) {
             <modus-wc-checkbox
               [label]="option.label"
-              [checked]="isSelected(selectedShopForeman(), option.value)"
+              [value]="isSelected(selectedShopForeman(), option.value)"
               (checkboxClick)="onShopForemanChange(option.value, $event.detail.checked)">
             </modus-wc-checkbox>
           }
@@ -112,7 +112,7 @@
           @for (option of siteSuperintendentOptions(); track option.value) {
             <modus-wc-checkbox
               [label]="option.label"
-              [checked]="isSelected(selectedSiteSuperintendent(), option.value)"
+              [value]="isSelected(selectedSiteSuperintendent(), option.value)"
               (checkboxClick)="onSiteSuperintendentChange(option.value, $event.detail.checked)">
             </modus-wc-checkbox>
           }

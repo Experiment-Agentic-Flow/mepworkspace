@@ -3,8 +3,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
-import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 

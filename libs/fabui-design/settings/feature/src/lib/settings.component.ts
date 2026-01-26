@@ -1,9 +1,9 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem } from '@hcworkspace/fabui-design/shared/feature';
-import { ThemeService, ThemePreference, ComponentSystemService } from '@hcworkspace/fabui-design/shared/util';
+import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 type SettingsSection = 
@@ -310,6 +310,7 @@ interface TemplateField {
 @Component({
   selector: 'fabui-settings',
   standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     FormsModule,
@@ -337,7 +338,6 @@ export class SettingsComponent {
   // Inject services
   private themeService = inject(ThemeService);
   private dataAccessFacade = inject(DataAccessFacade);
-  private componentSystemService = inject(ComponentSystemService);
   
   constructor() {
     // Initialize theme from service
@@ -355,8 +355,8 @@ export class SettingsComponent {
       this.dataAccessFacade.setMockDataMode(true);
     }
     
-    // Initialize component system toggle from service
-    this.useModus2.set(this.componentSystemService.isModus2());
+    // Component system is now fixed to Modus 2.0 (modusy components removed)
+    this.useModus2.set(true);
   }
   
   // Expose enums to template
@@ -1695,27 +1695,10 @@ export class SettingsComponent {
   }
 
   onComponentSystemToggle(event: any): void {
-    // Prevent any default behavior
+    // Component system toggle is no longer available - Modus 2.0 is now the only option
+    // The modusy components have been archived to feature/FAB-design-modusy-backup branch
     event?.preventDefault?.();
-    event?.stopPropagation?.();
-    
-    // Toggle the current value (more reliable than reading from event)
-    const currentValue = this.useModus2();
-    const newValue = !currentValue;
-    
-    this.useModus2.set(newValue);
-    
-    // Write directly to localStorage SYNCHRONOUSLY before reload
-    const newSystem = newValue ? 'modus2' : 'modusy';
-    localStorage.setItem('fabui-design-component-system', newSystem);
-    
-    // Also update the service for consistency
-    this.componentSystemService.setComponentSystem(newSystem);
-    
-    // Delay to ensure localStorage write completes before reload
-    setTimeout(() => {
-      window.location.reload();
-    }, 300);
+    console.log('Component system toggle disabled - using Modus 2.0 only');
   }
 
   onFullNameChange(event: any): void {

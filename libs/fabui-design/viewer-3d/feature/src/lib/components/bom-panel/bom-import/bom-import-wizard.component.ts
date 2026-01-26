@@ -230,16 +230,16 @@ export class BomImportWizardComponent implements AfterViewInit {
   }
 
   private showModal(): void {
-    const modal = this.modalElement?.nativeElement;
-    if (modal && modal instanceof ModusWcModalComponent) {
+    const modal = this.modalElement?.nativeElement as any;
+    if (modal?.showModal) {
       modal.showModal();
     }
   }
 
   private closeModal(): void {
-    const modal = this.modalElement?.nativeElement;
-    if (modal && modal instanceof ModusWcModalComponent) {
-      modal.closeModal();
+    const modal = this.modalElement?.nativeElement as any;
+    if (modal?.close) {
+      modal.close();
     }
   }
 }

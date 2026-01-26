@@ -9,7 +9,7 @@
         placeholder="Search by part #, name, material..."
         [value]="searchTerm()"
         (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
-        [includeSearchIcon]="true"
+        [includeSearch]="true"
         size="sm">
       </modus-wc-text-input>
       
@@ -47,15 +47,14 @@
           (mouseleave)="onLinkTo3DMouseLeave()">
           <modus-wc-tooltip 
             #linkTo3DTooltip
-            text="Link the selection to the 3d object selection"
-            variant="toolbar"
+            content="Link the selection to the 3d object selection"
             position="right"
-            [disabled]="true">
+            [forceOpen]="linkTo3DTooltipVisible()">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <label class="option-label">Link to 3D</label>
               <modus-wc-switch
                 size="sm"
-                [checked]="autoSelectEnabled"
+                [value]="autoSelectEnabled"
                 (switchClick)="onAutoSelectToggle($event)">
               </modus-wc-switch>
             </div>
@@ -571,7 +570,7 @@
       <div *dxTemplate="let cell of 'selectionCheckboxTemplate'" class="selection-checkbox-cell" (click)="$event.stopPropagation()">
         <modus-wc-checkbox
           size="small"
-          [checked]="isRowSelected(cell.key)"
+          [value]="isRowSelected(cell.key)"
           (checkboxClick)="onSelectionCheckboxClick(cell, $event)">
         </modus-wc-checkbox>
       </div>
@@ -580,7 +579,7 @@
       <div *dxTemplate="let cell of 'selectionHeaderTemplate'" class="selection-header-cell" (click)="$event.stopPropagation()">
         <modus-wc-checkbox
           size="small"
-          [checked]="isAllSelected()"
+          [value]="isAllSelected()"
           [indeterminate]="isIndeterminate()"
           (checkboxClick)="onSelectAllClick($event)">
         </modus-wc-checkbox>

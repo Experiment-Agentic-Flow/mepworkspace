@@ -9,6 +9,7 @@ import {
   ViewChild,
   computed,
   signal,
+  CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -42,6 +43,7 @@ interface SelectOption {
 @Component({
   selector: 'fabui-projects',
   standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     ModalComponent,

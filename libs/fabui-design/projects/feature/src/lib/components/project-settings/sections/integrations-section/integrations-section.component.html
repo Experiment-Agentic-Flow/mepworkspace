@@ -7,7 +7,7 @@
     </div>
     <div class="integration-toggle">
       <modus-wc-switch
-        [checked]="true"
+        [value]="true"
         [disabled]="true"
         aria-label="Trimble Connect integration (always enabled)">
       </modus-wc-switch>
@@ -78,7 +78,7 @@
     </div>
     <div class="integration-toggle">
       <modus-wc-switch
-        [checked]="integrationData().projectSightLinked || showProjectSightConnectOptions()"
+        [value]="integrationData().projectSightLinked || showProjectSightConnectOptions()"
         [disabled]="showProjectSightDisconnectWarning()"
         (switchClick)="onProjectSightToggle($event)"
         aria-label="ProjectSight integration">
@@ -155,7 +155,7 @@
             type="radio"
             name="projectSightConnectionMode"
             value="create"
-            [checked]="projectSightConnectionMode() === 'create'"
+            [value]="projectSightConnectionMode() === 'create'"
             (change)="projectSightModeChange.emit('create')" />
           Create new ProjectSight project
         </label>
@@ -164,7 +164,7 @@
             type="radio"
             name="projectSightConnectionMode"
             value="link"
-            [checked]="projectSightConnectionMode() === 'link'"
+            [value]="projectSightConnectionMode() === 'link'"
             (change)="projectSightModeChange.emit('link')" />
           Link to existing ProjectSight project
         </label>

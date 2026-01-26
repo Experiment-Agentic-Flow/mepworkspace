@@ -1,7 +1,6 @@
 import { Component, signal, output, input, ViewChild, computed, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcSidePanelComponent, PanelMode } from '@hcworkspace/fabui-design/ui-components';
-import { PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcSidePanelComponent, PanelMode, PanelPosition, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
 import { FilterPanelContentComponent } from './filter-panel-content/filter-panel-content.component';
 
 /**

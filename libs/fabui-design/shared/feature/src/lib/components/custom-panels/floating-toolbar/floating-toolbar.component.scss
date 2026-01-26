@@ -1,5 +1,5 @@
-@use '../../styles/variables' as *;
-@use '../../styles/dark-mode' as *;
+// Variables and dark-mode styles are handled via CSS custom properties
+// Original imports removed during migration to shared/feature
 
 .floating-toolbar {
   display: flex;

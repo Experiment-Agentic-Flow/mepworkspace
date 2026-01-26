@@ -123,7 +123,7 @@
                     <label class="dropdown-checkbox-item">
                       <input 
                         type="checkbox" 
-                        [checked]="isFileTypeSelected(option.value)"
+                        [value]="isFileTypeSelected(option.value)"
                         (change)="toggleFileType(option.value)"
                       />
                       <span class="checkbox-label">{{ option.label }}</span>

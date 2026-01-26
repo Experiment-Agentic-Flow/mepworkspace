@@ -144,7 +144,7 @@
       <modus-wc-text-input
         label="Search"
         placeholder="Search..."
-        [includeSearchIcon]="true"
+        [includeSearch]="true"
         size="md">
       </modus-wc-text-input>
     </div>
@@ -253,7 +253,7 @@
     <h2>Switch Toggle</h2>
     <div class="demo-group">
       <modus-wc-switch
-        [checked]="switchChecked()"
+        [value]="switchChecked()"
         (switchClick)="onSwitchChange($event)"
         label="Notifications: {{ switchChecked() ? 'On' : 'Off' }}"
         ariaLabel="Enable notifications">
@@ -262,7 +262,7 @@
 
     <div class="demo-group">
       <modus-wc-switch
-        [checked]="standaloneSwitch()"
+        [value]="standaloneSwitch()"
         (switchClick)="onStandaloneSwitchChange($event)"
         label="Standalone: {{ standaloneSwitch() ? 'On' : 'Off' }}"
         ariaLabel="Standalone switch">
@@ -271,7 +271,7 @@
 
     <div class="demo-group">
       <modus-wc-switch
-        [checked]="true"
+        [value]="true"
         [disabled]="true"
         label="Disabled (checked)"
         ariaLabel="Disabled switch">
@@ -323,7 +323,7 @@
     <div class="demo-group">
       <modus-wc-checkbox
         label="I agree to the terms and conditions"
-        [checked]="checkboxChecked()"
+        [value]="checkboxChecked()"
         (checkboxClick)="onCheckboxChange($event)"
         size="md">
       </modus-wc-checkbox>
@@ -332,7 +332,7 @@
     <div class="demo-group">
       <modus-wc-checkbox
         label="Select all"
-        [checked]="checkboxChecked()"
+        [value]="checkboxChecked()"
         [indeterminate]="checkboxIndeterminate()"
         (checkboxClick)="onCheckboxChange($event)"
         size="md">
@@ -342,7 +342,7 @@
     <div class="demo-group">
       <modus-wc-checkbox
         label="Disabled checkbox"
-        [checked]="true"
+        [value]="true"
         [disabled]="true"
         size="md">
       </modus-wc-checkbox>
@@ -358,7 +358,7 @@
         name="demo-radio"
         value="option1"
         label="Option 1"
-        [checked]="radioValue() === 'option1'"
+        [value]="radioValue() === 'option1'"
         (radioClick)="onRadioChange($event)"
         size="md">
       </modus-wc-radio>
@@ -369,7 +369,7 @@
         name="demo-radio"
         value="option2"
         label="Option 2"
-        [checked]="radioValue() === 'option2'"
+        [value]="radioValue() === 'option2'"
         (radioClick)="onRadioChange($event)"
         size="md">
       </modus-wc-radio>
@@ -380,7 +380,7 @@
         name="demo-radio"
         value="option3"
         label="Option 3"
-        [checked]="radioValue() === 'option3'"
+        [value]="radioValue() === 'option3'"
         (radioClick)="onRadioChange($event)"
         size="md">
       </modus-wc-radio>
@@ -391,7 +391,7 @@
         name="demo-radio-disabled"
         value="disabled"
         label="Disabled option"
-        [checked]="false"
+        [value]="false"
         [disabled]="true"
         size="md">
       </modus-wc-radio>
@@ -1336,7 +1336,7 @@
                 }
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                   <modus-wc-switch
-                    [checked]="sidePanelAllowDetach()"
+                    [value]="sidePanelAllowDetach()"
                     (switchClick)="sidePanelAllowDetach.set(!sidePanelAllowDetach())"
                     ariaLabel="Enable detach functionality">
                   </modus-wc-switch>
@@ -1468,25 +1468,25 @@
               </div>
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                 <modus-wc-switch
-                  [checked]="floatingToolbarCompact()"
+                  [value]="floatingToolbarCompact()"
                   (switchClick)="floatingToolbarCompact.set(!floatingToolbarCompact())"
                   label="Compact Mode"
                   ariaLabel="Toggle compact mode">
                 </modus-wc-switch>
                 <modus-wc-switch
-                  [checked]="floatingToolbarShowLabels()"
+                  [value]="floatingToolbarShowLabels()"
                   (switchClick)="floatingToolbarShowLabels.set(!floatingToolbarShowLabels())"
                   label="Show Labels"
                   ariaLabel="Toggle show labels">
                 </modus-wc-switch>
                 <modus-wc-switch
-                  [checked]="floatingToolbarDraggable()"
+                  [value]="floatingToolbarDraggable()"
                   (switchClick)="floatingToolbarDraggable.set(!floatingToolbarDraggable())"
                   label="Draggable"
                   ariaLabel="Toggle draggable">
                 </modus-wc-switch>
                 <modus-wc-switch
-                  [checked]="floatingToolbarDocked()"
+                  [value]="floatingToolbarDocked()"
                   (switchClick)="floatingToolbarDocked.set(!floatingToolbarDocked())"
                   label="Docked"
                   ariaLabel="Toggle docked mode">
