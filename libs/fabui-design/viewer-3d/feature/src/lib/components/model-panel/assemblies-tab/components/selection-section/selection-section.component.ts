@@ -113,7 +113,7 @@ export interface SelectedElement {
                 @for (element of elements(); track element.id) {
                   <div class="element-item" [class.checked]="element.checked">
                     <modus-wc-checkbox
-                      [checked]="element.checked"
+                      [value]="element.checked"
                       (checkboxClick)="onElementToggle(element)">
                     </modus-wc-checkbox>
                     <div class="element-info">

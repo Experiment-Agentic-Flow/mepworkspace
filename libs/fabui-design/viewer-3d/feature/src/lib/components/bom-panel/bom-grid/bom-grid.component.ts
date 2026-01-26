@@ -28,7 +28,6 @@ import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access
 })
 export class BomGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
-  @ViewChild('linkTo3DTooltip', { static: false }) linkTo3DTooltip?: ModusWcTooltipComponent;
   
   // Inputs
   @Input() set items(value: BOMItem[]) {
@@ -604,13 +603,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     // Show hover explanation after 2 seconds (2000ms) - similar to toolbar
     this.linkTo3DTooltipTimeout = setTimeout(() => {
       this.linkTo3DTooltipVisible.set(true);
-      // Enable and manually show the tooltip after delay
-      if (this.linkTo3DTooltip) {
-        // Use setTimeout to ensure the tooltip component has processed the disabled change
-        setTimeout(() => {
-          this.linkTo3DTooltip!.manualShow();
-        }, 0);
-      }
     }, 2000);
   }
   
@@ -621,10 +613,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.linkTo3DTooltipTimeout = null;
     }
     this.linkTo3DTooltipVisible.set(false);
-    // Manually hide the tooltip
-    if (this.linkTo3DTooltip) {
-      this.linkTo3DTooltip.manualHide();
-    }
   }
   
   ngOnDestroy(): void {

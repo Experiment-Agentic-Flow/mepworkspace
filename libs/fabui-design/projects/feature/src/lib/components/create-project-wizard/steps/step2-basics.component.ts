@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, DestroyRef, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, DestroyRef, computed, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +27,7 @@ interface SavedContact {
 @Component({
   selector: 'fabui-wizard-step2-basics',
   standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     ReactiveFormsModule,

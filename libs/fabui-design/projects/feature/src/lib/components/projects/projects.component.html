@@ -622,7 +622,7 @@
                           name="projectSightMode"
                           value="create"
                           [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [checked]="newProject().projectSightMode === 'create'"
+                          [value]="newProject().projectSightMode === 'create'"
                           (change)="onSelectChange('projectSightMode', $event)"
                         />
                         Create new Project Sight project
@@ -633,7 +633,7 @@
                           name="projectSightMode"
                           value="link"
                           [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [checked]="newProject().projectSightMode === 'link'"
+                          [value]="newProject().projectSightMode === 'link'"
                           (change)="onSelectChange('projectSightMode', $event)"
                         />
                         Link to existing Project Sight project
@@ -682,7 +682,7 @@
                           name="trimbleConnectMode"
                           value="create"
                           [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [checked]="newProject().trimbleConnectMode === 'create'"
+                          [value]="newProject().trimbleConnectMode === 'create'"
                           (change)="onSelectChange('trimbleConnectMode', $event)"
                         />
                         Create new Trimble Connect project
@@ -693,7 +693,7 @@
                           name="trimbleConnectMode"
                           value="link"
                           [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [checked]="newProject().trimbleConnectMode === 'link'"
+                          [value]="newProject().trimbleConnectMode === 'link'"
                           (change)="onSelectChange('trimbleConnectMode', $event)"
                         />
                         Link to existing Trimble Connect project
@@ -717,7 +717,7 @@
                   <modus-wc-checkbox
                     label="Automatically sync user access"
                     size="sm"
-                    [checked]="newProject().autoSyncAccess"
+                    [value]="newProject().autoSyncAccess"
                     (checkboxClick)="onModusCheckboxChange('autoSyncAccess', $event)">
                   </modus-wc-checkbox>
                 </div>

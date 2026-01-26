@@ -12,7 +12,7 @@
         </div>
         <div class="integration-toggle">
           <modus-wc-switch
-            [checked]="true"
+            [value]="true"
             [disabled]="true"
             aria-label="Trimble Connect integration (always enabled)">
           </modus-wc-switch>
@@ -26,7 +26,7 @@
               type="radio"
               name="trimbleConnectMode"
               value="create"
-              [checked]="form.get('trimbleConnectMode')?.value === 'create'"
+              [value]="form.get('trimbleConnectMode')?.value === 'create'"
               (change)="onTrimbleConnectModeChange($event)"
             />
             <span class="radio-label-text">Create new Trimble Connect project</span>
@@ -36,7 +36,7 @@
               type="radio"
               name="trimbleConnectMode"
               value="link"
-              [checked]="form.get('trimbleConnectMode')?.value === 'link'"
+              [value]="form.get('trimbleConnectMode')?.value === 'link'"
               (change)="onTrimbleConnectModeChange($event)"
             />
             <span class="radio-label-text">Link to existing Trimble Connect project</span>
@@ -72,7 +72,7 @@
         </div>
         <div class="integration-toggle">
           <modus-wc-switch
-            [checked]="form.get('projectSightActive')?.value ?? false"
+            [value]="form.get('projectSightActive')?.value ?? false"
             [disabled]="isProjectSightDisabled()"
             (switchClick)="onProjectSightToggle($event)"
             aria-label="ProjectSight integration">
@@ -89,7 +89,7 @@
                 name="projectSightMode"
                 value="create"
                 [disabled]="isProjectSightDisabled()"
-                [checked]="form.get('projectSightMode')?.value === 'create'"
+                [value]="form.get('projectSightMode')?.value === 'create'"
                 (change)="onProjectSightModeChange($event)"
               />
               <span class="radio-label-text">Create new ProjectSight project</span>
@@ -100,7 +100,7 @@
                 name="projectSightMode"
                 value="link"
                 [disabled]="isProjectSightDisabled()"
-                [checked]="form.get('projectSightMode')?.value === 'link'"
+                [value]="form.get('projectSightMode')?.value === 'link'"
                 (change)="onProjectSightModeChange($event)"
               />
               <span class="radio-label-text">Link to existing ProjectSight project</span>

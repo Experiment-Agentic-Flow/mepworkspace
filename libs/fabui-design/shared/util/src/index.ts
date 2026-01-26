@@ -1,4 +1,4 @@
 export * from './lib/pipes/modus-wc-date.pipe';
 export * from './lib/helpers/format-helpers';
 export * from './lib/services/theme.service';
-export * from './lib/services/component-system.service';
+// ComponentSystemService removed - Modus 2.0 is now the only component system

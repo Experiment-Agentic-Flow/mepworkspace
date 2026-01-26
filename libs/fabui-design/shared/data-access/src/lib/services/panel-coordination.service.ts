@@ -1,5 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { PanelPosition } from '@hcworkspace/fabui-design/ui-components';
+import { PanelPosition } from '@hcworkspace/fabui-design/shared/feature';
 
 /**
  * Panel Coordination Service

@@ -23,7 +23,7 @@ export interface BatchAssemblyGroup {
       <div class="batch-header">
         <div class="header-left">
           <modus-wc-checkbox
-            [checked]="batchModeEnabled()"
+            [value]="batchModeEnabled()"
             (checkboxClick)="toggleBatchMode()">
           </modus-wc-checkbox>
           <span class="header-title">Batch Mode</span>

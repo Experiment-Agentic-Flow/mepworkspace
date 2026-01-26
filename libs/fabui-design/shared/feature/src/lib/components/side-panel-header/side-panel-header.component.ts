@@ -1,8 +1,10 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { PanelPosition } from '../custom-panels';
 
-export type PanelPosition = 'top' | 'bottom' | 'left' | 'right';
+// Re-export for backward compatibility
+export type { PanelPosition };
 
 export interface SidePanelHeaderAction {
   icon: string;

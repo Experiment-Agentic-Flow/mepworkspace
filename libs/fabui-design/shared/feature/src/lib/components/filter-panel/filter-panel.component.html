@@ -28,7 +28,7 @@
         [placeholder]="currentConfig().mainSearchPlaceholder || 'Search filters...'"
         [value]="mainSearchTerm()"
         (valueChange)="onMainSearchChange($event.detail?.value ?? $event.detail ?? '')"
-        [includeSearchIcon]="true"
+        [includeSearch]="true"
         size="md">
       </modus-wc-text-input>
     </div>

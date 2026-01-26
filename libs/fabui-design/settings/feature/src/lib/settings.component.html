@@ -151,7 +151,7 @@
                   <p class="setting-description">Automatically save changes as you work</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="autoSave"
+                  [value]="autoSave"
                   (switchClick)="onAutoSaveChange($event)">
                 </modus-wc-switch>
               </div>
@@ -175,7 +175,7 @@
                   <p class="setting-description">Toggle between mock data and database data for projects demo page</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="useMockData()"
+                  [value]="useMockData()"
                   (switchClick)="onMockDataToggle($event)">
                 </modus-wc-switch>
               </div>
@@ -197,7 +197,7 @@
                   <p class="setting-description">Set preference for Modusy (custom Angular) vs Modus 2.0 (official Trimble) components</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="useModus2()"
+                  [value]="useModus2()"
                   (switchClick)="onComponentSystemToggle($event)">
                 </modus-wc-switch>
               </div>
@@ -255,7 +255,7 @@
                   <p class="notification-description">Receive updates and alerts via email</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="emailNotifications"
+                  [value]="emailNotifications"
                   (switchClick)="onEmailNotificationsChange($event)">
                 </modus-wc-switch>
               </div>
@@ -265,7 +265,7 @@
                   <p class="notification-description">Receive browser push notifications</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="pushNotifications"
+                  [value]="pushNotifications"
                   (switchClick)="onPushNotificationsChange($event)">
                 </modus-wc-switch>
               </div>
@@ -275,7 +275,7 @@
                   <p class="notification-description">Get a weekly summary of activity</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="weeklyDigest"
+                  [value]="weeklyDigest"
                   (switchClick)="onWeeklyDigestChange($event)">
                 </modus-wc-switch>
               </div>
@@ -605,7 +605,7 @@
                   (valueChange)="onTeamSearchChange($event)"
                   placeholder="Search by name or email..."
                   size="md"
-                  [includeSearchIcon]="true">
+                  [includeSearch]="true">
                 </modus-wc-text-input>
               </div>
 
@@ -885,7 +885,7 @@
                   <p class="notification-description">Activate workflow management for projects</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="workflowsEnabled"
+                  [value]="workflowsEnabled"
                   (switchClick)="onWorkflowsEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -896,7 +896,7 @@
                   <p class="notification-description">Automatically assign tasks based on role and availability</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="autoAssignTasks"
+                  [value]="autoAssignTasks"
                   (switchClick)="onAutoAssignTasksChange($event)">
                 </modus-wc-switch>
               </div>
@@ -907,7 +907,7 @@
                   <p class="notification-description">Require manager approval for stage transitions</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="requireApprovals"
+                  [value]="requireApprovals"
                   (switchClick)="onRequireApprovalsChange($event)">
                 </modus-wc-switch>
               </div>
@@ -945,7 +945,7 @@
                 (valueChange)="onUserSearchChange($event)"
                 placeholder="Search users by name, email, or role..."
                 size="md"
-                [includeSearchIcon]="true">
+                [includeSearch]="true">
               </modus-wc-text-input>
             </div>
 
@@ -1038,7 +1038,7 @@
                 (valueChange)="onRoleSearchChange($event)"
                 placeholder="Search roles..."
                 size="md"
-                [includeSearchIcon]="true">
+                [includeSearch]="true">
               </modus-wc-text-input>
             </div>
 
@@ -2730,7 +2730,7 @@
                   (valueChange)="onTemplateSearchChange($event)"
                   placeholder="Search templates..."
                   size="md"
-                  [includeSearchIcon]="true">
+                  [includeSearch]="true">
                 </modus-wc-text-input>
               </div>
 
@@ -2875,7 +2875,7 @@
                   <p class="notification-description">Enable two-way sync with AutoCAD drawings</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="autocadEnabled"
+                  [value]="autocadEnabled"
                   (switchClick)="onAutocadEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -2900,7 +2900,7 @@
                   <p class="notification-description">Connect with Revit BIM models</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="revitEnabled"
+                  [value]="revitEnabled"
                   (switchClick)="onRevitEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -2925,7 +2925,7 @@
                   <p class="notification-description">Sync with Tekla structural models</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="teklaEnabled"
+                  [value]="teklaEnabled"
                   (switchClick)="onTeklaEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -2964,7 +2964,7 @@
                   <p class="notification-description">Sync projects with Trimble Connect cloud</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="trimbleConnectEnabled"
+                  [value]="trimbleConnectEnabled"
                   (switchClick)="onTrimbleConnectEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -2986,7 +2986,7 @@
                     <p class="notification-description">Automatically sync changes to Trimble Connect</p>
                   </div>
                   <modus-wc-switch 
-                    [checked]="trimbleConnectAutoSync"
+                    [value]="trimbleConnectAutoSync"
                     (switchClick)="onTrimbleConnectAutoSyncChange($event)">
                   </modus-wc-switch>
                 </div>
@@ -3012,7 +3012,7 @@
                   <p class="notification-description">Connect with ProjectSight platform</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="projectsightEnabled"
+                  [value]="projectsightEnabled"
                   (switchClick)="onProjectsightEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -3158,7 +3158,7 @@
                   <p class="notification-description">Automatically backup system data on a regular schedule</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="autoBackupEnabled"
+                  [value]="autoBackupEnabled"
                   (switchClick)="onAutoBackupEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -3227,7 +3227,7 @@
                   <p class="notification-description">Enable advanced disaster recovery procedures and off-site replication</p>
                 </div>
                 <modus-wc-switch 
-                  [checked]="disasterRecoveryEnabled"
+                  [value]="disasterRecoveryEnabled"
                   (switchClick)="onDisasterRecoveryEnabledChange($event)">
                 </modus-wc-switch>
               </div>
@@ -3352,7 +3352,7 @@
                 type="radio" 
                 name="scope" 
                 value="global"
-                [checked]="tagModalForm().scope === 'global'"
+                [value]="tagModalForm().scope === 'global'"
                 (change)="onTagFormFieldChange('scope', 'global')">
               <span class="radio-label">
                 <strong>Global</strong>
@@ -3365,7 +3365,7 @@
                 type="radio" 
                 name="scope" 
                 value="workshop"
-                [checked]="tagModalForm().scope === 'workshop'"
+                [value]="tagModalForm().scope === 'workshop'"
                 (change)="onTagFormFieldChange('scope', 'workshop')">
               <span class="radio-label">
                 <strong>Workshop</strong>
@@ -3378,7 +3378,7 @@
                 type="radio" 
                 name="scope" 
                 value="project"
-                [checked]="tagModalForm().scope === 'project'"
+                [value]="tagModalForm().scope === 'project'"
                 (change)="onTagFormFieldChange('scope', 'project')">
               <span class="radio-label">
                 <strong>Project</strong>
