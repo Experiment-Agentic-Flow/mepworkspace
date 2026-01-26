@@ -1,18 +1,14 @@
-<ng-template #contentTpl><ng-content></ng-content></ng-template>
-
-@if (isModus2Mode) {
-  <!-- Modus 2.0 mode: pass content through to web component slot -->
-  <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
-} @else {
-  <!-- Modusy mode: render our custom implementation -->
-  <div [class]="tooltipClasses()">
-    <div #tooltipTrigger class="modus-tooltip-trigger">
-      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
-    </div>
-    @if (isVisible() && text()) {
-      <div #tooltipContent [class]="getTooltipContentClasses()" role="tooltip">
-        {{ text() }}
-      </div>
-    }
+<!-- 
+  Modusy mode: render our own tooltip implementation (hidden when in Modus 2.0 mode via CSS)
+  Modus 2.0 mode: content passes directly to web component's slot
+-->
+<div [class]="tooltipClasses()" [class.modus2-hidden]="isModus2Mode">
+  <div #tooltipTrigger class="modus-tooltip-trigger">
+    <ng-content></ng-content>
   </div>
-}
+  @if (isVisible() && text() && !isModus2Mode) {
+    <div #tooltipContent [class]="getTooltipContentClasses()" role="tooltip">
+      {{ text() }}
+    </div>
+  }
+</div>

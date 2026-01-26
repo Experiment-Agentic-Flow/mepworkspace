@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -7,7 +7,7 @@ let _isModus2Mode: boolean | null = null;
 function checkModus2Mode(): boolean {
   if (_isModus2Mode === null) {
     _isModus2Mode = typeof customElements !== 'undefined' && 
-      customElements.get('modus-wc-radio-group') !== undefined;
+      customElements.get('modus-wc-radio') !== undefined;
   }
   return _isModus2Mode;
 }
@@ -37,6 +37,9 @@ export class ModusWcRadioComponent implements ControlValueAccessor, OnInit, OnDe
   
   // Flag to check if in Modus 2.0 mode
   get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
   
   checked = input<boolean>(false);
   label = input<string>('');

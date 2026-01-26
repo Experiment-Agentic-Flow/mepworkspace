@@ -2,22 +2,27 @@
   <!-- Modus 2.0 web component handles rendering -->
 } @else {
   <div [class]="tabsClasses()" role="tablist" [attr.aria-label]="label() || null">
-    @for (tab of tabs(); track tab.id; let i = $index) {
+    @for (tab of tabs(); track $index; let i = $index) {
       <button
         type="button"
-        [id]="'tab-' + tab.id"
+        [id]="tab.id ? 'tab-' + tab.id : 'tab-' + i"
         [class]="getTabClasses(i, tab)"
         [disabled]="tab.disabled"
         [attr.aria-selected]="isTabActive(i)"
-        [attr.aria-controls]="'tabpanel-' + tab.id"
+        [attr.aria-controls]="tab.id ? 'tabpanel-' + tab.id : 'tabpanel-' + i"
         [attr.aria-disabled]="tab.disabled ? 'true' : null"
         role="tab"
         [attr.tabindex]="isTabActive(i) ? 0 : -1"
         (click)="onTabClick(i, tab, $event)">
-        @if (tab.icon) {
-          <i class="modus-icons" aria-hidden="true">{{ tab.icon }}</i>
+        @if (tab.icon && tab.iconPosition !== 'right') {
+          <modus-wc-icon [name]="tab.icon" size="sm" variant="outlined"></modus-wc-icon>
         }
-        <span class="modus-tab-label">{{ tab.label }}</span>
+        @if (tab.label) {
+          <span class="modus-tab-label">{{ tab.label }}</span>
+        }
+        @if (tab.icon && tab.iconPosition === 'right') {
+          <modus-wc-icon [name]="tab.icon" size="sm" variant="outlined"></modus-wc-icon>
+        }
       </button>
     }
   </div>

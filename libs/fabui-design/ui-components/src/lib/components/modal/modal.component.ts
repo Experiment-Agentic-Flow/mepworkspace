@@ -1,5 +1,6 @@
-import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit, Renderer2, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit, Renderer2, inject, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
+import { ModusWcIconComponent } from '../icon/icon.component';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
 let _isModus2Mode: boolean | null = null;
@@ -33,7 +34,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-modal',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet],
+  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent],
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss']
 })
@@ -43,6 +44,9 @@ export class ModusWcModalComponent implements AfterViewInit, OnInit, OnDestroy {
   
   // Flag to check if in Modus 2.0 mode
   get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
   
   // Inputs matching Modus 2.0 API
   modalId = input<string>('');

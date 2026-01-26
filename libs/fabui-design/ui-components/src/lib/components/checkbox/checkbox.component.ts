@@ -1,6 +1,7 @@
 import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ModusWcIconComponent } from '../icon/icon.component';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
@@ -19,7 +20,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-checkbox',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet],
+  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent],
   templateUrl: './checkbox.component.html',
   styleUrls: ['./checkbox.component.scss'],
   providers: [

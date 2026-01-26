@@ -686,10 +686,22 @@ import { ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components
 ```
 
 ```html
-<modus-wc-tooltip [text]="'Additional information'">
+<!-- Basic tooltip with native element -->
+<modus-wc-tooltip text="Additional information" content="Additional information">
   <button>Hover me</button>
 </modus-wc-tooltip>
+
+<!-- IMPORTANT: When using Modus components inside tooltip, wrap in <span> -->
+<modus-wc-tooltip text="Tooltip text" content="Tooltip text" position="top">
+  <span><modus-wc-button>Hover me</modus-wc-button></span>
+</modus-wc-tooltip>
 ```
+
+**Important Notes:**
+- Include both `text` (Modusy) and `content` (Modus 2.0) attributes for compatibility
+- When placing Modus components inside tooltips, **wrap them in a `<span>`** for proper slot handling
+- Positions: `top`, `bottom`, `left`, `right`
+- Variants: `default` (dark), `toolbar` (light)
 
 ### Modals
 

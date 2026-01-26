@@ -1,5 +1,6 @@
 import { Component, input, output, inject, ElementRef, effect, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '../icon/icon.component';
 
 export type AlertType = 'info' | 'warning' | 'error' | 'success';
 
@@ -29,7 +30,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-alert',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './alert.component.html',
   styleUrls: ['./alert.component.scss']
 })

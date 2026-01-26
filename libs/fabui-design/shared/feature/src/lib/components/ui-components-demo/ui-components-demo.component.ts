@@ -112,11 +112,7 @@ export class UiComponentsDemoComponent {
         { id: 'alert', label: 'Alert', icon: '' },
         { id: 'tabs', label: 'Tabs', icon: '' },
         { id: 'accordion', label: 'Accordion', icon: '' },
-        { id: 'collapse', label: 'Collapse', icon: '' },
         { id: 'tooltip', label: 'Tooltip', icon: '' },
-        { id: 'tag-badge', label: 'Tag Badge', icon: '' },
-        { id: 'label-badge', label: 'Label Badge', icon: '' },
-        { id: 'project-tag-badge', label: 'Project Tag Badge', icon: '' },
       ],
     },
     {
@@ -166,11 +162,7 @@ export class UiComponentsDemoComponent {
     { id: 'alert', name: 'Alert', category: 'atom' },
     { id: 'tabs', name: 'Tabs', category: 'atom' },
     { id: 'accordion', name: 'Accordion', category: 'atom' },
-    { id: 'collapse', name: 'Collapse', category: 'atom' },
     { id: 'tooltip', name: 'Tooltip', category: 'atom' },
-    { id: 'tag-badge', name: 'Tag Badge', category: 'atom' },
-    { id: 'label-badge', name: 'Label Badge', category: 'atom' },
-    { id: 'project-tag-badge', name: 'Project Tag Badge', category: 'atom' },
     // Molecules - Composite components
     { id: 'modal', name: 'Modal', category: 'molecule' },
     { id: 'side-panel', name: 'Side Panel', category: 'molecule' },

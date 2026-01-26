@@ -3,6 +3,17 @@
 @import '../../styles/base';
 @import '../../styles/dark-mode';
 
+:host {
+  display: inline-block;
+}
+
+// Hide Modusy template when Modus 2.0 web components are rendering
+:host(.modus2-mode) {
+  > * {
+    display: none !important;
+  }
+}
+
 .modus-chip {
   display: inline-flex;
   align-items: center;
@@ -61,6 +72,24 @@
       background-color: var(--modus-wc-color-primary-pale);
       color: var(--modus-wc-color-primary);
       border-color: var(--modus-wc-color-primary);
+    }
+  }
+  
+  // Disabled state
+  &--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  
+  // Error state
+  &--error {
+    background-color: var(--modus-wc-color-danger-pale, #fce4e4);
+    color: var(--modus-wc-color-danger, #da212c);
+    border-color: var(--modus-wc-color-danger, #da212c);
+    
+    .modus-chip-remove {
+      color: var(--modus-wc-color-danger, #da212c);
     }
   }
   

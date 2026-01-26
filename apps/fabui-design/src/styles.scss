@@ -65,6 +65,33 @@ body {
   -moz-font-feature-settings: 'liga';
 }
 
+// Modus 2.0 Web Components use these variant-specific classes
+// Both use the same font (outlined) loaded from CDN
+.modus-icons-outlined,
+.modus-icons-solid {
+  font-family: 'modus-icons' !important;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  
+  // Font smoothing
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  
+  // Enable ligatures for icon names
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -moz-font-feature-settings: 'liga';
+}
+
 // Modus Connect Icons (brand icons like Trimble Connect, Project Sight)
 .modus-connect-icons {
   font-family: 'modus-icons' !important;

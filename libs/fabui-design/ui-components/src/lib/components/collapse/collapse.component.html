@@ -26,9 +26,7 @@
         
         <div class="modus-collapse-header-content">
           @if (options()!.icon) {
-            <i class="modus-icons" [attr.aria-label]="options()!.iconAriaLabel || null">
-              {{ options()!.icon }}
-            </i>
+            <modus-wc-icon [name]="options()!.icon" variant="outlined" [attr.aria-label]="options()!.iconAriaLabel || null"></modus-wc-icon>
           }
           <div class="modus-collapse-header-text">
             <span class="modus-collapse-title">{{ options()!.title }}</span>
@@ -36,9 +34,7 @@
               <span class="modus-collapse-description">{{ options()!.description }}</span>
             }
           </div>
-          <i class="modus-icons modus-collapse-chevron">
-            {{ internalExpanded() ? 'expand_less' : 'expand_more' }}
-          </i>
+          <modus-wc-icon [name]="internalExpanded() ? 'expand_less' : 'expand_more'" variant="outlined" customClass="modus-collapse-chevron"></modus-wc-icon>
         </div>
       </button>
     } @else {
@@ -56,9 +52,7 @@
             class="modus-collapse-toggle-btn"
             [attr.aria-label]="internalExpanded() ? 'Collapse' : 'Expand'"
             (click)="toggle()">
-            <i class="modus-icons modus-collapse-chevron">
-              {{ internalExpanded() ? 'expand_less' : 'expand_more' }}
-            </i>
+            <modus-wc-icon [name]="internalExpanded() ? 'expand_less' : 'expand_more'" variant="outlined" customClass="modus-collapse-chevron"></modus-wc-icon>
           </button>
         </div>
       </div>

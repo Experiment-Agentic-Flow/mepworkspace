@@ -29,9 +29,7 @@
         <span class="modus-select-value">
           {{ selectedLabel() || placeholder() }}
         </span>
-        <i class="modus-icons modus-select-chevron" [class.modus-select-chevron--open]="isOpen()">
-          expand_more
-        </i>
+        <modus-wc-icon name="caret_down" variant="outlined" [customClass]="'modus-select-caret' + (isOpen() ? ' modus-select-caret--open' : '')"></modus-wc-icon>
       </button>
       
       @if (isOpen()) {

@@ -1,6 +1,7 @@
 import { Component, input, output, signal, computed, forwardRef, effect, ElementRef, ViewChild, AfterViewInit, HostBinding, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { ModusWcIconComponent } from '../icon/icon.component';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
@@ -43,7 +44,7 @@ export interface InputFeedback {
 @Component({
   selector: 'modus-wc-text-input',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModusWcIconComponent],
   templateUrl: './text-input.component.html',
   styleUrls: ['./text-input.component.scss'],
   providers: [

@@ -12,9 +12,9 @@
         class="modus-checkbox-input">
       <span class="modus-checkbox-box">
         @if (internalIndeterminate()) {
-          <i class="modus-icons modus-checkbox-indeterminate">remove</i>
+          <modus-wc-icon name="remove" variant="outlined" customClass="modus-checkbox-indeterminate"></modus-wc-icon>
         } @else if (internalChecked()) {
-          <i class="modus-icons modus-checkbox-checkmark">check</i>
+          <modus-wc-icon name="check" variant="outlined" customClass="modus-checkbox-checkmark"></modus-wc-icon>
         }
       </span>
       @if (label()) {

@@ -2,13 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect, forwardRef, input, output, signal, untracked } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { DxDateBoxModule } from 'devextreme-angular';
+import { ModusWcIconComponent } from '../icon/icon.component';
 import { ValueChangedEvent } from 'devextreme/ui/date_box';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
 @Component({
   selector: 'modus-wc-date',
   standalone: true,
-  imports: [CommonModule, FormsModule, DxDateBoxModule],
+  imports: [CommonModule, FormsModule, DxDateBoxModule, ModusWcIconComponent],
   templateUrl: './date.component.html',
   styleUrls: ['./date.component.scss'],
   providers: [

@@ -60,13 +60,24 @@
   }
 }
 
-.modus-text-input-icon {
+// Search icon wrapper - positioned inside the input
+.modus-text-input-icon-wrapper {
   position: absolute;
   left: 0.75rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  font-size: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
   z-index: 1;
+  
+  modus-wc-icon,
+  i {
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
 }
 
 .modus-text-input-clear {

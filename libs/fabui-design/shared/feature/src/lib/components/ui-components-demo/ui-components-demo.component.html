@@ -956,17 +956,17 @@
     <div class="demo-group">
       <h3>Positions</h3>
       <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 2rem;">
-        <modus-wc-tooltip text="Top tooltip" position="top">
-          <modus-wc-button color="primary" variant="outlined" size="md">Top</modus-wc-button>
+        <modus-wc-tooltip text="Top tooltip" content="Top tooltip" position="top">
+          <span><modus-wc-button color="primary" variant="outlined" size="md">Top</modus-wc-button></span>
         </modus-wc-tooltip>
-        <modus-wc-tooltip text="Bottom tooltip" position="bottom">
-          <modus-wc-button color="primary" variant="outlined" size="md">Bottom</modus-wc-button>
+        <modus-wc-tooltip text="Bottom tooltip" content="Bottom tooltip" position="bottom">
+          <span><modus-wc-button color="primary" variant="outlined" size="md">Bottom</modus-wc-button></span>
         </modus-wc-tooltip>
-        <modus-wc-tooltip text="Left tooltip" position="left">
-          <modus-wc-button color="primary" variant="outlined" size="md">Left</modus-wc-button>
+        <modus-wc-tooltip text="Left tooltip" content="Left tooltip" position="left">
+          <span><modus-wc-button color="primary" variant="outlined" size="md">Left</modus-wc-button></span>
         </modus-wc-tooltip>
-        <modus-wc-tooltip text="Right tooltip" position="right">
-          <modus-wc-button color="primary" variant="outlined" size="md">Right</modus-wc-button>
+        <modus-wc-tooltip text="Right tooltip" content="Right tooltip" position="right">
+          <span><modus-wc-button color="primary" variant="outlined" size="md">Right</modus-wc-button></span>
         </modus-wc-tooltip>
       </div>
     </div>
@@ -976,29 +976,20 @@
       <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 2rem;">
         <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
           <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Default Variant</span>
-          <modus-wc-tooltip text="Default tooltip with dark background" position="top" variant="default">
-            <modus-wc-button color="primary" variant="outlined" size="md">Hover me</modus-wc-button>
+          <modus-wc-tooltip text="Default tooltip with dark background" content="Default tooltip with dark background" position="top" variant="default">
+            <span><modus-wc-button color="primary" variant="outlined" size="md">Hover me</modus-wc-button></span>
           </modus-wc-tooltip>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
           <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Toolbar Variant</span>
-          <modus-wc-tooltip text="Toolbar tooltip with light background" position="top" variant="toolbar">
-            <modus-wc-button color="primary" variant="outlined" size="md">Hover me</modus-wc-button>
+          <modus-wc-tooltip text="Toolbar tooltip with light background" content="Toolbar tooltip with light background" position="top" variant="toolbar">
+            <span><modus-wc-button color="primary" variant="outlined" size="md">Hover me</modus-wc-button></span>
           </modus-wc-tooltip>
         </div>
       </div>
       <p style="margin-top: 1rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79); font-size: 0.875rem;">
         The toolbar variant uses a light gray background with dark text, matching the style used in toolbar tooltips.
       </p>
-    </div>
-  </div>
-  }
-
-  @if (isComponentVisible('collapse')) {
-  <div class="demo-section">
-    <h2>Collapse</h2>
-    <div class="demo-group">
-      <p>Collapse component is demonstrated within the Accordion section above.</p>
     </div>
   </div>
   }

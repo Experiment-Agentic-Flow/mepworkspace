@@ -15,7 +15,9 @@
          [class.modus-text-input-container--with-icon]="includeSearchIcon()"
          [class.modus-text-input-container--with-clear]="includeClear()">
       @if (includeSearchIcon()) {
-        <i class="modus-icons modus-text-input-icon">search</i>
+        <span class="modus-text-input-icon-wrapper">
+          <modus-wc-icon name="search" variant="outlined"></modus-wc-icon>
+        </span>
       }
       <input
         #inputElement
@@ -44,7 +46,7 @@
           [attr.aria-label]="'Clear text'"
           (click)="onClear()"
           tabindex="-1">
-          <i class="modus-icons" aria-hidden="true">close</i>
+          <modus-wc-icon name="close" variant="outlined"></modus-wc-icon>
         </button>
       }
     </div>
