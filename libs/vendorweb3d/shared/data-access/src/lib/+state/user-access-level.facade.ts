@@ -2,14 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { combineLatest, map, Observable } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ALLOW_TID_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Injectable({ providedIn: 'root' })
 export class UserAccessLevelFacade {
-  private readonly allowTIDWithoutLicense = inject(ALLOW_TID_USERS_WITHOUT_LICENSE);
+  private readonly allowBasicAccessForUsersWithoutLicense = inject(ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE);
 
   /**
-   * User authenticated with Trimble ID but has no license (respects feature flag)
+   * User authenticated has basic access (authenticated with Trimble ID but has no license (respects feature flag))
    */
   hasBasicAccess$: Observable<boolean>;
 
@@ -27,7 +27,7 @@ export class UserAccessLevelFacade {
    * Combined authentication state for components
    */
   authenticationState$: Observable<{
-    hasBasicAccess : boolean;
+    hasBasicAccess: boolean;
     hasExtendedAccess: boolean;
     isAuthenticated: boolean;
   }>;
@@ -36,7 +36,6 @@ export class UserAccessLevelFacade {
     private readonly authenticateFacade: MepAuthenticateFacade,
     private readonly licenseFacade: LicenseFacade
   ) {
-
     //hasExtendedAccess (authenticated with Trimble ID + license) - using for Full Access
     this.hasExtendedAccess$ = combineLatest([
       this.authenticateFacade.validAuthentication$,
@@ -46,12 +45,10 @@ export class UserAccessLevelFacade {
     // authenticated with Trimble ID but no license
     this.hasBasicAccess$ = combineLatest([
       this.authenticateFacade.validAuthentication$,
-      this.authenticateFacade.userId$,
       this.licenseFacade.licenseCheckedOut$,
     ]).pipe(
-      map(([isAuthenticated, userId, hasLicense]) => {
-        const hasAuthWithTID = isAuthenticated && Boolean(userId);
-        return this.allowTIDWithoutLicense && hasAuthWithTID && !hasLicense;
+      map(([isAuthenticated, hasLicense]) => {
+        return isAuthenticated && !hasLicense && this.allowBasicAccessForUsersWithoutLicense;
       })
     );
 

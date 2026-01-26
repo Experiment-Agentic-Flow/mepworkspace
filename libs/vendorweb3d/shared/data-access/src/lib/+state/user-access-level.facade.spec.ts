@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { UserAccessLevelFacade } from './user-access-level.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ALLOW_TID_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 describe('UserAccessLevelFacade', () => {
   let facade: UserAccessLevelFacade;
@@ -14,7 +14,7 @@ describe('UserAccessLevelFacade', () => {
   let mockLicenseFacade: {
     licenseCheckedOut$: BehaviorSubject<boolean>;
   };
-  let allowTIDWithoutLicense: boolean;
+  let allowBasicAccessForUsersWithoutLicense: boolean;
 
   beforeEach(() => {
     mockAuthenticateFacade = {
@@ -26,14 +26,14 @@ describe('UserAccessLevelFacade', () => {
       licenseCheckedOut$: new BehaviorSubject<boolean>(false),
     };
 
-    allowTIDWithoutLicense = true; // Default feature flag value
+    allowBasicAccessForUsersWithoutLicense = true; // Default feature flag value
 
     TestBed.configureTestingModule({
       providers: [
         UserAccessLevelFacade,
         { provide: MepAuthenticateFacade, useValue: mockAuthenticateFacade },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
-        { provide: ALLOW_TID_USERS_WITHOUT_LICENSE, useFactory: () => allowTIDWithoutLicense },
+        { provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE, useFactory: () => allowBasicAccessForUsersWithoutLicense },
       ],
     });
 
@@ -85,14 +85,13 @@ describe('UserAccessLevelFacade', () => {
   describe('hasBasicAccess$', () => {
     describe('when feature flag is enabled', () => {
       beforeEach(() => {
-        allowTIDWithoutLicense = true;
+        allowBasicAccessForUsersWithoutLicense = true;
         // Recreate facade with updated feature flag
         facade = TestBed.inject(UserAccessLevelFacade);
       });
 
-      it('should return true when user is authenticated with TID but has no license', (done) => {
+      it('should return true when user is authenticated, but has no license', (done) => {
         mockAuthenticateFacade.validAuthentication$.next(true);
-        mockAuthenticateFacade.userId$.next('user123');
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
         facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
@@ -101,9 +100,8 @@ describe('UserAccessLevelFacade', () => {
         });
       });
 
-      it('should return false when user is authenticated with TID and has license', (done) => {
+      it('should return false when user is authenticate, and has license', (done) => {
         mockAuthenticateFacade.validAuthentication$.next(true);
-        mockAuthenticateFacade.userId$.next('user123');
         mockLicenseFacade.licenseCheckedOut$.next(true);
 
         facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
@@ -114,29 +112,6 @@ describe('UserAccessLevelFacade', () => {
 
       it('should return false when user is not authenticated', (done) => {
         mockAuthenticateFacade.validAuthentication$.next(false);
-        mockAuthenticateFacade.userId$.next(null);
-        mockLicenseFacade.licenseCheckedOut$.next(false);
-
-        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
-          expect(hasBasicAccess).toBe(false);
-          done();
-        });
-      });
-
-      it('should return false when user is authenticated but has no userId', (done) => {
-        mockAuthenticateFacade.validAuthentication$.next(true);
-        mockAuthenticateFacade.userId$.next(null);
-        mockLicenseFacade.licenseCheckedOut$.next(false);
-
-        facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
-          expect(hasBasicAccess).toBe(false);
-          done();
-        });
-      });
-
-      it('should return false when user is authenticated with empty userId', (done) => {
-        mockAuthenticateFacade.validAuthentication$.next(true);
-        mockAuthenticateFacade.userId$.next('');
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
         facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
@@ -148,22 +123,21 @@ describe('UserAccessLevelFacade', () => {
 
     describe('when feature flag is disabled', () => {
       beforeEach(() => {
-        allowTIDWithoutLicense = false;
+        allowBasicAccessForUsersWithoutLicense = false;
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
           providers: [
             UserAccessLevelFacade,
             { provide: MepAuthenticateFacade, useValue: mockAuthenticateFacade },
             { provide: LicenseFacade, useValue: mockLicenseFacade },
-            { provide: ALLOW_TID_USERS_WITHOUT_LICENSE, useValue: false },
+            { provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE, useValue: false },
           ],
         });
         facade = TestBed.inject(UserAccessLevelFacade);
       });
 
-      it('should return false even when user is authenticated with TID but has no license', (done) => {
+      it('should return false even when user is authenticated, but has no license', (done) => {
         mockAuthenticateFacade.validAuthentication$.next(true);
-        mockAuthenticateFacade.userId$.next('user123');
         mockLicenseFacade.licenseCheckedOut$.next(false);
 
         facade.hasBasicAccess$.subscribe((hasBasicAccess) => {
@@ -177,7 +151,6 @@ describe('UserAccessLevelFacade', () => {
   describe('authenticationState$', () => {
     it('should return correct combined state when user has extended access', (done) => {
       mockAuthenticateFacade.validAuthentication$.next(true);
-      mockAuthenticateFacade.userId$.next('user123');
       mockLicenseFacade.licenseCheckedOut$.next(true);
 
       facade.authenticationState$.subscribe((state) => {
@@ -190,9 +163,8 @@ describe('UserAccessLevelFacade', () => {
       });
     });
 
-    it('should return correct combined state when user is authenticated with TID but no license', (done) => {
+    it('should return correct combined state when user is authenticated but no license', (done) => {
       mockAuthenticateFacade.validAuthentication$.next(true);
-      mockAuthenticateFacade.userId$.next('user123');
       mockLicenseFacade.licenseCheckedOut$.next(false);
 
       facade.authenticationState$.subscribe((state) => {
@@ -207,7 +179,6 @@ describe('UserAccessLevelFacade', () => {
 
     it('should return correct combined state when user is not authenticated', (done) => {
       mockAuthenticateFacade.validAuthentication$.next(false);
-      mockAuthenticateFacade.userId$.next(null);
       mockLicenseFacade.licenseCheckedOut$.next(false);
 
       facade.authenticationState$.subscribe((state) => {
@@ -233,7 +204,6 @@ describe('UserAccessLevelFacade', () => {
 
       // Trigger changes that affect all observables
       mockAuthenticateFacade.validAuthentication$.next(true);
-      mockAuthenticateFacade.userId$.next('user123');
       mockLicenseFacade.licenseCheckedOut$.next(true);
 
       // Wait for all emissions to settle
@@ -283,10 +253,9 @@ describe('UserAccessLevelFacade', () => {
 
       // Scenario 1: Extended access (authenticated + license)
       mockAuthenticateFacade.validAuthentication$.next(true);
-      mockAuthenticateFacade.userId$.next('user123');
       mockLicenseFacade.licenseCheckedOut$.next(true);
 
-      // Scenario 2: Unlicensed TID access (authenticated + no license)
+      // Scenario 2: Basic access (authenticated + no license)
       mockLicenseFacade.licenseCheckedOut$.next(false);
 
       // Scenario 3: No access
@@ -296,7 +265,7 @@ describe('UserAccessLevelFacade', () => {
       expect(emissions.length).toBeGreaterThan(0);
     });
 
-    it('should handle transition from extended access to unlicensed TID access', (done) => {
+    it('should handle transition from extended access to basic access', (done) => {
       const emissions: Array<{
         hasBasicAccess: boolean;
         hasExtendedAccess: boolean;
@@ -309,7 +278,6 @@ describe('UserAccessLevelFacade', () => {
 
       // User logs in with license
       mockAuthenticateFacade.validAuthentication$.next(true);
-      mockAuthenticateFacade.userId$.next('user123');
       mockLicenseFacade.licenseCheckedOut$.next(true);
 
       // License expires
@@ -357,7 +325,6 @@ describe('UserAccessLevelFacade', () => {
 
       // User logs in with license
       mockAuthenticateFacade.validAuthentication$.next(true);
-      mockAuthenticateFacade.userId$.next('user123');
       mockLicenseFacade.licenseCheckedOut$.next(true);
 
       // Verify authenticated state
@@ -369,7 +336,6 @@ describe('UserAccessLevelFacade', () => {
 
       // User logs out
       mockAuthenticateFacade.validAuthentication$.next(false);
-      mockAuthenticateFacade.userId$.next(null);
       mockLicenseFacade.licenseCheckedOut$.next(false);
 
       expect(finalState).toEqual({
