@@ -1,13 +1,21 @@
-import { Component, input, output, computed, signal, effect, inject, ElementRef, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, output, computed, signal, effect, inject, ElementRef, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '../icon/icon.component';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
+/**
+ * Tab interface matching Modus 2.0 ITab
+ */
 export interface Tab {
-  id: string;
-  label: string;
+  id?: string; // Optional - for tracking, not used by Modus 2.0
+  label?: string;
   icon?: string;
+  iconPosition?: 'left' | 'right';
   disabled?: boolean;
+  customClass?: string;
 }
+
+export type TabStyle = 'bordered' | 'boxed' | 'lifted' | 'none';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
 let _isModus2Mode: boolean | null = null;
@@ -39,7 +47,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-tabs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './tabs.component.html',
   styleUrls: ['./tabs.component.scss']
 })
@@ -49,10 +57,14 @@ export class ModusWcTabsComponent implements OnInit, OnDestroy {
   // Flag to check if in Modus 2.0 mode
   get isModus2Mode(): boolean { return checkModus2Mode(); }
   
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
+  
   // Inputs matching Modus 2.0 API
   tabs = input<Tab[]>([]);
   activeTabIndex = input<number>(0);
   size = input<ComponentSize | 'small' | 'medium' | 'large'>('md');
+  tabStyle = input<TabStyle>('bordered');
   customClass = input<string>('');
   label = input<string>('');
   
@@ -66,16 +78,36 @@ export class ModusWcTabsComponent implements OnInit, OnDestroy {
   private forwardToWebComponent = effect(() => {
     if (this.isModus2Mode) {
       const el = this.elementRef.nativeElement;
-      // Tabs is an array, set as property
-      el.tabs = this.tabs();
-      el.setAttribute('active-tab-index', this._activeIndex().toString());
-      el.setAttribute('size', this.normalizedSize());
-      if (this.customClass()) {
-        el.setAttribute('custom-class', this.customClass());
-      }
-      if (this.label()) {
-        el.setAttribute('label', this.label());
-      }
+      const tabsData = this.tabs();
+      const activeIndex = this._activeIndex();
+      const size = this.normalizedSize();
+      const tabStyleValue = this.tabStyle();
+      const customClassValue = this.customClass();
+      const labelValue = this.label();
+      
+      // Use requestAnimationFrame to ensure web component is ready
+      requestAnimationFrame(() => {
+        // Set tabs as property (complex object)
+        // Map to Modus 2.0 ITab interface
+        el.tabs = tabsData.map(tab => ({
+          label: tab.label,
+          icon: tab.icon,
+          iconPosition: tab.iconPosition,
+          disabled: tab.disabled,
+          customClass: tab.customClass
+        }));
+        
+        el.setAttribute('active-tab-index', activeIndex.toString());
+        el.setAttribute('size', size);
+        el.setAttribute('tab-style', tabStyleValue);
+        
+        if (customClassValue) {
+          el.setAttribute('custom-class', customClassValue);
+        }
+        if (labelValue) {
+          el.setAttribute('label', labelValue);
+        }
+      });
     }
   });
   
@@ -121,6 +153,7 @@ export class ModusWcTabsComponent implements OnInit, OnDestroy {
   tabsClasses = computed(() => {
     const classes: string[] = ['modus-tabs'];
     classes.push(`modus-tabs--${this.normalizedSize()}`);
+    classes.push(`modus-tabs--${this.tabStyle()}`);
     if (this.customClass()) {
       classes.push(this.customClass());
     }
@@ -178,6 +211,12 @@ export class ModusWcTabsComponent implements OnInit, OnDestroy {
     }
     if (tab.disabled) {
       classes.push('modus-tab--disabled');
+    }
+    if (tab.iconPosition === 'right') {
+      classes.push('modus-tab--icon-right');
+    }
+    if (tab.customClass) {
+      classes.push(tab.customClass);
     }
     return classes.join(' ');
   }

@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, effect, inject, ElementRef, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -45,6 +45,10 @@ export class ModusWcSwitchComponent implements ControlValueAccessor, OnInit, OnD
   private elementRef = inject(ElementRef);
   
   get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
+  
   // Inputs matching Modus 2.0 API
   checked = input<boolean>(false);
   disabled = input<boolean>(false);

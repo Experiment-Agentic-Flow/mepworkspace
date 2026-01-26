@@ -14,6 +14,13 @@
   vertical-align: top;
 }
 
+// Hide Modusy template when Modus 2.0 web components are rendering
+:host(.modus2-mode) {
+  > * {
+    display: none !important;
+  }
+}
+
 // Fit-content mode - for when you want the select to only take up as much space as needed
 :host.modus-select-wrapper--fit-content {
   display: inline-block !important;
@@ -170,12 +177,21 @@
   }
 }
 
-.modus-select-chevron {
+// Icon inside select button - ensure proper vertical alignment
+.modus-select-button modus-wc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+}
+
+.modus-select-caret {
   font-size: 1.25rem;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   @include transition(transform);
-  flex-shrink: 0;
-  margin-left: 0.5rem;
+  line-height: 1;
+  vertical-align: middle;
   
   &--open {
     transform: rotate(180deg);

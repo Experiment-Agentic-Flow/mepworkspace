@@ -1,6 +1,7 @@
 import { Component, input, output, signal, computed, forwardRef, HostListener, HostBinding, ElementRef, ViewChild, effect, AfterViewInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ModusWcIconComponent } from '../icon/icon.component';
 import { ComponentSize, SelectOption } from '../../interfaces/component-interfaces';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
@@ -34,7 +35,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-select',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './select.component.html',
   styleUrls: ['./select.component.scss'],
   providers: [
@@ -49,6 +50,10 @@ export class ModusWcSelectComponent implements ControlValueAccessor, AfterViewIn
   private hostElementRef = inject(ElementRef);
   
   get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
+  
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef<HTMLDivElement>;
   @ViewChild('selectButton') selectButton!: ElementRef<HTMLButtonElement>;
   

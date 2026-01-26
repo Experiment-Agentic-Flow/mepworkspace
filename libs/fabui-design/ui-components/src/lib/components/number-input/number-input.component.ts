@@ -1,6 +1,7 @@
-import { Component, input, output, signal, computed, forwardRef, effect, ViewChild, ElementRef, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, output, signal, computed, forwardRef, effect, ViewChild, ElementRef, inject, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { ModusWcIconComponent } from '../icon/icon.component';
 import { ComponentSize } from '../../interfaces/component-interfaces';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
@@ -22,7 +23,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-number-input',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModusWcIconComponent],
   templateUrl: './number-input.component.html',
   styleUrls: ['./number-input.component.scss'],
   providers: [
@@ -38,6 +39,9 @@ export class ModusWcNumberInputComponent implements ControlValueAccessor, OnInit
   
   // Flag to check if in Modus 2.0 mode
   get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
   
   value = input<number | null>(null);
   min = input<number | undefined>(undefined);

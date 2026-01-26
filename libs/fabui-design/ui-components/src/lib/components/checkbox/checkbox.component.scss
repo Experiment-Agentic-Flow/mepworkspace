@@ -70,11 +70,23 @@
   }
 }
 
-.modus-checkbox-checkmark,
-.modus-checkbox-indeterminate {
-  color: #ffffff;
-  font-size: 1rem;
-  line-height: 1;
+// Checkbox icons - ensure white color on dark background
+.modus-checkbox--checked,
+.modus-checkbox--indeterminate {
+  .modus-checkbox-box {
+    modus-wc-icon {
+      color: #ffffff !important;
+      
+      i,
+      .modus-icons,
+      .modus-icons-outlined,
+      .modus-icons-solid {
+        color: #ffffff !important;
+        font-size: 1rem;
+        line-height: 1;
+      }
+    }
+  }
 }
 
 .modus-checkbox-label {
@@ -92,9 +104,16 @@
     height: 1rem;
   }
   
-  .modus-checkbox-checkmark,
-  .modus-checkbox-indeterminate {
-    font-size: 0.875rem;
+  &.modus-checkbox--checked,
+  &.modus-checkbox--indeterminate {
+    .modus-checkbox-box modus-wc-icon {
+      i,
+      .modus-icons,
+      .modus-icons-outlined,
+      .modus-icons-solid {
+        font-size: 0.875rem;
+      }
+    }
   }
 }
 

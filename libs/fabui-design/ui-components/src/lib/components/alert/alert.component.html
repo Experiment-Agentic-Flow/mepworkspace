@@ -11,7 +11,7 @@
     [attr.aria-live]="type() === 'error' ? 'assertive' : 'polite'">
     <div class="modus-alert-content">
       <div class="modus-alert-icon">
-        <i class="modus-icons">{{ getIcon() }}</i>
+        <modus-wc-icon [name]="getIcon()" variant="outlined" customClass="modus-wc-alert-icon"></modus-wc-icon>
       </div>
       <div class="modus-alert-message">
         {{ message() }}
@@ -22,7 +22,7 @@
           type="button"
           (click)="onDismiss()"
           aria-label="Dismiss alert">
-          <i class="modus-icons">close</i>
+          <modus-wc-icon name="close" variant="outlined"></modus-wc-icon>
         </button>
       }
     </div>

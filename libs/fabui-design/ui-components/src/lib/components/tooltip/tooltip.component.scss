@@ -3,6 +3,20 @@
 @import '../../styles/base';
 @import '../../styles/dark-mode';
 
+:host {
+  display: inline-block;
+}
+
+// In Modus 2.0 mode, make the wrapper invisible so content passes to web component slot
+.modus2-hidden {
+  display: contents; // Makes the div invisible in the layout, children become direct children of parent
+  
+  // Hide the tooltip trigger wrapper but show its contents
+  .modus-tooltip-trigger {
+    display: contents;
+  }
+}
+
 .modus-tooltip {
   position: relative;
   display: inline-block;

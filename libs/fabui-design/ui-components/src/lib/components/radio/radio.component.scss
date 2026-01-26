@@ -6,6 +6,13 @@
   display: inline-block;
 }
 
+// Hide Modusy template when Modus 2.0 web components are rendering
+:host(.modus2-mode) {
+  > * {
+    display: none !important;
+  }
+}
+
 .modus-radio {
   display: inline-flex;
   align-items: center;

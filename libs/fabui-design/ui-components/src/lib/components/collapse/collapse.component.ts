@@ -1,5 +1,6 @@
 import { Component, input, output, signal, computed, effect, ElementRef, ViewChild, AfterViewInit, inject, OnInit, OnDestroy, HostBinding } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
+import { ModusWcIconComponent } from '../icon/icon.component';
 
 export interface CollapseOptions {
   title: string;
@@ -36,7 +37,7 @@ function checkModus2Mode(): boolean {
 @Component({
   selector: 'modus-wc-collapse',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet],
+  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent],
   templateUrl: './collapse.component.html',
   styleUrls: ['./collapse.component.scss']
 })

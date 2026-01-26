@@ -1,4 +1,4 @@
-import { Component, input, computed, inject, ElementRef, effect } from '@angular/core';
+import { Component, input, computed, inject, ElementRef, effect, HostBinding } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 // Check if Modus 2.0 web components are registered (cached after first check)
@@ -36,6 +36,9 @@ export class ModusWcSkeletonComponent {
   
   // Flag to check if in Modus 2.0 mode
   get isModus2Mode(): boolean { return checkModus2Mode(); }
+  
+  // Bind class for CSS to hide Angular template when in Modus 2.0 mode
+  @HostBinding('class.modus2-mode') get modus2Mode() { return this.isModus2Mode; }
   
   // Inputs matching Modus 2.0 API
   height = input<string>('var(--modus-wc-line-height-md, 1rem)');

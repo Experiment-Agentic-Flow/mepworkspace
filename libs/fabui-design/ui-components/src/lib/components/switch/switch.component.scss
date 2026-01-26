@@ -8,6 +8,13 @@
   vertical-align: middle;
 }
 
+// Hide Modusy template when Modus 2.0 web components are rendering
+:host(.modus2-mode) {
+  > * {
+    display: none !important;
+  }
+}
+
 .modus-switch-container {
   display: inline-flex;
   align-items: center;
@@ -92,18 +99,23 @@
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {
   .modus-switch-track {
-    border-color: var(--modus-wc-color-gray-4, #90939f);
+    border-color: var(--modus-wc-color-gray-5, #6a6e79);
     
     .modus-switch--checked & {
-      border-color: var(--modus-wc-color-gray-3, #a3a6b1);
+      border-color: var(--modus-wc-color-base-100, #ffffff);
     }
   }
   
   .modus-switch-thumb {
-    background-color: var(--modus-wc-color-gray-4, #90939f);
+    // White thumb in dark mode for visibility
+    background-color: var(--modus-wc-color-base-100, #ffffff);
     
     .modus-switch--checked & {
-      background-color: var(--modus-wc-color-base-100, #ffffff); // White thumb in dark mode when on
+      background-color: var(--modus-wc-color-base-100, #ffffff);
     }
+  }
+  
+  .modus-switch-label {
+    color: var(--modus-wc-color-base-content, #f1f1f6);
   }
 }

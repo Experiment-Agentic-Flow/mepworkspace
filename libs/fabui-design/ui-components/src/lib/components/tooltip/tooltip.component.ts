@@ -46,6 +46,8 @@ export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
   // Flag to check if in Modus 2.0 mode
   get isModus2Mode(): boolean { return checkModus2Mode(); }
   
+  // Note: Do NOT add modus2-mode class binding for tooltip - it interferes with web component
+  
   // Inputs matching Modus 2.0 API
   text = input<string>('');
   position = input<TooltipPosition>('top');
@@ -65,13 +67,22 @@ export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
   private forwardToWebComponent = effect(() => {
     if (this.isModus2Mode) {
       const el = this.hostElementRef.nativeElement;
-      el.setAttribute('text', this.text());
-      el.setAttribute('position', this.position());
-      if (this.disabled()) {
-        el.setAttribute('disabled', '');
-      } else {
-        el.removeAttribute('disabled');
-      }
+      const contentValue = this.text();
+      const positionValue = this.position();
+      const disabledValue = this.disabled();
+      
+      // Use setTimeout to ensure web component has finished its componentDidLoad
+      setTimeout(() => {
+        // Modus 2.0 uses 'content' attribute, not 'text'
+        el.setAttribute('content', contentValue);
+        el.setAttribute('position', positionValue);
+        
+        if (disabledValue) {
+          el.setAttribute('disabled', '');
+        } else {
+          el.removeAttribute('disabled');
+        }
+      }, 0);
     }
   });
   
@@ -101,9 +112,37 @@ export class ModusWcTooltipComponent implements AfterViewInit, OnDestroy {
   }
   
   ngAfterViewInit(): void {
-    // Only setup for Modusy mode - Modus 2.0 handles its own tooltip logic
-    if (!this.isModus2Mode) {
-      // Use setTimeout to ensure content projection is complete
+    if (this.isModus2Mode) {
+      // For Modus 2.0 mode, we need to manually re-initialize the web component's 
+      // trigger detection after Angular has rendered the content.
+      // The web component's componentDidLoad runs before Angular finishes content projection.
+      setTimeout(() => {
+        const el = this.hostElementRef.nativeElement;
+        
+        // Manually find and set the trigger element if the web component hasn't found it
+        const triggerEl = el.querySelector(':scope > :first-child') || 
+                         el.shadowRoot?.querySelector('div > slot');
+        
+        // Force the web component to reinitialize by toggling force-open
+        // This causes it to re-query for the trigger element
+        if (triggerEl && typeof el.componentDidLoad === 'function') {
+          // Some Stencil components expose lifecycle methods
+          try {
+            el.componentOnReady?.().then(() => {
+              // Component is ready, trigger a content update
+              const content = this.text();
+              if (content) {
+                el.content = content;
+              }
+            });
+          } catch {
+            // Fallback: just set the content
+            el.content = this.text();
+          }
+        }
+      }, 100);
+    } else {
+      // Modusy mode - use our own tooltip logic
       setTimeout(() => {
         this.setupTooltip();
       }, 0);

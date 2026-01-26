@@ -17,6 +17,7 @@ export * from './lib/components/badge/badge.component';
 export * from './lib/components/progress/progress.component';
 export * from './lib/components/alert/alert.component';
 export * from './lib/components/icon/icon.component';
+export type { IconVariant } from './lib/components/icon/icon.component';
 export * from './lib/components/loader/loader.component';
 export * from './lib/components/skeleton/skeleton.component';
 export * from './lib/components/tabs/tabs.component';

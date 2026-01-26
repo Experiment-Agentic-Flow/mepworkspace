@@ -17,7 +17,7 @@
   flex-direction: column;
   width: 100%;
   background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
+  border-radius: 12px; // More rounded like Modus 2.0
   overflow: hidden;
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   transition: all 0.2s ease;
