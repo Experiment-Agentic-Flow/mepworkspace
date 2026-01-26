@@ -55,6 +55,16 @@ describe('getProjectAddress', () => {
     expect(result).toBe('No location specified');
   });
 
+  it('should use translation function when provided and no address available', () => {
+    const project: Partial<Project> = {};
+    const mockTranslate = jest.fn(() => 'Translated: No location');
+
+    const result = getProjectAddress(project as Project, mockTranslate);
+
+    expect(mockTranslate).toHaveBeenCalledWith('sharedComponents.common.noLocationSpecified');
+    expect(result).toBe('Translated: No location');
+  });
+
   it('should prioritize shipping fields over location when both are provided', () => {
     const project: Partial<Project> = {
       shippingStreetAddress: '321 Elm St',
@@ -118,10 +128,26 @@ describe('formatDateShortMonth', () => {
     expect(result).toBe('N/A');
   });
 
+  it('should use translation function when provided and date is null', () => {
+    const mockTranslate = jest.fn(() => 'Translated: N/A');
+    const result = formatDateShortMonth(null, mockTranslate);
+
+    expect(mockTranslate).toHaveBeenCalledWith('sharedComponents.common.na');
+    expect(result).toBe('Translated: N/A');
+  });
+
   it('should return "N/A" when date is undefined', () => {
     const result = formatDateShortMonth(undefined);
 
     expect(result).toBe('N/A');
+  });
+
+  it('should use translation function when provided and date is undefined', () => {
+    const mockTranslate = jest.fn(() => 'Translated: N/A');
+    const result = formatDateShortMonth(undefined, mockTranslate);
+
+    expect(mockTranslate).toHaveBeenCalledWith('sharedComponents.common.na');
+    expect(result).toBe('Translated: N/A');
   });
 
   it('should return "N/A" when date is an empty string', () => {

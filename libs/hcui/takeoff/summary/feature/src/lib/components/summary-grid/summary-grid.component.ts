@@ -431,7 +431,7 @@ export class SummaryGridComponent implements OnInit {
       event.column.allowEditing &&
       event.data.isDesignation &&
       event.column.dataField !== 'supplier' &&
-      (event.column.dataField !== 'netPrice' || !this.isEditableDesignation(event.data))
+      ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') || !this.isEditableDesignation(event.data))
     ) {
       event.cellElement.classList.add('read-only-cell');
     }
@@ -446,7 +446,7 @@ export class SummaryGridComponent implements OnInit {
       event.component.cancelEditData();
     }
 
-    if (event.dataField === 'labor' && event.row?.data?.isDesignation) {
+    if (event.dataField === 'labor' && event.row?.data?.isDesignation && !this.isEditableDesignation(event.row?.data)) {
       event.component.cancelEditData();
     }
 

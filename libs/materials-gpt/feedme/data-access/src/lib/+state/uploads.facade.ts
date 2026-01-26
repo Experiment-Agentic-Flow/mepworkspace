@@ -11,7 +11,6 @@ import {
   mapSortBy,
   mapSortDirection,
 } from '../../../../feature/src/lib/components/uploads-grid/uploads-grid-sort.utils';
-type DxFilter = [string, string, string | number | boolean | null] | DxFilter[] | null | undefined;
 
 @Injectable()
 export class MaterialsGptUploadsFacade {
@@ -70,12 +69,15 @@ export class MaterialsGptUploadsFacade {
     this.store.dispatch(UploadsActions.clearCatalogSuppliers());
   }
 
-  getGridDataSource(totalResultCountChange?: (count: number) => void, searchText?: string): CustomStore {
+  getGridDataSource(
+    totalResultCountChange?: (count: number) => void,
+    searchText?: string,
+    getIncludedDocumentTypes?: () => string | undefined
+  ): CustomStore {
     return new CustomStore({
       key: 'id',
       load: (loadOptions) => {
-        const documentTypes = this.extractDocumentTypeFilter(loadOptions.filter);
-        console.log(documentTypes);
+        const documentTypes = getIncludedDocumentTypes?.();
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
         let sortDescriptor = loadOptions.sort?.[0];
@@ -99,28 +101,6 @@ export class MaterialsGptUploadsFacade {
         );
       },
     });
-  }
-
-  extractDocumentTypeFilter(filter: DxFilter): string | undefined {
-    if (!Array.isArray(filter)) {
-      return;
-    }
-    if (filter.length === 3 && filter[0] === 'documentType' && filter[1] === '=') {
-      return `documentTypes=${filter[2]}`;
-    }
-
-    let result = '';
-
-    for (const item of filter) {
-      if (Array.isArray(item)) {
-        const nested = this.extractDocumentTypeFilter(item);
-        if (nested) {
-          result += nested + '&';
-        }
-      }
-    }
-
-    return result ? result.replace(/&+$/, '') : undefined;
   }
 
   toggleUploadsGridSearch(): void {

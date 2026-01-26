@@ -34,6 +34,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
     this.dataSource = value;
   }
   @Input() hasExtendedAccess: boolean;
+  @Input() isAuthenticatedWithTIDButNoLicense: boolean;
   @Input() isDownloading: boolean;
   @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId: number }>();
   @Output() add = new EventEmitter<DownloadOptions>();
@@ -56,7 +57,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
       this.dataGrid?.instance.clearSelection();
     });
 
-    this.icon = this.hasExtendedAccess
+    this.icon = (this.hasExtendedAccess || this.isAuthenticatedWithTIDButNoLicense)
       ? '/assets/images/icons/list-alt-add-24.svg'
       : '/assets/images/icons/download-list-no-access-icon.svg';
   }

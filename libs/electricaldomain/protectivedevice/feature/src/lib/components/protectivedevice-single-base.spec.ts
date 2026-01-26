@@ -30,6 +30,7 @@ class MockProtectivedeviceFacade {
     getCombinationOptions = jest.fn();
     addDevice = jest.fn();
     removeDevice = jest.fn();
+    updateIsExemptFromEarthFaultSelectivityChecks = jest.fn();
     applyCombinationChanges = jest.fn();
 }
 
@@ -147,6 +148,13 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     it('should remove a device when onRemoveDevice is called', () => {
         component.onRemoveDevice(CircuitProtectionDeviceType.Ocpd);
         expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId,CircuitProtectionDeviceType.Ocpd);
+    });
+
+    it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const event = { isExempt: true, deviceType: deviceType };
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+      expect(protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
     });
 
     it('should save cable protection when saveCableProtection is called', () => {
