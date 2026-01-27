@@ -686,7 +686,7 @@ export const appRoutes: Routes = [
   {
     path: 'settings',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-company-settings-feature').then(
+      import('@hcworkspace/shared/estimating/user-company-settings/feature').then(
         (m) => m.SharedUserCompanySettingsFeatureModule
       ),
     data: {
