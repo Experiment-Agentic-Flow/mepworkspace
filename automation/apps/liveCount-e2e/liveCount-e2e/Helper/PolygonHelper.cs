@@ -3,6 +3,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
 using System.Threading;
 
@@ -22,6 +23,7 @@ namespace liveCount_e2e.Helper
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
+    private UserSettingsHelper _userSettingsHelper;
 
     #endregion Private Variables
 
@@ -38,7 +40,8 @@ namespace liveCount_e2e.Helper
         HeaderPage headerPage,
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
         UserSettingsPage userSettingsPage,
-        WaitHelper waitHelper
+        WaitHelper waitHelper,
+        UserSettingsHelper userSettingsHelper
        )
     {
       _canvasSetupHelper = canvasSetupHelper;
@@ -51,6 +54,7 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
+      _userSettingsHelper = userSettingsHelper;
     }
 
     #endregion Constructor
@@ -84,8 +88,7 @@ namespace liveCount_e2e.Helper
 
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
-      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
-      Thread.Sleep(5000);
+      _userSettingsHelper.Click90DegreePolarIfNotAlreadySelected();
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");

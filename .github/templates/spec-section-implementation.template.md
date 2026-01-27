@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Implementation Plan
-description: Template for PRD Implementation Plan section (6. Implementation Plan)
+name: Specs Section - Implementation Plan
+description: Template for Specs Implementation Plan section (6. Implementation Plan)
 ---
 
 # 6. Implementation Plan

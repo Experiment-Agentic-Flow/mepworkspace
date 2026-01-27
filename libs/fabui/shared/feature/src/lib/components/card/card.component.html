@@ -1,6 +1,6 @@
 <!-- Table View with DataGrid -->
 @if (viewMode() === 'table') {
-  <div class="table-view-container">
+  <div class="table-view-container" *transloco="let t; read: 'sharedComponents'">
    <dx-data-grid
       [dataSource]="cards()"
       [showBorders]="true"
@@ -30,7 +30,7 @@
       <!-- Card Number Column -->
       <dxi-column
         dataField="number"
-        [caption]="tableTitle() + ' Number'"
+        [caption]="tableTitle() + ' ' + t('number')"
         [allowSorting]="true"
         width="10%"
         minWidth="150"
@@ -40,7 +40,7 @@
       <!-- Card Name Column -->
       <dxi-column
         dataField="name"
-        [caption]="tableTitle() + ' Name'"
+        [caption]="tableTitle() + ' ' + t('name')"
         [allowSorting]="true"
         width="15%"
         minWidth="200">
@@ -49,7 +49,7 @@
       <!-- General Contractor Column -->
       <dxi-column
         dataField="generalContractor"
-        caption="General Contractor"
+        [caption]="t('generalContractor')"
         [allowSorting]="true"
         width="200"
         minWidth="200">
@@ -58,7 +58,7 @@
       <!-- Card Type Column -->
       <dxi-column
         dataField="type"
-        [caption]="tableTitle() + ' Type'"
+        [caption]="tableTitle() + ' ' + t('type')"
         [allowSorting]="true"
         width="12%"
         minWidth="140"
@@ -68,7 +68,7 @@
       <!-- Status Column -->
       <dxi-column
         dataField="statusText"
-        caption="Status"
+        [caption]="t('status')"
         [allowSorting]="true"
         width="10%"
         minWidth="120"
@@ -78,7 +78,7 @@
       <!-- Due Date Column -->
       <dxi-column
         dataField="estimatedCompletion"
-        caption="Due Date"
+        [caption]="t('dueDate')"
         dataType="date"
         [allowSorting]="true"
         width="10%"
@@ -89,7 +89,7 @@
       <!-- Tags Column -->
       <dxi-column
         dataField="tags"
-        caption="Tags"
+        [caption]="t('tags')"
         [allowSorting]="false"
         width="28%"
         minWidth="250"
@@ -132,7 +132,7 @@
 
       <!-- Virtual Scrolling for Lazy Loading (no pagination) -->
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-      
+
       <!-- Disable Paging (using lazy loading instead) -->
       <dxo-paging [enabled]="false"></dxo-paging>
 
@@ -145,7 +145,7 @@
 @if(viewMode() === 'grid' || viewMode() === 'list') {
   <!-- Cards Grid/List Views -->
   @for (card of cards(); track card.id) {
-    <div class="cards-grid" [class.list-view]="viewMode() === 'list'">
+    <div class="cards-grid" [class.list-view]="viewMode() === 'list'" *transloco="let t; read: 'sharedComponents'">
       @if (showEnhancedCards()) {
         <div class="enhanced-card" [attr.data-project-id]="card.id" (click)="onCardClick(card)">
         <!-- Color Accent Bar -->
@@ -157,7 +157,7 @@
           @if (card.cardPhoto) {
             <img
               [src]="card.cardPhoto"
-              [alt]="card.name + ' thumbnail'"
+              [alt]="card.name + ' ' + t('thumbnail')"
               class="thumbnail-image"
               (error)="onImageError($event)"
               (load)="onImageLoad($event)" />
@@ -261,7 +261,7 @@
                 }
                 @if (card.type) {
                 <div class="detail-row">
-                  <span class="detail-label">Type:</span>
+                  <span class="detail-label">{{ t('type') }}:</span>
                   <span class="detail-value">{{ card.type }}</span>
                 </div>
                 }
@@ -279,12 +279,12 @@
           @if (card.statusText === 'Completed') {
                 <div class="delivery-badge">
                   <i class="modus-icons">check_circle</i>
-                  <span>{{ tableTitle() }} delivered on {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span>
+                  <span>{{ t('deliveredOn', { title: tableTitle(), date: formatDate(card.actualCompletion || card.estimatedCompletion) }) }}</span>
                 </div>
               } @else {
                 <div class="progress-section">
                   <div class="progress-header">
-                    <span class="progress-label">Progress</span>
+                    <span class="progress-label">{{ t('progress') }}</span>
                     <span class="progress-percentage">{{ card.completion }}%</span>
                   </div>
                   <modus-wc-progress
@@ -309,6 +309,6 @@
       </div>
     }
   </div>
-    }
+  }
 }
 

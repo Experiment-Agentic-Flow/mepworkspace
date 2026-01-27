@@ -47,19 +47,19 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Set up route observation to determine when to show the layout
     // Start with checking current URL immediately
-    const initialShowLayout = 
-      !this.router.url.includes('/login') && 
-      !this.router.url.includes('/logout') && 
+    const initialShowLayout =
+      !this.router.url.includes('/login') &&
+      !this.router.url.includes('/logout') &&
       !this.router.url.includes('/externalRedirect') &&
       !this.router.url.includes('/bom-detached');
-    
+
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
         // Hide layout for login, logout, external redirect, and detached BOM routes
-        return !currentUrl.includes('/login') && 
-              !currentUrl.includes('/logout') && 
+        return !currentUrl.includes('/login') &&
+              !currentUrl.includes('/logout') &&
               !currentUrl.includes('/externalRedirect') &&
               !currentUrl.includes('/bom-detached');
       }),
@@ -71,7 +71,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
-    
+
     // Track authentication state changes to detect logouts
     this.mepAuthenticateFacade.isAuthenticated$
       .pipe(takeUntil(this.unsubscribe$))
@@ -79,16 +79,16 @@ export class AppComponent implements OnInit, OnDestroy {
         if (!isAuthenticated && this.initialized) {
           // We'll show an info message for logout events
           this.toastService.info(
-            'You have been logged out',
+            this.translocoService.translate('auth.logoutStateChange'),
             'logoutStateChange',
             5000
           );
         }
       });
-      
+
     // Set initialized flag after initial authentication check
     setTimeout(() => this.initialized = true, 1000);
-    
+
     // Listen specifically for auth actions to show appropriate messages
     this.actions$.pipe(
       ofType(
@@ -99,14 +99,14 @@ export class AppComponent implements OnInit, OnDestroy {
     ).subscribe((action: { type: string }) => {
       if (action.type === MepAuthenticateActionTypes.LogoutSuccess) {
         this.toastService.success(
-          'You have been successfully logged out from the application',
+          this.translocoService.translate('auth.logoutSuccess'),
           'logoutActionSuccess',
           5000
         );
         // No need to redirect here as the LogoutComponent will handle the navigation
       } else if (action.type === MepAuthenticateActionTypes.SetToken) {
         this.toastService.success(
-          'Authentication successful! Welcome to Corsa.',
+          this.translocoService.translate('auth.loginSuccess'),
           'loginActionSuccess',
           5000
         );
