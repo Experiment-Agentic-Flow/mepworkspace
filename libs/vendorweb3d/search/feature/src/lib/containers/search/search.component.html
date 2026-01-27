@@ -1,8 +1,10 @@
 <div class="search-container">
-  <div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)" class="loading-spinner-container">
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-    <div class="loading-spinner-text">Loading...</div>
-  </div>
+  @if (areProductsLoading || (areProductDetailsLoading$ | async)) {
+    <div class="loading-spinner-container">
+      <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+      <div class="loading-spinner-text">Loading...</div>
+    </div>
+  }
   <div class="header-wrapper">
     <mep-general-page-header>
       <mep-search-bar
@@ -20,12 +22,14 @@
   </div>
   <div class="search-view-container">
     <div class="tree-container-wrapper" #treeContainer>
-      <div *ngIf="toggleTreeView" class="tree-container">
-        <mep-tree-view
-          [isBasicTreeStructure]="isBasicTreeStructure"
-          (treeViewChanged)="onTreeViewChanged()"
-        ></mep-tree-view>
-      </div>
+      @if (toggleTreeView) {
+        <div class="tree-container">
+          <mep-tree-view
+            [isBasicTreeStructure]="isBasicTreeStructure"
+            (treeViewChanged)="onTreeViewChanged()"
+          ></mep-tree-view>
+        </div>
+      }
     </div>
     <div
       class="categories-container"
@@ -37,26 +41,33 @@
       </div>
 
       <div class="page-title">
-        <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
-
-        <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
+        @if (searchKey && !areProductsLoading) {
+          Search Results for "{{ searchKey }}"
+        }
+        @if (!searchKey && !areProductsLoading) {
+          All Products
+        }
       </div>
-      <mep-filters *ngIf="items.length || !areProductsLoading"></mep-filters>
-      <div class="no-results" *ngIf="!items.length && !areProductsLoading">
-        <mep-no-results></mep-no-results>
-      </div>
+      @if (items.length || !areProductsLoading) {
+        <mep-filters></mep-filters>
+      }
+      @if (!items.length && !areProductsLoading) {
+        <div class="no-results">
+          <mep-no-results></mep-no-results>
+        </div>
+      }
 
       <div class="result-and-view-controls">
-        <ng-container *ngIf="items.length && !areProductsLoading">
+        @if (items.length && !areProductsLoading) {
           <div class="multi-download-container">
-            <ng-container *ngIf="hasExtendedAccess">
+            @if (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) {
               <mep-multi-select-checkbox
                 class="check-box-container"
                 [selectionState]="productsGlobalSelectionState"
                 [isMaxSelectionReached]="isMaxSelectionReached"
                 (checkboxChanged)="selectAllItems($event)"
               ></mep-multi-select-checkbox>
-            </ng-container>
+            }
 
             <p class="items-count">{{ itemsCountText }}</p>
 
@@ -113,11 +124,11 @@
               </dx-tooltip>
             </div>
           </div>
-        </ng-container>
+        }
       </div>
 
-      <ng-container *ngIf="items.length">
-        <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
+      @if (items.length) {
+        @if (productsViewType === productsViewTypes.GridView) {
           <div
             class="search-results-wrapper"
             [ngClass]="{
@@ -125,15 +136,16 @@
             }"
             #productContainer
           >
-            <div
-              *ngIf="!areProductsLoading"
-              class="search-results-grid"
-              [style.--max-columns-count]="Math.min(5, items.length)"
-            >
-              <ng-container *ngFor="let item of items; trackBy: trackProducts; let i = index">
+            @if (!areProductsLoading) {
+              <div
+                class="search-results-grid"
+                [style.--max-columns-count]="Math.min(5, items.length)"
+              >
+                <ng-container *ngFor="let item of items; trackBy: trackProducts; let i = index">
                 <mep-product-tile
                   [item]="item"
                   [hasExtendedAccess]="hasExtendedAccess"
+                  [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                   [isMaxSelectionReached]="isMaxSelectionReached"
                   (productClicked)="fetchAndShowProductDetails($event)"
@@ -143,11 +155,12 @@
                 >
                 </mep-product-tile>
               </ng-container>
-            </div>
+              </div>
+            }
           </div>
-        </ng-container>
+        }
 
-        <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
+        @if (productsViewType === productsViewTypes.ListView) {
           <div
             class="search-results-wrapper"
             [ngClass]="{
@@ -155,7 +168,8 @@
             }"
             #productContainer
           >
-            <div *ngIf="!areProductsLoading" class="search-results-list">
+            @if (!areProductsLoading) {
+              <div class="search-results-list">
               <div
                 *ngFor="let item of items; let last = last; trackBy: trackProducts; let i = index"
                 class="list-item-wrapper"
@@ -164,6 +178,7 @@
                 <mep-product-list-item
                   [item]="item"
                   [hasExtendedAccess]="hasExtendedAccess"
+                  [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                   [isMaxSelectionReached]="isMaxSelectionReached"
                   [toggleTreeView]="toggleTreeView"
@@ -173,9 +188,10 @@
                   #productComponent
                 ></mep-product-list-item>
               </div>
-            </div>
+              </div>
+            }
           </div>
-        </ng-container>
+        }
         <div class="pagination">
           <modus-pagination
             [activePage]="pageNumber"
@@ -185,16 +201,17 @@
           ></modus-pagination>
         </div>
         <div class="toast-container">
-          <mep-toast
-            *ngIf="showToastNotification"
-            [toastConfig]="toastConfig"
-            (showToastNotificationChange)="showToastNotificationChange($event)"
-            (reviewList)="openDownloadList()"
-            (reviewHistory)="openDownloadHistory()"
-          >
-          </mep-toast>
+          @if (showToastNotification) {
+            <mep-toast
+              [toastConfig]="toastConfig"
+              (showToastNotificationChange)="showToastNotificationChange($event)"
+              (reviewList)="openDownloadList()"
+              (reviewHistory)="openDownloadHistory()"
+            >
+            </mep-toast>
+          }
         </div>
-      </ng-container>
+      }
     </div>
   </div>
 </div>

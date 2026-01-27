@@ -19,6 +19,11 @@
     [rightIconTabIndex]="-1" (focus)="onFocus()" (focusout)="onFocusOut($event)" [simulateNextInputControlOnEnter]="false"
     (rightIconClick)="onRightIconClick()" (click)="textInputClick()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
     [leftIcon]="leftIcon" [leftIconFontSize]="leftIconFontSize" [leftIconColor]="leftIconColor" (initialized)="initializer()" (editingComplete)="editingCompleted()"
+    [rightPlaceholder]="rightPlaceholder"
+    [rightLabel]="rightLabel"
+    [isRightLabelReadOnly]="isRightLabelReadOnly"
+    [rightTextSize]="rightTextSize"
+    [rightTextTitle]="rightTextTitle"
     (collapseDropdown)="hideDropdown()" [shouldCompactSpaces]="false">
     <!-- Don't use TI's label-->
     <!--[includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"-->
@@ -40,7 +45,15 @@
         (keyup)="onKeyUpItem($event);"
         (mousewheel)="$event.stopPropagation();"
         [style.background-color]="dropListSelectedIndex == i ? '#E2E2E7' : ''">
+        @if (suggestionIsNumberAndString(suggestion))
+        {
+          <span class="first-part">{{suggestionToNumberAndString1(suggestion)}}</span>
+          <span class="second-part">{{suggestionToNumberAndString2(suggestion)}}</span>
+        }
+        @else
+        {
         {{suggestionToString(suggestion)}}
+        }
       </li>
     }
   </ul>

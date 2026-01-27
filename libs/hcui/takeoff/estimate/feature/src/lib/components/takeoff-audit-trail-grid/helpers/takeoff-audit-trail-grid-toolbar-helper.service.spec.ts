@@ -631,9 +631,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
 
   describe('isLinkButtonVisible', () => {
     it('should return false when graphical takeoff is not available', () => {
-      const rows: EstimateLineItem[] = [
-        { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
-      ];
+      const rows: EstimateLineItem[] = [{ id: '1', catalog: Catalog.Custom } as EstimateLineItem];
       expect(service.isLinkButtonVisible(rows, false)).toBe(false);
     });
 
@@ -643,7 +641,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
     });
 
     it('should return true when graphical takeoff is available and rows is null', () => {
-      const rows = null ;
+      const rows = null;
       expect(service.isLinkButtonVisible(rows, true)).toBe(true);
     });
 
@@ -663,8 +661,8 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       expect(service.isLinkButtonVisible(rowsUndefined, true)).toBe(true);
 
       const rowsNull: EstimateLineItem[] = [
-        { id: '1', catalog: Catalog.Custom, annotationGroupId: null  } as EstimateLineItem,
-        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: null  } as EstimateLineItem,
+        { id: '1', catalog: Catalog.Custom, annotationGroupId: null } as EstimateLineItem,
+        { id: '2', catalog: Catalog.TopazComponent, annotationGroupId: null } as EstimateLineItem,
       ];
       expect(service.isLinkButtonVisible(rowsNull, true)).toBe(true);
 
@@ -706,7 +704,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
     });
 
     it('should return false when rows is null', () => {
-      const rows = null ;
+      const rows = null;
       expect(service.isUnlinkButtonVisible(rows, true)).toBe(false);
     });
 
@@ -726,7 +724,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       ];
       expect(service.isUnlinkButtonVisible(rowsEmptyString, true)).toBe(false);
     });
-    
+
     it('should return false when selection has both linked and unlinked items', () => {
       const rows: EstimateLineItem[] = [
         { id: '1', annotationGroupId: 'group-123', catalog: Catalog.Custom } as EstimateLineItem,
@@ -756,6 +754,56 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
         { id: '2', annotationGroupId: 'group-456', catalog: Catalog.TopazComponent } as EstimateLineItem,
       ];
       expect(service.isUnlinkButtonVisible(rows, true)).toBe(true);
+    });
+  });
+
+  describe('canAddToTypical', () => {
+    it('should return false when no rows are selected', () => {
+      const rows: EstimateLineItem[] = [];
+      const result = service.canAddToTypical(rows);
+      expect(result).toBe(false);
+    });
+
+    [
+      {
+        description: 'selection contains a typical',
+        rows: [
+          { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+          { id: '2', catalog: Catalog.Typical } as EstimateLineItem,
+        ],
+      },
+      {
+        description: 'all selected items are typicals',
+        rows: [
+          { id: '1', catalog: Catalog.Typical } as EstimateLineItem,
+          { id: '2', catalog: Catalog.Typical } as EstimateLineItem,
+        ],
+      },
+    ].forEach((testCase) => {
+      it(`should return false when ${testCase.description}`, () => {
+        const result = service.canAddToTypical(testCase.rows);
+        expect(result).toBe(false);
+      });
+    });
+
+    [
+      {
+        description: 'a single non-typical item is selected',
+        rows: [{ id: '1', catalog: Catalog.Custom } as EstimateLineItem],
+      },
+      {
+        description: 'multiple non-typical items are selected',
+        rows: [
+          { id: '1', catalog: Catalog.Custom } as EstimateLineItem,
+          { id: '2', catalog: Catalog.Assemblies } as EstimateLineItem,
+          { id: '3', catalog: Catalog.TopazComponent } as EstimateLineItem,
+        ],
+      },
+    ].forEach((testCase) => {
+      it(`should return true when ${testCase.description}`, () => {
+        const result = service.canAddToTypical(testCase.rows);
+        expect(result).toBe(true);
+      });
     });
   });
 });

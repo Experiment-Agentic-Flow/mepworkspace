@@ -4,7 +4,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ProjectWizardComponent } from './project-wizard.component';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { TranslocoModule, TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import enUS from '../../assets/i18n/en-US.json';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 class ProjectsFacadeMock {
   readonly loadingSubject = new BehaviorSubject<boolean>(false);
@@ -25,8 +27,18 @@ describe('ProjectWizardComponent', () => {
     facade = new ProjectsFacadeMock();
 
     await TestBed.configureTestingModule({
-      imports: [ProjectWizardComponent],
-      providers: [{ provide: ProjectsFacade, useValue: facade },
+      imports: [
+        ProjectWizardComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': { projects: enUS } },
+          translocoConfig: {
+            availableLangs: ['en-US', 'en-GB'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
+      providers: [
+        { provide: ProjectsFacade, useValue: facade },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -48,6 +60,9 @@ describe('ProjectWizardComponent', () => {
 
     expect(component.currentStep().id).toEqual('home');
     expect(component.isFirstStep()).toBe(true);
+
+    // Set home step as valid to test canAdvance
+    component.onStepValidityChange('home', true);
     expect(component.canAdvance()).toBe(true);
   });
 
@@ -149,16 +164,16 @@ describe('ProjectWizardComponent', () => {
   });
 
   it('should surface API errors as wizard messages', () => {
+    const transloco = TestBed.inject(TranslocoService);
     const component = createComponent();
     const error = new HttpErrorResponse({ status: 400, statusText: 'Bad Request' });
 
     facade.errorSubject.next(error);
 
-    expect(component.wizardMessage()).toEqual(
-      expect.objectContaining({
-        type: 'error',
-        title: 'Oops! Something went wrong.',
-      })
-    );
+    const message = component.wizardMessage();
+    expect(message).toBeTruthy();
+    expect(message?.type).toBe('error');
+    // Deterministic expectation: the resolved title uses Transloco (returns either translated value or the key)
+    expect(message?.title).toBe(transloco.translate('projects.wizard.errorTitle'));
   });
 });
