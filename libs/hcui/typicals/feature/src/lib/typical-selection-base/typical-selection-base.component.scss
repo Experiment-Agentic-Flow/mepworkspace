@@ -20,7 +20,7 @@ $typical-list-max-height: 152px; // ~5 items visible before scrolling
     font-size: $font-size-14;
     font-weight: $font-weight-regular;
     height: $spacing-06;
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
     display: flex;
     align-items: center;
     border: none;
@@ -85,7 +85,7 @@ $typical-list-max-height: 152px; // ~5 items visible before scrolling
     }
     &::-webkit-scrollbar-thumb {
       width: 5px;
-      background-color: $col_gray_11;
+      background-color: $col_neutral_gray_1;
       border-radius: 3px;
     }
 

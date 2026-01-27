@@ -22,7 +22,6 @@ CODEOWNERS.destination_branch_pattern develop
 @@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
-@@@CorsaDesign            pablo_borgstein@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *                        @@OwnersGroup
@@ -37,7 +36,6 @@ apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
-apps/fabui-design/                                  @@CorsaDesign
 apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
@@ -66,7 +64,6 @@ libs/admin-assist-portal/                           @@ConArtist
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
-libs/fabui-design/                                  @@CorsaDesign
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Atom
@@ -138,7 +135,7 @@ libs/shared/estimating/drawing-compare/             @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
-libs/shared/estimating/graphical-takeoff-settings/  @@PinkPanther
+libs/shared/estimating/user-company-settings/  @@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
 libs/shared/estimating/measurements/                @@PinkPanther
