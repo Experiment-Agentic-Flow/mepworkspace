@@ -740,42 +740,29 @@
                     </div>
                     <div class="form-row">
                       <div class="form-field">
-                        <label class="field-label">Status</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Status"
+                          [options]="statusOptions"
                           [value]="newProject().status"
-                          (change)="onSelectChange('status', $event)">
-                          <option [value]="ProjectStatus.Planning">Planning</option>
-                          <option [value]="ProjectStatus.Active">Active</option>
-                          <option [value]="ProjectStatus.OnHold">On Hold</option>
-                          <option [value]="ProjectStatus.Completed">Completed</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('status', $event)">
+                        </modus-wc-select>
                       </div>
                       <div class="form-field">
-                        <label class="field-label">Priority</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Priority"
+                          [options]="priorityOptions"
                           [value]="newProject().priority"
-                          (change)="onSelectChange('priority', $event)">
-                          <option [value]="ProjectPriority.Low">Low</option>
-                          <option [value]="ProjectPriority.Medium">Medium</option>
-                          <option [value]="ProjectPriority.High">High</option>
-                          <option [value]="ProjectPriority.Critical">Critical</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('priority', $event)">
+                        </modus-wc-select>
                       </div>
                     </div>
                     <div class="form-field">
-                      <label class="field-label">Building Type</label>
-                      <select
-                        class="field-select"
+                      <modus-wc-select
+                        label="Building Type"
+                        [options]="buildingTypeOptions"
                         [value]="newProject().buildingType || ''"
-                        (change)="onSelectChange('buildingType', $event)">
-                        <option value="">Select type</option>
-                        <option value="commercial">Commercial</option>
-                        <option value="industrial">Industrial</option>
-                        <option value="residential">Residential</option>
-                        <option value="infrastructure">Infrastructure</option>
-                      </select>
+                        (inputChange)="onModusSelectChange('buildingType', $event)">
+                      </modus-wc-select>
                     </div>
                   </div>
                 }
@@ -884,29 +871,20 @@
                   <div class="accordion-content">
                     <div class="form-row">
                       <div class="form-field">
-                        <label class="field-label">Primary Material</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Primary Material"
+                          [options]="materialOptions"
                           [value]="newProject().primaryMaterial || ''"
-                          (change)="onSelectChange('primaryMaterial', $event)">
-                          <option value="">Select material</option>
-                          <option value="steel">Steel</option>
-                          <option value="concrete">Concrete</option>
-                          <option value="aluminum">Aluminum</option>
-                          <option value="composite">Composite</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('primaryMaterial', $event)">
+                        </modus-wc-select>
                       </div>
                       <div class="form-field">
-                        <label class="field-label">Material Type</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Material Type"
+                          [options]="materialTypeOptions"
                           [value]="newProject().materialType"
-                          (change)="onSelectChange('materialType', $event)">
-                          <option value="steel">Steel</option>
-                          <option value="piping">Piping</option>
-                          <option value="mechanical">Mechanical</option>
-                          <option value="mixed">Mixed</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('materialType', $event)">
+                        </modus-wc-select>
                       </div>
                     </div>
                     <div class="form-row">
@@ -1109,15 +1087,12 @@
                         ></modus-wc-text-input>
                       </div>
                       <div class="form-field">
-                        <label class="field-label">Country</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Country"
+                          [options]="countryOptions"
                           [value]="newProject().shippingCountry || 'Canada'"
-                          (change)="onSelectChange('shippingCountry', $event)">
-                          <option value="Canada">Canada</option>
-                          <option value="USA">United States</option>
-                          <option value="Mexico">Mexico</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('shippingCountry', $event)">
+                        </modus-wc-select>
                       </div>
                     </div>
                     <div class="form-row">
@@ -1191,16 +1166,12 @@
                         ></modus-wc-number-input>
                       </div>
                       <div class="form-field">
-                        <label class="field-label">Contract Type</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Contract Type"
+                          [options]="contractTypeOptions"
                           [value]="newProject().contractType || ''"
-                          (change)="onSelectChange('contractType', $event)">
-                          <option value="">Select type</option>
-                          <option value="fixed-price">Fixed Price</option>
-                          <option value="time-material">Time & Material</option>
-                          <option value="cost-plus">Cost Plus</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('contractType', $event)">
+                        </modus-wc-select>
                       </div>
                     </div>
                     <div class="form-field">
@@ -1401,15 +1372,12 @@
                         />
                       </div>
                       <div class="form-field">
-                        <label class="field-label">Country</label>
-                        <select
-                          class="field-select"
+                        <modus-wc-select
+                          label="Country"
+                          [options]="countryOptions"
                           [value]="newProject().additionalCountry || 'Canada'"
-                          (change)="onSelectChange('additionalCountry', $event)">
-                          <option value="Canada">Canada</option>
-                          <option value="USA">United States</option>
-                          <option value="Mexico">Mexico</option>
-                        </select>
+                          (inputChange)="onModusSelectChange('additionalCountry', $event)">
+                        </modus-wc-select>
                       </div>
                     </div>
                   </div>
@@ -1428,14 +1396,13 @@
                 @if (isAccordionOpen('additional-notes')) {
                   <div class="accordion-content">
                     <div class="form-field">
-                      <label class="field-label">Notes</label>
-                      <textarea
-                        class="field-input field-textarea"
+                      <modus-wc-textarea
+                        label="Notes"
                         placeholder="Enter any additional notes"
                         rows="5"
                         [value]="newProject().notes || ''"
-                        (input)="onInputChange('notes', $event)"
-                      ></textarea>
+                        (valueChange)="onModusInputChange('notes', $event)">
+                      </modus-wc-textarea>
                     </div>
                   </div>
                 }

@@ -380,6 +380,20 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     { value: 'cost-plus', label: 'Cost Plus' },
   ];
 
+  statusOptions: SelectOption[] = [
+    { value: ProjectStatus.Planning, label: 'Planning' },
+    { value: ProjectStatus.Active, label: 'Active' },
+    { value: ProjectStatus.OnHold, label: 'On Hold' },
+    { value: ProjectStatus.Completed, label: 'Completed' },
+  ];
+
+  priorityOptions: SelectOption[] = [
+    { value: ProjectPriority.Low, label: 'Low' },
+    { value: ProjectPriority.Medium, label: 'Medium' },
+    { value: ProjectPriority.High, label: 'High' },
+    { value: ProjectPriority.Critical, label: 'Critical' },
+  ];
+
   // Computed properties for counts - now using signal
   // filteredCount is now a signal updated in applyFilters()
 
