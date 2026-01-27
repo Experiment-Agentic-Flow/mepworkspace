@@ -254,7 +254,7 @@ export class EstimateTakeoffEffects {
             );
             return EstimateTakeoffActions.replaceAssemblySuccess({
               takeoffIds: response.message.assemblyHeaderIds,
-              newDescription: selectedAssemblyUpdate.itemDescription
+              newDescription: selectedAssemblyUpdate.itemDescription,
             });
           }),
           catchError(() => {
@@ -268,20 +268,21 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  replaceAssemblySuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.replaceAssemblySuccess),
-      map((action) => {
-        const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
-          {
-            takeoffIds: action.takeoffIds,
-            description: action.newDescription,
-          },
-        ];
-        this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds)
-        return EMPTY;
-      })
-    ),
+  replaceAssemblySuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.replaceAssemblySuccess),
+        map((action) => {
+          const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+            {
+              takeoffIds: action.takeoffIds,
+              description: action.newDescription,
+            },
+          ];
+          this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
+          return EMPTY;
+        })
+      ),
     { dispatch: false }
   );
 
