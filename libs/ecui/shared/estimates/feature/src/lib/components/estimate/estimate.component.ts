@@ -486,7 +486,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
     private formulaEngineService: FormulaEngineService,
-    private commandRouter: CommandRouter,
+    public commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
