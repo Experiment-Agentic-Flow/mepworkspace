@@ -13,3 +13,6 @@ export * from './mock-database.model';
 export * from './card.model';
 export * from './project-file.model';
 
+// Assembly creation models
+export * from './assembly.model';
+export * from './assembly-helpers.model';

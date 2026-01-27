@@ -1,0 +1,457 @@
+<!-- BOM Grid Component -->
+<div class="bom-grid-container">
+  <!-- Toolbar -->
+  <div class="bom-toolbar" [class.collapsed]="toolbarCollapsed()">
+    <!-- Search -->
+    <div class="toolbar-section search-section">
+      <div class="search-input-wrapper">
+        <i class="modus-icons search-icon">search</i>
+        <input 
+          type="text"
+          class="search-input"
+          placeholder="Search by part #, name, material..."
+          [value]="searchTerm()"
+          (input)="onSearchChange($event)" />
+      </div>
+    </div>
+    
+    <!-- Collapse Toggle Button -->
+    <button 
+      class="toolbar-collapse-toggle"
+      [title]="toolbarCollapsed() ? 'Expand filters' : 'Collapse filters'"
+      (click)="toggleToolbarCollapse()">
+      <i class="modus-icons">{{ toolbarCollapsed() ? 'expand_more' : 'expand_less' }}</i>
+    </button>
+    
+    <!-- Collapsible Sections -->
+    @if (!toolbarCollapsed()) {
+      <!-- Filters -->
+      <div class="toolbar-section filters-section">
+      <!-- Category Filter -->
+      <select 
+        class="filter-select filter-category"
+        [value]="filterCategory()"
+        (change)="onCategoryFilterChange($event)">
+        @for (option of categoryOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      
+      <!-- Work Package Filter -->
+      <select 
+        class="filter-select filter-work-package"
+        [value]="filterWorkPackage()"
+        (change)="onWorkPackageFilterChange($event)">
+        @for (option of workPackageOptions(); track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      
+      <!-- Assembly Filter -->
+      <select 
+        class="filter-select filter-assembly"
+        [value]="filterSpool()"
+        (change)="onSpoolFilterChange($event)">
+        @for (option of spoolOptions(); track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      
+      <!-- Status Filter -->
+      <select 
+        class="filter-select filter-status"
+        [value]="filterStatus()"
+        (change)="onStatusFilterChange($event)">
+        @for (option of statusOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+    
+    <!-- Group By -->
+    <div class="toolbar-section group-section">
+      <label class="group-label">Group by:</label>
+      <select 
+        class="filter-select filter-group-by"
+        [value]="groupBy()"
+        (change)="onGroupByChange($event)">
+        @for (option of groupOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+    
+    <!-- Data Load Size Selector -->
+    <div class="toolbar-section load-size-section">
+      <label class="load-size-label">Load:</label>
+      <select 
+        class="filter-select filter-load-size"
+        [value]="itemCount"
+        (change)="onDataLoadCountChange($event)">
+        <option value="100">100 items</option>
+        <option value="500">500 items</option>
+        <option value="1000">1,000 items</option>
+        <option value="2000">2,000 items</option>
+        <option value="5000">5,000 items</option>
+        <option value="10000">10,000 items</option>
+      </select>
+    </div>
+    
+    <!-- Actions -->
+    <div class="toolbar-section actions-section">
+      <!-- Auto-Select Toggle -->
+      <label class="auto-select-toggle">
+        <span class="toggle-label">Auto-select</span>
+        <input 
+          type="checkbox"
+          class="toggle-input"
+          [checked]="autoSelectEnabled"
+          (change)="onAutoSelectToggle()" />
+        <span class="toggle-slider"></span>
+      </label>
+      
+      <div class="action-buttons">
+        <button class="action-btn action-btn-primary" title="Import from CSV/Excel" (click)="openImport()">
+          <i class="modus-icons">upload</i>
+          <span>Import</span>
+        </button>
+        
+        <button class="action-btn" title="Show/Hide Columns" (click)="toggleColumnChooser()">
+          <i class="modus-icons">columns</i>
+        </button>
+        
+        <button class="action-btn" title="Export to CSV" (click)="exportToCSV()">
+          <i class="modus-icons">download</i>
+          <span>Export</span>
+        </button>
+        
+        <button class="action-btn" title="Clear Filters" (click)="clearFilters()">
+          <i class="modus-icons">filter_off</i>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+  
+  <!-- Summary Bar -->
+  <div class="summary-bar">
+    <div class="summary-item">
+      <span class="summary-value">{{ summary().totalItems | number }}</span>
+      <span class="summary-label">Items</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item">
+      <span class="summary-value">{{ summary().totalQuantity | number }}</span>
+      <span class="summary-label">Total Qty</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item">
+      <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
+      <span class="summary-label">Total Weight</span>
+    </div>
+    
+    @if (selectedItems().length > 0) {
+      <div class="summary-divider"></div>
+      <div class="summary-item selected">
+        <span class="summary-value">{{ selectedItems().length }}</span>
+        <span class="summary-label">Selected</span>
+      </div>
+      <div class="selected-actions">
+        <button class="selected-action-btn" (click)="createAssembly()" title="Create Assembly from Selected">
+          <i class="modus-icons">add_circle</i>
+          <span>Create Assembly</span>
+        </button>
+        <button class="selected-action-btn" (click)="createWorkPackage()" title="Create Work Package from Selected">
+          <i class="modus-icons">folder_new</i>
+          <span>Create Work Package</span>
+        </button>
+      </div>
+    }
+  </div>
+  
+  <!-- Data Grid -->
+  <div class="grid-wrapper">
+    <dx-data-grid
+      [dataSource]="filteredItems()"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+      [rowAlternationEnabled]="true"
+      [columnAutoWidth]="false"
+      [allowColumnResizing]="true"
+      [allowColumnReordering]="true"
+      [wordWrapEnabled]="false"
+      width="100%"
+      height="100%"
+      keyExpr="id"
+      (onRowClick)="onRowClick($event)"
+      (onSelectionChanged)="onSelectionChanged($event)"
+      (onRowPrepared)="onRowPrepared($event)">
+      
+      <!-- Scrolling - Virtual Mode for large datasets -->
+      <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
+      
+      <!-- Selection -->
+      <dxo-selection mode="multiple" selectAllMode="page" showCheckBoxesMode="always"></dxo-selection>
+      
+      <!-- Sorting -->
+      <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
+      
+      <!-- Filter Row -->
+      <dxo-filter-row [visible]="true"></dxo-filter-row>
+      
+      <!-- Header Filter -->
+      <dxo-header-filter [visible]="true"></dxo-header-filter>
+      
+      <!-- Grouping -->
+      <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
+      <dxo-group-panel [visible]="true"></dxo-group-panel>
+      
+      <!-- Paging -->
+      <dxo-paging [pageSize]="pageSize"></dxo-paging>
+      <dxo-pager
+        [showPageSizeSelector]="true"
+        [allowedPageSizes]="allowedPageSizes"
+        [showInfo]="true"
+        [showNavigationButtons]="true">
+      </dxo-pager>
+      
+      <!-- Column Chooser - Enabled but button hidden, using custom Modus button -->
+      <dxo-column-chooser 
+        [enabled]="true" 
+        mode="dragAndDrop"
+        [allowSearch]="true"
+        [width]="300"
+        [height]="400"
+        title="Column Chooser"
+        (onInitialized)="onColumnChooserInitialized($event)">
+        <!-- Custom header with close button will be added via CSS -->
+      </dxo-column-chooser>
+      
+      <!-- Export - Disabled, using custom button -->
+      <dxo-export [enabled]="false"></dxo-export>
+      
+      <!-- Summary -->
+      <dxo-summary>
+        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-total-item>
+        <dxi-total-item column="totalWeight" summaryType="sum" displayFormat="Weight: {0} lb" valueFormat="#,##0.00"></dxi-total-item>
+        <dxi-group-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-group-item>
+        <dxi-group-item column="totalWeight" summaryType="sum" displayFormat="{0} lb" valueFormat="#,##0.00"></dxi-group-item>
+      </dxo-summary>
+      
+      <!-- Columns -->
+      <dxi-column 
+        dataField="partNumber" 
+        caption="Part #" 
+        [width]="110"
+        [minWidth]="80"
+        [allowGrouping]="false"
+        sortOrder="asc">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="name" 
+        caption="Name" 
+        [width]="180"
+        [minWidth]="120">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="category" 
+        caption="Category" 
+        [width]="130"
+        [minWidth]="110"
+        [allowGrouping]="true"
+        cellTemplate="categoryTemplate">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="quantity" 
+        caption="Qty" 
+        dataType="number"
+        [width]="80"
+        [minWidth]="70"
+        alignment="right">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="size" 
+        caption="Size" 
+        [width]="100"
+        [minWidth]="75">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="length" 
+        caption="Length" 
+        dataType="number"
+        [width]="100"
+        [minWidth]="90"
+        alignment="right"
+        cellTemplate="lengthTemplate">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="diameter" 
+        caption="Dia." 
+        dataType="number"
+        [width]="60"
+        [minWidth]="45"
+        [visible]="false"
+        alignment="right">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="angle" 
+        caption="Angle" 
+        dataType="number"
+        [width]="60"
+        [minWidth]="55"
+        [visible]="false"
+        alignment="right"
+        cellTemplate="angleTemplate">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="weight" 
+        caption="Unit Wt" 
+        dataType="number"
+        [width]="75"
+        [minWidth]="65"
+        [visible]="false"
+        alignment="right"
+        cellTemplate="weightTemplate">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="totalWeight" 
+        caption="Total Wt" 
+        dataType="number"
+        [width]="110"
+        [minWidth]="105"
+        alignment="right"
+        cellTemplate="totalWeightTemplate">
+      </dxi-column>
+      
+      
+      <dxi-column 
+        dataField="familyName" 
+        caption="Family" 
+        [width]="120"
+        [minWidth]="85"
+        [visible]="false">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="workPackageName" 
+        caption="Work Package" 
+        [width]="160"
+        [minWidth]="150"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="spoolName" 
+        caption="Assembly" 
+        [width]="115"
+        [minWidth]="105"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="assemblyName" 
+        caption="Sub-Assembly" 
+        [width]="130"
+        [minWidth]="115"
+        [visible]="false"
+        [allowGrouping]="true">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="status" 
+        caption="Status" 
+        [width]="105"
+        [minWidth]="75"
+        [allowGrouping]="true"
+        cellTemplate="statusTemplate">
+      </dxi-column>
+      
+      <dxi-column 
+        dataField="properties.material" 
+        caption="Material" 
+        [width]="120"
+        [minWidth]="75"
+        [visible]="false"
+        [calculateCellValue]="getMaterial">
+      </dxi-column>
+      
+      <!-- Actions Column -->
+      <dxi-column 
+        caption="" 
+        [width]="70"
+        [minWidth]="55"
+        [allowSorting]="false"
+        [allowFiltering]="false"
+        [allowGrouping]="false"
+        [allowResizing]="false"
+        cellTemplate="actionsTemplate">
+      </dxi-column>
+      
+      <!-- Cell Templates -->
+      <div *dxTemplate="let cell of 'categoryTemplate'" class="category-cell">
+        <i class="modus-icons category-icon">{{ getCategoryIcon(cell.data.category) }}</i>
+        <span>{{ cell.data.category }}</span>
+      </div>
+      
+      <div *dxTemplate="let cell of 'lengthTemplate'" class="length-cell">
+        @if (cell.data.length) {
+          {{ cell.data.length }}'
+        } @else {
+          -
+        }
+      </div>
+      
+      <div *dxTemplate="let cell of 'angleTemplate'" class="angle-cell">
+        @if (cell.data.angle) {
+          {{ cell.data.angle }}°
+        } @else {
+          -
+        }
+      </div>
+      
+      <div *dxTemplate="let cell of 'weightTemplate'" class="weight-cell">
+        {{ formatWeight(cell.data.weight) }}
+      </div>
+      
+      <div *dxTemplate="let cell of 'totalWeightTemplate'" class="weight-cell">
+        {{ formatWeight(cell.data.totalWeight) }}
+      </div>
+      
+      <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell">
+        <span 
+          class="status-badge"
+          [style.background-color]="getStatusColor(cell.data.status)"
+          [style.color]="'white'">
+          {{ cell.data.status }}
+        </span>
+      </div>
+      
+      <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
+        @if (cell.data.fabricationDrawingUrl) {
+          <button 
+            class="action-icon-btn" 
+            title="View Drawing"
+            (click)="$event.stopPropagation()">
+            <i class="modus-icons">description</i>
+          </button>
+        }
+        <button 
+          class="action-icon-btn" 
+          title="View in 3D"
+          (click)="$event.stopPropagation()">
+          <i class="modus-icons">visibility</i>
+        </button>
+      </div>
+    </dx-data-grid>
+  </div>
+</div>
+

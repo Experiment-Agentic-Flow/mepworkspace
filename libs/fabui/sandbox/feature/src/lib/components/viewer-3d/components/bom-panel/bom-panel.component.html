@@ -1,0 +1,76 @@
+<!-- Enhanced BOM Panel -->
+<div class="bom-panel">
+  <!-- Header -->
+  <div class="bom-panel-header">
+    <div class="header-left">
+      <h2 class="panel-title">Bill of Materials</h2>
+      @if (!bomLoading()) {
+        <span class="item-count-badge">{{ itemCount() | number }} items</span>
+      }
+    </div>
+    <div class="header-actions">
+      @if (!isDetached()) {
+        <button class="header-btn" [title]="panelLayout === 'side' ? 'Move to bottom' : 'Move to side'" (click)="toggleLayout()">
+          <i class="modus-icons">window_side_panel</i>
+        </button>
+        
+        <button class="header-btn" title="Open in new window" (click)="detachPanel()">
+          <i class="modus-icons">window_dock_undock</i>
+        </button>
+      } @else {
+        <button class="header-btn" title="Return to viewer" (click)="attachPanel()">
+          <i class="modus-icons">close_fullscreen</i>
+        </button>
+      }
+      
+      <button class="header-btn" title="Refresh" (click)="loadBOM()">
+        <i class="modus-icons">refresh</i>
+      </button>
+      
+      @if (!isDetached()) {
+        <button class="header-btn close-btn" title="Close BOM panel" (click)="closePanel()">
+          <i class="modus-icons">close</i>
+        </button>
+      }
+    </div>
+  </div>
+  
+  <!-- Content -->
+  <div class="bom-panel-content">
+    @if (bomLoading()) {
+      <div class="loading-state">
+        <modus-wc-progress indeterminate></modus-wc-progress>
+        <p>Loading BOM data...</p>
+      </div>
+    } @else if (bomError()) {
+      <div class="error-state">
+        <i class="modus-icons error-icon">error</i>
+        <p>{{ bomError() }}</p>
+        <modus-wc-button color="secondary" size="sm" (buttonClick)="loadBOM()">
+          Retry
+        </modus-wc-button>
+      </div>
+    } @else {
+      <fabui-bom-grid
+        [items]="bomItems()"
+        [workPackages]="workPackages()"
+        [spools]="spools()"
+        [autoSelectEnabled]="autoSelectEnabled()"
+        [itemCount]="itemCount()"
+        (itemSelected)="onItemSelected($event)"
+        (itemsSelected)="onItemsSelected($event)"
+        (autoSelectToggled)="onAutoSelectToggled($event)"
+        (exportRequested)="onExportRequested($event)"
+        (createAssemblyRequested)="onCreateAssemblyRequested($event)"
+        (createWorkPackageRequested)="onCreateWorkPackageRequested($event)"
+        (dataLoadCountChanged)="reloadWithCount($event)"
+        (importRequested)="openImportWizard()">
+      </fabui-bom-grid>
+    }
+  </div>
+  
+  <!-- Import Wizard -->
+  <fabui-bom-import-wizard
+    (importComplete)="onImportComplete($event)">
+  </fabui-bom-import-wizard>
+</div>
