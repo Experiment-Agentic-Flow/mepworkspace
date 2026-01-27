@@ -519,7 +519,7 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation),
   })),
-  on(editDrawingScale, DrawingCommands.applyScaleChange, (state, action) => {
+  on(editDrawingScale, DrawingCommands.applyScaleChange, DrawingCommands.syncScaleChange, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,
