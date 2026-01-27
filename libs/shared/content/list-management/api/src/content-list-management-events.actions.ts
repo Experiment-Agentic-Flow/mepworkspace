@@ -15,3 +15,5 @@ export const expandedListsLoadedSuccess = createAction(
   '[Content List Management API] Expanded Lists Loaded Success',
   props<{ loadedLists: ContentList[] }>()
 );
+
+export const listsLoadedFailure = createAction('[Content List Management API] Lists Loaded Failure');

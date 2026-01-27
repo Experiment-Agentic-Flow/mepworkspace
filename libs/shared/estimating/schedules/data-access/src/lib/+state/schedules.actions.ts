@@ -87,3 +87,7 @@ export const loadSchedulesSuccess = createAction(
   '[AI Designations] Load Schedules Success',
   props<{ schedules: AISchedule[]}>()
 );
+
+export const loadSchedulesFailed = createAction(
+  '[AI Designations] Load Schedules Failed' 
+);

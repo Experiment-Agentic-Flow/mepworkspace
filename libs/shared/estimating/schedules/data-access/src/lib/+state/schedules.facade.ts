@@ -36,6 +36,7 @@ export class SchedulesFacade {
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
   createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsFailed));  
   loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulessActions.loadSchedulesSuccess));
+  loadSchedulesFailed$ = this.actions$.pipe(ofType(SchedulessActions.loadSchedulesFailed));
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(

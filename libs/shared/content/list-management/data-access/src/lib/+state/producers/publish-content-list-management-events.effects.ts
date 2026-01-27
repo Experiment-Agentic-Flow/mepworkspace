@@ -27,4 +27,12 @@ export class PublishContentListManagementEventsEffects {
         });
       })
     ));
+
+  listsLoadedFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.listsLoadedFailure),
+      map((action) => {
+        return ContentListManagementEvents.listsLoadedFailure();
+      })
+    ));
 }

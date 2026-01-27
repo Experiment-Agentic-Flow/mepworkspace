@@ -2,7 +2,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import * as SchedulesActions from './schedules.actions';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
-import { ScheduleInProgress } from '../Models/schedule-in-progress.model';
+import { ScheduleInProgress } from '../models/schedule-in-progress.model';
 
 export const SCHEDULES_FEATURE_KEY = 'schedules';
 
@@ -183,6 +183,12 @@ const schedulesReducer = createReducer(
       };
     }
   ),
+   on(SchedulesActions.loadSchedulesFailed, (state) => {
+    return {
+      ...state,      
+      aiSchedules: []
+    };
+  }),
   on(SchedulesActions.deleteAllSchedules, (state) => {
     return {
       ...state,
