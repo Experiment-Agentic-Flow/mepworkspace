@@ -3,7 +3,7 @@
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
-          @if (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) {
+          @if (hasBasicAccess || hasExtendedAccess) {
             <div
               class="chekbox-container"
               [ngClass]="{ 'disabled-checkbox': isDisabled }"
@@ -56,7 +56,7 @@
           <img
             [src]="item.image"
             mepImageFallback="{{ DEFAULT_IMAGE }}"
-            alt="Product Image"
+            alt="Product"
             [ngClass]="{ 'hide-image': !isProductImageLoaded }"
             (load)="isProductImageLoaded = true"
           />
@@ -88,12 +88,12 @@
     <div class="footer">
       <div>
         @if (item.isFergusonApproved) {
-          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" />
+          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Ferguson Approved" />
         }
       </div>
       <div class="review">
         <div>Review</div>
-        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="View Product Details" /></div>
       </div>
     </div>
   </div>

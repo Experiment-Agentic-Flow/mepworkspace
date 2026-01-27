@@ -8,7 +8,7 @@ import { DEFAULT_IMAGE } from '@hcworkspace/vendorweb3d/shared/model';
 export class ImageFallbackDirective {
   @Input() mepImageFallback: string = '';
 
-  constructor(private el: ElementRef) {}
+  constructor(private readonly el: ElementRef) {}
 
   @HostListener('error')
   onError() {
