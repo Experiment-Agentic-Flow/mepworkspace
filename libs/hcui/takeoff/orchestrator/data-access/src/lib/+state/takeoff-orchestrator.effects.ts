@@ -689,7 +689,7 @@ export class TakeoffOrchestratorEffects {
       mergeMap((action) => {
         return [
           AnnotationCommands.reloadAnnotationGroups(),
-          DrawingCommands.applyScaleChange({
+          DrawingCommands.syncScaleChange({
             drawingId: action.updateInformation.drawingId,
             newScale: action.updateInformation.newScale,
           }),
