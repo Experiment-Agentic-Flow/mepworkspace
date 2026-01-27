@@ -140,7 +140,9 @@ export class ChangeHelper {
     let changes: ChangeModel[] = [];
     let multiSelection = false;
     
-    if (this.selectedItems && this.selectedItems.length) {
+    if ( ! group.canFilterByItem) {
+      changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
+    } else if (this.selectedItems && this.selectedItems.length) {
         changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
         // Filter by item if applicable
         if (this.selectedTypeId === group.objectTypeId && group.canFilterByItem) {
@@ -151,16 +153,18 @@ export class ChangeHelper {
             changes = changes.filter(cm => this.selectedItems.some(item => cm.objectId === item.id));
           }
         }
-        // Then filter by field
-        if (group.selectedFilter) {
-            changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
-        }
-        changes = changes.sort((a, b) => {
-            const t1 = a.dateOfChange.getTime();
-            const t2 = b.dateOfChange.getTime();
-            return group.ascending? (t1 - t2) : (t2 - t1);
-        });
     }
+    
+    // Then filter by field
+    if (group.selectedFilter) {
+        changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
+    }
+    
+    changes = changes.sort((a, b) => {
+        const t1 = a.dateOfChange.getTime();
+        const t2 = b.dateOfChange.getTime();
+        return group.ascending? (t1 - t2) : (t2 - t1);
+    });
 
     const changeHistoryRows = [];
     changes.forEach(cm => {
