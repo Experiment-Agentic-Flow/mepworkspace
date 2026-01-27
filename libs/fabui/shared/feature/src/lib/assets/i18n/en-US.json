@@ -16,6 +16,6 @@
   },
   "apiErrors": {
     "title": "{{ title }}",
-    "message": "The following errors occurred while processing your request:<ul>{{ errors }}</ul>"
+    "message": "{{ errors }}"
   }
 }
