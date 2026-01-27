@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { GetabComponent } from './getab.component';
 import {
@@ -52,6 +53,7 @@ describe('GetabComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

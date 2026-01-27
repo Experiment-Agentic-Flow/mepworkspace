@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -51,7 +51,9 @@ describe('WbsCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, WbsCellTemplateComponent],
       declarations: [WrapperComponent],
-      providers: [provideNgReflectAttributes(), { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi }],
+      providers: [provideNgReflectAttributes(), { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

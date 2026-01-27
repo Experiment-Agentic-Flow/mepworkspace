@@ -79,36 +79,47 @@ All review commands utilize the dedicated Angular Reviewer agent mode (`agents/a
 
 | Command | Purpose | Mode Behavior |
 |---------|---------|---------------|
-| `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | Fetches Jira ticket → analyzes codebase → generates PRD → validates quality → creates branch → commits locally → prompts for push confirmation → updates Jira. Use `--push` flag to skip confirmation and auto-push. |
+| `/create-specs <JIRA-KEY>` | Generate implementation-ready Specs from Jira ticket | Fetches Jira ticket → analyzes codebase → generates Specs → validates quality → creates branch → commits locally → prompts for push confirmation → updates Jira. Use `--push` flag to skip confirmation and auto-push. |
 
-#### AI-Powered PRD Generation
+#### AI-Powered Specs Generation
 
-The `/create-prd` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Product Requirements Documents (PRDs).
+The `/create-specs` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Specs.
 
 **Usage**:
 ```
-/create-prd HON-123
+/create-specs HON-123
 ```
 
 **What it does**:
-1. **Fetches Jira Ticket**: Retrieves ticket details including summary, description, acceptance criteria
-2. **Analyzes Codebase**: Uses semantic search to find similar features, existing patterns, and technical constraints
-3. **Generates PRD**: Creates comprehensive technical plan following workspace patterns (Angular 20+, Nx layering, NgRx state)
-4. **Validates Quality**: Runs Angular Reviewer to ensure PRD meets quality standards (architecture, security, testing)
-5. **Creates Feature Branch**: Branches from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`)
-6. **Commits PRD**: Saves PRD file (`PRD-HON-123-Plan.md`) with validation results and commits locally
-7. **Push Confirmation**: Prompts user to confirm before pushing branch to remote (use `--push` flag to skip confirmation)
-8. **Updates Jira**: Attaches PRD and adds comment with quality metrics, branch link, complexity estimate
+1. **Requirement Analysis** (Jira Analyst): Fetches Jira ticket details, extracts metadata, analyzes description/comments/attachments, automatically extracts content from attached Google Docs/Presentations using OAuth authentication, generates Requirement Brief with user stories and acceptance criteria
+2. **Route by Issue Type**: Determines workflow path based on issue type (Epic → specialized Epic agents, Spike → Spike agents, Story/Task → default agents)
+3. **Technical Research** (Tech Researcher variant):
+   - Uses Nx MCP tools to analyze monorepo structure and project dependencies
+   - Performs semantic search to find similar features and existing patterns
+   - Discovers backend service dependencies (APIs, Swagger specs, endpoints, authentication)
+   - Invokes Plan Agent for structured implementation breakdown
+   - Generates comprehensive Technical Context with file paths, commands, and DTOs
+4. **Spec Generation** (Specs Writer variant):
+   - Synthesizes Requirement Brief and Technical Context into formal Specs
+   - Applies Angular 20+ patterns and Nx layering conventions
+   - Creates appropriate Specs type: `SPEC-{KEY}-Plan.md` (Story/Task), `SPEC-{KEY}-Epic.md` (Epic), or `SPEC-{KEY}-Spike.md` (Spike)
+   - Includes security analysis, testing strategy, and risk assessment
+5. **Quality Validation** (Angular Reviewer): Scans Specs for architectural violations, security issues, test adequacy, computes quality score
+6. **Git Operations** (Git Operator):
+   - Creates feature branch from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`, `epic/HON-123`, `spike/HON-123`)
+   - Commits Spec file locally with conventional commit message
+   - Prompts for push confirmation (default for all issue types; use `--push` flag to skip)
+7. **Jira Update** (Optional): Attaches Specs to ticket, adds comment with quality metrics, branch link, and complexity estimate
 
 **Example Workflow**:
 ```
-User: /create-prd HON-456
+User: /create-specs HON-456
 
 Copilot:
-✅ PRD Generation Complete
+✅ Specs Generation Complete
 
 Branch Created: feature/HON-456
-PRD File: PRD-HON-456-Plan.md
+Specs File: SPEC-HON-456-Plan.md
 Quality Score: 85/100
 Complexity: 8 story points
 Risk: Moderate
@@ -116,12 +127,12 @@ Risk: Moderate
 View Branch: https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Ffeature%2FHON-456
 
 Next Steps:
-1. Review the PRD in the branch
+1. Review the Specs in the branch
 2. Discuss in grooming/planning session
 3. Begin implementation once approved
 ```
 
-**PRD Contents Include**:
+**Specs Contents Include**:
 - Overview (goal, success criteria, complexity estimate)
 - Background & context (business need, user story)
 - Functional & non-functional requirements (performance, security, accessibility)
@@ -137,7 +148,7 @@ Next Steps:
 - Score 60-79: ⚠️ Iterate (apply improvements, max 2 cycles)
 - Score <60: ❌ Abort (requires human review, may need ticket clarification)
 
-**Configuration**: See detailed workflow in [`instructions/create-prd.instructions.md`](instructions/create-prd.instructions.md)
+**Configuration**: See [`prompts/create-specs.prompt.md`](prompts/create-specs.prompt.md)
 
 #### Pull Request Reviews (Bitbucket)
 

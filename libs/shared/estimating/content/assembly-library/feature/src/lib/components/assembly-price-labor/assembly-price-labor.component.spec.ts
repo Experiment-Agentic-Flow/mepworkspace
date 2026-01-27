@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 
 import { AssemblyPriceLaborComponent } from './assembly-price-labor.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 
 describe('AssemblyPriceLaborComponent', () => {
@@ -28,7 +28,9 @@ describe('AssemblyPriceLaborComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [AssemblyPriceLaborComponent],
-      providers: [{ provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) }],
+      providers: [{ provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideComponent(AssemblyPriceLaborComponent, {

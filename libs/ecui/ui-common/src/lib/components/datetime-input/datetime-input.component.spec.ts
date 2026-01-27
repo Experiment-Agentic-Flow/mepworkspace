@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DateTimeInputComponent } from '../datetime-input/datetime-input.component';
 import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 
 describe(DateTimeInputComponent.name, () => {
     let component: DateTimeInputComponent;
@@ -11,6 +11,9 @@ describe(DateTimeInputComponent.name, () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [DateTimeInputComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     });
     beforeEach(() => {

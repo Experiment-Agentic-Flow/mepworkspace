@@ -1,36 +1,34 @@
 @use '../../core/colors.scss' as colors;
 
-.ng-select.ng-select-single:not(.ignore-overrides){
+.ng-select.ng-select-single:not(.ignore-overrides) {
+  & .ng-option {
+    white-space: normal;
 
-    & .ng-option {
-        white-space: normal;
-    
-        &.ng-option-selected {
-            background-color: colors.$col_white;
-            color: colors.$col_blue;
-            font-weight: bold;
+    &.ng-option-selected {
+      background-color: colors.$col_neutral_white;
+      color: colors.$col_blue;
+      font-weight: bold;
 
-            &::before {
-                font-family: trimble-icons !important;    
-                content: "\f177"; /* ticons-check */
-                position: absolute;    
-                right: 8px;    
-                font-weight: bold;
-            }
-        }
-
-        &.ng-option-marked:not(.ng-option-selected) {
-            background-color: colors.$col_blue_pale_2;
-            font-weight: 600;
-        }
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
     }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: colors.$col_blue_pale;
+      font-weight: 600;
+    }
+  }
 }
 
-.ng-select.ng-select-focused:not(.ng-select-opened):not(.ignore-overrides) > .ng-select-container
-{
-    box-shadow: none;
+.ng-select.ng-select-focused:not(.ng-select-opened):not(.ignore-overrides) > .ng-select-container {
+  box-shadow: none;
 }
 
 .ng-select .ng-select-container {
-    border-radius: 0px;
+  border-radius: 0px;
 }

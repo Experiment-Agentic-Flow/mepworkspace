@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/application/login-orchestratio
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable, of } from 'rxjs';
-
+import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
@@ -15,15 +15,24 @@ export class LoginOrchestrationStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   subscriptionIdSKU$: Observable<string>;
 
+  hasBasicAccess$: Observable<boolean>;
+  hasExtendedAccess$: Observable<boolean>;
+  isAuthenticated$: Observable<boolean>;
+
   constructor(
-    private customerFacade: CustomerFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade
+    private readonly customerFacade: CustomerFacade,
+    private readonly appSettingsFacade: ApplicationSettingsFacade,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade 
   ) {
     super();
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.appSettingsFacade.applicationSettings$;
     this.license$ = this.licenseFacade.license$;
     this.subscriptionIdSKU$ = of('vendorweb3dSku');
-  }
+
+    this.hasBasicAccess$ = this.userAccessLevelFacade.hasBasicAccess$;
+    this.hasExtendedAccess$ = this.userAccessLevelFacade.hasExtendedAccess$;
+    this.isAuthenticated$ = this.userAccessLevelFacade.isAuthenticated$;
+  } 
 }

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { CableComplianceRuleUi } from './cable-compliance-rule.ui';
 import { CableEntity, CableFacade, ComplianceRule, ComplianceRuleOptions, ConcealedInCeilingsOrFloorsComplianceRuleOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -44,7 +45,7 @@ describe('CableComplianceRuleUi', () => {
             defaultLang: languageEnglish,
           }
         })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }
+      providers: [{ provide: CableFacade, useValue: cableFacade },
       //   , provideMockStore<CableEntity>({
       //   initialState: {
       //     currentState: {
@@ -54,8 +55,9 @@ describe('CableComplianceRuleUi', () => {
       //       complianceRules: complianceRulesOptions
       //     }
       //   }
-      // })
-    ],
+      // }),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableComplianceRuleUi);

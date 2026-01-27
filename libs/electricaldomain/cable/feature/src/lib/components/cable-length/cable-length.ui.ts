@@ -1,16 +1,16 @@
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
-import { FormsModule, NgModel } from '@angular/forms';
-import { MatChipsModule } from '@angular/material/chips';
-import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
-import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { UiconfigDirective } from 'electricaldomain-common-directives';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Observable } from 'rxjs';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { FormsModule, NgModel } from '@angular/forms';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { MatChipsModule } from '@angular/material/chips';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { map, Observable } from 'rxjs';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 defineCustomElements();
 
@@ -38,12 +38,7 @@ export class CableLengthUi implements OnInit {
   //private totalLength: number;
 
   constructor(private cableFacade: CableFacade, private uiconfigReaderService: UiConfigReaderService) {
-    this.length$ = cableFacade.length$.pipe(
-      map(length => {
-        // Return a copy to avoid mutating the state directly
-        return { ...length };
-      })
-    );
+    this.length$ = cableFacade.length$;
     this.lengthOptions$ = cableFacade.fetchedLengthOptions$;
     this.calcDesignAllowance = 0;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;

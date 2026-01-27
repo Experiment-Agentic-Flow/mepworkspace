@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { DirectlaborComponent } from './directlabor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -65,6 +66,7 @@ describe('DirectlaborComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: AptrinsicService, useValue: mockAptrinsic },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

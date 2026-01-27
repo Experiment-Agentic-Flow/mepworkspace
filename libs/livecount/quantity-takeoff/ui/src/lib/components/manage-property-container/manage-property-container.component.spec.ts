@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyContainerComponent } from './manage-property-container.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
@@ -8,6 +9,7 @@ import { ManagePropertyRowComponent } from '../manage-property-row/manage-proper
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { of } from 'rxjs';
+import { FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
@@ -36,7 +38,9 @@ describe('ManagePropertyContainerComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock }],
+      providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyContainerComponent);
@@ -49,12 +53,47 @@ describe('ManagePropertyContainerComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should create a deep copy of inactiveColumnsList in originalInactiveColumnsList', () => {
+      const mockColumns: PropertyInfo[] = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1', name: 'Column 1' } as PropertyInfo,
+        { id: 'col2', modelId: 'm1', setName: 'Set2', name: 'Column 2' } as PropertyInfo,
+      ];
+      component.inactiveColumnsList = mockColumns;
+
+      component.ngOnInit();
+
+      expect(component.originalInactiveColumnsList).toHaveLength(2);
+      expect(component.originalInactiveColumnsList).toEqual(mockColumns);
+    });
+
   describe('models$', () => {
     it('should populate modelIdNameList from modelsFacade observable', () => {
       expect(component.modelIdNameList).toEqual([
         { id: '1', name: 'Model 1', selected: true },
         { id: '2', name: 'Model 2', selected: true },
       ]);
+    });
+  });
+
+  describe('propertyTypesList', () => {
+    it('should initialize with two property types with translated names', () => {
+      expect(component.propertyTypesList).toHaveLength(2);
+      expect(component.propertyTypesList[0]).toEqual({
+        id: 'quantityProperties',
+        name: expect.any(String),
+        selected: true,
+      });
+      expect(component.propertyTypesList[1]).toEqual({
+        id: 'descriptiveProperties',
+        name: expect.any(String),
+        selected: true,
+      });
+    });
+
+    it('should have all property types selected by default', () => {
+      component.propertyTypesList.forEach(propType => {
+        expect(propType.selected).toBe(true);
+      });
     });
   });
 
@@ -207,50 +246,271 @@ describe('ManagePropertyContainerComponent', () => {
     expect(component.activeColumnsList[0].isHidden).toBe(true);
   });
 
-  describe('filterInactiveColumnsBySelectedModels', () => {
-    it('should filter the inactive list from inactiveColumnsList based on selected models', () => {
+  describe('applyFilterSelection', () => {
+    beforeEach(() => {
+      // Setup test data
+      component.originalInactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1' } as PropertyInfo,
+        { id: 'col2', modelId: 'm1', setName: 'Set2' } as PropertyInfo,
+        { id: 'col3', modelId: 'm2', setName: 'Set1' } as PropertyInfo,
+      ];
+      component.inactiveColumnsList = [...component.originalInactiveColumnsList];
+    });
+
+    it('should update property set selection when event type is PropertySets', () => {
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertySets,
+        items: [
+          { id: 'Set3', name: 'Set3', selected: true },
+          { id: 'Set4', name: 'Set4', selected: true },
+        ],
+      };
+
+      jest.spyOn<any, any>(component, 'buildPropertySetOptions');
+      jest.spyOn<any, any>(component, 'applyFiltersToColumns');
+
+      component.applyFilterSelection(event);
+
+      expect(component['currentPropertySetSelection'].size).toBe(2);
+      expect(component['currentPropertySetSelection'].has('Set3')).toBe(true);
+      expect(component['currentPropertySetSelection'].has('Set4')).toBe(true);
+      expect(component['applyFiltersToColumns']).toHaveBeenCalled();
+      expect(component['buildPropertySetOptions']).not.toHaveBeenCalled();
+    });
+
+    it('should update property type selection without rebuilding property sets', () => {
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyTypes,
+        items: [
+          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
+          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+        ],
+      };
+
+      // Track initial property sets state
+      const initialPropertySets = [...component.propertySetsList];
+
+      component.applyFilterSelection(event);
+
+      // Verify property type selection was updated
+      expect(component['currentPropertyTypeSelection'].size).toBe(2);
+      expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toBe(true);
+      expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toBe(true);
+      
+      // Verify property sets were NOT rebuilt (they should remain unchanged)
+      expect(component.propertySetsList).toEqual(initialPropertySets);
+    });
+
+    it('should show all columns when both property types are selected', () => {
       component.inactiveColumnsList = [
-        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
-        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
-        { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
+        { id: 'col1', modelId: 'm1', setName: 'Set1', type: 1 } as PropertyInfo, // LengthMeasure (quantitative)
+        { id: 'col2', modelId: 'm2', setName: 'Set1', type: 2 } as PropertyInfo, // AreaMeasure (quantitative)
+        { id: 'col3', modelId: 'm1', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
+        { id: 'col4', modelId: 'm1', setName: 'Set1', type: 10 } as PropertyInfo, // Boolean (descriptive)
       ];
-      const models = [
-        { id: '123', name: 'Model A' },
-        { id: '456', name: 'Model B' },
+      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyTypes,
+        items: [
+          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
+          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+        ],
+      };
+
+      component.applyFilterSelection(event);
+
+      // All columns should be visible when both types are selected
+      expect(component.filteredInactiveColumnsList).toHaveLength(4);
+      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3', 'col4']);
+    });
+
+    it('should show only quantity properties when quantityProperties is selected alone', () => {
+      component.inactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1', type: 0 } as PropertyInfo, // LengthMeasure (quantitative)
+        { id: 'col2', modelId: 'm2', setName: 'Set1', type: 1 } as PropertyInfo, // AreaMeasure (quantitative)
+        { id: 'col3', modelId: 'm1', setName: 'Set1', type: 2 } as PropertyInfo, // VolumeMeasure (quantitative)
+        { id: 'col4', modelId: 'm2', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
+        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 8 } as PropertyInfo, 
       ];
-      component.filterInactiveColumnsBySelectedModels(models);
-      expect(component.filteredInactiveColumnsList).toEqual([
-        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
-        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
+      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyTypes,
+        items: [
+          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
+        ],
+      };
+
+      component.applyFilterSelection(event);
+
+      // Only quantity properties should be visible
+      expect(component.filteredInactiveColumnsList).toHaveLength(3);
+      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3']);
+    });
+
+    it('should show only descriptive properties when descriptiveProperties is selected alone', () => {
+      component.inactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Set1', type: 1 } as PropertyInfo, // LengthMeasure (quantitative)
+        { id: 'col2', modelId: 'm2', setName: 'Set1', type: 2 } as PropertyInfo, // AreaMeasure (quantitative)
+        { id: 'col3', modelId: 'm1', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
+        { id: 'col4', modelId: 'm2', setName: 'Set1', type: 10 } as PropertyInfo,
+        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 7 } as PropertyInfo, 
+      ];
+      component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertyTypes,
+        items: [
+          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+        ],
+      };
+
+      component.applyFilterSelection(event);
+
+      // Only descriptive (non-quantitative) properties should be visible
+      expect(component.filteredInactiveColumnsList).toHaveLength(3);
+      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col3', 'col4', 'col5']);
+    });
+
+
+
+    it('should update model selection and rebuild property sets when model selection changes', () => {
+      component['currentPropertySetSelection'] = new Set(['Set1', 'Set2']);
+      component['currentPropertyTypeSelection'] = new Set(['quantityProperties']);
+      component.propertyTypesList = [
+        { id: 'quantityProperties', name: 'quantityProperties', selected: true },
+        { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
+      ];
+      
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.Models,
+        items: [{ id: 'm1', name: 'Model 1', selected: true }],
+      };
+
+      jest.spyOn<any, any>(component, 'buildPropertySetOptions');
+      jest.spyOn<any, any>(component, 'applyFiltersToColumns');
+
+      component.applyFilterSelection(event);
+
+      expect(component['currentModelSelection'].size).toBe(1);
+      expect(component['currentModelSelection'].has('m1')).toBe(true);
+      expect(component['applyFiltersToColumns']).toHaveBeenCalled();
+      expect(component['buildPropertySetOptions']).toHaveBeenCalled();
+      expect(component['currentPropertySetSelection'].size).toBe(0);
+      expect(component['currentPropertyTypeSelection'].size).toBe(0);
+    });
+
+    it('should detect model selection change when size differs', () => {
+      component['currentModelSelection'] = new Set(['m1']);
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.Models,
+        items: [
+          { id: 'm1', name: 'Model 1', selected: true },
+          { id: 'm2', name: 'Model 2', selected: true }
+        ]
+      };
+
+      jest.spyOn<any, any>(component, 'buildPropertySetOptions');
+
+      component.applyFilterSelection(event);
+
+      expect(component['buildPropertySetOptions']).toHaveBeenCalled();
+    });
+
+    it('should detect model selection change when items differ', () => {
+      component['currentModelSelection'] = new Set(['m1']);
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.Models,
+        items: [
+          { id: 'm2', name: 'Model 2', selected: true }
+        ]
+      };
+
+      jest.spyOn<any, any>(component, 'buildPropertySetOptions');
+
+      component.applyFilterSelection(event);
+
+      expect(component['buildPropertySetOptions']).toHaveBeenCalled();
+    });
+
+    it('should handle empty property set selection', () => {
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.PropertySets,
+        items: [],
+      };
+
+      jest.spyOn<any, any>(component, 'applyFiltersToColumns');
+
+      component.applyFilterSelection(event);
+
+      expect(component['currentPropertySetSelection'].size).toBe(0);
+      expect(component['applyFiltersToColumns']).toHaveBeenCalled();
+    });
+
+    it('should handle empty model selection', () => {
+      component['currentModelSelection'] = new Set(['m1']);
+
+      const event: FilterableItemSelectionEvent = {
+        type: FilterCategoryType.Models,
+        items: [],
+      };
+
+      jest.spyOn<any, any>(component, 'buildPropertySetOptions');
+
+      component.applyFilterSelection(event);
+
+      expect(component['currentModelSelection'].size).toBe(0);
+      expect(component['buildPropertySetOptions']).toHaveBeenCalled();
+    });
+  });
+
+  describe('buildPropertySetOptions', () => {
+    beforeEach(() => {
+      // Setup mock data
+      component.originalInactiveColumnsList = [
+        { id: 'col1', modelId: 'm1', setName: 'Dimensions' } as PropertyInfo,
+        { id: 'col2', modelId: 'm1', setName: 'Materials' } as PropertyInfo,
+        { id: 'col3', modelId: 'm2', setName: 'Dimensions' } as PropertyInfo,
+        { id: 'col4', modelId: 'm2', setName: 'Structural' } as PropertyInfo,
+        { id: 'col5', modelId: 'm1', setName: null } as PropertyInfo,
+      ];
+    });
+
+    it('should build propertySetsList with unique setNames when no model selection', () => {
+      component['currentModelSelection'] = new Set();
+
+      component['buildPropertySetOptions']();
+
+      expect(component.propertySetsList).toHaveLength(3);
+      expect(component.propertySetsList).toEqual([
+        { id: 'Dimensions', name: 'Dimensions', selected: true },
+        { id: 'Materials', name: 'Materials', selected: true },
+        { id: 'Structural', name: 'Structural', selected: true },
       ]);
     });
 
-    it('should set inactiveColumnsList to all if all models match', () => {
-      component.inactiveColumnsList = [
-        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
-        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
-        { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
-      ];
-      const models = [
-        { id: '123', name: 'Model A' },
-        { id: '456', name: 'Model B' },
-        { id: '789', name: 'Model C' },
-      ];
-      component.filterInactiveColumnsBySelectedModels(models);
-      expect(component.filteredInactiveColumnsList).toEqual([
-        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
-        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
-        { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
+    it('should filter by current model selection before building property sets', () => {
+      component['currentModelSelection'] = new Set(['m1']);
+
+      component['buildPropertySetOptions']();
+
+      expect(component.propertySetsList).toHaveLength(2);
+      expect(component.propertySetsList).toEqual([
+        { id: 'Dimensions', name: 'Dimensions', selected: true },
+        { id: 'Materials', name: 'Materials', selected: true },
       ]);
     });
 
-    it('should not filter inactiveColumnsList if no models are provided', () => {
-      component.filteredInactiveColumnsList = [
-        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
-        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
-      ];
-      component.filterInactiveColumnsBySelectedModels([]);
-      expect(component.filteredInactiveColumnsList).toEqual([]);
+    it('should set propertySetsList to empty array when originalInactiveColumnsList is empty', () => {
+      component.originalInactiveColumnsList = [];
+      component['currentModelSelection'] = new Set();
+
+      component['buildPropertySetOptions']();
+
+      expect(component.propertySetsList).toEqual([]);
     });
   });
 });

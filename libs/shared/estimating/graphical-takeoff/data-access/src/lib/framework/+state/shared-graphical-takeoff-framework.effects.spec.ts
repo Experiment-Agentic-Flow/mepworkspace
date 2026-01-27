@@ -6,8 +6,8 @@ import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/est
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   ExportService,
   SharedGraphicalTakeoffActions,
@@ -48,7 +48,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let exportService: ExportService;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stateService: StateService;
   let toastService: MepToastService;
   let translocoService: TranslocoService;
@@ -124,19 +124,19 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
-      get graphicalTakeoffSettings$() {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      get userCompanySettings$() {
         return of();
       },
       get canvasSettings$() {
         return of();
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
     });
 
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     TestBed.configureTestingModule({
       providers: [
@@ -153,7 +153,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: toastService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
       ],
@@ -528,7 +528,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get')
         .mockReturnValue(of({ verticalLength: verticalLength.elevation } as CanvasSettings));
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);

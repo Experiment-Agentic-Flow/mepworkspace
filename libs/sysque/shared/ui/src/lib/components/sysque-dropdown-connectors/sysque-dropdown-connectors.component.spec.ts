@@ -7,7 +7,7 @@ import { SysqueDropdownConnectorsComponent } from './sysque-dropdown-connectors.
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { SysqueSelectBoxComponent } from '../sysque-select-box';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueDropdownConnectorsComponent', () => {
   let component: SysqueDropdownConnectorsComponent;
@@ -17,7 +17,10 @@ describe('SysqueDropdownConnectorsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownConnectorsComponent, MockComponent(SysqueSelectBoxComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

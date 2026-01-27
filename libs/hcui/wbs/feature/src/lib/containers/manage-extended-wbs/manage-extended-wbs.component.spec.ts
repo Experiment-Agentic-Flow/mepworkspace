@@ -1,4 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -62,6 +63,7 @@ describe('ManageExtendedWbsComponent', () => {
         ManageExtendedWbsGridColumnDefinition,
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

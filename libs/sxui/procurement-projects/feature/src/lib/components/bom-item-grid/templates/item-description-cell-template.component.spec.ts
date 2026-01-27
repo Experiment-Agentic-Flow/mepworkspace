@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
 import { DxDataGridModule, DxTemplateModule } from "devextreme-angular";
 import { ItemDescriptionCellTemplateComponent } from "./item-description-cell-template.component";
@@ -44,7 +44,8 @@ describe('ItemDescriptionCellTemplateComponent', () => {
         ],
         declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
         providers: [
-          ],
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
     })
   );

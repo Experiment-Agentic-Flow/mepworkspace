@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@an
 import { UploadsGridComponent } from './uploads-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { DxiColumnModule } from 'devextreme-angular/ui/nested';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { of, Subject } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade, UploadsService } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import { Store } from '@ngrx/store';
@@ -55,6 +55,7 @@ describe('UploadsGridComponent', () => {
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
         { provide: Store, useValue: storeStub },
+        provideZoneChangeDetection()
       ],
       imports: [DxDataGridModule, DxiColumnModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

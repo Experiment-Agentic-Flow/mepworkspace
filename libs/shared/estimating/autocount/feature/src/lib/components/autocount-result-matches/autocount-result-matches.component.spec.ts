@@ -1,4 +1,4 @@
-import { signal, SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -51,6 +51,7 @@ describe('AutocountResultMatchesComponent', () => {
         },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: AutocountImageService, useValue: autocountImageService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

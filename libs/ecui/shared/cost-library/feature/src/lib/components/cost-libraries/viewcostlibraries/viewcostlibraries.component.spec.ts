@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -88,6 +89,7 @@ describe(ViewCostLibrariesComponent.name, () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: Router, useFactory: () => routerMock },
         WbsLoadSaveServiceStub.provide(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BasePopupComponent } from './base-popup.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
 import { DxPopupModule } from 'devextreme-angular';
 
@@ -23,6 +23,9 @@ describe('BasePopupComponent', () => {
       declarations: [BasePopupComponent],
       imports: [DxPopupModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(BasePopupComponent);

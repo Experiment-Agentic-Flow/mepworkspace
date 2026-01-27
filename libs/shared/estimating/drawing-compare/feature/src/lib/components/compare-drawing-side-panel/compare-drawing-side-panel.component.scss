@@ -16,13 +16,13 @@
 
   &::-webkit-scrollbar-thumb {
     width: 5px;
-    background-color: $col_gray_11;
+    background-color: $col_neutral_gray_1;
     border-radius: 3px;
   }
 }
 
 #closePanel {
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
   padding: 8px;
   margin: 0;
   font-size: 20px;
@@ -61,7 +61,7 @@ footer {
   float: left;
   margin-right: 7px;
   &:hover {
-    background-color: $col_gray_2;
+    background-color: $col_neutral_gray_2;
   }
 }
 

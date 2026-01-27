@@ -4,6 +4,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui/projects/data-access';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
+import { ApiErrorsComponent } from '@hcworkspace/fabui/shared/feature';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -46,6 +47,7 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
@@ -74,11 +76,17 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     TranslocoLocaleModule,
     FabuiLayoutComponent, // FAB UI-specific Modus 2.0 layout
     ConnectionInterruptedComponent, // Network connection status
+    ApiErrorsComponent,
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorHandlingInterceptorService,
+      multi: true,
+    },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
