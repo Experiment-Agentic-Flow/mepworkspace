@@ -6,6 +6,7 @@ import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.compo
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { of } from 'rxjs';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -67,6 +68,10 @@ describe('CostAllocationWbsTabsComponent', () => {
       set: jest.fn()
     } as any;
 
+    const mockAuthenticateApi = {
+      userId: jest.fn().mockReturnValue('test-user-123')
+    } as any;
+
     await TestBed.configureTestingModule({
       imports: [
         CostAllocationWbsTabsComponent,
@@ -94,6 +99,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       providers: [
         { provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
         { provide: HcuiWbsApi, useValue: mockWbsApi },
+        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: EstimateLineItemService, useValue: mockEstimateLineItemService },
         { provide: LocalStorageService, useValue: mockLocalStorageService },
         provideMockStore({
