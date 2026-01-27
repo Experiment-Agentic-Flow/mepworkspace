@@ -57,7 +57,7 @@ export class ManufacturersComponent implements OnInit {
     this.manufacturersFacade.resetState();
 
     this.subscribeToRouteFolderPopup();
-    //this.subscribeToProductSuggestions();
+    this.subscribeToProductSuggestions();
 
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 

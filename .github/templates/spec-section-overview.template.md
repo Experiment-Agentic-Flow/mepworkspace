@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Overview
-description: Template for PRD Overview section (1. Overview)
+name: Specs Section - Overview
+description: Template for Specs Overview section (1. Overview)
 ---
 
 # 1. Overview
@@ -11,10 +11,10 @@ description: Template for PRD Overview section (1. Overview)
 - **Priority**: Based on ticket priority
 - **Estimated Complexity**: (Low/Medium/High/Very High)
 
-**Quality Gates** (apply before saving the PRD file):
+**Quality Gates** (apply before saving the Specs file):
 
 - At least one user story present
 - Acceptance criteria are testable and linked to FRs
 - Technical Context included or referenced
 - Security section completed with at least one threat and mitigation
-- Filename follows `PRD-{JIRA_KEY}-Plan.md`
+- Filename follows `SPEC-{JIRA_KEY}-Plan.md`

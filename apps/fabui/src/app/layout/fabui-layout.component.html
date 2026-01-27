@@ -2,24 +2,24 @@
   <!-- Custom Top Navigation Header -->
   <header class="top-navbar">
     <div class="navbar-left">
-      <button class="hamburger-button" (click)="onHamburgerClick()" aria-label="Toggle menu">
+      <button class="hamburger-button" (click)="onHamburgerClick()" [attr.aria-label]="'layout.toggleMenu' | transloco">
         <i class="modus-icons">menu</i>
       </button>
-      <button class="logo-button" (click)="onLogoClick()" aria-label="Go to home">
+      <button class="logo-button" (click)="onLogoClick()" [attr.aria-label]="'layout.goToHome' | transloco">
         <img src="assets/images/corsa-icon.svg" alt="" class="app-logo">
-        <span class="app-name">Corsa</span>
+        <span class="app-name">{{ 'layout.appName' | transloco }}</span>
       </button>
     </div>
 
     <div class="navbar-right">
       <!-- Profile Dropdown -->
       <div class="profile-dropdown-container">
-        <button class="profile-button" (click)="onProfileClick()" [attr.aria-label]="'User: ' + userName()">
+        <button class="profile-button" (click)="onProfileClick()" [attr.aria-label]="('layout.userLabel' | transloco: { userName: userName() })">
           <div class="user-avatar">{{ userInitials() }}</div>
           <span class="user-name">{{ userName() }}</span>
           <i class="modus-icons chevron-icon">expand_more</i>
         </button>
-        
+
         @if (showProfileDropdown()) {
           <div class="profile-dropdown">
             <div class="dropdown-header">
@@ -31,15 +31,15 @@
             <div class="dropdown-divider"></div>
             <button class="dropdown-item" (click)="onSettings()">
               <i class="modus-icons">settings</i>
-              <span>Settings</span>
+              <span>{{ 'layout.settings' | transloco }}</span>
             </button>
             <button class="dropdown-item" (click)="onLogout()">
               <i class="modus-icons">sign_out</i>
-              <span>Sign Out</span>
+              <span>{{ 'layout.signOut' | transloco }}</span>
             </button>
           </div>
         }
-        
+
         @if (showProfileDropdown()) {
           <div class="dropdown-backdrop" (click)="closeProfileDropdown()"></div>
         }
@@ -57,8 +57,8 @@
               <li class="nav-item">
                 @if (item.items && item.items.length > 0) {
                   <!-- Parent menu item with sub-menu -->
-    <div 
-                    class="nav-link" 
+    <div
+                    class="nav-link"
                     [class.active]="isMenuItemActive(item)"
                     [class.expanded]="expandedMenuId() === item.id"
                     (click)="toggleSubMenu(item)">
@@ -66,13 +66,13 @@
                     <span class="nav-label">{{ item.label }}</span>
                     <i class="modus-icons expand-icon">{{ expandedMenuId() === item.id ? 'expand_less' : 'expand_more' }}</i>
     </div>
-    
+
                   @if (expandedMenuId() === item.id) {
                     <ul class="sub-menu">
                       @for (subItem of item.items; track subItem.id) {
                         <li class="sub-menu-item">
-              <a 
-                            class="sub-nav-link" 
+              <a
+                            class="sub-nav-link"
                             [class.active]="isLinkActive(subItem.href)"
                             (click)="onSelectMenu(subItem)">
                             <i class="modus-icons sub-nav-icon">{{ subItem.icon }}</i>
@@ -84,7 +84,7 @@
                   }
                 } @else {
                   <!-- Simple menu item -->
-                  <a 
+                  <a
                 class="nav-link"
                     [class.active]="isLinkActive(item.href)"
                     (click)="onSelectMenu(item)">
@@ -96,15 +96,15 @@
             }
           </ul>
         </div>
-        
+
         <div class="menu-bottom">
           <ul class="nav-list">
             @for (item of bottomMenuItems(); track item.id) {
               <li class="nav-item">
                 @if (item.items && item.items.length > 0) {
                   <!-- Bottom parent menu item with sub-menu -->
-                  <div 
-                    class="nav-link" 
+                  <div
+                    class="nav-link"
                     [class.active]="isMenuItemActive(item)"
                     [class.expanded]="expandedMenuId() === item.id"
                     (click)="toggleSubMenu(item)">
@@ -112,13 +112,13 @@
                 <span class="nav-label">{{ item.label }}</span>
                     <i class="modus-icons expand-icon">{{ expandedMenuId() === item.id ? 'expand_less' : 'expand_more' }}</i>
                   </div>
-                  
+
                   @if (expandedMenuId() === item.id) {
                     <ul class="sub-menu">
                       @for (subItem of item.items; track subItem.id) {
                         <li class="sub-menu-item">
-                          <a 
-                            class="sub-nav-link" 
+                          <a
+                            class="sub-nav-link"
                             [class.active]="isLinkActive(subItem.href)"
                             (click)="onSelectMenu(subItem)">
                             <i class="modus-icons sub-nav-icon">{{ subItem.icon }}</i>
@@ -130,8 +130,8 @@
                   }
                 } @else {
                   <!-- Simple bottom menu item -->
-                  <a 
-                    class="nav-link" 
+                  <a
+                    class="nav-link"
                     [class.active]="isLinkActive(item.href)"
                     (click)="onSelectMenu(item)">
                     <i class="modus-icons nav-icon">{{ item.icon }}</i>

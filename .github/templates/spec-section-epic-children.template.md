@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Epic Child Tickets
-description: Template for Epic PRD Suggested Child Tickets section
+name: Spec Section - Epic Child Tickets
+description: Template for Epic Spec Suggested Child Tickets section
 ---
 
 # 4. Suggested Child Tickets

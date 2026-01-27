@@ -94,7 +94,6 @@ describe('CostAllocationWbsTabsComponent', () => {
     const tabs = component.tabs();
     const labels = tabs.map(t => t.labelKey);
 
-    // Verify tabs are sorted by translated label
     for (let i = 0; i < labels.length - 1; i++) {
       const currentLabel = labels[i];
       const nextLabel = labels[i + 1];
@@ -128,7 +127,6 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     component.onTabChange(event);
 
-    // Should trigger loadBreakdownItems
     expect(component.breakdownItems()).toBeDefined();
   });
 
@@ -194,8 +192,254 @@ describe('CostAllocationWbsTabsComponent', () => {
     const event = new CustomEvent('tabChange', { detail: secondTabId });
     component.onTabChange(event);
 
-    // Effect should trigger and save to localStorage
-    // Note: Testing localStorage interaction would require additional setup
     expect(component.activeTabId()).toBe(secondTabId);
+  });
+
+  it('should subscribe to currency symbol changes in setupSubscriptions', (done) => {
+    const newSymbol = '€';
+    mockEstimatesApi.currencySymbol$ = of(newSymbol);
+
+    const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+    const newComponent = newFixture.componentInstance;
+
+    setTimeout(() => {
+      expect(newComponent.currencySymbol()).toBe(newSymbol);
+      done();
+    }, 50);
+  });
+
+  it('should update currency symbol via setupSubscriptions observable', (done) => {
+    expect(component.currencySymbol()).toBe('$');
+
+    setTimeout(() => {
+      expect(component.currencySymbol()).toBe('$');
+      done();
+    }, 50);
+  });
+
+  it('should sort tabs using localeCompare in loadTabs', () => {
+    const unsortedTrees = [
+      { name: 'Zebra', id: '1', color: '#000000' },
+      { name: 'Apple', id: '2', color: '#000000' },
+      { name: 'Mango', id: '3', color: '#000000' }
+    ];
+    mockEstimatesApi.estimateWbsTreeList.mockReturnValue(unsortedTrees);
+
+    component.ngOnInit();
+    const tabs = component.tabs();
+
+    expect(tabs[0].id).toBe('apple');
+    expect(tabs[1].id).toBe('mango');
+    expect(tabs[2].id).toBe('zebra');
+  });
+
+  it('should get tabs from estimate WBS trees in getTabsFromEstimateWbs', () => {
+    component.ngOnInit();
+    const tabs = component.tabs();
+
+    expect(tabs.length).toBe(mockWbsTrees.length);
+    expect(tabs[0].id).toBe('area');
+    expect(tabs[0].labelKey).toBe('workBreakdownStructure.treeNames.Area');
+  });
+
+  it('should handle onSelectionChanged with empty selectedRowKeys', () => {
+    component.ngOnInit();
+
+    const eventWithUndefined = { selectedRowKeys: undefined };
+    component.onSelectionChanged(eventWithUndefined);
+    expect(component.selectedItemKeys()).toEqual([]);
+
+    const eventWithNull = { selectedRowKeys: null };
+    component.onSelectionChanged(eventWithNull);
+    expect(component.selectedItemKeys()).toEqual([]);
+
+    const eventWithEmpty = { selectedRowKeys: [] };
+    component.onSelectionChanged(eventWithEmpty);
+    expect(component.selectedItemKeys()).toEqual([]);
+  });
+
+  describe('CostAllocationWbsGridColumnDefinition', () => {
+    beforeEach(() => {
+      component.ngOnInit();
+    });
+
+    it('should configure percentage column with min/max editor options', () => {
+      const columns = component.gridOptions?.columns;
+      const percentageColumn = columns?.find((col: any) => col.dataField === 'percentage');
+
+      expect(percentageColumn?.editorOptions).toBeDefined();
+      expect(percentageColumn?.editorOptions?.min).toBe(0);
+      expect(percentageColumn?.editorOptions?.max).toBe(100);
+      expect(percentageColumn?.editorOptions?.step).toBe(0.01);
+    });
+
+    it('should use currency symbol in amount column caption', () => {
+      const columns = component.gridOptions?.columns;
+      const amountColumn = columns?.find((col: any) => col.dataField === 'amount');
+
+      expect(amountColumn?.caption).toBeDefined();
+      expect(typeof amountColumn?.caption).toBe('string');
+      expect(['$', '£', '€', '¥'].some(symbol =>
+        amountColumn?.caption === symbol || amountColumn?.caption?.includes(symbol)
+      ) || amountColumn?.caption === '$').toBe(true);
+    });
+
+    it('should configure amount column with fixed point format', () => {
+      const columns = component.gridOptions?.columns;
+      const amountColumn = columns?.find((col: any) => col.dataField === 'amount');
+
+      expect(amountColumn?.format).toBeDefined();
+      if (typeof amountColumn?.format === 'object') {
+        expect((amountColumn?.format as any).type).toBe('fixedPoint');
+        expect((amountColumn?.format as any).precision).toBe(2);
+      }
+    });
+
+    it('should set amount column as editable', () => {
+      const columns = component.gridOptions?.columns;
+      const amountColumn = columns?.find((col: any) => col.dataField === 'amount');
+
+      expect(amountColumn?.allowEditing).toBe(true);
+    });
+
+    it('should configure amount column caption with currency symbol or default', () => {
+      const columns = component.gridOptions?.columns;
+      const amountColumn = columns?.find((col: any) => col.dataField === 'amount');
+
+      expect(amountColumn?.caption).toBeDefined();
+      expect(typeof amountColumn?.caption).toBe('string');
+      expect(amountColumn?.caption.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('CostAllocationWbsGridColumnDefinition - Format Precision', () => {
+    beforeEach(() => {
+      component.ngOnInit();
+    });
+
+    it('should configure percentage column format with precision', () => {
+      const columns = component.gridOptions?.columns;
+      const percentageColumn = columns?.find((col: any) => col.dataField === 'percentage');
+
+      expect(percentageColumn?.format).toBeDefined();
+      if (typeof percentageColumn?.format === 'object') {
+        expect((percentageColumn?.format as any).type).toBe('fixedPoint');
+        expect((percentageColumn?.format as any).precision).toBe(2);
+      }
+    });
+  });
+
+  describe('CostAllocationWbsGridConfig - Summary Configuration', () => {
+    it('should configure summary with "To be distributed" customizeText callback', () => {
+      component.ngOnInit();
+      const summary = component.gridOptions?.summary;
+
+      expect(summary?.totalItems).toBeDefined();
+      expect(summary?.totalItems?.length).toBeGreaterThan(0);
+
+      const breakdownSummary = summary?.totalItems?.find((item: any) => item.column === 'breakdown');
+      expect(breakdownSummary).toBeDefined();
+      expect(breakdownSummary?.customizeText).toBeDefined();
+      expect(typeof breakdownSummary?.customizeText).toBe('function');
+
+      const result = breakdownSummary?.customizeText({ value: 0 });
+      expect(result).toContain('To be distributed');
+      expect(result).toContain('$');
+      expect(result).toMatch(/\d+\.\d{2}/);
+    });
+
+    it('should use currency symbol in summary customizeText', () => {
+      component.ngOnInit();
+      const summary = component.gridOptions?.summary;
+      const breakdownSummary = summary?.totalItems?.find((item: any) => item.column === 'breakdown');
+
+      const result = breakdownSummary?.customizeText({ value: 0 });
+      const currencySymbol = component.currencySymbol();
+
+      expect(result).toContain(currencySymbol);
+    });
+
+    it('should configure percentage summary column with empty customizeText', () => {
+      component.ngOnInit();
+      const summary = component.gridOptions?.summary;
+
+      const percentageSummary = summary?.totalItems?.find((item: any) => item.column === 'percentage');
+      expect(percentageSummary).toBeDefined();
+      expect(percentageSummary?.customizeText).toBeDefined();
+      expect(typeof percentageSummary?.customizeText).toBe('function');
+
+      const result = percentageSummary?.customizeText({ value: 0 });
+      expect(result).toBe('');
+    });
+
+    it('should configure amount summary column with empty customizeText', () => {
+      component.ngOnInit();
+      const summary = component.gridOptions?.summary;
+
+      const amountSummary = summary?.totalItems?.find((item: any) => item.column === 'amount');
+      expect(amountSummary).toBeDefined();
+      expect(amountSummary?.customizeText).toBeDefined();
+      expect(typeof amountSummary?.customizeText).toBe('function');
+
+      const result = amountSummary?.customizeText({ value: 0 });
+      expect(result).toBe('');
+    });
+
+    it('should configure containsTakeoffs summary column with empty customizeText', () => {
+      component.ngOnInit();
+      const summary = component.gridOptions?.summary;
+
+      const takeoffsSummary = summary?.totalItems?.find((item: any) => item.column === 'containsTakeoffs');
+      expect(takeoffsSummary).toBeDefined();
+      expect(takeoffsSummary?.customizeText).toBeDefined();
+      expect(typeof takeoffsSummary?.customizeText).toBe('function');
+
+      const result = takeoffsSummary?.customizeText({ value: 0 });
+      expect(result).toBe('');
+    });
+
+    it('should call getToBeDistributedAmount function in summary customizeText', () => {
+      component.ngOnInit();
+
+      const calculateSpy = jest.spyOn(component as any, 'calculateToBeDistributed').mockReturnValue(2500.50);
+
+      const summary = component.gridOptions?.summary;
+      const breakdownSummary = summary?.totalItems?.find((item: any) => item.column === 'breakdown');
+
+      const result = breakdownSummary?.customizeText({ value: 0 });
+
+      expect(result).toContain('2500.50');
+      expect(result).toContain('To be distributed');
+    });
+
+    it('should format amount with 2 decimal places in summary', () => {
+      component.ngOnInit();
+
+      jest.spyOn(component as any, 'calculateToBeDistributed').mockReturnValue(1234.5);
+
+      const summary = component.gridOptions?.summary;
+      const breakdownSummary = summary?.totalItems?.find((item: any) => item.column === 'breakdown');
+
+      const result = breakdownSummary?.customizeText({ value: 0 });
+
+      expect(result).toContain('1234.50');
+    });
+
+    it('should have correct CSS classes for summary items', () => {
+      component.ngOnInit();
+      const summary = component.gridOptions?.summary;
+
+      const breakdownSummary = summary?.totalItems?.find((item: any) => item.column === 'breakdown');
+      expect(breakdownSummary?.cssClass).toBe('allocation-summary-text');
+
+      const percentageSummary = summary?.totalItems?.find((item: any) => item.column === 'percentage');
+      expect(percentageSummary?.cssClass).toBe('summary-cell-empty');
+
+      const amountSummary = summary?.totalItems?.find((item: any) => item.column === 'amount');
+      expect(amountSummary?.cssClass).toBe('summary-cell-empty');
+
+      const takeoffsSummary = summary?.totalItems?.find((item: any) => item.column === 'containsTakeoffs');
+      expect(takeoffsSummary?.cssClass).toBe('summary-cell-empty');
+    });
   });
 });

@@ -50,7 +50,9 @@ export class ProjectCreateModalComponent {
   showCreateModal: InputSignal<boolean> = input.required<boolean>();
   newProject: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
   validationErrors: InputSignal<Record<string, string>> = input.required<Record<string, string>>();
-  datePickerFormat: InputSignal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'> = input.required();
+  datePickerFormat: InputSignal<
+    'mm-dd-yyyy' | 'mm/dd/yyyy' | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'
+  > = input.required();
   datePickerWeekStartDay: InputSignal<
     'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
   > = input.required();

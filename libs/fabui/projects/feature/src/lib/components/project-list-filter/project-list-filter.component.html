@@ -1,5 +1,5 @@
 <!-- FILTERS_TOOLBAR: Filter Toolbar -->
-<div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()">
+<div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()" *transloco="let t; read: 'projects'">
   <div class="filter-toolbar-main">
     <!-- VIEW_TOGGLE: View Toggle -->
     @if (showViewToggle()) {
@@ -35,7 +35,7 @@
     <div class="search-input-wrapper">
       <i class="modus-icons search-icon">search</i>
       <modus-wc-text-input
-        placeholder="Search projects..."
+        placeholder="{{ t('searchProjects') }}"
         [value]="searchTerm()"
         (valueChange)="onSearchInputChange($event)"
         (inputChange)="onSearchInputChange($event)">
@@ -50,7 +50,7 @@
           class="filter-dropdown-trigger"
           (click)="toggleSortDropdown()">
           <i class="modus-icons trigger-icon">sort</i>
-          <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
+          <span class="trigger-label">{{ t('sortBy') }}: {{ getDropdownSortLabel() }}</span>
           <i class="modus-icons expand-icon">
             @if (showSortDropdown()) {
               expand_less
@@ -66,7 +66,7 @@
                 class="dropdown-item"
                 [class.selected]="sortBy() === option.value"
                 (click)="selectSort(option.value)">
-                {{ option.label }}
+                {{ t(`picklists.sortOptions.${option.value}`) }}
               </div>
             }
           </div>
@@ -77,7 +77,7 @@
     <!-- Hide Completed Toggle -->
     <div class="hide-completed-toggle">
       <modus-wc-checkbox
-        label="Hide Completed"
+        label="{{ t('hideCompleted') }}"
         [value]="hideCompleted()"
         (inputChange)="toggleHideCompleted()">
       </modus-wc-checkbox>
@@ -86,9 +86,9 @@
     <!-- Project Count -->
     <span class="count-text">
       @if (totalProjects() > 0) {
-        Showing {{ filteredCount() }} of {{ totalProjects() }} projects
+        {{ t('showingProjects', { filteredCount: filteredCount(), totalProjects: totalProjects() }) }}
       } @else {
-        {{ filteredCount() }} projects
+        {{ t('noProjects') }}
       }
     </span>
   </div>

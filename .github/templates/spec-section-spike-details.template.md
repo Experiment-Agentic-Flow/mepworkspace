@@ -1,6 +1,6 @@
 ---
-name: PRD Section - Spike Details
-description: Template for Spike PRD Objective, Timebox, and Experiments
+name: Specs Section - Spike Details
+description: Template for Spike Specs Objective, Timebox, and Experiments
 ---
 
 # 1. Objective & Background
