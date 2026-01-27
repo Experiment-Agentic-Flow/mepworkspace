@@ -19,6 +19,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { Observable, Subscription, of } from 'rxjs';
@@ -79,7 +80,8 @@ export class LoadComponent {
     route: ActivatedRoute,
     translocoService: TranslocoService,
     private applyService: ApplyStateService,
-    private uiConfigReaderService : UiConfigReaderService) {
+    private uiConfigReaderService : UiConfigReaderService,
+    private gainsightHelperService : GainsightHelperService) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
@@ -115,11 +117,11 @@ export class LoadComponent {
   }
 
   initializeLoad(prjId: string, ldId: string): void {
-    this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
     this.loadFacade.fetchedLoad$.subscribe((load) => {
       console.log('%cIn onFetchedLoad$', 'background: black; color: LightGreen');
-      if (load !== null && load !== undefined) {
-        this.load = load;
+      if (!load) {
+        this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
+        this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
       }
     });
   }
