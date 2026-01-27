@@ -125,7 +125,6 @@ export class LoadComponent {
       else { 
         this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
         this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
-        console.log('Preparing Gainsight for external access mode...');
       }
     });
   }
