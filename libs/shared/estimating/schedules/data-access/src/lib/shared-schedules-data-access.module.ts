@@ -7,6 +7,8 @@ import { SchedulesApiService } from './api-services/schedules-api.service';
 import * as fromSchedules from './+state/schedules.reducer';
 import { SignalREffects } from 'ngrx-signalr-core';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -22,6 +24,11 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   providers: [
     SchedulesApiService,
     { provide: SchedulesApi, useExisting: SchedulesApiService },
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
 })
 export class SharedSchedulesDataAccessModule {}
