@@ -5,8 +5,11 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { NameAndId } from  '@hcworkspace/ecui/utils-common-model';
 import { Subject } from 'rxjs';
-import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import {
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
   TextInputLogic,
   TextInputLogicMode,
   TextInputValidator,
@@ -15,7 +18,7 @@ import {
   UnitSearchProvider,
   SuggestionSelection,
 } from "@hcworkspace/ecui/ui-common";
-import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -34,33 +37,12 @@ export class EstimateValidator {
 
     name.value = name.value.trim();
 
-    if (estimates && name.dirty) {
-      const lower = FieldUtils.toLocaleLowerCase(name.value);
-      if (estimates.some((p) => FieldUtils.toLocaleLowerCase(p.name) === lower)) {
-        name.errorCode = 'estimateAlreadyExists';
-        return false;
-      }
+    if (!TextInputValidator.validateNoControlCharacters(name)) {
+      return false;
     }
-    return true;
-  }
 
-  //Assumption of project size field validation because its pretty similar to the project fields
-  // DVR: numeric validation is built into TextInputLogic now when you use correct TextInputLogicMode
-  // static validateProjectSizeKey(size: TextInputLogic, maxLength?: number): boolean {
-  //   if (size && size.hasChanges && size.value && size.value.length > 0) {
-  //     if (!TextInputValidator.isNumber(size.value)) {
-  //       size.errorCode = 'fieldMustBeNumeric';
-  //       return false;
-  //     }
-  //     if (size.value.length > maxLength) {
-  //       size.errorCode = 'fieldMustBeFewerChars';
-  //       size.errorArgs = { maxLength: maxLength };
-  //       return false;
-  //     }
-  //   }
-  //   size.errorCode = '';
-  //   return TextInputValidator.clearErrorCode(size);
-  // }
+    return TextInputValidator.clearErrorCode(name);
+  }
 }
 
 @Component({
@@ -86,6 +68,8 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   creating = false;
   ngUnSubscribe = new Subject<void>();
   projectId: string;
+  unitsAreLoaded = false;
+  focusHelper = new FocusHelper(); 
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
@@ -93,59 +77,43 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly translation: TranslocoService,
+    private readonly snackbarService: SnackbarService,
     private unitRepository: UnitRepository,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly projectService: ProjectService
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
-    //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
+    this.name.setInitialValue('');
 
     this.unitEscapeKeyReverts = true;
     this.unitLogic = new TextInputLogic();
     this.unitLogic.showError = false;
-
+    this.unitLogic.setInitialValue(this.unitRepository.getBaseAreaUnit());
+    
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     authFacade.userName$.subscribe((data) => (this.userName = data));
   }
 
-  untitled: string;
-  estimates: NameAndId[] = [];
   private userName: string;
 
+  unitsLoadSuccess(units: UnitWithCode[]) {
+    this.unitSearchProvider.setItems(units);
+    this.unitsAreLoaded = true;
+    if (this.unitLogic.hasValue) {
+      this.validateEnteredUnit();
+    }            
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocus();
+  }
+
   ngOnInit() {
-    this.unitLogic.value = this.unitRepository.getBaseAreaUnit();
-    //check for loaded flag first and then fetch the estimates list
-    //while checking the estimates list directly, if it is not loaded then it will return [], which leads to bug MEPTW-2723
-    this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((isLoaded) => {
-      this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
-        if (estimates && isLoaded && !this.creating) {
-          this.estimates = estimates;
-
-          let temp: string;
-          for (let i = 1; ; i++) {
-            temp = `${this.untitled} ${i}`;
-            if (!this.estimates.some((est) => est.name === temp)) {
-              break;
-            }
-          }
-          this.name.value = temp;
-
-          const elem = document.getElementById('estimate-name');
-          if (elem) {
-            elem.focus();
-          }
-        }
-      });
-    });
+    this.focusHelper.requestFocusOnId('estimate-name');    
 
     this.unitRepository.getUnits().subscribe((units) => {
-      this.unitSearchProvider.setItems(units);
-
-      const sqft = units.find((u) => u.code === 'sqft');
-      if (sqft) {
-        this.unitLogic.value = sqft.code;
-      }
+      this.unitsLoadSuccess(units);
     });
 
     this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
@@ -168,10 +136,11 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       this.projectId = params['projectId'];
       if (this.projectId) {
         this.projectService.getById(this.projectId).subscribe((data: ProjectDto) => {
-          if (data.unit !== null) {
+          if (!this.unitLogic.dirty && typeof data.unit === 'string') {
             this.unitLogic.value = data.unit;
+            this.validateEnteredUnit();
           }
-          if (data.size !== null) {
+          if (typeof data.size === 'number') {
             this.sizeLogic.setValueDirect(data.size); // this will format the data by locale
           }
         });
@@ -183,13 +152,10 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
         this.router.navigate([`${this.router.url.replace('create', '')}${estimateId}`]);
       }
     });
-
-    this.estimatesFacade.loadAll();
   }
 
   languageChanged() {
     this.sizeLogic.localeChanged();
-    this.untitled = this.translation.translate('estimates.createEstimate.untitled');
   }
 
   ngOnDestroy() {
@@ -212,21 +178,43 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     return !this.name.hasValue || this.name.hasError || this.sizeLogic.hasError || this.unitLogic.hasError;
   }
 
-  onOk() {
-    this.creating = true;
-    // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
-    // Since TIL isn't ready for parsing, let API does it
-    let unit = this.unitLogic.value; // It's UnitDto.unit
-    // Check it against unvalidated
-    if (!this.unitSearchProvider.getEnteredValue(unit)) unit = undefined;
-
-    const createDto = new CreateMEPEstimateDto(
-      this.userName,
-      this.name.value,
-      this.router.url.includes('projects') ? this.projectId : undefined
+  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data?: any) {
+    this.snackbarService.show(
+      'twineworkspace-create-estimate',
+      messageType,
+      message,
+      actionType,
     );
-    createDto.initPayload(this.sizeLogic.floatingPointValue, unit);
-    this.estimatesFacade.createEstimate(createDto);
+  }
+
+
+  onOk() {
+    // if the user changed the 
+    if (!this.unitsAreLoaded && this.unitLogic.dirty) {
+      const message = this.translation.translate('estimates.createEstimate.waitingforUnitsMessage');
+      this.showSnackbar(message, SnackbarEntryMessageType.Warning);
+      return;
+    }
+
+    let unit = this.unitLogic.value.trim();
+
+    if (this.unitsAreLoaded && !this.unitSearchProvider.getEnteredValue(unit)) {
+      this.validateEnteredUnit();
+      this.focusHelper.requestFocusOnId('units-combo');
+      return;
+    }
+
+    if (!this.okDisabled) {
+      const createDto = new CreateMEPEstimateDto(
+        this.userName,
+        this.name.value,
+        this.router.url.includes('projects') ? this.projectId : undefined
+      );
+
+      this.creating = true;
+      createDto.initPayload(this.sizeLogic.floatingPointValue, unit);
+      this.estimatesFacade.createEstimate(createDto);
+    }
   }
 
   onUnitSelected(selected: SuggestionSelection) {
@@ -236,7 +224,11 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
 
   onUnitEntered() {
     this.unitLogic.errorCode = '';
-    if (this.unitLogic.hasValue) {
+    this.validateEnteredUnit();
+  }
+
+  validateEnteredUnit() {
+    if (this.unitLogic.hasValue && this.unitsAreLoaded) {
       const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
       if (!value) {
         this.unitLogic.errorCode = 'noMatchesFound';
@@ -249,10 +241,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   validateNameBlur(): boolean {
-    return EstimateValidator.validateNameBlur(this.name, this.estimates);
+    return EstimateValidator.validateNameBlur(this.name, []);
   }
-
-  // validateProjectSizeKey(): boolean {
-  //   return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
-  // }
 }
