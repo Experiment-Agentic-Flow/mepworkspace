@@ -14,4 +14,3 @@ import { SettingsComponent } from './settings.component';
 export class SettingsPageComponent {
 }
 
-

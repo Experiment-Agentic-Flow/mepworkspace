@@ -43,7 +43,7 @@ export class DataAccessFacade {
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
 
-  public readonly createProjectSuccess$: Observable<{ project: Project }>;
+  public readonly createProjectSuccess$: Observable<void>;
   public readonly createProjectFailure$: Observable<void>;
 
   public readonly sandboxMode = signal<boolean>(false);

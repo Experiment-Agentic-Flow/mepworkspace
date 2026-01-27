@@ -99,19 +99,18 @@ export class ProjectsPageComponent {}
 ```
 
 #### 2. **Feature Component** (Smart Component)
-Contains all logic, state, and presentation. **Uses Facade pattern for state management.**
+Contains all logic, state, and presentation.
 
 ```typescript
 // libs/fabui/sandbox/feature/src/lib/components/projects/projects.component.ts
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, OnInit, signal } from '@angular/core';
 import { 
   ModusWcButton, 
   ModusWcBadge, 
   ModusWcCard 
 } from '@trimble-oss/moduswebcomponents-angular';
-import { Project, DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { Project, ProjectsService } from '@hcworkspace/fabui/shared/data-access';
 
 @Component({
   selector: 'fabui-projects',
@@ -126,38 +125,20 @@ import { Project, DataAccessFacade } from '@hcworkspace/fabui/shared/data-access
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
-  // Local signals updated from facade observables
   projects = signal<Project[]>([]);
   loading = signal(false);
-  error = signal<string | null>(null);
   
-  // Inject facade - NEVER inject Store or Services directly
-  private readonly dataAccessFacade = inject(DataAccessFacade);
-  private readonly destroyRef = inject(DestroyRef);
-  
-  constructor() {
-    // Subscribe to facade observables and update local signals
-    this.dataAccessFacade.projects$
-      .pipe(takeUntilDestroyed())
-      .subscribe(projects => this.projects.set(projects));
-    
-    this.dataAccessFacade.loading$
-      .pipe(takeUntilDestroyed())
-      .subscribe(loading => this.loading.set(loading));
-    
-    this.dataAccessFacade.error$
-      .pipe(takeUntilDestroyed())
-      .subscribe(error => this.error.set(error));
-  }
+  constructor(private projectsService: ProjectsService) {}
   
   ngOnInit(): void {
-    // Dispatch actions via facade methods
-    this.dataAccessFacade.getProjects();
+    this.loadProjects();
+  }
+  
+  private loadProjects(): void {
+    // Implementation
   }
 }
 ```
-
-> **Important:** Always use the Facade pattern (Component → Facade → Actions → Effects → Services). Never inject services directly in components.
 
 **Component Files:**
 ```

@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { 
@@ -13,9 +13,6 @@ import {
   ModusWcIcon
 } from '@trimble-oss/moduswebcomponents-angular';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
-import { TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent } from '../tag-badge';
-import { SettingsLayoutComponent, NavItem } from '../settings-layout';
-import { ThemeService, ThemePreference } from '@hcworkspace/fabui/shared/util';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
@@ -26,7 +23,18 @@ type SettingsSection =
   | 'ai-features' | 'ai-behavior' | 'ai-training' | 'ai-api'
   | 'advanced' | 'backup-recovery';
 
-// NavItem interface is now imported from SettingsLayoutComponent
+interface NavSubItem {
+  id: SettingsSection;
+  label: string;
+}
+
+interface NavGroup {
+  id: string;
+  label: string;
+  icon: string;
+  items: NavSubItem[];
+  expanded?: boolean;
+}
 
 // Shop Structure Interfaces
 interface Workshop {
@@ -51,7 +59,6 @@ interface Department {
   workshopId: string;
   name: string;
   code: string;
-  color: string; // Hex color for department tag
   status: 'active' | 'maintenance' | 'inactive';
   stationCount?: number;
 }
@@ -229,23 +236,11 @@ enum TagCategory {
   MaterialType = 'Material Type',
 }
 
-enum TagType {
-  UserDefined = 'User Defined', // Pills - Modus preferred
-  Status = 'Status', // Modus preferred
-  Priority = 'Priority', // Modus preferred
-  Count = 'Count & Metric', // Modus preferred
-  Department = 'Department', // Custom CSS with custom colors
-  Action = 'Action', // Custom CSS (filter/action chips)
-  Scope = 'Scope & Metadata', // Custom CSS
-  User = 'User Avatar' // Custom CSS with avatar
-}
-
 type TagScope = 'global' | 'workshop' | 'project';
 
 interface Tag {
   id: string;
   name: string;
-  tagType?: TagType; // NEW: Visual style/implementation type
   category: TagCategory;
   color: string;
   description?: string;
@@ -333,109 +328,94 @@ interface TemplateField {
     ModusWcTextarea,
     ModusWcChip,
     ModusWcIcon,
-    ModalComponent,
-    TagBadgeComponent,
-    UsageCountBadgeComponent,
-    LabelBadgeComponent,
-    StatusBadgeComponent,
-    CountBadgeComponent,
-    SettingsLayoutComponent,
+    ModalComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent {
-  // Inject services
-  private themeService = inject(ThemeService);
-  
-  constructor() {
-    // Initialize theme from service
-    this.theme.set(this.themeService.getThemePreference());
-    console.log('Settings initialized. Theme preference:', this.theme(), 'Current theme:', this.themeService.getCurrentTheme());
-  }
-  
   // Expose enums to template
   PermissionCategory = PermissionCategory;
   TagCategory = TagCategory;
-  TagType = TagType;
   TemplateType = TemplateType;
   EntityType = EntityType;
   
   // Navigation state
   activeSection = signal<SettingsSection>('profile');
+  expandedGroups = signal<Set<string>>(new Set(['general'])); // Start with General expanded
   
-  // Navigation items (converted to NavItem format)
-  navItems: NavItem[] = [
+  // Navigation groups with sub-items
+  navGroups: NavGroup[] = [
     {
       id: 'general',
       label: 'General',
       icon: 'settings',
-      children: [
-        { id: 'profile', label: 'Profile', icon: '' },
-        { id: 'preferences', label: 'Preferences', icon: '' },
-        { id: 'notifications', label: 'Notifications', icon: '' },
-        { id: 'security', label: 'Security', icon: '' }
+      items: [
+        { id: 'profile', label: 'Profile' },
+        { id: 'preferences', label: 'Preferences' },
+        { id: 'notifications', label: 'Notifications' },
+        { id: 'security', label: 'Security' }
       ]
     },
     {
       id: 'shop-setup',
       label: 'Shop Setup',
       icon: 'factory',
-      children: [
-        { id: 'shop-structure', label: 'Shop Structure', icon: '' },
-        { id: 'team-members', label: 'Team Members', icon: '' },
-        { id: 'workflows', label: 'Workflows', icon: '' }
+      items: [
+        { id: 'shop-structure', label: 'Shop Structure' },
+        { id: 'team-members', label: 'Team Members' },
+        { id: 'workflows', label: 'Workflows' }
       ]
     },
     {
       id: 'users-roles',
       label: 'Users & Roles',
       icon: 'user_permissions',
-      children: [
-        { id: 'users', label: 'Users', icon: '' },
-        { id: 'roles-permissions', label: 'Roles & Permissions', icon: '' },
-        { id: 'permissions-matrix', label: 'Permissions Matrix', icon: '' },
-        { id: 'licensing', label: 'Licensing', icon: '' }
+      items: [
+        { id: 'users', label: 'Users' },
+        { id: 'roles-permissions', label: 'Roles & Permissions' },
+        { id: 'permissions-matrix', label: 'Permissions Matrix' },
+        { id: 'licensing', label: 'Licensing' }
       ]
     },
     {
       id: 'standards',
       label: 'Standards',
       icon: 'flag',
-      children: [
-        { id: 'tags', label: 'Tags', icon: '' },
-        { id: 'tag-storybook', label: '🎨 Tag Storybook', icon: '' },
-        { id: 'templates', label: 'Templates', icon: '' }
+      items: [
+        { id: 'tags', label: 'Tags' },
+        { id: 'tag-storybook', label: '🎨 Tag Storybook' },
+        { id: 'templates', label: 'Templates' }
       ]
     },
     {
       id: 'integrations',
       label: 'System Integrations',
       icon: 'map_markers',
-      children: [
-        { id: 'cad-bim', label: 'CAD/BIM Integration', icon: '' },
-        { id: 'trimble-connect', label: 'Trimble Connect', icon: '' },
-        { id: 'projectsight', label: 'ProjectSight', icon: '' }
+      items: [
+        { id: 'cad-bim', label: 'CAD/BIM Integration' },
+        { id: 'trimble-connect', label: 'Trimble Connect' },
+        { id: 'projectsight', label: 'ProjectSight' }
       ]
     },
     {
       id: 'ai-config',
       label: 'AI Configuration',
       icon: 'ai_stars',
-      children: [
-        { id: 'ai-features', label: 'AI Features', icon: '' },
-        { id: 'ai-behavior', label: 'Behavior', icon: '' },
-        { id: 'ai-training', label: 'Training Data', icon: '' },
-        { id: 'ai-api', label: 'API Settings', icon: '' }
+      items: [
+        { id: 'ai-features', label: 'AI Features' },
+        { id: 'ai-behavior', label: 'Behavior' },
+        { id: 'ai-training', label: 'Training Data' },
+        { id: 'ai-api', label: 'API Settings' }
       ]
     },
     {
       id: 'advanced',
       label: 'Advanced',
       icon: 'tune',
-      children: [
-        { id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }
+      items: [
+        { id: 'backup-recovery', label: 'Backup & Recovery' }
       ]
     }
   ];
@@ -452,7 +432,7 @@ export class SettingsComponent {
   timezone = 'America/New_York';
   dateFormat = 'MM/DD/YYYY';
   autoSave = true;
-  theme = signal<ThemePreference>('auto');
+  theme = 'light';
   
   // Preferences dropdown options
   languageOptions = [
@@ -484,19 +464,6 @@ export class SettingsComponent {
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
     { value: 'auto', label: 'Auto' }
-  ];
-  
-  // Project Settings Options
-  sequenceFormatOptions = [
-    { value: '0001', label: '0001 (4 digits)' },
-    { value: '00001', label: '00001 (5 digits)' },
-    { value: '001', label: '001 (3 digits)' }
-  ];
-  
-  scopeOptions = [
-    { value: 'facility', label: 'Facility' },
-    { value: 'workshop', label: 'Workshop' },
-    { value: 'department', label: 'Department' }
   ];
   
   // Notifications settings state
@@ -562,7 +529,6 @@ export class SettingsComponent {
       workshopId: 'ws-1',
       name: 'Cutting & Drilling',
       code: 'CD',
-      color: '#14b8a6', // Teal
       status: 'active',
       stationCount: 3
     },
@@ -571,7 +537,6 @@ export class SettingsComponent {
       workshopId: 'ws-1',
       name: 'Welding & Finishing',
       code: 'WF',
-      color: '#ef4444', // Red
       status: 'active',
       stationCount: 2
     },
@@ -580,7 +545,6 @@ export class SettingsComponent {
       workshopId: 'ws-2',
       name: 'Final Assembly',
       code: 'FA',
-      color: '#8b5cf6', // Purple
       status: 'active',
       stationCount: 2
     }
@@ -1305,73 +1269,12 @@ export class SettingsComponent {
   // Available entity types for checkboxes
   entityTypeOptions = Object.values(EntityType);
   
-  // Modus semantic colors for Status/Priority tags
-  modusSemanticColors = [
-    { value: '#1e8a44', label: 'Success / Active', token: '--modus-wc-color-success' },
-    { value: '#0063a3', label: 'Primary / Normal', token: '--modus-wc-color-primary' },
-    { value: '#fbad26', label: 'Secondary / Amber', token: '--modus-wc-color-secondary' },
-    { value: '#e87722', label: 'Warning / High', token: '--modus-wc-color-warning' },
-    { value: '#da212c', label: 'Danger / Urgent', token: '--modus-wc-color-danger' },
-    { value: '#6a6e79', label: 'Tertiary / Low', token: '--modus-wc-color-tertiary' },
-  ];
-  
-  // Helper: Get semantic color options for select dropdown
-  getSemanticColorOptions() {
-    return this.modusSemanticColors.map(c => ({ value: c.value, label: c.label }));
-  }
-  
-  // Helper: Map TagCategory to TagType
-  getTagTypeFromCategory(category: TagCategory): TagType {
-    switch (category) {
-      case TagCategory.Status:
-        return TagType.Status;
-      case TagCategory.Priority:
-        return TagType.Priority;
-      case TagCategory.Department:
-        return TagType.Department;
-      // User-defined categories (skills, locations, phases, etc.)
-      case TagCategory.Skill:
-      case TagCategory.Location:
-      case TagCategory.Phase:
-      case TagCategory.Customer:
-      case TagCategory.Certification:
-      case TagCategory.WorkArea:
-      case TagCategory.DeliverySchedule:
-      case TagCategory.ProjectType:
-      case TagCategory.MaterialType:
-      case TagCategory.Custom:
-        return TagType.UserDefined;
-      // Equipment/Material could be counts or user-defined
-      case TagCategory.Equipment:
-      case TagCategory.Material:
-      case TagCategory.Quality:
-        return TagType.Count;
-      case TagCategory.Type:
-        return TagType.Scope;
-      default:
-        return TagType.UserDefined;
-    }
-  }
-  
-  // Helper: Get current tag type based on selected category
-  getCurrentTagType(): TagType {
-    return this.getTagTypeFromCategory(this.tagModalForm().category);
-  }
-  
   // Tag Analytics State
   showTagAnalytics = signal(false);
   selectedTagForAnalytics = signal<Tag | null>(null);
-  
-  // Computed: Ensure all tags have tagType assigned
-  tagsWithType = computed(() => {
-    return this.tags().map(tag => ({
-      ...tag,
-      tagType: tag.tagType || this.getTagTypeFromCategory(tag.category)
-    }));
-  });
 
   filteredTags = computed(() => {
-    let filtered = this.tagsWithType();
+    let filtered = this.tags();
     
     const query = this.tagSearchQuery().toLowerCase();
     if (query) {
@@ -1553,8 +1456,29 @@ export class SettingsComponent {
     return groups;
   });
 
-  setActiveSection(section: string): void {
-    this.activeSection.set(section as SettingsSection);
+  setActiveSection(section: SettingsSection): void {
+    this.activeSection.set(section);
+  }
+
+  isActive(section: SettingsSection): boolean {
+    return this.activeSection() === section;
+  }
+
+  toggleGroup(groupId: string): void {
+    const expanded = this.expandedGroups();
+    const newExpanded = new Set(expanded);
+    
+    if (newExpanded.has(groupId)) {
+      newExpanded.delete(groupId);
+    } else {
+      newExpanded.add(groupId);
+    }
+    
+    this.expandedGroups.set(newExpanded);
+  }
+
+  isGroupExpanded(groupId: string): boolean {
+    return this.expandedGroups().has(groupId);
   }
 
   onSave(): void {
@@ -1569,8 +1493,7 @@ export class SettingsComponent {
   onReset(): void {
     this.emailNotifications = true;
     this.autoSave = true;
-    this.theme.set('auto');
-    this.themeService.setThemePreference('auto');
+    this.theme = 'light';
     console.log('Settings reset to defaults');
   }
 
@@ -1605,17 +1528,8 @@ export class SettingsComponent {
   }
 
   onThemeChange(event: any): void {
-    console.log('onThemeChange called!', event);
-    // Handle both custom event (event.detail) and native change event (event.target.value)
-    const newTheme = (event.detail || event.target?.value) as ThemePreference;
-    console.log('Theme change requested:', newTheme);
-    if (!newTheme) {
-      console.error('No theme value found in event');
-      return;
-    }
-    this.theme.set(newTheme);
-    this.themeService.setThemePreference(newTheme);
-    console.log('Theme applied. Current theme:', this.themeService.getCurrentTheme());
+    this.theme = event.detail;
+    console.log('Theme:', this.theme);
   }
 
   onFullNameChange(event: any): void {
@@ -1751,7 +1665,6 @@ export class SettingsComponent {
       workshopId: workshop.id,
       name: 'New Department',
       code: 'NEW',
-      color: '#0063a3', // Default Modus primary blue
       status: 'active',
       stationCount: 0
     };
@@ -1792,30 +1705,6 @@ export class SettingsComponent {
     } else {
       console.log('Updating department:', departmentNode.department);
     }
-  }
-  
-  onDepartmentColorClick(departmentNode: DepartmentNode): void {
-    // Trigger the hidden color picker
-    const colorPicker = document.getElementById(`color-picker-${departmentNode.department.id}`) as HTMLInputElement;
-    if (colorPicker) {
-      colorPicker.click();
-    }
-  }
-  
-  onDepartmentColorChange(departmentNode: DepartmentNode, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    departmentNode.department.color = input.value;
-    
-    // Update the department in the signal
-    this.departments.update(departments => 
-      departments.map(d => 
-        d.id === departmentNode.department.id 
-          ? { ...d, color: input.value }
-          : d
-      )
-    );
-    
-    console.log('Department color updated:', departmentNode.department);
   }
 
   onCancelDepartment(departmentNode: DepartmentNode): void {
@@ -2208,10 +2097,6 @@ export class SettingsComponent {
     return this.tagSearchQuery() !== '' || this.categoryFilter() !== 'all';
   }
 
-  onTagSearchChange(event: any): void {
-    this.tagSearchQuery.set(event.detail || event.target?.value || '');
-  }
-
   clearTagFilters(): void {
     this.tagSearchQuery.set('');
     this.categoryFilter.set('all');
@@ -2299,11 +2184,6 @@ export class SettingsComponent {
       errors['category'] = 'Category is required';
     }
     
-    // Required: Color
-    if (!form.color) {
-      errors['color'] = 'Color is required';
-    }
-    
     // Required: At least one entity type
     if (form.applicableTo.length === 0) {
       errors['applicableTo'] = 'Please select at least one entity type';
@@ -2323,63 +2203,6 @@ export class SettingsComponent {
     return Object.keys(errors).length === 0;
   }
   
-  // Helper: Check if tag type uses Modus semantic colors (limited palette)
-  usesSemanticColors(): boolean {
-    const tagType = this.getCurrentTagType();
-    return tagType === TagType.Status || 
-           tagType === TagType.Priority || 
-           tagType === TagType.Count;
-  }
-  
-  // Helper: Get implementation guidance text
-  getImplementationGuidance(): string {
-    const tagType = this.getCurrentTagType();
-    switch (tagType) {
-      case TagType.UserDefined:
-        return '✨ Modus WC Preferred - Simple pills for categorization (skills, locations, phases)';
-      case TagType.Status:
-        return '✨ Modus WC Preferred - Project/work package status with semantic colors';
-      case TagType.Priority:
-        return '✨ Modus WC Preferred - Priority levels with semantic colors';
-      case TagType.Count:
-        return '✨ Modus WC Preferred - Usage counts, metrics, notification badges';
-      case TagType.Department:
-        return '✨ Custom CSS Preferred - Workshop departments with custom colors and icons';
-      case TagType.Action:
-        return '✨ Custom CSS Preferred - Filter chips and action chips (removable)';
-      case TagType.Scope:
-        return '✨ Custom CSS Preferred - Scope indicators and system flags';
-      case TagType.User:
-        return '✨ Custom CSS Preferred - User avatars with initials';
-      default:
-        return '';
-    }
-  }
-  
-  // Helper: Get preview style based on tag type
-  getPreviewClass(): string {
-    const tagType = this.getCurrentTagType();
-    switch (tagType) {
-      case TagType.UserDefined:
-        return 'tag-pill';
-      case TagType.Status:
-      case TagType.Priority:
-        return 'status-badge';
-      case TagType.Count:
-        return 'count-badge';
-      case TagType.Department:
-        return 'department-tag';
-      case TagType.Action:
-        return 'filter-chip';
-      case TagType.Scope:
-        return 'scope-badge';
-      case TagType.User:
-        return 'user-avatar-tag';
-      default:
-        return 'tag-pill';
-    }
-  }
-
   onSaveTag(): void {
     // Validate form before saving
     if (!this.validateTagForm()) {
@@ -2396,7 +2219,6 @@ export class SettingsComponent {
           return {
             ...t,
             name: form.name.trim(),
-            tagType: this.getTagTypeFromCategory(form.category),
             category: form.category,
             color: form.color,
             description: form.description.trim(),
@@ -2416,7 +2238,6 @@ export class SettingsComponent {
       const newTag: Tag = {
         id: `t-${Date.now()}`,
         name: form.name.trim(),
-        tagType: this.getTagTypeFromCategory(form.category),
         category: form.category,
         color: form.color,
         description: form.description.trim(),

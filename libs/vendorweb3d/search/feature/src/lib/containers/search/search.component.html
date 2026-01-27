@@ -60,7 +60,7 @@
       <div class="result-and-view-controls">
         @if (items.length && !areProductsLoading) {
           <div class="multi-download-container">
-            @if (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) {
+            @if (hasBasicAccess || hasExtendedAccess) {
               <mep-multi-select-checkbox
                 class="check-box-container"
                 [selectionState]="productsGlobalSelectionState"
@@ -86,7 +86,7 @@
               [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
               (click)="toggleProductsView(productsViewTypes.GridView)"
             >
-              <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
+              <img [src]="'/assets/images/icons/grid-view-icon.svg'" alt="Grid view" />
               <dx-tooltip
                 target="#card-view-icon"
                 showEvent="mouseenter"
@@ -107,7 +107,7 @@
               [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
               (click)="toggleProductsView(productsViewTypes.ListView)"
             >
-              <img [src]="'/assets/images/icons/list-view-icon.svg'" />
+              <img [src]="'/assets/images/icons/list-view-icon.svg'" alt="List view" />
 
               <dx-tooltip
                 target="#list-view-icon"
@@ -144,8 +144,8 @@
                 <ng-container *ngFor="let item of items; trackBy: trackProducts; let i = index">
                 <mep-product-tile
                   [item]="item"
+                  [hasBasicAccess]="hasBasicAccess"
                   [hasExtendedAccess]="hasExtendedAccess"
-                  [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                   [isMaxSelectionReached]="isMaxSelectionReached"
                   (productClicked)="fetchAndShowProductDetails($event)"
@@ -177,8 +177,8 @@
               >
                 <mep-product-list-item
                   [item]="item"
+                  [hasBasicAccess]="hasBasicAccess"
                   [hasExtendedAccess]="hasExtendedAccess"
-                  [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                   [isMaxSelectionReached]="isMaxSelectionReached"
                   [toggleTreeView]="toggleTreeView"

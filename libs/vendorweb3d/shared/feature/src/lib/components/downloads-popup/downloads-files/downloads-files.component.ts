@@ -49,8 +49,8 @@ export class DownloadsFilesComponent {
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor(
-    private toastControlService: ToastControlService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+    private readonly toastControlService: ToastControlService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade
   ) {}
 
 

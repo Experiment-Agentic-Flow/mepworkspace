@@ -6,16 +6,15 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 1. **[Corsa PRD](.cursor/rules/corsa-prd.mdc)** - Product requirements and business context
 2. **[FAB UI Architecture](.cursor/rules/fabui-architecture.mdc)** ⭐ CRITICAL - Code organization
-3. **[Component Architecture Patterns](.cursor/rules/component-architecture-patterns.mdc)** ⭐ CRITICAL - Modularization & Reactive Forms
-4. **[Sandbox/Production Pattern](.cursor/rules/sandbox-production-pattern.mdc)** ⭐ NEW - Dual-mode architecture
-5. **[FAB UI Modern Patterns](.cursor/rules/fabui-modern-patterns.mdc)** ⭐ REQUIRED - Real-world patterns
-6. **[NgRx State Management](.cursor/rules/ngrx-state-management.mdc)** ⭐ REQUIRED - Facade pattern
-7. **[Modus 2.0 Components](.cursor/rules/modus-2.0-components.mdc)** - UI components (ModusWc*)
-8. **[Modus Icons](.cursor/rules/modus-icons.mdc)** - Icon reference
-9. **[Angular Patterns](.cursor/rules/angular-patterns.mdc)** - Angular 18+ patterns
-10. **[TypeScript Standards](.cursor/rules/typescript-standards.mdc)** - Type safety
-11. **[Code Quality](.cursor/rules/code-quality.mdc)** - Clean code principles
-12. **[Testing Standards](.cursor/rules/testing-standards.mdc)** - Testing practices
+3. **[Sandbox/Production Pattern](.cursor/rules/sandbox-production-pattern.mdc)** ⭐ NEW - Dual-mode architecture
+4. **[FAB UI Modern Patterns](.cursor/rules/fabui-modern-patterns.mdc)** ⭐ REQUIRED - Real-world patterns
+5. **[NgRx State Management](.cursor/rules/ngrx-state-management.mdc)** ⭐ REQUIRED - Facade pattern
+6. **[Modus 2.0 Components](.cursor/rules/modus-2.0-components.mdc)** - UI components (ModusWc*)
+7. **[Modus Icons](.cursor/rules/modus-icons.mdc)** - Icon reference
+8. **[Angular Patterns](.cursor/rules/angular-patterns.mdc)** - Angular 18+ patterns
+9. **[TypeScript Standards](.cursor/rules/typescript-standards.mdc)** - Type safety
+10. **[Code Quality](.cursor/rules/code-quality.mdc)** - Clean code principles
+11. **[Testing Standards](.cursor/rules/testing-standards.mdc)** - Testing practices
 
 ## 🚨 Critical FAB UI Rules
 
@@ -69,29 +68,16 @@ When working in the FAB UI application (`apps/fabui/` or `libs/fabui/`), follow 
 
 When creating a new feature:
 
-### 🏗️ Structure First (BEFORE coding)
-- [ ] **Identify logical sections** - Each becomes a child component
-- [ ] **Apply 200-line rule** - No component TypeScript file > 200 lines
-- [ ] **Plan parent/child split** - Parent orchestrates, children own sections
-
-### 📊 Data Layer
 - [ ] Create model in `data-access/models/`
 - [ ] Create service in `data-access/services/`
 - [ ] Create NgRx state (actions, reducer, effects, selectors, facade)
 - [ ] Export from `data-access/src/index.ts`
-
-### 🎨 Component Layer
 - [ ] Create page component (route wrapper)
-- [ ] Create parent component (orchestrator, < 200 lines)
-- [ ] Create child components for each section
-- [ ] **Use Reactive Forms** for data entry sections (FormBuilder, FormGroup)
-- [ ] **Children emit** `valueChange` and `validityChange` to parent
-- [ ] Use Modus 2.0 components (`ModusWc*`) - NO custom CSS for standard elements
+- [ ] Create feature component (smart component)
+- [ ] Use Modus 2.0 components (`ModusWc*`)
 - [ ] Use NgRx Facade (never inject Store)
 - [ ] Use signals for local state
 - [ ] Use `takeUntilDestroyed()` for subscriptions
-
-### 📦 Integration
 - [ ] Export from `feature/src/index.ts`
 - [ ] Add route to `app.routes.ts`
 - [ ] Add menu item to navigation service
@@ -111,10 +97,6 @@ When creating a new feature:
 | Forget barrel exports | Always export in `index.ts` |
 | Single component routes | Use page + feature pattern |
 | Manual subscriptions | Use `takeUntilDestroyed()` |
-| **Monolithic components (500+ lines)** | **Split into parent + child components** |
-| **Signals for complex forms** | **Use Reactive Forms (FormBuilder)** |
-| **Custom CSS for inputs/buttons** | **Use Modus 2.0 components** |
-| **All logic in one file** | **Parent orchestrates, children own sections** |
 
 ## 📖 Full Documentation
 

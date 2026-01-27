@@ -1,5 +1,5 @@
 <!-- FAB-6: Enhanced Projects UI with granular feature flags -->
-<div class="page-container" [class.with-sidebar]="quickViewProject()">
+<div class="page-container">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
     <!-- Page Header -->
@@ -95,16 +95,100 @@
 
     <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
     @if (showFiltersToolbar) {
-      <fabui-projects-filter
-        [projects]="projects()"
-        [totalProjects]="totalProjects()"
-        [filteredCount]="filteredCount()"
-        [viewMode]="viewMode()"
-        [showViewToggle]="showViewToggle"
-        (filterChange)="onFilterChange($event)"
-        (viewModeChange)="onViewModeChange($event)"
-        (sortChange)="onSortChange($event)">
-      </fabui-projects-filter>
+    <div class="filter-toolbar" #filterToolbar (mouseleave)="onFilterToolbarMouseLeave()">
+    <div class="filter-toolbar-main">
+      <!-- FAB_6_VIEW_TOGGLE: View Toggle -->
+      @if (showViewToggle) {
+      <div class="view-toggle-group">
+        <modus-wc-button
+          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Grid view"
+          (buttonClick)="onViewModeChange('grid')">
+          <i class="modus-icons">view_grid</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Compact list view"
+          (buttonClick)="onViewModeChange('list')">
+          <i class="modus-icons">view_list</i>
+        </modus-wc-button>
+        <modus-wc-button
+          [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
+          color="tertiary"
+          size="md"
+          ariaLabel="Table view"
+          (buttonClick)="onViewModeChange('table')">
+          <i class="modus-icons">table_chart</i>
+        </modus-wc-button>
+    </div>
+      }
+
+      <!-- Quick Search Input -->
+      <div class="search-input-wrapper">
+        <i class="modus-icons search-icon">search</i>
+        <modus-wc-text-input
+          placeholder="Search projects..."
+          [value]="searchTerm()"
+          (valueChange)="onSearchInputChange($event)"
+          (inputChange)="onSearchInputChange($event)">
+        </modus-wc-text-input>
+      </div>
+
+      <!-- Sort By - Hidden in table view as table has its own sorting -->
+      @if (viewMode() !== 'table') {
+        <div class="custom-dropdown">
+          <button
+            type="button"
+            class="filter-dropdown-trigger"
+            (click)="toggleSortDropdown()">
+            <i class="modus-icons trigger-icon">sort</i>
+            <span class="trigger-label">Sort by: {{ getDropdownSortLabel() }}</span>
+            <i class="modus-icons expand-icon">
+              @if (showSortDropdown()) {
+                expand_less
+              } @else {
+                expand_more
+              }
+            </i>
+          </button>
+          @if (showSortDropdown()) {
+            <div class="dropdown-menu">
+              @for (option of sortOptions; track option.value) {
+                <div
+                  class="dropdown-item"
+                  [class.selected]="sortBy() === option.value"
+                  (click)="selectSort(option.value)">
+                  {{ option.label }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Hide Completed Toggle -->
+      <div class="hide-completed-toggle">
+        <modus-wc-checkbox
+          label="Hide Completed"
+          [value]="hideCompleted()"
+          (inputChange)="toggleHideCompleted()">
+        </modus-wc-checkbox>
+      </div>
+
+      <!-- Project Count -->
+      <span class="count-text">
+        @if (totalProjects() > 0) {
+          Showing {{ filteredCount }} of {{ totalProjects() }} projects
+        } @else {
+          {{ filteredCount }} projects
+        }
+      </span>
+    </div>
+  </div>
     }
   </div>
   <!-- End Fixed Header Container -->
@@ -175,7 +259,7 @@
   @if (!initialLoad()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
       <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
-        tableTitle="Project" (cardClicked)="onCardClick($event)" (settingsClicked)="onSettingsClick($event)" (quickViewClicked)="onQuickViewClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
+        tableTitle="Project" (cardClicked)="onCardClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
 
       <!-- Empty State -->
@@ -271,35 +355,6 @@
   </div> -->
   </div>
   <!-- End Scrollable Content -->
-  
-  <!-- Quick View Sidebar -->
-  @if (quickViewProject(); as project) {
-    <div class="quick-view-sidebar">
-      <!-- Close Button -->
-      <button
-        class="close-sidebar-btn"
-        aria-label="Close quick view"
-        (click)="closeQuickView()">
-        <i class="modus-icons">close</i>
-      </button>
-      
-      <fabui-project-details-sidebar
-        [project]="project"
-        [totalModels]="12"
-        [totalWorkPackages]="24"
-        [completedWorkPackages]="15"
-        [activeWorkPackages]="9"
-        [progressPercentage]="project.completion || 0"
-        [teamMembers]="project.teamSize || 1"
-        [projectManager]="project.projectManager || 'Unassigned'"
-        [foreman]="project.foreman || 'Unassigned'"
-        [priority]="project.priority || 'medium'"
-        [projectTags]="project.tags || []"
-        [createdDate]="project.createdDate || 'N/A'"
-        [lastModifiedDate]="project.lastModifiedDate || 'N/A'">
-      </fabui-project-details-sidebar>
-    </div>
-  }
 </div>
 
 <!-- FAB_6_ADVANCED_MODAL: Advanced Project Creation Modal -->
@@ -453,18 +508,6 @@
                     [feedback]="validationErrors().projectType ? { level: 'error', message: validationErrors().projectType } : undefined"
                     (inputChange)="onModusSelectChange('projectType', $event)"
                   ></modus-wc-select>
-                </div>
-                
-                <!-- General Contractor -->
-                <div class="form-field">
-                  <modus-wc-text-input
-                    label="General Contractor"
-                    placeholder="Enter general contractor name"
-                    [value]="newProject().generalContractor || ''"
-                    [required]="true"
-                    [feedback]="validationErrors().generalContractor ? { level: 'error', message: validationErrors().generalContractor } : undefined"
-                    (inputChange)="onModusInputChange('generalContractor', $event)"
-                  ></modus-wc-text-input>
                 </div>
               </div>
 
@@ -710,127 +753,34 @@
                         </select>
                       </div>
                     </div>
-                    <div class="form-field">
-                      <label class="field-label">Building Type</label>
-                      <select
-                        class="field-select"
-                        [value]="newProject().buildingType || ''"
-                        (change)="onSelectChange('buildingType', $event)">
-                        <option value="">Select type</option>
-                        <option value="commercial">Commercial</option>
-                        <option value="industrial">Industrial</option>
-                        <option value="residential">Residential</option>
-                        <option value="infrastructure">Infrastructure</option>
-                      </select>
-                    </div>
-                  </div>
-                }
-              </div>
-
-              <!-- 2. Tags -->
-              <div class="accordion-section">
-                <button 
-                  class="accordion-header"
-                  [class.open]="isAccordionOpen('tags')"
-                  (click)="toggleAccordion('tags')">
-                  <span class="accordion-title">Tags</span>
-                  <span class="accordion-icon">{{ isAccordionOpen('tags') ? '−' : '+' }}</span>
-                </button>
-                @if (isAccordionOpen('tags')) {
-                  <div class="accordion-content">
-                    <p class="section-description">Add tags to help identify and categorize this project</p>
-                    
-                    <!-- Tags Display -->
-                    <div class="project-tags-display">
-                      @if (newProject().tags && newProject().tags!.length > 0) {
-                        <div class="tags-list">
-                          @for (tag of newProject().tags; track tag) {
-                            <div class="tag-chip">
-                              <span>{{ tag }}</span>
-                              <button 
-                                type="button" 
-                                class="tag-remove-btn"
-                                aria-label="Remove tag"
-                                (click)="removeTag(tag)">
-                                <i class="modus-icons">close</i>
-                              </button>
-                            </div>
-                          }
-                        </div>
-                      } @else {
-                        <span class="no-tags-message">No tags added yet</span>
-                      }
-                    </div>
-                    
-                    <!-- Tag Autocomplete -->
-                    <div class="tag-autocomplete">
-                      <div class="autocomplete-input-wrapper">
-                        <i class="modus-icons search-icon">search</i>
-                        <input
-                          type="text"
-                          class="tag-search-input"
-                          placeholder="Search or create a tag..."
-                          [value]="tagSearchInput()"
-                          (input)="onTagSearchInputChange($event)"
-                          (focus)="showTagSuggestions.set(true)"
-                          (keydown.enter)="onTagInputEnter()"
-                          (keydown.escape)="showTagSuggestions.set(false)"
-                          (keydown.arrowdown)="onTagArrowDown()"
-                          (keydown.arrowup)="onTagArrowUp()" />
-                        @if (tagSearchInput()) {
-                          <button 
-                            type="button" 
-                            class="clear-input-btn"
-                            (click)="clearTagInput()">
-                            <i class="modus-icons">close</i>
-                          </button>
-                        }
+                    <div class="form-row">
+                      <div class="form-field">
+                        <label class="field-label">Building Type</label>
+                        <select
+                          class="field-select"
+                          [value]="newProject().buildingType || ''"
+                          (change)="onSelectChange('buildingType', $event)">
+                          <option value="">Select type</option>
+                          <option value="commercial">Commercial</option>
+                          <option value="industrial">Industrial</option>
+                          <option value="residential">Residential</option>
+                          <option value="infrastructure">Infrastructure</option>
+                        </select>
                       </div>
-                      
-                      <!-- Suggestions Dropdown -->
-                      @if (showTagSuggestions() && tagSearchInput().trim()) {
-                        <div class="tag-suggestions-dropdown">
-                          @if (filteredAvailableTags().length > 0) {
-                            <div class="suggestions-section">
-                              <div class="section-label">Available Tags</div>
-                              @for (tag of filteredAvailableTags(); track tag; let i = $index) {
-                                <div 
-                                  class="suggestion-item"
-                                  [class.highlighted]="highlightedTagIndex() === i"
-                                  (click)="selectTag(tag)"
-                                  (mouseenter)="highlightedTagIndex.set(i)">
-                                  <i class="modus-icons">label</i>
-                                  <span>{{ tag }}</span>
-                                </div>
-                              }
-                            </div>
-                          }
-                          
-                          @if (!tagExistsInAvailable()) {
-                            <div class="suggestions-section create-section">
-                              <div 
-                                class="suggestion-item create-new"
-                                [class.highlighted]="highlightedTagIndex() === filteredAvailableTags().length"
-                                (click)="createAndAddTag()">
-                                <i class="modus-icons">add</i>
-                                <span>Create "<strong>{{ tagSearchInput().trim() }}</strong>"</span>
-                              </div>
-                            </div>
-                          }
-                          
-                          @if (filteredAvailableTags().length === 0 && tagExistsInAvailable()) {
-                            <div class="no-suggestions">
-                              <span>Tag already added to project</span>
-                            </div>
-                          }
-                        </div>
-                      }
+                      <div class="form-field">
+                        <modus-wc-text-input
+                          label="Tags"
+                          placeholder="Comma-separated tags"
+                          [value]="newProject().tags?.join(', ') || ''"
+                          (inputChange)="onModusInputChange('tags', $event)"
+                        ></modus-wc-text-input>
+                      </div>
                     </div>
                   </div>
                 }
               </div>
 
-              <!-- 3. Materials & Budget -->
+              <!-- 2. Materials & Budget -->
               <div class="accordion-section">
                 <button
                   class="accordion-header"

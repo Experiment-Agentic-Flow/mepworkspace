@@ -12,7 +12,6 @@
     </div>
 
     <div class="navbar-right">
-      <!-- Profile Dropdown -->
       <div class="profile-dropdown-container">
         <button class="profile-button" (click)="onProfileClick()" [attr.aria-label]="('layout.userLabel' | transloco: { userName: userName() })">
           <div class="user-avatar">{{ userInitials() }}</div>

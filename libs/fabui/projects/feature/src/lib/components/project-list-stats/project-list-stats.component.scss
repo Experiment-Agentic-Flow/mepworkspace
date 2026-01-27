@@ -9,8 +9,8 @@
 }
 
 .stat-card-wrapper {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  background: white;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
   border-radius: 0.5rem; // 8px
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   padding: 0.75rem;
@@ -41,17 +41,17 @@
   }
 
   &.active {
-    background-color: var(--modus-wc-color-primary-pale, #dcedf9);
-    color: var(--modus-wc-color-primary, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
   }
 
   &.assemblies {
-    background-color: var(--modus-wc-color-warning-pale, #fff5e4);
-    color: var(--modus-wc-color-warning, #fbad26);
+    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
+    color: var(--modus-wc-color-yellow, #fbad26);
   }
 
   &.completion {
-    background-color: var(--modus-wc-color-success-pale, #e0eccf);
+    background-color: var(--modus-wc-color-green-pale, #e0eccf);
     color: var(--modus-wc-color-success, #1e8a44);
   }
 }
@@ -66,7 +66,7 @@
 .stat-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--modus-wc-color-base-content, #0e416c);
+  color: var(--modus-wc-color-blue-dark, #0e416c);
   line-height: 1;
   margin: 0;
 }
@@ -74,21 +74,21 @@
 .stat-label {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
   line-height: 1;
   margin: 0;
 }
 
 .stat-subtext {
   font-size: 0.625rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
   margin: 0;
   line-height: 1;
 }
 
 // Skeleton Stat Cards
 .skeleton-stat-card {
-  background: var(--modus-wc-color-base-100, #fff);
+  background: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   animation: pulse 1.5s ease-in-out infinite;
@@ -97,7 +97,7 @@
     width: 48px;
     height: 48px;
     border-radius: 8px;
-    background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
   }
@@ -105,7 +105,7 @@
   .skeleton-stat-value {
     height: 32px;
     width: 60px;
-    background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
     border-radius: 4px;
@@ -115,7 +115,7 @@
   .skeleton-stat-label {
     height: 14px;
     width: 100px;
-    background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
     border-radius: 4px;

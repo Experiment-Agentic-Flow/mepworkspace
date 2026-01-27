@@ -10,11 +10,46 @@
   </div>
 
   <!-- Settings Layout with Side Navigation -->
-  <fabui-settings-layout
-    [navItems]="navItems"
-    [activeSection]="activeSection()"
-    [initialExpandedMenus]="['general']"
-    (activeSectionChange)="setActiveSection($event)">
+  <div class="settings-layout">
+    <!-- Side Navigation -->
+    <nav class="settings-nav">
+      <ul class="nav-list">
+        @for (group of navGroups; track group.id) {
+          <li class="nav-group">
+            <!-- Group Header (clickable to expand/collapse) -->
+            <button 
+              class="nav-group-header"
+              [class.expanded]="isGroupExpanded(group.id)"
+              (click)="toggleGroup(group.id)">
+              <i class="modus-icons nav-icon">{{ group.icon }}</i>
+              <span class="nav-label">{{ group.label }}</span>
+              <i class="modus-icons expand-icon">
+                {{ isGroupExpanded(group.id) ? 'expand_less' : 'expand_more' }}
+              </i>
+            </button>
+            
+            <!-- Sub-items (shown when expanded) -->
+            @if (isGroupExpanded(group.id)) {
+              <ul class="nav-sub-list">
+                @for (item of group.items; track item.id) {
+                  <li class="nav-sub-item">
+                    <button 
+                      class="nav-sub-link"
+                      [class.active]="isActive(item.id)"
+                      (click)="setActiveSection(item.id)">
+                      <span class="nav-sub-label">{{ item.label }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="settings-main">
       <!-- Profile Section -->
       @if (activeSection() === 'profile') {
         <div class="content-section">
@@ -74,23 +109,19 @@
                   </modus-wc-text-input>
                 </div>
               </div>
+              <div class="settings-actions">
+                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+                  Reset to Defaults
+                </modus-wc-button>
+                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+                  <i class="modus-icons button-icon">save</i>
+                  Save Changes
+                </modus-wc-button>
+              </div>
             </div>
-          </div>
-          <div class="settings-actions">
-            <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
-              Reset to Defaults
-            </modus-wc-button>
-            <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
-              Save Changes
-            </modus-wc-button>
           </div>
         </div>
       }
-
-
-
-
-
 
       <!-- Preferences Section -->
       @if (activeSection() === 'preferences') {
@@ -146,22 +177,21 @@
                 </div>
                 <modus-wc-select 
                   [options]="themeOptions"
-                  [value]="theme()"
+                  [value]="theme"
                   (valueChange)="onThemeChange($event)"
-                  (change)="onThemeChange($event)"
-                  [attr.data-testid]="'theme-select'"
                   style="min-width: 200px;">
                 </modus-wc-select>
               </div>
+              <div class="settings-actions">
+                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+                  Reset to Defaults
+                </modus-wc-button>
+                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+                  <i class="modus-icons button-icon">save</i>
+                  Save Changes
+                </modus-wc-button>
+              </div>
             </div>
-          </div>
-          <div class="settings-actions">
-            <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
-              Reset to Defaults
-            </modus-wc-button>
-            <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
-              Save Changes
-            </modus-wc-button>
           </div>
         </div>
       }
@@ -207,15 +237,16 @@
                   (switchClick)="onWeeklyDigestChange($event)">
                 </modus-wc-switch>
               </div>
+              <div class="settings-actions">
+                <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
+                  Reset to Defaults
+                </modus-wc-button>
+                <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
+                  <i class="modus-icons button-icon">save</i>
+                  Save Changes
+                </modus-wc-button>
+              </div>
             </div>
-          </div>
-          <div class="settings-actions">
-            <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="onReset()">
-              Reset to Defaults
-            </modus-wc-button>
-            <modus-wc-button variant="fill" color="primary" size="md" (buttonClick)="onSave()">
-              Save Changes
-            </modus-wc-button>
           </div>
         </div>
       }
@@ -310,6 +341,10 @@
                             title="Click to edit">
                             {{ workshopNode.workshop.name }}
                           </span>
+                          <span class="badge badge-secondary">{{ workshopNode.workshop.code }}</span>
+                          <span class="badge" [class]="'badge-' + getStatusColor(workshopNode.workshop.status)">
+                            {{ getStatusText(workshopNode.workshop.status) }}
+                          </span>
                         }
                       </div>
                       <div class="node-actions">
@@ -374,23 +409,15 @@
                                     (keydown.escape)="onCancelDepartment(departmentNode)"
                                     autofocus>
                                 } @else {
-                                  <div class="department-color-swatch" 
-                                    [style.background-color]="departmentNode.department.color" 
-                                    (click)="onDepartmentColorClick(departmentNode)"
-                                    title="Click to change department color">
-                                  </div>
-                                  <input 
-                                    type="color" 
-                                    class="color-picker-hidden"
-                                    [value]="departmentNode.department.color"
-                                    (change)="onDepartmentColorChange(departmentNode, $event)"
-                                    #colorPicker
-                                    [id]="'color-picker-' + departmentNode.department.id">
                                   <span 
                                     class="node-name editable"
                                     (click)="onEditDepartment(departmentNode.department, departmentNode)"
                                     title="Click to edit">
                                     {{ departmentNode.department.name }}
+                                  </span>
+                                  <span class="badge badge-secondary">{{ departmentNode.stations.length }} stations</span>
+                                  <span class="badge" [class]="'badge-' + getStatusColor(departmentNode.department.status)">
+                                    {{ getStatusText(departmentNode.department.status) }}
                                   </span>
                                 }
                               </div>
@@ -460,6 +487,15 @@
                                             title="Click to edit">
                                             {{ stationNode.station.name }}
                                           </span>
+                                          @if (stationNode.station.equipmentCount !== undefined && stationNode.station.equipmentCount > 0) {
+                                            <span class="badge badge-secondary">{{ stationNode.station.equipmentCount }} equipment</span>
+                                          }
+                                          <span class="badge" [class]="'badge-' + getStatusColor(stationNode.station.status)">
+                                            {{ getStatusText(stationNode.station.status) }}
+                                          </span>
+                                          @if (stationNode.station.currentUtilization !== undefined) {
+                                            <span class="utilization">{{ stationNode.station.currentUtilization }}% utilized</span>
+                                          }
                                         }
                                       </div>
                                       <div class="node-actions">
@@ -624,16 +660,16 @@
                 <span class="filters-label">Active Filters:</span>
                 <div class="filter-chips">
                   @if (teamSearchQuery()) {
-                    <modus-wc-badge color="primary" size="md">Search: {{ teamSearchQuery() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="small">Search: {{ teamSearchQuery() }}</modus-wc-badge>
                   }
                   @if (selectedWorkshopFilter() !== 'all') {
-                    <modus-wc-badge color="primary" size="md">Workshop: {{ getWorkshopFilterLabel() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="small">Workshop: {{ getWorkshopFilterLabel() }}</modus-wc-badge>
                   }
                   @if (roleFilter() !== 'all') {
-                    <modus-wc-badge color="primary" size="md">Role: {{ roleFilter() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="small">Role: {{ roleFilter() }}</modus-wc-badge>
                   }
                   @if (statusFilter() !== 'all') {
-                    <modus-wc-badge color="primary" size="md">Status: {{ statusFilter() }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="small">Status: {{ statusFilter() }}</modus-wc-badge>
                   }
                 </div>
               </div>
@@ -667,10 +703,11 @@
                           <p class="role">{{ member.role }}</p>
                         </div>
                       </div>
-                      <fabui-label-badge 
-                        [label]="member.status" 
-                        [color]="getTeamMemberStatusColor(member.status)">
-                      </fabui-label-badge>
+                      <modus-wc-badge 
+                        [color]="getTeamMemberStatusColor(member.status)" 
+                        size="small">
+                        {{ member.status }}
+                      </modus-wc-badge>
                     </div>
 
                     <!-- Contact Information -->
@@ -694,7 +731,7 @@
                           <i class="modus-icons">badge</i>
                           <div class="cert-list">
                             @for (cert of member.certifications; track cert.id) {
-                              <fabui-label-badge [label]="cert.name" color="secondary"></fabui-label-badge>
+                              <modus-wc-badge color="secondary" size="small">{{ cert.name }}</modus-wc-badge>
                             }
                           </div>
                         </div>
@@ -710,7 +747,7 @@
                         </div>
                         <div class="skills-list">
                           @for (skill of member.skills; track skill.id) {
-                            <fabui-label-badge [label]="skill.name" color="primary" variant="counter"></fabui-label-badge>
+                            <span class="skill-tag">{{ skill.name }}</span>
                           }
                         </div>
                       </div>
@@ -887,7 +924,9 @@
                   <div class="user-info">
                     <div class="user-main-info">
                       <h3 class="user-name">{{ user.name }}</h3>
-                      <fabui-label-badge [label]="user.status" [color]="getUserStatusColor(user.status)"></fabui-label-badge>
+                      <modus-wc-badge [color]="getUserStatusColor(user.status)" size="small">
+                        {{ user.status }}
+                      </modus-wc-badge>
                     </div>
                     <p class="user-email">{{ user.email }}</p>
                     <div class="user-meta">
@@ -979,14 +1018,16 @@
                       <i class="modus-icons">user_permissions</i>
                     </div>
                     <h3 class="role-name">{{ role.name }}</h3>
-                    <fabui-count-badge [count]="role.userCount" suffix="users"></fabui-count-badge>
+                    <modus-wc-badge color="secondary" size="small">
+                      {{ role.userCount }} users
+                    </modus-wc-badge>
                   </div>
                   <p class="role-description">{{ role.description }}</p>
                   <div class="role-permissions">
                     <h4 class="permissions-label">Permissions:</h4>
                     <div class="permissions-list">
                       @for (permission of role.permissions; track permission) {
-                        <fabui-label-badge [label]="permission" color="primary" variant="counter"></fabui-label-badge>
+                        <span class="permission-chip">{{ permission }}</span>
                       }
                     </div>
                   </div>
@@ -1170,39 +1211,39 @@
           <div class="tags-panel">
 
             <!-- Stats Cards -->
-            <div class="tags-stats">
-              <div class="stat-item">
-                <div class="stat-content">
+            <div class="stats-grid">
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
                   <div class="stat-icon total">
-                    <i class="modus-icons" aria-hidden="true">tag</i>
+                    <i class="modus-icons">tag</i>
                   </div>
-                  <div class="stat-text">
-                    <span class="stat-value">{{ tags().length }}</span>
-                    <span class="stat-label">Total Tags</span>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ tags().length }}</div>
+                    <div class="stat-label">Total Tags</div>
                   </div>
                 </div>
               </div>
 
-              <div class="stat-item">
-                <div class="stat-content">
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
                   <div class="stat-icon global">
-                    <i class="modus-icons" aria-hidden="true">public</i>
+                    <i class="modus-icons">web</i>
                   </div>
-                  <div class="stat-text">
-                    <span class="stat-value">{{ getGlobalTagsCount() }}</span>
-                    <span class="stat-label">Global Tags</span>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ getGlobalTagsCount() }}</div>
+                    <div class="stat-label">Global Tags</div>
                   </div>
                 </div>
               </div>
 
-              <div class="stat-item">
-                <div class="stat-content">
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
                   <div class="stat-icon unused">
-                    <i class="modus-icons" aria-hidden="true">remove_circle</i>
+                    <i class="modus-icons">remove_circle</i>
                   </div>
-                  <div class="stat-text">
-                    <span class="stat-value">{{ getUnusedTagsCount() }}</span>
-                    <span class="stat-label">Unused Tags</span>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ getUnusedTagsCount() }}</div>
+                    <div class="stat-label">Unused Tags</div>
                   </div>
                 </div>
               </div>
@@ -1211,14 +1252,17 @@
             <!-- Toolbar with Search, Filter, and Actions -->
             <div class="tags-toolbar">
               <div class="toolbar-left">
-                <div class="search-input-wrapper">
-                  <i class="modus-icons search-icon">search</i>
-                  <modus-wc-text-input
-                    placeholder="Search tags..."
-                    [value]="tagSearchQuery()"
-                    (valueChange)="onTagSearchChange($event)"
-                    (inputChange)="onTagSearchChange($event)">
-                  </modus-wc-text-input>
+                <div class="search-box">
+                  <div class="search-input-wrapper">
+                    <i class="modus-icons search-icon">search</i>
+                    <input
+                      type="text"
+                      class="search-input"
+                      [value]="tagSearchQuery()"
+                      (input)="tagSearchQuery.set($any($event.target).value)"
+                      placeholder="Search tags..."
+                      aria-label="Search tags...">
+                  </div>
                 </div>
 
                 <div class="custom-dropdown">
@@ -1264,72 +1308,26 @@
                 <div class="category-section">
                   <div class="category-header">
                     <h3>{{ formatTagCategory(categoryGroup.category) }}</h3>
-                    <modus-wc-badge color="tertiary" size="md" variant="counter">{{ categoryGroup.tags.length }}</modus-wc-badge>
+                    <modus-wc-badge color="secondary" size="small" variant="outlined">{{ categoryGroup.tags.length }}</modus-wc-badge>
                   </div>
                   <div class="tags-grid">
                     @for (tag of categoryGroup.tags; track tag.id) {
-                      <div class="tag-card">
+                      <div class="tag-card" [style.border-left-color]="tag.color">
                         <div class="tag-header">
                           <div class="tag-info">
-                            <!-- Tag Preview (using official standards) -->
-                            <div class="tag-preview">
-                              @if (!tag.tagType || tag.tagType === TagType.UserDefined) {
-                                <!-- User Defined Pill -->
-                                <span class="tag-pill-preview" [style.background-color]="tag.color">
-                                  {{ tag.name }}
-                                </span>
-                              } @else if (tag.tagType === TagType.Status || tag.tagType === TagType.Priority) {
-                                <!-- Status/Priority Badge -->
-                                <span class="status-badge-preview" [style.background-color]="tag.color">
-                                  {{ tag.name }}
-                                </span>
-                              } @else if (tag.tagType === TagType.Count) {
-                                <!-- Count Badge -->
-                                <span class="count-badge-preview" [style.background-color]="tag.color">
-                                  {{ tag.usageCount }}
-                                </span>
-                              } @else if (tag.tagType === TagType.Department) {
-                                <!-- Department Tag -->
-                                <span class="department-tag" [style.--dept-color]="tag.color">
-                                  <modus-wc-icon name="map_marker" size="12"></modus-wc-icon>
-                                  {{ tag.name }}
-                                </span>
-                              } @else if (tag.tagType === TagType.Scope) {
-                                <!-- Scope Badge -->
-                                <span class="scope-badge" [style.border-color]="tag.color" [style.color]="tag.color">
-                                  {{ tag.name }}
-                                </span>
-                              } @else if (tag.tagType === TagType.Action) {
-                                <!-- Action Chip -->
-                                <span class="filter-chip">
-                                  <modus-wc-icon name="filter_alt" size="12"></modus-wc-icon>
-                                  {{ tag.name }}
-                                </span>
-                              } @else if (tag.tagType === TagType.User) {
-                                <!-- User Avatar -->
-                                <div class="user-avatar-tag medium" [style.background-color]="tag.color">
-                                  {{ tag.name.substring(0, 2).toUpperCase() }}
-                                </div>
-                              }
-                            </div>
+                            <div class="tag-color" [style.background-color]="tag.color"></div>
                             <div class="tag-name-section">
                               <h4>{{ tag.name }}</h4>
-                              <span class="tag-category-label">{{ formatTagCategory(tag.category) }}</span>
                             </div>
                           </div>
                           <div class="tag-badges-column">
-                            <fabui-usage-count-badge [count]="tag.usageCount"></fabui-usage-count-badge>
+                            <modus-wc-badge color="secondary" size="small" variant="outlined">{{ tag.usageCount }} uses</modus-wc-badge>
                             <div class="tag-badges">
-                              <!-- Scope badges (Custom CSS - Scope & Metadata type) -->
-                              @if (tag.scope === 'global') {
-                                <span class="scope-badge scope-global">Global</span>
-                              } @else if (tag.scope === 'workshop') {
-                                <span class="scope-badge scope-workshop">Workshop</span>
-                              } @else if (tag.scope === 'project') {
-                                <span class="scope-badge scope-project">Project</span>
-                              }
+                              <modus-wc-badge size="small" [color]="getTagScopeColor(tag)">
+                                {{ getTagScopeLabel(tag) }}
+                              </modus-wc-badge>
                               @if (tag.parentTagId) {
-                                <modus-wc-badge size="md" color="tertiary" variant="counter">
+                                <modus-wc-badge size="small" color="secondary">
                                   Hierarchical
                                 </modus-wc-badge>
                               }
@@ -1349,7 +1347,7 @@
                           </div>
                           <div class="applicability-items">
                             @for (entityType of tag.applicableTo; track entityType) {
-                              <modus-wc-badge color="tertiary" size="md" variant="counter">{{ formatEntityType(entityType) }}</modus-wc-badge>
+                              <span class="entity-chip">{{ formatEntityType(entityType) }}</span>
                             }
                           </div>
                         </div>
@@ -1426,10 +1424,10 @@
               </p>
             </div>
 
-            <!-- 1. USER DEFINED TAGS -->
+            <!-- 1. PILL-SHAPED TAGS -->
             <div class="storybook-section">
               <div class="storybook-header">
-                <h3>1. User Defined Tags</h3>
+                <h3>1. Pill-Shaped Tags <span class="implementation-label modus">Modus WC</span></h3>
                 <modus-wc-badge color="secondary" size="sm">modus-wc-badge</modus-wc-badge>
               </div>
               <p class="storybook-description">
@@ -1440,7 +1438,7 @@
               
               <div class="storybook-examples">
                 <div class="example-group">
-                  <h4>Default <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Default Pills (Gray Theme) <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Commercial</modus-wc-badge>
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Healthcare</modus-wc-badge>
@@ -1448,7 +1446,7 @@
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Industrial</modus-wc-badge>
                     <modus-wc-badge color="tertiary" size="md" variant="counter">MEP</modus-wc-badge>
                   </div>
-                  <h4 style="margin-top: 1rem;">Default <span class="implementation-label custom">Custom CSS</span></h4>
+                  <h4 style="margin-top: 1rem;">Default Pills (Gray Theme) <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="tag-pill">Commercial</span>
                     <span class="tag-pill">Healthcare</span>
@@ -1459,7 +1457,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Skill Tags <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Skill Tags <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Welding</modus-wc-badge>
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Electrical</modus-wc-badge>
@@ -1478,7 +1476,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Location Tags <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Location Tags <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Building A</modus-wc-badge>
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Floor 3</modus-wc-badge>
@@ -1495,7 +1493,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Phase Tags <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Phase Tags <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Design</modus-wc-badge>
                     <modus-wc-badge color="tertiary" size="md" variant="counter">Fabrication</modus-wc-badge>
@@ -1515,70 +1513,10 @@
               </div>
             </div>
 
-            <!-- 1.5. WORKSHOP DEPARTMENT TAGS -->
+            <!-- 2. STATUS BADGES (FILLED) -->
             <div class="storybook-section">
               <div class="storybook-header">
-                <h3>1.5. Workshop Department Tags</h3>
-                <modus-wc-badge color="secondary" size="sm">Custom colors</modus-wc-badge>
-              </div>
-              <p class="storybook-description">
-                User-defined workshop department tags with custom colors (configured in Shop Structure)
-              </p>
-              
-              <div class="storybook-examples">
-                <div class="example-group">
-                  <h4>Department Tags with Icons <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
-                  <div class="tag-showcase">
-                    <span class="department-tag" style="--dept-color: #14b8a6;">
-                      <i class="modus-icons">map_marker</i>
-                      Processing
-                    </span>
-                    <span class="department-tag" style="--dept-color: #8b5cf6;">
-                      <i class="modus-icons">map_marker</i>
-                      Assembly
-                    </span>
-                    <span class="department-tag" style="--dept-color: #f59e0b;">
-                      <i class="modus-icons">map_marker</i>
-                      QA
-                    </span>
-                    <span class="department-tag" style="--dept-color: #06b6d4;">
-                      <i class="modus-icons">map_marker</i>
-                      Staging
-                    </span>
-                  </div>
-                  <small class="showcase-note">
-                    <strong>Note:</strong> Department colors are defined by users in Shop Structure settings and automatically applied to tags
-                  </small>
-                </div>
-
-                <div class="example-group">
-                  <h4>More Department Examples</h4>
-                  <div class="tag-showcase">
-                    <span class="department-tag" style="--dept-color: #ef4444;">
-                      <i class="modus-icons">map_marker</i>
-                      Welding
-                    </span>
-                    <span class="department-tag" style="--dept-color: #3b82f6;">
-                      <i class="modus-icons">map_marker</i>
-                      Painting
-                    </span>
-                    <span class="department-tag" style="--dept-color: #10b981;">
-                      <i class="modus-icons">map_marker</i>
-                      Packaging
-                    </span>
-                    <span class="department-tag" style="--dept-color: #ec4899;">
-                      <i class="modus-icons">map_marker</i>
-                      Shipping
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. STATUS TAGS -->
-            <div class="storybook-section">
-              <div class="storybook-header">
-                <h3>2. Status Tags</h3>
+                <h3>2. Status Badges (Filled)</h3>
                 <modus-wc-badge color="secondary" size="sm">border-radius: 0.25rem</modus-wc-badge>
               </div>
               <p class="storybook-description">
@@ -1589,7 +1527,7 @@
               
               <div class="storybook-examples">
                 <div class="example-group">
-                  <h4>Project Status <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Project Status <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="primary" size="md">Active</modus-wc-badge>
                     <modus-wc-badge color="tertiary" size="md">Planning</modus-wc-badge>
@@ -1606,7 +1544,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Work Package Status <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Work Package Status <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="tertiary" size="md">Not Started</modus-wc-badge>
                     <modus-wc-badge color="primary" size="md">In Progress</modus-wc-badge>
@@ -1625,7 +1563,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Approval States <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Approval States <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="secondary" size="md">Pending Approval</modus-wc-badge>
                     <modus-wc-badge color="success" size="md">Approved</modus-wc-badge>
@@ -1642,7 +1580,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Delivery Status <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Delivery Status <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-badge color="success" size="md">On Track</modus-wc-badge>
                     <modus-wc-badge color="warning" size="md">At Risk</modus-wc-badge>
@@ -1657,9 +1595,136 @@
                     <span class="status-badge delivered">Delivered</span>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- 3. PRIORITY BADGES (OUTLINED) -->
+            <div class="storybook-section">
+              <div class="storybook-header">
+                <h3>3. Priority Badges (Outlined)</h3>
+                <modus-wc-badge color="secondary" size="sm">border-radius: 0.25rem</modus-wc-badge>
+              </div>
+              <p class="storybook-description">
+                <strong>Use for:</strong> Priority levels, importance hierarchy, urgency indicators
+                <br>
+                <strong>Characteristics:</strong> Outlined style, transparent background, color-coded borders
+              </p>
+              
+              <div class="storybook-examples">
+                <div class="example-group">
+                  <h4>Priority Levels <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-badge color="danger" size="md" variant="outlined">Urgent</modus-wc-badge>
+                    <modus-wc-badge color="warning" size="md" variant="outlined">High</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="md" variant="outlined">Normal</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="outlined">Low</modus-wc-badge>
+                  </div>
+                  <h4 style="margin-top: 1rem;">Priority Levels <span class="implementation-label custom">Custom CSS</span></h4>
+                  <div class="tag-showcase">
+                    <span class="priority-badge urgent">Urgent</span>
+                    <span class="priority-badge high">High</span>
+                    <span class="priority-badge normal">Normal</span>
+                    <span class="priority-badge low">Low</span>
+                  </div>
+                </div>
 
                 <div class="example-group">
-                  <h4>Status Summary with Icons <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Size Variants (16px / 20px / 24px height) <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-badge color="danger" size="sm" variant="outlined">Small (16px)</modus-wc-badge>
+                    <modus-wc-badge color="danger" size="md" variant="outlined">Medium (20px)</modus-wc-badge>
+                    <modus-wc-badge color="danger" size="lg" variant="outlined">Large (24px)</modus-wc-badge>
+                  </div>
+                  <h4 style="margin-top: 1rem;">Size Variants (16px / 20px / 24px height) <span class="implementation-label custom">Custom CSS</span></h4>
+                  <div class="tag-showcase">
+                    <span class="priority-badge urgent" style="font-size: 0.625rem; padding: 0.125rem 0.5rem;">Small (16px)</span>
+                    <span class="priority-badge urgent" style="font-size: 0.75rem; padding: 0.25rem 0.625rem;">Medium (20px)</span>
+                    <span class="priority-badge urgent" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">Large (24px)</span>
+                  </div>
+                  <p style="font-size: 0.75rem; color: #6a6e79; margin-top: 0.5rem; font-style: italic;">
+                    Note: Size differences are subtle (4px increments). Use 'sm' for compact UIs, 'md' (default) for standard, 'lg' for emphasis.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. COUNT/METRIC BADGES -->
+            <div class="storybook-section">
+              <div class="storybook-header">
+                <h3>4. Count & Metric Badges</h3>
+                <modus-wc-badge color="secondary" size="sm">border-radius: 0.25rem</modus-wc-badge>
+              </div>
+              <p class="storybook-description">
+                <strong>Use for:</strong> Usage counts, item counts, notification counts, category totals
+                <br>
+                <strong>Characteristics:</strong> Small, subtle, outlined, informational
+              </p>
+              
+              <div class="storybook-examples">
+                <div class="example-group">
+                  <h4>Usage Counts <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">23 uses</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">45 uses</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">0 uses</modus-wc-badge>
+                  </div>
+                  <h4 style="margin-top: 1rem;">Usage Counts <span class="implementation-label custom">Custom CSS</span></h4>
+                  <div class="tag-showcase">
+                    <span class="count-badge">23 uses</span>
+                    <span class="count-badge">45 uses</span>
+                    <span class="count-badge">0 uses</span>
+                  </div>
+                </div>
+
+                <div class="example-group">
+                  <h4>Category Counts <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">12</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">5</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">28</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="filled">143</modus-wc-badge>
+                  </div>
+                  <h4 style="margin-top: 1rem;">Category Counts <span class="implementation-label custom">Custom CSS</span></h4>
+                  <div class="tag-showcase">
+                    <span class="count-badge">12</span>
+                    <span class="count-badge">5</span>
+                    <span class="count-badge">28</span>
+                    <span class="count-badge">143</span>
+                  </div>
+                </div>
+
+                <div class="example-group">
+                  <h4>Notification Counts <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-badge color="danger" size="md" variant="counter">3</modus-wc-badge>
+                    <modus-wc-badge color="danger" size="md" variant="counter">12</modus-wc-badge>
+                    <modus-wc-badge color="danger" size="md" variant="counter">99+</modus-wc-badge>
+                  </div>
+                  <h4 style="margin-top: 1rem;">Notification Counts <span class="implementation-label custom">Custom CSS</span></h4>
+                  <div class="tag-showcase">
+                    <span class="notification-badge">3</span>
+                    <span class="notification-badge">12</span>
+                    <span class="notification-badge">99+</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. CHIPS WITH ICONS -->
+            <div class="storybook-section">
+              <div class="storybook-header">
+                <h3>5. Chips with Icons</h3>
+                <modus-wc-badge color="secondary" size="sm">modus-wc-chip</modus-wc-badge>
+              </div>
+              <p class="storybook-description">
+                <strong>Use for:</strong> Interactive filters, status summaries with counts, removable selections
+                <br>
+                <strong>Characteristics:</strong> Icons for clarity, interactive, can be removable
+              </p>
+              
+              <div class="storybook-examples">
+                <div class="example-group">
+                  <h4>Status Summary Badges <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase badge-with-icon">
                     <modus-wc-badge color="success" size="md" variant="counter">
                       <modus-wc-icon decorative name="check_circle" size="xs"></modus-wc-icon>
@@ -1678,7 +1743,7 @@
                       8 Not Started
                     </modus-wc-badge>
                   </div>
-                  <h4 style="margin-top: 1rem;">Status Summary with Icons <span class="implementation-label custom">Custom CSS</span></h4>
+                  <h4 style="margin-top: 1rem;">Status Summary Badges <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="status-badge-pill complete">
                       <i class="modus-icons" style="font-size: 0.875rem; margin-right: 0.25rem;">check_circle</i>
@@ -1698,134 +1763,7 @@
                     </span>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <!-- 3. PRIORITY TAGS -->
-            <div class="storybook-section">
-              <div class="storybook-header">
-                <h3>3. Priority Tags</h3>
-                <modus-wc-badge color="secondary" size="sm">border-radius: 0.25rem</modus-wc-badge>
-              </div>
-              <p class="storybook-description">
-                <strong>Use for:</strong> Priority levels, importance hierarchy, urgency indicators
-                <br>
-                <strong>Characteristics:</strong> Outlined style, transparent background, color-coded borders
-              </p>
-              
-              <div class="storybook-examples">
-                <div class="example-group">
-                  <h4>Priority Levels <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
-                  <div class="tag-showcase">
-                    <modus-wc-badge color="danger" size="md" variant="outlined">Urgent</modus-wc-badge>
-                    <modus-wc-badge color="warning" size="md" variant="outlined">High</modus-wc-badge>
-                    <modus-wc-badge color="primary" size="md" variant="outlined">Normal</modus-wc-badge>
-                    <modus-wc-badge color="tertiary" size="md" variant="outlined">Low</modus-wc-badge>
-                  </div>
-                  <h4 style="margin-top: 1rem;">Priority Levels <span class="implementation-label custom">Custom CSS</span></h4>
-                  <div class="tag-showcase">
-                    <span class="priority-badge urgent">Urgent</span>
-                    <span class="priority-badge high">High</span>
-                    <span class="priority-badge normal">Normal</span>
-                    <span class="priority-badge low">Low</span>
-                  </div>
-                </div>
-
-                <div class="example-group">
-                  <h4>Size Variants (16px / 20px / 24px height) <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
-                  <div class="tag-showcase">
-                    <modus-wc-badge color="danger" size="sm" variant="outlined">Small (16px)</modus-wc-badge>
-                    <modus-wc-badge color="danger" size="md" variant="outlined">Medium (20px)</modus-wc-badge>
-                    <modus-wc-badge color="danger" size="lg" variant="outlined">Large (24px)</modus-wc-badge>
-                  </div>
-                  <h4 style="margin-top: 1rem;">Size Variants (16px / 20px / 24px height) <span class="implementation-label custom">Custom CSS</span></h4>
-                  <div class="tag-showcase">
-                    <span class="priority-badge urgent" style="font-size: 0.625rem; padding: 0.125rem 0.5rem;">Small (16px)</span>
-                    <span class="priority-badge urgent" style="font-size: 0.75rem; padding: 0.25rem 0.625rem;">Medium (20px)</span>
-                    <span class="priority-badge urgent" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">Large (24px)</span>
-                  </div>
-                  <p style="font-size: 0.75rem; color: #6a6e79; margin-top: 0.5rem; font-style: italic;">
-                    Note: Size differences are subtle (4px increments). Use 'sm' for compact UIs, 'md' (default) for standard, 'lg' for emphasis.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 4. COUNT & METRIC TAGS -->
-            <div class="storybook-section">
-              <div class="storybook-header">
-                <h3>4. Count & Metric Tags</h3>
-                <modus-wc-badge color="secondary" size="sm">border-radius: 0.25rem</modus-wc-badge>
-              </div>
-              <p class="storybook-description">
-                <strong>Use for:</strong> Usage counts, item counts, notification counts, category totals
-                <br>
-                <strong>Characteristics:</strong> Small, subtle, outlined, informational
-              </p>
-              
-              <div class="storybook-examples">
-                <div class="example-group">
-                  <h4>Usage Counts <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
-                  <div class="tag-showcase">
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">23 uses</modus-wc-badge>
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">45 uses</modus-wc-badge>
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">0 uses</modus-wc-badge>
-                  </div>
-                  <h4 style="margin-top: 1rem;">Usage Counts <span class="implementation-label custom">Custom CSS</span></h4>
-                  <div class="tag-showcase">
-                    <span class="count-badge">23 uses</span>
-                    <span class="count-badge">45 uses</span>
-                    <span class="count-badge">0 uses</span>
-                  </div>
-                </div>
-
-                <div class="example-group">
-                  <h4>Category Counts <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
-                  <div class="tag-showcase">
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">12</modus-wc-badge>
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">5</modus-wc-badge>
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">28</modus-wc-badge>
-                    <modus-wc-badge color="tertiary" size="md" variant="filled">143</modus-wc-badge>
-                  </div>
-                  <h4 style="margin-top: 1rem;">Category Counts <span class="implementation-label custom">Custom CSS</span></h4>
-                  <div class="tag-showcase">
-                    <span class="count-badge">12</span>
-                    <span class="count-badge">5</span>
-                    <span class="count-badge">28</span>
-                    <span class="count-badge">143</span>
-                  </div>
-                </div>
-
-                <div class="example-group">
-                  <h4>Notification Counts <span class="implementation-label modus">Modus WC</span> <span class="preferred-indicator">✨ Preferred</span></h4>
-                  <div class="tag-showcase">
-                    <modus-wc-badge color="primary" size="md" variant="counter">3</modus-wc-badge>
-                    <modus-wc-badge color="primary" size="md" variant="counter">12</modus-wc-badge>
-                    <modus-wc-badge color="primary" size="md" variant="counter">99+</modus-wc-badge>
-                  </div>
-                  <h4 style="margin-top: 1rem;">Notification Counts <span class="implementation-label custom">Custom CSS</span></h4>
-                  <div class="tag-showcase">
-                    <span class="notification-badge">3</span>
-                    <span class="notification-badge">12</span>
-                    <span class="notification-badge">99+</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 5. ACTION TAGS -->
-            <div class="storybook-section">
-              <div class="storybook-header">
-                <h3>5. Action Tags</h3>
-                <modus-wc-badge color="secondary" size="sm">modus-wc-chip</modus-wc-badge>
-              </div>
-              <p class="storybook-description">
-                <strong>Use for:</strong> Interactive filters, status summaries with counts, removable selections
-                <br>
-                <strong>Characteristics:</strong> Icons for clarity, interactive, can be removable
-              </p>
-              
-              <div class="storybook-examples">
                 <div class="example-group">
                   <h4>Filter Chips (Removable) <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
@@ -1839,7 +1777,7 @@
                       <modus-wc-icon name="schedule" size="xs"></modus-wc-icon>
                     </modus-wc-chip>
                   </div>
-                  <h4 style="margin-top: 1rem;">Filter Chips (Removable) <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4 style="margin-top: 1rem;">Filter Chips (Removable) <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="filter-chip">
                       <i class="modus-icons">person</i>
@@ -1869,7 +1807,7 @@
                       <modus-wc-icon name="flag" size="xs"></modus-wc-icon>
                     </modus-wc-chip>
                   </div>
-                  <h4 style="margin-top: 1rem;">Filter Chips - Active State <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4 style="margin-top: 1rem;">Filter Chips - Active State <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="filter-chip active">
                       <i class="modus-icons">filter_list</i>
@@ -1885,7 +1823,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Action Chips <span class="implementation-label modus">Modus WC</span></h4>
+                  <h4>Action Chips - Modus Alternative <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="tag-showcase">
                     <modus-wc-chip label="Add Item" size="sm" variant="filled" shape="circle" custom-class="chip-action">
                       <modus-wc-icon name="add" size="xs"></modus-wc-icon>
@@ -1897,7 +1835,7 @@
                       <modus-wc-icon name="share" size="xs"></modus-wc-icon>
                     </modus-wc-chip>
                   </div>
-                  <h4 style="margin-top: 1rem;">Action Chips <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4 style="margin-top: 1rem;">Action Chips - Modus Alternative <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="action-chip">
                       <i class="modus-icons">add</i>
@@ -1919,10 +1857,10 @@
               </div>
             </div>
 
-            <!-- 6. SCOPE & METADATA TAGS -->
+            <!-- 6. SCOPE/META BADGES -->
             <div class="storybook-section">
               <div class="storybook-header">
-                <h3>6. Scope & Metadata Tags</h3>
+                <h3>6. Scope & Metadata Badges</h3>
                 <modus-wc-badge color="secondary" size="sm">border-radius: 0.25rem</modus-wc-badge>
               </div>
               <p class="storybook-description">
@@ -1939,7 +1877,7 @@
                     <modus-wc-badge color="tertiary" size="md">Workshop</modus-wc-badge>
                     <modus-wc-badge color="secondary" size="md">Project</modus-wc-badge>
                   </div>
-                  <h4 style="margin-top: 1rem;">Scope Indicators <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4 style="margin-top: 1rem;">Scope Indicators <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="scope-badge global">Global</span>
                     <span class="scope-badge workshop">Workshop</span>
@@ -1955,7 +1893,7 @@
                     <modus-wc-badge color="secondary" size="md">Hierarchical</modus-wc-badge>
                     <modus-wc-badge color="primary" size="md">Default</modus-wc-badge>
                   </div>
-                  <h4 style="margin-top: 1rem;">System Flags <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4 style="margin-top: 1rem;">System Flags <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="scope-badge system">System</span>
                     <span class="scope-badge custom">Custom</span>
@@ -1997,7 +1935,7 @@
               
               <div class="storybook-examples">
                 <div class="example-group">
-                  <h4>User Avatars - Small (24px) <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>User Avatars - Small (24px) <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="user-tag user-tag-sm user-tag-blue">JD</span>
                     <span class="user-tag user-tag-sm user-tag-purple">MS</span>
@@ -2008,7 +1946,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>User Avatars - Medium (32px) <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>User Avatars - Medium (32px) <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="user-tag user-tag-md user-tag-indigo">JD</span>
                     <span class="user-tag user-tag-md user-tag-emerald">MS</span>
@@ -2019,7 +1957,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>User Avatars - Large (40px) <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>User Avatars - Large (40px) <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="user-tag user-tag-lg user-tag-purple">JD</span>
                     <span class="user-tag user-tag-lg user-tag-teal">MS</span>
@@ -2030,7 +1968,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>Extended Color Palette <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>Extended Color Palette <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <span class="user-tag user-tag-md user-tag-blue">AB</span>
                     <span class="user-tag user-tag-md user-tag-indigo">CD</span>
@@ -2052,7 +1990,7 @@
                 </div>
 
                 <div class="example-group">
-                  <h4>User Avatar with Name <span class="implementation-label custom">Custom CSS</span> <span class="preferred-indicator">✨ Preferred</span></h4>
+                  <h4>User Avatar with Name <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="tag-showcase">
                     <div class="user-tag-with-name">
                       <span class="user-tag user-tag-md user-tag-blue">JD</span>
@@ -2090,43 +2028,30 @@
                 <div class="example-group">
                   <h4>Complete Project Card - All Tag Types <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="real-world-card">
-                    <!-- Card Header with Status & Priority Tags -->
+                    <!-- Card Header with Status & Priority -->
                     <div class="card-header-section">
                       <div class="card-title-row">
                         <h5>Downtown Medical Center Renovation</h5>
                         <div class="badge-group">
-                          <!-- Status Tag -->
                           <modus-wc-badge color="primary" size="md">Active</modus-wc-badge>
-                          <!-- Priority Tag -->
                           <modus-wc-badge color="danger" size="md" variant="outlined">Urgent</modus-wc-badge>
                         </div>
                       </div>
                       <p class="card-subtitle">Large-scale hospital renovation project</p>
                     </div>
                     
-                    <!-- User Defined Tags -->
+                    <!-- User-Defined Tags (Pills) -->
                     <div class="card-tags-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">User Defined Tags:</small>
+                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Project Tags:</small>
                       <modus-wc-badge color="tertiary" size="md" variant="counter">Healthcare</modus-wc-badge>
                       <modus-wc-badge color="tertiary" size="md" variant="counter">HVAC</modus-wc-badge>
                       <modus-wc-badge color="tertiary" size="md" variant="counter">Building A</modus-wc-badge>
                       <modus-wc-badge color="tertiary" size="md" variant="counter">Q4 2024</modus-wc-badge>
                     </div>
                     
-                    <!-- User Tags (Team Members) -->
-                    <div class="card-tags-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Team Members (User Tags):</small>
-                      <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <span class="user-tag user-tag-md user-tag-blue">JD</span>
-                        <span class="user-tag user-tag-md user-tag-purple">MS</span>
-                        <span class="user-tag user-tag-md user-tag-teal">PB</span>
-                        <span class="user-tag user-tag-md user-tag-rose">AK</span>
-                      </div>
-                    </div>
-                    
-                    <!-- Status Tags with Icons (Work Package Summary) -->
+                    <!-- Work Package Status Summary with Icons -->
                     <div class="card-summary-section badge-with-icon">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Work Package Status (Status Tags):</small>
+                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Work Package Status:</small>
                       <modus-wc-badge color="success" size="md" variant="counter">
                         <modus-wc-icon decorative name="check_circle" size="xs"></modus-wc-icon>
                         12 Complete
@@ -2141,9 +2066,9 @@
                       </modus-wc-badge>
                     </div>
                     
-                    <!-- Action Tags (Active Filters) -->
+                    <!-- Filter Chips (Active Filters) -->
                     <div class="card-filters-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Active Filters (Action Tags):</small>
+                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Active Filters:</small>
                       <modus-wc-chip label="John Doe" show-remove size="sm" variant="filled" shape="circle" style="--modus-chip-background-color: #e0e1e9; --modus-chip-text-color: #464b52;">
                         <modus-wc-icon name="person" size="xs"></modus-wc-icon>
                       </modus-wc-chip>
@@ -2152,61 +2077,45 @@
                       </modus-wc-chip>
                     </div>
                     
-                    <!-- Count & Scope Tags -->
+                    <!-- Metadata with Count & Scope Badges -->
                     <div class="card-footer-section">
                       <div class="footer-left">
-                        <!-- Count & Metric Tags -->
                         <modus-wc-badge color="tertiary" size="md" variant="filled">156 work packages</modus-wc-badge>
                         <modus-wc-badge color="tertiary" size="md" variant="filled">24 team members</modus-wc-badge>
                       </div>
                       <div class="footer-right">
-                        <!-- Scope Tag -->
                         <modus-wc-badge color="secondary" size="md">Global</modus-wc-badge>
-                        <!-- Notification Count -->
-                        <modus-wc-badge color="primary" size="md" variant="counter">3</modus-wc-badge>
+                        <modus-wc-badge color="danger" size="md" variant="counter">3</modus-wc-badge>
                       </div>
                     </div>
                   </div>
                   
                   <h4 style="margin-top: 1.5rem;">Complete Project Card - All Tag Types <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="real-world-card">
-                    <!-- Card Header with Status & Priority Tags -->
+                    <!-- Card Header with Status & Priority -->
                     <div class="card-header-section">
                       <div class="card-title-row">
                         <h5>Downtown Medical Center Renovation</h5>
                         <div class="badge-group">
-                          <!-- Status Tag -->
                           <span class="status-badge active">Active</span>
-                          <!-- Priority Tag -->
                           <span class="priority-badge urgent">Urgent</span>
                         </div>
                       </div>
                       <p class="card-subtitle">Large-scale hospital renovation project</p>
                     </div>
                     
-                    <!-- User Defined Tags -->
+                    <!-- User-Defined Tags (Pills) -->
                     <div class="card-tags-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">User Defined Tags:</small>
+                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Project Tags:</small>
                       <span class="tag-pill">Healthcare</span>
                       <span class="tag-pill">HVAC</span>
                       <span class="tag-pill">Building A</span>
                       <span class="tag-pill">Q4 2024</span>
                     </div>
                     
-                    <!-- User Tags (Team Members) -->
-                    <div class="card-tags-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Team Members (User Tags):</small>
-                      <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <span class="user-tag user-tag-md user-tag-blue">JD</span>
-                        <span class="user-tag user-tag-md user-tag-purple">MS</span>
-                        <span class="user-tag user-tag-md user-tag-teal">PB</span>
-                        <span class="user-tag user-tag-md user-tag-rose">AK</span>
-                      </div>
-                    </div>
-                    
-                    <!-- Status Tags with Icons (Work Package Summary) -->
+                    <!-- Work Package Status Summary with Icons -->
                     <div class="card-summary-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Work Package Status (Status Tags):</small>
+                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Work Package Status:</small>
                       <span class="status-badge-pill complete">
                         <i class="modus-icons" style="font-size: 0.875rem; margin-right: 0.25rem;">check_circle</i>
                         12 Complete
@@ -2221,9 +2130,9 @@
                       </span>
                     </div>
                     
-                    <!-- Action Tags (Active Filters) -->
+                    <!-- Filter Chips (Active Filters) -->
                     <div class="card-filters-section">
-                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Active Filters (Action Tags):</small>
+                      <small style="color: #6a6e79; margin-bottom: 0.5rem; display: block;">Active Filters:</small>
                       <span class="filter-chip">
                         <i class="modus-icons">person</i>
                         John Doe
@@ -2236,17 +2145,14 @@
                       </span>
                     </div>
                     
-                    <!-- Count & Scope Tags -->
+                    <!-- Metadata with Count & Scope Badges -->
                     <div class="card-footer-section">
                       <div class="footer-left">
-                        <!-- Count & Metric Tags -->
                         <span class="count-badge">156 work packages</span>
                         <span class="count-badge">24 team members</span>
                       </div>
                       <div class="footer-right">
-                        <!-- Scope Tag -->
                         <span class="scope-badge global">Global</span>
-                        <!-- Notification Count -->
                         <span class="notification-badge">3</span>
                       </div>
                     </div>
@@ -2254,54 +2160,91 @@
                 </div>
                 
                 <div class="example-group">
-                  <h4>Project Card Header (Status + Priority Tags) <span class="implementation-label modus">Modus WC</span></h4>
+                  <h4>Project Card Header <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="mock-card-header">
                     <div class="mock-title">Downtown Medical Center</div>
                     <div class="badge-group">
-                      <!-- Status Tag -->
                       <modus-wc-badge color="primary" size="md">Active</modus-wc-badge>
-                      <!-- Priority Tag -->
                       <modus-wc-badge color="warning" size="md" variant="outlined">High</modus-wc-badge>
                     </div>
                   </div>
-                  <h4 style="margin-top: 1rem;">Project Card Header (Status + Priority Tags) <span class="implementation-label custom">Custom CSS</span></h4>
+                  <h4 style="margin-top: 1rem;">Project Card Header <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="mock-card-header">
                     <div class="mock-title">Downtown Medical Center</div>
                     <div class="badge-group">
-                      <!-- Status Tag -->
                       <span class="status-badge active">Active</span>
-                      <!-- Priority Tag -->
                       <span class="priority-badge high">High</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="example-group">
-                  <h4>Tag Card with Count & Scope Tags <span class="implementation-label modus">Modus WC</span></h4>
+                  <h4>Project Tags Row <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-badge color="tertiary" size="md" variant="counter">Healthcare</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="counter">HVAC</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="counter">Building A</modus-wc-badge>
+                    <modus-wc-badge color="tertiary" size="md" variant="counter">Q4 2024</modus-wc-badge>
+                  </div>
+                  <h4 style="margin-top: 1rem;">Project Tags Row <span class="implementation-label custom">Custom CSS</span></h4>
+                  <div class="tag-showcase">
+                    <span class="tag-pill">Healthcare</span>
+                    <span class="tag-pill">HVAC</span>
+                    <span class="tag-pill">Building A</span>
+                    <span class="tag-pill">Q4 2024</span>
+                  </div>
+                </div>
+
+                <div class="example-group">
+                  <h4>Tag Card with Metadata <span class="implementation-label modus">Modus WC</span></h4>
                   <div class="mock-tag-card">
                     <div class="mock-tag-header">
                       <div class="mock-tag-name">Commercial</div>
                       <div class="badge-group">
-                        <!-- Count & Metric Tag -->
                         <modus-wc-badge color="secondary" size="md" variant="outlined">45 uses</modus-wc-badge>
-                        <!-- Scope Tag -->
                         <modus-wc-badge color="primary" size="md">Global</modus-wc-badge>
                       </div>
                     </div>
                     <div class="mock-tag-description">Used for commercial construction projects</div>
                   </div>
-                  <h4 style="margin-top: 1rem;">Tag Card with Count & Scope Tags <span class="implementation-label custom">Custom CSS</span></h4>
+                  <h4 style="margin-top: 1rem;">Tag Card with Metadata <span class="implementation-label custom">Custom CSS</span></h4>
                   <div class="mock-tag-card">
                     <div class="mock-tag-header">
                       <div class="mock-tag-name">Commercial</div>
                       <div class="badge-group">
-                        <!-- Count & Metric Tag -->
                         <span class="count-badge">45 uses</span>
-                        <!-- Scope Tag -->
                         <span class="scope-badge global">Global</span>
                       </div>
                     </div>
                     <div class="mock-tag-description">Used for commercial construction projects</div>
+                  </div>
+                </div>
+
+                <div class="example-group">
+                  <h4>Work Package Summary <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase" style="background: #f9fafb; padding: 1rem; border-radius: 0.5rem;">
+                    <modus-wc-chip label="8 Complete" variant="filled" size="sm" custom-class="chip-complete">
+                      <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                    </modus-wc-chip>
+                    <modus-wc-chip label="3 In Progress" variant="filled" size="sm" custom-class="chip-in-progress">
+                      <modus-wc-icon name="autorenew" size="xs"></modus-wc-icon>
+                    </modus-wc-chip>
+                    <modus-wc-chip label="5 Not Started" variant="filled" size="sm" custom-class="chip-not-started">
+                      <modus-wc-icon name="schedule" size="xs"></modus-wc-icon>
+                    </modus-wc-chip>
+                  </div>
+                </div>
+
+                <div class="example-group">
+                  <h4>Active Filters <span class="implementation-label modus">Modus WC</span></h4>
+                  <div class="tag-showcase">
+                    <modus-wc-chip label="Mike Warden" show-remove size="sm" variant="outline">
+                      <modus-wc-icon name="person" size="xs"></modus-wc-icon>
+                    </modus-wc-chip>
+                    <modus-wc-chip label="Priority: High" show-remove size="sm" variant="outline">
+                      <modus-wc-icon name="flag" size="xs"></modus-wc-icon>
+                    </modus-wc-chip>
+                    <modus-wc-badge color="primary" size="md" style="margin-left: 0.5rem;">In Progress</modus-wc-badge>
                   </div>
                 </div>
               </div>
@@ -2376,10 +2319,6 @@
                       <div class="swatch-label">Primary/Normal<br>#0063a3<br><small>--modus-wc-color-primary</small></div>
                     </div>
                     <div class="color-swatch">
-                      <div class="swatch" style="background: #fbad26;"></div>
-                      <div class="swatch-label">Secondary<br>#fbad26<br><small>--modus-wc-color-secondary</small></div>
-                    </div>
-                    <div class="color-swatch">
                       <div class="swatch" style="background: #e87722;"></div>
                       <div class="swatch-label">Warning/High<br>#e87722<br><small>--modus-wc-color-warning</small></div>
                     </div>
@@ -2389,245 +2328,28 @@
                     </div>
                     <div class="color-swatch">
                       <div class="swatch" style="background: #6a6e79;"></div>
-                      <div class="swatch-label">Tertiary/Low<br>#6a6e79<br><small>--modus-wc-color-tertiary</small></div>
+                      <div class="swatch-label">Gray/Low<br>#6a6e79<br><small>--modus-wc-color-tertiary</small></div>
                     </div>
                   </div>
                 </div>
 
                 <div class="example-group">
-                  <h4>Background & Neutral Colors</h4>
+                  <h4>Background Colors</h4>
                   <div class="color-swatch-grid">
                     <div class="color-swatch">
                       <div class="swatch" style="background: #e0e1e9; border: 1px solid #b7b9c3;"></div>
-                      <div class="swatch-label">Gray 2 (Filter Chips)<br>#e0e1e9<br><small>--modus-wc-color-gray-2</small></div>
+                      <div class="swatch-label">Gray 0 (Pills)<br>#e0e1e9</div>
                     </div>
                     <div class="color-swatch">
                       <div class="swatch" style="background: #dcedf9; border: 1px solid #0063a3;"></div>
-                      <div class="swatch-label">Blue Pale (Active State)<br>#dcedf9<br><small>--modus-wc-color-blue-pale</small></div>
+                      <div class="swatch-label">Blue Pale (Hover)<br>#dcedf9</div>
                     </div>
                     <div class="color-swatch">
-                      <div class="swatch" style="background: #f5f6f7; border: 1px solid #b7b9c3;"></div>
-                      <div class="swatch-label">Gray 0 (Count Badges)<br>#f5f6f7<br><small>--modus-wc-color-gray-0</small></div>
+                      <div class="swatch" style="background: #f9fafb; border: 1px solid #b7b9c3;"></div>
+                      <div class="swatch-label">Page BG<br>#f9fafb</div>
                     </div>
                   </div>
                 </div>
-                
-                <div class="example-group">
-                  <h4>Text & Border Colors</h4>
-                  <div class="color-swatch-grid">
-                    <div class="color-swatch">
-                      <div class="swatch" style="background: #464b52; border: 1px solid #252a2e;"></div>
-                      <div class="swatch-label">Dark Text<br>#464b52<br><small>--modus-wc-color-gray-8</small></div>
-                    </div>
-                    <div class="color-swatch">
-                      <div class="swatch" style="background: #90939f; border: 1px solid #6a6e79;"></div>
-                      <div class="swatch-label">Gray 5 (Muted)<br>#90939f<br><small>--modus-wc-color-gray-5</small></div>
-                    </div>
-                    <div class="color-swatch">
-                      <div class="swatch" style="background: #b7b9c3; border: 1px solid #90939f;"></div>
-                      <div class="swatch-label">Gray 4 (Borders)<br>#b7b9c3<br><small>--modus-wc-color-gray-4</small></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAG STANDARDS - Official Guidelines -->
-            <div class="standards-section">
-              <h2 style="color: var(--modus-wc-color-primary); margin-bottom: 1rem;">
-                📋 Official Tag Standards
-              </h2>
-              
-              <div class="standards-intro">
-                <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;">
-                  <strong>The following standards are the official tag implementation guidelines for FAB UI.</strong>
-                  All tags in the application are automatically styled based on their category, ensuring consistency and proper visual hierarchy.
-                </p>
-              </div>
-
-              <!-- Quick Reference Table -->
-              <div class="standards-table-wrapper">
-                <h3 style="margin-bottom: 1rem;">Quick Reference: Category → Implementation Mapping</h3>
-                <table class="standards-table">
-                  <thead>
-                    <tr>
-                      <th>Category</th>
-                      <th>Tag Type</th>
-                      <th>Implementation</th>
-                      <th>Color Options</th>
-                      <th>Visual Style</th>
-                      <th>Use Cases</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr class="preferred-row">
-                      <td><strong>Priority</strong></td>
-                      <td>Priority Tags</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Rectangular badges</td>
-                      <td>Urgent, High, Normal, Low</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Status</strong></td>
-                      <td>Status Tags</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Rectangular badges</td>
-                      <td>Active, In Progress, Complete, On Hold</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Skill</strong></td>
-                      <td>User Defined</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Pill-shaped badges</td>
-                      <td>Welding, HVAC, Electrical, etc.</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Location</strong></td>
-                      <td>User Defined</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Pill-shaped badges</td>
-                      <td>Building A, Floor 3, etc.</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Phase</strong></td>
-                      <td>User Defined</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Pill-shaped badges</td>
-                      <td>Design, Fabrication, Assembly, etc.</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Equipment<br>Material<br>Quality</strong></td>
-                      <td>Count & Metric</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Counter badges</td>
-                      <td>Usage counts, notifications, metrics</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Department</strong></td>
-                      <td>Department Tags</td>
-                      <td><span class="impl-badge custom">Custom CSS</span></td>
-                      <td>Custom Colors</td>
-                      <td>Pills with map icon</td>
-                      <td>Welding, Assembly, QA, etc.</td>
-                    </tr>
-                    <tr class="preferred-row">
-                      <td><strong>Type</strong></td>
-                      <td>Scope & Metadata</td>
-                      <td><span class="impl-badge custom">Custom CSS</span></td>
-                      <td>Custom Colors</td>
-                      <td>Outlined badges</td>
-                      <td>Global, Workshop, Project scope</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Custom<br>Other</strong></td>
-                      <td>User Defined</td>
-                      <td><span class="impl-badge modus">Modus WC</span></td>
-                      <td>Semantic Colors Only</td>
-                      <td>Pill-shaped badges</td>
-                      <td>Flexible categorization</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <!-- Color Standards -->
-              <div class="standards-subsection">
-                <h3>🎨 Color Standards</h3>
-                <div class="color-standards-grid">
-                  <div class="color-standard-card">
-                    <h4>Semantic Colors (Modus WC Tags)</h4>
-                    <p>Used for Status, Priority, and most User Defined tags. Limited to 6 semantic colors for consistency:</p>
-                    <ul>
-                      <li><span class="color-dot" style="background: #1e8a44;"></span> <strong>Success/Active</strong> (#1e8a44)</li>
-                      <li><span class="color-dot" style="background: #0063a3;"></span> <strong>Primary/Normal</strong> (#0063a3)</li>
-                      <li><span class="color-dot" style="background: #fbad26;"></span> <strong>Secondary/Amber</strong> (#fbad26)</li>
-                      <li><span class="color-dot" style="background: #e87722;"></span> <strong>Warning/High</strong> (#e87722)</li>
-                      <li><span class="color-dot" style="background: #da212c;"></span> <strong>Danger/Urgent</strong> (#da212c)</li>
-                      <li><span class="color-dot" style="background: #6a6e79;"></span> <strong>Tertiary/Low</strong> (#6a6e79)</li>
-                    </ul>
-                  </div>
-                  
-                  <div class="color-standard-card">
-                    <h4>Custom Colors (Department Tags)</h4>
-                    <p>Used for Department tags only. Users can select any color to represent their workshop departments:</p>
-                    <ul>
-                      <li>Configured in Shop Structure settings</li>
-                      <li>Each department gets a unique color</li>
-                      <li>Displayed with map_marker icon</li>
-                      <li>Automatically applied throughout the app</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Implementation Guidelines -->
-              <div class="standards-subsection">
-                <h3>⚡ Implementation Guidelines</h3>
-                <div class="guidelines-grid">
-                  <div class="guideline-card do">
-                    <h4>✅ DO</h4>
-                    <ul>
-                      <li>Use the category dropdown in tag creation - styling is automatic</li>
-                      <li>Select semantic colors for Status/Priority/User Defined tags</li>
-                      <li>Use Department category for workshop departments only</li>
-                      <li>Follow the preferred implementation indicated by ✨</li>
-                      <li>Keep tag names concise (1-3 words)</li>
-                    </ul>
-                  </div>
-                  
-                  <div class="guideline-card dont">
-                    <h4>❌ DON'T</h4>
-                    <ul>
-                      <li>Don't manually override tag styles</li>
-                      <li>Don't use custom colors for non-Department tags</li>
-                      <li>Don't create duplicate tags with different colors</li>
-                      <li>Don't mix custom CSS and Modus WC for same category</li>
-                      <li>Don't use Department tags for non-workshop entities</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              <!-- How It Works -->
-              <div class="standards-subsection">
-                <h3>🔧 How Automatic Styling Works</h3>
-                <ol class="how-it-works-list">
-                  <li>
-                    <strong>Create Tag:</strong> When you create a tag, select its <strong>Category</strong> (e.g., "Priority", "Skill", "Department")
-                  </li>
-                  <li>
-                    <strong>Automatic Mapping:</strong> The system automatically determines the <strong>Tag Type</strong> based on category:
-                    <ul>
-                      <li>Priority → Priority Tags (Modus WC, semantic colors)</li>
-                      <li>Status → Status Tags (Modus WC, semantic colors)</li>
-                      <li>Department → Department Tags (Custom CSS, custom colors)</li>
-                      <li>Skill/Location/Phase → User Defined Tags (Modus WC, semantic colors)</li>
-                    </ul>
-                  </li>
-                  <li>
-                    <strong>Color Selection:</strong> Based on tag type, you'll see either:
-                    <ul>
-                      <li>A dropdown with 6 semantic colors (Status/Priority/User Defined)</li>
-                      <li>A full color picker (Department tags only)</li>
-                    </ul>
-                  </li>
-                  <li>
-                    <strong>Consistent Display:</strong> Tags render with the correct style everywhere in the app automatically
-                  </li>
-                </ol>
-              </div>
-
-              <div class="standards-footer">
-                <p style="font-style: italic; color: var(--modus-wc-color-gray-7);">
-                  💡 <strong>Note:</strong> These standards ensure visual consistency, proper hierarchy, and maintainability across the entire FAB UI application.
-                  When in doubt, refer to the ✨ Preferred indicators in the examples below.
-                </p>
               </div>
             </div>
 
@@ -2702,7 +2424,7 @@
                 <div class="category-section">
                   <div class="category-header">
                     <h3>{{ typeGroup.type }}</h3>
-                    <modus-wc-badge color="tertiary" size="md" variant="counter">{{ typeGroup.templates.length }}</modus-wc-badge>
+                    <modus-wc-badge color="secondary" size="small">{{ typeGroup.templates.length }}</modus-wc-badge>
                   </div>
                   <div class="templates-grid">
                     @for (template of typeGroup.templates; track template.id) {
@@ -2713,7 +2435,7 @@
                           </div>
                           <div class="template-info">
                             <h4>{{ template.name }}</h4>
-                            <modus-wc-badge color="tertiary" size="md" variant="filled">
+                            <modus-wc-badge color="secondary" size="small">
                               Used {{ template.usageCount }} times
                             </modus-wc-badge>
                           </div>
@@ -2915,6 +2637,7 @@
         </div>
       }
 
+      <!-- ProjectSight Section -->
       @if (activeSection() === 'projectsight') {
         <div class="content-section">
           <div class="section-title">
@@ -3081,28 +2804,20 @@
               @if (autoBackupEnabled) {
                 <div class="form-row" style="margin-left: 2rem; margin-bottom: 1.5rem;">
                   <div class="form-group">
-                    <modus-wc-select
-                      label="Backup Frequency"
-                      [value]="backupFrequency"
-                      (valueChange)="backupFrequency = $event.detail"
-                      [options]="[
-                        { display: 'Daily', value: 'daily' },
-                        { display: 'Weekly', value: 'weekly' },
-                        { display: 'Monthly', value: 'monthly' }
-                      ]">
-                    </modus-wc-select>
+                    <label class="form-label">Backup Frequency</label>
+                    <select class="field-select" [(ngModel)]="backupFrequency">
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                    </select>
                   </div>
                   <div class="form-group">
-                    <modus-wc-select
-                      label="Backup Location"
-                      [value]="backupLocation"
-                      (valueChange)="backupLocation = $event.detail"
-                      [options]="[
-                        { display: 'Cloud Storage', value: 'cloud' },
-                        { display: 'Local Storage', value: 'local' },
-                        { display: 'Both', value: 'both' }
-                      ]">
-                    </modus-wc-select>
+                    <label class="form-label">Backup Location</label>
+                    <select class="field-select" [(ngModel)]="backupLocation">
+                      <option value="cloud">Cloud Storage</option>
+                      <option value="local">Local Storage</option>
+                      <option value="both">Both</option>
+                    </select>
                   </div>
                 </div>
 
@@ -3176,7 +2891,8 @@
           </div>
         </div>
       }
-  </fabui-settings-layout>
+    </main>
+  </div>
 
   <!-- Tag Create/Edit Modal -->
   <fabui-modal
@@ -3212,34 +2928,17 @@
             ></modus-wc-select>
           </div>
           
-          <!-- Dynamic Color Selection -->
-          @if (usesSemanticColors()) {
-            <!-- Modus Semantic Color Dropdown (Limited Palette) -->
-            <div class="form-field">
-              <modus-wc-select
-                label="Color"
-                placeholder="Select semantic color"
-                [options]="getSemanticColorOptions()"
+          <div class="form-field">
+            <modus-wc-input-label>Color</modus-wc-input-label>
+            <div class="color-picker-wrapper">
+              <input 
+                type="color" 
+                class="color-picker"
                 [value]="tagModalForm().color"
-                (valueChange)="onTagFormFieldChange('color', $event.detail)"
-                [required]="true"
-                helperText="Limited to Modus semantic colors for consistency">
-              </modus-wc-select>
+                (change)="onTagFormFieldChange('color', $any($event.target).value)">
+              <span class="color-value">{{ tagModalForm().color }}</span>
             </div>
-          } @else {
-            <!-- Full Color Picker (Custom Colors) -->
-            <div class="form-field">
-              <modus-wc-input-label>Color</modus-wc-input-label>
-              <div class="color-picker-wrapper">
-                <input 
-                  type="color" 
-                  class="color-picker"
-                  [value]="tagModalForm().color"
-                  (change)="onTagFormFieldChange('color', $any($event.target).value)">
-                <span class="color-value">{{ tagModalForm().color }}</span>
-              </div>
-            </div>
-          }
+          </div>
         </div>
 
         <!-- Description -->
@@ -3360,53 +3059,6 @@
             ></modus-wc-select>
           </div>
         }
-
-        <!-- Live Preview -->
-        <div class="tag-preview-section">
-          <modus-wc-input-label>Preview</modus-wc-input-label>
-          <p class="field-helper-text">How your tag will appear</p>
-          <div class="tag-preview-showcase">
-            @if (getCurrentTagType() === TagType.UserDefined) {
-              <!-- User Defined Pill Preview -->
-              <span class="tag-pill-preview" [style.background-color]="tagModalForm().color">
-                {{ tagModalForm().name || 'Tag Name' }}
-              </span>
-            } @else if (getCurrentTagType() === TagType.Status || getCurrentTagType() === TagType.Priority) {
-              <!-- Status/Priority Badge Preview -->
-              <span class="status-badge-preview" [style.background-color]="tagModalForm().color">
-                {{ tagModalForm().name || 'Tag Name' }}
-              </span>
-            } @else if (getCurrentTagType() === TagType.Count) {
-              <!-- Count Badge Preview -->
-              <span class="count-badge-preview" [style.background-color]="tagModalForm().color">
-                {{ tagModalForm().name || '0' }}
-              </span>
-            } @else if (getCurrentTagType() === TagType.Department) {
-              <!-- Department Tag Preview -->
-              <span class="department-tag" [style.--dept-color]="tagModalForm().color">
-                <modus-wc-icon name="map_marker" size="12"></modus-wc-icon>
-                {{ tagModalForm().name || 'Department' }}
-              </span>
-            } @else if (getCurrentTagType() === TagType.Action) {
-              <!-- Filter/Action Chip Preview -->
-              <span class="filter-chip">
-                <modus-wc-icon name="filter_alt" size="12"></modus-wc-icon>
-                {{ tagModalForm().name || 'Filter' }}
-                <modus-wc-icon name="close" size="12"></modus-wc-icon>
-              </span>
-            } @else if (getCurrentTagType() === TagType.Scope) {
-              <!-- Scope Badge Preview -->
-              <span class="scope-badge" [style.border-color]="tagModalForm().color" [style.color]="tagModalForm().color">
-                {{ tagModalForm().name || 'Scope' }}
-              </span>
-            } @else if (getCurrentTagType() === TagType.User) {
-              <!-- User Avatar Preview -->
-              <div class="user-avatar-tag medium" [style.background-color]="tagModalForm().color">
-                {{ (tagModalForm().name || 'UN').substring(0, 2).toUpperCase() }}
-              </div>
-            }
-          </div>
-        </div>
       </div>
 
       <!-- Footer Actions -->
@@ -3443,10 +3095,10 @@
               <div class="tag-summary-info">
                 <h3>{{ tag.name }}</h3>
                 <div class="tag-meta-badges">
-                  <modus-wc-badge size="md" [color]="getTagScopeColor(tag)">
+                  <modus-wc-badge size="small" [color]="getTagScopeColor(tag)">
                     {{ getTagScopeLabel(tag) }}
                   </modus-wc-badge>
-                  <modus-wc-badge size="md" color="secondary">
+                  <modus-wc-badge size="small" color="secondary">
                     {{ tag.category }}
                   </modus-wc-badge>
                 </div>

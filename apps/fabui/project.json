@@ -51,35 +51,14 @@
             "glob": "**/*.json",
             "input": "libs/shared/application/error/feature/src/lib/assets/i18n",
             "output": "/assets/i18n/sharedError"
-          },
-          {
-            "glob": "dx.material.blue.light.css",
-            "input": "node_modules/devextreme/dist/css",
-            "output": "/assets/devextreme"
-          },
-          {
-            "glob": "dx.material.blue.dark.css",
-            "input": "node_modules/devextreme/dist/css",
-            "output": "/assets/devextreme"
-          },
-          {
-            "glob": "**/*",
-            "input": "apps/fabui/public/assets/web3d",
-            "output": "/assets/web3d"
-          },
-          {
-            "glob": "**/*",
-            "input": "apps/fabui/public/assets/web3d/web3d/images",
-            "output": "/assets/web3d/images"
           }
         ],
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
-          // Note: dx.light.css and dx.dark.css are loaded dynamically by DevExtremeThemeService
+          "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
           "apps/fabui/src/styles.scss"
         ],
         "scripts": [

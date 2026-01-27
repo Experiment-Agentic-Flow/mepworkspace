@@ -1,6 +1,17 @@
 // Modus Modal Styles - Custom Implementation matching official Modus design
 // Modal appears over ENTIRE application (navbar, sidebar, everything)
 
+// Modus Design Tokens
+$modus-backdrop: rgba(37, 41, 51, 0.7);
+$modus-white: #ffffff;
+$modus-gray-0: #f1f3f5;
+$modus-gray-1: #e0e1e9;
+$modus-gray-2: #cbd5e0;
+$modus-gray-6: #6c757d;
+$modus-gray-9: #252933;
+$modus-border-radius: 8px;
+$modus-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.24);
+
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -9,7 +20,7 @@
   bottom: 0;
   width: 100vw;
   height: 100vh;
-  background: var(--fab-shadow-overlay);
+  background: $modus-backdrop;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -22,9 +33,9 @@
 }
 
 .modal-container {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
-  box-shadow: var(--fab-shadow-xl);
+  background: $modus-white;
+  border-radius: $modus-border-radius;
+  box-shadow: $modus-shadow-lg;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -38,9 +49,9 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 1.5rem 1.5rem 1rem 1.5rem; // 24px horizontal, 24px top, 16px bottom - Modus spec
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-bottom: 1px solid $modus-gray-1;
   gap: 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: $modus-white;
   flex-shrink: 0;
 }
 
@@ -52,14 +63,14 @@
 .modal-title {
   font-size: 1.5rem; // 24px - Match page header
   font-weight: 600; // Match page header (not 700)
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: #252a2e; // Match page header color
   margin: 0 0 0.25rem 0; // Match page header spacing
   line-height: 1.33;
 }
 
 .modal-subtitle {
   font-size: 0.875rem; // 14px - Match page header
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: #6a6e79; // Match page header subtitle color
   margin: 0; // Match page header
   line-height: 1.43;
 }
@@ -75,18 +86,18 @@
   background: transparent;
   border: none;
   border-radius: 4px;
-  color: var(--modus-wc-color-base-content-secondary, #6c757d);
+  color: $modus-gray-6;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.2s ease;
   
   &:hover {
-    background: var(--modus-wc-color-base-200, #f1f3f5);
-    color: var(--modus-wc-color-base-content, #252933);
+    background: $modus-gray-0;
+    color: $modus-gray-9;
   }
   
   &:active {
-    background: var(--modus-wc-color-base-300, #e0e1e9);
+    background: $modus-gray-1;
     transform: scale(0.95);
   }
   
@@ -114,28 +125,28 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: var(--modus-wc-color-base-200, #f1f3f5);
+    background: $modus-gray-0;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--modus-wc-color-base-300, #cbd5e0);
+    background: $modus-gray-2;
     border-radius: 4px;
 
     &:hover {
-      background: var(--modus-wc-color-base-400, #a3a6b1);
+      background: darken($modus-gray-2, 10%);
     }
   }
 }
 
 .modal-footer {
   padding: 1rem 1.5rem; // 16px vertical, 24px horizontal - Modus spec
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-top: 1px solid $modus-gray-1;
   display: flex;
   align-items: center;
   justify-content: flex-end; // Align content to the right
   gap: 0.25rem; // 4px gap between buttons at the footer level
   flex-shrink: 0;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: $modus-white;
 
   // Hide if empty
   &:empty {
