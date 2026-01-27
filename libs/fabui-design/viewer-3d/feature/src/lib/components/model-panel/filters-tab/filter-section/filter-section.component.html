@@ -11,8 +11,9 @@
           <modus-wc-text-input
             placeholder="Search {{ title().toLowerCase() }}..."
             [value]="searchTerm()"
-            (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
+            (inputChange)="onSearchChange($any($event).target?.value ?? '')"
             [includeSearch]="true"
+            [includeClear]="true"
             size="sm">
           </modus-wc-text-input>
         </div>

@@ -2329,6 +2329,78 @@
   }
 }
 
+// New tag suggestions dropdown (matching project settings style)
+.tag-suggestions-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.375rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 9999;
+  max-height: 300px;
+  overflow-y: auto;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  
+  .suggestions-section {
+    padding: 0.25rem 0;
+    
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+    
+    .section-label {
+      padding: 0.5rem 0.75rem 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  }
+  
+  .suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content, #252a2e);
+    
+    modus-wc-icon {
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+    
+    &:hover,
+    &.highlighted {
+      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    }
+    
+    &.create-new {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      
+      modus-wc-icon {
+        color: var(--modus-wc-color-trimble-blue, #0063a3);
+      }
+      
+      strong {
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .no-suggestions {
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    text-align: center;
+    font-style: italic;
+  }
+}
+
 .tags-display {
   display: flex;
   flex-wrap: wrap;

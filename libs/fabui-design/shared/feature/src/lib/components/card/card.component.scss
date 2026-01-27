@@ -335,6 +335,36 @@ modus-wc-button.card-quick-view-btn {
   right: 3rem;
 }
 
+// Dark mode overrides for card buttons
+:host-context([data-theme='modus-modern-dark']),
+:host-context([data-theme='modus-classic-dark']) {
+  modus-wc-button.card-settings-btn,
+  modus-wc-button.card-quick-view-btn {
+    background: #353a40 !important;
+    
+    &:hover {
+      background: #464b52 !important;
+    }
+    
+    ::ng-deep button.modus-wc-btn {
+      background-color: #353a40 !important;
+      
+      &:hover {
+        background-color: #464b52 !important;
+      }
+    }
+  }
+  
+  button.card-settings-btn,
+  button.card-quick-view-btn {
+    background: #353a40 !important;
+    
+    &:hover {
+      background: #464b52 !important;
+    }
+  }
+}
+
 // Backward compatibility for raw button elements
 button.card-settings-btn,
 button.card-quick-view-btn {

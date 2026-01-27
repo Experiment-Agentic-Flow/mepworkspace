@@ -12,7 +12,7 @@
       }
       @if (viewerSelectedElementIds().length > 0) {
         <modus-wc-badge color="primary" size="sm" title="Elements selected in 3D viewer">
-          <i class="modus-icons badge-icon">3d_rotation</i>
+          <modus-wc-icon name="3d_rotation" size="xs"></modus-wc-icon>
           {{ viewerSelectedElementIds().length }} in viewer
         </modus-wc-badge>
       }
@@ -22,47 +22,47 @@
         <modus-wc-button 
           class="header-btn" 
           size="sm"
-          button-style="borderless"
-          variant="icon"
+          variant="borderless"
           color="primary"
-          attr.title="Open in new window" 
+          shape="square"
+          title="Open in new window"
           (buttonClick)="onDetachClick($event)">
-          <i class="modus-icons">window_dock_undock</i>
+          <modus-wc-icon name="window_dock_undock" size="sm"></modus-wc-icon>
         </modus-wc-button>
       } @else {
         <modus-wc-button 
           class="header-btn" 
           size="sm"
-          button-style="borderless"
-          variant="icon"
+          variant="borderless"
           color="primary"
-          attr.title="Return to viewer" 
+          shape="square"
+          title="Return to viewer"
           (buttonClick)="attachPanel()">
-          <i class="modus-icons">close_fullscreen</i>
+          <modus-wc-icon name="close_fullscreen" size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
       
       <modus-wc-button 
         class="header-btn" 
         size="sm"
-        button-style="borderless"
-        variant="icon"
+        variant="borderless"
         color="primary"
-        attr.title="Refresh" 
+        shape="square"
+        title="Refresh"
         (buttonClick)="loadBOM()">
-        <i class="modus-icons">refresh</i>
+        <modus-wc-icon name="refresh" size="sm"></modus-wc-icon>
       </modus-wc-button>
       
       @if (!isDetached()) {
         <modus-wc-button 
           class="header-btn close-btn" 
           size="sm"
-          button-style="borderless"
-          variant="icon"
+          variant="borderless"
           color="primary"
-          attr.title="Close BOM panel" 
+          shape="square"
+          title="Close BOM panel"
           (buttonClick)="closePanel()">
-          <i class="modus-icons">close</i>
+          <modus-wc-icon name="close" size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
     </div>

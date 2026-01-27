@@ -106,21 +106,18 @@
 
       <!-- Status Cell Template -->
       <div *dxTemplate="let cell of 'statusTemplate'" class="transparent-cell-wrapper">
-        <span
-          class="custom-badge status-badge"
-          [style.border-color]="cell.data.statusColor"
-          [style.color]="cell.data.statusColor">
+        <modus-wc-badge
+          [color]="getStatusBadgeColor(cell.data.statusText)"
+          size="sm">
           {{ cell.data.statusText }}
-        </span>
+        </modus-wc-badge>
       </div>
 
       <!-- Tags Cell Template -->
       <div *dxTemplate="let cell of 'tagsTemplate'" class="transparent-cell-wrapper">
         <div class="table-tags">
           @for (tag of cell.data.tags; track tag) {
-            <span class="custom-tag-badge">
-              {{ tag }}
-            </span>
+            <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
           }
         </div>
       </div>
@@ -195,7 +192,7 @@
             (mouseenter)="onQuickViewMouseEnter(card)"
             (mouseleave)="onQuickViewMouseLeave(card)"
             [attr.title]="'Quick View'">
-            <i class="modus-icons" aria-hidden="true" style="font-size: 1rem; color: #6a6e79;">visibility_on</i>
+            <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
           
           <!-- Settings Icon Button in Thumbnail -->
@@ -209,7 +206,7 @@
             (click)="$event.stopPropagation()"
             (buttonClick)="onSettingsClick($event, card)"
             [attr.title]="'Project Settings'">
-            <i class="modus-icons" aria-hidden="true" style="font-size: 1rem; color: #6a6e79;">settings</i>
+            <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
         </div>
         <div class="card-content">
@@ -219,34 +216,32 @@
             @if (viewMode() === 'list') {
               <!-- Badges in header for list view -->
               <div class="list-view-badges">
-                <span
-                  class="custom-badge status-badge"
-                  [style.background-color]="card.statusColor"
-                  style="color: white;">
+                <modus-wc-badge
+                  [color]="getStatusBadgeColor(card.statusText)"
+                  size="sm">
                   {{ card.statusText }}
-                </span>
-                <span
-                  class="custom-badge priority-badge"
-                  [style.border-color]="card.priorityColor"
-                  [style.color]="card.priorityColor">
+                </modus-wc-badge>
+                <modus-wc-badge
+                  [color]="getPriorityBadgeColor(card.priorityText)"
+                  variant="text"
+                  size="sm">
                   {{ card.priorityText }}
-                </span>
+                </modus-wc-badge>
               </div>
             } @else {
               <!-- Badges in header for grid view -->
               <div class="card-badges">
-                <span
-                  class="custom-badge status-badge"
-                  [style.background-color]="card.statusColor"
-                  style="color: white;">
+                <modus-wc-badge
+                  [color]="getStatusBadgeColor(card.statusText)"
+                  size="sm">
                   {{ card.statusText }}
-                </span>
-                <span
-                  class="custom-badge priority-badge"
-                  [style.border-color]="card.priorityColor"
-                  [style.color]="card.priorityColor">
+                </modus-wc-badge>
+                <modus-wc-badge
+                  [color]="getPriorityBadgeColor(card.priorityText)"
+                  variant="text"
+                  size="sm">
                   {{ card.priorityText }}
-                </span>
+                </modus-wc-badge>
               </div>
             }
               </div>
@@ -283,7 +278,7 @@
             @if (card.tags && card.tags.length > 0) {
               <div class="card-tags">
                 @for (tag of card.tags; track tag) {
-                  <span class="custom-tag-badge">{{ tag }}</span>
+                  <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
                 }
               </div>
             }
@@ -316,7 +311,7 @@
       <div class="card-simple">
         <h3>{{ card.name }}</h3>
         <p>{{ card.location }}</p>
-        <modus-wc-badge [color]="card.statusColor">
+        <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
           {{ card.statusText }}
         </modus-wc-badge>
       </div>

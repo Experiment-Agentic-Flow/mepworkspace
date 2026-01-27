@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 
 type ConflictStatus = 'synced' | 'conflict' | 'corsa-only' | 'pending-sync';
@@ -44,6 +44,7 @@ interface SyncStatus {
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
     ModusWcBadgeComponent,
+    ModusWcIconComponent,
     StatusBadgeComponent,
   ],
   templateUrl: './users-section.component.html',

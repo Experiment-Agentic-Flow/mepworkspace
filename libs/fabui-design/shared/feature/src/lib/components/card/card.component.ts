@@ -2,7 +2,7 @@ import { Component, input, output, signal, HostListener, ElementRef, ViewChild, 
 import { CommonModule } from '@angular/common';
 import { ICard } from '@hcworkspace/fabui-design/shared/data-access';
 import { formatDateShortMonth } from '@hcworkspace/fabui-design/shared/util';
-import { ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 
 /**
@@ -20,7 +20,7 @@ export interface ProjectSummary {
   standalone: true,
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss'],
-  imports: [CommonModule, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent, DxDataGridModule],
+  imports: [CommonModule, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent, DxDataGridModule],
 })
 export class CardComponent implements AfterViewInit, OnDestroy {
   cards = input<ICard[]>([]);
@@ -45,6 +45,28 @@ export class CardComponent implements AfterViewInit, OnDestroy {
   // Format date using browser's locale settings
   formatDate(date: string | Date | null | undefined): string {
     return formatDateShortMonth(date);
+  }
+
+  // Map status text to Modus badge color
+  getStatusBadgeColor(statusText: string | undefined): string {
+    if (!statusText) return 'tertiary';
+    const status = statusText.toLowerCase();
+    if (status.includes('complete') || status.includes('delivered')) return 'success';
+    if (status.includes('active') || status.includes('progress')) return 'primary';
+    if (status.includes('hold') || status.includes('pending')) return 'warning';
+    if (status.includes('cancel') || status.includes('error')) return 'danger';
+    if (status.includes('planning') || status.includes('draft')) return 'secondary';
+    return 'tertiary';
+  }
+
+  // Map priority text to Modus badge color
+  getPriorityBadgeColor(priorityText: string | undefined): string {
+    if (!priorityText) return 'tertiary';
+    const priority = priorityText.toLowerCase();
+    if (priority.includes('high') || priority.includes('urgent') || priority.includes('critical')) return 'danger';
+    if (priority.includes('medium') || priority.includes('normal')) return 'warning';
+    if (priority.includes('low')) return 'tertiary';
+    return 'secondary';
   }
 
   // Close dropdown when clicking outside

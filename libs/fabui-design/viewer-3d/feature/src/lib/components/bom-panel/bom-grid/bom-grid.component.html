@@ -8,8 +8,9 @@
         class="search-input"
         placeholder="Search by part #, name, material..."
         [value]="searchTerm()"
-        (valueChange)="onSearchChange($event.detail?.value ?? $event.detail ?? '')"
+        (inputChange)="onSearchChange($any($event).target?.value ?? '')"
         [includeSearch]="true"
+        [includeClear]="true"
         size="sm">
       </modus-wc-text-input>
       
@@ -150,14 +151,24 @@
         <span class="summary-label">Selected</span>
       </div>
       <div class="selected-actions">
-        <button class="selected-action-btn" (click)="createAssembly()" title="Create Assembly from Selected">
-          <i class="modus-icons">add_circle</i>
+        <modus-wc-button
+          variant="borderless"
+          color="primary"
+          size="sm"
+          title="Create Assembly from Selected"
+          (buttonClick)="createAssembly()">
+          <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
           <span>Create Assembly</span>
-        </button>
-        <button class="selected-action-btn" (click)="createWorkPackage()" title="Create Work Package from Selected">
-          <i class="modus-icons">folder_new</i>
+        </modus-wc-button>
+        <modus-wc-button
+          variant="borderless"
+          color="primary"
+          size="sm"
+          title="Create Work Package from Selected"
+          (buttonClick)="createWorkPackage()">
+          <modus-wc-icon name="folder_new" size="sm"></modus-wc-icon>
           <span>Create Work Package</span>
-        </button>
+        </modus-wc-button>
       </div>
     }
   </div>
@@ -543,29 +554,34 @@
       </div>
       
       <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell">
-        <span 
-          class="status-badge"
-          [style.background-color]="getStatusColor(cell.data.status)"
-          [style.color]="'white'">
+        <modus-wc-badge 
+          [color]="getStatusBadgeColor(cell.data.status)"
+          size="sm">
           {{ cell.data.status }}
-        </span>
+        </modus-wc-badge>
       </div>
       
       <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
         @if (cell.data.fabricationDrawingUrl) {
-          <button 
-            class="action-icon-btn" 
+          <modus-wc-button
+            variant="borderless"
+            color="tertiary"
+            size="xs"
+            shape="square"
             title="View Drawing"
-            (click)="$event.stopPropagation()">
-            <i class="modus-icons">description</i>
-          </button>
+            (buttonClick)="$event.stopPropagation()">
+            <modus-wc-icon name="description" size="sm"></modus-wc-icon>
+          </modus-wc-button>
         }
-        <button 
-          class="action-icon-btn" 
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          shape="square"
           title="View in 3D"
-          (click)="$event.stopPropagation()">
-          <i class="modus-icons">visibility</i>
-        </button>
+          (buttonClick)="$event.stopPropagation()">
+          <modus-wc-icon name="visibility" size="sm"></modus-wc-icon>
+        </modus-wc-button>
       </div>
       
       <!-- Selection Checkbox Template -->

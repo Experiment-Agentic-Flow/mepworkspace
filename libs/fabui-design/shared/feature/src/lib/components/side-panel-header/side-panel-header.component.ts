@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { PanelPosition } from '../custom-panels';
 
 // Re-export for backward compatibility
@@ -16,7 +16,7 @@ export interface SidePanelHeaderAction {
 @Component({
   selector: 'fabui-side-panel-header',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent],
   templateUrl: './side-panel-header.component.html',
   styleUrls: ['./side-panel-header.component.scss']
 })

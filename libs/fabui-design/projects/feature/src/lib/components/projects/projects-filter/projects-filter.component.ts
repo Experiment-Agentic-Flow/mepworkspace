@@ -249,8 +249,9 @@ export class ProjectsFilterComponent {
   
   // Search input change
   onSearchInputChange(event: any): void {
-    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
-    const searchTerm = value.toLowerCase().trim();
+    // For inputChange event, value is at event.detail.target.value (InputEvent wrapped in CustomEvent)
+    const value = event.detail?.target?.value ?? event.detail?.value ?? event.target?.value ?? '';
+    const searchTerm = typeof value === 'string' ? value.toLowerCase().trim() : '';
     this.searchTerm.set(searchTerm);
     this.emitFilterChange();
   }

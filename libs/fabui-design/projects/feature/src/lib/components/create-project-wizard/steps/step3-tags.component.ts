@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface TagsFormData {
   tags: string[];
@@ -9,7 +9,7 @@ export interface TagsFormData {
 @Component({
   selector: 'fabui-wizard-step3-tags',
   standalone: true,
-  imports: [CommonModule, ModusWcTextInputComponent],
+  imports: [CommonModule, ModusWcTextInputComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent],
   templateUrl: './step3-tags.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,11 +56,31 @@ export class Step3TagsComponent implements OnInit {
     ).slice(0, 10);
   });
 
+  // Check if tag exists in available tags
+  readonly tagExistsInAvailable = computed(() => {
+    const query = this.currentTagInput().trim().toLowerCase();
+    if (!query) return false;
+    return this.availableTags().some(tag => tag.toLowerCase() === query);
+  });
+
+  // Check if tag is already added to project
+  readonly tagAlreadyAdded = computed(() => {
+    const query = this.currentTagInput().trim().toLowerCase();
+    if (!query) return false;
+    return this.projectTags().some(tag => tag.toLowerCase() === query);
+  });
+
   // Methods
   onTagInputChange(event: any): void {
     const value = event?.target?.value ?? '';
     this.currentTagInput.set(value);
-    this.showTagDropdown.set(value.trim().length > 0 && this.filteredTagSuggestions().length > 0);
+    this.showTagDropdown.set(value.trim().length > 0);
+  }
+
+  onTagInputFocus(): void {
+    if (this.currentTagInput().trim().length > 0) {
+      this.showTagDropdown.set(true);
+    }
   }
 
   onTagInputEnter(event: KeyboardEvent): void {

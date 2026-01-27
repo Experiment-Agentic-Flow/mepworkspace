@@ -1229,7 +1229,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
     return selectedCount > 0 && selectedCount < childKeys.length;
   }
   
-  // Status badge color
+  // Status badge color (legacy - keeping for reference)
   getStatusColor(status: BOMItemStatus): string {
     const colors: Record<BOMItemStatus, string> = {
       'pending': '#6a6e79',
@@ -1240,6 +1240,19 @@ export class BomGridComponent implements OnInit, OnDestroy {
       'installed': '#27ae60',
     };
     return colors[status] || '#6a6e79';
+  }
+
+  // Status badge Modus color mapping
+  getStatusBadgeColor(status: BOMItemStatus): string {
+    const colorMap: Record<BOMItemStatus, string> = {
+      'pending': 'tertiary',
+      'validated': 'primary',
+      'approved': 'success',
+      'fabricated': 'warning',
+      'shipped': 'secondary',
+      'installed': 'success',
+    };
+    return colorMap[status] || 'tertiary';
   }
   
   // Category icon

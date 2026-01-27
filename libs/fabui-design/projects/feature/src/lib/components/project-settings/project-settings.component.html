@@ -171,32 +171,6 @@
         </div>
       }
 
-      <!-- Users Section -->
-      @if (activeSection() === 'users') {
-        <div class="content-section">
-          <fabui-users-section
-            [users]="users()"
-            [syncStatuses]="syncStatuses()"
-            [usersCount]="usersCount()"
-            [conflictCount]="conflictCount()"
-            [userFilterMode]="userFilterMode()"
-            [userSearchQuery]="userSearchQuery()"
-            [showConflictModal]="showConflictModal()"
-            [selectedUserForResolution]="selectedUserForResolution()"
-            (inviteUser)="onInviteUser()"
-            (resolveAllConflicts)="resolveAllConflicts($event)"
-            (syncNow)="syncNow($event)"
-            (filterModeChange)="userFilterMode.set($event)"
-            (searchQueryChange)="userSearchQuery.set($event)"
-            (openConflictResolution)="openConflictResolution($event)"
-            (editUser)="onEditUser($event)"
-            (deactivateUser)="onDeactivateUser($event)"
-            (resolveConflict)="resolveConflict($event.user, $event.resolution)"
-            (closeConflictModal)="closeConflictModal()">
-          </fabui-users-section>
-        </div>
-      }
-
       <!-- Notifications Section -->
       @if (activeSection() === 'notifications') {
         <div class="content-section">

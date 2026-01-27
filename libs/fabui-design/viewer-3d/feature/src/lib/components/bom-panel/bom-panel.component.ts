@@ -1,7 +1,7 @@
 import { Component, signal, computed, effect, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ViewerIntegrationService, AssemblyFacade, BomStateService, BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
@@ -24,6 +24,7 @@ interface WindowMessage {
     ModusWcButtonComponent,
     ModusWcBadgeComponent,
     ModusWcProgressComponent,
+    ModusWcIconComponent,
     BomGridComponent,
     BomImportWizardComponent,
   ],

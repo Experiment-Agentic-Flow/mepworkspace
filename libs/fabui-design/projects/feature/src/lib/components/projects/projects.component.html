@@ -616,28 +616,22 @@
                       Project Sight
                     </label>
                     <div class="radio-group">
-                      <label class="radio-label">
-                        <input
-                          type="radio"
-                          name="projectSightMode"
-                          value="create"
-                          [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [value]="newProject().projectSightMode === 'create'"
-                          (change)="onSelectChange('projectSightMode', $event)"
-                        />
-                        Create new Project Sight project
-                      </label>
-                      <label class="radio-label">
-                        <input
-                          type="radio"
-                          name="projectSightMode"
-                          value="link"
-                          [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [value]="newProject().projectSightMode === 'link'"
-                          (change)="onSelectChange('projectSightMode', $event)"
-                        />
-                        Link to existing Project Sight project
-                      </label>
+                      <modus-wc-radio
+                        label="Create new Project Sight project"
+                        name="projectSightMode"
+                        value="create"
+                        [disabled]="!this.dataAccessFacade.sandboxMode()"
+                        [checked]="newProject().projectSightMode === 'create'"
+                        (radioClick)="onSelectChange('projectSightMode', { target: { value: 'create' } })">
+                      </modus-wc-radio>
+                      <modus-wc-radio
+                        label="Link to existing Project Sight project"
+                        name="projectSightMode"
+                        value="link"
+                        [disabled]="!this.dataAccessFacade.sandboxMode()"
+                        [checked]="newProject().projectSightMode === 'link'"
+                        (radioClick)="onSelectChange('projectSightMode', { target: { value: 'link' } })">
+                      </modus-wc-radio>
                     </div>
 
                     <!-- Conditional: Portfolio input when Create is selected -->
@@ -676,28 +670,22 @@
                       Trimble Connect
                     </label>
                     <div class="radio-group">
-                      <label class="radio-label">
-                        <input
-                          type="radio"
-                          name="trimbleConnectMode"
-                          value="create"
-                          [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [value]="newProject().trimbleConnectMode === 'create'"
-                          (change)="onSelectChange('trimbleConnectMode', $event)"
-                        />
-                        Create new Trimble Connect project
-                      </label>
-                      <label class="radio-label">
-                        <input
-                          type="radio"
-                          name="trimbleConnectMode"
-                          value="link"
-                          [disabled]="!this.dataAccessFacade.sandboxMode()"
-                          [value]="newProject().trimbleConnectMode === 'link'"
-                          (change)="onSelectChange('trimbleConnectMode', $event)"
-                        />
-                        Link to existing Trimble Connect project
-                      </label>
+                      <modus-wc-radio
+                        label="Create new Trimble Connect project"
+                        name="trimbleConnectMode"
+                        value="create"
+                        [disabled]="!this.dataAccessFacade.sandboxMode()"
+                        [checked]="newProject().trimbleConnectMode === 'create'"
+                        (radioClick)="onSelectChange('trimbleConnectMode', { target: { value: 'create' } })">
+                      </modus-wc-radio>
+                      <modus-wc-radio
+                        label="Link to existing Trimble Connect project"
+                        name="trimbleConnectMode"
+                        value="link"
+                        [disabled]="!this.dataAccessFacade.sandboxMode()"
+                        [checked]="newProject().trimbleConnectMode === 'link'"
+                        (radioClick)="onSelectChange('trimbleConnectMode', { target: { value: 'link' } })">
+                      </modus-wc-radio>
                     </div>
 
                     <!-- Conditional: Project selector when Link is selected -->
@@ -811,16 +799,12 @@
                       @if (newProject().tags && newProject().tags!.length > 0) {
                         <div class="tags-list">
                           @for (tag of newProject().tags; track tag) {
-                            <div class="tag-chip">
-                              <span>{{ tag }}</span>
-                              <button 
-                                type="button" 
-                                class="tag-remove-btn"
-                                aria-label="Remove tag"
-                                (click)="removeTag(tag)">
-                                <i class="modus-icons">close</i>
-                              </button>
-                            </div>
+                            <modus-wc-chip
+                              [label]="tag"
+                              [showRemove]="true"
+                              size="md"
+                              (chipRemove)="removeTag(tag)">
+                            </modus-wc-chip>
                           }
                         </div>
                       } @else {
@@ -830,28 +814,19 @@
                     
                     <!-- Tag Autocomplete -->
                     <div class="tag-autocomplete">
-                      <div class="autocomplete-input-wrapper">
-                        <i class="modus-icons search-icon">search</i>
-                        <input
-                          type="text"
-                          class="tag-search-input"
-                          placeholder="Search or create a tag..."
-                          [value]="tagSearchInput()"
-                          (input)="onTagSearchInputChange($event)"
-                          (focus)="showTagSuggestions.set(true)"
-                          (keydown.enter)="onTagInputEnter()"
-                          (keydown.escape)="showTagSuggestions.set(false)"
-                          (keydown.arrowdown)="onTagArrowDown()"
-                          (keydown.arrowup)="onTagArrowUp()" />
-                        @if (tagSearchInput()) {
-                          <button 
-                            type="button" 
-                            class="clear-input-btn"
-                            (click)="clearTagInput()">
-                            <i class="modus-icons">close</i>
-                          </button>
-                        }
-                      </div>
+                      <modus-wc-text-input
+                        placeholder="Search or create a tag..."
+                        [value]="tagSearchInput()"
+                        [includeSearch]="true"
+                        [includeClear]="!!tagSearchInput()"
+                        size="md"
+                        (inputChange)="onTagSearchInputChange($event)"
+                        (inputFocus)="showTagSuggestions.set(true)"
+                        (keydown.enter)="onTagInputEnter()"
+                        (keydown.escape)="showTagSuggestions.set(false)"
+                        (keydown.arrowdown)="onTagArrowDown()"
+                        (keydown.arrowup)="onTagArrowUp()">
+                      </modus-wc-text-input>
                       
                       <!-- Suggestions Dropdown -->
                       @if (showTagSuggestions() && tagSearchInput().trim()) {
