@@ -263,7 +263,8 @@
   "schedules": {
     "title": "Scan schema's",
     "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",
-    "processSchedulesButtonText": "Klaar"
+    "processSchedulesButtonText": "Klaar",
+    "saveSchedulesFailed": "Het opslaan van het schema is mislukt, probeer het opnieuw"
   },
   "scheduleCategories": {
     "Communications": "Communicatie",
