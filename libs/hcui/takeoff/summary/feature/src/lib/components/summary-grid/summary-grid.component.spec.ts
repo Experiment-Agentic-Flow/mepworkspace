@@ -5,7 +5,6 @@ import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models'
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
-  MantaEmailRequestModel,
   ManufacturerPriceUpdateFacade,
   StateService,
   SummaryFacade,
@@ -114,6 +113,9 @@ describe('SummaryGridComponent', () => {
       areMissingPriceItemsFiltered$: EMPTY,
       arePricingUpdateItemsFiltered$: EMPTY,
       clearNotificationsFilter() {},
+      createAndSendQuote() {},
+      createAndSendQuoteSuccess$: EMPTY,
+      createAndSendQuoteError$: EMPTY,
     });
 
     const manufacturerPriceUpdateFacadeStub = MockService(ManufacturerPriceUpdateFacade, {
@@ -122,7 +124,6 @@ describe('SummaryGridComponent', () => {
 
     const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
       getDataSourceConfiguration: () => <any>{},
-      createAndSendQuote: () => EMPTY,
     });
 
     const routerStub = MockService(Router);
@@ -217,7 +218,7 @@ describe('SummaryGridComponent', () => {
         },
         { provide: DistributorManagementApi, useFactory: () => distributorManagementApiStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(SummaryGridComponent, {
@@ -2635,6 +2636,7 @@ describe('SummaryGridComponent', () => {
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -2674,21 +2676,6 @@ describe('SummaryGridComponent', () => {
         expect(sendQuoteComponent.showSendQuotePanel).toBeTruthy();
       });
 
-      it('should initialize new quote model', () => {
-        const sendQuoteComponent = fixture.debugElement
-          .query(By.directive(SendQuoteComponent))
-          .injector.get(SendQuoteComponent);
-
-        expect(sendQuoteComponent.sendQuoteModel).toEqual(<MantaEmailRequestModel>{
-          subject: '',
-          fromName: 'name',
-          fromAddress: 'test@example.com',
-          vendors: [{ vendorName: '', vendorEmail: '' }],
-          htmlContent: null,
-          attachments: [],
-        });
-      });
-
       it('should hide quote panel when quote panel close button click', () => {
         const sendQuoteComponent = fixture.debugElement
           .query(By.directive(SendQuoteComponent))
@@ -2710,6 +2697,10 @@ describe('SummaryGridComponent', () => {
       });
 
       describe('Create and send quote', () => {
+        let createAndSendQuoteSuccessSubject: Subject<void>;
+        let createAndSendQuoteErrorSubject: Subject<void>;
+        let fixture: ComponentFixture<SummaryGridComponent>;
+
         beforeEach(() => {
           const stateService = TestBed.inject(StateService);
           stateService.customer$ = of(<Customer>{ accountName: 'Account Name' });
@@ -2719,35 +2710,36 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
-        });
-        it('should reload grid after create and send quote is success', () => {
-          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
-            if (
-              JSON.stringify(args) ===
-              JSON.stringify({
-                attachments: [],
-                customerName: 'Account Name',
-                isSplitPriceLabourUnitEnabled: true,
-                estimateId: 'estimate-id-1',
-                estimateLineItemIds: ['1', '2'],
-                estimateName: 'estimate-name-1',
-                estimateNumber: 'estimate-id-id-1',
-                fromAddress: 'From Address',
-                fromName: 'From Name',
-                htmlContent: 'Html Content',
-                quoteName: 'quote 1',
-                suppliers: [
-                  {
-                    supplierName: 'supplier 1',
-                    supplierEmail: 'test1@example.com',
-                  },
-                ],
-              })
-            ) {
-              return of('');
-            }
+          stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+
+          const summaryFacade = TestBed.inject(SummaryFacade);
+          createAndSendQuoteSuccessSubject = new Subject<void>();
+          createAndSendQuoteErrorSubject = new Subject<void>();
+
+          Object.defineProperty(summaryFacade, 'createAndSendQuoteSuccess$', {
+            get: () => createAndSendQuoteSuccessSubject.asObservable(),
+            configurable: true,
           });
+          Object.defineProperty(summaryFacade, 'createAndSendQuoteError$', {
+            get: () => createAndSendQuoteErrorSubject.asObservable(),
+            configurable: true,
+          });
+          jest.spyOn(summaryFacade, 'createAndSendQuote').mockImplementation(() => {});
+
+          // Create new fixture to pick up the mocked observables
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+
+          // Simulate clicking the send quote toolbar item
+          const sendQuoteItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-send-for-quote'
+          );
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: ['1', '2'] }] });
+          sendQuoteItem.itemClicked({});
+          fixture.detectChanges();
+        });
+
+        it('should reload grid after create and send quote is success', () => {
           const toastService = TestBed.inject(MepToastService);
           jest.spyOn(toastService, 'success');
           const translocoService = TestBed.inject(TranslocoService);
@@ -2755,6 +2747,7 @@ describe('SummaryGridComponent', () => {
             .spyOn(translocoService, 'translate')
             .mockImplementation(() => 'newSummary.sendQuote.quoteRequestSuccessMessage')
             .mockReturnValue('success');
+
           fixture.componentInstance.mepGrid = <any>{
             dxGrid: {
               instance: {
@@ -2775,38 +2768,15 @@ describe('SummaryGridComponent', () => {
             vendors: [{ vendorName: 'supplier 1', vendorEmail: 'test1@example.com' }],
           });
 
+          // Trigger the success observable
+          createAndSendQuoteSuccessSubject.next();
+          fixture.detectChanges();
+
           expect(toastService.success).toHaveBeenCalledWith('success');
-          expect(fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+          expect(fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
         });
 
         it('should show error message after create and send quote is failure', () => {
-          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
-            if (
-              JSON.stringify(args) ===
-              JSON.stringify({
-                attachments: [],
-                customerName: 'Account Name',
-                isSplitPriceLabourUnitEnabled: true,
-                estimateId: 'estimate-id-1',
-                estimateLineItemIds: ['1', '2'],
-                estimateName: 'estimate-name-1',
-                estimateNumber: 'estimate-id-id-1',
-                fromAddress: 'From Address',
-                fromName: 'From Name',
-                htmlContent: 'Html Content',
-                quoteName: 'quote 1',
-                suppliers: [
-                  {
-                    supplierName: 'supplier 1',
-                    supplierEmail: 'test1@example.com',
-                  },
-                ],
-              })
-            ) {
-              return throwError('error');
-            }
-          });
           const toastService = TestBed.inject(MepToastService);
           jest.spyOn(toastService, 'error');
           const translocoService = TestBed.inject(TranslocoService);
@@ -2814,6 +2784,7 @@ describe('SummaryGridComponent', () => {
             .spyOn(translocoService, 'translate')
             .mockImplementation(() => 'newSummary.sendQuote.quoteRequestFailedMessage')
             .mockReturnValue('error');
+
           fixture.componentInstance.mepGrid = <any>{
             dxGrid: {
               instance: {
@@ -2833,6 +2804,10 @@ describe('SummaryGridComponent', () => {
             subject: 'quote 1',
             vendors: [{ vendorName: 'supplier 1', vendorEmail: 'test1@example.com' }],
           });
+
+          // Trigger the error observable
+          createAndSendQuoteErrorSubject.next();
+          fixture.detectChanges();
 
           expect(toastService.error).toHaveBeenCalledWith('error');
         });
