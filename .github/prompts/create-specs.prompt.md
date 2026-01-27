@@ -167,6 +167,13 @@ Important: The workflow MUST produce exactly one Spec file placed in the reposit
 - Uses `specs-writer` for standard Spec template
 - Filename: `SPEC-{JIRA_KEY}-Plan.md`
 
+## Validation Gates (Swagger-required)
+
+- Technical Context must declare `Backend services required: Yes/No` near the top and, when **Yes**, must include real Swagger/OpenAPI URLs and evidence in the Backend Service Dependencies section; missing Swagger evidence is a validation failure and should be flagged as a blocker.
+- Specs must echo the same declaration (`Backend services required: Yes/No`) and, when **Yes**, reference the Swagger URLs inside the Backend Service Dependencies section.
+- When `Backend services required: No`, state this explicitly in both Technical Context and Spec and note that no backend section is needed beyond the declaration.
+- Angular Reviewer should fail validation if the declaration or Swagger references are absent when backend work exists.
+
 ## Workspace Policy References
 
 - See `.github/instructions/nx.instructions.md` for Nx layering and naming conventions

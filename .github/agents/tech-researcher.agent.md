@@ -35,12 +35,13 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Identify affected projects, libraries, and teams based on tags and components.
 
 3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
-   - Use `.github/agents/backend-service-discovery.agent.md` agent
-   - Invoke via `runSubagent()` with "Backend Service Discovery" description
+   - Record the decision `Backend services required: Yes|No` near the top of the Technical Context before continuing downstream steps.
+   - If **Yes**: invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()` with "Backend Service Discovery" description, pull real Swagger/OpenAPI evidence, and capture spec URLs.
+   - If **No**: explicitly state "No backend services involved" and skip service discovery.
    - For Epic features: Include variant-specific customization per agent Integration section
    - For Spike tasks: Include variant-specific customization per agent Integration section
    - Embed complete "Backend Service Dependencies" section in Technical Context
-   - On unavailability: Document limitation and flag for manual API review
+   - On unavailability or Swagger access failure: document the limitation as a blocker and flag for manual API review (do **not** fabricate endpoints or schemas)
    - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
 4. Impact Analysis:
@@ -72,6 +73,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 ## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
+  - Backend services required: Yes/No (must be called out prominently near the top of the document)
   - Impacted Components (exact file paths)
   - Proposed Changes (per component)
   - New Components (with purpose + path)
@@ -113,6 +115,7 @@ See `.github/agents/_shared/validation-gate.template.md` for detailed validation
 Before outputting Technical Context, confirm:
 
 ✅ **If feature requires backend services** (reads/writes data, modifies DTOs, changes schemas):
+- `Backend services required: Yes` is declared near the top of the Technical Context
 - "Backend Service Dependencies" section exists in Technical Context
 - Section contains real Swagger data (actual field names, types, endpoints from spec)
 - No templated/assumed data (e.g., `{field}: {type}` or placeholder syntax)
@@ -121,7 +124,7 @@ Before outputting Technical Context, confirm:
 
 ✅ **If feature does NOT require backend services** (UI-only, routing, styling, refactoring):
 - No backend validation required
-- Explicitly document: "No backend services involved"
+- Explicitly document: `Backend services required: No` and "No backend services involved"
 
 ### Validation Failures (ABORT if any occur)
 
@@ -129,6 +132,7 @@ Before outputting Technical Context, confirm:
 ❌ Section contains templated/assumed data instead of real Swagger output
 ❌ Endpoint paths or schemas appear fabricated (no Swagger reference)
 ❌ Swagger fetch failed but NOT documented as blocker
+❌ Missing `Backend services required: Yes/No` declaration
 
 **On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
 
