@@ -83,19 +83,19 @@ export class CostAllocationWbsGridColumnDefinition {
   }
 
   private getContainsTakeoffsColumn(): MEPColumnOptions {
-    const column = createColumnOptions({
+    return createColumnOptions({
       dataField: 'containsTakeoffs',
       caption: 'Contains Takeoffs',
+      dataType: 'string',
       allowEditing: false,
       alignment: 'center',
       allowFiltering: false,
       allowSorting: false,
       width: 150,
-      customizeText: (cellInfo: any) => {
-        return cellInfo.value ? '✓' : '';
-      }
+      calculateCellValue: (rowData: any) => {
+        return rowData.containsTakeoffs === true ? '✓' : '';
+      },
+      cssClass: 'contains-takeoffs-column'
     });
-
-    return column;
   }
 }
