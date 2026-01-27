@@ -1,6 +1,5 @@
 {
-  "schedules": {
-    "title": "Zeitpläne",
-    "description": "Zeitpläne verwalten und organisieren"
+  "effects": {
+    "loadSchedulesFailed": "Failed to load the schedules, please try again"
   }
 }

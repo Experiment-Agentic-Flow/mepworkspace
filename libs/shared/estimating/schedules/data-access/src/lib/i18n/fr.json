@@ -1,56 +1,5 @@
 {
-  "scheduleReader": {
-    "description": "Description",
-    "processSchedulesButton": "Créer des désignations",
-    "cancel": "Annuler",
-    "createDesignationsFromListTitle": "Créer des désignations à partir de calendriers",
-    "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en évidence les nomenclatures à utiliser pour la création des désignations.",
-    "selectDrawingMessage": "Aucun dessin sélectionné",
-    "selectDrawingDescription": "Sélectionnez un dessin avec des tableaux pour compter automatiquement les éléments à partir de",
-    "listPreview": "Aperçu de la liste",
-    "getAiDesignationsSuccess": "Les entrées du calendrier ont été correctement reconnues.",
-    "getAiDesignationsNoResultsFound": "Aucun résultat n'a été renvoyé, veuillez essayer de définir une zone différente",
-    "getAiDesignationsFailed": "Un problème est survenu lors de la tentative de création des désignations, veuillez réessayer",
-    "page": "page",
-    "schedule": "Calendrier",
-    "search": "Recherche"
-  },
-  "scheduleCategories": {
-    "Communications": "Communications",
-    "ConduitsAndRaceways": "Conduits et chemins de roulement",
-    "ControlsAndSensors": "Commandes et capteurs",
-    "Dampers": "Amortisseurs",
-    "Ductwork": "Conduits",
-    "ExpansionTanks": "Vases d'expansion",
-    "FansAndBlowers": "Ventilateurs et soufflantes",
-    "Filters": "Filtres",
-    "FireAlarm": "Alarme incendie",
-    "FireProtectionSystems": "Systèmes de protection incendie",
-    "Fittings": "Raccords",
-    "GrillesAndDiffusers": "Grilles et Diffuseurs",
-    "HeatExchangers": "Échangeurs de chaleur",
-    "HvacSystems": "Systèmes CVC",
-    "Insulation": "Isolation",
-    "ScheduleLightingFixtures": "Luminaires",
-    "MechanicalEquipment": "Équipement mécanique",
-    "Meters": "Mètres",
-    "MotorizedAndHVACEquipment": "Équipements motorisés et CVC",
-    "MotorsAndControls": "Moteurs et commandes",
-    "OutletsAndReceptacles": "Prises et prises",
-    "PipingSystems": "Systèmes de tuyauterie",
-    "PlumbingFixtures": "Appareils de plomberie",
-    "PowerDistributionEquipment": "Équipement de distribution d'énergie",
-    "Pumps": "Pompes",
-    "Security": "Sécurité",
-    "SwitchesAndSensors": "Commutateurs et capteurs",
-    "TanksAndStorage": "Réservoirs et stockage",
-    "TerminalUnits": "Unités terminales",
-    "TrapsAndDrains": "Siphons et drains",
-    "Valves": "Vannes",
-    "VentsAndLouvers": "Aérations et persiennes"
-  },
-  "previewPanel": {
-    "category": "Catégorie",
-    "selectCategory": "Sélectionnez une catégorie"
+  "effects": {
+    "loadSchedulesFailed": "Impossible de charger les plannings, veuillez réessayer"
   }
 }

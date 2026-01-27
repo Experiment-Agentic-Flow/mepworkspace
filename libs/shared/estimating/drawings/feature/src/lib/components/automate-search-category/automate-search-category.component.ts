@@ -257,7 +257,9 @@ export class AutomateSearchCategoryComponent {
       this.loadSchedules();
       if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
         this.toastService.error(
-          this.translocoService.translate('assemblies.designationsAutoCreate.createDesignationsFailed')
+          this.translocoService.translate(
+          `${featureScopeName}.schedules.saveSchedulesFailed`
+        ),
         )
       }
     }
