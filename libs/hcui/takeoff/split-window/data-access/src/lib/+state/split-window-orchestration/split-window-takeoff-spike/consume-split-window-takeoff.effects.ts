@@ -33,7 +33,7 @@ export class ConsumeSplitWindowTakeoffEffects {
       mergeMap((action) => {
         return [
           AnnotationCommands.reloadAnnotationGroups(),
-          DrawingCommands.applyScaleChange({
+          DrawingCommands.syncScaleChange({
             drawingId: action.drawingId,
             newScale: action.newScale,
           }),

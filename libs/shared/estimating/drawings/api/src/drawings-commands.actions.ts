@@ -7,6 +7,11 @@ export const applyScaleChange = createAction(
   props<{ drawingId: string; newScale: Scale }>()
 );
 
+export const syncScaleChange = createAction(
+  '[Drawings] Sync Scale Change',
+  props<{ drawingId: string; newScale: Scale }>()
+);
+
 export const revertScaleChange = createAction('[Drawings API] Revert Scale Change', props<{ drawingId: any }>());
 
 export const selectDrawing = createAction('[Drawings API] Select Drawing', props<{ drawingId: string }>());
@@ -20,6 +25,7 @@ export const DrawingCommands = {
   applyScaleChange,
   revertScaleChange,
   selectDrawing,
+  syncScaleChange
 };
 
 const allDrawingsCommands = union(DrawingCommands);
