@@ -51,12 +51,6 @@ import { ErrorHandlingInterceptorService } from './module-services/error-handlin
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import {
-  ASSEMBLY_FEATURE_KEY,
-  assemblyReducer,
-  initialAssemblyState,
-  AssemblyEffects
-} from '@hcworkspace/fabui/shared/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -73,10 +67,9 @@ import {
     RouterModule.forRoot(appRoutes),
     StoreModule.forRoot(reducers, { metaReducers }),
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
-    StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
     FabuiDataAccessModule,
     FabuiProjectsDataAccessModule,
-    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, ProjectsEffects, AssemblyEffects]),
+    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, ProjectsEffects]),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule,

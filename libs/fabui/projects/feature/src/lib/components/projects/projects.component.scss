@@ -18,7 +18,7 @@ $transition-easing: ease;
 
 // Page Container
 .page-container {
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: #f9fafb;
   padding: 0; // Remove default padding - moved to child containers
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
@@ -30,7 +30,7 @@ $transition-easing: ease;
   position: sticky; // Use sticky, NOT fixed
   top: 0; // Stick to top of scroll container
   z-index: 5; // Lower than side nav (10) so nav shadow shows above
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: #f9fafb;
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0; // No margins to ensure full-width
   // NO box-shadow by default (per design requirements)
@@ -41,9 +41,6 @@ $transition-easing: ease;
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
   // NO padding-top needed - sticky doesn't take up layout space
-  // Create a stacking context below the header to prevent card buttons from appearing above header on scroll
-  position: relative;
-  z-index: 1; // Lower than fixed-header-container (z-index: 5)
 }
 
 // Page Header Styles - Matches page-layout-standards.mdc
@@ -59,13 +56,13 @@ $transition-easing: ease;
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #171c1e);
+      color: var(--modus-wc-color-gray-10, #171c1e);
       margin: 0 0 0.25rem 0;
     }
 
     .subtitle {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-gray-6, #6a6e79);
       margin: 0;
     }
 
@@ -120,579 +117,11 @@ $transition-easing: ease;
 // Modal body content
 .modal-body-content {
   padding: 0; // Remove all padding, tabs handle their own spacing
-  background-color: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
 }
 
 // Form field spacing
 .form-field-spaced {
   margin-top: 1rem;
-}
-
-// Stats Cards Section
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); // Always 3 columns
-  gap: 1rem;
-  margin-bottom: 1rem; // Reduced from 2rem for fixed header
-  width: 100%; // Ensure stats grid fills container
-  box-sizing: border-box; // Include any borders in width
-}
-
-.stat-card-wrapper {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem; // 8px
-  box-shadow: var(--fab-shadow-sm);
-  padding: 0.75rem;
-  transition: box-shadow 0.2s ease;
-
-  &:hover {
-    box-shadow: var(--fab-shadow-md);
-  }
-}
-
-.stat-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.375rem; // 6px
-  flex-shrink: 0;
-
-  i,
-  i.modus-icons {
-    font-size: 1.5rem;
-    color: inherit; // Ensure icon inherits parent color
-  }
-
-  &.active {
-    background-color: var(--modus-wc-color-primary-pale, #dcedf9);
-    color: var(--modus-wc-color-primary, #0063a3);
-
-    i,
-    i.modus-icons {
-      color: var(--modus-wc-color-primary, #0063a3) !important; // Explicit icon color with !important
-    }
-  }
-
-  &.assemblies {
-    background-color: var(--modus-wc-color-warning-pale, #fff5e4);
-    color: var(--modus-wc-color-warning, #fbad26);
-
-    i,
-    i.modus-icons {
-      color: var(--modus-wc-color-warning, #fbad26) !important; // Explicit icon color with !important
-    }
-  }
-
-  &.completion {
-    background-color: var(--modus-wc-color-success-pale, #e0eccf);
-    color: var(--modus-wc-color-success, #1e8a44);
-
-    i,
-    i.modus-icons {
-      color: var(--modus-wc-color-success, #1e8a44) !important; // Explicit icon color with !important
-    }
-  }
-}
-
-// Dark mode overrides for stat icons - placed outside component scope to ensure they apply
-::ng-deep {
-  [data-theme='modus-modern-dark'],
-  [data-theme='modus-classic-dark'] {
-    .stat-icon.assemblies {
-      background-color: rgba(251, 173, 38, 0.15) !important; // Darker warning background (15% opacity)
-
-      i,
-      i.modus-icons {
-        color: rgba(251, 173, 38, 0.8) !important; // Slightly muted warning color
-      }
-    }
-
-    .stat-icon.completion {
-      background-color: rgba(30, 138, 68, 0.15) !important; // Darker success background (15% opacity)
-
-      i,
-      i.modus-icons {
-        color: rgba(30, 138, 68, 0.9) !important; // Slightly muted success color
-      }
-    }
-  }
-}
-
-.stat-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--modus-wc-color-base-content, #0e416c);
-  line-height: 1;
-  margin: 0;
-}
-
-.stat-label {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  line-height: 1;
-  margin: 0;
-}
-
-.stat-subtext {
-  font-size: 0.625rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  margin: 0;
-  line-height: 1;
-}
-
-// Filter Toolbar
-.filter-toolbar {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem;
-  margin-bottom: 1rem; // Reduced from 1.5rem for fixed header
-  box-shadow: var(--fab-shadow-sm);
-  overflow: visible;
-  width: 100%; // Ensure toolbar fills container
-  box-sizing: border-box; // Include borders in width
-
-  .filter-toolbar-main {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    flex-wrap: wrap;
-  }
-
-  // View toggle group
-  .view-toggle-group {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-
-    modus-wc-button {
-      ::ng-deep {
-        button {
-          height: 2.5rem !important; // 40px
-          min-height: 2.5rem !important;
-          width: 2.5rem !important;
-          min-width: 2.5rem !important;
-          padding: 0 !important;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          // Ensure icons are theme-aware
-          i.modus-icons {
-            color: inherit;
-          }
-        }
-      }
-    }
-  }
-
-  // Dark mode overrides for view toggle buttons
-  ::ng-deep {
-    [data-theme='modus-modern-dark'],
-    [data-theme='modus-classic-dark'] {
-      .view-toggle-group {
-        modus-wc-button {
-          // Use CSS custom properties to override Modus WC button colors
-          --modus-wc-button-color: var(--modus-wc-color-base-content, #cbcdd6);
-          --modus-wc-button-border-color: var(--modus-wc-color-base-300, #464b52);
-          --modus-wc-button-background-color: transparent;
-          --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #cbcdd6);
-
-          // Selected button (fill variant)
-          &[variant='fill'] {
-            --modus-wc-button-background-color: var(--modus-wc-color-base-200, #353a40);
-            --modus-wc-button-color: var(--modus-wc-color-base-content, #cbcdd6);
-            --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #cbcdd6);
-          }
-
-          // Unselected button (outlined variant)
-          &[variant='outlined'] {
-            --modus-wc-button-background-color: transparent;
-            --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #90939f);
-            --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #90939f);
-            --modus-wc-button-border-color: var(--modus-wc-color-base-300, #464b52);
-
-            &:hover {
-              --modus-wc-button-background-color: var(--modus-wc-color-base-200, #353a40);
-              --modus-wc-button-color: var(--modus-wc-color-base-content, #cbcdd6);
-              --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #cbcdd6);
-            }
-          }
-
-          // Direct button element styling as fallback
-          button {
-            color: var(--modus-wc-color-base-content, #cbcdd6) !important;
-            border-color: var(--modus-wc-color-base-300, #464b52) !important;
-
-            i.modus-icons {
-              color: var(--modus-wc-color-base-content, #cbcdd6) !important;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Search input wrapper
-  .search-input-wrapper {
-    position: relative;
-    flex: 1;
-    min-width: 200px;
-    max-width: 320px;
-    display: flex;
-    align-items: center;
-    height: $input-height; // Set wrapper height to match
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: $icon-size-medium; // 20px - match other icons
-      color: var(--modus-wc-color-gray-6, #6a6e79);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    modus-wc-text-input {
-      width: 100%;
-      height: $input-height; // Force component height
-      display: flex;
-      align-items: center;
-
-      ::ng-deep {
-        // Remove all wrapper borders and force exact dimensions
-        * {
-          box-sizing: border-box !important;
-        }
-
-        label.modus-wc-text-input,
-        label.modus-wc-input-bordered,
-        .modus-text-input,
-        .input-container {
-          height: $input-height !important;
-          min-height: $input-height !important;
-          max-height: $input-height !important;
-          border: none !important;
-          box-shadow: none !important;
-          outline: none !important;
-          padding: 0 !important;
-          margin: 0 !important;
-          display: flex !important;
-          align-items: center !important;
-          background: transparent !important;
-          gap: 0 !important;
-        }
-
-        // Target the actual input element - ONLY element with border
-        input {
-          height: $input-height !important;
-          min-height: $input-height !important;
-          max-height: $input-height !important;
-          padding: 0 0.75rem 0 2.5rem !important; // Simplified padding, room for icon
-          font-size: $input-font-size !important;
-          font-weight: 400;
-          border: 1px solid var(--modus-wc-color-base-300, #a3a6b1) !important;
-          border-radius: $input-border-radius !important;
-          line-height: $input-height !important; // Match line-height to height for vertical centering
-          box-sizing: border-box !important;
-          background: var(--modus-wc-color-base-100, #fff) !important;
-          flex: 1 !important;
-          margin: 0 !important;
-
-          &::placeholder {
-            color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-            font-weight: 400;
-            line-height: $input-height;
-          }
-
-          &:hover {
-            border-color: var(--modus-wc-color-primary, #0063a3) !important;
-            background-color: var(--modus-wc-color-base-page, #f9fafb) !important;
-          }
-
-          &:focus {
-            outline: none !important;
-            border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
-            box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2) !important;
-          }
-        }
-      }
-    }
-  }
-
-  // Checkbox styling
-  .checkbox-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
-    cursor: pointer;
-    transition: background-color 0.2s;
-    height: 2.5rem; // 40px - Match button height
-    margin: 0; // Remove default margin
-
-    &:hover {
-      background: var(--modus-wc-color-gray-0, #e0e1e9);
-    }
-
-    input[type='checkbox'] {
-      width: 1rem;
-      height: 1rem;
-      cursor: pointer;
-      border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
-      border-radius: 0.25rem; // Keep 0.25rem for checkboxes (per Modus spec)
-      transition: all 0.2s;
-      flex-shrink: 0;
-      margin: 0; // Remove default margin
-
-      &:checked {
-        accent-color: var(--modus-wc-color-trimble-blue, #0063a3);
-      }
-
-      &:focus {
-        outline: none;
-        border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-        box-shadow: 0 0 0 3px rgba(0, 99, 163, 0.1);
-      }
-    }
-
-    .checkbox-label {
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content, #464b52);
-      font-weight: 500;
-      user-select: none;
-      line-height: 1; // Prevent extra line height
-    }
-  }
-
-  // Custom dropdown wrapper for filters (single-select, no checkboxes)
-  .custom-dropdown {
-    position: relative;
-    display: inline-block;
-
-    // Input-style dropdown trigger button
-    .filter-dropdown-trigger {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      width: 100%;
-      min-width: $filter-select-min-width;
-      height: $input-height;
-      padding: $input-padding-vertical 0.75rem;
-      border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
-      border-radius: $input-border-radius;
-      font-size: $input-font-size;
-      color: var(--modus-wc-color-base-content, #353a40);
-      background: var(--modus-wc-color-base-100, #fff);
-      cursor: pointer;
-      transition: all $transition-speed $transition-easing;
-      font-weight: 500;
-      text-align: left;
-      outline: none;
-
-      .trigger-icon {
-        font-size: $icon-size-medium;
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        flex-shrink: 0;
-      }
-
-      .trigger-label {
-        flex: 1;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .expand-icon {
-        font-size: $icon-size-medium;
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        flex-shrink: 0;
-        transition: transform $transition-speed $transition-easing;
-      }
-
-      &:hover {
-        border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-        background-color: #f9fafb;
-      }
-
-      &:focus {
-        outline: none;
-        border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-        box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
-      }
-    }
-
-    .dropdown-menu {
-      display: block !important; // Override global dropdown-menu styles
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      min-width: 200px;
-      max-width: 280px;
-      background: var(--modus-wc-color-base-100, #fff);
-      border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-      border-radius: 0.375rem;
-      box-shadow:
-        0 4px 6px -1px rgba(0, 0, 0, 0.1),
-        0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      z-index: 1000;
-      padding: 0.25rem 0;
-      animation: slideDown 0.15s ease;
-
-      .dropdown-item {
-        padding: 0.5rem 1rem;
-        font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #464b52);
-        cursor: pointer;
-        transition: background-color 0.15s ease;
-        white-space: nowrap;
-
-        &:hover {
-          background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-          color: var(--modus-wc-color-base-content, #353a40);
-        }
-
-        &:active {
-          background-color: var(--modus-wc-color-gray-1, #cbcdd6);
-        }
-
-        &.selected {
-          background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-          color: var(--modus-wc-color-trimble-blue, #0063a3);
-          font-weight: 600;
-        }
-      }
-    }
-  }
-
-  // Keep filter-select-wrapper for backward compatibility (if needed elsewhere)
-  .filter-select-wrapper {
-    position: relative;
-    display: inline-block;
-    min-width: $filter-select-min-width;
-
-    .select-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: $icon-size-medium;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .filter-select {
-      width: 100%;
-      height: $input-height;
-      padding: $input-padding-vertical $select-arrow-padding $input-padding-vertical $select-icon-padding;
-      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
-      border-radius: $input-border-radius;
-      font-size: $input-font-size;
-      color: var(--modus-wc-color-base-content, #353a40);
-      background: var(--modus-wc-color-base-100, #fff);
-      cursor: pointer;
-      transition: all $transition-speed $transition-easing;
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236a6e7b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.75rem center;
-      background-size: 20px;
-      box-sizing: border-box;
-      font-weight: 500;
-
-      &:hover {
-        border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-        background-color: #f9fafb;
-      }
-
-      &:focus {
-        outline: none;
-        border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-        box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
-      }
-
-      &:disabled {
-        background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbcdd6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        cursor: not-allowed;
-        opacity: 0.6;
-      }
-    }
-  }
-
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  // Hide Completed Toggle
-  .hide-completed-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    ::ng-deep modus-wc-checkbox {
-      display: flex !important;
-      align-items: center !important;
-      gap: 0.5rem;
-
-      .modus-checkbox-container {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-
-      label {
-        display: flex;
-        align-items: center;
-        line-height: 1;
-        font-size: 0.875rem;
-        font-weight: 500;
-        margin: 0;
-        padding: 0;
-        margin-left: 0;
-      }
-    }
-  }
-
-  // Project count
-  .count-text {
-    margin-left: auto;
-    font-weight: 500;
-    color: var(--modus-wc-color-base-content-secondary, #585c65);
-    font-size: 0.875rem;
-    white-space: nowrap;
-  }
 }
 
 .loading-container {
@@ -720,543 +149,6 @@ $transition-easing: ease;
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
-}
-
-.project-card {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  min-height: 100px; // Back to original
-  padding: 0;
-  overflow: hidden;
-
-  // Keep color bar - vertical bar on left in list view
-  .project-color-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%; // Full height for list view
-    z-index: 1;
-  }
-
-  // Keep thumbnail but make it smaller
-  .project-thumbnail {
-    width: 120px; // Back to original
-    min-width: 120px;
-    height: auto;
-    align-self: stretch;
-    flex-shrink: 0;
-    border-radius: 0;
-
-    .thumbnail-image {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .placeholder-pattern {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .project-number-badge {
-      position: absolute;
-      top: 0.5rem;
-      left: 0.5rem;
-      z-index: 2;
-    }
-  }
-
-  .project-card-content {
-    flex: 1;
-    padding: 1rem 1.25rem; // Back to original
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem; // Back to original
-
-    .card-header {
-      margin-bottom: 0;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem; // Back to original
-
-      .project-name {
-        font-size: 1.125rem; // Back to original
-        line-height: 1.3; // Back to original
-        font-weight: 600;
-        margin: 0;
-        -webkit-line-clamp: 1; // Single line
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      // Badges shown next to name
-      .project-badges,
-      .list-view-badges {
-        flex-shrink: 0;
-        display: flex;
-        gap: 0.5rem;
-
-        .custom-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 0.25rem 0.625rem;
-          font-size: 0.75rem;
-          font-weight: 600;
-          border-radius: 0.25rem;
-          line-height: 1;
-          white-space: nowrap;
-        }
-
-        .status-badge {
-          border: none;
-        }
-
-        .priority-badge {
-          background-color: transparent;
-          border: 1.5px solid;
-        }
-      }
-    }
-
-    // Show description in list view
-    .project-description {
-      display: block !important;
-      font-size: 0.875rem;
-      line-height: 1.4;
-      color: var(--modus-wc-color-base-content-secondary, #90939e);
-      margin: 0;
-      -webkit-line-clamp: 2;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    // 2-Column Layout Wrapper
-    .list-view-columns {
-      display: flex;
-      flex-direction: row;
-      gap: 2rem;
-      align-items: flex-start;
-
-      .list-left-column {
-        flex: 1;
-        min-width: 0;
-
-        .project-details {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 0.75rem 1.5rem;
-          padding: 0;
-          background: transparent;
-
-          .detail-row {
-            font-size: 0.875rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-
-            .detail-icon {
-              font-size: 1rem;
-              color: var(--modus-wc-color-gray-6, #6a6e79);
-              flex-shrink: 0;
-            }
-
-            .detail-label {
-              font-weight: 500;
-              flex-shrink: 0;
-            }
-
-            .detail-value {
-              color: var(--modus-wc-color-base-content-secondary, #585c65);
-              overflow: hidden;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-            }
-          }
-        }
-      }
-
-      .list-right-column {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        align-items: flex-end;
-        flex-shrink: 0;
-
-        .list-view-tags {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.375rem;
-          justify-content: flex-end;
-          max-width: 300px;
-
-          .custom-tag-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.25rem 0.625rem;
-            font-size: 0.75rem;
-            font-weight: 500;
-            background-color: var(--modus-wc-color-base-200, #e0e1e9);
-            color: var(--modus-wc-color-base-content, #464b52);
-            border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-            border-radius: 1rem; // Pill shape (fully rounded)
-            line-height: 1;
-            white-space: nowrap;
-            transition: all 0.2s ease;
-
-            &:hover {
-              background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-              color: var(--modus-wc-color-trimble-blue, #0063a3);
-              border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-            }
-          }
-        }
-      }
-    }
-
-    // Hide original sections (they're duplicated in list-view-columns)
-    > .project-details,
-    > .project-tags,
-    > .progress-section,
-    > .delivery-badge {
-      // These will be shown for grid view, hidden by the @if in HTML
-    }
-  }
-}
-
-.project-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem; // 8px
-  box-shadow: var(--fab-shadow-card);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--fab-shadow-card-hover);
-
-    .project-thumbnail {
-      &::before {
-        opacity: 0;
-      }
-
-      .thumbnail-image {
-        filter: saturate(1);
-      }
-    }
-  }
-}
-
-.project-color-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  z-index: 3; // Above the white overlay (z-index: 1)
-}
-
-.project-thumbnail {
-  width: 100%;
-  height: 5rem; // 80px
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: 0.5rem;
-  position: relative;
-  overflow: hidden;
-
-  // White overlay for lightening effect
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.18));
-    z-index: 1;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-  }
-
-  .thumbnail-image {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 0;
-    filter: saturate(0.85);
-    transition: filter 0.3s ease;
-  }
-
-  .project-number-badge {
-    position: absolute;
-    top: 0.5rem;
-    left: 0.5rem;
-    z-index: 2;
-    font-weight: 600;
-    font-size: 0.75rem;
-    color: white;
-    padding: 0.25rem 0.625rem;
-    border-radius: 0.25rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-    line-height: 1.4;
-  }
-
-  .placeholder-pattern {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-}
-
-.project-id {
-  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.95));
-  padding: 0.375rem 0.75rem;
-  border-radius: 0.25rem; // 4px
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content, #0e416c);
-  box-shadow: var(--fab-shadow-sm);
-  position: relative;
-  z-index: 1;
-}
-
-.project-card-content {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  flex: 1;
-  min-height: 0; // Allow flex items to shrink
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  background: transparent; // No background
-  padding: 0; // No padding
-  border: none; // No border
-}
-
-.card-title-section {
-  flex: 1;
-}
-
-.project-name {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0;
-  color: var(--modus-wc-color-base-content, #0e416c);
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.project-badges {
-  display: flex;
-  gap: 0.375rem;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-
-  .custom-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: 0.25rem;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  // Status badges - filled
-  .status-badge {
-    border: none;
-  }
-
-  // Priority badges - outlined
-  .priority-badge {
-    background-color: transparent;
-    border: 1.5px solid;
-  }
-}
-
-.project-description {
-  font-size: 0.8125rem;
-  color: var(--modus-wc-color-base-content-secondary, #90939e);
-  line-height: 1.4;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.project-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.75rem;
-  background-color: transparent;
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.25rem;
-}
-
-.detail-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--modus-wc-color-base-content, inherit); // Ensure text color is theme-aware
-}
-
-.detail-icon {
-  font-size: 1.125rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  flex-shrink: 0;
-}
-
-.detail-label {
-  font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-.detail-value {
-  color: var(--modus-wc-color-base-content, #464b52);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.project-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-top: 0.25rem;
-
-  .custom-tag-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    color: var(--modus-wc-color-base-content, #464b52);
-    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-    border-radius: 1rem; // Pill shape (fully rounded)
-    line-height: 1;
-    white-space: nowrap;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-      color: var(--modus-wc-color-trimble-blue, #0063a3);
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-    }
-  }
-}
-
-.progress-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  margin-top: auto; // Push to bottom of card
-
-  modus-wc-progress {
-    display: block;
-    width: 100%;
-  }
-}
-
-// Progress bar uses default Modus blue color
-
-.delivery-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  background-color: transparent;
-  border: 1px solid #1e8e5e;
-  border-radius: 0.25rem;
-  color: #1e8e5e;
-  font-size: 0.875rem;
-  font-weight: 500;
-  margin-top: auto;
-
-  .modus-icons {
-    font-size: 1.25rem;
-    flex-shrink: 0;
-  }
-
-  span {
-    line-height: 1.4;
-  }
-}
-
-.progress-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.progress-label {
-  font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  font-size: 0.75rem;
-}
-
-.progress-percentage {
-  font-weight: 700;
-  color: var(--modus-wc-color-base-content, #0e416c);
-  font-size: 0.875rem;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding-top: 0.625rem;
-  margin-top: auto;
-  background: transparent;
-  border: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.project-card:hover .card-footer {
-  opacity: 1;
 }
 
 .empty-state {
@@ -1450,25 +342,6 @@ $transition-easing: ease;
     display: block;
     box-sizing: border-box;
     margin: 0;
-
-    // Ensure textarea labels are theme-aware
-    ::ng-deep {
-      modus-wc-input-label,
-      label.modus-wc-input-label,
-      .modus-wc-input-label-host {
-        color: var(--modus-wc-color-base-content, #353a40) !important;
-      }
-
-      // Ensure textarea text is theme-aware
-      textarea {
-        color: var(--modus-wc-color-base-content, #353a40);
-        background-color: var(--modus-wc-color-base-100, #fff);
-
-        &::placeholder {
-          color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-        }
-      }
-    }
   }
 
   // Lighter gray background for disabled project number field
@@ -1480,17 +353,17 @@ $transition-easing: ease;
       .modus-text-input,
       .input-container,
       .modus-wc-input-container {
-        background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background
+        background-color: #f5f6f7 !important; // Lighter gray than standard disabled (#e0e1e9)
       }
 
       // Target the input element itself
       input,
       input[disabled] {
-        background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background
-        color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware text color
+        background-color: #f5f6f7 !important; // Lighter gray than standard disabled (#e0e1e9)
+        color: #353a40 !important; // Darker text color (Modus gray-9)
 
         &::placeholder {
-          color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware placeholder text
+          color: #353a40 !important; // Darker placeholder text
         }
       }
     }
@@ -1519,7 +392,6 @@ $transition-easing: ease;
         display: block !important;
         font-size: 0.875rem !important; // 14px - consistent label size
         font-weight: 600 !important; // Match other labels
-        color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware label color
       }
 
       // ✅ Only fix date input height (browser default is too tall)
@@ -1569,8 +441,8 @@ $transition-easing: ease;
         opacity: 1 !important;
         position: absolute !important;
         z-index: 1000 !important;
-        background: var(--modus-wc-color-base-100, #fff) !important;
-        border: 1px solid var(--modus-wc-color-base-300, #b7b9c3) !important;
+        background: white !important;
+        border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3) !important;
         border-radius: 0.375rem !important;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
         max-height: 300px !important;
@@ -1610,7 +482,7 @@ $transition-easing: ease;
   .field-label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #353a40);
+    color: var(--modus-wc-color-gray-9, #353a40);
     margin-bottom: 0.5rem;
     white-space: nowrap; // Prevent label wrapping
 
@@ -1624,23 +496,23 @@ $transition-easing: ease;
   // Custom input styling to match Modus Web Components
   .field-input {
     padding: 0.5rem 0.75rem; // Adjusted to match Modus medium size (38px height)
-    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+    border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
     border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius (was 0.25rem)
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-base-content, #353a40);
-    background-color: var(--modus-wc-color-base-100, #fff);
+    color: var(--modus-wc-color-gray-9, #353a40);
+    background-color: white;
     transition: all 0.2s ease;
     box-sizing: border-box;
     width: 100%;
     min-height: 38px; // Modus medium input height
 
     &::placeholder {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-gray-6, #6a6e79);
     }
 
     &:hover:not(:disabled) {
-      border-color: var(--modus-wc-color-base-300, #90939f);
+      border-color: var(--modus-wc-color-gray-4, #90939f);
     }
 
     &:focus {
@@ -1650,10 +522,10 @@ $transition-easing: ease;
     }
 
     &:disabled {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+      color: var(--modus-wc-color-gray-6, #6a6e79);
       cursor: not-allowed;
-      border-color: var(--modus-wc-color-base-300, #b7b9c3);
+      border-color: var(--modus-wc-color-gray-2, #b7b9c3);
     }
 
     &.field-textarea {
@@ -1666,12 +538,12 @@ $transition-easing: ease;
 
   .field-select {
     padding: 0.5rem 2.5rem 0.5rem 0.75rem; // Adjusted to match Modus
-    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+    border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
     border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius (was 0.25rem)
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-base-content, #353a40);
-    background-color: var(--modus-wc-color-base-100, #fff);
+    color: var(--modus-wc-color-gray-9, #353a40);
+    background-color: white;
     cursor: pointer;
     transition: all 0.2s ease;
     appearance: none;
@@ -1686,38 +558,32 @@ $transition-easing: ease;
     box-sizing: border-box;
 
     &:hover:not(:disabled) {
-      border-color: var(--modus-wc-color-base-300, #90939f);
+      border-color: var(--modus-wc-color-gray-4, #90939f);
     }
 
     &:focus {
       outline: none;
-      border-color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
       box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
     }
 
     &:disabled {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--modus-wc-color-gray-0, #e0e1e9);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbcdd6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-gray-6, #6a6e79);
       cursor: not-allowed;
-      border-color: var(--modus-wc-color-base-300, #b7b9c3);
+      border-color: var(--modus-wc-color-gray-2, #b7b9c3);
       opacity: 0.6;
-    }
-
-    // Style select options (limited browser support)
-    option {
-      color: var(--modus-wc-color-base-content, #353a40);
-      background-color: var(--modus-wc-color-base-100, #fff);
     }
   }
 
   .field-input-disabled {
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+    color: var(--modus-wc-color-gray-6, #6a6e79);
     cursor: not-allowed;
 
     &::placeholder {
-      color: var(--modus-wc-color-base-content-secondary, #90939f);
+      color: var(--modus-wc-color-gray-4, #90939f);
     }
   }
 }
@@ -1733,9 +599,9 @@ $transition-easing: ease;
 .photo-placeholder {
   width: 80px;
   height: 80px;
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
   border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
-  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  background-color: var(--modus-wc-color-gray-0, #e0e1e9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1750,17 +616,17 @@ $transition-easing: ease;
 }
 
 .photo-icon {
-  color: var(--modus-wc-color-base-content-secondary, #90939f);
+  color: var(--modus-wc-color-gray-4, #90939f);
   width: 32px;
   height: 32px;
 }
 
 .upload-button {
   padding: 0.5rem 1.25rem;
-  border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
   border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
-  background: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #353a40);
+  background: white;
+  color: var(--modus-wc-color-gray-9, #353a40);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -1768,8 +634,8 @@ $transition-easing: ease;
   min-height: 38px; // Match Modus button height
 
   &:hover {
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    border-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    background-color: var(--modus-wc-color-gray-0, #e0e1e9);
+    border-color: var(--modus-wc-color-gray-6, #6a6e79);
   }
 
   &:focus {
@@ -1826,8 +692,8 @@ $transition-easing: ease;
 // Modal Tabs - Modus Design
 .modal-tabs {
   display: flex;
-  border-bottom: 2px solid var(--modus-wc-color-base-300, #cbcdd6);
-  background: var(--modus-wc-color-base-100, #fff);
+  border-bottom: 2px solid var(--modus-wc-color-gray-1, #cbcdd6);
+  background: var(--modus-wc-color-white, #fff);
   padding: 0 1.5rem;
   margin-top: 0; // Remove top spacing
   gap: 0;
@@ -1845,7 +711,7 @@ $transition-easing: ease;
   background: transparent; // ✅ Ensure no background color
   border: none;
   border-bottom: 2px solid transparent;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -1855,7 +721,7 @@ $transition-easing: ease;
   outline: none;
 
   &:hover {
-    color: var(--modus-wc-color-base-content, #353a40);
+    color: var(--modus-wc-color-gray-9, #353a40);
     background: transparent; // ✅ No background on hover
   }
 
@@ -1895,19 +761,19 @@ $transition-easing: ease;
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--modus-wc-color-gray-9, #353a40);
   margin: 0 0 1.25rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border-bottom: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
 }
 
 // Integration Container - Visual grouping with gray border
 .integration-container {
-  border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+  border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
   border-radius: 0.375rem;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
-  background-color: var(--modus-wc-color-base-100, #fff);
+  background-color: var(--modus-wc-color-white, #fff);
 
   &:last-child {
     margin-bottom: 0;
@@ -1931,7 +797,7 @@ $transition-easing: ease;
   display: block;
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--modus-wc-color-gray-9, #353a40);
   margin-bottom: 0.5rem;
   line-height: 1.5;
 
@@ -1966,7 +832,7 @@ $transition-easing: ease;
   gap: 0.625rem;
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #464b52);
+  color: var(--modus-wc-color-gray-8, #464b52);
   line-height: 1.5;
 
   input[type='radio'] {
@@ -1986,15 +852,15 @@ $transition-easing: ease;
 
 // Empty State Box
 .empty-state-box {
-  border: 1px dashed var(--modus-wc-color-base-300, #a3a6b1);
+  border: 1px dashed var(--modus-wc-color-gray-3, #a3a6b1);
   border-radius: 0.375rem;
   padding: 2rem 1rem;
   text-align: center;
-  background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  background-color: var(--modus-wc-color-gray-light, #f1f1f6);
 }
 
 .empty-state-text {
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
   font-size: 0.9375rem;
   margin: 0;
 }
@@ -2003,7 +869,7 @@ $transition-easing: ease;
 .field-helper-text {
   margin-top: 0.5rem;
   font-size: 0.8125rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
   line-height: 1.5;
   margin-bottom: 0; // Override any inherited margins
 }
@@ -2015,7 +881,7 @@ $transition-easing: ease;
   gap: 0.625rem;
   cursor: pointer;
   font-size: 0.9375rem;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--modus-wc-color-gray-9, #353a40);
   font-weight: 500;
 }
 
@@ -2028,11 +894,11 @@ $transition-easing: ease;
 
 // Accordion Styles
 .accordion-section {
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
   border-radius: 0.375rem;
   margin-bottom: 1rem;
   overflow: hidden;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--modus-wc-color-white, #fff);
   transition: box-shadow 0.2s ease;
 
   &:hover {
@@ -2050,21 +916,21 @@ $transition-easing: ease;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.25rem;
-  background: var(--modus-wc-color-base-200, #f1f1f6);
+  background: var(--modus-wc-color-gray-light, #f1f1f6);
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: var(--modus-wc-color-base-200, #e0e1e9);
+    background: var(--modus-wc-color-gray-0, #e0e1e9);
   }
 
   &.open {
-    background: var(--modus-wc-color-base-200, #dcedf9);
-    border-bottom: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
+    background: var(--modus-wc-color-blue-pale, #dcedf9);
+    border-bottom: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
 
     .accordion-icon {
-      color: var(--modus-wc-color-base-content, #0e416c);
+      color: var(--modus-wc-color-blue-dark, #0e416c);
     }
   }
 }
@@ -2072,14 +938,14 @@ $transition-easing: ease;
 .accordion-title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--modus-wc-color-gray-9, #353a40);
   text-align: left;
 }
 
 .accordion-icon {
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content-secondary, #585c65);
+  color: var(--modus-wc-color-gray-7, #585c65);
   transition:
     transform 0.2s ease,
     color 0.2s ease;
@@ -2090,8 +956,7 @@ $transition-easing: ease;
 .accordion-content {
   padding: 1.5rem;
   animation: slideDown 0.3s ease;
-  background: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  background: var(--modus-wc-color-white, #fff);
 }
 
 // Advanced content scroll
@@ -2109,9 +974,6 @@ $transition-easing: ease;
   max-height: calc(75vh - 220px); // Reduced height for smaller modal
   overflow-y: auto;
   padding: 1.5rem;
-
-  background-color: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
 
   // ✅ Use standardized modal form alignment mixin
   @include modal-form-alignment;
@@ -2234,7 +1096,7 @@ $transition-easing: ease;
     h2 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #0e416c);
+      color: var(--modus-wc-color-blue-dark, #0e416c);
       margin: 0 0 0.25rem 0;
     }
 
@@ -2319,435 +1181,241 @@ $transition-easing: ease;
 
 // Skeleton Loader Styles
 .skeleton-card {
-  background: var(--modus-wc-color-base-100, #fff);
+  background: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   animation: pulse 1.5s ease-in-out infinite;
-  // ============================================================================
-  // Table View Styles (DevExtreme DataGrid)
-  // ============================================================================
-
-  .table-view-container {
-    background: var(--modus-wc-color-base-100, #fff);
-    border-radius: 0.375rem;
-    box-shadow: var(--fab-shadow-card);
-    padding: 0;
-    width: 100%;
-    overflow-x: auto; // Enable horizontal scrolling
-
-    // Style the DataGrid to match FAB UI theme
-    ::ng-deep {
-      .dx-datagrid {
-        border-radius: 0.375rem;
-        overflow: visible !important;
-        width: 100% !important;
-        min-width: 1000px; // Minimum width before horizontal scroll kicks in
-        border: none !important; // Remove outer border
-
-        // Remove vertical borders between columns
-        .dx-datagrid-headers,
-        .dx-datagrid-rowsview {
-          td {
-            border-left: none !important;
-            border-right: none !important;
-          }
-        }
-
-        // Remove top and side borders from headers - make sticky within scrollable area
-        .dx-datagrid-headers {
-          border-top: none !important;
-          border-left: none !important;
-          border-right: none !important;
-          background-color: var(--modus-wc-color-base-200, #e8eaed) !important; // Theme-aware background
-          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-          position: -webkit-sticky !important;
-          position: sticky !important;
-          top: 0 !important; // Stick to top of its scroll container (scrollable-content)
-          z-index: 1 !important; // Above table rows but below fixed header (z-index: 5)
-
-          .dx-datagrid-table {
-            border-top: none !important;
-            border-left: none !important;
-            border-right: none !important;
-          }
-
-          .dx-row {
-            border-left: none !important;
-            border-right: none !important;
-            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
-          }
-
-          .dx-datagrid-table .dx-row > td {
-            padding: 0.25rem 0.75rem;
-            font-weight: 600;
-            font-size: 0.8125rem;
-            color: var(--modus-wc-color-base-content, #464b52) !important; // Theme-aware header text color
-            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
-            border-bottom: none !important;
-            border-color: transparent !important;
-            position: relative; // For absolute positioning of indicators
-
-            .dx-datagrid-text-content {
-              background-color: transparent !important;
-              color: var(--modus-wc-color-base-content, #464b52) !important; // Ensure text content is theme-aware
-            }
-
-            // Ensure all text elements in header cells are theme-aware
-            * {
-              color: var(--modus-wc-color-base-content, #464b52) !important;
-            }
-
-            .dx-column-indicators {
-              height: 100% !important;
-              display: flex !important;
-              align-items: center !important;
-              padding-right: 0.25rem;
-
-              // Ensure sort indicators are visible in dark mode
-              .dx-sort {
-                color: var(--modus-wc-color-primary, #0063a3) !important;
-              }
-            }
-          }
-        }
-
-        // Row styling
-        .dx-datagrid-rowsview {
-          .dx-row {
-            border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-            cursor: pointer;
-            transition: background-color 0.15s ease;
-            background-color: var(--modus-wc-color-base-100, #fff) !important;
-
-            &:hover {
-              background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
-
-              td {
-                background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
-              }
-            }
-
-            td {
-              padding: 0.875rem 1rem;
-              font-size: 0.875rem;
-              color: var(--modus-wc-color-base-content, #464b52);
-              vertical-align: middle;
-              background-color: var(--modus-wc-color-base-100, #fff) !important;
-            }
-          }
-
-          // Remove alternating row colors
-          .dx-row-alt {
-            background-color: transparent;
-          }
-        }
-
-        // Pager styling
-        .dx-datagrid-pager {
-          padding: 0.75rem 1rem;
-          background-color: var(--modus-wc-color-base-100, #f5f6f8) !important;
-          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-
-          .dx-page-sizes {
-            .dx-selection {
-              background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-              color: white;
-            }
-          }
-
-          .dx-pages .dx-page {
-            &.dx-selection {
-              background-color: var(--modus-wc-color-trimble-blue, #0063a3);
-              color: white;
-            }
-          }
-        }
-
-        // Sorting icons
-        .dx-sort {
-          color: var(--modus-wc-color-trimble-blue, #0063a3);
-        }
-
-        // Border styling
-        .dx-datagrid-borders > .dx-datagrid-total-footer {
-          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-        }
-
-        // Ensure DataGrid container background is theme-aware
-        background-color: var(--modus-wc-color-base-100, #fff) !important;
-
-        // Ensure all cells have theme-aware backgrounds
-        .dx-datagrid-content {
-          background-color: var(--modus-wc-color-base-100, #fff) !important;
-        }
-      }
-    }
-  }
 
   .skeleton-thumbnail {
     width: 100%;
     height: 180px;
-    background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
   }
 
   .skeleton-content {
     padding: 1rem;
-    
+
     .skeleton-title {
       height: 20px;
-      background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
       background-size: 200% 100%;
       animation: shimmer 1.5s ease-in-out infinite;
       border-radius: 4px;
       margin-bottom: 0.75rem;
       width: 80%;
     }
-    
-    .table-tags {
+
+    .skeleton-text {
+      height: 14px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+
+      &.short {
+        width: 60%;
+      }
+    }
+
+    .skeleton-badges {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem;
-      background-color: transparent !important;
-      max-height: 3rem; // Force tags into max 2 rows (~1.5rem per row)
-      max-width: 220px; // Approximately 2 tags side by side before wrapping
-      align-content: flex-start;
-      
-      .custom-tag-badge {
-        display: inline-block;
-        padding: 0.25rem 0.5rem;
-        font-size: 0.7rem;
-        font-weight: 500;
-        background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
-        color: var(--modus-wc-color-base-content, #464b52);
-        border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-        border-radius: 1rem; // Pill shape (fully rounded)
-        line-height: 1.2;
-        white-space: nowrap;
-        transition: all 0.2s ease;
+      gap: 0.5rem;
+      margin-top: 1rem;
 
-        .skeleton-title {
-          height: 20px;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-          background-size: 200% 100%;
-          animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
-          margin-bottom: 0.75rem;
-          width: 80%;
-        }
-
-        .skeleton-text {
-          height: 14px;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-          background-size: 200% 100%;
-          animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
-          margin-bottom: 0.5rem;
-
-          &.short {
-            width: 60%;
-          }
-        }
-
-        .skeleton-badges {
-          display: flex;
-          gap: 0.5rem;
-          margin-top: 1rem;
-
-          .skeleton-badge {
-            height: 24px;
-            width: 60px;
-            background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s ease-in-out infinite;
-            border-radius: 12px;
-          }
-        }
-      }
-    }
-
-    @keyframes shimmer {
-      0% {
-        background-position: -200% 0;
-      }
-      100% {
-        background-position: 200% 0;
-      }
-    }
-
-    // Skeleton Stat Cards
-    .skeleton-stat-card {
-      background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-      animation: pulse 1.5s ease-in-out infinite;
-
-      .skeleton-stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 8px;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-        background-size: 200% 100%;
-        animation: shimmer 1.5s ease-in-out infinite;
-      }
-
-      .skeleton-stat-value {
-        height: 32px;
+      .skeleton-badge {
+        height: 24px;
         width: 60px;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
-        border-radius: 4px;
-        margin-bottom: 0.5rem;
+        border-radius: 12px;
       }
+    }
+  }
+}
 
-      .skeleton-stat-label {
-        height: 14px;
-        width: 100px;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Skeleton Stat Cards
+.skeleton-stat-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  animation: pulse 1.5s ease-in-out infinite;
+
+  .skeleton-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  .skeleton-stat-value {
+    height: 32px;
+    width: 60px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+
+  .skeleton-stat-label {
+    height: 14px;
+    width: 100px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+}
+
+// Loading More Indicator
+.loading-more-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 0;
+  margin: 1rem 0;
+
+  .loading-more-text {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 0.875rem;
+  }
+}
+
+// All Loaded Message
+.all-loaded-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 0;
+  margin: 1rem 0;
+  border-top: 1px solid #e0e0e0;
+
+  span {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
+// Skeleton List Card (for list view)
+.skeleton-list-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  min-height: 120px;
+
+  .skeleton-list-thumbnail {
+    width: 120px;
+    height: 100px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+
+  .skeleton-list-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+
+    .skeleton-list-title {
+      height: 20px;
+      width: 60%;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+
+    .skeleton-list-text {
+      height: 14px;
+      width: 80%;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+
+    .skeleton-list-badges {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+
+      .skeleton-badge {
+        height: 24px;
+        width: 60px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
-        border-radius: 4px;
+        border-radius: 12px;
       }
     }
+  }
+}
 
-    // Loading More Indicator
-    .loading-more-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      padding: 2rem 0;
-      margin: 1rem 0;
+// Skeleton Table (for table view)
+.skeleton-table {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: pulse 1.5s ease-in-out infinite;
 
-      .loading-more-text {
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        font-size: 0.875rem;
-      }
+  .skeleton-table-row {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
     }
 
-    // All Loaded Message
-    .all-loaded-message {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem 0;
-      margin: 1rem 0;
-      border-top: 1px solid #e0e0e0;
+    .skeleton-table-cell {
+      height: 16px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
 
-      span {
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        font-size: 0.875rem;
-        font-weight: 500;
-      }
-    }
-
-    // Skeleton List Card (for list view)
-    .skeleton-list-card {
-      background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-      animation: pulse 1.5s ease-in-out infinite;
-      display: flex;
-      gap: 1rem;
-      padding: 1rem;
-      min-height: 120px;
-
-      .skeleton-list-thumbnail {
-        width: 120px;
-        height: 100px;
+      &.small {
+        width: 60px;
         flex-shrink: 0;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-        background-size: 200% 100%;
-        animation: shimmer 1.5s ease-in-out infinite;
-        border-radius: 4px;
       }
 
-      .skeleton-list-content {
+      &.medium {
+        width: 150px;
+        flex-shrink: 0;
+      }
+
+      &.large {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        justify-content: center;
-
-        .skeleton-list-title {
-          height: 20px;
-          width: 60%;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-          background-size: 200% 100%;
-          animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
-        }
-
-        .skeleton-list-text {
-          height: 14px;
-          width: 80%;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-          background-size: 200% 100%;
-          animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
-        }
-
-        .skeleton-list-badges {
-          display: flex;
-          gap: 0.5rem;
-          margin-top: 0.5rem;
-
-          .skeleton-badge {
-            height: 24px;
-            width: 60px;
-            background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s ease-in-out infinite;
-            border-radius: 12px;
-          }
-        }
-      }
-    }
-
-    // Skeleton Table (for table view)
-    .skeleton-table {
-      background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-      animation: pulse 1.5s ease-in-out infinite;
-
-      .skeleton-table-row {
-        display: flex;
-        gap: 1rem;
-        padding: 1rem;
-        border-bottom: 1px solid var(--modus-wc-color-base-200, #f0f0f0);
-
-        &:last-child {
-          border-bottom: none;
-        }
-
-        .skeleton-table-cell {
-          height: 16px;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
-          background-size: 200% 100%;
-          animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
-
-          &.small {
-            width: 60px;
-            flex-shrink: 0;
-          }
-
-          &.medium {
-            width: 150px;
-            flex-shrink: 0;
-          }
-
-          &.large {
-            flex: 1;
-            min-width: 200px;
-          }
-        }
+        min-width: 200px;
       }
     }
   }

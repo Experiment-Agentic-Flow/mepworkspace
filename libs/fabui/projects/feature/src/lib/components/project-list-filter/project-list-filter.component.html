@@ -6,7 +6,7 @@
       <div class="view-toggle-group">
         <modus-wc-button
           [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
-          [color]="viewMode() === 'grid' ? 'primary' : 'tertiary'"
+          color="tertiary"
           size="md"
           ariaLabel="Grid view"
           (buttonClick)="onViewModeChange('grid')">
@@ -14,7 +14,7 @@
         </modus-wc-button>
         <modus-wc-button
           [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
-          [color]="viewMode() === 'list' ? 'primary' : 'tertiary'"
+          color="tertiary"
           size="md"
           ariaLabel="Compact list view"
           (buttonClick)="onViewModeChange('list')">
@@ -22,7 +22,7 @@
         </modus-wc-button>
         <modus-wc-button
           [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
-          [color]="viewMode() === 'table' ? 'primary' : 'tertiary'"
+          color="tertiary"
           size="md"
           ariaLabel="Table view"
           (buttonClick)="onViewModeChange('table')">

@@ -10,7 +10,6 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, startWith, take, takeUntil } from 'rxjs/operators';
 import { AppState, Storage } from './+state/app.reducer';
-import { DevExtremeThemeService } from './services/devextreme-theme.service';
 
 validateDevExtremeLicense();
 @Component({
@@ -34,8 +33,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private actions$: Actions,
     private router: Router,
-    private activatedRoute: ActivatedRoute,
-    private devExtremeThemeService: DevExtremeThemeService // Initialize DevExtreme theme service
+    private activatedRoute: ActivatedRoute
   ) {
     let isSidebarExpanded = false;
 
@@ -50,18 +48,16 @@ export class AppComponent implements OnInit, OnDestroy {
     const initialShowLayout =
       !this.router.url.includes('/login') &&
       !this.router.url.includes('/logout') &&
-      !this.router.url.includes('/externalRedirect') &&
-      !this.router.url.includes('/bom-detached');
+      !this.router.url.includes('/externalRedirect');
 
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
-        // Hide layout for login, logout, external redirect, and detached BOM routes
+        // Hide layout for login, logout, external redirect routes
         return !currentUrl.includes('/login') &&
               !currentUrl.includes('/logout') &&
-              !currentUrl.includes('/externalRedirect') &&
-              !currentUrl.includes('/bom-detached');
+              !currentUrl.includes('/externalRedirect');
       }),
       startWith(initialShowLayout)
     );

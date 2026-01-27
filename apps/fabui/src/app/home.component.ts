@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
-  selector: 'mep-home',
+  selector: 'fabui-home',
   standalone: true,
   imports: [CommonModule, TranslocoModule],
   templateUrl: './home.component.html',

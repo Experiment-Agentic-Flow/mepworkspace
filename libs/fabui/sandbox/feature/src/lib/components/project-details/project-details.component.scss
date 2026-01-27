@@ -5,23 +5,12 @@
 
 .project-details-container {
   display: flex;
-  height: calc(100vh - 56px); // Viewport height minus navbar (56px)
-  max-height: calc(100vh - 56px);
   background-color: #f9fafb; // Fixed light gray background (not theme-aware)
-  overflow: hidden;
-  position: relative;
 }
 
 // Content Container (controls visibility during loading)
 .content-container {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  height: 100%;
-  max-height: 100%;
-  position: relative;
-  align-items: stretch;
+  display: contents; // Pass through container, doesn't affect layout
   
   &.hidden {
     display: none; // Hide content during initial load
@@ -31,13 +20,8 @@
 // Content Wrapper (Left Column)
 .content-wrapper {
   flex: 1;
-  max-width: 100%; // Take full width now that sidebar is removed
+  max-width: calc(100% - 320px);
   min-width: 0; // Allow flex item to shrink below content size
-  min-height: 0;
-  overflow: hidden; // Constrain height for scrolling
-  display: flex;
-  flex-direction: column;
-  height: 100%;
 }
 
 // ============================================================
@@ -105,7 +89,8 @@
 // Fixed Header Container (Sticky Pattern from Memory)
 // ============================================================
 .fixed-header-container {
-  flex-shrink: 0; // Don't shrink, stay at top
+  position: sticky;
+  top: 0;
   z-index: 5; // Lower than side nav (10) so nav shadow shows above
   background-color: #f9fafb; // Fixed light gray background (not theme-aware)
   padding: 1.5rem 2rem 1rem 2rem;
@@ -149,40 +134,6 @@
     justify-content: center;
     color: var(--modus-wc-color-gray-9, #353a40);
     flex-shrink: 0; // Prevent button from shrinking
-    
-    i {
-      font-size: 1.5rem;
-      line-height: 1;
-    }
-    
-    &:hover {
-      background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-      color: var(--modus-wc-color-trimble-blue, #0063a3);
-    }
-    
-    &:active {
-      background-color: var(--modus-wc-color-gray-1, #cbcdd6);
-    }
-    
-    &:focus-visible {
-      outline: 2px solid var(--modus-wc-color-trimble-blue, #0063a3);
-      outline-offset: 2px;
-    }
-  }
-
-  .settings-button {
-    background: none;
-    border: none;
-    padding: 0.5rem;
-    margin: 0 0 0 1rem; // 16px left margin to be close to title
-    cursor: pointer;
-    border-radius: 0.25rem;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--modus-wc-color-gray-9, #353a40);
-    flex-shrink: 0;
     
     i {
       font-size: 1.5rem;
@@ -260,7 +211,11 @@
 // Filter Toolbar
 // ============================================================
 .filter-toolbar {
+  background: var(--modus-white, white);
+  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
+  border-radius: 0.5rem;
   margin-bottom: 1rem;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: visible;
   width: 100%;
   box-sizing: border-box;
@@ -271,10 +226,6 @@
     gap: 0.75rem;
     padding: 0.75rem 1rem;
     flex-wrap: wrap;
-    background: var(--modus-white, white);
-    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     
     // Selection actions in toolbar (appears on the right)
     .selection-actions {
@@ -478,12 +429,10 @@
 // ============================================================
 .scrollable-content {
   padding: 0 2rem 3rem 2rem;
-  flex: 1;
-  min-height: 0; // Critical for flex scrolling
+  
+  // Ensures proper scroll behavior
   overflow-y: auto;
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
 }
 
 // ============================================================
@@ -1084,7 +1033,10 @@
 // Settings Tab Content
 // ============================================================
 .settings-tab-content {
-  // No padding/background - the project-settings component handles its own styling
+  background: white;
+  border-radius: 0.5rem;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .settings-placeholder {
@@ -1191,7 +1143,125 @@
   }
 }
 
-// Sidebar removed from project details page
+// ============================================================
+// Right Sidebar (From Reference Design)
+// ============================================================
+.sidebar {
+  width: 20rem; // 320px
+  background: var(--modus-white, white);
+  border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+  padding: 1.5rem;
+  
+  .sidebar-content {
+    position: sticky;
+    top: 1.5rem;
+  }
+  
+  .sidebar-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #252a2e;
+    margin: 0 0 1.5rem 0;
+  }
+  
+  .project-info-box {
+    margin-bottom: 1.5rem;
+    
+    .project-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #252a2e;
+      margin: 0 0 0.75rem 0;
+      line-height: 1.4;
+    }
+    
+    .project-desc {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: #464b52;
+      margin: 0;
+    }
+  }
+  
+  .sidebar-divider {
+    height: 1px;
+    background: var(--modus-wc-color-gray-0, #e0e1e9);
+    margin: 1.5rem 0;
+  }
+  
+  .sidebar-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    
+    .sidebar-stat-card {
+      background: #f9fafb; // Fixed light gray background (not theme-aware)
+      border-radius: 0.375rem; // 6px
+      padding: 1rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background: var(--modus-wc-color-gray-0, #e0e1e9);
+      }
+      
+      .stat-label {
+        font-size: 0.625rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #6a6e79;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+      }
+      
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0063a3;
+      }
+    }
+  }
+  
+  .detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+    
+    .detail-icon {
+      font-size: 1.25rem;
+      color: #0063a3;
+      margin-top: 0.125rem;
+      flex-shrink: 0;
+    }
+    
+    .detail-info {
+      flex: 1;
+      
+      .detail-label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6a6e79;
+        margin-bottom: 0.25rem;
+      }
+      
+      .detail-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #252a2e;
+        
+        &.status {
+          text-transform: capitalize;
+        }
+      }
+    }
+  }
+}
 
 // ============================================================
 // Mobile Responsive
@@ -1475,17 +1545,17 @@
 .source-view-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1.5rem 0.375rem;
+  gap: 1rem;
+  padding: 1rem 1.5rem 0.5rem;
   border-bottom: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
-  min-height: 2.5rem;
+  min-height: 3.5rem; // Ensure bar is always visible even without breadcrumbs
   
   .view-toggle-group {
     display: flex;
-    gap: 0.375rem;
+    gap: 0.5rem;
     
     modus-wc-button {
-      min-width: 2rem;
+      min-width: 2.5rem;
     }
   }
   
@@ -1493,17 +1563,17 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.125rem 0.375rem;
+    padding: 0.25rem 0.5rem;
     background-color: var(--modus-wc-color-gray-0, #e0e1e9);
     border-radius: 0.25rem;
     
       .breadcrumb-item {
         background: none;
         border: none;
-        padding: 0.125rem 0.375rem;
-        font-size: 0.8125rem;
-        line-height: 1.2;
-        min-height: 1.5rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem; // 20px - matches icon height
+        min-height: 1.75rem; // 28px - consistent height for all items
         color: var(--modus-wc-color-trimble-blue, #0063a3);
         cursor: pointer;
         border-radius: 0.25rem;
@@ -1525,8 +1595,8 @@
         }
         
         i {
-          font-size: 0.875rem;
-          line-height: 1;
+          font-size: 1rem; // 16px icon
+          line-height: 1; // Prevents icon from adding extra height
           display: flex;
           align-items: center;
           justify-content: center;
@@ -1534,7 +1604,7 @@
       }
     
     .breadcrumb-separator {
-      font-size: 0.875rem;
+      font-size: 1rem;
       color: var(--modus-wc-color-gray-4, #90939f);
     }
   }
@@ -1557,7 +1627,7 @@
 .files-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
+  gap: 1.5rem;
   padding: 1.5rem;
   
   // List View - Compact
@@ -1677,11 +1747,11 @@
   &.folder-card {
     flex-direction: row;
     height: auto;
-    min-height: 56px;
-    padding: 0.75rem 1rem;
+    min-height: 70px;
+    padding: 1rem 1.25rem;
     border-color: var(--modus-wc-color-gray-1, #cbcdd6);
     background-color: #f9fafb; // Fixed light gray background (not theme-aware)
-    gap: 0.75rem;
+    gap: 1rem;
     align-items: center;
     transition: all 0.2s ease;
 
@@ -1712,7 +1782,7 @@
       flex-shrink: 0;
       
       i {
-        font-size: 1.5rem; // Compact icon size (24px)
+        font-size: 1.75rem; // Reduced from 2.5rem (40px) to 1.75rem (28px)
         color: var(--modus-wc-color-base-200, #e0e1e9);
       }
     }
@@ -1721,11 +1791,11 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 0.125rem;
+      gap: 0.25rem;
       min-width: 0; // Allow text truncation
       
       .folder-name {
-        font-size: 0.875rem;
+        font-size: 1rem;
         font-weight: 600;
         color: var(--modus-wc-color-gray-9, #353a40);
         margin: 0;
@@ -1737,8 +1807,8 @@
       .folder-details {
         display: flex;
         align-items: center;
-        gap: 0.375rem;
-        font-size: 0.75rem;
+        gap: 0.5rem;
+        font-size: 0.875rem;
         color: var(--modus-wc-color-gray-4, #90939f);
         
         .folder-count {
@@ -1763,7 +1833,7 @@
       flex-shrink: 0;
 
       i {
-        font-size: 1.25rem;
+        font-size: 1.5rem;
         color: var(--modus-wc-color-gray-4, #90939f);
         transition: all 0.2s ease;
       }
@@ -1775,7 +1845,7 @@
     .model-thumbnail {
       position: relative;
       width: 100%;
-      height: 140px;
+      height: 180px;
       background: var(--modus-wc-color-gray-0, #e0e1e9); // Gray background for documents
       display: flex;
       align-items: center;
@@ -1787,7 +1857,7 @@
         justify-content: center;
         
         i {
-          font-size: 3rem;
+          font-size: 4rem;
           color: var(--modus-wc-color-gray-4, #90939f); // Gray icon color
           opacity: 0.6;
         }
@@ -2107,32 +2177,32 @@
   
   // Folder cards on mobile
   .folder-card {
-    min-height: 48px;
-    padding: 0.5rem 0.75rem;
-    gap: 0.5rem;
+    min-height: 60px;
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
     
     .folder-icon {
       i {
-        font-size: 1.25rem;
+        font-size: 1.5rem; // Reduced from 2rem (32px) to 1.5rem (24px)
       }
     }
     
     .folder-info {
-      gap: 0.125rem;
+      gap: 0.188rem;
       
       .folder-name {
-        font-size: 0.8125rem;
+        font-size: 0.875rem;
       }
       
       .folder-details {
-        font-size: 0.6875rem;
-        gap: 0.25rem;
+        font-size: 0.75rem;
+        gap: 0.375rem;
       }
     }
     
     .folder-nav-arrow {
       i {
-        font-size: 1.125rem;
+        font-size: 1.25rem;
       }
     }
   }
@@ -2204,70 +2274,34 @@
   }
 }
 
-// Stats Grid - matches projects-demo pattern
-.stats-grid {
+.summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); // Reduced from 200px
+  gap: 0.75rem; // Reduced from 1rem
+  margin-bottom: 1rem; // Reduced from 1.5rem
 }
 
+// Reuse stat-card pattern from Projects page - COMPACT (No Icons)
 .stat-card-wrapper {
   background: white;
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.5rem;
+  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
+  border-radius: 0.375rem; // Reduced from 0.5rem
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  padding: 0.5rem;
+  padding: 0.625rem; // Reduced from 0.75rem
   transition: box-shadow 0.2s ease;
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
+
+  &.warning {
+    border-left: 3px solid var(--modus-wc-color-warning, #fbad26);
+  }
 }
 
 .stat-card {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.375rem;
-  flex-shrink: 0;
-
-  i {
-    font-size: 1.25rem;
-  }
-
-  &.active {
-    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    color: var(--modus-wc-color-trimble-blue, #0063a3);
-  }
-
-  &.assemblies {
-    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
-    color: var(--modus-wc-color-yellow, #fbad26);
-  }
-
-  &.completion {
-    background-color: var(--modus-wc-color-green-pale, #e0eccf);
-    color: var(--modus-wc-color-success, #1e8a44);
-  }
-
-  &.warning {
-    background-color: #fef3cd;
-    color: #e87722;
-  }
-
-  &.progress {
-    background-color: #e8f4fd;
-    color: #0063a3;
-  }
+  flex-direction: column;
 }
 
 .stat-content {
@@ -2279,18 +2313,18 @@
 }
 
 .stat-value {
-  font-size: 1.125rem;
+  font-size: 1.375rem; // Reduced from 1.5rem
   font-weight: 700;
   color: var(--modus-wc-color-gray-10, #171c1e);
-  line-height: 1.1;
+  line-height: 1.1; // Reduced from 1.2
 }
 
 .stat-label {
-  font-size: 0.625rem;
+  font-size: 0.6875rem; // Reduced from 0.75rem
   font-weight: 500;
   color: var(--modus-wc-color-gray-6, #6a6e79);
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.4px; // Reduced from 0.5px
 }
 
 .stat-detail {
@@ -2342,6 +2376,41 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  
+  // Custom styling for Modus chips using custom-class
+  ::ng-deep {
+    modus-wc-chip {
+      &.chip-complete {
+        --chip-bg-color: #e8f5eb;
+        --chip-text-color: #1e8a44;
+        --chip-border-color: #e8f5eb;
+      }
+      
+      &.chip-in-review {
+        --chip-bg-color: #fff4e5;
+        --chip-text-color: #f5a623;
+        --chip-border-color: #fff4e5;
+      }
+      
+      &.chip-in-progress {
+        --chip-bg-color: #e5f2fa;
+        --chip-text-color: #0063a3;
+        --chip-border-color: #e5f2fa;
+      }
+      
+      &.chip-not-started {
+        --chip-bg-color: #f1f1f6;
+        --chip-text-color: #6a6e79;
+        --chip-border-color: #f1f1f6;
+      }
+      
+      &.chip-on-hold {
+        --chip-bg-color: #fdecea;
+        --chip-text-color: #da212c;
+        --chip-border-color: #fdecea;
+      }
+    }
+  }
 }
 
 // Responsive adjustments for summary - COMPACT
@@ -2362,38 +2431,31 @@
     }
   }
   
-  .stats-grid {
+  .summary-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    gap: 0.5rem; // Reduced from 0.75rem
+    margin-bottom: 0.75rem; // Reduced
   }
 
   .stat-card-wrapper {
-    padding: 0.375rem;
+    padding: 0.5rem;
   }
 
   .stat-card {
-    // Keep horizontal layout on mobile
-    flex-direction: row;
-    align-items: center;
-    gap: 0.375rem;
-  }
-
-  .stat-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-
-    i {
-      font-size: 1rem;
-    }
+    text-align: center;
   }
 
   .stat-value {
-    font-size: 0.9375rem;
+    font-size: 1.125rem; // Reduced from 1.25rem
   }
 
   .stat-label {
-    font-size: 0.5625rem;
+    font-size: 0.625rem; // Reduced from 0.6875rem
+  }
+
+  .stat-detail {
+    font-size: 0.5625rem; // Reduced from 0.625rem
+    justify-content: center;
   }
   
   .status-breakdown {
@@ -2414,7 +2476,7 @@
 }
 
 @media (max-width: 480px) {
-  .stats-grid {
+  .summary-grid {
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
@@ -2423,213 +2485,65 @@
 // ============================================================
 // Work Package Filters Bar
 // ============================================================
-// ============================================================
-// Filter Toolbar (matches projects-demo pattern)
-// ============================================================
-$input-height: 2.5rem; // 40px
-$input-padding-vertical: 0.5rem;
-$input-border-radius: 0.375rem;
-$input-font-size: 0.875rem;
-$icon-size-medium: 1.25rem;
-$filter-select-min-width: 140px;
-$transition-speed: 0.15s;
-$transition-easing: ease-in-out;
-
-.filter-toolbar-main {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+.wp-filters-bar {
   background: white;
   border: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
   border-radius: 0.5rem;
+  padding: 1rem;
   margin-bottom: 1.5rem;
-  flex-wrap: wrap;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.search-input-wrapper {
+.filter-search {
   position: relative;
   flex: 1;
-  min-width: 200px;
-  max-width: 320px;
-  display: flex;
-  align-items: center;
-  height: $input-height;
+  max-width: 400px;
 
   .search-icon {
     position: absolute;
-    left: 12px;
+    left: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
-    font-size: $icon-size-medium;
-    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 1.25rem;
+    color: var(--modus-wc-color-gray-4, #90939f);
     pointer-events: none;
-    z-index: 2;
   }
 
-  modus-wc-text-input {
+  .search-input {
     width: 100%;
-    height: $input-height;
-    display: flex;
-    align-items: center;
-
-    ::ng-deep {
-      // Remove all wrapper borders and force exact dimensions
-      * {
-        box-sizing: border-box !important;
-      }
-
-      label.modus-wc-text-input,
-      label.modus-wc-input-bordered,
-      .modus-text-input,
-      .input-container {
-        height: $input-height !important;
-        min-height: $input-height !important;
-        max-height: $input-height !important;
-        border: none !important;
-        box-shadow: none !important;
-        outline: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        background: transparent !important;
-        gap: 0 !important;
-      }
-
-      // Target the actual input element - ONLY element with border
-      input {
-        height: $input-height !important;
-        min-height: $input-height !important;
-        max-height: $input-height !important;
-        padding: 0 0.75rem 0 2.5rem !important;
-        font-size: $input-font-size !important;
-        font-weight: 400;
-        border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1) !important;
-        border-radius: $input-border-radius !important;
-        line-height: $input-height !important;
-        box-sizing: border-box !important;
-        background: white !important;
-        flex: 1 !important;
-        margin: 0 !important;
-        
-        &::placeholder {
-          color: var(--modus-wc-color-gray-6, #6a6e79);
-          font-weight: 400;
-          line-height: $input-height;
-        }
-
-        &:hover {
-          border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
-          background-color: #f9fafb !important;
-        }
-
-        &:focus {
-          outline: none !important;
-          border-color: var(--modus-wc-color-trimble-blue, #0063a3) !important;
-          box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2) !important;
-        }
-      }
-    }
-  }
-}
-
-.custom-dropdown {
-  position: relative;
-  display: inline-block;
-
-  .filter-dropdown-trigger {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: $filter-select-min-width;
-    height: $input-height;
-    padding: $input-padding-vertical 0.75rem;
-    border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
-    border-radius: $input-border-radius;
-    font-size: $input-font-size;
-    color: var(--modus-wc-color-gray-9, #353a40);
-    background: white;
-    cursor: pointer;
-    transition: all $transition-speed $transition-easing;
-    font-weight: 500;
-    text-align: left;
-    outline: none;
-
-    .trigger-icon {
-      font-size: $icon-size-medium;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
-      flex-shrink: 0;
-    }
-
-    .trigger-label {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .expand-icon {
-      font-size: $icon-size-medium;
-      color: var(--modus-wc-color-gray-6, #6a6e79);
-      flex-shrink: 0;
-      transition: transform $transition-speed $transition-easing;
-    }
-
-    &:hover {
-      border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-      background-color: var(--modus-wc-color-gray-light, #f7f7f9);
-    }
+    padding: 0.5rem 2.5rem 0.5rem 2.5rem;
+    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
 
     &:focus {
+      outline: none;
       border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-      box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
+      box-shadow: 0 0 0 3px rgba(0, 99, 163, 0.1);
+    }
+
+    &::placeholder {
+      color: var(--modus-wc-color-gray-4, #90939f);
     }
   }
 
-  .dropdown-menu {
-    display: block !important;
+  .clear-icon {
     position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    min-width: 100%;
-    background: white;
-    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
-    border-radius: $input-border-radius;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
-    padding: 0.25rem 0;
-    max-height: 280px;
-    overflow-y: auto;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.125rem;
+    color: var(--modus-wc-color-gray-4, #90939f);
+    cursor: pointer;
+    transition: color 0.2s ease;
 
-    .dropdown-item {
-      padding: 0.625rem 1rem;
-      font-size: $input-font-size;
-      color: var(--modus-wc-color-gray-9, #353a40);
-      cursor: pointer;
-      transition: background-color $transition-speed $transition-easing;
-      white-space: nowrap;
-
-      &:hover {
-        background-color: var(--modus-wc-color-gray-light, #f7f7f9);
-      }
-
-      &.selected {
-        background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-        color: var(--modus-wc-color-trimble-blue, #0063a3);
-        font-weight: 600;
-      }
+    &:hover {
+      color: var(--modus-wc-color-gray-8, #464b52);
     }
-  }
-}
-
-.results-count {
-  margin-left: auto;
-  
-  .results-text {
-    font-size: 0.875rem;
-    color: var(--modus-wc-color-gray-6, #6a6e79);
-    white-space: nowrap;
   }
 }
 
@@ -2653,29 +2567,26 @@ $transition-easing: ease-in-out;
 
 // Responsive filters
 @media (max-width: 768px) {
-  .filter-toolbar-main {
+  .wp-filters-bar {
     padding: 0.75rem;
+  }
+
+  .filter-search {
+    max-width: 100%;
+  }
+
+  .filter-controls {
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
-  }
 
-  .search-input-wrapper {
-    max-width: 100%;
-    min-width: 100%;
-  }
-
-  .custom-dropdown {
-    width: 100%;
-
-    .filter-dropdown-trigger {
+    .custom-dropdown {
       width: 100%;
-    }
-  }
 
-  .results-count {
-    margin-left: 0;
-    text-align: center;
+      modus-wc-button {
+        width: 100%;
+      }
+    }
   }
 }
 

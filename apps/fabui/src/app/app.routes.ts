@@ -4,7 +4,7 @@ import {
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
 
 export const appRoutes: Route[] = [
@@ -117,26 +117,7 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'sandbox/projects/create',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/create-project-wizard/create-project-wizard-page.component').then(
-        (m) => m.CreateProjectWizardPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    canDeactivate: [canDeactivate],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'projects/:slug',
+    path: 'projects/:projectId',
     loadComponent: () =>
       import('libs/fabui/projects/feature/src/lib/components/project-details/project-details.component').then(
         (m) => m.ProjectDetailsComponent
@@ -212,24 +193,6 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'sandbox/projects/:slug/settings',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/project-settings/project-settings.component').then(
-        (m) => m.ProjectSettingsComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
     path: 'sandbox/settings',
     loadComponent: () =>
       import('libs/fabui/sandbox/feature/src/lib/components/settings/settings-page.component').then(
@@ -245,41 +208,6 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
-    },
-  },
-  {
-    path: 'sandbox/viewer-3d',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
-        (m) => m.Viewer3dPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'bom-detached',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/detached-bom-page/detached-bom-page.component').then(
-        (m) => m.DetachedBomPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      },
-      isSidebarShown: false,
     },
   },
 ];

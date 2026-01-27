@@ -5,9 +5,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui/shared/data-access';
 import { formatDateShortMonth } from '@hcworkspace/fabui/shared/util';
-import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadge, ModusWcButton, ModusWcChip, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
-import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '../tag-badge';
 
 // File and folder interfaces
 interface FileItem {
@@ -129,7 +128,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcIcon, ModusWcTextInput, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge, ModusWcChip, ModusWcIcon, DxDataGridModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -838,51 +837,8 @@ export class ProjectDetailsComponent implements OnInit {
     return this.workPackages().length;
   });
 
-  completedWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.status === 'Complete').length;
-  });
-
-  activeWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.status === 'In Progress' || wp.status === 'In Review').length;
-  });
-
   progressPercentage = computed(() => this.project()?.completion || 0);
   teamMembers = computed(() => this.project()?.teamSize || 0);
-
-  // Budget information
-  budgetAmount = computed(() => this.project()?.budget || 0);
-  spentAmount = computed(() => this.project()?.spent || 0);
-  budgetRemaining = computed(() => this.budgetAmount() - this.spentAmount());
-  budgetPercentage = computed(() => {
-    const budget = this.budgetAmount();
-    return budget > 0 ? Math.round((this.spentAmount() / budget) * 100) : 0;
-  });
-
-  // Project metadata
-  projectManager = computed(() => this.project()?.projectManager || 'Unassigned');
-  foreman = computed(() => this.project()?.foreman || 'Unassigned');
-  priority = computed(() => this.project()?.priority || 'medium');
-  projectType = computed(() => this.project()?.projectType || 'Not specified');
-  materialType = computed(() => this.project()?.materialType || 'mixed');
-  buildingType = computed(() => this.project()?.buildingType || 'Not specified');
-  
-  // Dates
-  createdDate = computed(() => {
-    const date = this.project()?.createdAt || this.project()?.startDate;
-    if (!date) return 'Not available';
-    const dateStr = typeof date === 'string' ? date : date.toISOString();
-    return this.formatDate(dateStr);
-  });
-
-  lastModifiedDate = computed(() => {
-    const date = this.project()?.lastModifiedAt;
-    if (!date) return 'Not available';
-    const dateStr = typeof date === 'string' ? date : date.toISOString();
-    return this.formatDate(dateStr);
-  });
-
-  // Project tags
-  projectTags = computed(() => this.project()?.tags || []);
 
   constructor(
     private route: ActivatedRoute,
@@ -949,14 +905,6 @@ export class ProjectDetailsComponent implements OnInit {
       console.log('[DEBUG] Navigating to /projects'); // TODO: Remove after testing
       // Navigate back to main Projects page
       this.router.navigate(['/projects']);
-    }
-  }
-
-  onNavigateToSettings(): void {
-    const proj = this.project();
-    if (proj) {
-      const slug = projectNameToSlug(proj.name);
-      this.router.navigate(['/sandbox/projects', slug, 'settings']);
     }
   }
 
@@ -1504,15 +1452,6 @@ export class ProjectDetailsComponent implements OnInit {
   }
 
   // Utility methods
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  }
-
   formatDate(dateStr: string): string {
     return formatDateShortMonth(dateStr);
   }
@@ -1798,11 +1737,6 @@ export class ProjectDetailsComponent implements OnInit {
   onWpSearchChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.wpSearchTerm.set(input.value);
-  }
-
-  onWpSearchInputChange(event: CustomEvent | string): void {
-    const value = typeof event === 'string' ? event : (event.detail as string);
-    this.wpSearchTerm.set(value || '');
   }
 
   onWpStatusFilterChange(status: WorkPackage['status'] | 'All'): void {

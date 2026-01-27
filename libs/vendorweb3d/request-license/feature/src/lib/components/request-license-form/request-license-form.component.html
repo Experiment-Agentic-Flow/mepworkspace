@@ -15,9 +15,10 @@
       <div class="company-data">
         <div class="input-row">
           <div class="input-container">
-            <label>First Name</label>
+            <label for="firstName">First Name</label>
             <dx-text-box
               ngDefaultControl
+              [inputAttr]="{ id: 'firstName' }"
               [formControl]="firstName"
               [isValid]="!firstName.untouched ? firstName.valid : true"
               [readOnly]="true"
@@ -25,9 +26,10 @@
             ></dx-text-box>
           </div>
           <div class="input-container">
-            <label>Last Name</label>
+            <label for="lastName">Last Name</label>
             <dx-text-box
               ngDefaultControl
+              [inputAttr]="{ id: 'lastName' }"
               [formControl]="lastName"
               [isValid]="!lastName.untouched ? lastName.valid : true"
               [readOnly]="true"
@@ -36,9 +38,10 @@
           </div>
         </div>
         <div class="input-container">
-          <label>Email</label>
+          <label for="email">Email</label>
           <dx-text-box
             ngDefaultControl
+            [inputAttr]="{ id: 'email' }"
             [formControl]="email"
             [isValid]="!email.untouched ? email.valid : true"
             [readOnly]="true"
@@ -47,9 +50,10 @@
         </div>
 
         <div class="input-container">
-          <label>Company Name</label>
+          <label for="companyName">Company Name</label>
           <dx-text-box
             ngDefaultControl
+            [inputAttr]="{ id: 'companyName' }"
             valueChangeEvent="input"
             validationMessageMode="always"
             [validationStatus]="companyName.invalid && (companyName.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
@@ -61,9 +65,10 @@
         </div>
 
         <div class="input-container">
-          <label>Company Address</label>
+          <label for="companyAddress">Company Address</label>
           <dx-text-box
             ngDefaultControl
+            [inputAttr]="{ id: 'companyAddress' }"
             valueChangeEvent="input"
             validationMessageMode="always"
             [formControl]="companyAddress"
@@ -74,9 +79,10 @@
         </div>
 
         <div class="input-container">
-          <label>Phone Number</label>
+          <label for="phoneNumber">Phone Number</label>
           <dx-text-box
             ngDefaultControl
+            [inputAttr]="{ id: 'phoneNumber' }"
             valueChangeEvent="input"
             validationMessageMode="always"
             [mask]="'+1 (999) 999-9999'"

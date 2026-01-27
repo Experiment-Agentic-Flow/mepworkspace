@@ -165,7 +165,6 @@ export class DataAccessService {
         foreman: projectData.foreman,
         projectManager: projectData.projectManager,
         architect: projectData.architect,
-        generalContractor: projectData.generalContractor,
         constructionManager: projectData.constructionManager,
         superintendent: projectData.superintendent,
         fieldEngineer: projectData.fieldEngineer,

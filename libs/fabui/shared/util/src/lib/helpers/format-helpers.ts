@@ -1,4 +1,4 @@
-import { Project } from '@hcworkspace/fabui/shared/data-access';
+import { Project } from '@hcworkspace/fabui/projects/models';
 
 export function getProjectAddress(project: Project, translateFn?: (key: string) => string): string {
   // Build address from shipping fields (excluding zip code and country)

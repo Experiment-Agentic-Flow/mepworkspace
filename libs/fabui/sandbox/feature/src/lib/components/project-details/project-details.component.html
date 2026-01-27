@@ -40,16 +40,6 @@
               <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
             </div>
           </div>
-          
-          <!-- Settings Button -->
-          <div class="header-actions">
-            <button 
-              class="settings-button"
-              aria-label="Project Settings"
-              (click)="onNavigateToSettings()">
-              <i class="modus-icons">settings</i>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -89,6 +79,12 @@
                   [class.active]="activeTab() === 'activity'" 
                   (click)="onTabChange('activity')">
                   Activity
+                </button>
+                <button 
+                  class="tab" 
+                  [class.active]="activeTab() === 'settings'" 
+                  (click)="onTabChange('settings')">
+                  Settings
                 </button>
               </div>
             </div>
@@ -196,7 +192,7 @@
             <div class="header-left">
               <i class="modus-icons section-icon">view_in_ar</i>
               <h2 class="section-title">Corsa Views</h2>
-              <fabui-count-badge [count]="corsaViews().length" color="primary"></fabui-count-badge>
+              <span class="section-count">{{ corsaViews().length }}</span>
             </div>
             <modus-wc-button 
               variant="outlined" 
@@ -253,8 +249,12 @@
                   
                   <!-- Badges - Top Right -->
                   <div class="view-badges">
-                    <fabui-count-badge [count]="view.modelIds.length" suffix="Models" color="primary"></fabui-count-badge>
-                    <fabui-count-badge [count]="view.workPackageCount" suffix="WP" color="secondary"></fabui-count-badge>
+                    <modus-wc-badge color="primary" size="small">
+                      {{ view.modelIds.length }} Models
+                    </modus-wc-badge>
+                    <modus-wc-badge color="secondary" size="small">
+                      {{ view.workPackageCount }} WP
+                    </modus-wc-badge>
                   </div>
                   
                   <!-- Card Header with Title -->
@@ -439,7 +439,9 @@
                                 </div>
                                 <!-- Type Badge - Left Side -->
                                 <div class="card-badges">
-                                  <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
+                                  <modus-wc-badge color="primary" size="small">
+                                    {{ getFileTypeLabel(file.type) }}
+                                  </modus-wc-badge>
                                 </div>
                                 <!-- Selection Indicator - Top Right -->
                                 @if (file.selected) {
@@ -473,7 +475,9 @@
 
                               <!-- Badge on Right (List View Only) -->
                               <div class="list-badges">
-                                <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
+                                <modus-wc-badge color="primary" size="small">
+                                  {{ getFileTypeLabel(file.type) }}
+                                </modus-wc-badge>
                               </div>
                             </div>
                           }
@@ -496,7 +500,7 @@
             <div class="header-left">
               <i class="modus-icons section-icon">work</i>
               <h2 class="section-title">Work Packages</h2>
-              <fabui-count-badge [count]="workPackages().length" color="primary"></fabui-count-badge>
+              <span class="section-count">{{ workPackages().length }}</span>
             </div>
             <modus-wc-button 
               variant="outlined" 
@@ -514,29 +518,17 @@
               <i class="modus-icons">bar_chart</i>
               <h3>Summary</h3>
             </div>
-            <div class="stats-grid">
+            <div class="summary-grid">
               <!-- Total Assemblies Card -->
               <div class="stat-card-wrapper">
                 <div class="stat-card">
-                  <div class="stat-icon assemblies">
-                    <i class="modus-icons">group_items</i>
-                  </div>
                   <div class="stat-content">
                     <div class="stat-value">{{ totalAllAssemblies() }}</div>
                     <div class="stat-label">Total Assemblies</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Completed Card -->
-              <div class="stat-card-wrapper">
-                <div class="stat-card">
-                  <div class="stat-icon completion">
-                    <i class="modus-icons">check_circle</i>
-                  </div>
-                  <div class="stat-content">
-                    <div class="stat-value">{{ totalCompletedAssemblies() }}</div>
-                    <div class="stat-label">Complete</div>
+                    <div class="stat-detail">
+                      <i class="modus-icons tiny-icon">check_circle</i>
+                      {{ totalCompletedAssemblies() }} Complete
+                    </div>
                   </div>
                 </div>
               </div>
@@ -544,12 +536,12 @@
               <!-- Assigned Assemblies Card -->
               <div class="stat-card-wrapper">
                 <div class="stat-card">
-                  <div class="stat-icon active">
-                    <i class="modus-icons">visibility_on</i>
-                  </div>
                   <div class="stat-content">
                     <div class="stat-value">{{ totalAssignedAssemblies() }}</div>
                     <div class="stat-label">Assigned</div>
+                    <div class="stat-detail">
+                      {{ workPackages().length }} Work Packages
+                    </div>
                   </div>
                 </div>
               </div>
@@ -557,12 +549,12 @@
               <!-- Unassigned Assemblies Card -->
               <div class="stat-card-wrapper">
                 <div class="stat-card">
-                  <div class="stat-icon warning">
-                    <i class="modus-icons">visibility_off</i>
-                  </div>
                   <div class="stat-content">
                     <div class="stat-value">{{ totalUnassignedAssemblies() }}</div>
                     <div class="stat-label">Unassigned</div>
+                    <div class="stat-detail">
+                      Needs assignment
+                    </div>
                   </div>
                 </div>
               </div>
@@ -570,12 +562,14 @@
               <!-- Overall Progress Card -->
               <div class="stat-card-wrapper">
                 <div class="stat-card">
-                  <div class="stat-icon progress">
-                    <i class="modus-icons">flag_finish</i>
-                  </div>
                   <div class="stat-content">
                     <div class="stat-value">{{ overallProgressPercent() }}%</div>
                     <div class="stat-label">Progress</div>
+                    <div class="stat-detail">
+                      <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" [style.width.%]="overallProgressPercent()"></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -587,87 +581,135 @@
                 <span class="breakdown-label">Work Package Status:</span>
               </div>
               <div class="status-chips">
-                <fabui-status-chip status="complete" [count]="wpStatusCounts().Complete"></fabui-status-chip>
-                <fabui-status-chip status="in-review" [count]="wpStatusCounts()['In Review']"></fabui-status-chip>
-                <fabui-status-chip status="in-progress" [count]="wpStatusCounts()['In Progress']"></fabui-status-chip>
-                <fabui-status-chip status="not-started" [count]="wpStatusCounts()['Not Started']"></fabui-status-chip>
+                <modus-wc-chip 
+                  [label]="wpStatusCounts().Complete + ' Complete'"
+                  variant="filled"
+                  size="sm"
+                  custom-class="chip-complete">
+                  <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                </modus-wc-chip>
+                
+                <modus-wc-chip 
+                  [label]="wpStatusCounts()['In Review'] + ' In Review'"
+                  variant="filled"
+                  size="sm"
+                  custom-class="chip-in-review">
+                  <modus-wc-icon name="rate_review" size="xs"></modus-wc-icon>
+                </modus-wc-chip>
+                
+                <modus-wc-chip 
+                  [label]="wpStatusCounts()['In Progress'] + ' In Progress'"
+                  variant="filled"
+                  size="sm"
+                  custom-class="chip-in-progress">
+                  <modus-wc-icon name="autorenew" size="xs"></modus-wc-icon>
+                </modus-wc-chip>
+                
+                <modus-wc-chip 
+                  [label]="wpStatusCounts()['Not Started'] + ' Not Started'"
+                  variant="filled"
+                  size="sm"
+                  custom-class="chip-not-started">
+                  <modus-wc-icon name="schedule" size="xs"></modus-wc-icon>
+                </modus-wc-chip>
+                
                 @if (wpStatusCounts()['On Hold'] > 0) {
-                  <fabui-status-chip status="on-hold" [count]="wpStatusCounts()['On Hold']"></fabui-status-chip>
+                  <modus-wc-chip 
+                    [label]="wpStatusCounts()['On Hold'] + ' On Hold'"
+                    variant="filled"
+                    size="sm"
+                    custom-class="chip-on-hold">
+                    <modus-wc-icon name="pause_circle" size="xs"></modus-wc-icon>
+                  </modus-wc-chip>
                 }
               </div>
             </div>
           </div>
 
           <!-- Filters & Search Bar -->
-          <div class="filter-toolbar-main">
+          <div class="wp-filters-bar">
             <!-- Search Input -->
-            <div class="search-input-wrapper">
+            <div class="filter-search">
               <i class="modus-icons search-icon">search</i>
-              <modus-wc-text-input
+              <input 
+                type="text" 
+                class="search-input"
                 placeholder="Search work packages..."
                 [value]="wpSearchTerm()"
-                (valueChange)="onWpSearchInputChange($event)"
-                (inputChange)="onWpSearchInputChange($event)">
-              </modus-wc-text-input>
-            </div>
-
-            <!-- Status Filter -->
-            <div class="custom-dropdown">
-              <button
-                type="button"
-                class="filter-dropdown-trigger"
-                (click)="toggleWpStatusDropdown()">
-                <i class="modus-icons trigger-icon">filter_list</i>
-                <span class="trigger-label">{{ wpStatusFilter() === 'All' ? 'Status' : wpStatusFilter() }}</span>
-                <i class="modus-icons expand-icon">
-                  @if (showWpStatusDropdown()) {
-                    expand_less
-                  } @else {
-                    expand_more
-                  }
-                </i>
-              </button>
-              @if (showWpStatusDropdown()) {
-                <div class="dropdown-menu">
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'All'" (click)="onWpStatusFilterChange('All')">All Status</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'Not Started'" (click)="onWpStatusFilterChange('Not Started')">Not Started</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'In Progress'" (click)="onWpStatusFilterChange('In Progress')">In Progress</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'In Review'" (click)="onWpStatusFilterChange('In Review')">In Review</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'Complete'" (click)="onWpStatusFilterChange('Complete')">Complete</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'On Hold'" (click)="onWpStatusFilterChange('On Hold')">On Hold</div>
-                </div>
+                (input)="onWpSearchChange($event)" />
+              @if (wpSearchTerm()) {
+                <i class="modus-icons clear-icon" (click)="wpSearchTerm.set('')">close</i>
               }
             </div>
 
-            <!-- Priority Filter -->
-            <div class="custom-dropdown">
-              <button
-                type="button"
-                class="filter-dropdown-trigger"
-                (click)="toggleWpPriorityDropdown()">
-                <i class="modus-icons trigger-icon">priority_high</i>
-                <span class="trigger-label">{{ wpPriorityFilter() === 'All' ? 'Priority' : wpPriorityFilter() }}</span>
-                <i class="modus-icons expand-icon">
-                  @if (showWpPriorityDropdown()) {
-                    expand_less
-                  } @else {
-                    expand_more
-                  }
-                </i>
-              </button>
-              @if (showWpPriorityDropdown()) {
-                <div class="dropdown-menu">
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'All'" (click)="onWpPriorityFilterChange('All')">All Priority</div>
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'High'" (click)="onWpPriorityFilterChange('High')">High</div>
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'Medium'" (click)="onWpPriorityFilterChange('Medium')">Medium</div>
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'Low'" (click)="onWpPriorityFilterChange('Low')">Low</div>
-                </div>
+            <!-- Filter Dropdowns -->
+            <div class="filter-controls">
+              <!-- Status Filter -->
+              <div class="custom-dropdown">
+                <modus-wc-button 
+                  variant="outlined" 
+                  color="tertiary" 
+                  size="sm"
+                  (click)="toggleWpStatusDropdown()">
+                  <i class="modus-icons" style="margin-right: 4px;">filter_list</i>
+                  {{ wpStatusFilter() === 'All' ? 'Status' : wpStatusFilter() }}
+                  <i class="modus-icons" style="margin-left: 4px;">
+                    {{ showWpStatusDropdown() ? 'expand_less' : 'expand_more' }}
+                  </i>
+                </modus-wc-button>
+                @if (showWpStatusDropdown()) {
+                  <div class="dropdown-menu">
+                    <div class="dropdown-item" [class.active]="wpStatusFilter() === 'All'" (click)="onWpStatusFilterChange('All')">All Status</div>
+                    <div class="dropdown-item" [class.active]="wpStatusFilter() === 'Not Started'" (click)="onWpStatusFilterChange('Not Started')">Not Started</div>
+                    <div class="dropdown-item" [class.active]="wpStatusFilter() === 'In Progress'" (click)="onWpStatusFilterChange('In Progress')">In Progress</div>
+                    <div class="dropdown-item" [class.active]="wpStatusFilter() === 'In Review'" (click)="onWpStatusFilterChange('In Review')">In Review</div>
+                    <div class="dropdown-item" [class.active]="wpStatusFilter() === 'Complete'" (click)="onWpStatusFilterChange('Complete')">Complete</div>
+                    <div class="dropdown-item" [class.active]="wpStatusFilter() === 'On Hold'" (click)="onWpStatusFilterChange('On Hold')">On Hold</div>
+                  </div>
+                }
+              </div>
+
+              <!-- Priority Filter -->
+              <div class="custom-dropdown">
+                <modus-wc-button 
+                  variant="outlined" 
+                  color="tertiary" 
+                  size="sm"
+                  (click)="toggleWpPriorityDropdown()">
+                  <i class="modus-icons" style="margin-right: 4px;">priority_high</i>
+                  {{ wpPriorityFilter() === 'All' ? 'Priority' : wpPriorityFilter() }}
+                  <i class="modus-icons" style="margin-left: 4px;">
+                    {{ showWpPriorityDropdown() ? 'expand_less' : 'expand_more' }}
+                  </i>
+                </modus-wc-button>
+                @if (showWpPriorityDropdown()) {
+                  <div class="dropdown-menu">
+                    <div class="dropdown-item" [class.active]="wpPriorityFilter() === 'All'" (click)="onWpPriorityFilterChange('All')">All Priority</div>
+                    <div class="dropdown-item" [class.active]="wpPriorityFilter() === 'High'" (click)="onWpPriorityFilterChange('High')">🔴 High</div>
+                    <div class="dropdown-item" [class.active]="wpPriorityFilter() === 'Medium'" (click)="onWpPriorityFilterChange('Medium')">🟡 Medium</div>
+                    <div class="dropdown-item" [class.active]="wpPriorityFilter() === 'Low'" (click)="onWpPriorityFilterChange('Low')">⚪ Low</div>
+                  </div>
+                }
+              </div>
+
+              <!-- Clear Filters Button -->
+              @if (hasActiveWpFilters()) {
+                <modus-wc-button 
+                  variant="text" 
+                  color="secondary" 
+                  size="sm"
+                  (buttonClick)="clearWpFilters()">
+                  <i class="modus-icons">clear</i>
+                  Clear Filters
+                </modus-wc-button>
               }
             </div>
 
             <!-- Results Count -->
-            <div class="results-count">
-              <span class="results-text">{{ filteredWorkPackages().length }} of {{ workPackages().length }} work packages</span>
+            <div class="filter-results">
+              <span class="results-text">
+                Showing {{ filteredWorkPackages().length }} of {{ workPackages().length }} work packages
+              </span>
             </div>
           </div>
 
@@ -747,10 +789,11 @@
                     </div>
                   </div>
                   <div class="wp-header-right" (click)="$event.stopPropagation()">
-                    <fabui-label-badge 
-                      [label]="wp.status" 
-                      [color]="getWorkPackageStatusColor(wp.status)">
-                    </fabui-label-badge>
+                    <modus-wc-badge 
+                      [color]="getWorkPackageStatusColor(wp.status)" 
+                      size="small">
+                      {{ wp.status }}
+                    </modus-wc-badge>
                     <div class="wp-meta-grid">
                       <div class="meta-item">
                         <i class="modus-icons">inventory_2</i>
@@ -892,10 +935,11 @@
                         <span style="vertical-align: middle;">Status</span>
                       </div>
                       <div *dxTemplate="let assembly of 'statusCellTemplate'">
-                        <fabui-label-badge 
-                          [label]="assembly.data.status || 'Not Started'"
-                          [color]="getAssemblyStatusColor(assembly.data.status)">
-                        </fabui-label-badge>
+                        <modus-wc-badge 
+                          [color]="getAssemblyStatusColor(assembly.data.status)"
+                          size="small">
+                          {{ assembly.data.status || 'Not Started' }}
+                        </modus-wc-badge>
                       </div>
                       
                       <!-- Material Column -->
@@ -1125,10 +1169,11 @@
                       <span style="vertical-align: middle;">Status</span>
                     </div>
                     <div *dxTemplate="let assembly of 'unassignedStatusCellTemplate'">
-                      <fabui-label-badge 
-                        [label]="assembly.data.status || 'Not Started'"
-                        [color]="getAssemblyStatusColor(assembly.data.status)">
-                      </fabui-label-badge>
+                      <modus-wc-badge 
+                        [color]="getAssemblyStatusColor(assembly.data.status)"
+                        size="small">
+                        {{ assembly.data.status || 'Not Started' }}
+                      </modus-wc-badge>
                     </div>
                     
                     <!-- Material Column -->
@@ -1254,7 +1299,139 @@
           </div>
         </div>
       }
+
+      <!-- Settings Tab -->
+      @if (activeTab() === 'settings') {
+        <div class="settings-tab-content">
+          <!-- Settings Placeholder - Will be replaced with full component -->
+          <div class="settings-placeholder">
+            <div class="placeholder-header">
+              <i class="modus-icons">settings</i>
+              <div>
+                <h3>Project Settings</h3>
+                <p>Configure project information, team access, integrations, and notifications</p>
+              </div>
+            </div>
+            
+            <div class="settings-preview-grid">
+              <!-- Project Setup Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">document</i>
+                </div>
+                <h4>Project Setup</h4>
+                <p>General information, budget, schedule, and shipping details</p>
+              </div>
+              
+              <!-- Team & Access Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">accessibility</i>
+                </div>
+                <h4>Team & Access</h4>
+                <p>Manage team members, roles, and permissions</p>
+              </div>
+              
+              <!-- Integrations Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">hammer</i>
+                </div>
+                <h4>Integrations & Tools</h4>
+                <p>Connect external tools and services</p>
+              </div>
+              
+              <!-- Notifications Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">notifications</i>
+                </div>
+                <h4>Notifications</h4>
+                <p>Configure alerts and email notifications</p>
+              </div>
+              
+              <!-- Advanced Preview -->
+              <div class="preview-card">
+                <div class="preview-icon">
+                  <i class="modus-icons">settings_applications</i>
+                </div>
+                <h4>Advanced</h4>
+                <p>Data retention, archiving, and danger zone</p>
+              </div>
+            </div>
+            
+            <div class="placeholder-note">
+              <i class="modus-icons">info</i>
+              <span>Full settings interface coming soon. Settings component will provide comprehensive project configuration options.</span>
+            </div>
+          </div>
+        </div>
+      }
     </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <!-- Corsa_ProjectDetails_Sidebar: Project Details Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-content">
+        <h3 class="sidebar-title">Project Details</h3>
+        
+        <!-- Project Info -->
+        <div class="project-info-box">
+          <h4 class="project-name">{{ proj.name }}</h4>
+          <p class="project-desc">{{ proj.description }}</p>
+        </div>
+
+        <!-- Divider -->
+        <div class="sidebar-divider"></div>
+
+        <!-- Stats Grid in Sidebar -->
+        <div class="sidebar-stats-grid">
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Models</div>
+            <div class="stat-value">{{ totalModels() }}</div>
+          </div>
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Work Packages</div>
+            <div class="stat-value">{{ totalWorkPackages() }}</div>
+          </div>
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Progress</div>
+            <div class="stat-value">{{ progressPercentage() }}%</div>
+          </div>
+          <div class="sidebar-stat-card">
+            <div class="stat-label">Team Members</div>
+            <div class="stat-value">{{ teamMembers() }}</div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="sidebar-divider"></div>
+        
+        <div class="detail-item">
+          <i class="modus-icons detail-icon">location_on</i>
+          <div class="detail-info">
+            <div class="detail-label">Location:</div>
+            <div class="detail-value">{{ proj.location }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <i class="modus-icons detail-icon">calendar_today</i>
+          <div class="detail-info">
+            <div class="detail-label">Due Date:</div>
+            <div class="detail-value">{{ formatDate(proj.estimatedCompletion) }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <i class="modus-icons detail-icon">schedule</i>
+          <div class="detail-info">
+            <div class="detail-label">Status:</div>
+            <div class="detail-value status">{{ proj.status }}</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   }
