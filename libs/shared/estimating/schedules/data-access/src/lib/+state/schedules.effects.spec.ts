@@ -1079,6 +1079,25 @@ describe('SchedulesEffects', () => {
     });
   });
 
+  describe("listsLoadedFailure", () => {
+    it('should show an error and emit loadSchedulesFailed', () => {
+      const action = ContentListManagementEvents.listsLoadedFailure();
+      actions$ = of(action);
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate')
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.listsLoadedFailure$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.loadSchedulesFailed(),
+      ]);
+      expect(translateSpy).toHaveBeenCalledWith('schedulesDataAccess.effects.loadSchedulesFailed');
+    });
+
+  });
+
   describe('expandedListsLoadedSuccess$', () => {
     it('should return loadSchedulesSuccess with empty array when loadedLists is null', () => {
       const action = ContentListManagementEvents.expandedListsLoadedSuccess({
@@ -1108,6 +1127,33 @@ describe('SchedulesEffects', () => {
       expect(emits).toEqual([
         AiDesignationsOrchestratorActions.loadSchedulesSuccess({ schedules: [] }),
       ]);
+    });
+
+    it('should show an error and emit loadSchedulesFailed if getAiDesignationsByListIds fails ', () => {
+      const loadedLists = [
+        { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
+        { id: 'list-2', description: 'Schedule 2', parentId: null, hasChildren: false, isSeeded: false, orderKey: 1, entityId: '123' },
+      ];
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate')
+      const serviceSpy = jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(throwError(() => new Error('Service failure')));
+
+      const action = ContentListManagementEvents.expandedListsLoadedSuccess({
+        loadedLists,
+      });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.expandedListsLoadedSuccess$.subscribe((result) => emits.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledWith(['list-1', 'list-2']);  
+
+      expect(emits).toEqual([
+        AiDesignationsOrchestratorActions.loadSchedulesFailed(),
+      ]);
+      expect(translateSpy).toHaveBeenCalledWith('schedulesDataAccess.effects.loadSchedulesFailed');
     });
 
     it('should call getAiDesignationsByListIds with correct list ids', () => {

@@ -8,7 +8,7 @@ describe('Assemblies Reducer', () => {
   beforeEach(() => {
     initialState = {
       showAISchedulesPreviewPanel: false,
-      aiSchedules: [],
+      loadedSchedules: [],
       aiSchedulesCreated: [],
       aiSelectedDrawing: null,
       aiSchedulesInProgress: [],
@@ -17,7 +17,20 @@ describe('Assemblies Reducer', () => {
     };
   });
 
-  describe('showAISchedulesPreviewPanel', () => {
+  describe('loadSchedulesFailed', () => {
+    it('should set the loadedSchedules to an empty array', () => {
+      initialState.loadedSchedules = [<any>{ id: '1', name: 'Schedule 1' }];
+
+      const newState = reducer(initialState, SchedulesActions.loadSchedulesFailed);
+
+      expect(newState).toEqual({
+        ...initialState,
+        loadedSchedules: [],
+      });
+    });
+  });
+
+   describe('showAISchedulesPreviewPanel', () => {
     it('should set the showAISchedulesPreviewPanel value to the opposite of its current value', () => {
       initialState.showAISchedulesPreviewPanel = false;
 
@@ -287,7 +300,7 @@ describe('Assemblies Reducer', () => {
         designations: [{ id: 'designation-1', description: 'Current Description' }],
       };
 
-      initialState.aiSchedules = [
+      initialState.loadedSchedules = [
         {
           id: 'schedule-2',
           drawingId: 'drawing-456',
@@ -379,7 +392,7 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should NOT add schedule to aiSchedulesCreated with success status if schedule name not found', () => {
-      initialState.aiSchedules = <any>[
+      initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -416,7 +429,7 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should NOT add schedule to aiSchedulesCreated with failure status if schedule name not found', () => {
-      initialState.aiSchedules = <any>[
+      initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -433,7 +446,7 @@ describe('Assemblies Reducer', () => {
   describe('deleteAllSchedules', () => {
     it('should delete all ai schedules and close the preview panel', () => {
       initialState.showAISchedulesPreviewPanel = true;
-      initialState.aiSchedules = <any>[
+      initialState.loadedSchedules = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -443,7 +456,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         showAISchedulesPreviewPanel: false,
-        aiSchedules: [],
+        loadedSchedules: [],
         aiSchedulesCreated: [],
       });
     });
@@ -451,7 +464,7 @@ describe('Assemblies Reducer', () => {
 
    describe('loadSchedulesSuccess', () => {
     it('should update state with the returned schedules', () => {
-      initialState.aiSchedules = <any>[ ];
+      initialState.loadedSchedules = <any>[ ];
 
       const newState = reducer(initialState, SchedulesActions.loadSchedulesSuccess({ schedules: <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -460,7 +473,7 @@ describe('Assemblies Reducer', () => {
 
       expect(newState).toEqual({
         ...initialState,
-        aiSchedules: [
+        loadedSchedules: [
           { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
           { id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         ],

@@ -41,13 +41,14 @@ describe('AutomateSearchCategoryComponent', () => {
       createAiDesignationsSuccess$: EMPTY,
       createAiDesignationsFailed$: EMPTY,
       loadSchedulesSuccess$: EMPTY,
+      loadSchedulesFailed$: EMPTY,
       scheduleDrawingSelected: jest.fn(),
       deleteAllSchedules: jest.fn(),
       createAiDesignationsAndContentList: jest.fn(),
       loadSchedules: jest.fn(),
       aiSchedulesPending: jest.fn(() => []),
       aiSchedulesCreated: jest.fn(() => []),
-      aiSchedules: signal([]),
+      loadedSchedules: jest.fn(() => []),
     });
 
     autocountApi = MockService(AutocountApi, {
@@ -229,11 +230,11 @@ describe('AutomateSearchCategoryComponent', () => {
 
     it('should set the ai schedules', () => {
       const schedulesApi = TestBed.inject(SchedulesApi);
-      schedulesApi.aiSchedules = signal([{ id: '1', name: 'Schedule 1' } as AISchedule]);
+       schedulesApi.loadedSchedules = signal([{ id: '1', name: 'Schedule 1' } as AISchedule]);
 
       createComponent();
 
-      expect(component.aiSchedules()).toEqual([{ id: '1', name: 'Schedule 1' } as AISchedule]);
+      expect(component.loadedSchedules()).toEqual([{ id: '1', name: 'Schedule 1' } as AISchedule]);
     });
 
     it('should set areCheckedCategories to true', () => {
@@ -254,11 +255,11 @@ describe('AutomateSearchCategoryComponent', () => {
   });
 
   describe('schedules list component', () => {
-    it('should display "No schedules" message when aiSchedules is empty', () => {
+    it('should display "No schedules" message when loadedSchedules is empty', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
       createComponent();
       // Arrange: Ensure the signal is empty (default state)
-      component.aiSchedules = signal([]);
+      component.loadedSchedules = signal([]);
       fixture.detectChanges();
 
       // Assert 1: The 'No schedules' message should be visible
@@ -270,7 +271,7 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(listComponent).toBeNull();
     });
 
-    it('should render <app-schedule-list> and pass data when aiSchedules is NOT empty', () => {
+    it('should render <app-schedule-list> and pass data when loadedSchedules is NOT empty', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
       createComponent();
       // Arrange: Set the signal to a non-empty array
@@ -278,7 +279,7 @@ describe('AutomateSearchCategoryComponent', () => {
         { id: 1, name: 'Schedule A' },
         { id: 2, name: 'Schedule B' },
       ];
-      component.aiSchedules = signal(<any>mockSchedules);
+      component.loadedSchedules = signal(<any>mockSchedules);
       fixture.detectChanges();
 
       // Assert 1: The schedule list component should be rendered
@@ -1063,7 +1064,7 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
       expect(component.loadSchedulesInProgress).toBe(true);
       expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', ['Estimating:Schedules']);
-      expect(toastService.error).toHaveBeenCalledWith('assemblies.designationsAutoCreate.createDesignationsFailed');
+      expect(toastService.error).toHaveBeenCalledWith('drawingsFeature.schedules.saveSchedulesFailed');
     });
 
     it('should not reload schedules when not all pending schedules are processed', () => {
