@@ -30,6 +30,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 - Outputs: Spec file (Markdown), validation summary.
 
 ## Core Workflow
+0.  **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`. If backend work is required, ensure the Technical Context carries real Swagger/OpenAPI URLs inside Backend Service Dependencies; abort and return remediation steps if the declaration or Swagger evidence is missing.
 1.  **Input Synthesis**: Combine the business requirements and technical design.
 2.  **Drafting**:
   - Follow the strict **Spec Structure Template** below.
@@ -43,6 +44,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Error Handling & Rules
 - If required inputs are missing, abort and report error.
+- If backend declaration or Swagger URLs (when backend work exists) are missing, abort with remediation steps instead of producing a Spec.
 - If validation fails, return missing sections and remediation steps.
 
 ## Output Format
@@ -76,7 +78,7 @@ The top-level [`create-specs.prompt.md`](../prompts/create-specs.prompt.md) work
 
 ## Spec Structure Template
 
-The Spec MUST follow this exact structure and include all sections. The generated file MUST be saved as `SPEC-{JIRA_KEY}-Plan.md` (example: `SPEC-HON-123-Plan.md`).
+The Spec MUST follow this exact structure and include all sections. The generated file MUST be saved as `SPEC-{JIRA_KEY}-Plan.md` (example: `SPEC-HON-123-Plan.md`). Every Spec must include an explicit line near the top: `Backend services required: Yes/No`. When backend work is required, include a Backend Service Dependencies subsection that references the real Swagger/OpenAPI URLs provided in the Technical Context.
 
 The following modular templates compose the Spec structure and should be assembled in order:
 
@@ -99,6 +101,7 @@ The following modular templates compose the Spec structure and should be assembl
 4. **Avoid Duplication**: Reference instruction files instead of repeating architecture rules
 5. **Emphasize Modern Patterns**: Ensure all examples use Angular 20+ features
 6. **Document Deviations**: If a feature requires non-standard patterns, explain why
+7. **Always cite Swagger**: When backend work exists, reference the real Swagger/OpenAPI URLs in the Backend Service Dependencies subsection and mirror the `Backend services required: Yes/No` decision from the Technical Context.
 
 Write the entire Spec in clean Markdown format.
 When complete, return the filename and a short validation summary (score, missing sections if any). Follow the repository's Specs workflow in `.github/prompts/create-specs.prompt.md` when invoked by automation.
