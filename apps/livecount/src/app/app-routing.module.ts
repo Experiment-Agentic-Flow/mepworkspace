@@ -269,7 +269,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-company-settings-feature').then(
+      import('@hcworkspace/shared/estimating/user-company-settings/feature').then(
         (m) => m.SharedUserCompanySettingsFeatureModule
       ),
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerAndRegion],
