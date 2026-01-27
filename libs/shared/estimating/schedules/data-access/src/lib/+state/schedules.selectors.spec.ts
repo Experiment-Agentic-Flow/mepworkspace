@@ -10,7 +10,7 @@ describe('AiDesignations Selectors', () => {
     };
   });
 
-  describe('getAiSchedules()', () => {
+  describe('getLoadedSchedules()', () => {
     it('should return the initial AI schedules array', () => {
       const expected = [];
 
@@ -19,7 +19,7 @@ describe('AiDesignations Selectors', () => {
       expect(result).toEqual(expected);
     });
 
-    it('should return the AI schedules array', () => {
+    it('should return the loaded schedules array', () => {
       const expected = [
         { id: '1', scheduleName: 'Schedule 1' },
         { id: '2', scheduleName: 'Schedule 2' },

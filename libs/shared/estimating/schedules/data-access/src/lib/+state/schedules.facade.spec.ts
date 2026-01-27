@@ -132,6 +132,21 @@ describe('SchedulesFacade', () => {
     });
   });
 
+  describe('loadSchedulesFailed$', () => {
+    it('should emit when loading schedules fail', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.loadSchedulesFailed$.subscribe((success) => emits.push(success));
+
+      actions$.next(
+        AiDesignationsActions.loadSchedulesFailed()
+      );
+
+      expect(emits[0]).toEqual({type: '[AI Designations] Load Schedules Failed' });
+    });
+  });
+
   describe('createAiDesignationsFailed$', () => {
     it('should emit when designations were NOT created successfully', () => {
       const subject = TestBed.inject(SchedulesFacade);
@@ -179,7 +194,7 @@ describe('SchedulesFacade', () => {
     expect(subject.aiSchedulesPending()).toEqual(expectedValue);
   });
 
-  it('aiSchedules should return a list of schedules', () => {
+  it('loadedSchedules should return a list of schedules', () => {
     const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(schedulesQuery.getLoadedSchedules, expectedValue);

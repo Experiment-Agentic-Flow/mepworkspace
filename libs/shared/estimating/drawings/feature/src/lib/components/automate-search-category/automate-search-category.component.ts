@@ -266,6 +266,7 @@ export class AutomateSearchCategoryComponent {
   }
 
   private loadSchedules() {
+     this.schedulesApi.deleteAllSchedules();
     this.loadSchedulesInProgress = true;
     const estimateId = this.estimatesApi.selectedEstimateId();
     const listCategories = ['Estimating:Schedules'];
