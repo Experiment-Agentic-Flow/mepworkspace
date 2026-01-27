@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using Newtonsoft.Json.Bson;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -20,8 +21,10 @@ namespace MEP.automation.settings.Pages
     private By _byAddersRadioButton = By.CssSelector("[value='Adder']");
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
+    private By _by90DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[6]");
     private By _byPolarModeCountCheckbox = By.CssSelector("[formcontrolname=\"polarCountEnabled\"]");
     private By _byUserSettingsStyleTab = By.CssSelector("[class=\"navigation-link-selected\"]");
+    private By _byUserSettingsPageSavedToaster = By.CssSelector("[class=\"dx-overlay-content dx-toast-success dx-toast-content\"]");
 
     #endregion By Locators
 
@@ -34,6 +37,12 @@ namespace MEP.automation.settings.Pages
     public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index: index);
 
     public void ClickUserSettingsTab() => ActionsHelper.Click(_byUserSettingsStyleTab);
+
+    public bool Is90DegreePolarAngleSelected() => ActionsHelper.ReturnIsElementSelected(_by90DegreePolarAngle);
+
+    public bool IsUserSettingsPageSavedToasterVisible() => ActionsHelper.IsElementVisible(_byUserSettingsPageSavedToaster);
+
+    public bool IsUserSettingsPageSavedToasterInvisible() => ActionsHelper.IsElementInvisible(_byUserSettingsPageSavedToaster);
 
     public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
     {

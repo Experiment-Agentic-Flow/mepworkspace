@@ -67,7 +67,14 @@ export type LinkedViewAnnotationTool = {
   currentStep: LinkedViewStep;
 };
 export type ImageAnnotationTool = { name: AnnotationGroupType.image };
-export type PathwayAnnotationTool = { name: AnnotationGroupType.pathway };
+export type PathwayAnnotationTool = {
+  name: AnnotationGroupType.pathway;
+  /**
+   * The group id of the pathway annotation group to add to.
+   * Value is `undefined` or not set when creating a new group (not adding to a run).
+   */
+  addToGroupId?: string;
+};
 export type AvoidanceAreaAnnotationTool = { name: AnnotationGroupType.avoidanceArea };
 
 // not annotations

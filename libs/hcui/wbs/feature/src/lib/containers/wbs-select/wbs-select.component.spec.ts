@@ -6,7 +6,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 
 describe('WbsSelectComponent', () => {
@@ -30,7 +30,9 @@ describe('WbsSelectComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi }],
+      providers: [{ provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -16,7 +16,7 @@ export class Vendorweb3dSearchEffects {
     protected searchFacade: Vendorweb3dSearchFacade,
     protected searchService: SearchService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ search: Vendorweb3dSearchState }>
+    private readonly store: Store<{ search: Vendorweb3dSearchState }>
   ) {}
 
   ngrxOnInitEffects(): Action {

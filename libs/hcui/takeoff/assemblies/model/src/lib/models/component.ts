@@ -31,4 +31,5 @@ export interface ComponentDefinition {
   sizeString?: string;
   unitPrice: number;
   upc?: string;
+  tsi?: string;
 }

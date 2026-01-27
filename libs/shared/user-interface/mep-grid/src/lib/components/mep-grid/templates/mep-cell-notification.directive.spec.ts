@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { createMEPCellNotification } from '../options/mep-cell-notification-options';
@@ -18,6 +18,9 @@ describe('MEPCellNotificationDirective', () => {
       TestBed.configureTestingModule({
         imports: [CommonModule],
         declarations: [WrapperComponent, MEPCellNotificationDirective],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

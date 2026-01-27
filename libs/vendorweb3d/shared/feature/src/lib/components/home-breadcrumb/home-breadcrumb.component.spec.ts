@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { HomeBreadcrumbComponent } from './home-breadcrumb.component';
 
@@ -21,6 +21,7 @@ describe('HomeBreadcrumbComponent', () => {
           provide: Router,
           useValue: routerStub,
         },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

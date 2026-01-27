@@ -1,20 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
+import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
+import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
-import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
-import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
-import { Store } from '@ngrx/store';
-import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
@@ -105,6 +105,10 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(this.projectId, this.ownerId, this.locationId, deviceType);
   }
+
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+  } 
   
   saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
     this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId }));

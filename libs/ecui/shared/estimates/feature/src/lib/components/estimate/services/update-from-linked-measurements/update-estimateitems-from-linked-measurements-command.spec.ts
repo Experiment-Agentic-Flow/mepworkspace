@@ -188,7 +188,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows([]);
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
 
-      expect(() => executeCommand(estimateItemPassModifierMock, null)).toThrowError();
+      expect(() => executeCommand(estimateItemPassModifierMock, null)).toThrow();
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
       expect(estimateItemPassModifierMock.replaceItemTakeoffQty).not.toHaveBeenCalled();
     });
@@ -197,7 +197,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows([]);
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
 
-      expect(() => executeCommand(estimateItemPassModifierMock, null)).toThrowError();
+      expect(() => executeCommand(estimateItemPassModifierMock, null)).toThrow();
 
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
       expect(estimateItemPassModifierMock.replaceItemTakeoffQty).not.toHaveBeenCalled();

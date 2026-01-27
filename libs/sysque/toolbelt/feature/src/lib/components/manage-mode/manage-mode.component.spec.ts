@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ManageModeComponent } from './manage-mode.component';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
@@ -161,6 +161,7 @@ describe('ManageModeComponent', () => {
           },
         },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

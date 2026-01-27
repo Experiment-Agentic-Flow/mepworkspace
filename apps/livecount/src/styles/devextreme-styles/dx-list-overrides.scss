@@ -9,12 +9,12 @@ $warning-border-color: #f3a56f;
 }
 
 .dx-datagrid tr.dx-row.dx-data-row {
-  border-color: $col_gray_1;
+  border-color: $col_neutral_gray_1;
 }
 
 // Headers styling
 .dx-datagrid div.dx-datagrid-headers {
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
   border-bottom: none;
 }
 
@@ -30,10 +30,10 @@ tr.dx-header-row td {
     padding: 0 8px;
     font-size: 12px;
     font-weight: 600;
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
     text-align: left;
-    background-color: $col_gray_half;
-    border: 1px $col_gray_1;
+    background-color: #f9f9fb;
+    border: 1px $col_neutral_gray_1;
 
     // Should be supported by all browsers unless we need OLD IE (like 6ish)
     display: flex;
@@ -49,7 +49,7 @@ tr.dx-header-row td {
 // Non-header row styling
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
   height: 40px;
-  background-color: $col_gray_half;
+  background-color: #f9f9fb;
   vertical-align: middle;
   text-align: center;
   padding: 0 8px;
@@ -62,9 +62,9 @@ tr.dx-header-row td {
     //padding: 0 8px;
     vertical-align: middle;
     font-size: 12px;
-    color: $col_trimble_gray;
-    background-color: $col_gray_half;
-    border: 1px $col_gray_1;
+    color: $col_trimble_brand_neutral_gray;
+    background-color: #f9f9fb;
+    border: 1px $col_neutral_gray_1;
     height: 40px;
     line-height: 40px;
   }
@@ -76,10 +76,10 @@ tr.dx-header-row td {
 
 // Highlight rows on hover
 .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
-  background-color: $col_yellow_pale_darkened;
+  background-color: #faf5df;
 
   & div.dx-template-wrapper {
-    background-color: $col_yellow_pale_darkened;
+    background-color: #faf5df;
   }
 }
 
@@ -89,7 +89,7 @@ tr.dx-header-row td {
     .dx-row-focused
   )
   > td.editable-cell:not(.dx-focused) {
-  background-color: $col_yellow_pale_2;
+  background-color: #fffaeb;
 }
 
 .dx-datagrid
@@ -98,13 +98,13 @@ tr.dx-header-row td {
     .dx-row-focused
   )
   > td:not(.dx-focused) {
-  background-color: $col_yellow_pale_darkened;
+  background-color: #faf5df;
 }
 
 // Styling for "group" rows, collapsible rows
 tr.dx-row.dx-group-row {
   height: 40px;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 
   & > td {
     background-color: $white;
@@ -115,13 +115,13 @@ tr.dx-row.dx-group-row {
       display: flex;
       align-items: center;
       height: 100%;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
     }
   }
 
   & > td.dx-command-expand.dx-datagrid-expand {
     padding: 0;
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
   }
 }
 
@@ -136,10 +136,10 @@ tr.dx-row.dx-group-row {
 }
 
 .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell {
-  background-color: $col_yellow_pale_2;
+  background-color: #fffaeb;
   cursor: pointer;
   & > div {
-    background-color: $col_yellow_pale_2;
+    background-color: #fffaeb;
     cursor: pointer;
   }
 }

@@ -46,6 +46,8 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
+import { SharedStateServiceInterface } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
@@ -110,6 +112,10 @@ import LogRocket from 'logrocket';
       useFactory: () => env.environment.termsCommonTag,
     },
     {
+      provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE,
+      useValue: env.environment.features.allowBasicAccessForUsersWithoutLicense
+    },
+    {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
@@ -118,6 +124,10 @@ import LogRocket from 'logrocket';
       provide: HTTP_INTERCEPTORS,
       useClass: ErrorHandlingInterceptorService,
       multi: true,
+    },
+    { 
+      provide: SharedStateServiceInterface, 
+      useExisting: LoginOrchestrationStateService 
     },
     {
       provide: LOGGER_CONFIG,

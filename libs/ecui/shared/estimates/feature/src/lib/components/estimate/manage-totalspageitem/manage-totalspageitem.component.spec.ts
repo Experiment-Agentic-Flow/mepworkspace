@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageTotalsPageItemComponent, PopupActionTypes, TotalsPageEditItem, BreadcrumbAction } from './manage-totalspageitem.component';
@@ -79,7 +80,8 @@ describe('ManageTotalsPageItemComponent', () => {
             })
           }
         },
-        { provide: ProjectService, useFactory: () => projectServiceStub }
+        { provide: ProjectService, useFactory: () => projectServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

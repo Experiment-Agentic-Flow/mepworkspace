@@ -1,7 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 #multiSelectDropdownContainer {
+  position: relative;
+  width: 100%;
+  
   .dropdown-content {
+    right: 0;
+    min-height: auto;
+    min-width: 150px;
+    max-width: 250px;
     display: none;
     position: absolute;
     background-color: white;
@@ -9,12 +16,16 @@
     z-index: 1;
     border: 1px solid #6a6e79;
     border-radius: 6px;
+
+    #dropdown-items dx-scroll-view {
+      max-height: 220px;
+      overflow-y: auto;
+    }    
   }
 
   .dropdown-open {
-    display: block;
-    max-width: 265px;
-    min-width: 256px;
+    display: flex;
+    flex-direction: column;
     padding: 8px 8px 0px 6px;
     gap: 4px;
     box-sizing: border-box;
@@ -23,6 +34,7 @@
   .dropdown-button {
     background-color: white;
     height: 100%;
+    width: 100%;
     color: grey;
     white-space: nowrap;
     overflow: hidden;
@@ -44,6 +56,13 @@
       .dx-button-content {
         font-weight: 400;
       }
+      
+      .dx-button-text {
+        direction: ltr;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   }
 
@@ -59,6 +78,16 @@
     align-items: center;
     gap: 8px;
     color: #252a2e;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .dropdown-label-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
   }
 
   .dropdown-checkbox-label.select-all {
@@ -75,5 +104,19 @@
     gap: $spacing-02;
     padding: 8px;
     border-top: 1px solid #e0e1e9;
+  }
+
+  ::ng-deep #dropdown-items dx-scroll-view {
+    &::-webkit-scrollbar {
+      width: 4px;
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: rgb(219, 219, 213);
+      border-radius: 2px;
+    }
+    &::-webkit-scrollbar-button {
+      display: none;
+    }
   }
 }

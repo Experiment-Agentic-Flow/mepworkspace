@@ -3,7 +3,7 @@
 #scales-container {
   height: calc(100vh - 129px);
   width: 100%;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   padding: 5px 25px 25px;
 }
 
@@ -16,14 +16,14 @@
   }
 
   ::ng-deep .dx-texteditor.dx-state-focused {
-    border: 1px solid $col_gray_1;
+    border: 1px solid $col_neutral_gray_1;
   }
   ::ng-deep .dx-texteditor.dx-state-hover {
-    border: 1px solid $col_gray_1;
+    border: 1px solid $col_neutral_gray_1;
   }
   ::ng-deep .dx-datagrid .dx-clear-button-area .dx-icon-clear {
     &:hover {
-      color: $col_gray_8;
+      color: $col_neutral_gray_8;
     }
   }
 

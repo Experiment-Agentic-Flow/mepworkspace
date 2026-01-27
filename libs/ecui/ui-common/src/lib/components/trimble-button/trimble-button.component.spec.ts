@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { TrimbleButtonComponent } from './trimble-button.component';
 
 describe('TrimbleButtonComponent', () => {
@@ -8,7 +9,10 @@ describe('TrimbleButtonComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [ TrimbleButtonComponent ]
+      imports: [ TrimbleButtonComponent ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

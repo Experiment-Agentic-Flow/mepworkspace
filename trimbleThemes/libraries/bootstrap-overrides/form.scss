@@ -18,7 +18,7 @@
 }
 
 @include placeholder {
-  color: colors.$col_gray_3;
+  color: #bfbfc6;
   font-size: 12px;
   font-style: italic;
 }
@@ -26,7 +26,7 @@
 // Form and form element styling
 form {
   label {
-    color: colors.$col_gray_6;
+    color: colors.$col_neutral_gray_6;
     font-size: 10px;
     margin-bottom: theme-variables.$space * 0.5;
   }
@@ -44,47 +44,47 @@ form {
 //Input fields and associate labels/validation errors
 .form-control {
   border-radius: 0;
-  border: 1px solid colors.$col_gray_1;
+  border: 1px solid colors.$col_neutral_gray_1;
   height: theme-variables.$space * 4;
   padding-left: theme-variables.$space;
 
   @include placeholder;
 
   &:focus {
-    color: colors.$col_trimble_gray;
-    background-color: colors.$col_white;
+    color: colors.$col_trimble_brand_neutral_gray;
+    background-color: colors.$col_neutral_white;
     outline: 0;
     box-shadow: none;
     border-bottom: 2px solid colors.$col_blue_light;
   }
 
   &:invalid {
-    color: colors.$col_trimble_gray;
-    border: 1px solid colors.$col_gray_1;
+    color: colors.$col_trimble_brand_neutral_gray;
+    border: 1px solid colors.$col_neutral_gray_1;
     border-bottom: 2px solid colors.$col_red;
     background-image: none;
 
     &:focus {
-      color: colors.$col_trimble_gray;
-      background-color: colors.$col_white;
+      color: colors.$col_trimble_brand_neutral_gray;
+      background-color: colors.$col_neutral_white;
       outline: 0;
       box-shadow: none;
-      border: 1px solid colors.$col_gray_1;
+      border: 1px solid colors.$col_neutral_gray_1;
       border-bottom: 2px solid colors.$col_red;
     }
   }
 
   &:valid {
-    color: colors.$col_trimble_gray;
-    border: 1px solid colors.$col_gray_1;
+    color: colors.$col_trimble_brand_neutral_gray;
+    border: 1px solid colors.$col_neutral_gray_1;
     background-image: none;
 
     &:focus {
-      color: colors.$col_trimble_gray;
-      background-color: colors.$col_white;
+      color: colors.$col_trimble_brand_neutral_gray;
+      background-color: colors.$col_neutral_white;
       outline: 0;
       box-shadow: none;
-      border: 1px solid colors.$col_gray_1;
+      border: 1px solid colors.$col_neutral_gray_1;
       border-bottom: 2px solid colors.$col_blue_light;
     }
   }

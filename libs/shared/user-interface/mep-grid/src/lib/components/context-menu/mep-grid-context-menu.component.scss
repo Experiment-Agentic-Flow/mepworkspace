@@ -4,19 +4,26 @@
   min-width: 150px;
   cursor: default;
 
-  ul {
+  ul.menu,
+  ul.submenu {
     list-style-type: none;
-    width: 100%;
-    padding-left: 0px;
+    padding-left: 0;
     margin: 0;
   }
 
-  li {
+  ul.menu {
+    width: 100%;
+  }
+
+  ul.menu > li,
+  ul.submenu > li {
     font-size: $font-size-14;
     width: auto;
     display: block;
     margin: 0;
-    &:hover {
+    position: relative;
+
+    &:hover:not(:has(> .custom-component-container)) {
       background-color: $col_blue_pale;
       border-radius: $spacing-01;
     }
@@ -39,7 +46,7 @@
 
     &.disabled {
       opacity: 0.5;
-      a {
+      > a {
         cursor: default;
         pointer-events: none;
       }
@@ -49,11 +56,48 @@
     }
   }
 
-  a {
+  ul.menu > li.has-submenu {
+    > a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .submenu-arrow {
+        margin-left: $spacing-02;
+        font-size: $font-size-12;
+      }
+    }
+
+    &:hover > ul.submenu {
+      display: flex;
+    }
+  }
+
+  ul.submenu {
+    display: none;
+    position: absolute;
+    // Position (top/bottom/left/right) is set dynamically via TypeScript
+    // based on available viewport space
+    min-width: 222px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background-color: $col_neutral_white;
+    border: 1px solid;
+    border-radius: $spacing-02;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    padding: $spacing-01;
+  }
+
+  ul.menu > li > a {
     display: block;
     width: 100%;
     cursor: pointer;
     padding: $spacing-02;
     text-decoration: none;
   }
+}
+
+::ng-deep .dx-submenu .dx-scrollable-wrapper .dx-scrollable-container {
+  overflow: visible !important;
 }

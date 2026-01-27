@@ -1,4 +1,4 @@
-import { getDebugNode, signal } from '@angular/core';
+import { getDebugNode, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Region } from '@hcworkspace/data-models/estimate-models';
@@ -144,6 +144,7 @@ describe('ManageEstimateComponent', () => {
         { provide: HcuiMcaaApi, useFactory: () => hcuiMcaaApiStub },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

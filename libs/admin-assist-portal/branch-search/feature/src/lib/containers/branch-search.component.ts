@@ -1,8 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { 
-  CompanySearchResults, 
-  CompanySummary, 
+import {
   SearchDistributorBranches, 
   SortDirectionEnum, 
   TextFilterReferences 
@@ -14,6 +12,7 @@ import { filter } from 'rxjs';
 import { TypeEnum } from '../enums/type.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
+import { BranchSearchGridComponent } from '../components/branch-search-grid.component';
 
 @Component({
   selector: 'mep-branch-search',
@@ -22,6 +21,8 @@ import { StatusEnum } from '../enums/status.enum';
   standalone: false
 })
 export class BranchSearchComponent implements OnInit {
+  @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
+  
   searchFormGroup: FormGroup;
   showToast: boolean = false;
   branchTypes = Object.values(HierarchyLevelEnum);
@@ -59,6 +60,7 @@ export class BranchSearchComponent implements OnInit {
 
   ngOnInit() { 
     this.setupForm();
+    this.stateService.resetSearchResultsCache();
   }
 
   setupForm() {
@@ -75,15 +77,17 @@ export class BranchSearchComponent implements OnInit {
 
   onSearchClick() {
     if(this.searchFormGroup.valid) {
+      this.branchSearchGrid.isLoading = true;
+      
       let request = {
         pagination: { 
           pageNumber: 1, 
-          pageSize: 10 
-        }, //set a default pagination because the grid doesn`t exist
+          pageSize: 25 
+        },
         sortBy: { 
           property: SortByPropertyEnum.CompanyName, 
           direction: SortDirectionEnum.Asc 
-        }, //set a default sorting because the grid doesn`t exist
+        },
         companyType: TypeEnum.Distributor,
         companyStatus: this.statusControl?.value,
         companyHierarchyLevel:this.branchTypeControl?.value,
@@ -94,18 +98,15 @@ export class BranchSearchComponent implements OnInit {
 
       this.stateService.isSearchDistributorBranchesFailure$.subscribe((_) => {
         this.showToast = true;
+        this.branchSearchGrid.isLoading = false;
       });
-
-      this.stateService.companySearchResults$.pipe(
-        filter((searchResults): searchResults is CompanySearchResults<CompanySummary> => !!searchResults)
-      ).subscribe((searchResults) => {});
     }
   }
 
   onResetClick() {
     this.searchFormGroup.reset();
   }
-
+  
   private setTextFilterReferences() {
     let textFilterReferences = new Array<TextFilterReferences>();
 

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsCategoryGridComponent } from './wbs-category-grid.component';
@@ -23,6 +23,9 @@ describe('WbsCategoryGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [WbsCategoryGridComponent],
       declarations: [],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     TestBed.overrideComponent(WbsCategoryGridComponent, {
       set: {
