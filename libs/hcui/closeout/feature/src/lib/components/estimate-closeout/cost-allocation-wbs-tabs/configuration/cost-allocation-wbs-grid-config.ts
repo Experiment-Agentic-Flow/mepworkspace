@@ -43,7 +43,7 @@ export class CostAllocationWbsGridConfig {
         showScrollbar: 'always'
       },
       stateStoring: {
-        enabled: false,
+        enabled: true,
         type: 'localStorage'
       },
       summary: {
