@@ -77,7 +77,7 @@ describe('Lazy Loaded Modules', () => {
     { path: 'drawing-viewer', description: 'detached graphical takeoff module' },
     { path: 'split-window-takeoff', description: 'split-window takeoff feature module' },
     { path: 'primary-drawing', description: 'split drawing feature module' },
-    { path: 'settings', description: 'graphical-takeoff-settings feature module' },
+    { path: 'settings', description: 'user-company-settings feature module' },
     { path: 'mycontent/companywbs', description: 'company WBS routes' },
     { path: 'estimatewbs', description: 'estimate WBS routes' },
   ];

@@ -1,57 +1,55 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 #close-button {
-    margin-right: 10px;
-    margin-top: 0px;
+  margin-right: 10px;
+  margin-top: 0px;
 }
 
 .result-filter-footer {
-    float: right;
-    padding: 8px;
+  float: right;
+  padding: 8px;
 }
-.filter-button{
-    border-radius: 4px;
-    padding: 4px 8px;
-}
-
-::ng-deep .dx-list-select-all{
-    border-bottom: none;
+.filter-button {
+  border-radius: 4px;
+  padding: 4px 8px;
 }
 
+::ng-deep .dx-list-select-all {
+  border-bottom: none;
+}
 
 ::ng-deep .result-grid-filter-popup .dx-popup-normal {
-
+  padding: 0px;
+  .dx-popup-title.dx-toolbar {
+    padding: 5px 16px;
+    .dx-item-content.dx-toolbar-item-content {
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+    }
+    .dx-item.dx-toolbar-item.dx-toolbar-label {
+      max-width: 100% !important;
+    }
+  }
+  .dx-popup-content {
     padding: 0px;
-    .dx-popup-title.dx-toolbar{
-        padding: 5px 16px;
-        .dx-item-content.dx-toolbar-item-content{
-            font-size: $font-size-12;
-            font-weight: $font-weight-bold;
-        }
-        .dx-item.dx-toolbar-item.dx-toolbar-label{
-            max-width: 100% !important;
-        }
+    .dx-list.dx-list-with-search .dx-scrollable-wrapper {
+      height: calc(100% - 46px);
     }
-    .dx-popup-content {
-        padding: 0px;
-        .dx-list.dx-list-with-search .dx-scrollable-wrapper{
-            height: calc(100% - 46px);
+    .dx-list {
+      padding: 0px 16px;
+      border-bottom: 1px solid #aeaeb6;
+      .dx-list-search {
+        height: 32px;
+      }
+      .dx-scrollview-content .dx-list-items .dx-item.dx-list-item {
+        border-top: none;
+        .dx-list-item-content {
+          padding: 5px;
         }
-        .dx-list{
-            padding: 0px 16px;
-            border-bottom: 1px solid $col_gray_4;
-            .dx-list-search{
-                height: 32px;
-            }
-            .dx-scrollview-content .dx-list-items .dx-item.dx-list-item {
-                border-top: none;
-                .dx-list-item-content {
-                    padding: 5px;
-                }
-            }
-        }
+      }
     }
-    .dx-popup-content.dx-popup-content-scrollable{
-        overflow: hidden;
-    }
+  }
+  .dx-popup-content.dx-popup-content-scrollable {
+    overflow: hidden;
+  }
 }

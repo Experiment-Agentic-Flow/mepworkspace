@@ -15,13 +15,13 @@ export class ConnectApplicationsItemComponent implements OnInit, OnDestroy {
   @Input() id: string;
   @Input() appType: string;
   @Output() loadingStateChange = new EventEmitter<boolean>(false);
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
   fileNameWithExtension: string;
 
   constructor(
-    private connectApplicationService: ConnectApplicationService,
-    private renderer: Renderer2
+    private readonly connectApplicationService: ConnectApplicationService,
+    private readonly renderer: Renderer2
   ) {}
 
   ngOnInit() {

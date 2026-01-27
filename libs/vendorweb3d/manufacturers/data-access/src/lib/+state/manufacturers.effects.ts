@@ -16,7 +16,7 @@ export class Vendorweb3dManufacturersEffects {
     protected manufacturersFacade: Vendorweb3dManufacturersFacade,
     protected manufacturersService: ManufacturersService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ manufacturers: ManufacturersState }>
+    private readonly store: Store<{ manufacturers: ManufacturersState }>
   ) {}
 
   ngrxOnInitEffects(): Action {

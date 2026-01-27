@@ -7,13 +7,13 @@ import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { signal } from '@angular/core';
 
 describe('SharedAnnotationStateService', () => {
@@ -27,7 +27,7 @@ describe('SharedAnnotationStateService', () => {
     isMetric$: of(),
   };
 
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   const drawingFacadeStub = {
     loaded$: of(),
@@ -75,19 +75,19 @@ describe('SharedAnnotationStateService', () => {
     getDrawingsForEstimate() {},
   };
 
-  const sharedGraphicalTakeoffSettingsFacade = {
-    graphicalTakeoffSettings$: of(),
+  const sharedUserCompanySettingsFacade = {
+    userCompanySettings$: of(),
   };
 
-  sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
-    get graphicalTakeoffSettings$() {
+  sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+    get userCompanySettings$() {
       return of();
     },
-    get graphicalTakeoffSettings() {
+    get userCompanySettings() {
       return signal({});
     },
   });
-  spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+  spyOnAllFunctions(sharedUserCompanySettingsApi);
 
   beforeEach(() => {
     viewsFacade = MockService(ViewsFacade);
@@ -110,12 +110,12 @@ describe('SharedAnnotationStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         {
-          provide: SharedGraphicalTakeoffSettingsFacade,
-          useFactory: () => sharedGraphicalTakeoffSettingsFacade,
+          provide: SharedUserCompanySettingsFacade,
+          useFactory: () => sharedUserCompanySettingsFacade,
         },
         {
-          provide: SharedGraphicalTakeoffSettingsApi,
-          useValue: sharedGraphicalTakeoffSettingsApi,
+          provide: SharedUserCompanySettingsApi,
+          useValue: sharedUserCompanySettingsApi,
         },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },

@@ -25,13 +25,13 @@ $tb_button_border_width: 1px;
 $tb_button_border_style: solid;
 $tb_button_border_radius: 2px;
 
-$tb_button_primary_color: colors.$col_white;
+$tb_button_primary_color: colors.$col_neutral_white;
 $tb_button_primary_background_color: colors.$col_blue;
-$tb_button_primary_hover_color: colors.$col_white;
+$tb_button_primary_hover_color: colors.$col_neutral_white;
 $tb_button_primary_hover_background_color: colors.$col_blue_light;
-$tb_button_primary_focused_color: colors.$col_white;
+$tb_button_primary_focused_color: colors.$col_neutral_white;
 $tb_button_primary_focused_background_color: colors.$col_trimble_brand_blue_dark;
-$tb_button_primary_disabled_color: colors.$col_white;
+$tb_button_primary_disabled_color: colors.$col_neutral_white;
 $tb_button_primary_disabled_background_color: rgba(colors.$col_trimble_brand_blue_dark, 0.3);
 
 $tb_button_secondary_color: colors.$col_trimble_brand_neutral_gray;
@@ -52,13 +52,13 @@ $tb_button_tertiary_focused_background_color: colors.$col_neutral_gray_2;
 $tb_button_tertiary_disabled_color: rgba(colors.$col_neutral_gray_10, 0.4);
 $tb_button_tertiary_disabled_background_color: rgba(colors.$col_neutral_gray_1, 0.4);
 
-$tb_button_danger_color: colors.$col_white;
+$tb_button_danger_color: colors.$col_neutral_white;
 $tb_button_danger_background_color: colors.$col_red;
-$tb_button_danger_hover_color: colors.$col_white;
+$tb_button_danger_hover_color: colors.$col_neutral_white;
 $tb_button_danger_hover_background_color: colors.$col_red_light;
-$tb_button_danger_focused_color: colors.$col_white;
+$tb_button_danger_focused_color: colors.$col_neutral_white;
 $tb_button_danger_focused_background_color: colors.$col_red_dark;
-$tb_button_danger_disabled_color: colors.$col_white;
+$tb_button_danger_disabled_color: colors.$col_neutral_white;
 $tb_button_danger_disabled_background_color: rgba(colors.$col_red, 0.3);
 
 $tb_button_outline_color: colors.$col_trimble_brand_neutral_gray;
@@ -112,7 +112,7 @@ $tb_button_ghost_disabled_background_color: transparent;
 $tb_button_delete_color: colors.$col_red;
 $tb_button_delete_background_color: transparent;
 $tb_button_delete_hover_color: colors.$col_red_dark;
-$tb_button_delete_hover_background_color: colors.$col_gray_light;
+$tb_button_delete_hover_background_color: colors.$col_neutral_gray_light;
 $tb_button_delete_focused_color: colors.$col_red_dark;
 $tb_button_delete_focused_background_color: transparent;
 $tb_button_delete_focused_border_color: colors.$col_red_dark;
@@ -132,7 +132,6 @@ $tb_button_text_primary_disabled_background_color: transparent;
 $tb_button_text_primary_active_color: colors.$col_blue_dark;
 $tb_button_text_primary_active_background_color: rgba(colors.$col_blue, 0.3);
 $tb_button_text_primary_active_border_color: colors.$col_blue;
-
 
 @mixin state($color, $background_color, $border_color: null) {
   color: $color;
@@ -479,9 +478,7 @@ $tb_button_text_primary_active_border_color: colors.$col_blue;
     border-style: solid;
     border-color: $tb_button_text_primary_color;
   }
-
 }
-
 
 .theme-button-delete-icon {
   @extend .theme-button-danger;

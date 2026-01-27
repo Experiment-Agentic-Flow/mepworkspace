@@ -43,6 +43,8 @@ export class EstimateBase extends TwineRec {
 }
 
 export class EstimateInfoSections {
+    static nameof = (name: keyof EstimateInfoSections) => name;
+
     jobEstimate = new EstimateInfoSectionJobEstimate();
     client = new EstimateInfoSectionClient();
     wbs = new EstimateInfoSectionWbs();
@@ -52,14 +54,18 @@ export class EstimateInfoSections {
 export class EstimateInfo extends EstimatingEntity {
     static typeId = TypeId.EstimateInfo;
     static nameof = (name: keyof EstimateInfo) => name;
+    static constraints = {
+      small: {minLength: 0, maxLength: 50}, 
+      medium: {minLength: 0, maxLength: 100},
+      large: {minLength: 0, maxLength: 300}
+    };
 
     sections = new EstimateInfoSections();
 
     constructor(estimateOrEstimateId: string | Estimate) {
-        // The id of estimateInfo is not really relevant - is only ever one estimateInfo per estimate
-        // It is mainly here for to meet the requirements of EstimatingEntity, so we will 
-        // give it an id which is the same as the TypeId
-        super(estimateOrEstimateId, TypeId.EstimateInfo, TypeId.EstimateInfo);
+        const estimateId = estimateOrEstimateId instanceof Estimate ? estimateOrEstimateId.id : estimateOrEstimateId;
+        // The id of estimateInfo is the same as the estimate's id which is handy for dealing with history and such.
+        super(estimateOrEstimateId, TypeId.EstimateInfo, estimateId);
     }
 }
 

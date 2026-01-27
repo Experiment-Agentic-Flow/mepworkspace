@@ -1,8 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of, zip } from 'rxjs';
@@ -10,9 +13,6 @@ import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
-import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
-import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 
@@ -189,9 +189,9 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.replaceEstimateLineItem),
       concatMap((action) => {
-        //set the id of the selectedLineItem with null because because its not used for replacement on server
-        const selectedItemUpdate = { ...action.selectedLineItem };
-        selectedItemUpdate.id = null;
+        const selectedItemUpdate = this.estimateLineItemMapper.mapEstimateLineItemToComponentDefinition({
+          ...action.selectedLineItem,
+        });
 
         const requestData = {
           estimateId: action.estimateId,

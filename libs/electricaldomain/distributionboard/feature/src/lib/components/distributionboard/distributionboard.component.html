@@ -7,10 +7,10 @@
             </mat-toolbar>
         </div>
         <div class="common-contentarea" style="width:100%">
-            <mat-sidenav-container class="common-side-nav-container">
-                <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav" [disableClose]="true">
+            <mat-sidenav-container class="common-side-nav-container" autosize="true">
+                <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
                     <mat-nav-list>
-                        <mat-list-item routerLink="details" 
+                        <mat-list-item routerLink="details"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
                             [routerLinkActive]="['is-active']"
@@ -19,7 +19,7 @@
                                 {{t('distributionboard.navigation.details')}}
                             </span>
                         </mat-list-item>
-                        <mat-list-item routerLink="boardloadingmethod" 
+                        <mat-list-item routerLink="boardloadingmethod"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
                             [routerLinkActive]="['is-active']"
@@ -28,8 +28,8 @@
                                 {{t('distributionboard.navigation.boardLoadingMethod')}}
                             </span>
                         </mat-list-item>
-                        <mat-list-item  *uiconfig="'distributionboard.navigation.protection'" 
-                            routerLink="incomerprotection" 
+                        <mat-list-item  *uiconfig="'distributionboard.navigation.protection'"
+                            routerLink="incomerprotection"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
                             [routerLinkActive]="['is-active']"
@@ -38,23 +38,23 @@
                         </mat-list-item>
                     </mat-nav-list>
                 </mat-sidenav>
-            
+
                 <mat-sidenav-content opened="true" class="common-side-nav-content">
                     <router-outlet></router-outlet>
                 </mat-sidenav-content>
             </mat-sidenav-container>
-        
+
             <!-- Border -->
             <!-- <div class="common-border"></div> -->
         </div>
         <div class="common-footer">
             <div class="common-footer-button-container">
-                <button id="applyDistributionBoardChanges" class="common-footer-button" style="width: 100%;" 
-                (click)="saveDb(distributionBoard)" 
+                <button id="applyDistributionBoardChanges" class="common-footer-button" style="width: 100%;"
+                (click)="saveDb(distributionBoard)"
                 [disabled]="!isApplyEnabledSignal()"
                 (mouseenter)="onMouseOverApply()"
                 (mouseleave)="onMouseOutApply()">
-            
+
                     @if (isApplying$ | async) {
                         <span>
                             <modus-spinner color="white" size=".5rem"></modus-spinner>
