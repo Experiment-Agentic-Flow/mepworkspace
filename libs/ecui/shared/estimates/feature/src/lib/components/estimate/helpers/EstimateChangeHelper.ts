@@ -282,7 +282,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     map.push(new ValueToText('', defaultText));
     // Just use all since Manage Totals Page also includes inactive ones
     //all.filter(tpi => tpi.active && (tpi.isMarkup || tpi.isSubtotal)
-    const all = this.estimate.totalsPageItems.getAll().sort((a, b) => a.order - b.order);
+    const all = this.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
 
     let index = 1;
     all.forEach((tpi) => {
