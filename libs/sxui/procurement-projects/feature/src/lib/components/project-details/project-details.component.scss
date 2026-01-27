@@ -2,7 +2,7 @@
 
 #projectDetailsPanel {
   min-height: calc(100vh - 60px);
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   padding: 20px 20px 0 20px;
   font-family: $primary-font;
   font-size: $font-size-regular;
@@ -23,7 +23,7 @@
   }
 
   .separator {
-    border-top: 1px solid $col_gray_1;
+    border-top: 1px solid $col_neutral_gray_1;
     padding-top: 10px;
     margin-top: 10px;
   }
@@ -39,7 +39,8 @@
     line-height: 21px;
   }
 
-  #startDateTitle, #completionDateTitle {
+  #startDateTitle,
+  #completionDateTitle {
     font-weight: $font-weight-regular;
     padding-bottom: 7px;
   }
@@ -58,7 +59,7 @@
   }
 
   #distributorsTitle {
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     font-family: $sans-serif;
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-14;
@@ -95,7 +96,7 @@
       height: 28px;
 
       &:nth-child(even) {
-        background-color: $col_trimble_gray_light;
+        background-color: $col_neutral_gray_light;
       }
 
       span {
@@ -133,7 +134,7 @@
     }
 
     .dx-texteditor-input {
-      color: $col_gray_13 !important;
+      color: $col_trimble_brand_neutral_gray !important;
       font-weight: $font-weight-regular;
     }
   }

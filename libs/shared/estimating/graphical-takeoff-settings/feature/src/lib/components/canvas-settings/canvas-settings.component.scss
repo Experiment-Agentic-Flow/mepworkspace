@@ -8,7 +8,7 @@
   flex-direction: column;
   margin: 0;
   form label {
-    color: $col_black;
+    color: #000000;
     font-size: 12px;
   }
   label {
@@ -57,21 +57,21 @@
       padding: 0px 0px 5px;
       font-weight: $font-weight-regular;
       font-size: 12px;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
     }
   }
 }
 
 :host .canvas-settings ::ng-deep .dx-state-disabled .dx-widget,
 .dx-state-disabled.dx-widget {
-  background-color: $col_gray_1;
-  border: 1px solid $col_gray_3;
+  background-color: $col_neutral_gray_1;
+  border: 1px solid #bfbfc6;
 }
 
 .color-picker-box {
   width: 35px;
   height: 35px;
-  border: 1px solid $col_gray_2;
+  border: 1px solid $col_neutral_gray_2;
   color: transparent;
   cursor: pointer;
 }

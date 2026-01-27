@@ -6,15 +6,15 @@
 
 :host ::ng-deep ng-dropdown-panel {
   width: 100%;
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
 
-  &>.ng-dropdown-header {
-    background-color: $col_white;
+  & > .ng-dropdown-header {
+    background-color: $col_neutral_white;
     padding: 8px;
   }
 
-  &>.ng-dropdown-footer {
-    background-color: $col_white;
+  & > .ng-dropdown-footer {
+    background-color: $col_neutral_white;
     padding: 0;
   }
 
@@ -23,8 +23,8 @@
   }
 }
 
-:host ::ng-deep ng-select.ng-select>.ng-select-container {
-  background-color: $col_white;
+:host ::ng-deep ng-select.ng-select > .ng-select-container {
+  background-color: $col_neutral_white;
   min-height: 28px;
 
   & .ng-value {
@@ -95,7 +95,7 @@ i.drawing-select-toggle {
   top: 28px;
   z-index: 1;
   background-color: white;
-  border: 1px solid $col_gray_2;
+  border: 1px solid $col_neutral_gray_2;
   min-width: 280px;
   border-bottom-right-radius: 4px;
   border-bottom-left-radius: 4px;
@@ -104,7 +104,7 @@ i.drawing-select-toggle {
 .drawing-select-popup .drawing-select-options {
   max-height: 200px;
   overflow-y: auto;
-  border-bottom: 1px solid $col_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
 }
 
 .drawing-select-filter {
@@ -122,7 +122,7 @@ i.drawing-select-toggle {
   & div.theme-input-icon {
     top: 7px;
     left: 8px;
-    color: $col_gray_5;
+    color: $col_neutral_gray_5;
     font-size: 20px;
   }
 }
@@ -137,7 +137,7 @@ i.drawing-select-toggle {
 
     & .drawing-option-scale {
       font-weight: 600;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
 
       & .drawing-option-scale-value.no-scale {
         color: $col_red;
@@ -154,7 +154,7 @@ i.drawing-select-toggle {
 
   & i {
     font-size: 10px;
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     cursor: pointer;
     padding-top: 3px;
 

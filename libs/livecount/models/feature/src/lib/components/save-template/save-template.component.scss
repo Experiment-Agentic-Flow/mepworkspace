@@ -37,7 +37,7 @@
 }
 
 #modalTitle {
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 }
 
 #modalHeader {
@@ -56,8 +56,8 @@
   display: flex;
   align-items: center;
   padding: 0 5px;
-  color: $col_gray_8;
-  background-color: $col_white;
+  color: $col_neutral_gray_8;
+  background-color: $col_neutral_white;
 }
 
 #modalCancel {
@@ -76,7 +76,7 @@
   line-height: 21px;
   letter-spacing: 0.0015em;
   text-align: left;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   overflow-wrap: break-word;
 
   .modal-message {

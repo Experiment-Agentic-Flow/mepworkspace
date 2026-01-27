@@ -1,6 +1,6 @@
 @use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
-:host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+:host ::ng-deep tr.dx-header-row > td.dx-datagrid-action {
   text-align: left !important;
 }
 
@@ -10,10 +10,10 @@
 
 :host ::ng-deep #btnAddLabor {
   border-radius: 8px;
-  border: 1px dashed #D0D0D7;
+  border: 1px dashed #d0d0d7;
   width: 100%;
   background-color: white;
-  color: #1f7bb5; 
+  color: #1f7bb5;
   height: 70px;
   padding: 12px;
 
@@ -31,10 +31,10 @@
   background-color: gainsboro;
 }
 
-.indirect-labor-content{
-  padding: 12px 24px 24px 24px; 
-  background-color: #F9F9FB; 
-  border: 1px solid #DEDEE0;
+.indirect-labor-content {
+  padding: 12px 24px 24px 24px;
+  background-color: #f9f9fb;
+  border: 1px solid #dedee0;
 }
 
 .closeout-footer {
@@ -42,8 +42,8 @@
   display: flex;
   justify-content: flex-end;
   padding: 0 24px;
-  border-top: 1px solid #DADADC;
-  box-shadow: 0 1px 0 0 #E2E2E7;
+  border-top: 1px solid #dadadc;
+  box-shadow: 0 1px 0 0 #e2e2e7;
   height: 72px;
   margin: 0 -15px;
   position: absolute;
@@ -68,7 +68,7 @@
 .closeout-footer-value {
   font-size: 18px;
   font-weight: 600;
-  }
+}
 
 .closeout-footer-labor {
   margin-left: 24px;
@@ -78,17 +78,23 @@
   margin: -10px;
   padding: 10px 2px;
   cursor: pointer;
-  color: $col_gray_6;
+  color: $col_neutral_gray_6;
 }
 
-:host ::ng-deep  #gridIndirectLabor .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
-  border-color: transparent;  
+:host ::ng-deep #gridIndirectLabor .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {
+  border-color: transparent;
 }
 
-:host ::ng-deep #gridIndirectLabor .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+:host
+  ::ng-deep
+  #gridIndirectLabor
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }
 
-div[data-test-header="hourlyCost"] {
-  white-space: normal;  
-}  
+div[data-test-header='hourlyCost'] {
+  white-space: normal;
+}
