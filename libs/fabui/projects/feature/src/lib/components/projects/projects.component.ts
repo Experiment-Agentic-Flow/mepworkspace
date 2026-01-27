@@ -17,7 +17,7 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
-import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
+import { ModusWcDateFormatPipe, getDateFormatFromLocale, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -119,7 +119,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   showCreateModal = signal(false);
 
   //--- handle this in settings/preferences later...
-  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerFormat = signal<'mm-dd-yyyy' | 'mm/dd/yyyy' | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    getDateFormatFromLocale()
+  );
   datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
     'monday'
   );
@@ -207,27 +209,27 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
           ...locationRegionPicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.locationRegion.${item.key}`)
+            label: this.translocoService.translate(`projects.picklists.locationRegion.${item.key}`),
           })),
         ];
         this.projectTypeSelectOptions = [
           { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
           ...projectTypePicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`)
+            label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`),
           })),
         ];
         this.sortOptions = [
           ...projectSortPicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.sortOptions.${item.key}`)
-          }))
+            label: this.translocoService.translate(`projects.picklists.sortOptions.${item.key}`),
+          })),
         ];
         this.buildingTypeOptions = [
           { value: '', label: this.translocoService.translate('projects.picklists.selectTypePlaceholder') },
           ...buildingTypePicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`)
+            label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`),
           })),
         ];
       });
@@ -854,13 +856,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.projectsFacade.createProject(project);
   }
 
-
   openWizardPage(): void {
     this.router.navigate(['/projects/edit/wizard']);
   }
-
-
-
 
   // Legacy method - keeping for compatibility
   isFormValid(): boolean {

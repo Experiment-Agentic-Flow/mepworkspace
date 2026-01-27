@@ -20,6 +20,9 @@
     "cancel": "Annuleren",
     "models": "Modellen",
     "propertySets": "Eigenschappensets",
-    "all": "Alle"
+    "propertyTypes": "Eigenschapstypes",
+    "all": "Alle",
+    "quantityProperties": "Kwantitatieve eigenschappen",
+    "descriptiveProperties": "Beschrijvende eigenschappen"
   }
 }

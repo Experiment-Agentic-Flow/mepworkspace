@@ -6,7 +6,9 @@
         "auto": "Auto",
         "rcdCannotBeSelected": "The selected Overcurrent Protection Device is combined with earth fault protection function.",
         "afddCannotBeSelected": "The selected Overcurrent Protection Device is combined with arc fault detection function.",
-        "setByClientApplication": "Please have the device set using the client application to be visible here."
+        "setByClientApplication": "Please have the device set using the client application to be visible here.",
+        "deviceExemptFromEarthFaultSelectivityChecks": "Device exempt from earth fault selectivity checks",
+        "isExemptFromEarthFaultSelectivityChecksToolTip": "This checkbox gives acknowledgement Regulation {{reg1}}, has been taken into account, as well as Regulation {{reg2}}, in particular where the accumulated leakage current “shall be not more than 30% of the rated residual operating current”.\n\nUse this checkbox to exempt the Earth Fault selectivity check when the RCD is used to protect several circuits."
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overcurrent Protective Device",

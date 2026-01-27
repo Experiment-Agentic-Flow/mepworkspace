@@ -400,6 +400,9 @@ export interface ProtectiveDevice {
 
     // Protection.
     protection: string | null;
+
+    // Gets or sets a value indicating whether it is exempt from earth fault selectivity checks.
+    isExemptFromEarthFaultSelectivityChecks: boolean;
 }
 
 // The type of protective device.
@@ -532,29 +535,17 @@ export interface DeviceCombinationOptions {
     ocpd?: OcpdOptions | null;
 
     // The AFDD options.
-    afddOptions?: AfddOptions | null;
+    afddOptions?: DeviceOptions | null;
 
     // The RCD options.
-    rcdOptions?: RcdOptions | null;
+    rcdOptions?: DeviceOptions | null;
 
     // The OCPD conductor options.
     conductor?: DeviceCombinationConductorOptions | null;
 }
 
-// The AFDD options.
-export interface AfddOptions {
-    // The calculated nominal rating for the AFDD device (if available)
-    calculatedNominalRating?: number;
-}
-
-// The RCD options.
-export interface RcdOptions {
-    // The calculated nominal rating for the RCD device (if available)
-    calculatedNominalRating?: number;
-}
-
 // The OCPD options.
-export interface OcpdOptions {
+export interface OcpdOptions extends DeviceOptions{
     // Specifies whether the OCPD is mandatory.
     isMandatory?: boolean;
 
@@ -563,9 +554,15 @@ export interface OcpdOptions {
 
     // Specifies whether the OCPD has AFDD.
     hasAfdd?: boolean;
+}
 
+// Device options for protective devices.
+export interface DeviceOptions {
     // The calculated nominal rating for the device (if available)
-    calculatedNominalRating?: number;
+    calculatedNominalRating?: number | null;
+
+    // The options to specify whether it is exempt from earth fault selectivity checks.
+    isExemptFromEarthFaultSelectivityChecks?: BooleanOptions | null;
 }
 
 // The OCPD options.

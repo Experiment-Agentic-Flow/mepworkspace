@@ -29,13 +29,13 @@ import { SearchActions } from '@hcworkspace/vendorweb3d/search/data-access';
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
-    private actions$: Actions,
-    private router: Router,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
-    private customerFacade: CustomerFacade,
-    private aptrinsicService: AptrinsicService,
-    private tokenParserService: TokenParserService
+    private readonly actions$: Actions,
+    private readonly router: Router,
+    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly customerFacade: CustomerFacade,
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly tokenParserService: TokenParserService
   ) {}
 
   clearApplicationSettings$ = createEffect(() =>

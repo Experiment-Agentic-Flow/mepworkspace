@@ -2,9 +2,9 @@
 
 .alternate-list-container {
   .alternate-list-top-container {
-    background-color: #F5F5F5;
-    border-right: 1px solid $col_gray_11;
-    border-left: 1px solid $col_gray_11;
+    background-color: #f5f5f5;
+    border-right: 1px solid $col_neutral_gray_1;
+    border-left: 1px solid $col_neutral_gray_1;
     padding: 16px 20px;
 
     .fx-flex-25 {
@@ -24,7 +24,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      background-color: #EEF3F6;
+      background-color: #eef3f6;
       border-radius: 20px;
       width: 25%;
       height: 50%;
@@ -48,10 +48,10 @@
   }
 
   .Items-count-container {
-    border: 1px solid $col_gray_11;
+    border: 1px solid $col_neutral_gray_1;
     border-top: 0;
     padding: 10px 16px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
 
     .item-count-div {
       display: flex;
@@ -74,7 +74,7 @@
 
   .btn-disabled {
     pointer-events: none;
-    color: $col_gray_2;
+    color: $col_neutral_gray_2;
     opacity: 0.3;
   }
   .delte-icon {
@@ -93,23 +93,23 @@
 }
 
 .distributor-div {
-  border: 1px solid $col_gray_11;
-  background-color: $col-white;
+  border: 1px solid $col_neutral_gray_1;
+  background-color: $col_neutral_white;
 }
 
 :host ::ng-deep #gridContainer {
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
   border-top: 0;
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
     border: none;
   }
 
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
     border-top: 1px solid #ddd;
   }
 
   .dx-datagrid-checkbox-size .dx-checkbox-icon {
-    border: 1px solid #464B52
+    border: 1px solid #464b52;
   }
 
   .dx-datagrid-text-content {
@@ -118,8 +118,8 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
-    background-color:$col_neutral_gray_light;
+    color: $col_neutral_gray_8 !important;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-header-row td {
@@ -127,7 +127,7 @@
   }
 
   .dx-datagrid-column-chooser-button {
-    background: $col-white;
+    background: $col_neutral_white;
     border: none;
 
     .dx-icon {
@@ -137,7 +137,6 @@
   }
 
   .dx-datagrid .dx-header-filter {
-
     margin: 12px;
   }
 
@@ -170,21 +169,21 @@
 
   .list-count {
     padding: 16px 24px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
     font-family: $sans-serif;
   }
 
   .dx-datagrid-borders .dx-datagrid-rowsview,
-  .dx-datagrid-headers+.dx-datagrid-rowsview {
-    border: none
+  .dx-datagrid-headers + .dx-datagrid-rowsview {
+    border: none;
   }
 }
 
 :host ::ng-deep .confirmation-wrapper {
-    .dx-popup-title.dx-toolbar .dx-toolbar-labe {
-      font-size: $font-size-16;
-      font-weight: 600;
-      color: #252A2E;
-      font-family: $sans-serif;
-    }
+  .dx-popup-title.dx-toolbar .dx-toolbar-labe {
+    font-size: $font-size-16;
+    font-weight: 600;
+    color: #252a2e;
+    font-family: $sans-serif;
+  }
 }
