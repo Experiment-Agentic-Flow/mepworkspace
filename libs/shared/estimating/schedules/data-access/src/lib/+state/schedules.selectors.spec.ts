@@ -14,7 +14,7 @@ describe('AiDesignations Selectors', () => {
     it('should return the initial AI schedules array', () => {
       const expected = [];
 
-      const result = schedulesQuery.getAiSchedules(storeState);
+      const result = schedulesQuery.getLoadedSchedules(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -24,9 +24,9 @@ describe('AiDesignations Selectors', () => {
         { id: '1', scheduleName: 'Schedule 1' },
         { id: '2', scheduleName: 'Schedule 2' },
       ];
-      storeState[SCHEDULES_FEATURE_KEY].aiSchedules = <any>expected;
+      storeState[SCHEDULES_FEATURE_KEY].loadedSchedules = <any>expected;
 
-      const result = schedulesQuery.getAiSchedules(storeState);
+      const result = schedulesQuery.getLoadedSchedules(storeState);
 
       expect(result).toEqual(expected);
     });

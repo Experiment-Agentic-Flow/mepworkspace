@@ -23,7 +23,7 @@ import { AISchedule, ScheduleCategory, AIScheduleStatus } from '@hcworkspace/sha
 })
 export class AutomateSearchCategoryComponent {
   isLoaded = signal(false);
-  aiSchedules: Signal<AISchedule[]>;
+  loadedSchedules: Signal<AISchedule[]>;
   aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
 
   AICategories: { id: string; name: string; checked: boolean }[] = [
@@ -110,7 +110,7 @@ export class AutomateSearchCategoryComponent {
 
     this.loadSchedules();
 
-    this.aiSchedules = this.schedulesApi.aiSchedules;
+    this.loadedSchedules = this.schedulesApi.loadedSchedules;
 
      schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.scheduleProcessing();

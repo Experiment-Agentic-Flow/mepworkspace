@@ -71,7 +71,7 @@ describe('SchedulesEffects', () => {
     schedulesFacade = MockService(SchedulesFacade, {
       aiSelectedDrawing: signal(null),
       aiSchedulesInProgress: signal([]),
-      aiSchedules: signal([]),
+      loadedSchedules: signal([]),
     });
 
     toastService = MockService(MepToastService);
@@ -920,7 +920,7 @@ describe('SchedulesEffects', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId = signal('1098765');
       const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedules = signal([]);
+      schedulesFacade.loadedSchedules = signal([]);
       schedulesFacade.currentSchedule = signal(<any>{id: '123'});
       schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Designations']}]);
       schedulesFacade.aiSchedulesPending = signal([
