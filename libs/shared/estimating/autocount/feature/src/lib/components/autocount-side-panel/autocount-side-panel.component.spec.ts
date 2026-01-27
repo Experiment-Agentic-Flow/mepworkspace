@@ -1045,8 +1045,18 @@ describe('AutocountSidePanelComponent', () => {
         autoDetectionCategory: ScheduleCategory.ScheduleLightingFixtures,
       } as SearchResult;
 
-      const automatedSearch_Schedule_Dampers = {
+      const automatedSearch_Schedule_Security = {
         searchId: '_automated_searchId_D',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Schedule Security',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: ScheduleCategory.Security,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_Dampers = {
+        searchId: '_automated_searchId_E',
         userId: '_userId_',
         url: '_url_',
         name: 'Schedule Dampers',
@@ -1060,6 +1070,7 @@ describe('AutocountSidePanelComponent', () => {
         automatedSearch_Schedule_Dampers,
         automatedSearch_Autocount_LightingFixtures,
         automatedSearch_Schedule_LightingFixtures,
+        automatedSearch_Schedule_Security
       ]);
 
       createComponent();
@@ -1076,8 +1087,11 @@ describe('AutocountSidePanelComponent', () => {
       expect(results[2].category).toBe(AutocountAICategory.LightingFixtures);
       expect(results[2].categoryLabel).toEqual('autoCount.aiSymbolRequest.LightingFixtures');
 
-      expect(results[3].category).toBe(ScheduleCategory.Dampers);
-      expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Dampers');
+      expect(results[3].category).toBe(ScheduleCategory.Security);
+      expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Security');
+
+      expect(results[4].category).toBe(ScheduleCategory.Dampers);
+      expect(results[4].categoryLabel).toEqual('autoCount.scheduleCategories.Dampers');
     });
 
      it('should sort only autocount in specified order', () => {

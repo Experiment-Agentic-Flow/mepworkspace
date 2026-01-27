@@ -38,6 +38,7 @@ export class AutoCountSidePanelComponent {
     ScheduleCategory.ScheduleLightingFixtures, // Lighting Fixtures
     AutocountAICategory.LightingFixtures, // Emergency and Exit Sign Fixtures
     AutocountAICategory.FireAlarm,
+    ScheduleCategory.Security,
     AutocountAICategory.Communications,
     AutocountAICategory.MotorsAndControls,
     AutocountAICategory.MotorizedAndHVACEquipment,
