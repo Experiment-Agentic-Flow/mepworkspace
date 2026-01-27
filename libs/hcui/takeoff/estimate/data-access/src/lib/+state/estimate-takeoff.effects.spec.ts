@@ -884,7 +884,9 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.replaceAssembly$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.replaceAssemblySuccess());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.replaceAssemblySuccess({newDescription:" New Assembly",
+        takeoffIds: ['assembly-id-1']
+       }));
 
       expect(mapperSpy).toHaveBeenCalledTimes(2);
       expect(mapperSpy).toHaveBeenNthCalledWith(1, childItem1);
