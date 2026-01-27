@@ -1,5 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+:host {
+  display: block;
+  height: 100%;
+  max-width: 60%;
+}
+
 .wbs-tabs-container {
   display: flex;
   flex-direction: column;
@@ -21,7 +27,8 @@
 
   .tab-content {
     flex: 1;
-    overflow: auto;
+    min-height: 0;
+    overflow: hidden;
     padding: 0 8px 8px;
   }
 
@@ -29,6 +36,11 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+
+    mep-grid {
+      min-height: 0;
+      overflow: hidden;
+    }
   }
 }
 
@@ -45,11 +57,15 @@
     height: 32px;
     line-height: normal;
 
-    .dx-template-wrapper {
+    .dx-template-wrapper{
       display: flex;
       align-items: center;
       height: 32px;
       line-height: normal;
+    }
+
+    .text-truncate {
+      display: block;
     }
   }
 
@@ -87,11 +103,17 @@
     }
   }
 
-  .dx-data-row td[aria-label*='Contains Takeoffs'] {
-    color: $col_green;
-    font-size: 1.2rem;
-    font-weight: bold;
+  .dx-data-row td[aria-label*="Contains Takeoffs"],
+  .dx-data-row td.contains-takeoffs-column {
     height: 32px;
+    line-height: 32px;
+    color: $col_green_dark;
+    font-size: 1.4rem;
+    font-weight: bold;
+
+    .dx-checkbox {
+      pointer-events: none;
+    }
   }
 
   .dx-checkbox-checked .dx-checkbox-icon {
@@ -104,7 +126,7 @@
     border-color: $col_green_dark;
   }
 
-  .dx-datagrid-total-footer > .dx-datagrid-content {
+  .dx-datagrid-total-footer>.dx-datagrid-content {
     padding-top: 0;
     padding-bottom: 0;
   }
@@ -114,10 +136,7 @@
     max-height: 32px;
     min-height: 32px;
 
-    table,
-    tbody,
-    tr,
-    td {
+    table, tbody, tr, td {
       height: 32px;
       max-height: 32px;
       min-height: 32px;
@@ -149,8 +168,7 @@
         padding-bottom: 0;
       }
 
-      div,
-      span {
+      div, span {
         height: 32px;
         max-height: 32px;
         line-height: 32px;
