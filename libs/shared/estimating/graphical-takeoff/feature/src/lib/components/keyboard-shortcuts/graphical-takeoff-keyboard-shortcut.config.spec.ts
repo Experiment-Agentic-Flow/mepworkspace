@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
-import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/user-company-settings/model';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let autocountApi: AutocountApi;

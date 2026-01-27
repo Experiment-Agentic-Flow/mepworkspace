@@ -14,13 +14,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   PointTexts,
   PolarSettings,
   SegmentLengths,
   VerticalLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CanvasManager,
   SharedGraphicalTakeoffFacade,
@@ -43,7 +43,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly canvasManager = inject(CanvasManager);
   private readonly logger = inject(Logger);
   private readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
-  private readonly sharedGraphicalTakeoffSettingsApi = inject(SharedGraphicalTakeoffSettingsApi);
+  private readonly sharedUserCompanySettingsApi = inject(SharedUserCompanySettingsApi);
   private readonly stateService = inject(StateService);
   private readonly translocoService = inject(TranslocoService);
 
@@ -76,7 +76,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
   crosshairLeft = '0px';
   crosshairTop = '0px';
   isCrosshairEnabled = computed(() => {
-    return this.sharedGraphicalTakeoffSettingsApi.canvasSettings().crossHairEnabled;
+    return this.sharedUserCompanySettingsApi.canvasSettings().crossHairEnabled;
   });
 
   private unsubscribe$ = new Subject<void>();
@@ -87,7 +87,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
       this.polarSettings = polarSettings;
     });
 
-    this.sharedGraphicalTakeoffSettingsApi.canvasSettings$
+    this.sharedUserCompanySettingsApi.canvasSettings$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((canvasSettings) => {
         this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
@@ -122,7 +122,7 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     setTimeout(() => {
-      const { showVerticalLength, showSegmentLength } = this.sharedGraphicalTakeoffSettingsApi.canvasSettings();
+      const { showVerticalLength, showSegmentLength } = this.sharedUserCompanySettingsApi.canvasSettings();
 
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
