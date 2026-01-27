@@ -153,9 +153,6 @@ export const appRoutes: Route[] = [
     },
   },
 
-
-
-
   {
     path: 'sandbox/projects',
     loadComponent: () =>
@@ -197,6 +194,24 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('libs/fabui/sandbox/feature/src/lib/components/settings/settings-page.component').then(
         (m) => m.SettingsPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'sandbox/viewer-3d',
+    loadComponent: () =>
+      import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
+        (m) => m.Viewer3dPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
     data: {
