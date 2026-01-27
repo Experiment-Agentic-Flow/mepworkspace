@@ -28,8 +28,12 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
   isOnCopyEstimateWithTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff);
   isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
-  isCopyEstimateWithTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(ofType(HcuiEstimateActions.copyEstimateWithTakeoffSuccess));
-  isValidMCAATokenSuccess$: Observable<boolean> = this.actions$.pipe(ofType(HcuiEstimateActions.validateMCAATokenSuccess));
+  isCopyEstimateWithTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(
+    ofType(HcuiEstimateActions.copyEstimateWithTakeoffSuccess)
+  );
+  isValidMCAATokenSuccess$: Observable<boolean> = this.actions$.pipe(
+    ofType(HcuiEstimateActions.validateMCAATokenSuccess)
+  );
   isSpinnerVisible = this.store.selectSignal(estimatesQuery.getSpinnerState);
 
   constructor(
@@ -43,8 +47,18 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
-  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean,  estimateName: string, duplicateOptions?: DuplicateOptions) {
-    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff, estimateName, duplicateOptions }));
+  setIsOnCopyEstimateWithTakeoff(
+    isOnCopyEstimateWithTakeoff: boolean,
+    estimateName: string,
+    duplicateOptions?: DuplicateOptions
+  ) {
+    this.store.dispatch(
+      HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+        isOnCopyEstimateWithTakeoff,
+        estimateName,
+        duplicateOptions,
+      })
+    );
   }
 
   setIsInvalidMcaaToken(invalid: boolean) {
