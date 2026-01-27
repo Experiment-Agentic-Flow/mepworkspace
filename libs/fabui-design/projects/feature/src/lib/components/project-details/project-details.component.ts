@@ -4,7 +4,7 @@ import { Component, computed, HostListener, OnInit, OnDestroy, signal, viewChild
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
@@ -129,7 +129,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [
@@ -727,6 +727,23 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   showWpStatusDropdown = signal(false);
   showWpPriorityDropdown = signal(false);
   showWpAssignedToDropdown = signal(false);
+
+  // Select options for Modus selects
+  readonly wpStatusOptions = [
+    { label: 'All Status', value: 'All' },
+    { label: 'Not Started', value: 'Not Started' },
+    { label: 'In Progress', value: 'In Progress' },
+    { label: 'In Review', value: 'In Review' },
+    { label: 'Complete', value: 'Complete' },
+    { label: 'On Hold', value: 'On Hold' },
+  ];
+
+  readonly wpPriorityOptions = [
+    { label: 'All Priority', value: 'All' },
+    { label: 'High', value: 'High' },
+    { label: 'Medium', value: 'Medium' },
+    { label: 'Low', value: 'Low' },
+  ];
 
   // ===== Work Package Summary Computed Values =====
 
@@ -1549,6 +1566,16 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Map priority text to Modus badge color
+  getPriorityBadgeColor(priority: string | undefined): string {
+    if (!priority) return 'tertiary';
+    const p = priority.toLowerCase();
+    if (p === 'high' || p === 'urgent' || p === 'critical') return 'danger';
+    if (p === 'medium' || p === 'normal') return 'warning';
+    if (p === 'low') return 'tertiary';
+    return 'secondary';
+  }
+
   formatFileSize(bytes: number): string {
     if (bytes < 1024) return bytes + ' B';
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
@@ -1832,11 +1859,9 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     this.wpSearchTerm.set(input.value);
   }
 
-  onWpSearchInputChange(event: CustomEvent | string): void {
-    const value = typeof event === 'string' 
-      ? event 
-      : (event.detail?.value ?? event.detail ?? '');
-    this.wpSearchTerm.set(value || '');
+  onWpSearchInputChange(event: any): void {
+    const value = event?.target?.value ?? '';
+    this.wpSearchTerm.set(value);
   }
 
   onWpStatusFilterChange(status: WorkPackage['status'] | 'All'): void {

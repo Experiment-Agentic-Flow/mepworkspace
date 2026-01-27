@@ -150,24 +150,20 @@
       <p class="connect-message">Choose how to connect to ProjectSight:</p>
 
       <div class="radio-group">
-        <label class="radio-label">
-          <input
-            type="radio"
-            name="projectSightConnectionMode"
-            value="create"
-            [value]="projectSightConnectionMode() === 'create'"
-            (change)="projectSightModeChange.emit('create')" />
-          Create new ProjectSight project
-        </label>
-        <label class="radio-label">
-          <input
-            type="radio"
-            name="projectSightConnectionMode"
-            value="link"
-            [value]="projectSightConnectionMode() === 'link'"
-            (change)="projectSightModeChange.emit('link')" />
-          Link to existing ProjectSight project
-        </label>
+        <modus-wc-radio
+          label="Create new ProjectSight project"
+          name="projectSightConnectionMode"
+          value="create"
+          [checked]="projectSightConnectionMode() === 'create'"
+          (radioClick)="projectSightModeChange.emit('create')">
+        </modus-wc-radio>
+        <modus-wc-radio
+          label="Link to existing ProjectSight project"
+          name="projectSightConnectionMode"
+          value="link"
+          [checked]="projectSightConnectionMode() === 'link'"
+          (radioClick)="projectSightModeChange.emit('link')">
+        </modus-wc-radio>
       </div>
 
       <!-- Show portfolio input when Create is selected -->

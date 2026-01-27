@@ -5,62 +5,27 @@
       <label class="field-label">Project Tags</label>
       <p class="field-helper-text">Add tags to help identify and categorize this project</p>
 
-      <!-- Tags Display -->
-      <div class="project-tags-display">
-        @if (projectTags() && projectTags().length > 0) {
-          <div class="tags-list">
-            @for (tag of projectTags(); track tag) {
-              <div class="tag-chip">
-                <span>{{ tag }}</span>
-                <modus-wc-button
-                  variant="icon"
-                  button-style="borderless"
-                  color="tertiary"
-                  size="sm"
-                  attr.aria-label="Remove tag"
-                  (buttonClick)="onTagRemove(tag)">
-                  <i class="modus-icons">close</i>
-                </modus-wc-button>
-              </div>
-            }
-          </div>
-        } @else {
-          <div class="no-tags-message">
-            <i class="modus-icons">label</i>
-            <span>No tags added yet</span>
-          </div>
-        }
-      </div>
-
-      <!-- Add New Tag - Autocomplete -->
+      <!-- Add New Tag Input -->
       <div class="tag-autocomplete">
-        <div class="autocomplete-input-wrapper">
-          <i class="modus-icons search-icon">search</i>
-          <input
-            type="text"
-            class="tag-search-input"
-            placeholder="Search or create a tag..."
+        <div class="tag-input-row">
+          <modus-wc-text-input
+            placeholder="Type a tag and press Enter..."
             [value]="newTagInput()"
-            (input)="onTagInputChange($event)"
-            (focus)="onTagInputFocus()"
+            [includeSearch]="true"
+            [includeClear]="!!newTagInput()"
+            size="md"
+            (inputChange)="onTagInputChange($event)"
+            (inputFocus)="onTagInputFocus()"
+            (inputBlur)="onTagInputBlur()"
             (keydown.enter)="onTagInputEnter()"
             (keydown.escape)="onTagInputEscape()"
             (keydown.arrowdown)="onTagInputArrowDown()"
-            (keydown.arrowup)="onTagInputArrowUp()" />
-          @if (newTagInput()) {
-            <modus-wc-button
-              variant="icon"
-              button-style="borderless"
-              color="tertiary"
-              size="sm"
-              (buttonClick)="onTagInputClear()">
-              <i class="modus-icons">close</i>
-            </modus-wc-button>
-          }
+            (keydown.arrowup)="onTagInputArrowUp()">
+          </modus-wc-text-input>
         </div>
 
         <!-- Suggestions Dropdown -->
-        @if (showTagSuggestions() && newTagInput().trim()) {
+        @if (showDropdown() && newTagInput().trim()) {
           <div class="tag-suggestions-dropdown">
             @if (filteredAvailableTags().length > 0) {
               <div class="suggestions-section">
@@ -71,31 +36,50 @@
                     [class.highlighted]="highlightedSuggestionIndex() === i"
                     (click)="onTagSelect(tag)"
                     (mouseenter)="tagHighlightIndex.emit(i)">
-                    <i class="modus-icons">label</i>
+                    <modus-wc-icon name="tag" size="sm"></modus-wc-icon>
                     <span>{{ tag }}</span>
                   </div>
                 }
               </div>
             }
 
-            @if (!tagExistsInAvailable()) {
+            @if (!tagExistsInAvailable() && !tagAlreadyAdded()) {
               <div class="suggestions-section create-section">
                 <div
                   class="suggestion-item create-new"
                   [class.highlighted]="highlightedSuggestionIndex() === filteredAvailableTags().length"
                   (click)="onTagCreate()">
-                  <i class="modus-icons">add</i>
+                  <modus-wc-icon name="add" size="sm"></modus-wc-icon>
                   <span>Create "<strong>{{ newTagInput().trim() }}</strong>"</span>
                 </div>
               </div>
             }
 
-            @if (filteredAvailableTags().length === 0 && tagExistsInAvailable()) {
+            @if (tagAlreadyAdded()) {
               <div class="no-suggestions">
                 <span>Tag already added to project</span>
               </div>
             }
           </div>
+        }
+      </div>
+
+      <!-- Tags Display using Modus Chips -->
+      <div class="tags-display">
+        @if (projectTags() && projectTags().length > 0) {
+          @for (tag of projectTags(); track tag) {
+            <modus-wc-chip
+              [label]="tag"
+              [showRemove]="true"
+              size="md"
+              (chipRemove)="onChipClose(tag)">
+            </modus-wc-chip>
+          }
+        } @else {
+          <p class="tags-empty-state">
+            <modus-wc-icon name="tag" size="sm"></modus-wc-icon>
+            No tags added yet. Add tags to help categorize your project.
+          </p>
         }
       </div>
     </div>

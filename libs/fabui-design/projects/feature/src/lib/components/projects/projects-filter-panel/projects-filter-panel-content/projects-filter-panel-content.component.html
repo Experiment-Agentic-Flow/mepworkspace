@@ -14,8 +14,9 @@
       <modus-wc-text-input
         [placeholder]="filterConfig().mainSearchPlaceholder || 'Search filters...'"
         [value]="mainSearchTerm()"
-        (valueChange)="mainSearchTerm.set($event.detail?.value ?? $event.detail ?? '')"
+        (inputChange)="mainSearchTerm.set($any($event).target?.value ?? '')"
         [includeSearch]="true"
+        [includeClear]="true"
         size="md">
       </modus-wc-text-input>
     </div>

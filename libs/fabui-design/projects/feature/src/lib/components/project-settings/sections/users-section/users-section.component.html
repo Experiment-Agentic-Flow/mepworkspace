@@ -284,9 +284,10 @@
                 <td><strong>Corsa</strong></td>
                 <td>{{ selectedUserForResolution()?.role }}</td>
                 <td>
-                  <span class="status-badge enforced">
-                    <i class="modus-icons">check_circle</i> Enforced
-                  </span>
+                  <modus-wc-badge color="success" size="sm">
+                    <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                    Enforced
+                  </modus-wc-badge>
                 </td>
               </tr>
               @for (extRole of selectedUserForResolution()?.externalRoles; track extRole.system) {
@@ -295,13 +296,15 @@
                   <td>{{ extRole.role }}</td>
                   <td>
                     @if (extRole.isEquivalent) {
-                      <span class="status-badge equivalent">
-                        <i class="modus-icons">check_circle</i> Equivalent
-                      </span>
+                      <modus-wc-badge color="success" size="sm">
+                        <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+                        Equivalent
+                      </modus-wc-badge>
                     } @else {
-                      <span class="status-badge mismatched">
-                        <i class="modus-icons">warning</i> Mismatched
-                      </span>
+                      <modus-wc-badge color="warning" size="sm">
+                        <modus-wc-icon name="warning" size="xs"></modus-wc-icon>
+                        Mismatched
+                      </modus-wc-badge>
                     }
                   </td>
                 </tr>

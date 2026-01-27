@@ -1,7 +1,7 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent, ModusWcRadioComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem } from '@hcworkspace/fabui-design/shared/feature';
 import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
@@ -322,6 +322,7 @@ interface TemplateField {
     ModusWcTextareaComponent,
     ModusWcChipComponent,
     ModusWcIconComponent,
+    ModusWcRadioComponent,
     ModalComponent,
     TagBadgeComponent,
     UsageCountBadgeComponent,
@@ -330,6 +331,7 @@ interface TemplateField {
     CountBadgeComponent,
     MiniSidenavComponent,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
 })

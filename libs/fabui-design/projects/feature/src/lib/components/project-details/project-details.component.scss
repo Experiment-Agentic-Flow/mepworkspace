@@ -247,6 +247,24 @@
     padding: 0.75rem 1rem;
     flex-wrap: wrap;
     
+    // Modus toolbar specific styles
+    &.modus-toolbar {
+      modus-wc-text-input {
+        flex: 1;
+        min-width: 200px;
+        max-width: 300px;
+      }
+      
+      modus-wc-select {
+        min-width: 140px;
+        max-width: 160px;
+      }
+      
+      .results-count {
+        margin-left: auto;
+      }
+    }
+    
     // Selection actions in toolbar (appears on the right)
     .selection-actions {
       display: flex;
@@ -2177,11 +2195,12 @@ fabui-project-details-toolbar-panel {
   }
 }
 
-.summary-grid {
+.summary-grid,
+.stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); // Reduced from 200px
-  gap: 0.75rem; // Reduced from 1rem
-  margin-bottom: 1rem; // Reduced from 1.5rem
+  grid-template-columns: repeat(5, 1fr); // Force 5 columns for single row
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 // Reuse stat-card pattern from Projects page - COMPACT (No Icons)
@@ -2334,10 +2353,11 @@ fabui-project-details-toolbar-panel {
     }
   }
   
-  .summary-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem; // Reduced from 0.75rem
-    margin-bottom: 0.75rem; // Reduced
+  .summary-grid,
+  .stats-grid {
+    grid-template-columns: repeat(5, 1fr); // Keep 5 columns on tablet
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
   }
 
   .stat-card-wrapper {
@@ -2379,9 +2399,22 @@ fabui-project-details-toolbar-panel {
 }
 
 @media (max-width: 480px) {
-  .summary-grid {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
+  .summary-grid,
+  .stats-grid {
+    grid-template-columns: repeat(5, 1fr); // Keep 5 columns even on mobile
+    gap: 0.25rem;
+    
+    .stat-card-wrapper {
+      padding: 0.375rem;
+    }
+    
+    .stat-value {
+      font-size: 1rem;
+    }
+    
+    .stat-label {
+      font-size: 0.5625rem;
+    }
   }
 }
 

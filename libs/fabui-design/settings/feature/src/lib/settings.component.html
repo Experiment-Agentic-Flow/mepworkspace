@@ -323,12 +323,16 @@
                     <!-- Workshop Level -->
                     <div class="node-header">
                       <div class="node-left">
-                        <button class="expand-button" (click)="toggleWorkshop(workshopNode)">
-                          <i class="modus-icons">
-                            @if (workshopNode.isExpanded) { expand_more } @else { chevron_right }
-                          </i>
-                        </button>
-                        <i class="modus-icons node-icon workshop-icon">warehouse</i>
+                        <modus-wc-button
+                          class="expand-button"
+                          variant="borderless"
+                          color="tertiary"
+                          size="xs"
+                          shape="square"
+                          (buttonClick)="toggleWorkshop(workshopNode)">
+                          <modus-wc-icon [name]="workshopNode.isExpanded ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+                        </modus-wc-button>
+                        <modus-wc-icon name="warehouse" size="sm" class="node-icon workshop-icon"></modus-wc-icon>
                         
                         @if (workshopNode.isEditing) {
                           <input 
@@ -350,37 +354,57 @@
                       </div>
                       <div class="node-actions">
                         @if (workshopNode.isEditing) {
-                          <button 
-                            class="icon-button success" 
+                          <modus-wc-button
+                            class="icon-button success"
+                            variant="borderless"
+                            color="success"
+                            size="xs"
+                            shape="square"
                             title="Save"
-                            (click)="onSaveWorkshop(workshopNode, workshopNameInput.value)">
-                            <i class="modus-icons">check</i>
-                          </button>
-                          <button 
-                            class="icon-button" 
+                            (buttonClick)="onSaveWorkshop(workshopNode, workshopNameInput.value)">
+                            <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
                             title="Cancel"
-                            (click)="onCancelWorkshop(workshopNode)">
-                            <i class="modus-icons">close</i>
-                          </button>
+                            (buttonClick)="onCancelWorkshop(workshopNode)">
+                            <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
                         } @else {
-                          <button 
-                            class="icon-button" 
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
                             title="Add Department"
-                            (click)="onAddDepartment(workshopNode.workshop, workshopNode)">
-                            <i class="modus-icons">add</i>
-                          </button>
-                          <button 
-                            class="icon-button" 
+                            (buttonClick)="onAddDepartment(workshopNode.workshop, workshopNode)">
+                            <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
                             title="Edit Workshop"
-                            (click)="onEditWorkshop(workshopNode.workshop, workshopNode)">
-                            <i class="modus-icons">edit</i>
-                          </button>
-                          <button 
-                            class="icon-button danger" 
+                            (buttonClick)="onEditWorkshop(workshopNode.workshop, workshopNode)">
+                            <modus-wc-icon name="edit" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button danger"
+                            variant="borderless"
+                            color="danger"
+                            size="xs"
+                            shape="square"
                             title="Delete Workshop"
-                            (click)="onDeleteWorkshop(workshopNode.workshop)">
-                            <i class="modus-icons">delete</i>
-                          </button>
+                            (buttonClick)="onDeleteWorkshop(workshopNode.workshop)">
+                            <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
                         }
                       </div>
                     </div>
@@ -393,12 +417,16 @@
                             <!-- Department Level -->
                             <div class="node-header">
                               <div class="node-left">
-                                <button class="expand-button" (click)="toggleDepartment(departmentNode)">
-                                  <i class="modus-icons">
-                                    @if (departmentNode.isExpanded) { expand_more } @else { chevron_right }
-                                  </i>
-                                </button>
-                                <i class="modus-icons node-icon department-icon">category</i>
+                                <modus-wc-button
+                                  class="expand-button"
+                                  variant="borderless"
+                                  color="tertiary"
+                                  size="xs"
+                                  shape="square"
+                                  (buttonClick)="toggleDepartment(departmentNode)">
+                                  <modus-wc-icon [name]="departmentNode.isExpanded ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+                                </modus-wc-button>
+                                <modus-wc-icon name="category" size="sm" class="node-icon department-icon"></modus-wc-icon>
                                 
                                 @if (departmentNode.isEditing) {
                                   <input 
@@ -432,37 +460,57 @@
                               </div>
                               <div class="node-actions">
                                 @if (departmentNode.isEditing) {
-                                  <button 
-                                    class="icon-button success" 
+                                  <modus-wc-button
+                                    class="icon-button success"
+                                    variant="borderless"
+                                    color="success"
+                                    size="xs"
+                                    shape="square"
                                     title="Save"
-                                    (click)="onSaveDepartment(departmentNode, deptNameInput.value)">
-                                    <i class="modus-icons">check</i>
-                                  </button>
-                                  <button 
-                                    class="icon-button" 
+                                    (buttonClick)="onSaveDepartment(departmentNode, deptNameInput.value)">
+                                    <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                  <modus-wc-button
+                                    class="icon-button"
+                                    variant="borderless"
+                                    color="tertiary"
+                                    size="xs"
+                                    shape="square"
                                     title="Cancel"
-                                    (click)="onCancelDepartment(departmentNode)">
-                                    <i class="modus-icons">close</i>
-                                  </button>
+                                    (buttonClick)="onCancelDepartment(departmentNode)">
+                                    <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
                                 } @else {
-                                  <button 
-                                    class="icon-button" 
+                                  <modus-wc-button
+                                    class="icon-button"
+                                    variant="borderless"
+                                    color="tertiary"
+                                    size="xs"
+                                    shape="square"
                                     title="Add Station"
-                                    (click)="onAddStation(departmentNode.department, departmentNode)">
-                                    <i class="modus-icons">add</i>
-                                  </button>
-                                  <button 
-                                    class="icon-button" 
+                                    (buttonClick)="onAddStation(departmentNode.department, departmentNode)">
+                                    <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                  <modus-wc-button
+                                    class="icon-button"
+                                    variant="borderless"
+                                    color="tertiary"
+                                    size="xs"
+                                    shape="square"
                                     title="Edit Department"
-                                    (click)="onEditDepartment(departmentNode.department, departmentNode)">
-                                    <i class="modus-icons">edit</i>
-                                  </button>
-                                  <button 
-                                    class="icon-button danger" 
+                                    (buttonClick)="onEditDepartment(departmentNode.department, departmentNode)">
+                                    <modus-wc-icon name="edit" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
+                                  <modus-wc-button
+                                    class="icon-button danger"
+                                    variant="borderless"
+                                    color="danger"
+                                    size="xs"
+                                    shape="square"
                                     title="Delete Department"
-                                    (click)="onDeleteDepartment(departmentNode.department)">
-                                    <i class="modus-icons">delete</i>
-                                  </button>
+                                    (buttonClick)="onDeleteDepartment(departmentNode.department)">
+                                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                  </modus-wc-button>
                                 }
                               </div>
                             </div>
@@ -475,10 +523,10 @@
                                     <!-- Station Level -->
                                     <div class="node-header">
                                       <div class="node-left">
-                                        <button class="expand-button placeholder">
-                                          <i class="modus-icons">fiber_manual_record</i>
-                                        </button>
-                                        <i class="modus-icons node-icon station-icon">workstation</i>
+                                        <span class="expand-button placeholder">
+                                          <modus-wc-icon name="fiber_manual_record" size="xs"></modus-wc-icon>
+                                        </span>
+                                        <modus-wc-icon name="workstation" size="sm" class="node-icon station-icon"></modus-wc-icon>
                                         
                                         @if (stationNode.isEditing) {
                                           <input 
@@ -500,31 +548,47 @@
                                       </div>
                                       <div class="node-actions">
                                         @if (stationNode.isEditing) {
-                                          <button 
-                                            class="icon-button success" 
+                                          <modus-wc-button
+                                            class="icon-button success"
+                                            variant="borderless"
+                                            color="success"
+                                            size="xs"
+                                            shape="square"
                                             title="Save"
-                                            (click)="onSaveStation(stationNode, stationNameInput.value)">
-                                            <i class="modus-icons">check</i>
-                                          </button>
-                                          <button 
-                                            class="icon-button" 
+                                            (buttonClick)="onSaveStation(stationNode, stationNameInput.value)">
+                                            <modus-wc-icon name="check" size="sm"></modus-wc-icon>
+                                          </modus-wc-button>
+                                          <modus-wc-button
+                                            class="icon-button"
+                                            variant="borderless"
+                                            color="tertiary"
+                                            size="xs"
+                                            shape="square"
                                             title="Cancel"
-                                            (click)="onCancelStation(stationNode)">
-                                            <i class="modus-icons">close</i>
-                                          </button>
+                                            (buttonClick)="onCancelStation(stationNode)">
+                                            <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                                          </modus-wc-button>
                                         } @else {
-                                          <button 
-                                            class="icon-button" 
+                                          <modus-wc-button
+                                            class="icon-button"
+                                            variant="borderless"
+                                            color="tertiary"
+                                            size="xs"
+                                            shape="square"
                                             title="Edit Station"
-                                            (click)="onEditStation(stationNode.station, stationNode)">
-                                            <i class="modus-icons">edit</i>
-                                          </button>
-                                          <button 
-                                            class="icon-button danger" 
+                                            (buttonClick)="onEditStation(stationNode.station, stationNode)">
+                                            <modus-wc-icon name="edit" size="sm"></modus-wc-icon>
+                                          </modus-wc-button>
+                                          <modus-wc-button
+                                            class="icon-button danger"
+                                            variant="borderless"
+                                            color="danger"
+                                            size="xs"
+                                            shape="square"
                                             title="Delete Station"
-                                            (click)="onDeleteStation(stationNode.station)">
-                                            <i class="modus-icons">delete</i>
-                                          </button>
+                                            (buttonClick)="onDeleteStation(stationNode.station)">
+                                            <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                          </modus-wc-button>
                                         }
                                       </div>
                                     </div>
@@ -1092,19 +1156,20 @@
                             </td>
                             @for (roleMatrix of permissionMatrix(); track roleMatrix.roleId) {
                               <td class="permission-toggle">
-                                <button 
+                                <modus-wc-button
                                   class="toggle-button"
                                   [class.active]="hasPermissionInMatrix(roleMatrix.roleId, permission.id)"
-                                  (click)="togglePermission(roleMatrix.roleId, permission.id)"
-                                  [title]="hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'Click to revoke' : 'Click to grant'">
-                                  <i class="modus-icons">
-                                    @if (hasPermissionInMatrix(roleMatrix.roleId, permission.id)) {
-                                      check_circle
-                                    } @else {
-                                      cancel_circle
-                                    }
-                                  </i>
-                                </button>
+                                  variant="borderless"
+                                  [color]="hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'success' : 'danger'"
+                                  size="xs"
+                                  shape="square"
+                                  [title]="hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'Click to revoke' : 'Click to grant'"
+                                  (buttonClick)="togglePermission(roleMatrix.roleId, permission.id)">
+                                  <modus-wc-icon 
+                                    [name]="hasPermissionInMatrix(roleMatrix.roleId, permission.id) ? 'check_circle' : 'cancel_circle'" 
+                                    size="sm">
+                                  </modus-wc-icon>
+                                </modus-wc-button>
                               </td>
                             }
                           </tr>
@@ -1259,13 +1324,16 @@
                 </div>
 
                 <div class="custom-dropdown">
-                  <button type="button" class="filter-dropdown-trigger" (click)="toggleTagCategoryDropdown()">
-                    <i class="modus-icons">category</i>
+                  <modus-wc-button
+                    class="filter-dropdown-trigger"
+                    variant="outlined"
+                    color="tertiary"
+                    size="sm"
+                    (buttonClick)="toggleTagCategoryDropdown()">
+                    <modus-wc-icon name="category" size="sm"></modus-wc-icon>
                     {{ getTagCategoryLabel() }}
-                    <i class="modus-icons">
-                      @if (showTagCategoryDropdown()) { expand_less } @else { expand_more }
-                    </i>
-                  </button>
+                    <modus-wc-icon [name]="showTagCategoryDropdown() ? 'expand_less' : 'expand_more'" size="sm"></modus-wc-icon>
+                  </modus-wc-button>
                   @if (showTagCategoryDropdown()) {
                     <div class="dropdown-menu">
                       <div class="dropdown-item" [class.active]="categoryFilter() === 'all'" (click)="selectTagCategory('all')">
@@ -1404,15 +1472,36 @@
                         </div>
 
                         <div class="tag-actions">
-                          <button class="icon-button" (click)="onViewTagAnalytics(tag)" title="View Analytics">
-                            <i class="modus-icons">line_graph</i>
-                          </button>
-                          <button class="icon-button" (click)="onEditTag(tag)" title="Edit">
-                            <i class="modus-icons">pencil</i>
-                          </button>
-                          <button class="icon-button delete" (click)="onDeleteTag(tag)" title="Delete">
-                            <i class="modus-icons">delete</i>
-                          </button>
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
+                            title="View Analytics"
+                            (buttonClick)="onViewTagAnalytics(tag)">
+                            <modus-wc-icon name="line_graph" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button"
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
+                            title="Edit"
+                            (buttonClick)="onEditTag(tag)">
+                            <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                          <modus-wc-button
+                            class="icon-button delete"
+                            variant="borderless"
+                            color="danger"
+                            size="xs"
+                            shape="square"
+                            title="Delete"
+                            (buttonClick)="onDeleteTag(tag)">
+                            <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
                         </div>
                       </div>
                     }
@@ -3311,44 +3400,38 @@
         <div class="form-field">
           <label class="form-label">Scope</label>
           <div class="scope-options">
-            <label class="radio-option">
-              <input 
-                type="radio" 
-                name="scope" 
+            <div class="radio-option">
+              <modus-wc-radio
+                label="Global"
+                name="scope"
                 value="global"
-                [value]="tagModalForm().scope === 'global'"
-                (change)="onTagFormFieldChange('scope', 'global')">
-              <span class="radio-label">
-                <strong>Global</strong>
-                <small>Available everywhere in the application</small>
-              </span>
-            </label>
+                [checked]="tagModalForm().scope === 'global'"
+                (radioClick)="onTagFormFieldChange('scope', 'global')">
+              </modus-wc-radio>
+              <small class="radio-helper">Available everywhere in the application</small>
+            </div>
             
-            <label class="radio-option">
-              <input 
-                type="radio" 
-                name="scope" 
+            <div class="radio-option">
+              <modus-wc-radio
+                label="Workshop"
+                name="scope"
                 value="workshop"
-                [value]="tagModalForm().scope === 'workshop'"
-                (change)="onTagFormFieldChange('scope', 'workshop')">
-              <span class="radio-label">
-                <strong>Workshop</strong>
-                <small>Scoped to a specific workshop</small>
-              </span>
-            </label>
+                [checked]="tagModalForm().scope === 'workshop'"
+                (radioClick)="onTagFormFieldChange('scope', 'workshop')">
+              </modus-wc-radio>
+              <small class="radio-helper">Scoped to a specific workshop</small>
+            </div>
             
-            <label class="radio-option">
-              <input 
-                type="radio" 
-                name="scope" 
+            <div class="radio-option">
+              <modus-wc-radio
+                label="Project"
+                name="scope"
                 value="project"
-                [value]="tagModalForm().scope === 'project'"
-                (change)="onTagFormFieldChange('scope', 'project')">
-              <span class="radio-label">
-                <strong>Project</strong>
-                <small>Scoped to a specific project</small>
-              </span>
-            </label>
+                [checked]="tagModalForm().scope === 'project'"
+                (radioClick)="onTagFormFieldChange('scope', 'project')">
+              </modus-wc-radio>
+              <small class="radio-helper">Scoped to a specific project</small>
+            </div>
           </div>
         </div>
 

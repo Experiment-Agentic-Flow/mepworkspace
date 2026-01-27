@@ -31,12 +31,17 @@
         <div class="header-content">
           <div class="header-title-section">
             <!-- Back Button -->
-            <button 
+            <modus-wc-button
               class="back-button"
-              aria-label="Back to Projects"
-              (click)="onBackToProjects()">
-              <i class="modus-icons">arrow_back</i>
-            </button>
+              variant="borderless"
+              color="tertiary"
+              size="md"
+              shape="square"
+              ariaLabel="Back to Projects"
+              title="Back to Projects"
+              (buttonClick)="onBackToProjects()">
+              <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+            </modus-wc-button>
             
             <!-- Title -->
             <div>
@@ -47,12 +52,17 @@
           
           <!-- Settings Button -->
           <div class="header-actions">
-            <button 
+            <modus-wc-button
               class="settings-button"
-              aria-label="Project Settings"
-              (click)="onNavigateToSettings()">
-              <i class="modus-icons">settings</i>
-            </button>
+              variant="borderless"
+              color="tertiary"
+              size="md"
+              shape="square"
+              ariaLabel="Project Settings"
+              title="Project Settings"
+              (buttonClick)="onNavigateToSettings()">
+              <modus-wc-icon name="settings" size="md"></modus-wc-icon>
+            </modus-wc-button>
           </div>
         </div>
       </div>
@@ -62,38 +72,46 @@
               <div class="tabs">
                 <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Tab -->
                 @if (showCorsaViews()) {
-                  <button 
-                    class="tab" 
-                    [class.active]="activeTab() === 'corsa-views'" 
-                    (click)="onTabChange('corsa-views')">
+                  <modus-wc-button
+                    class="tab"
+                    [variant]="activeTab() === 'corsa-views' ? 'filled' : 'borderless'"
+                    [color]="activeTab() === 'corsa-views' ? 'primary' : 'tertiary'"
+                    size="md"
+                    (buttonClick)="onTabChange('corsa-views')">
                     Corsa Views
-                  </button>
+                  </modus-wc-button>
                 }
                 
                 <!-- Corsa_ProjectDetails_FilesTab: Files Tab -->
                 @if (showFilesTab()) {
-                  <button 
-                    class="tab" 
-                    [class.active]="activeTab() === 'files'" 
-                    (click)="onTabChange('files')">
+                  <modus-wc-button
+                    class="tab"
+                    [variant]="activeTab() === 'files' ? 'filled' : 'borderless'"
+                    [color]="activeTab() === 'files' ? 'primary' : 'tertiary'"
+                    size="md"
+                    (buttonClick)="onTabChange('files')">
                     Files
-                  </button>
+                  </modus-wc-button>
                 }
                 
                 <!-- Work Packages Tab -->
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'work-packages'" 
-                  (click)="onTabChange('work-packages')">
+                <modus-wc-button
+                  class="tab"
+                  [variant]="activeTab() === 'work-packages' ? 'filled' : 'borderless'"
+                  [color]="activeTab() === 'work-packages' ? 'primary' : 'tertiary'"
+                  size="md"
+                  (buttonClick)="onTabChange('work-packages')">
                   Work Packages
-                </button>
+                </modus-wc-button>
                 
-                <button 
-                  class="tab" 
-                  [class.active]="activeTab() === 'activity'" 
-                  (click)="onTabChange('activity')">
+                <modus-wc-button
+                  class="tab"
+                  [variant]="activeTab() === 'activity' ? 'filled' : 'borderless'"
+                  [color]="activeTab() === 'activity' ? 'primary' : 'tertiary'"
+                  size="md"
+                  (buttonClick)="onTabChange('activity')">
                   Activity
-                </button>
+                </modus-wc-button>
               </div>
             </div>
 
@@ -103,40 +121,37 @@
           <div class="filter-toolbar-main">
             <!-- File Type Multi-Select Filter (always visible) -->
             <div class="custom-dropdown">
-              <button 
-                type="button" 
-                class="filter-dropdown-trigger" 
-                (click)="toggleFileTypeDropdown()">
-                <i class="modus-icons trigger-icon">description</i>
+              <modus-wc-button
+                class="filter-dropdown-trigger"
+                variant="outlined"
+                color="tertiary"
+                size="sm"
+                (buttonClick)="toggleFileTypeDropdown()">
+                <modus-wc-icon name="description" size="sm"></modus-wc-icon>
                 <span class="trigger-label">{{ getFileTypeFilterLabel() }}</span>
-                <i class="modus-icons expand-icon">
-                  @if (showFileTypeDropdown()) {
-                    expand_less
-                  } @else {
-                    expand_more
-                  }
-                </i>
-              </button>
+                <modus-wc-icon [name]="showFileTypeDropdown() ? 'expand_less' : 'expand_more'" size="sm"></modus-wc-icon>
+              </modus-wc-button>
               @if (showFileTypeDropdown()) {
                 <div class="dropdown-menu file-type-dropdown">
                   @for (option of fileTypeOptions; track option.value) {
                     <label class="dropdown-checkbox-item">
-                      <input 
-                        type="checkbox" 
-                        [value]="isFileTypeSelected(option.value)"
-                        (change)="toggleFileType(option.value)"
-                      />
+                      <modus-wc-checkbox
+                        [checked]="isFileTypeSelected(option.value)"
+                        (checkboxClick)="toggleFileType(option.value)">
+                      </modus-wc-checkbox>
                       <span class="checkbox-label">{{ option.label }}</span>
                     </label>
                   }
                   @if (selectedFileTypes().length > 0) {
                     <div class="dropdown-divider"></div>
-                    <button 
-                      type="button"
-                      class="dropdown-action" 
-                      (click)="clearFileTypeFilters()">
+                    <modus-wc-button
+                      class="dropdown-action"
+                      variant="borderless"
+                      color="tertiary"
+                      size="sm"
+                      (buttonClick)="clearFileTypeFilters()">
                       Clear All
-                    </button>
+                    </modus-wc-button>
                   }
                 </div>
               }
@@ -340,22 +355,25 @@
                   <div class="source-view-controls">
                     <!-- Breadcrumbs (always visible, showing home icon at root) -->
                     <div class="breadcrumb-nav">
-                      <button 
-                        type="button" 
-                        class="breadcrumb-item" 
-                        [class.active]="!isInSource(source.name)"
-                        (click)="onBreadcrumbClick(-1, source.name)">
-                        <i class="modus-icons">home</i>
-                      </button>
+                      <modus-wc-button
+                        class="breadcrumb-item"
+                        [variant]="!isInSource(source.name) ? 'filled' : 'borderless'"
+                        [color]="!isInSource(source.name) ? 'primary' : 'tertiary'"
+                        size="sm"
+                        shape="square"
+                        (buttonClick)="onBreadcrumbClick(-1, source.name)">
+                        <modus-wc-icon name="home" size="sm"></modus-wc-icon>
+                      </modus-wc-button>
                       @for (crumb of getBreadcrumbs(source.name); track crumb.id; let idx = $index) {
-                        <i class="modus-icons breadcrumb-separator">chevron_right</i>
-                        <button 
-                          type="button" 
+                        <modus-wc-icon name="chevron_right" size="sm" class="breadcrumb-separator"></modus-wc-icon>
+                        <modus-wc-button
                           class="breadcrumb-item"
-                          [class.active]="idx === getBreadcrumbs(source.name).length - 1"
-                          (click)="onBreadcrumbClick(idx, source.name)">
+                          [variant]="idx === getBreadcrumbs(source.name).length - 1 ? 'filled' : 'borderless'"
+                          [color]="idx === getBreadcrumbs(source.name).length - 1 ? 'primary' : 'tertiary'"
+                          size="sm"
+                          (buttonClick)="onBreadcrumbClick(idx, source.name)">
                           {{ crumb.name }}
-                        </button>
+                        </modus-wc-button>
                       }
                     </div>
                     
@@ -366,20 +384,22 @@
                     @if (showViewToggle()) {
                       <div class="view-toggle-group">
                         <modus-wc-button
-                          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
+                          [variant]="viewMode() === 'grid' ? 'filled' : 'outlined'"
                           color="tertiary"
                           size="sm"
+                          shape="square"
                           ariaLabel="Grid view"
                           (buttonClick)="viewMode.set('grid')">
-                          <i class="modus-icons">view_grid</i>
+                          <modus-wc-icon name="view_grid" size="sm"></modus-wc-icon>
                         </modus-wc-button>
                         <modus-wc-button
-                          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
+                          [variant]="viewMode() === 'list' ? 'filled' : 'outlined'"
                           color="tertiary"
                           size="sm"
+                          shape="square"
                           ariaLabel="List view"
                           (buttonClick)="viewMode.set('list')">
-                          <i class="modus-icons">view_list</i>
+                          <modus-wc-icon name="view_list" size="sm"></modus-wc-icon>
                         </modus-wc-button>
                       </div>
                     }
@@ -603,74 +623,40 @@
           </div>
 
           <!-- Filters & Search Bar -->
-          <div class="filter-toolbar-main">
+          <div class="filter-toolbar-main modus-toolbar">
             <!-- Search Input -->
-            <div class="search-input-wrapper">
-              <i class="modus-icons search-icon">search</i>
-              <modus-wc-text-input
-                placeholder="Search work packages..."
-                [value]="wpSearchTerm()"
-                (valueChange)="onWpSearchInputChange($event)">
-              </modus-wc-text-input>
-            </div>
+            <modus-wc-text-input
+              placeholder="Search work packages..."
+              [value]="wpSearchTerm()"
+              [includeSearch]="true"
+              [includeClear]="!!wpSearchTerm()"
+              size="sm"
+              (inputChange)="onWpSearchInputChange($event)">
+            </modus-wc-text-input>
 
             <!-- Status Filter -->
-            <div class="custom-dropdown">
-              <button
-                type="button"
-                class="filter-dropdown-trigger"
-                (click)="toggleWpStatusDropdown()">
-                <i class="modus-icons trigger-icon">filter_list</i>
-                <span class="trigger-label">{{ wpStatusFilter() === 'All' ? 'Status' : wpStatusFilter() }}</span>
-                <i class="modus-icons expand-icon">
-                  @if (showWpStatusDropdown()) {
-                    expand_less
-                  } @else {
-                    expand_more
-                  }
-                </i>
-              </button>
-              @if (showWpStatusDropdown()) {
-                <div class="dropdown-menu">
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'All'" (click)="onWpStatusFilterChange('All')">All Status</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'Not Started'" (click)="onWpStatusFilterChange('Not Started')">Not Started</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'In Progress'" (click)="onWpStatusFilterChange('In Progress')">In Progress</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'In Review'" (click)="onWpStatusFilterChange('In Review')">In Review</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'Complete'" (click)="onWpStatusFilterChange('Complete')">Complete</div>
-                  <div class="dropdown-item" [class.selected]="wpStatusFilter() === 'On Hold'" (click)="onWpStatusFilterChange('On Hold')">On Hold</div>
-                </div>
-              }
-            </div>
+            <modus-wc-select
+              aria-label="Filter by status"
+              size="sm"
+              [value]="wpStatusFilter()"
+              [options]="wpStatusOptions"
+              (inputChange)="onWpStatusFilterChange($any($event).target?.value)">
+            </modus-wc-select>
 
             <!-- Priority Filter -->
-            <div class="custom-dropdown">
-              <button
-                type="button"
-                class="filter-dropdown-trigger"
-                (click)="toggleWpPriorityDropdown()">
-                <i class="modus-icons trigger-icon">priority_high</i>
-                <span class="trigger-label">{{ wpPriorityFilter() === 'All' ? 'Priority' : wpPriorityFilter() }}</span>
-                <i class="modus-icons expand-icon">
-                  @if (showWpPriorityDropdown()) {
-                    expand_less
-                  } @else {
-                    expand_more
-                  }
-                </i>
-              </button>
-              @if (showWpPriorityDropdown()) {
-                <div class="dropdown-menu">
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'All'" (click)="onWpPriorityFilterChange('All')">All Priority</div>
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'High'" (click)="onWpPriorityFilterChange('High')">High</div>
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'Medium'" (click)="onWpPriorityFilterChange('Medium')">Medium</div>
-                  <div class="dropdown-item" [class.selected]="wpPriorityFilter() === 'Low'" (click)="onWpPriorityFilterChange('Low')">Low</div>
-                </div>
-              }
-            </div>
+            <modus-wc-select
+              aria-label="Filter by priority"
+              size="sm"
+              [value]="wpPriorityFilter()"
+              [options]="wpPriorityOptions"
+              (inputChange)="onWpPriorityFilterChange($any($event).target?.value)">
+            </modus-wc-select>
 
             <!-- Results Count -->
             <div class="results-count">
-              <span class="results-text">{{ filteredWorkPackages().length }} of {{ workPackages().length }} work packages</span>
+              <modus-wc-badge color="secondary">
+                {{ filteredWorkPackages().length }} of {{ workPackages().length }} work packages
+              </modus-wc-badge>
             </div>
           </div>
 
@@ -951,16 +937,11 @@
                         <span style="vertical-align: middle;">Priority</span>
                       </div>
                       <div *dxTemplate="let assembly of 'priorityCellTemplate'">
-                        <span class="priority-badge priority-{{ assembly.data.priority?.toLowerCase() }}">
-                          @if (assembly.data.priority === 'High') {
-                            🔴
-                          } @else if (assembly.data.priority === 'Medium') {
-                            🟡
-                          } @else {
-                            ⚪
-                          }
+                        <modus-wc-badge
+                          [color]="getPriorityBadgeColor(assembly.data.priority)"
+                          size="sm">
                           {{ assembly.data.priority || 'Medium' }}
-                        </span>
+                        </modus-wc-badge>
                       </div>
                       
                       <!-- View Column -->
@@ -1184,16 +1165,11 @@
                       <span style="vertical-align: middle;">Priority</span>
                     </div>
                     <div *dxTemplate="let assembly of 'unassignedPriorityCellTemplate'">
-                      <span class="priority-badge priority-{{ assembly.data.priority?.toLowerCase() }}">
-                        @if (assembly.data.priority === 'High') {
-                          🔴
-                        } @else if (assembly.data.priority === 'Medium') {
-                          🟡
-                        } @else {
-                          ⚪
-                        }
+                      <modus-wc-badge
+                        [color]="getPriorityBadgeColor(assembly.data.priority)"
+                        size="sm">
                         {{ assembly.data.priority || 'Medium' }}
-                      </span>
+                      </modus-wc-badge>
                     </div>
                     
                     <!-- View Column -->

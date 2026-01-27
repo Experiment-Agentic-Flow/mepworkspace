@@ -36,7 +36,7 @@
       <modus-wc-text-input
         placeholder="Search projects..."
         [value]="searchTerm()"
-        (valueChange)="onSearchInputChange($event)">
+        (inputChange)="onSearchInputChange($event)">
       </modus-wc-text-input>
     </div>
 
@@ -45,7 +45,7 @@
       <modus-wc-select
         [options]="sortOptions"
         [value]="sortBy()"
-        (valueChange)="onSortChange($event)"
+        (inputChange)="onSortChange($event)"
         size="md"
         class="sort-select">
       </modus-wc-select>

@@ -1,11 +1,12 @@
-import { Component, computed, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
+import { Component, computed, HostListener, ElementRef, inject, input, output, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-tags-section',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './tags-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
 })
@@ -34,6 +35,7 @@ export class TagsSectionComponent {
   // Local state
   readonly highlightedSuggestionIndex = input<number>(0);
   readonly newTagInput = input<string>('');
+  readonly showDropdown = signal(false);
 
   // Computed filtered tags
   readonly filteredAvailableTags = computed(() => {
@@ -44,7 +46,7 @@ export class TagsSectionComponent {
     return available.filter(
       (tag) =>
         tag.toLowerCase().includes(query) && !currentTags.includes(tag)
-    );
+    ).slice(0, 10);
   });
 
   readonly tagExistsInAvailable = computed(() => {
@@ -54,24 +56,41 @@ export class TagsSectionComponent {
     return available.some((tag) => tag.toLowerCase() === query);
   });
 
+  readonly tagAlreadyAdded = computed(() => {
+    const query = this.newTagInput().trim().toLowerCase();
+    if (!query) return false;
+    return this.projectTags().some((tag) => tag.toLowerCase() === query);
+  });
+
   // Click outside handler
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     const autocomplete = this.elementRef.nativeElement.querySelector('.tag-autocomplete');
     if (autocomplete && !autocomplete.contains(target)) {
-      // Emit to parent to close suggestions
+      this.showDropdown.set(false);
     }
   }
 
-  // Event handlers
-  onTagInputChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.tagInputChange.emit(input.value || '');
+  // Event handlers - Updated for Modus 2.0
+  onTagInputChange(event: any): void {
+    const value = event?.target?.value ?? '';
+    this.tagInputChange.emit(value);
+    this.showDropdown.set(value.trim().length > 0);
   }
 
   onTagInputFocus(): void {
     this.tagInputFocus.emit();
+    if (this.newTagInput().trim().length > 0) {
+      this.showDropdown.set(true);
+    }
+  }
+
+  onTagInputBlur(): void {
+    // Delay to allow click events on dropdown items
+    setTimeout(() => {
+      this.showDropdown.set(false);
+    }, 200);
   }
 
   onTagInputEnter(): void {
@@ -80,6 +99,7 @@ export class TagsSectionComponent {
 
   onTagInputEscape(): void {
     this.tagInputEscape.emit();
+    this.showDropdown.set(false);
   }
 
   onTagInputArrowDown(): void {
@@ -92,17 +112,24 @@ export class TagsSectionComponent {
 
   onTagInputClear(): void {
     this.tagInputClear.emit();
+    this.showDropdown.set(false);
   }
 
   onTagSelect(tag: string): void {
     this.tagSelected.emit(tag);
+    this.showDropdown.set(false);
   }
 
   onTagCreate(): void {
     this.tagCreate.emit();
+    this.showDropdown.set(false);
   }
 
   onTagRemove(tag: string): void {
+    this.tagRemoved.emit(tag);
+  }
+
+  onChipClose(tag: string): void {
     this.tagRemoved.emit(tag);
   }
 }

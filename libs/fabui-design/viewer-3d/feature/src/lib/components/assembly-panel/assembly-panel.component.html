@@ -7,33 +7,43 @@
         <i class="modus-icons">account_tree</i>
         <span>Assembly Manager</span>
       </div>
-      <button class="close-button" (click)="close()" title="Close panel">
-        <i class="modus-icons">close</i>
-      </button>
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="sm"
+        shape="square"
+        title="Close panel"
+        (buttonClick)="close()">
+        <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+      </modus-wc-button>
     </div>
 
     <!-- Tab Navigation -->
     <div class="tab-nav">
-      <button 
+      <modus-wc-button
         class="tab-button"
-        [class.active]="activeTab() === 'list'"
-        (click)="setTab('list')">
-        <i class="modus-icons">list</i>
+        [variant]="activeTab() === 'list' ? 'filled' : 'borderless'"
+        [color]="activeTab() === 'list' ? 'primary' : 'tertiary'"
+        size="md"
+        (buttonClick)="setTab('list')">
+        <modus-wc-icon name="list" size="sm"></modus-wc-icon>
         <span>Assemblies</span>
         @if (allAssemblies().length > 0) {
           <modus-wc-badge color="tertiary" size="small">{{ allAssemblies().length }}</modus-wc-badge>
         }
-      </button>
-      <button 
+      </modus-wc-button>
+      <modus-wc-button
         class="tab-button"
-        [class.active]="activeTab() === 'create'"
-        (click)="setTab('create')">
-        <i class="modus-icons">add_circle</i>
+        [variant]="activeTab() === 'create' ? 'filled' : 'borderless'"
+        [color]="activeTab() === 'create' ? 'primary' : 'tertiary'"
+        size="md"
+        (buttonClick)="setTab('create')">
+        <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
         <span>Create</span>
         @if (selectedElementCount() > 0) {
           <modus-wc-badge color="primary" size="small">{{ selectedElementCount() }}</modus-wc-badge>
         }
-      </button>
+      </modus-wc-button>
     </div>
 
     <!-- Tab Content -->
@@ -89,18 +99,24 @@
 
                   <!-- Quick actions -->
                   <div class="assembly-actions">
-                    <button 
-                      class="action-btn"
+                    <modus-wc-button
+                      variant="borderless"
+                      color="tertiary"
+                      size="xs"
+                      shape="square"
                       title="Highlight assembly"
-                      (click)="onAssemblyHighlight(assembly); $event.stopPropagation()">
-                      <i class="modus-icons">highlight</i>
-                    </button>
-                    <button 
-                      class="action-btn"
+                      (buttonClick)="onAssemblyHighlight(assembly); $event.stopPropagation()">
+                      <modus-wc-icon name="highlight" size="sm"></modus-wc-icon>
+                    </modus-wc-button>
+                    <modus-wc-button
+                      variant="borderless"
+                      color="tertiary"
+                      size="xs"
+                      shape="square"
                       title="Isolate assembly"
-                      (click)="onAssemblyIsolate(assembly); $event.stopPropagation()">
-                      <i class="modus-icons">filter_center_focus</i>
-                    </button>
+                      (buttonClick)="onAssemblyIsolate(assembly); $event.stopPropagation()">
+                      <modus-wc-icon name="filter_center_focus" size="sm"></modus-wc-icon>
+                    </modus-wc-button>
                   </div>
                 </div>
               }
@@ -171,12 +187,14 @@
                 <label>Domain</label>
                 <div class="domain-buttons">
                   @for (option of domainOptions; track option.value) {
-                    <button 
+                    <modus-wc-button
                       class="domain-btn"
-                      [class.active]="selectedDomain() === option.value"
-                      (click)="selectedDomain.set(option.value)">
+                      [variant]="selectedDomain() === option.value ? 'filled' : 'outlined'"
+                      [color]="selectedDomain() === option.value ? 'primary' : 'tertiary'"
+                      size="sm"
+                      (buttonClick)="selectedDomain.set(option.value)">
                       {{ option.label }}
-                    </button>
+                    </modus-wc-button>
                   }
                 </div>
               </div>

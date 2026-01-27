@@ -2,7 +2,7 @@
   <div class="header-left">
     <h2 class="panel-title">{{ title }}</h2>
     @if (showBadge && badgeText) {
-      <span class="item-count-badge">{{ badgeText }}</span>
+      <modus-wc-badge color="tertiary" variant="counter" size="sm">{{ badgeText }}</modus-wc-badge>
     }
   </div>
   <div class="header-actions">
@@ -11,12 +11,12 @@
         <modus-wc-button 
           class="header-btn" 
           size="sm"
-          button-style="borderless"
-          variant="icon"
+          variant="borderless"
           color="primary"
-          [attr.title]="action.title" 
+          shape="square"
+          [title]="action.title"
           (buttonClick)="onActionClick(action)">
-          <i class="modus-icons">{{ action.icon }}</i>
+          <modus-wc-icon [name]="action.icon" size="sm"></modus-wc-icon>
         </modus-wc-button>
       }
     }

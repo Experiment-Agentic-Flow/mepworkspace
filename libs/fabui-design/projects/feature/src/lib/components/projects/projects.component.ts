@@ -27,7 +27,7 @@ import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/proje
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
@@ -59,6 +59,9 @@ interface SelectOption {
     ModusWcDateComponent,
     ModusWcNumberInputComponent,
     ModusWcSkeletonComponent,
+    ModusWcRadioComponent,
+    ModusWcChipComponent,
+    ModusWcIconComponent,
     DxDataGridModule,
     LabelBadgeComponent,
     ModusWcDateFormatPipe,
@@ -766,7 +769,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         const matchesDetails =
           (p.materialType && p.materialType.toLowerCase().includes(search)) ||
           (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
-          (p.company && p.company.toLowerCase().includes(search));
+          (p.company && p.company.toLowerCase().includes(search)) ||
+          (p.generalContractor && p.generalContractor.toLowerCase().includes(search)) ||
+          (p.projectType && p.projectType.toLowerCase().includes(search));
 
         const matchesContacts =
           (p.foreman && p.foreman.toLowerCase().includes(search)) ||
@@ -779,9 +784,14 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           (p.priority && p.priority.toLowerCase().includes(search));
 
         const matchesProjectNumber =
+          (p.number && p.number.toLowerCase().includes(search)) ||
           (p.prefix && p.prefix.toLowerCase().includes(search)) ||
           (p.sequence && p.sequence.toLowerCase().includes(search)) ||
           (p.suffix && p.suffix.toLowerCase().includes(search));
+
+        // Search through tags
+        const matchesTags =
+          p.tags && Array.isArray(p.tags) && p.tags.some(tag => tag.toLowerCase().includes(search));
 
         return (
           matchesBasic ||
@@ -789,7 +799,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           matchesDetails ||
           matchesContacts ||
           matchesStatusPriority ||
-          matchesProjectNumber
+          matchesProjectNumber ||
+          matchesTags
         );
       });
     }

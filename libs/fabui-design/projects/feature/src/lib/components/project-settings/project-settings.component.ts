@@ -20,7 +20,6 @@ import { IntegrationsSectionComponent } from './sections/integrations-section/in
 import { TagsSectionComponent } from './sections/tags-section/tags-section.component';
 import { NotificationsSectionComponent } from './sections/notifications-section/notifications-section.component';
 import { MoreDetailsSectionComponent } from './sections/more-details-section/more-details-section.component';
-import { UsersSectionComponent } from './sections/users-section/users-section.component';
 
 // Use the standard TagCategory enum for consistency
 type TagCategory = StandardTagCategory;
@@ -30,7 +29,6 @@ type SettingsSection =
   | 'location'
   | 'more-details'
   | 'key-contacts'
-  | 'users'
   | 'integrations'
   | 'notifications'
   | 'tags';
@@ -238,7 +236,6 @@ interface Project {
     TagsSectionComponent,
     NotificationsSectionComponent,
     MoreDetailsSectionComponent,
-    UsersSectionComponent,
   ],
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
@@ -346,7 +343,6 @@ export class ProjectSettingsComponent implements OnInit {
       icon: 'settings',
       children: [
         { id: 'more-details', label: 'More Details', icon: '' },
-        { id: 'users', label: 'Users & Permissions', icon: '' },
         { id: 'notifications', label: 'Notifications', icon: '' },
       ]
     },
@@ -1091,10 +1087,9 @@ export class ProjectSettingsComponent implements OnInit {
     this.tagSearchQuery.set(event.detail || event.target?.value || '');
   }
 
-  // Simplified tag management
-  onNewTagInputChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.newTagInput.set(input.value || '');
+  // Simplified tag management - receives string value from tags-section
+  onNewTagInputChange(value: string): void {
+    this.newTagInput.set(value || '');
     this.highlightedSuggestionIndex.set(0);
     this.showTagSuggestions.set(true);
   }
