@@ -23,13 +23,14 @@
     (wbsUpdateSuccess)="onWbsUpdateSuccess()"
   ></mep-takeoff-change-work-breakdowns>
 
-  <mep-takeoff-replace-item
-    *ngIf="isReplaceTakeoffPanelOpen"
-    [itemToReplace]="itemToReplace"
-    [isOpen]="isReplaceTakeoffPanelOpen"
-    (isOpenChange)="onReplaceItemPanelClosed()"
-    (replacementSuccess)="onReplacementSuccess()"
-  ></mep-takeoff-replace-item>
+  @if (isReplaceTakeoffPanelOpen) {
+    <mep-takeoff-replace-item
+      [itemToReplace]="itemToReplace"
+      [isOpen]="isReplaceTakeoffPanelOpen"
+      (isOpenChange)="onReplaceItemPanelClosed()"
+      (replacementSuccess)="onReplacementSuccess()"
+    ></mep-takeoff-replace-item>
+  }
 
   @if (isReplaceAssemblyDialogOpen) {
     <mep-takeoff-replace-assembly
