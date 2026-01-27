@@ -2454,6 +2454,39 @@
   }
 }
 
+// Tags stats container - horizontal row layout
+.tags-stats {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+
+  .stat-item {
+    flex: 1;
+    min-width: 150px;
+    max-width: 250px;
+    background: var(--modus-wc-color-base-100, #fff);
+    border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    box-shadow: var(--fab-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+
+    .stat-content {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .stat-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+  }
+}
+
 .stat-card {
   display: flex;
   align-items: center;

@@ -36,7 +36,7 @@
         td {
           height: table.$tb_list_row_height;
           padding: table.$tb_compact_row_padding_top_bottom table.$tb_list_row_padding_left_right;
-          background-color: colors.$col_white;
+          background-color: colors.$col_neutral_white;
 
           div.dx-template-wrapper {
             height: table.$tb_list_row_height;
@@ -51,10 +51,10 @@
           }
 
           &.read-only-cell {
-            background-color: colors.$col_white;
+            background-color: colors.$col_neutral_white;
             margin-right: table.$tb_list_spacer_column;
             > div.dx-template-wrapper {
-              background-color: colors.$col_white;
+              background-color: colors.$col_neutral_white;
             }
           }
 
@@ -103,7 +103,9 @@
           }
         }
 
-        &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+        &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(
+            .dx-row-focused
+          ) {
           & > td:not(.dx-focused) {
             background-color: table.$tb_list_hover_row_background_color;
           }
