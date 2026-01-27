@@ -45,18 +45,17 @@ export class CopyEstimateComponent {
   );
 
   isPartiallyChecked = false;
-  duplicateOptions = [
-    { controlId: 'copyDrawings', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateDrawings' },
-    {
-      controlId: 'copyEstimateWbs',
-      labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateEstimateWorkBreakdowns',
-    },
-    {
-      controlId: 'copyEstimateLineItems',
-      labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateTakeoffs',
-    },
-    { controlId: 'copyCloseout', labelKey: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateCloseout' },
-  ];
+  private readonly duplicateOptionKeys: Record<keyof DuplicateOptions, string> = {
+    copyDrawings: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateDrawings',
+    copyEstimateWbs: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateEstimateWorkBreakdowns',
+    copyEstimateLineItems: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateTakeoffs',
+    copyCloseout: 'mepEstimates.estimates.duplicateEstimateOptions.duplicateCloseout',
+  };
+
+  duplicateOptions = (Object.keys(this.duplicateOptionKeys) as Array<keyof DuplicateOptions>).map((key) => ({
+    controlId: key,
+    labelKey: this.duplicateOptionKeys[key],
+  }));
   readonly copyAll = 'copyAll';
 
   constructor() {
@@ -120,29 +119,28 @@ export class CopyEstimateComponent {
     }
 
     const estimateName = this.trimString(this.duplicateEstimateForm.get('estimateName').value);
-    const copyDrawings = this.duplicateEstimateForm.get('copyDrawings').value;
-    const copyEstimateWbs = this.duplicateEstimateForm.get('copyEstimateWbs').value;
-    const copyEstimateLineItems = this.duplicateEstimateForm.get('copyEstimateLineItems').value;
-    const copyCloseout = this.duplicateEstimateForm.get('copyCloseout').value;
-    const duplicateOptions = {
-      copyDrawings,
-      copyEstimateWbs,
-      copyEstimateLineItems,
-      copyCloseout,
-    } as DuplicateOptions;
+    const duplicateOptions = (Object.keys(this.duplicateOptionKeys) as Array<keyof DuplicateOptions>).reduce(
+      (acc, key) => {
+        acc[key] = this.duplicateEstimateForm.get(key).value;
+        return acc;
+      },
+      {} as DuplicateOptions
+    );
     this.estimateFacade.setIsOnCopyEstimateWithTakeoff(true, estimateName, duplicateOptions);
   }
 
   private buildForm() {
-    this.duplicateEstimateForm = this.formBuilder.group({
+    const formConfig: Record<string, any> = {
       id: [],
       estimateName: ['', [this.whitespaceValidator]],
       copyAll: [true],
-      copyDrawings: [true],
-      copyEstimateWbs: [true],
-      copyEstimateLineItems: [true],
-      copyCloseout: [true],
+    };
+
+    (Object.keys(this.duplicateOptionKeys) as Array<keyof DuplicateOptions>).forEach((key) => {
+      formConfig[key] = [true];
     });
+
+    this.duplicateEstimateForm = this.formBuilder.group(formConfig);
   }
 
   private whitespaceValidator(control: AbstractControl) {
