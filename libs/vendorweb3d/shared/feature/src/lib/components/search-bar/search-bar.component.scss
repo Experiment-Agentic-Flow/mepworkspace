@@ -74,7 +74,13 @@ form {
 
 .search-container-big {
   width: 864px;
-  height: 64px
+  height: 64px;
+
+  .suggestions-dropdown {
+    position: absolute;
+    top: 64px;
+    width: 864px;
+ }
 }
 
 .search-button-big {
@@ -113,12 +119,4 @@ form {
       background: $secondary-prog-grey0_5;
     }
   }
-}
-
-.search-container-big {
-  .suggestions-dropdown {
-    position: absolute;
-    top: 64px;
-    width: 864px;
- }
 }

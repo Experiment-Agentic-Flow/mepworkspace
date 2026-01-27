@@ -1,16 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
 import { CircuitProtectionDeviceType } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
+import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
-import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
-import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
 
 describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
@@ -30,6 +30,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
       handleNavigationAction: jest.fn(),
       addDevice: jest.fn(),
       removeDevice: jest.fn(),
+      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -116,6 +117,13 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
     component.onRemoveDevice(deviceType);
     expect(removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
+  });
+
+  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const event = { isExempt: true, deviceType: deviceType };
+    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
   });
 
   it('should dispatch applyCombinationChanges with correct parameters', () => {

@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-
-import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
-import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { of } from 'rxjs';
 import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, NavigationServiceAction, VoltageLevel } from '../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
 
 class MockProtectivedeviceFacade {
     deviceCombinationEntity$ = of(null);
@@ -17,6 +16,7 @@ class MockProtectivedeviceFacade {
     getCombinationOptions = jest.fn();
     addDevice = jest.fn();
     removeDevice = jest.fn();
+    updateIsExemptFromEarthFaultSelectivityChecks = jest.fn();
     applyCombinationChanges = jest.fn();
 }
 
@@ -119,6 +119,13 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     it('should remove a device when onRemoveDevice is called', () => {
         component.onRemoveDevice(CircuitProtectionDeviceType.Ocpd);
         expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId,CircuitProtectionDeviceType.Ocpd);
+    });
+
+    it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const event = { isExempt: true, deviceType: deviceType };
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+      expect(protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
     });
 
     it('should save cable protection when saveCableProtection is called', () => {

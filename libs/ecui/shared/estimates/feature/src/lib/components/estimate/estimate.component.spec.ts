@@ -132,7 +132,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Message } from 'ngx-multi-window';
-import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
@@ -838,8 +837,10 @@ describe('EstimateComponent', () => {
     component.viewState.noWaitForGrid = true;
     (component as any).setEstimateMetadata(mepEstimateDto);
 
+    component.spreadsheet.initializeGrid();
     component.loadEstimateData(mepEstimateDto.id, mepEstimateDto.projectId);
     tick(1000);
+    expect(component.viewState.grid.numberOfPaddingRows).toBeGreaterThan(0);
     expect(getAllCostTypesSpy).toHaveBeenCalled();
     expect(getWbsHierarchiesSpy).toHaveBeenCalled();
     expect(getByEstimateIdSpy).toHaveBeenCalled();
@@ -877,8 +878,11 @@ describe('EstimateComponent', () => {
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
     (component as any).setEstimateMetadata(meDto);
+    component.spreadsheet.initializeGrid();
     component.loadEstimateData('1', meDto.projectId);
 
+    expect(component.viewState.grid.numberOfPaddingRows).toBeGreaterThan(0);
+    
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
     component.doProcessAddedEstimateItems(estimateItems);
@@ -964,8 +968,7 @@ describe('EstimateComponent', () => {
   });
 
   it('should showTrackableChangeUpdateErrorMessage for EstInfo', () => {
-    const estimateInfo = new EstimateInfo(component.estimate);
-    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (component.estimate.id, component.estimate.id, component.estimate.typeId, "id");
     const error = {} as HttpErrorResponse;
     const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
     const spySnack = spyOn(component, "showSnackbar");
@@ -2423,7 +2426,7 @@ describe('EstimateComponent', () => {
       it('should call getItemsHistory when change history panel is open and selection changes', fakeAsync(() => {        
         const estimateItems = setupRows(2, component);
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+        spyOn(component.changeHelper, 'containsChangesForId').and.returnValue(false);
 
         const mockDto = new TrackableChangeDto();
         mockDto.id = 'change1';
@@ -2460,7 +2463,7 @@ describe('EstimateComponent', () => {
       it('should should skip loading if all items already have changes', fakeAsync(() => {        
         setupRows(2, component);
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(true);        
+        spyOn(component.changeHelper, 'containsChangesForId').and.returnValue(true);        
 
         const mockDto = new TrackableChangeDto();
         const serviceSpy = spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of([mockDto]));
@@ -2478,7 +2481,7 @@ describe('EstimateComponent', () => {
        const estimateItems = setupRows(3, component);
        component.viewState.setSelectionToRowsByIndexes([0, 1, 2]);
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.callFake((id: string) => {
+        spyOn(component.changeHelper, 'containsChangesForId').and.callFake((id: string) => {
           return id === estimateItems[0].id; // item1 already has changes
         });
         
@@ -2519,7 +2522,7 @@ describe('EstimateComponent', () => {
         component.spreadSheetSelectionChanged();
         tick(500);
 
-        expect(estimateItemHistoryService.getItemsHistory).toHaveBeenCalledWith(['ei2', 'ei3']);
+        expect(estimateItemHistoryService.getItemsHistory).toHaveBeenCalledWith(['ei2', 'ei3', component.estimate.id]);
         expect(receiveSpy).toHaveBeenCalledWith(component.estimate, mockDtos);
         expect(component.changeHelper.isLoading).toBe(false);
       }));
@@ -2528,7 +2531,7 @@ describe('EstimateComponent', () => {
       it('should handle service error gracefully', fakeAsync(() => {
         setupRows(2, component)
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+        spyOn(component.changeHelper, 'containsChangesForId').and.returnValue(false);
         spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(throwError(() => new Error('Service error')));
 
         const snackbarService = TestBed.inject(SnackbarService);

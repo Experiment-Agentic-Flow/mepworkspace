@@ -1,35 +1,35 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .price-file-processing-wrapper {
-    padding: 16px 16px 0;
-    background-color: $col-white;
-    box-sizing: border-box;
+  padding: 16px 16px 0;
+  background-color: $col_neutral_white;
+  box-sizing: border-box;
 
- .header {
-   font-family: $sans-serif;
-   font-style: normal;
-   font-weight: $font-weight-regular;
-   font-size: 24px;
-   line-height: 36px;
-   letter-spacing: 0.005em;
-   color: $col_gray_13;
- }
+  .header {
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: 0.005em;
+    color: $col_trimble_brand_neutral_gray;
+  }
 
- .header-row {
-   padding: 24px 32px;
-   background-color: #f1f1f6;
-   border: 1px solid $col_gray_11;
- }
+  .header-row {
+    padding: 24px 32px;
+    background-color: #f1f1f6;
+    border: 1px solid $col_neutral_gray_1;
+  }
 
- .list-count {
-   padding: 16px 24px;
-   background-color: $col-white;
-   font-family: $sans-serif;
- }
- .dx-button.download-btn .dx-icon {
-   float: right;
-   margin-right: 0px;
- }
+  .list-count {
+    padding: 16px 24px;
+    background-color: $col_neutral_white;
+    font-family: $sans-serif;
+  }
+  .dx-button.download-btn .dx-icon {
+    float: right;
+    margin-right: 0px;
+  }
   .icon-wrapper {
     a {
       cursor: pointer;
@@ -39,10 +39,10 @@
     }
   }
 
- .dx-datagrid-header-panel{
-   border-left: 1px solid $col_gray_11;
-   border-right: 1px solid $col_gray_11;
- }
+  .dx-datagrid-header-panel {
+    border-left: 1px solid $col_neutral_gray_1;
+    border-right: 1px solid $col_neutral_gray_1;
+  }
 }
 
 .fx-flex-80 {

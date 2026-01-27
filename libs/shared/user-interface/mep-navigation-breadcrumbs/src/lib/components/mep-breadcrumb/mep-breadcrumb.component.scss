@@ -1,6 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-
 .navigation-breadcrumbs {
   display: flex;
   width: 100%;
@@ -18,7 +17,7 @@
 
 .breadcrumb-active {
   height: 19px;
-  color: $col_gray_dark_2;
+  color: #1b1a26;
   font-family: $primary-font;
   font-weight: 600;
 }
@@ -34,9 +33,9 @@
 }
 
 a {
-  color: $col_gray_dark_2;
+  color: #1b1a26;
   &:hover {
-    color: $col_gray_dark_2;
+    color: #1b1a26;
   }
 }
 
@@ -47,7 +46,7 @@ a {
   font-weight: bold;
   height: 100%;
   font-size: 24px;
-  color: $col_gray_5;
+  color: $col_neutral_gray_5;
 }
 
 .breadcrumb-ellipsis {
