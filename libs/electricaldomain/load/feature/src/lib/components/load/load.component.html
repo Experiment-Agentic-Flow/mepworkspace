@@ -6,38 +6,38 @@
     </mat-toolbar>
   </div>
   <div class="common-contentarea" style="width:100%">
-    <mat-sidenav-container  class="common-side-nav-container">
+    <mat-sidenav-container  class="common-side-nav-container" autosize="true">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
         <mat-nav-list>
-          <mat-list-item id="loadDetailsTab" 
-            routerLink="details" 
+          <mat-list-item id="loadDetailsTab"
+            routerLink="details"
             queryParamsHandling="merge"
-            class="common-nav-list-item" 
+            class="common-nav-list-item"
             [routerLinkActive]="['is-active']"
             >
             <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{t('load.navigation.details')}}</span>
           </mat-list-item>
 
-          <mat-list-item id="loadConnectionTab" 
+          <mat-list-item id="loadConnectionTab"
             routerLink="connection"
             queryParamsHandling="merge"
-            class="common-nav-list-item" 
+            class="common-nav-list-item"
             [routerLinkActive]="['is-active']"
             >
             {{t('load.navigation.connection')}}
           </mat-list-item>
-          
-          <mat-list-item id="loadVoltageDropTab" 
+
+          <mat-list-item id="loadVoltageDropTab"
             routerLink="voltageDrop"
             queryParamsHandling="merge"
-            class="common-nav-list-item" 
+            class="common-nav-list-item"
             [routerLinkActive]="['is-active']"
             >
             <span [ngClass]="{'error':  hasVoltageDropValidationErrorsSignal()}">{{t('load.navigation.voltageDrop')}}</span>
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
-      
+
       <mat-sidenav-content opened="true" class="common-side-nav-content">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
@@ -45,7 +45,7 @@
   </div>
   <div class="common-footer">
     <div class="common-footer-button-container">
-      <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" 
+      <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)"
         [disabled]="!isApplyEnabledSignal()"
         (mouseenter)="onMouseOverApply()"
         (mouseleave)="onMouseOutApply()">

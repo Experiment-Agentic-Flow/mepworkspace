@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -11,24 +11,24 @@ import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotatio
 
 describe('fabricExtensionsAnnotationOutline', () => {
   let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   beforeEach(() => {
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return of({
           outlineColor: 'rgba(0, 255, 0, 0.5)',
           strokeWidth: 2,
         } as CanvasSettings);
       },
-      get graphicalTakeoffSettings() {
+      get userCompanySettings() {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     fabricExtensionsAnnotationOutline = TestBed.configureTestingModule({
-      providers: [{ provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi }],
+      providers: [{ provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi }],
     }).inject(FabricExtensionsAnnotationOutline);
 
     fabricExtensionsAnnotationOutline.initializeExtension(true);

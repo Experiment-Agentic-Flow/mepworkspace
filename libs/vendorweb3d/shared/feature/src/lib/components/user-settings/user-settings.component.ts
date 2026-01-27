@@ -38,10 +38,10 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private popupControlService: PopupControlService,
-    private tokenParserService: TokenParserService,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly tokenParserService: TokenParserService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {

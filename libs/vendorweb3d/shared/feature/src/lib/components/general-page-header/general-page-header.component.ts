@@ -13,16 +13,16 @@ import { UserAccessLevelFacade , Vendorweb3dDownloadFilesFacade } from '@hcworks
 })
 export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
+  hasBasicAccess : boolean;
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
-  isAuthenticatedWithTIDButNoLicense: boolean;
   downloadListLength: number;
 
   constructor(
-    private popupControlService: PopupControlService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private router: Router,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly popupControlService: PopupControlService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private readonly router: Router,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {
@@ -30,9 +30,9 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
     this.userAccessLevelFacade.authenticationState$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(state => {
+        this.hasBasicAccess = state.hasBasicAccess;
         this.hasExtendedAccess = state.hasExtendedAccess;
         this.isAuthenticated = state.isAuthenticated;
-        this.isAuthenticatedWithTIDButNoLicense = state.hasUnlicensedTIDAccess;
       });
 
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {

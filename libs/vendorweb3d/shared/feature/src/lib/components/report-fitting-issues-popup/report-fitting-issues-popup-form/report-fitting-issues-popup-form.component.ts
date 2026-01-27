@@ -26,9 +26,9 @@ export class ReportFittingIssuesPopupFormComponent implements OnInit {
   }
 
   constructor(
-    private formBuilder: FormBuilder,
-    private challengeService: ChallengeService,
-    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
+    private readonly formBuilder: FormBuilder,
+    private readonly challengeService: ChallengeService,
+    private readonly fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
   ) {}
 
   ngOnInit() {

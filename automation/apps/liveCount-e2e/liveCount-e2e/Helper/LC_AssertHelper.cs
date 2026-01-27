@@ -164,7 +164,6 @@ namespace liveCount_e2e.Helper
 
     public void CircleAssertHelper(CircleData circleData)
     {
-      _waitHelper.PowerNap("large");
       Assert.Equal(circleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(circleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }

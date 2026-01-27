@@ -584,17 +584,17 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
         "libs/shared/estimating/graphical-takeoff-main/flags"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-api": [
-        "libs/shared/estimating/graphical-takeoff-settings/api/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/api": [
+        "libs/shared/estimating/user-company-settings/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access": [
-        "libs/shared/estimating/graphical-takeoff-settings/data-access/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/data-access": [
+        "libs/shared/estimating/user-company-settings/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
-        "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/feature": [
+        "libs/shared/estimating/user-company-settings/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
-        "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/model": [
+        "libs/shared/estimating/user-company-settings/model/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff/api": [
         "libs/shared/estimating/graphical-takeoff/api/src/index.ts"

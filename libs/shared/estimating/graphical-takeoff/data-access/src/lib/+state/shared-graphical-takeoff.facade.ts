@@ -12,8 +12,8 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -54,14 +54,14 @@ export class SharedGraphicalTakeoffFacade {
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationObjectInfo: AnnotationObjectInfo,
     private readonly featureFlagsApi: FeatureFlagsApi,
-    private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private readonly sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private readonly store: Store
   ) {}
 
   readonly adderOrElevationValue = computed(() => {
-    const adderOrElevationMode = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength;
+    const adderOrElevationMode = this.sharedUserCompanySettingsApi.canvasSettings().verticalLength;
     const currentAdderOrElevationValue = this.annotationsApi.currentAdderOrElevationValue();
-    const settingsAdderValue = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().adderValue;
+    const settingsAdderValue = this.sharedUserCompanySettingsApi.canvasSettings().adderValue;
 
     return currentAdderOrElevationValue ?? (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
   });
@@ -69,13 +69,13 @@ export class SharedGraphicalTakeoffFacade {
   readonly isAdderEnabled = computed(
     () =>
       this.verticalLengthEnabled() &&
-      this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.adder
+      this.sharedUserCompanySettingsApi.canvasSettings().verticalLength === verticalLength.adder
   );
 
   readonly isElevationEnabled = computed(
     () =>
       this.verticalLengthEnabled() &&
-      this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.elevation
+      this.sharedUserCompanySettingsApi.canvasSettings().verticalLength === verticalLength.elevation
   );
 
   annotationGroupsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationGroupsLoaded));
