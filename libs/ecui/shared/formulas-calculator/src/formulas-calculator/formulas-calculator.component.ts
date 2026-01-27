@@ -4,7 +4,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { TextInputLogic, TextInputLogicMode, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { SuggestionSelection, TextInputLogic, TextInputLogicMode, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { FormulasCalculatorState, FormulasCalculatorStatus } from './formulas-calculator-state';
@@ -251,6 +251,27 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
     }
   }
 
+  onVariableChoiceSelected(selected: SuggestionSelection, takeoffVariable: FormulasCalculatorVariable) {
+    const newChoice = takeoffVariable.choicesSearchProvider.getSelectedObject(selected);
+    if (newChoice) {
+      takeoffVariable.textInputLogic.setValueDirect(newChoice.code);
+
+      this.onChangeVariableValue(takeoffVariable);
+    }
+  }
+
+  onVariableChoiceEntered(takeoffVariable: FormulasCalculatorVariable) {
+    takeoffVariable.textInputLogic.errorCode = "";
+    if (takeoffVariable.textInputLogic.hasValue) {
+      const match = takeoffVariable.variable.choices.find(vc => vc.code === takeoffVariable.textInputLogic.floatingPointValue);
+      if (!match) {
+        takeoffVariable.textInputLogic.errorCode = "noMatchesFound";
+      } else {
+        this.onChangeVariableValue(takeoffVariable);
+      }
+    }
+  }
+
   private validateOtherFieldsErrorState(): boolean {
     for (const v of this.variablesList) {
       const code = v.textInputLogic.errorCode;
@@ -301,9 +322,5 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
     if (this.takeoffCalculatorState.status() === FormulasCalculatorStatus.None) {
       this.setResultValue();
     }
-  }
-
-  getVariablePlaceholder(_item: FormulasCalculatorVariable): string {
-    return '';
   }
 }

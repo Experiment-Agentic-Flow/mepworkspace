@@ -90,7 +90,6 @@ export const FormulasCalculatorState = signalStore(
       destroyRef = inject(DestroyRef)
     ) => {
     const messageSeparator = '\r\n\r\n';
-    const translate = (key: string): string => translation.translate('takeoffCalculator.' + key);
     const appendToMessage = (message: string, append: string): string =>
       message ? message.concat(messageSeparator, append) : append;
 
