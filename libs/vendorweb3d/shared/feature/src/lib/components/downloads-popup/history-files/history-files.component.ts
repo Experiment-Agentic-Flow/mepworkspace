@@ -25,24 +25,17 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
-  isAuthenticatedWithTIDButNoLicense : boolean;
+  hasBasicAccess$ = this.userAccessLevelFacade.hasBasicAccess$;
 
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private fileDownloadService: DownloadFilesService,
-    private userAccessLevelFacade: UserAccessLevelFacade
+    private readonly fileDownloadService: DownloadFilesService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit(): void {
-
-    this.userAccessLevelFacade.hasUnlicensedTIDAccess$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(value => {
-        this.isAuthenticatedWithTIDButNoLicense = value;
-      });
-
     this.fileDownloadService.clearFilesSelection.pipe(takeUntil(this.unsubscribe$)).subscribe((clear) => {
       if (clear && this.dataGrid && this.dataGrid.instance) {
         this.dataGrid.instance.clearSelection();

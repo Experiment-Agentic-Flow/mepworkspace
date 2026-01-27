@@ -39,11 +39,11 @@ export class GuestPopupFormComponent implements OnInit {
   }
 
   constructor(
-    private formBuilder: FormBuilder,
-    private guestTermsFacade: Vendorweb3dGuestTermsFacade,
-    private popupControlService: PopupControlService,
-    private guestTermsService: GuestTermsService,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly formBuilder: FormBuilder,
+    private readonly guestTermsFacade: Vendorweb3dGuestTermsFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly guestTermsService: GuestTermsService,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   ngOnInit() {
