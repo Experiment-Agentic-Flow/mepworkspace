@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AUTH_RETURN_URL_KEY } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+
+/** Key used to store the return URL in sessionStorage during auth flow */
+const AUTH_RETURN_URL_KEY = 'auth_return_url';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, tap } from 'rxjs/operators';
 
