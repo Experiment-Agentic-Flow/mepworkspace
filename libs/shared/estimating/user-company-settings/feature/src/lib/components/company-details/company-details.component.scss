@@ -1,0 +1,142 @@
+@use 'trimbleThemes/theme.scss' as *;
+.company-details {
+  position: relative;
+  .spinner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 1000;
+
+    modus-spinner {
+      font-size: $font-size-24;
+    }
+  }
+}
+
+.form-group {
+  position: relative;
+  margin: $spacing-02 $spacing-03 0 $spacing-03;
+
+  & .theme-input-label {
+    margin-bottom: $spacing-01;
+  }
+}
+
+/* Company files dropzone styling */
+#companyFilesDropzone.company-files-dropzone {
+  background-color: $col_neutral_gray_light;
+  border-width: 2px;
+  border-style: dashed;
+  padding: $spacing-02 $spacing-03; /* original internal padding restored */
+  margin: 0; /* wrapper manages external spacing */
+  cursor: pointer;
+  width: 200px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+
+/* Wrapper container for the entire logo section */
+.company-logo-section {
+  margin: $spacing-02 $spacing-03;
+}
+
+/* Inner row for dropzone and info */
+.company-files-dropzone-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-04;
+}
+
+.company-files-dropzone-wrapper {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Logo info section with title, subtitle and button */
+.logo-info-section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 100px;
+}
+
+.logo-header {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-01;
+}
+
+.logo-title {
+  @include h6text;
+  margin: 0;
+  color: $col_neutral_gray_10;
+}
+
+.logo-subtitle {
+  margin: 0;
+  font-size: $font-size-12;
+  color: $col_neutral_gray_10;
+  font-weight: $font-weight-regular;
+}
+
+#btnUploadNewLogo {
+  @include button1;
+  background-color: $col_neutral_white;
+  border: 1px solid $col_trimble_brand_neutral_gray;
+  color: $col_trimble_brand_neutral_gray;
+  border-radius: $spacing-01;
+  padding: $spacing-01 $spacing-03;
+
+  &:disabled {
+    background-color: $col_neutral_gray_2;
+    color: $col_neutral_gray_6;
+    border-color: $col_neutral_gray_2;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+/* Dropzone content styling */
+.company-files-dropzone {
+  .company-dropzone-text {
+    opacity: 0.9;
+    line-height: 1.2;
+    padding: $spacing-03 $spacing-02;
+    font-size: $font-size-12;
+  }
+
+  .company-browse-button {
+    color: $col_blue;
+    font-weight: $font-weight-semi-bold;
+  }
+
+  #companyDropzoneImage {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  &.dropzone-error {
+    background-color: $col_red_pale !important;
+    border-color: $col_red_dark !important;
+  }
+
+  .error-message {
+    color: var(--error-color, $col_red_dark);
+    font-weight: $font-weight-regular;
+    font-size: $font-size-12;
+  }
+}

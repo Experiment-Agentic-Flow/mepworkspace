@@ -1,0 +1,31 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+#maximumZoomLevelContainer {
+  margin-bottom: $spacing-03;
+
+  hr {
+    margin-top: $spacing-01;
+  }
+
+  & .warning {
+    font-size: $font-size-12;
+    margin-top: $spacing-02;
+  }
+}
+
+.maximum-zoom-slider-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 240px;
+
+  input#maximumZoomLevelSlider {
+    width: 100%;
+  }
+
+  .label-font {
+    font-size: $font-size-12;
+    font-weight: $font-weight-regular;
+    padding-left: $spacing-02;
+  }
+}

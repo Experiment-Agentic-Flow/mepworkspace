@@ -1,0 +1,19 @@
+<div id="maximumZoomLevelContainer" *transloco="let t; read: 'settings.canvasMaximumZoomSettings'">
+  <h3>
+    {{ t('maximumZoomLevel') }}
+    <hr />
+  </h3>
+
+  <div class="maximum-zoom-slider-container">
+    <input
+      id="maximumZoomLevelSlider"
+      type="range"
+      [min]="5"
+      [max]="12"
+      [(ngModel)]="value"
+      (change)="onZoomChanged($event.target.value)"
+    />
+    <div class="label-font">{{ value * 100 }}%</div>
+  </div>
+  <p class="warning">{{ t('maximumZoomLevelWarning') }}</p>
+</div>

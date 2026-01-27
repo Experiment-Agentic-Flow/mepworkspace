@@ -1,0 +1,62 @@
+<div class="settings-container" *transloco="let t; read: 'settings'">
+  <div>
+    <div class="settings-header">
+      {{ t('settings') }}
+      <div id="goBack" (click)="goBack()"><i class="ticons ticons-chevron_left"></i>{{ t('goBack') }}</div>
+    </div>
+  </div>
+  <div class="settings-content-container">
+    <mep-settings-toolbar
+      [sections]="settingsToolbarSections"
+      [selectedSetting]="selectedSettingLink"
+      (selectedSettingEmitter)="onSelectSetting($event)"
+    >
+    </mep-settings-toolbar>
+    <div class="settings-content-panel">
+      @if (selectedSettingLink === 'takeoff') {
+        <div class="takeoff-2d-settings">
+          <div>
+            <mep-canvas-settings
+              [canvasSettingsViewModel]="canvasSettingsData"
+              (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
+            ></mep-canvas-settings>
+          </div>
+          <div>
+            <mep-polar-settings
+              [polarSettingsViewModel]="polarSettingsData"
+              (polarSettingsChanged)="onPolarSettingsChanged($event)"
+            >
+            </mep-polar-settings>
+            <mep-maximum-zoom-level
+              [value]="canvasSettingsData?.maxZoomLevel"
+              (maximumZoomLevelChanged)="onMaximumZoomLevelChanged($event)"
+            >
+            </mep-maximum-zoom-level>
+          </div>
+        </div>
+      } @else if (selectedSettingLink === 'companyDetails') {
+        <mep-company-details></mep-company-details>
+      } @else if (selectedSettingLink === 'scales') {
+        <mep-scales-settings></mep-scales-settings>
+      } @else if (selectedSettingLink === 'canvasSettings.customSymbolPoints') {
+        <mep-symbol-points-overview></mep-symbol-points-overview>
+      } @else if (selectedSettingLink === 'canvasSettings.stylesSettings') {
+        <mep-styles-overview></mep-styles-overview>
+      } @else if (selectedSettingLink === 'canvasSettings.layerTemplatesSettings') {
+        <div id="layer-templates-settings">
+          <mep-layer-templates class="layer-templates"></mep-layer-templates>
+        </div>
+      } @else if (selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts') {
+        <mep-keyboard-shortcuts-management
+          (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"
+        ></mep-keyboard-shortcuts-management>
+      } @else if (selectedSettingLink === 'performanceSettings.performance') {
+        <mep-performance-settings
+          [performanceSettingsViewModel]="performanceSettingsData"
+          (performanceSettingsChanged)="onPerformanceSettingsChanged($event)"
+        >
+        </mep-performance-settings>
+      }
+    </div>
+  </div>
+</div>

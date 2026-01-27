@@ -2,7 +2,7 @@ import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   FabricAnnotation,
   FabricObjectWith,
@@ -42,9 +42,9 @@ export default class Utilities implements OnDestroy {
     private decoration: Decoration,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private localizationUtilities: LocalizationUtilities,
-    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {
-    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
+    this.sharedUserCompanySettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       Utilities.borderOverride = setting?.showOutline
         ? {
             color: setting.outlineColor,
