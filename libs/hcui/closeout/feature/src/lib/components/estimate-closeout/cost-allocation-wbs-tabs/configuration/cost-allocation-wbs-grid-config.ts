@@ -39,9 +39,8 @@ export class CostAllocationWbsGridConfig {
         visible: false
       },
       scrolling: {
-        mode: 'virtual',
-        showScrollbar: 'always',
-        rowRenderingMode: 'virtual'
+        mode: 'standard',
+        showScrollbar: 'always'
       },
       stateStoring: {
         enabled: false,
