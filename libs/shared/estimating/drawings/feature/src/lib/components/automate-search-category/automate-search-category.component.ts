@@ -124,6 +124,11 @@ export class AutomateSearchCategoryComponent {
       this.loadSchedulesInProgress = false;
       this.closePopUp();
     });
+
+    schedulesApi.loadSchedulesFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.loadSchedulesInProgress = false;
+      this.closePopUp();
+    });
   }
 
   async loadAiScheduleReader() {
@@ -259,7 +264,6 @@ export class AutomateSearchCategoryComponent {
   }
 
   private loadSchedules() {
-    this.schedulesApi.deleteAllSchedules();
     this.loadSchedulesInProgress = true;
     const estimateId = this.estimatesApi.selectedEstimateId();
     const listCategories = ['Estimating:Schedules'];

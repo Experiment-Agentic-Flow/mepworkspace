@@ -17,6 +17,8 @@ export abstract class SchedulesApi {
 
   loadSchedulesSuccess$: Observable<{schedules: AISchedule[]}>;
 
+   loadSchedulesFailed$: Observable<any>;
+
    /**
    * Currently selected thumbnail drawing for Schedules as an Observable.
    */

@@ -72,7 +72,6 @@ describe('SchedulesEffects', () => {
       aiSelectedDrawing: signal(null),
       aiSchedulesInProgress: signal([]),
       aiSchedules: signal([]),
-      forceUniqueScheduleNames: signal(false),
     });
 
     toastService = MockService(MepToastService);

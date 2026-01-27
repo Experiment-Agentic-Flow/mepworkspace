@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, concatMap, filter, map, merge, of, switchMap } from 'rxjs';
+import { catchError, filter, map, merge, mergeMap, of, switchMap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -243,18 +243,30 @@ export class SchedulesEffects {
       })
     )
   );
+
+  listsLoadedFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.listsLoadedFailure),
+      map(() => {
+         this.toastService.error(
+              this.translocoService.translate('schedules.effects.loadSchedulesFailed')
+            );
+        return SchedulesActions.loadSchedulesFailed();
+      })
+    )
+  );
   
   expandedListsLoadedSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
-      concatMap((action) => {
+      mergeMap((action) => {
         if (!action.loadedLists || action.loadedLists.length === 0) {
           return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
         }
 
         return this.schedulesService.getAiDesignationsByListIds(action.loadedLists.map(list => list.id)).pipe(
           map((assemblies) => {
-            var aiSchedules = action.loadedLists.map(list => {
+            const aiSchedules = action.loadedLists.map(list => {
               const schedule: AISchedule = {
                 id: Guid.create().toString(),
                 drawingId: '',
@@ -268,6 +280,12 @@ export class SchedulesEffects {
               return schedule;
             });
             return SchedulesActions.loadSchedulesSuccess({ schedules: aiSchedules });
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('schedules.effects.loadSchedulesFailed')
+            );
+            return of(SchedulesActions.loadSchedulesFailed());
           })
         );
       })

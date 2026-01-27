@@ -23,6 +23,7 @@ export class SchedulesApiService implements SchedulesApi {
   readonly aiSchedulesCreated: Signal<AISchedule[]> = this.schedulesFacade.aiSchedulesCreated;
   readonly aiSchedules: Signal<AISchedule[]> = this.schedulesFacade.aiSchedules;
   readonly aiSchedules$: Observable<AISchedule[]> = this.schedulesFacade.aiSchedules$;
+  readonly loadSchedulesFailed$: Observable<any> = this.schedulesFacade.loadSchedulesFailed$;
   
   constructor(private schedulesFacade: SchedulesFacade) {}
 

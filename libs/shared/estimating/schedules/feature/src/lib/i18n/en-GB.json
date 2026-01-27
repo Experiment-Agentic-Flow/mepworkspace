@@ -54,5 +54,8 @@
   "previewPanel": {
     "category": "Category",
     "selectCategory": "Select category"
+  },
+  "effects": {
+    "loadSchedulesFailed": "Failed to load the schedules, please try again"
   }
 }
