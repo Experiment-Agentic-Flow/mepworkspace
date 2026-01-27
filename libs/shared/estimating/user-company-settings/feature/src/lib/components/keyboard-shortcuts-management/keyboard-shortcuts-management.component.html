@@ -1,0 +1,53 @@
+<div class="keyboard-shortcuts-management-container" *transloco="let t; read: 'settings.keyboardShortcutsSettings'">
+  <div class="keyboard-shortcuts-container">
+    @for (category of clientKeyboardShortcutsByCategory | keyvalueOriginalOrder; track $index) {
+      <h1>{{ t(category.key) }}</h1>
+      <div class="keyboard-shortcuts-table">
+        @for (keybinding of category.value | keyvalueOriginalOrder; track $index) {
+          <div class="keyboard-shortcuts-table-row">
+            <div class="keyboard-shortcuts-table-label">{{ t(keybinding.key) }}</div>
+
+            <div class="keyboard-shortcuts-table-input">
+              <input
+                [ngClass]="{ 'input-error': !isKeyValid(keybinding.value.key) }"
+                (keydown)="onFormControlKeydown($event, category.key, keybinding.key)"
+                [value]="keybinding.value.key"
+                (focus)="showPlaceholder($event, category.key, keybinding.key)"
+                (blur)="hidePlaceholder($event, category.key, keybinding.key)"
+                placeholder="{{ t('enterShortcutKey') }}"
+              />
+              @if (!isKeyValid(keybinding.value.key)) {
+                <span class="input-error-message">{{ invalidKeys.get(keybinding.value.key) }}</span>
+              }
+            </div>
+
+            <div>
+              <ng-select
+                [(ngModel)]="clientKeyboardShortcutsByCategory[category.key][keybinding.key].triggerOption"
+                [items]="options"
+                bindLabel="label"
+                bindValue="value"
+                [disabled]="!isCustomizingShortcutEnabled(keybinding.key)"
+                [clearable]="false"
+                [searchable]="false"
+                (change)="onTriggerOptionChange($event, category.key, keybinding.key)"
+              >
+              </ng-select>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <footer>
+    <div class="buttons-container">
+      <button class="theme-button-ghost" (click)="restoreToDefaults()">{{ t('restoreToDefaults') }}</button>
+      <button class="btn btn-secondary" (click)="cancel()">
+        {{ t('cancelChanges') }}
+      </button>
+      <button class="btn btn-primary" (click)="save()">
+        {{ t('saveChanges') }}
+      </button>
+    </div>
+  </footer>
+</div>

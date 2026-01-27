@@ -1,0 +1,122 @@
+<div class="company-details">
+  @if (isLoadingCompanyDetails()) {
+    <div class="spinner-overlay">
+      <modus-spinner [size]="SPINNER_SIZE" />
+    </div>
+  }
+  <form
+    [formGroup]="companyDetailsForm"
+    id="companyDetailsForm"
+    #submitCompanyDetailsForm="ngForm"
+    *transloco="let t; read: 'settings'"
+  >
+    <input type="hidden" name="id" formControlName="id" />
+    <input type="hidden" name="tenant" formControlName="tenant" />
+    <div formGroupName="companyLogoDetails">
+      <input type="hidden" formControlName="spaceId" />
+      <input type="hidden" formControlName="folderId" />
+      <input type="hidden" formControlName="fileId" />
+      <input type="hidden" formControlName="fileName" />
+      <input type="hidden" formControlName="mimeType" />
+      <input type="hidden" formControlName="fileContent" />
+    </div>
+    <div class="company-logo-section">
+      <div id="companyFilesTriggerZone" class="company-files-dropzone-row">
+        <div class="company-files-dropzone-wrapper">
+          <div
+            id="companyFilesDropzone"
+            class="company-files-dropzone"
+            [ngClass]="{
+              'dropzone-active': isCompanyDropActive,
+              'dropzone-error': hasCompanyDetailsError() && !hasLogo() && !isUploadingLogo,
+            }"
+          >
+            @if (isUploadingLogo) {
+              <div id="companyLogoUploadStatus">
+                <modus-spinner />
+              </div>
+            }
+            @if (hasLogo() && !isUploadingLogo) {
+              <img id="companyDropzoneImage" [src]="imageSource" alt="Company Logo" />
+            }
+            @if (!hasLogo() && !isUploadingLogo) {
+              <div id="companyDropzoneText" class="company-dropzone-text">
+                @if (hasCompanyDetailsError()) {
+                  <span class="error-message">{{
+                    t('companyDetailsSettings.failedLoadCompanyDetailsErrorState')
+                  }}</span>
+                } @else {
+                  <span>{{ t('companyDetailsSettings.uploadAreaMessage') }} </span
+                  ><span class="company-browse-button">{{ t('companyDetailsSettings.uploadAreaMessageBrowse') }}</span
+                  ><span>{{ t('companyDetailsSettings.uploadAreaMessageAction') }}</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        <div class="logo-info-section">
+          <div class="logo-header">
+            <h3 class="logo-title">{{ t('companyDetailsSettings.companyLogo') }}</h3>
+            <p class="logo-subtitle">{{ t('companyDetailsSettings.fileTypesAndSize') }}</p>
+          </div>
+          <button
+            type="button"
+            id="btnUploadNewLogo"
+            aria-label="Select a company logo file"
+            [disabled]="isUploadingLogo"
+          >
+            {{ t('companyDetailsSettings.uploadYourLogo') }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <!--
+      WORKAROUND: We bind [uploadChunk] to a custom handler (uploadCompanyLogo) to suppress
+      DevExtreme dx-file-uploader's default transport. Without this, with uploadMode="instantly"
+      and no explicit [uploadUrl], the control issues an automatic POST to the root path '/'
+      (resolved from an empty uploadUrl) which returns 404. Providing uploadChunk switches the component into custom chunk upload
+      mode so DevExtreme stops sending its own XHR requests and delegates the upload to our
+      logic (FileService), preventing the stray 404. 
+    -->
+    <dx-file-uploader
+      dialogTrigger="#companyFilesDropzone, #btnUploadNewLogo"
+      dropZone="#companyFilesDropzone"
+      [multiple]="false"
+      [allowedFileExtensions]="allowedFileExtensions"
+      [accept]="acceptedFileExtensions"
+      uploadMode="instantly"
+      [visible]="false"
+      [uploadChunk]="uploadCompanyLogo"
+      [chunkSize]="maxFileSize"
+      [maxFileSize]="maxFileSize"
+      [disabled]="isUploadingLogo"
+      (onDropZoneEnter)="onCompanyDropZoneEnter($event)"
+      (onDropZoneLeave)="onCompanyDropZoneLeave($event)"
+    ></dx-file-uploader>
+    <div class="form-group">
+      <label class="theme-input-label">
+        {{ t('companyDetailsSettings.companyName') }}
+      </label>
+      <input
+        #companyNameInput
+        class="theme-input input-with-clear"
+        name="companyName"
+        formControlName="companyName"
+        [placeholder]="t('companyDetailsSettings.companyNamePlaceholder')"
+        mepClearButton
+      />
+      @if (showWarningForInvalidCompanyName) {
+        <label class="theme-input-error-message">
+          {{ t('companyDetailsSettings.companyNameInvalid') }}
+        </label>
+      }
+    </div>
+    <!--Address-->
+    <mep-address-inputs
+      [form]="companyDetailsForm"
+      (selectedCountryChange)="onCountryChange($event)"
+      [selectedCountry]="selectedCountry"
+    >
+    </mep-address-inputs>
+  </form>
+</div>

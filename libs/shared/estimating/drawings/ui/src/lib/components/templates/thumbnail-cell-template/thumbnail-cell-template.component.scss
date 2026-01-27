@@ -32,14 +32,14 @@
       position: absolute;
       font-size: 32px;
       opacity: 0;
-      color: $col_white;
+      color: $col_neutral_white;
     }
 
     &:hover i.thumbnail-expand {
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: $col_black;
+      background-color: #000000;
       opacity: 0.5;
       width: 100px;
       height: 71px;

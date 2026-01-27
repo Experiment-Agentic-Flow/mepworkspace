@@ -14,7 +14,7 @@
       padding: $spacing-03 $spacing-03 0 $spacing-03;
 
       h2 {
-        color: $col_trimble_gray;
+        color: $col_trimble_brand_neutral_gray;
         margin-bottom: $spacing-01;
       }
 
@@ -46,13 +46,13 @@
         font-family: $sans-serif;
         font-size: $font-size-14;
         font-weight: $font-weight-regular;
-        border: 1px solid $col_gray_neutral_light;
+        border: 1px solid $col_neutral_gray_0;
       }
     }
 
     #aiSymbolRequestContentLeftButtons {
       padding: $spacing-03;
-      border-top: 1px solid $col_gray_neutral_light;
+      border-top: 1px solid $col_neutral_gray_0;
       gap: $spacing-02;
       display: flex;
       justify-content: flex-end;
@@ -61,7 +61,7 @@
 
   #aiSymbolRequestContentRight {
     flex: 1;
-    background-color: $col_gray_0;
+    background-color: #eaeaef;
     text-align: center;
 
     #aiSymbolRequestGraphicalElementInfo {
