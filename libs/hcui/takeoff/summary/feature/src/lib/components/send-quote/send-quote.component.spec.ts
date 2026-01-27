@@ -1,4 +1,4 @@
-import { Component, Directive, Input, forwardRef, provideZoneChangeDetection } from '@angular/core';
+import { Component, Directive, Input, forwardRef, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormsModule, NG_ASYNC_VALIDATORS, NgForm } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -8,7 +8,7 @@ import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsve
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockDirective } from 'ng-mocks';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -91,13 +91,13 @@ describe('SendQuoteComponent', () => {
     saveContact() {},
   };
 
-  const sessionTokenSubject$ = new BehaviorSubject<SessionToken>({
+  const sessionToken = signal<SessionToken>({
     name: 'Test User',
     email: 'test@example.com',
   } as SessionToken);
 
   const authenticateApiStub = <any>{
-    sessionToken$: sessionTokenSubject$.asObservable(),
+    sessionToken: sessionToken,
     userId$: of('test-user-id'),
     userId: 'test-user-id',
     accessToken$: of('test-token'),

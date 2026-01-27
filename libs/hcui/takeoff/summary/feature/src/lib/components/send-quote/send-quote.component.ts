@@ -362,22 +362,14 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
   }
 
   private initializeNewQuoteModel() {
-    this.authenticateApi.sessionToken$
-      .pipe(
-        take(1),
-        map((user) => {
-          return <MantaEmailRequest>{
-            subject: '',
-            fromName: user.name,
-            fromAddress: user.email,
-            vendors: [{ vendorName: '', vendorEmail: '' }],
-            htmlContent: null,
-            attachments: [],
-          };
-        })
-      )
-      .subscribe((quoteModel) => {
-        this.sendQuoteModel = quoteModel;
-      });
+    const user = this.authenticateApi.sessionToken();
+    this.sendQuoteModel = {
+      subject: '',
+      fromName: user.name,
+      fromAddress: user.email,
+      vendors: [{ vendorName: '', vendorEmail: '' }],
+      htmlContent: null,
+      attachments: [],
+    } as MantaEmailRequest;
   }
 }
