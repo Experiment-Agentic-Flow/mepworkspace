@@ -11,16 +11,11 @@
             <div class="event-description">{{ event.description }}</div>
           </div>
           <div class="event-control">
-            <span class="toggle-label">{{ event.emailEnabled ? 'Enabled' : 'Disabled' }}</span>
-            <button
-              type="button"
-              class="fabui-toggle"
-              role="switch"
-              [class.checked]="event.emailEnabled"
-              [attr.aria-checked]="event.emailEnabled"
-              (click)="onEmailNotificationToggle(event.id)">
-              <span class="toggle-thumb"></span>
-            </button>
+            <modus-wc-switch
+              [value]="event.emailEnabled"
+              size="sm"
+              (inputChange)="onEmailNotificationToggle(event.id)">
+            </modus-wc-switch>
           </div>
         </div>
       }
@@ -41,16 +36,11 @@
             <div class="event-description">{{ event.description }}</div>
           </div>
           <div class="event-control">
-            <span class="toggle-label">{{ event.inAppEnabled ? 'Enabled' : 'Disabled' }}</span>
-            <button
-              type="button"
-              class="fabui-toggle"
-              role="switch"
-              [class.checked]="event.inAppEnabled"
-              [attr.aria-checked]="event.inAppEnabled"
-              (click)="onInAppNotificationToggle(event.id)">
-              <span class="toggle-thumb"></span>
-            </button>
+            <modus-wc-switch
+              [value]="event.inAppEnabled"
+              size="sm"
+              (inputChange)="onInAppNotificationToggle(event.id)">
+            </modus-wc-switch>
           </div>
         </div>
       }
