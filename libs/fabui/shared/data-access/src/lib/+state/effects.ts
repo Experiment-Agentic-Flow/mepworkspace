@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import * as DataAccessActions from './actions';
 import { DataAccessService } from './service';
 
@@ -93,7 +94,7 @@ export class DataAccessEffects {
       mergeMap((action) =>
         this.dataAccessService.createProject(action.project).pipe(
           map((project) => {
-            this.mepToastService.success('Project created successfully');
+            this.mepToastService.success(this.translocoService.translate('sharedComponentsDataAccess.success.projectCreated'));
             return DataAccessActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
@@ -114,7 +115,7 @@ export class DataAccessEffects {
         const projectClone = { ...action.project };
         return this.dataAccessService.deleteProject(action.project).pipe(
           map((_) => {
-            this.mepToastService.success('Project deleted successfully');
+            this.mepToastService.success(this.translocoService.translate('sharedComponentsDataAccess.success.projectDeleted'));
             return DataAccessActions.deleteProjectSuccess({ project: projectClone });
           }),
           catchError((error) => {
@@ -131,6 +132,7 @@ export class DataAccessEffects {
   constructor(
     private actions$: Actions,
     private dataAccessService: DataAccessService,
-    private mepToastService: MepToastService
+    private mepToastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 }

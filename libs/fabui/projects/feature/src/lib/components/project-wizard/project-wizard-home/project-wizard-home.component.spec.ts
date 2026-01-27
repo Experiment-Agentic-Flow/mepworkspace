@@ -1,11 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectWizardHomeComponent } from './project-wizard-home.component';
 
 describe('ProjectWizardHomeComponent', () => {
   async function setup(skipIntegrations = false) {
     await TestBed.configureTestingModule({
-      imports: [ProjectWizardHomeComponent],
+      imports: [
+        ProjectWizardHomeComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': {} },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [
         provideZoneChangeDetection()
       ]

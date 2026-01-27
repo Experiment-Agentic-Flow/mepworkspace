@@ -1,4 +1,4 @@
-@use 'trimbleThemes/core/colors.scss' as colors;
+@use 'trimbleThemes/theme.scss' as *;
 
 
 :host {
@@ -16,14 +16,50 @@ mep-grid {
     padding-right: 0;
   }
 
-  .dx-datagrid-headers .dx-header-row td,
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell,
-  .dx-datagrid .dx-datagrid-content tr.dx-data-row td.dx-editor-cell {
-    background-color: colors.$col_neutral_gray_light;
+  .dx-datagrid-content .dx-data-row td {
+    height: 32px;
+    padding: 0 $spacing-02;
 
-    > .dx-template-wrapper,
-    * {
-      background-color: colors.$col_neutral_gray_light;
+    .dx-template-wrapper {
+      display: flex;
+      align-items: center;
+      height: 32px;
+    }
+  }
+
+  .dx-datagrid-headers .dx-header-row td,
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
+    background-color: $col_neutral_gray_light;
+
+    > .dx-template-wrapper:not(:has(.allocation-status-chip)),
+    > :not(.allocation-status-chip) {
+      background-color: $col_neutral_gray_light;
+    }
+  }
+
+  .allocation-status-chip {
+    display: inline-block;
+    padding: 0 $spacing-01;
+    border-radius: 2px;
+    font-size: $font-size-10;
+    font-weight: $font-weight-bold;
+    white-space: nowrap;
+    line-height: 16px;
+
+    &.status-allocated {
+      background-color: $col_green_dark;
+      color: $col_neutral_white;
+    }
+
+    &.status-partly-allocated {
+      background-color: $col_trimble_brand_yellow;
+      color: $col_neutral_white;
+    }
+
+    &.status-not-allocated {
+      background-color: $col_neutral_gray_1;
+      color: $col_trimble_brand_neutral_gray;
     }
   }
 
@@ -32,12 +68,12 @@ mep-grid {
     top: 45%;
 
     .infographic-content {
-      padding: 28px;
+      padding: $spacing-04;
       width: 460px;
     }
 
     .infographic-title {
-      margin-bottom: 15px;
+      margin-bottom: $spacing-03;
     }
 
     .infographic-message {
