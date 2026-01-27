@@ -1,0 +1,61 @@
+{
+  "scheduleReader": {
+    "title": "Schedules",
+    "description": "Description",
+    "createDesignationsFromSchedules": "Create designation list from schedules",
+    "processSchedulesButton": "Create Designations",
+    "cancel": "Cancel",
+    "createDesignationsFromListTitle": "Create Designations from Schedules",
+    "createDesignationsFromListDescription": "Navigate through the previously selected drawings and highlight the schedules to use for Designation creation.",
+    "selectDrawingMessage": "No Drawing Selected",
+    "selectDrawingDescription": "Select a drawing with schedules to automatically count items from",
+    "listPreview": "List Preview",
+    "getAiDesignationsSuccess": "Schedule entries successfully recognized.",
+    "getAiDesignationsNoResultsFound": "No results were returned, please try defining a different area",
+    "getAiDesignationsFailed": "There was a problem attempting to read the designations, please try again",
+    "page": "page",
+    "schedule": "Schedule",
+    "search": "Search"
+  },
+  "scheduleCategories": {
+    "Communications": "Communications",
+    "ConduitsAndRaceways": "Conduits and Raceways",
+    "ControlsAndSensors": "Controls and Sensors",
+    "Dampers": "Dampers",
+    "Ductwork": "Ductwork",
+    "ExpansionTanks": "Expansion Tanks",
+    "FansAndBlowers": "Fans and Blowers",
+    "Filters": "Filters",
+    "FireAlarm": "Fire Alarm",
+    "FireProtectionSystems": "Fire Protection Systems",
+    "Fittings": "Fittings",
+    "GrillesAndDiffusers": "Grilles and Diffusers",
+    "HeatExchangers": "Heat Exchangers",
+    "HvacSystems": "HVAC Systems",
+    "Insulation": "Insulation",
+    "ScheduleLightingFixtures": "Lighting Fixtures",
+    "MechanicalEquipment": "Mechanical Equipment",
+    "Meters": "Meters",
+    "MotorizedAndHVACEquipment": "Motorized and HVAC Equipment",
+    "MotorsAndControls": "Motors and Controls",
+    "OutletsAndReceptacles": "Outlets and Receptacles",
+    "PipingSystems": "Piping Systems",
+    "PlumbingFixtures": "Plumbing Fixtures",
+    "PowerDistributionEquipment": "Power Distribution Equipment",
+    "Pumps": "Pumps",
+    "Security": "Security",
+    "SwitchesAndSensors": "Switches and Sensors",
+    "TanksAndStorage": "Tanks and Storage",
+    "TerminalUnits": "Terminal Units",
+    "TrapsAndDrains": "Traps and Drains",
+    "Valves": "Valves",
+    "VentsAndLouvers": "Vents and Louvers"
+  },
+  "previewPanel": {
+    "category": "Category",
+    "selectCategory": "Select category"
+  },
+  "effects": {
+    "loadSchedulesFailed": "Failed to load the schedules, please try again"
+  }
+}

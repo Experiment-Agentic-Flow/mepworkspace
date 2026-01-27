@@ -249,7 +249,7 @@ export class SchedulesEffects {
       ofType(ContentListManagementEvents.listsLoadedFailure),
       map(() => {
          this.toastService.error(
-              this.translocoService.translate('schedules.effects.loadSchedulesFailed')
+              this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
             );
         return SchedulesActions.loadSchedulesFailed();
       })
@@ -283,7 +283,7 @@ export class SchedulesEffects {
           }),
           catchError((error) => {
             this.toastService.error(
-              this.translocoService.translate('schedules.effects.loadSchedulesFailed')
+               this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
             );
             return of(SchedulesActions.loadSchedulesFailed());
           })
