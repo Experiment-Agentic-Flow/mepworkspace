@@ -2,11 +2,6 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props, union } from '@ngrx/store';
 import { Drawing } from '../../model/src';
 
-export const applyScaleChange = createAction(
-  '[Drawings] Apply Scale Change',
-  props<{ drawingId: string; newScale: Scale }>()
-);
-
 export const syncScaleChange = createAction(
   '[Drawings] Sync Scale Change',
   props<{ drawingId: string; newScale: Scale }>()
@@ -22,7 +17,6 @@ export const scaleChangeInProgress = createAction(
 );
 
 export const DrawingCommands = {
-  applyScaleChange,
   revertScaleChange,
   selectDrawing,
   syncScaleChange

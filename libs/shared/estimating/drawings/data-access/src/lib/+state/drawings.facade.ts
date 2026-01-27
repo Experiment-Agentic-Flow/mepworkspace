@@ -92,7 +92,7 @@ export class DrawingsFacade {
       .subscribe(() => this._isScaleChangeInProgress.set(true));
 
     this.actions$
-      .pipe(ofType(DrawingCommands.applyScaleChange), takeUntilDestroyed())
+      .pipe(ofType(DrawingCommands.syncScaleChange), takeUntilDestroyed())
       .subscribe(() => this._isScaleChangeInProgress.set(false));
 
     this.actions$
