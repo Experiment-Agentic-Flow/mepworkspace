@@ -73,12 +73,12 @@ describe('SchedulesFacade', () => {
   it('aiSchedules$ should return a list of schedules', () => {
     const expectedValue = [{ id: '422875' }, { id: '741292' }];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(schedulesQuery.getAiSchedules, <any>expectedValue);
+    storeMock.overrideSelector(schedulesQuery.getLoadedSchedules, <any>expectedValue);
 
     const subject = TestBed.inject(SchedulesFacade);
 
     const emits = [];
-    subject.aiSchedules$.subscribe((drawing) => emits.push(drawing));
+    subject.loadedSchedules$.subscribe((drawing) => emits.push(drawing));
 
     expect(emits[0]).toEqual(expectedValue);
   });
@@ -182,11 +182,11 @@ describe('SchedulesFacade', () => {
   it('aiSchedules should return a list of schedules', () => {
     const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(schedulesQuery.getAiSchedules, expectedValue);
+    storeMock.overrideSelector(schedulesQuery.getLoadedSchedules, expectedValue);
 
     const subject = TestBed.inject(SchedulesFacade);
 
-    expect(subject.aiSchedules()).toEqual(expectedValue);
+    expect(subject.loadedSchedules()).toEqual(expectedValue);
   });
 
   it('aiSchedulesCreated should return a list of schedules created', () => {

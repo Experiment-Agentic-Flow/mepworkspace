@@ -13,7 +13,7 @@ export interface SchedulesState {
   aiSelectedDrawing: Drawing;
   currentSchedule: AISchedule;
   aiSchedulesInProgress: ScheduleInProgress[]; //list of drawing ids that are in progress for AI Schedule generation
-  aiSchedules: AISchedule[];
+  loadedSchedules: AISchedule[];
 }
 
 export interface SchedulesPartialState {
@@ -27,7 +27,7 @@ export const initialState: SchedulesState = {
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   currentSchedule: null,
   aiSchedulesInProgress: [],
-  aiSchedules: [],
+  loadedSchedules: [],
 };
 
 const schedulesReducer = createReducer(
@@ -63,7 +63,7 @@ const schedulesReducer = createReducer(
   on(SchedulesActions.loadSchedulesSuccess, (state, action) => {
     return {
       ...state,
-      aiSchedules: [...action.schedules],
+      loadedSchedules: [...action.schedules],
     };
   }),
   on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {
@@ -186,7 +186,7 @@ const schedulesReducer = createReducer(
    on(SchedulesActions.loadSchedulesFailed, (state) => {
     return {
       ...state,      
-      aiSchedules: []
+      loadedSchedules: []
     };
   }),
   on(SchedulesActions.deleteAllSchedules, (state) => {
@@ -195,7 +195,7 @@ const schedulesReducer = createReducer(
       aiSchedulesPending: [],
       aiSchedulesCreated: [],
       showAISchedulesPreviewPanel: false,
-      aiSchedules: []
+      loadedSchedules: []
     };
   }),
 );

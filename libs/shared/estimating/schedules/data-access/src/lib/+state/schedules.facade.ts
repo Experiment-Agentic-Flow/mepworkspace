@@ -28,8 +28,8 @@ export class SchedulesFacade {
   aiSelectedDrawing = this.store.selectSignal(schedulesQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(schedulesQuery.getAiSelectedDrawing);
   aiSchedulesPending = this.store.selectSignal(schedulesQuery.getAiSchedulesPending);
-  aiSchedules = this.store.selectSignal(schedulesQuery.getAiSchedules);
-  aiSchedules$ = this.store.select(schedulesQuery.getAiSchedules);
+  loadedSchedules = this.store.selectSignal(schedulesQuery.getLoadedSchedules);
+  loadedSchedules$ = this.store.select(schedulesQuery.getLoadedSchedules);
   aiSchedulesCreated = this.store.selectSignal(schedulesQuery.getAiSchedulesCreated);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
   currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
