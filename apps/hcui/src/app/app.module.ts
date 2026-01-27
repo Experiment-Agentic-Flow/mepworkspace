@@ -425,7 +425,7 @@ const providers: EnvironmentProviders | Provider = [
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
   },
   { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-  provideDrawingsConfig(() => ({})),
+  provideDrawingsConfig(() => ({delegateScaleChangeHandling: true})),
   provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {

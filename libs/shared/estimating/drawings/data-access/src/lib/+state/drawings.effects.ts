@@ -759,7 +759,7 @@ export class DrawingsEffects implements OnInitEffects {
           return EMPTY;
         }
 
-        if (this.drawingsConfigService.isHcuiContext) {
+        if (this.drawingsConfigService.delegateScaleChangeHandling) {
           return of(DrawingsEvents.externalScaleChangeRequested({ newScale, drawing, scaleMultiplierRatio: scaleMultiplier }));          
         }
         
