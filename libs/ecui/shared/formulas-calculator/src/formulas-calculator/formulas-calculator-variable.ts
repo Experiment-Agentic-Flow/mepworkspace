@@ -1,5 +1,5 @@
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
+import { CodeNumberAndNameSearchProvider, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 
 export class FormulasCalculatorVariable {
   static valueBelowMinWarnCode = 'valueBelowMinWarn';
@@ -7,12 +7,17 @@ export class FormulasCalculatorVariable {
 
   readonly variable: Variable;
   readonly textInputLogic: TextInputLogic;
+  readonly choicesSearchProvider: CodeNumberAndNameSearchProvider<VariableChoice> = new CodeNumberAndNameSearchProvider<VariableChoice>();
 
   constructor(variable: Variable) {
     this.variable = variable;
     this.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
     this.textInputLogic.completeEditAfterMillisecondDelay = 750;
     this.textInputLogic.setInitialValue(variable.initialValue);
+
+    if (variable.choices && variable.choices.length) {
+      this.choicesSearchProvider.setItems(variable.choices);
+    }
   }
 
   get id(): string {
@@ -21,6 +26,10 @@ export class FormulasCalculatorVariable {
 
   get toolTip(): string {
     return this.variable.note ? this.variable.note : '';
+  }
+
+  get hasChoices(): boolean {
+    return this.variable.choices && this.variable.choices.length > 0;
   }
 
   validateValue(): void {
