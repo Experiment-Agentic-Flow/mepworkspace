@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -52,6 +53,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
   private readonly wbsApi = inject(HcuiWbsApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
   private readonly estimateLineItemService = inject(EstimateLineItemService);
   private readonly estimatesFacade = inject(EstimatesFacade);
   private readonly localStorageService = inject(LocalStorageService);
@@ -127,6 +129,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       this.currencySymbol,
       () => this.calculateToBeDistributed()
     );
+    this.gridOptions.stateStoring.storageKey = `cost-allocation-wbs-grid-user-state-${this.authenticateApi.userId()}`;
   }
 
   private calculateToBeDistributed(): number {
