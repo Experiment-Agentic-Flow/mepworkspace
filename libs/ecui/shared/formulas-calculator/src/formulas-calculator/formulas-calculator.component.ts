@@ -1,4 +1,4 @@
-import {  AfterViewChecked,  Component,  Input,  OnDestroy,  effect,  signal,} from '@angular/core';
+import {  AfterViewChecked,  Component,  Input,  OnDestroy,  effect,  inject,  signal,} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
@@ -68,25 +68,20 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   private unitByCodeRepository: RepositoryByKey<UnitWithCode> = new RepositoryByKey<UnitWithCode>('code');
 
   public readonly heightOfVariablesList = signal('300px');
-  public takeoffCalculatorState: FormulasCalculatorState;
+  public readonly takeoffCalculatorState = inject(FormulasCalculatorState);
 
   public isActiveState = false;
   public focusFirstVariable = true;
   public missingUnitPlaceholderText = ' ';
 
-  constructor(
-    private readonly translation: TranslocoService,
-    takeoffCalculatorState: FormulasCalculatorState
-  ) {
-    this.takeoffCalculatorState = takeoffCalculatorState;
-
+  constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
 
     effect(() => {
-      const status = this.takeoffCalculatorState.status;
+      const status = this.takeoffCalculatorState.status();
       // Track formulaResult as a reactive dependency.
-      this.takeoffCalculatorState.formulaResult;
+      this.takeoffCalculatorState.formulaResult();
 
       if (status === FormulasCalculatorStatus.None) {
         this.setResultValue();
@@ -157,11 +152,11 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   }
 
   get isLoading(): boolean {
-    return this.takeoffCalculatorState.status === FormulasCalculatorStatus.Loading;
+    return this.takeoffCalculatorState.status() === FormulasCalculatorStatus.Loading;
   }
 
   get isCalculating(): boolean {
-    return this.takeoffCalculatorState.status === FormulasCalculatorStatus.Calculating;
+    return this.takeoffCalculatorState.status() === FormulasCalculatorStatus.Calculating;
   }
 
   get noCalculatorFormulaLoaded(): boolean {
@@ -208,7 +203,7 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   }
 
   private setResultValue(): void {
-    const result = this.takeoffCalculatorState.formulaResult;
+    const result = this.takeoffCalculatorState.formulaResult();
 
     const value = result?.value ?? 0;
     this.resultUnit = result?.unit ?? '';
@@ -294,7 +289,7 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   private calculate(): void {
     if (!this.formula) return;
 
-    this.takeoffCalculatorState.status = FormulasCalculatorStatus.Loading;
+    this.takeoffCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
     this.takeoffCalculatorState.clearErrorMessage();
 
     this.takeoffCalculatorState.calculateQuantityResultSingle(
@@ -302,6 +297,10 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
       this.values,
       (unit: string) => this.unitByCodeRepository.getByKey(unit) as UnitWithCode
     );
+
+    if (this.takeoffCalculatorState.status() === FormulasCalculatorStatus.None) {
+      this.setResultValue();
+    }
   }
 
   getVariablePlaceholder(_item: FormulasCalculatorVariable): string {

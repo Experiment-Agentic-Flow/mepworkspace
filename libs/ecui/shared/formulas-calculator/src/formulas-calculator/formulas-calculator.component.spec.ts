@@ -77,11 +77,11 @@ describe('FormulasCalculatorComponent', () => {
   });
 
   it('resultPlaceholder varies by status', () => {
-    component.takeoffCalculatorState.status = 'calculating' as any;
+    component.takeoffCalculatorState.setStatus('calculating' as any);
     expect(component.resultPlaceholder).toContain('takeoffCalculator.calculating');
-    component.takeoffCalculatorState.status = 'loading' as any;
+    component.takeoffCalculatorState.setStatus('loading' as any);
     expect(component.resultPlaceholder).toContain('takeoffCalculator.loading');
-    component.takeoffCalculatorState.status = 'none' as any;
+    component.takeoffCalculatorState.setStatus('none' as any);
     expect(component.resultPlaceholder).toBe('');
   });
 
@@ -128,9 +128,9 @@ describe('FormulasCalculatorComponent', () => {
 
     expect(evaluateSpy).toHaveBeenCalled();
     expect(component.calculationResultLogic.floatingPointValue).toBe(456);
-    expect(component.takeoffCalculatorState.errorMessage).toContain('E1');
-    expect(component.takeoffCalculatorState.errorMessage).toContain('UE1');
-    expect(component.takeoffCalculatorState.warningMessage).toContain('UW1');
+    expect(component.takeoffCalculatorState.errorMessage()).toContain('E1');
+    expect(component.takeoffCalculatorState.errorMessage()).toContain('UE1');
+    expect(component.takeoffCalculatorState.warningMessage()).toContain('UW1');
   });
 
   it('onEnteringVariableValue blanks result', () => {
@@ -254,7 +254,7 @@ describe('FormulasCalculatorComponent', () => {
   });
 
   it('handles NaN result values by coercing to 0', () => {
-    component.takeoffCalculatorState.formulaResult = { id: 'f', name: 'n', value: Number.NaN, unit: 'EA' } as any;
+    component.takeoffCalculatorState.setFormulaResult({ id: 'f', name: 'n', value: Number.NaN, unit: 'EA' } as any);
     expect(component.calculationResultLogic.floatingPointValue).toBe(0);
   });
 
@@ -323,6 +323,6 @@ describe('FormulasCalculatorComponent', () => {
     f.formulaDefinition = 'A';
 
     cmp.setFormula(f);
-    expect(cmp.takeoffCalculatorState.errorMessage).toContain('errorMessageForServiceFailures.errorFormulaService');
+    expect(cmp.takeoffCalculatorState.errorMessage()).toContain('errorMessageForServiceFailures.errorFormulaService');
   });
 });

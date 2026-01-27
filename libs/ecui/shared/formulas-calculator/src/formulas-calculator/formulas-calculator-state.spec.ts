@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { of, Subject, throwError } from 'rxjs';
 
@@ -17,36 +18,49 @@ describe('FormulasCalculatorState', () => {
     config: { reRenderOnLangChange: false } as any,
   };
 
+  const createState = (mgr: any) => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        FormulasCalculatorState,
+        { provide: TranslocoService, useValue: translocoStub },
+        { provide: FormulaEngineManager, useValue: mgr },
+      ],
+    });
+
+    return TestBed.inject(FormulasCalculatorState);
+  };
+
   it('prepareForLoad resets state', () => {
     const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     state.prepareForLoad();
-    expect(state.status).toBe(FormulasCalculatorStatus.None);
-    expect(state.errorMessage).toBe('');
+    expect(state.status()).toBe(FormulasCalculatorStatus.None);
+    expect(state.errorMessage()).toBe('');
   });
 
   it('clear and setErrorMessage behave as expected', () => {
     const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     state.setErrorMessage('boom');
-    expect(state.errorMessage).toBe('boom');
+    expect(state.errorMessage()).toBe('boom');
     state.clearErrorMessage();
-    expect(state.errorMessage).toBe('');
+    expect(state.errorMessage()).toBe('');
 
-    state.status = FormulasCalculatorStatus.Calculating;
+    state.setStatus(FormulasCalculatorStatus.Calculating);
     state.clear();
-    expect(state.status).toBe(FormulasCalculatorStatus.None);
+    expect(state.status()).toBe(FormulasCalculatorStatus.None);
   });
 
   it('warningMessage includes formulaNotFound info when set', () => {
     const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
-    state.formulaNotFound = true;
-    state.errorArgs = ['X', 'Y'];
-    expect(state.warningMessage).toContain('takeoffCalculator.memberItemDeleted');
+    state.setFormulaNotFound(true);
+    state.setErrorArgs(['X', 'Y']);
+    expect(state.warningMessage()).toContain('takeoffCalculator.memberItemDeleted');
   });
 
   it('calculateQuantityResultSingle handles empty definition', () => {
@@ -54,7 +68,7 @@ describe('FormulasCalculatorState', () => {
       emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 10, unit: 'EA' } }),
       evaluateFormula: jest.fn(),
     };
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -66,8 +80,8 @@ describe('FormulasCalculatorState', () => {
 
     state.calculateQuantityResultSingle(formula, values, () => undefined as any);
 
-    expect(state.formulaResult.value).toBe(10);
-    expect(state.status).toBe(FormulasCalculatorStatus.None);
+    expect(state.formulaResult().value).toBe(10);
+    expect(state.status()).toBe(FormulasCalculatorStatus.None);
   });
 
   it('calculateQuantityResultSingle aggregates errors and warnings', () => {
@@ -82,7 +96,7 @@ describe('FormulasCalculatorState', () => {
         }),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -92,10 +106,10 @@ describe('FormulasCalculatorState', () => {
 
     state.calculateQuantityResultSingle(formula, [], () => undefined as any);
 
-    expect(state.formulaResult.value).toBe(7);
-    expect(state.errorMessage).toContain('E1');
-    expect(state.errorMessage).toContain('UE1');
-    expect(state.warningMessage).toContain('UW1');
+    expect(state.formulaResult().value).toBe(7);
+    expect(state.errorMessage()).toContain('E1');
+    expect(state.errorMessage()).toContain('UE1');
+    expect(state.warningMessage()).toContain('UW1');
   });
 
   it('calculateQuantityResultSingle uses formula.unit when result unit missing', () => {
@@ -104,7 +118,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: () => of({ resultVariableValue: { value: 7 }, errors: [], userErrorMessages: [], userWarningMessages: [] }),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -113,7 +127,7 @@ describe('FormulasCalculatorState', () => {
     formula.formulaDefinition = 'A';
 
     state.calculateQuantityResultSingle(formula, [], () => undefined as any);
-    expect(state.formulaResult.unit).toBe('EA');
+    expect(state.formulaResult().unit).toBe('EA');
   });
 
   it('calculateQuantityResultSingle maps non-http error via JSON stringify', () => {
@@ -122,7 +136,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: () => throwError(() => ({ name: 'OtherError', message: 'nope' })),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -131,7 +145,7 @@ describe('FormulasCalculatorState', () => {
     formula.formulaDefinition = 'A';
 
     state.calculateQuantityResultSingle(formula, [], () => undefined as any);
-    expect(state.errorMessage).toContain('OtherError');
+    expect(state.errorMessage()).toContain('OtherError');
   });
 
   it('calculateQuantityResultSingle catches synchronous exceptions', () => {
@@ -142,7 +156,7 @@ describe('FormulasCalculatorState', () => {
       },
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -151,7 +165,7 @@ describe('FormulasCalculatorState', () => {
     formula.formulaDefinition = 'A';
 
     state.calculateQuantityResultSingle(formula, [], () => undefined as any);
-    expect(state.status).toBe(FormulasCalculatorStatus.None);
+    expect(state.status()).toBe(FormulasCalculatorStatus.None);
   });
 
   it('calculateQuantityResultSingle handles undefined formula input', () => {
@@ -160,9 +174,9 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: jest.fn(),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
     state.calculateQuantityResultSingle(undefined as any, [], () => undefined as any);
-    expect(state.status).toBe(FormulasCalculatorStatus.None);
+    expect(state.status()).toBe(FormulasCalculatorStatus.None);
   });
 
   it('calculateQuantityResultSingle maps HttpErrorResponse', () => {
@@ -171,7 +185,7 @@ describe('FormulasCalculatorState', () => {
       evaluateFormula: () => throwError(() => new HttpErrorResponse({ status: 500, statusText: 'fail' })),
     };
 
-    const state = new FormulasCalculatorState(translocoStub as TranslocoService, mgr as FormulaEngineManager);
+    const state = createState(mgr);
 
     const formula = new Formula();
     formula.id = 'f1';
@@ -181,6 +195,6 @@ describe('FormulasCalculatorState', () => {
 
     state.calculateQuantityResultSingle(formula, [], () => undefined as any);
 
-    expect(state.errorMessage).toContain('errorMessageForServiceFailures.errorFormulaService');
+    expect(state.errorMessage()).toContain('errorMessageForServiceFailures.errorFormulaService');
   });
 });
