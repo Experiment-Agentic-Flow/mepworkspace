@@ -1,7 +1,7 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 
 .direct-labor-container {
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
 }
 
 .direct-labor-header {
@@ -11,7 +11,7 @@
   height: 48px;
   line-height: 48px;
   vertical-align: middle;
-  border-bottom: 1px solid $col_gray_1;
+  border-bottom: 1px solid $col_neutral_gray_1;
 }
 
 .direct-labor-content {
@@ -24,7 +24,7 @@
 
 .rate-select-label {
   font-size: 10px;
-  color: $col_gray_6;
+  color: $col_neutral_gray_6;
   padding-bottom: 4px;
 }
 
@@ -38,7 +38,7 @@
   height: 32px;
 
   &.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
-    border: 1px solid $col_gray_1;
+    border: 1px solid $col_neutral_gray_1;
     box-shadow: none;
   }
 
@@ -47,7 +47,7 @@
     height: 32px;
     min-height: 32px;
     width: 200px;
-    border: 1px solid $col_gray_1;
+    border: 1px solid $col_neutral_gray_1;
 
     &:lang(de) {
       width: 235px !important;

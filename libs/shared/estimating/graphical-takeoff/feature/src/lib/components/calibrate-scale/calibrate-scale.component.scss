@@ -2,15 +2,15 @@
 
 .docked-pane {
   width: 304px;
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
   padding-bottom: 16px;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 .pane-header {
   height: 44px;
-  background-color: $col_gray_half;
-  color: $col_gray_8;
+  background-color: #f9f9fb;
+  color: $col_neutral_gray_8;
   padding: 8px;
   & h2 {
     line-height: 28px;

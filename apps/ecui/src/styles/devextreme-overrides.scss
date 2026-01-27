@@ -208,17 +208,17 @@ dx-button.dx-button-default.t-button {
   border-radius: 2px;
 
   background-color: $col_blue;
-  color: $col_white;
+  color: $col_neutral_white;
 
   &.secondary-color {
-    background-color: $col_gray_1;
-    color: $col_trimble_gray;
+    background-color: $col_neutral_gray_1;
+    color: $col_trimble_brand_neutral_gray;
     &:hover {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_2;
     }
 
     &:focus {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_2;
     }
   }
 

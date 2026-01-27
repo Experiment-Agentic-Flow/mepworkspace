@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 #performance-settings {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   width: 100%;
   height: 100%;
   flex: 1 1 auto;
@@ -11,7 +11,7 @@
   padding: 25px;
 
   form label {
-    color: $col_black;
+    color: #000000;
     font-size: 12px;
   }
   label {

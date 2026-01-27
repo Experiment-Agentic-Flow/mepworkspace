@@ -2,7 +2,7 @@
 
 #contentListGridContainer {
   height: 100%;
-  background: $col_white;
+  background: $col_neutral_white;
 }
 
 #noSelectedContentListContainer {
@@ -20,7 +20,7 @@
   justify-content: center;
   width: 400px;
   height: 213px;
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
   border-radius: 32px;
 
   background-repeat: no-repeat;
@@ -80,13 +80,13 @@
   font-family: $primary-font;
   font-weight: 600;
   font-size: 11px;
-  color: $col_gray_8;
+  color: $col_neutral_gray_8;
   font-style: normal;
   letter-spacing: 0.0025em;
   line-height: 15px;
 
   a {
-    color: $col_trimble_blue_light;
+    color: $col_blue_light;
     font-weight: bold;
     text-decoration: underline;
     line-height: 18px;
