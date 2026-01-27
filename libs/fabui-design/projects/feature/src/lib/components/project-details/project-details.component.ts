@@ -165,6 +165,26 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   showFilesTab = signal(true); // Show Files tab
   showViewToggle = signal(true); // Show view toggle (grid/list)
 
+  // Tabs configuration for modus-wc-tabs
+  tabs = computed(() => {
+    const tabList: { id: string; label: string }[] = [];
+    if (this.showCorsaViews()) {
+      tabList.push({ id: 'corsa-views', label: 'Corsa Views' });
+    }
+    if (this.showFilesTab()) {
+      tabList.push({ id: 'files', label: 'Files' });
+    }
+    tabList.push({ id: 'work-packages', label: 'Work Packages' });
+    tabList.push({ id: 'activity', label: 'Activity' });
+    return tabList;
+  });
+
+  activeTabIndex = computed(() => {
+    const currentTab = this.activeTab();
+    const index = this.tabs().findIndex(t => t.id === currentTab);
+    return index >= 0 ? index : 0;
+  });
+
   // View & Filter State (Models Tab)
   viewMode = signal<'grid' | 'list'>('grid');
   selectedTypeFilter = signal<string>('all');
@@ -1003,8 +1023,13 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTabChange(tab: 'corsa-views' | 'models' | 'files' | 'activity' | 'settings'): void {
-    this.activeTab.set(tab);
+  onTabChange(event: CustomEvent<number> | number): void {
+    // Handle both CustomEvent (from modus-wc-tabs) and direct number
+    const index = typeof event === 'number' ? event : event.detail;
+    const tab = this.tabs()[index];
+    if (tab) {
+      this.activeTab.set(tab.id as 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
+    }
   }
 
   // Initialize mock file sources

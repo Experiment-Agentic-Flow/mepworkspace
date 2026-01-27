@@ -69,50 +69,12 @@
 
             <!-- Tabs -->
             <div class="tabs-container">
-              <div class="tabs">
-                <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Tab -->
-                @if (showCorsaViews()) {
-                  <modus-wc-button
-                    class="tab"
-                    [variant]="activeTab() === 'corsa-views' ? 'filled' : 'borderless'"
-                    [color]="activeTab() === 'corsa-views' ? 'primary' : 'tertiary'"
-                    size="md"
-                    (buttonClick)="onTabChange('corsa-views')">
-                    Corsa Views
-                  </modus-wc-button>
-                }
-                
-                <!-- Corsa_ProjectDetails_FilesTab: Files Tab -->
-                @if (showFilesTab()) {
-                  <modus-wc-button
-                    class="tab"
-                    [variant]="activeTab() === 'files' ? 'filled' : 'borderless'"
-                    [color]="activeTab() === 'files' ? 'primary' : 'tertiary'"
-                    size="md"
-                    (buttonClick)="onTabChange('files')">
-                    Files
-                  </modus-wc-button>
-                }
-                
-                <!-- Work Packages Tab -->
-                <modus-wc-button
-                  class="tab"
-                  [variant]="activeTab() === 'work-packages' ? 'filled' : 'borderless'"
-                  [color]="activeTab() === 'work-packages' ? 'primary' : 'tertiary'"
-                  size="md"
-                  (buttonClick)="onTabChange('work-packages')">
-                  Work Packages
-                </modus-wc-button>
-                
-                <modus-wc-button
-                  class="tab"
-                  [variant]="activeTab() === 'activity' ? 'filled' : 'borderless'"
-                  [color]="activeTab() === 'activity' ? 'primary' : 'tertiary'"
-                  size="md"
-                  (buttonClick)="onTabChange('activity')">
-                  Activity
-                </modus-wc-button>
-              </div>
+              <modus-wc-tabs
+                [activeTabIndex]="activeTabIndex()"
+                [tabs]="tabs()"
+                size="md"
+                (tabChange)="onTabChange($event)">
+              </modus-wc-tabs>
             </div>
 
             <!-- Filter Toolbar for Files Tab -->
