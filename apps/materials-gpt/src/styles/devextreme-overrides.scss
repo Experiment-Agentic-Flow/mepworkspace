@@ -450,4 +450,9 @@
   .dx-overlay-content.dx-popup-normal {
     width: 300px !important;
   }
+
+  .dx-texteditor-input-container .dx-placeholder::before  {
+    color: $col_neutral_gray_4;
+    font-size: $font-size-14;
+  }
 }
