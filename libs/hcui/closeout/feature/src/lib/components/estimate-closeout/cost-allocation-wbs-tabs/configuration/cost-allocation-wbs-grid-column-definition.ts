@@ -1,4 +1,4 @@
-import { Injectable, inject, DestroyRef } from '@angular/core';
+import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -24,11 +24,11 @@ export class CostAllocationWbsGridColumnDefinition {
       });
   }
 
-  getColumns(): MEPColumnOptions[] {
+  getColumns(selectedCostsCount: Signal<number>): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
       this.getBreakdownColumn(),
       this.getPercentageColumn(),
-      this.getAmountColumn(),
+      this.getAmountColumn(selectedCostsCount),
       this.getContainsTakeoffsColumn()
     ];
 
@@ -66,7 +66,7 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAmountColumn(): MEPColumnOptions {
+  private getAmountColumn(selectedCostsCount: Signal<number>): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'amount',
       caption: this.currencySymbol || '$',
@@ -78,7 +78,8 @@ export class CostAllocationWbsGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       allowFiltering: false,
-      allowSorting: false
+      allowSorting: false,
+      visible: selectedCostsCount() === 1
     });
   }
 
