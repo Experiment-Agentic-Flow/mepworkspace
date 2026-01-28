@@ -32,6 +32,8 @@ export abstract class SchedulesApi {
 
   loadedSchedules$: Observable<AISchedule[]>;
 
+  schedulesLoaded: Signal<boolean>;
+
   
 
   /**
@@ -56,4 +58,6 @@ export abstract class SchedulesApi {
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
 
   abstract loadSchedules(estimateId: string, listCategories: string[]): void;
+
+  abstract createSchedulesComplete(): void;
 }

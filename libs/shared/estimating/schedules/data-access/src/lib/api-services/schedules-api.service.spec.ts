@@ -80,4 +80,12 @@ describe('SchedulesApiService', () => {
 
     expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith({ id: 'drawing1' } as any);
   });
+
+  it('should call createSchedulesComplete on the facade', () => {
+    jest.spyOn(schedulesFacade, 'createSchedulesComplete');
+
+    service.createSchedulesComplete();
+
+    expect(schedulesFacade.createSchedulesComplete).toHaveBeenCalledWith();
+  });
 });
