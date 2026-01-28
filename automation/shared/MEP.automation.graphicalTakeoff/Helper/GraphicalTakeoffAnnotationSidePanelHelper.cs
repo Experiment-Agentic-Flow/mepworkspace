@@ -78,6 +78,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel(string styleName)
     {
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleFilter();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField(styleName);
