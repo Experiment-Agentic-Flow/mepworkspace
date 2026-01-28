@@ -2261,18 +2261,24 @@ describe('EstimateComponent', () => {
     expect(WbsType.defaultFieldDisplayName(wbsHierachyName, fieldName)).toBe(expectedFieldDisplayName);
   })
 
-  it('should send message to windows and update estimates store when Est info name changes', () => {
+  it('should send message to windows and update estimates store and generate history when Estimate name changes', () => {
     const multiWindowManager = TestBed.inject(MultiWindowManager);
 
     const mockData = { fieldName: 'name', oldValue: 'Est 1' };
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+    const updateItemSpy = spyOn(component.estimateDataAccess, 'updateItem');
+    const receiveChangeSpy = spyOn(component.changeHelper, 'receiveChange');
+
     const mockEstimateDto = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
     const mockEstimate = new MEPEstimate(mockEstimateDto);
 
     component.estimate.mepEstimate = mockEstimate;
     component.updateEstimate(mockData);
 
+    expect(updateItemSpy).toHaveBeenCalled();
+    expect(receiveChangeSpy).toHaveBeenCalled();
+    
     expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', { estimate: mockEstimate.mepEstimateDto });
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate.mepEstimateDto);
   });

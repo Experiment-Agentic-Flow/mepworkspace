@@ -93,6 +93,36 @@ describe(ChangeHelper.name, () => {
         subject.selectItems([{id: '1', label: "test"}], MyChangeHelper.typeId);
         expect(subject.groups[0].changeHistoryRows.length).toBeGreaterThan(0);
       });
+
+      it('should always add to groups with canFilterByItem=false', () => {
+        const subject = new MyChangeHelper(TestBed.inject(TranslocoService));
+        expect(subject.groups.length).toBe(1);
+        
+        const nonFilterByItemGroup = new ChangeHistoryGroup('somegroupid', 'otherTypeId');
+        nonFilterByItemGroup.canFilterByItem = false;
+
+        subject.groups.push(nonFilterByItemGroup);
+
+        const changes: ChangeModel[] = [];        
+        let cm1 = MyChangeHelper.createChangeModel(ChangeType.Add);
+        cm1.baseFieldName = 'code';
+        cm1.values.push(MyChangeHelper.createStringChange('code', 'Code', undefined, 'ABC'));
+        changes.push(cm1);
+
+        let cm2 = MyChangeHelper.createChangeModel(ChangeType.Update);
+        cm2.objectTypeId = 'otherTypeId';
+        cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
+        changes.push(cm2);
+
+        subject.selectItems([], MyChangeHelper.typeId);
+
+        // Receive all changes at once
+        subject.receiveChanges(changes);
+
+        // Verify changes were added
+        expect(subject.groups[0].changeHistoryRows.length).toBe(0);
+        expect(subject.groups[1].changeHistoryRows.length).toBeGreaterThan(0);
+      });      
     });
 
     describe('load', () => {
