@@ -33,7 +33,6 @@
                     menuWidth="100%"
                     height="36px"
                     inputDivHeight="37px"            
-                    [maxLength]=""
                     [title]="item.toolTip"
                     [isBubbleErrorToolTip]="true"
                     [rightLabel]="true"
@@ -58,7 +57,6 @@
                     [label]="item.variable.name"
                     [alwaysShowLabel]="true"
                     [isReadOnly]="false"
-                    [maxLength]=""
                     [title]="item.toolTip"
                     [isBubbleErrorToolTip]="true"
                     [rightLabel]="true"
@@ -102,7 +100,6 @@
 								[label]="calculationResultLabel"
 								[alwaysShowLabel]="true"
 								[placeHolder]="resultPlaceholder"
-								[maxLength]=""
 								[rightLabel]="true"
 								[rightPlaceholder]="resultUnit ? resultUnit : missingUnitPlaceholderText"
 								[rightTextTitle]="resultUnit"
@@ -118,7 +115,7 @@
 				</div>
 			</div>
 
-			<!-- @if (takeoffCalculatorState.errorMessage) {
+			@if (takeoffCalculatorState.errorMessage().trim()) {
 				<div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
 					<div class="col">
 						<div class="mb-0">
@@ -129,7 +126,7 @@
 								class="form-control text-area-error"
 								id="errorFieldControlTextarea"
 								rows="3"
-								[value]="takeoffCalculatorState.errorMessage"
+								[value]="takeoffCalculatorState.errorMessage()"
 								readonly
 							></textarea>
 						</div>
@@ -137,7 +134,7 @@
 				</div>
 			}
 
-			@if (takeoffCalculatorState.warningMessage) {
+			@if (takeoffCalculatorState.warningMessage().trim()) {
 				<div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
 					<div class="col">
 						<div class="mb-0">
@@ -148,13 +145,13 @@
 								class="form-control text-area-warning"
 								id="warningMessageTextarea"
 								rows="3"
-								[value]="takeoffCalculatorState.warningMessage"
+								[value]="takeoffCalculatorState.warningMessage()"
 								readonly
 							></textarea>
 						</div>
 					</div>
 				</div>
-			} -->
+			}
 		</div>
 	}
 
