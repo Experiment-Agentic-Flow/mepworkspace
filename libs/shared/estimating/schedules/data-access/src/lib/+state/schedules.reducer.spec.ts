@@ -18,14 +18,16 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadSchedulesFailed', () => {
-    it('should set the loadedSchedules to an empty array', () => {
+    it('should set the loadedSchedules to an empty array and schedules loaded to false', () => {
       initialState.loadedSchedules = [<any>{ id: '1', name: 'Schedule 1' }];
+      initialState.schedulesLoaded = true;
 
       const newState = reducer(initialState, SchedulesActions.loadSchedulesFailed);
 
       expect(newState).toEqual({
         ...initialState,
         loadedSchedules: [],
+        schedulesLoaded: false,
       });
     });
   });
@@ -377,7 +379,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('createAiDesignationsSuccess', () => {
-    it('should add schedule to aiSchedulesCreated with success status', () => {
+    it('should add schedule to aiSchedulesCreated and to the loaded schedules with success status', () => {
       initialState.aiSchedulesPending = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
@@ -389,9 +391,11 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesCreated.length).toBe(1);
       expect(result.aiSchedulesCreated).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.loadedSchedules.length).toBe(1);
+      expect(result.loadedSchedules).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
     });
 
-    it('should NOT add schedule to aiSchedulesCreated with success status if schedule name not found', () => {
+    it('should NOT add schedule to aiSchedulesCreated or loadedSchedules with success status if schedule name not found', () => {
       initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
@@ -403,12 +407,22 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesCreated.length).toBe(0);
       expect(result.aiSchedulesCreated).toEqual([]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.loadedSchedules.length).toBe(2);
+      expect(result.loadedSchedules).toEqual([
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ]);
     });
   });
   
   describe('createAiDesignationsFailed', () => {
-    it('should add schedule to aiSchedulesCreated with failure status', () => {
+    it('should add schedule to aiSchedulesCreated with failure status but not to loadedSchedules', () => {
       initialState.aiSchedulesPending = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -426,6 +440,11 @@ describe('Assemblies Reducer', () => {
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'failure' }
       ]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.loadedSchedules.length).toBe(2);
+      expect(result.loadedSchedules).toEqual([
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ]);
     });
 
     it('should NOT add schedule to aiSchedulesCreated with failure status if schedule name not found', () => {
@@ -446,6 +465,7 @@ describe('Assemblies Reducer', () => {
   describe('deleteAllSchedules', () => {
     it('should delete all ai schedules and close the preview panel', () => {
       initialState.showAISchedulesPreviewPanel = true;
+      initialState.schedulesLoaded = true;
       initialState.loadedSchedules = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
@@ -458,6 +478,27 @@ describe('Assemblies Reducer', () => {
         showAISchedulesPreviewPanel: false,
         loadedSchedules: [],
         aiSchedulesCreated: [],
+        schedulesLoaded: false,
+      });
+    });
+  });
+
+  describe('createSchedulesComplete', () => {
+    it('should clear created and pending schedules list', () => {
+      initialState.aiSchedulesCreated = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123', status: 'success' },
+      ];
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const newState = reducer(initialState, SchedulesActions.createSchedulesComplete);
+
+      expect(newState).toEqual({
+        ...initialState,
+        aiSchedulesCreated: [],
+        aiSchedulesPending: []
       });
     });
   });
@@ -465,6 +506,7 @@ describe('Assemblies Reducer', () => {
    describe('loadSchedulesSuccess', () => {
     it('should update state with the returned schedules', () => {
       initialState.loadedSchedules = <any>[ ];
+      initialState.schedulesLoaded = false;
 
       const newState = reducer(initialState, SchedulesActions.loadSchedulesSuccess({ schedules: <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -477,6 +519,7 @@ describe('Assemblies Reducer', () => {
           { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
           { id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         ],
+        schedulesLoaded: true,
       });
     });
   });

@@ -123,4 +123,14 @@ describe('AiDesignations Selectors', () => {
       expect(result).toEqual(expected);
     });
   });
+
+  describe('getSchedulesLoaded()', () => {
+    it('should return if the schedulesLoaded state', () => {
+      storeState[SCHEDULES_FEATURE_KEY].schedulesLoaded = true;
+
+      const result = schedulesQuery.getSchedulesLoaded(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });

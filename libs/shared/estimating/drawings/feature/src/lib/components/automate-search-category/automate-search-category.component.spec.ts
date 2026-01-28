@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CommonModule } from '@angular/common';
-import { signal, ViewContainerRef } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -26,6 +26,17 @@ import { Subject } from 'rxjs';
 import { AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AutomateSearchCategoryComponent', () => {
+
+  @Directive({
+    selector: '[mepSpinner]',
+    standalone: false,
+  })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
+  }
+
   let component: AutomateSearchCategoryComponent;
   let fixture: ComponentFixture<AutomateSearchCategoryComponent>;
   let schedulesApi: SchedulesApi;
@@ -46,9 +57,11 @@ describe('AutomateSearchCategoryComponent', () => {
       deleteAllSchedules: jest.fn(),
       createAiDesignationsAndContentList: jest.fn(),
       loadSchedules: jest.fn(),
-      aiSchedulesPending: jest.fn(() => []),
-      aiSchedulesCreated: jest.fn(() => []),
-      loadedSchedules: jest.fn(() => []),
+      aiSchedulesPending: signal([]),
+      aiSchedulesCreated: signal([]),
+      schedulesLoaded: () => signal(false),
+      createSchedulesComplete: jest.fn(),
+      loadedSchedules: signal([]),
     });
 
     autocountApi = MockService(AutocountApi, {
@@ -84,7 +97,11 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [AutomateSearchCategoryComponent, MockComponent(AiSchedulesListComponent)],
+      declarations: [
+        AutomateSearchCategoryComponent, 
+        MockComponent(AiSchedulesListComponent),
+        MepSpinnerDirectiveStub
+      ],
       imports: [
         MockModule(CommonModule),
         AngularSvgIconModule.forRoot(),
@@ -230,7 +247,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
     it('should set the ai schedules', () => {
       const schedulesApi = TestBed.inject(SchedulesApi);
-       schedulesApi.loadedSchedules = signal([{ id: '1', name: 'Schedule 1' } as AISchedule]);
+      schedulesApi.loadedSchedules = signal([{ id: '1', name: 'Schedule 1' } as AISchedule]);
 
       createComponent();
 
@@ -243,15 +260,6 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(component.areCheckedCategories).toBeTrue();
     });
 
-    it('should load schedules during initialization', () => {
-      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-123');
-
-      createComponent();
-
-      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
-      expect(component.loadSchedulesInProgress).toBe(true);
-      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', ['Estimating:Schedules']);
-    });
   });
 
   describe('schedules list component', () => {
@@ -980,10 +988,6 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
-  // ============================================
-  // MISSING TESTS TO ADD
-  // ============================================
-
   describe('constructor subscriptions', () => {
     it('should call scheduleProcessing when createAiDesignationsSuccess$ emits', () => {
       const subject = new Subject<void>();
@@ -1028,6 +1032,33 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(comp.loadSchedulesInProgress).toBe(false);
       expect(comp.closePopUp).toHaveBeenCalled();
     });
+
+    it('should load Schedules if schedules not loaded', () => {
+      const subject = new Subject<void>();
+      schedulesApi.createAiDesignationsSuccess$ = subject.asObservable();
+      schedulesApi.createAiDesignationsFailed$ = EMPTY;
+      schedulesApi.loadSchedulesSuccess$ = EMPTY;
+      jest.spyOn(schedulesApi, 'loadSchedules').mockReturnValue();
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-999');
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockReturnValue(false)
+
+      const comp = createComponent();
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999',['Estimating:Schedules']);
+    });
+
+     it('should not load Schedules if schedules already loaded', () => {
+      const subject = new Subject<void>();
+      schedulesApi.createAiDesignationsSuccess$ = subject.asObservable();
+      schedulesApi.createAiDesignationsFailed$ = EMPTY;
+      schedulesApi.schedulesLoaded 
+      schedulesApi.loadSchedulesSuccess$ = EMPTY;
+      jest.spyOn(schedulesApi, 'loadSchedules').mockReturnValue();
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-999');
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockReturnValue(true)
+
+      const comp = createComponent();
+      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+    });
   });
 
   describe('scheduleProcessing', () => {
@@ -1037,46 +1068,51 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.clearAllMocks();
     });
 
-    it('should reload schedules when all pending schedules are created successfully', () => {
+    it('should close the popup and clear pending schedules when all pending schedules are created successfully', () => {
+      jest.spyOn(schedulesApi, 'createSchedulesComplete');
       jest.spyOn(schedulesApi, 'aiSchedulesPending').mockReturnValue([{ id: '1' } as any, { id: '2' } as any]);
-      jest
-        .spyOn(schedulesApi, 'aiSchedulesCreated')
+      jest.spyOn(schedulesApi, 'aiSchedulesCreated')
         .mockReturnValue([{ id: '1', status: 'success' } as any, { id: '2', status: 'success' } as any]);
       jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-999');
+      component.loadSchedulesInProgress = true;
+      jest.spyOn(component, 'closePopUp');
 
       component.scheduleProcessing();
 
-      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
-      expect(component.loadSchedulesInProgress).toBe(true);
-      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', ['Estimating:Schedules']);
+      expect(component.loadSchedulesInProgress).toBe(false);
       expect(toastService.error).not.toHaveBeenCalled();
+      expect(schedulesApi.createSchedulesComplete).toHaveBeenCalled();
+      expect(component.closePopUp).toHaveBeenCalled();
     });
 
     it('should show error toast when any schedule creation fails', () => {
       jest.spyOn(schedulesApi, 'aiSchedulesPending').mockReturnValue([{ id: '1' } as any, { id: '2' } as any]);
-      jest
-        .spyOn(schedulesApi, 'aiSchedulesCreated')
+      jest.spyOn(schedulesApi, 'aiSchedulesCreated')
         .mockReturnValue([{ id: '1', status: 'success' } as any, { id: '2', status: AIScheduleStatus.failure } as any]);
       jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-999');
+      component.loadSchedulesInProgress = true;
+      jest.spyOn(component, 'closePopUp').mockReturnValue();
 
       component.scheduleProcessing();
 
-      expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
-      expect(component.loadSchedulesInProgress).toBe(true);
-      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', ['Estimating:Schedules']);
       expect(toastService.error).toHaveBeenCalledWith('drawingsFeature.schedules.saveSchedulesFailed');
+      expect(component.loadSchedulesInProgress).toBe(false);
     });
 
-    it('should not reload schedules when not all pending schedules are processed', () => {
-      jest
-        .spyOn(schedulesApi, 'aiSchedulesPending')
+    it('should not close the popup or clear pending schedules schedules when not all pending schedules are processed', () => {
+      jest.spyOn(schedulesApi, 'aiSchedulesPending')
         .mockReturnValue([{ id: '1' } as any, { id: '2' } as any, { id: '3' } as any]);
       jest.spyOn(schedulesApi, 'aiSchedulesCreated').mockReturnValue([{ id: '1' } as any]);
+      jest.spyOn(schedulesApi, 'createSchedulesComplete');
+      jest.spyOn(component, 'closePopUp');
+      component.loadSchedulesInProgress = true;
 
       component.scheduleProcessing();
 
-      expect(schedulesApi.deleteAllSchedules).not.toHaveBeenCalled();
-      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+      expect(schedulesApi.createSchedulesComplete).not.toHaveBeenCalled();
+      expect(toastService.error).not.toHaveBeenCalled();
+      expect(component.closePopUp).not.toHaveBeenCalled();
+      expect(component.loadSchedulesInProgress).toBe(true);
     });
   });
 
@@ -1297,3 +1333,5 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 });
+
+

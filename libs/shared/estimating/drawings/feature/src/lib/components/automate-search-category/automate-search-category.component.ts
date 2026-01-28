@@ -254,7 +254,9 @@ export class AutomateSearchCategoryComponent {
 
    scheduleProcessing() {
     if (this.schedulesApi.aiSchedulesPending().length === this.schedulesApi.aiSchedulesCreated().length) {
-      this.loadSchedules();
+      this.loadSchedulesInProgress = false;
+      this.closePopUp();
+      this.schedulesApi.createSchedulesComplete();
       if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
         this.toastService.error(
           this.translocoService.translate(
@@ -266,11 +268,12 @@ export class AutomateSearchCategoryComponent {
   }
 
   private loadSchedules() {
-     this.schedulesApi.deleteAllSchedules();
-    this.loadSchedulesInProgress = true;
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    const listCategories = ['Estimating:Schedules'];
-    this.schedulesApi.loadSchedules(estimateId, listCategories);
+    if (!this.schedulesApi.schedulesLoaded()){
+      this.loadSchedulesInProgress = true;
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      const listCategories = ['Estimating:Schedules'];
+      this.schedulesApi.loadSchedules(estimateId, listCategories);
+    }
   }
 
   private setCheckedCategories() {

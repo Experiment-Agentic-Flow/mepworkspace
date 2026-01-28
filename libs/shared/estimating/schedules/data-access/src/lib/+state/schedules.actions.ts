@@ -91,3 +91,7 @@ export const loadSchedulesSuccess = createAction(
 export const loadSchedulesFailed = createAction(
   '[AI Designations] Load Schedules Failed' 
 );
+
+export const createSchedulesComplete = createAction(
+  '[AI Designations] Create Schedules Complete'
+);

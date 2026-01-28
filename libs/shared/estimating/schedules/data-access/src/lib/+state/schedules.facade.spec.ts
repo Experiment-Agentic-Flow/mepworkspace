@@ -204,6 +204,15 @@ describe('SchedulesFacade', () => {
     expect(subject.loadedSchedules()).toEqual(expectedValue);
   });
 
+  it('schedulesLoaded should return if the schedules are loaded', () => {    
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getSchedulesLoaded, true);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    expect(subject.schedulesLoaded()).toEqual(true);
+  });
+
   it('aiSchedulesCreated should return a list of schedules created', () => {
     const expectedValue = <any>[{ id: 'schedule-1' }, { id: 'schedule-2' }];
     const storeMock = TestBed.inject(Store) as MockStore;
@@ -291,7 +300,7 @@ describe('SchedulesFacade', () => {
     });
   });
 
-   describe('loadSchedules', () => {
+  describe('loadSchedules', () => {
     it('should dispatch ContentListManagementCommands.loadLists action', () => {
       const subject = TestBed.inject(SchedulesFacade);
       subject.loadSchedules("est_1234", ["Category1", "Category2"]);
@@ -300,12 +309,21 @@ describe('SchedulesFacade', () => {
     });
   });
 
-   describe('updateScheduleCategory', () => {
+  describe('updateScheduleCategory', () => {
     it('should dispatch updateScheduleCategory action', () => {
       const subject = TestBed.inject(SchedulesFacade);
       subject.updateScheduleCategory("12345", ScheduleCategory.ControlsAndSensors);
 
       expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.updateScheduleCategory({scheduleId: "12345", newCategory: ScheduleCategory.ControlsAndSensors}));
+    });
+  });
+
+  describe('createSchedulesComplete', () => {
+    it('should dispatch createSchedulesComplete action', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      subject.createSchedulesComplete();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.createSchedulesComplete());
     });
   });
 

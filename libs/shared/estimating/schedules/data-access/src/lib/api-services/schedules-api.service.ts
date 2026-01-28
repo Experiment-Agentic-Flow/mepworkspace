@@ -24,6 +24,7 @@ export class SchedulesApiService implements SchedulesApi {
   readonly loadedSchedules: Signal<AISchedule[]> = this.schedulesFacade.loadedSchedules;
   readonly loadedSchedules$: Observable<AISchedule[]> = this.schedulesFacade.loadedSchedules$;
   readonly loadSchedulesFailed$: Observable<any> = this.schedulesFacade.loadSchedulesFailed$;
+  readonly schedulesLoaded: Signal<boolean> = this.schedulesFacade.schedulesLoaded;
   
   constructor(private schedulesFacade: SchedulesFacade) {}
 
@@ -53,5 +54,9 @@ export class SchedulesApiService implements SchedulesApi {
 
   loadSchedules(estimateId: string, listCategories: string[]): void { 
     this.schedulesFacade.loadSchedules(estimateId, listCategories);
+  }
+
+  createSchedulesComplete(): void { 
+    this.schedulesFacade.createSchedulesComplete();
   }
 }

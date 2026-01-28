@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import * as SchedulessActions from './schedules.actions';
+import * as SchedulesActions from './schedules.actions';
 import { schedulesQuery } from './schedules.selectors';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
@@ -33,33 +33,34 @@ export class SchedulesFacade {
   aiSchedulesCreated = this.store.selectSignal(schedulesQuery.getAiSchedulesCreated);
   aiSchedulesInProgress = this.store.selectSignal(schedulesQuery.getAiSchedulesInProgress);
   currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
-  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsSuccess));
-  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulessActions.createAiDesignationsFailed));  
-  loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulessActions.loadSchedulesSuccess));
-  loadSchedulesFailed$ = this.actions$.pipe(ofType(SchedulessActions.loadSchedulesFailed));
+  createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsSuccess));
+  createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsFailed));  
+  loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesSuccess));
+  loadSchedulesFailed$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesFailed));
+  schedulesLoaded = this.store.selectSignal(schedulesQuery.getSchedulesLoaded);
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(
-      SchedulessActions.getAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
+      SchedulesActions.getAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest })
     );
   }
 
   onShowHideAISChedulesPreviewPanelClicked() {
-    this.store.dispatch(SchedulessActions.showAISchedulesPreviewPanel());
+    this.store.dispatch(SchedulesActions.showAISchedulesPreviewPanel());
   }
 
   scheduleDrawingSelected(drawing: Drawing | null) {
-    this.store.dispatch(SchedulessActions.drawingSelected({ drawing }));
+    this.store.dispatch(SchedulesActions.drawingSelected({ drawing }));
   }
 
   aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
     this.store.dispatch(
-      SchedulessActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription })
+      SchedulesActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription })
     );
   }
 
   deleteAllSchedules(){
-    this.store.dispatch(SchedulessActions.deleteAllSchedules());
+    this.store.dispatch(SchedulesActions.deleteAllSchedules());
   }
 
   createAiDesignationsHub(estimateId: string, userId: string) {
@@ -82,7 +83,7 @@ export class SchedulesFacade {
   }
 
   createAiDesignationCancelled(drawingId: string, itemId: string) {
-    this.store.dispatch(SchedulessActions.createAiDesignationCancelled({ drawingId, itemId }));
+    this.store.dispatch(SchedulesActions.createAiDesignationCancelled({ drawingId, itemId }));
   }
 
   createAiDesignationsAndContentList(
@@ -95,15 +96,19 @@ export class SchedulesFacade {
     }>,
   ) {
     this.store.dispatch(
-      SchedulessActions.createAiDesignationsAndContentList({ estimateId, listCategories, schedules })
+      SchedulesActions.createAiDesignationsAndContentList({ estimateId, listCategories, schedules })
     );
   }
 
   updateScheduleCategory(scheduleId: string, newCategory: ScheduleCategory) {
-    this.store.dispatch(SchedulessActions.updateScheduleCategory({ scheduleId, newCategory }));
+    this.store.dispatch(SchedulesActions.updateScheduleCategory({ scheduleId, newCategory }));
   }
 
   loadSchedules(estimateId: string, listCategories: string[]) {
     this.store.dispatch(ContentListManagementCommands.loadLists({ categories: listCategories, entityId: estimateId }));
+  }
+
+  createSchedulesComplete() {
+    this.store.dispatch(SchedulesActions.createSchedulesComplete());
   }
 }
