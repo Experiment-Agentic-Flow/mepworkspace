@@ -3120,8 +3120,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.multiWindowManager.sendMessageToChild('renameEstimate', { estimate: this.estimate.mepEstimate.mepEstimateDto });
 
       this.sharedEstimateService.updateEstimateName(this.estimate.id, this.estimate.name);
-      this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
-    
+
       let estimateFieldName = data.fieldName;
       let newValue = FieldPath.getValueFromPropertyPath(this.estimate, estimateFieldName);
       let trackableChangeUpdate = new TrackableChangeUpdate(
@@ -3140,6 +3139,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   
       const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
       this.changeHelper.receiveChange(cm);    
+
+      this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
     }
   }
 
