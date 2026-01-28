@@ -2,7 +2,7 @@ import { inject, Injectable } from "@angular/core";
 import { getBrowserCultureLang } from "@jsverse/transloco";
 import { environment } from 'apps/electricaldomain/src/environments/environment';
 import { GainsightAccount } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-account";
-import { GainsightUser } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-user";
+import { ElectricalDomainGainSightUser } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-user";
 import { AptrinsicService } from "libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service";
 import { AuthorizationClaims } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/authorization-claims.model";
 import { SessionToken } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model";
@@ -43,7 +43,7 @@ export class GainsightHelperService {
         this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
 
         // Step 2: Identify User and Account
-        let userFields = new GainsightUser();
+        let userFields = new ElectricalDomainGainSightUser();
         userFields.id = userDetails.sub || "";
         userFields.email = "unknown";
         userFields.lastName = "unknown";
@@ -68,7 +68,7 @@ export class GainsightHelperService {
             return;
         }
 
-        let userFields = new GainsightUser();
+        let userFields = new ElectricalDomainGainSightUser();
         userFields.id = sessionToken.uuid;
         userFields.email = sessionToken.email;
         userFields.lastName = userDetails.family_name || "unknown";
