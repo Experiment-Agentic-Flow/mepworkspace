@@ -28,7 +28,7 @@ import {
             label="Use a template"
             [options]="templateOptions"
             [value]="templateControl.value"
-            (valueChange)="onTemplateChange($event)">
+            (inputChange)="onTemplateChange($event)">
           </modus-wc-select>
         </div>
 
@@ -59,7 +59,7 @@ import {
                   class="field-selector"
                   [options]="availableFieldOptions"
                   [value]="getMappingForColumn(preview.name)"
-                  (valueChange)="onMappingChange(preview.name, $event)">
+                  (inputChange)="onMappingChange(preview.name, $event)">
                 </modus-wc-select>
               </div>
             </div>
@@ -135,7 +135,7 @@ export class BomImportMappingComponent {
   }
 
   onTemplateChange(event: any): void {
-    const templateId = event.detail ?? event.target?.value ?? 'standard';
+    const templateId = event.target?.value ?? event.detail?.value ?? event.detail ?? 'standard';
     this.templateControl.setValue(templateId);
     this.applyTemplate(templateId);
   }
@@ -179,7 +179,7 @@ export class BomImportMappingComponent {
   }
 
   onMappingChange(columnName: string, event: any): void {
-    const targetField = event.detail ?? event.target?.value ?? 'skip';
+    const targetField = event.target?.value ?? event.detail?.value ?? event.detail ?? 'skip';
     const mappings = [...this.columnMappings()];
     const existingIndex = mappings.findIndex(m => m.sourceColumn === columnName);
 

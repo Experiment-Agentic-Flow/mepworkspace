@@ -52,7 +52,7 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
             [value]="searchTerm()"
             placeholder="Search assemblies..."
             size="md"
-            (valueChange)="onSearchChange($event)">
+            (inputChange)="onSearchChange($event)">
           </modus-wc-text-input>
         </div>
       }
@@ -119,10 +119,10 @@ export class AssemblyListComponent {
     );
   });
 
-  onSearchChange(event: CustomEvent | string): void {
+  onSearchChange(event: any): void {
     const value = typeof event === 'string' 
       ? event 
-      : (event.detail?.value ?? event.detail ?? '');
+      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
     this.searchTerm.set(value);
   }
 }

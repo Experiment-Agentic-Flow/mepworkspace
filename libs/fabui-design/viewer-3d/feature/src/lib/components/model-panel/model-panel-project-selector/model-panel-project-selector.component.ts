@@ -19,7 +19,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
         size="md"
         [options]="projectOptions()"
         [value]="selectedProjectId()"
-        (valueChange)="onProjectChange($event)"
+        (inputChange)="onProjectChange($event)"
         [disabled]="loadingProjects()">
       </modus-wc-select>
       
@@ -58,9 +58,9 @@ export class ModelPanelProjectSelectorComponent {
   });
   
   onProjectChange(event: any): void {
-    // Extract value from custom select component event
-    // The custom component emits: { detail: { value: string } }
-    const projectId = event.detail?.value ?? event.detail?.target?.value ?? event.target?.value ?? event.detail ?? event;
+    // Extract value from inputChange event
+    // The Modus component emits: { target: { value: string } }
+    const projectId = event.target?.value ?? event.detail?.value ?? event.detail?.target?.value ?? event.detail ?? event;
     
     if (!projectId) return;
     

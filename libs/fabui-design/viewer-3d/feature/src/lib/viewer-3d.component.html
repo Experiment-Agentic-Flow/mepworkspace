@@ -23,7 +23,7 @@
           web3d-path="/assets/web3d"
           [attr.background-color]="viewerBackgroundColor()"
           [attr.project-unit]="currentProjectUnit()"
-          [style.--toolbar-offset]="(viewerRightMargin() / 2) + 'px'"
+          [attr.style]="'--toolbar-offset: ' + (viewerRightMargin() / 2) + 'px'"
           show-toolbar="true"
           use-connect-toolbar="true"
           toolbar-preset="full"

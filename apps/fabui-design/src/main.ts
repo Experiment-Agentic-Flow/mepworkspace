@@ -46,18 +46,6 @@ defineCustomElements();
 const componentSystem = localStorage.getItem('fabui-design-component-system');
 const useModus2 = componentSystem === 'modus2';
 
-if (useModus2) {
-  console.log(
-    '%c[fabui-design] 🌐 MODUS 2.0 MODE - Full Modus 2.0 components',
-    'color: #1e8e3e; font-weight: bold; font-size: 14px'
-  );
-} else {
-  console.log(
-    '%c[fabui-design] 🅰️ MODUSY MODE - Layout uses Modus 2.0, pages use Modusy',
-    'color: #1565c0; font-weight: bold; font-size: 14px'
-  );
-}
-
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
   .catch((err) => {

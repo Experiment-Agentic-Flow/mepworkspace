@@ -197,9 +197,10 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
   // ASSEMBLY CREATION
   // ============================================
 
-  onNameChange(event: CustomEvent): void {
-    this.assemblyName.set(event.detail);
-    this.assemblyFacade.setAssemblyName(event.detail);
+  onNameChange(event: any): void {
+    const value = event.target?.value ?? event.detail?.value ?? event.detail ?? '';
+    this.assemblyName.set(value);
+    this.assemblyFacade.setAssemblyName(value);
   }
 
   onDomainChange(event: CustomEvent): void {

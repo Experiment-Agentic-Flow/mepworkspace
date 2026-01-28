@@ -33,7 +33,7 @@ export interface AssemblyFormData {
           [value]="form.get('name')?.value"
           placeholder="Enter assembly name"
           [disabled]="!canCreate()"
-          (valueChange)="onNameChange($event)">
+          (inputChange)="onNameChange($event)">
         </modus-wc-text-input>
       </div>
 
@@ -164,8 +164,10 @@ export class AssemblyFormComponent implements OnInit {
     }
   }
 
-  onNameChange(event: CustomEvent | string): void {
-    const value = typeof event === 'string' ? event : event.detail;
+  onNameChange(event: any): void {
+    const value = typeof event === 'string' 
+      ? event 
+      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
     this.form.patchValue({ name: value });
   }
 

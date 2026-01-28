@@ -54,13 +54,6 @@ export class ViewerIntegrationService {
    * Set the viewer instance for integration
    */
   setViewerInstance(viewer: any, modelId: string): void {
-    console.log('🔌 [ViewerIntegration] setViewerInstance called:', {
-      viewer: !!viewer,
-      viewerType: viewer?.constructor?.name || 'unknown',
-      modelId,
-      hasGetModels: typeof viewer?.getModels === 'function'
-    });
-    
     this.viewerInstance.set(viewer);
     this.currentModelId.set(modelId);
 
@@ -90,9 +83,7 @@ export class ViewerIntegrationService {
         this.handleObjectClick(event);
       });
 
-      console.log('✅ Viewer event listeners set up for assembly integration');
     } catch (error) {
-      console.warn('⚠️ Could not set up viewer listeners:', error);
     }
   }
 
@@ -105,7 +96,6 @@ export class ViewerIntegrationService {
       const allSelectedIds: string[] = [];
 
       // Log exploration: find where selectedModels is located
-      console.log('🔍 Exploring viewer structure for selection data...');
       
       // Check various possible locations for selection data
       const possiblePaths = [
@@ -118,7 +108,6 @@ export class ViewerIntegrationService {
       
       for (const { path, value } of possiblePaths) {
         if (value !== undefined) {
-          console.log(`  📍 ${path}:`, value instanceof Map ? `Map(${value.size})` : typeof value, value);
         }
       }
 
@@ -127,7 +116,6 @@ export class ViewerIntegrationService {
       if (selectionObj) {
         // Check for selectedModels Map
         if (selectionObj.selectedModels instanceof Map && selectionObj.selectedModels.size > 0) {
-          console.log('📦 Found viewer.selection.selectedModels Map with', selectionObj.selectedModels.size, 'entries');
           selectionObj.selectedModels.forEach((entityIds: number[], modelId: string) => {
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
@@ -138,7 +126,6 @@ export class ViewerIntegrationService {
         }
         // Check if selection itself is a Map
         else if (selectionObj instanceof Map && selectionObj.size > 0) {
-          console.log('📦 viewer.selection is itself a Map with', selectionObj.size, 'entries');
           selectionObj.forEach((entityIds: number[], modelId: string) => {
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
@@ -150,7 +137,6 @@ export class ViewerIntegrationService {
         // Check for getSelectedModels method
         else if (typeof selectionObj.getSelectedModels === 'function') {
           const selectedModels = selectionObj.getSelectedModels();
-          console.log('📦 Found viewer.selection.getSelectedModels():', selectedModels);
           if (selectedModels instanceof Map) {
             selectedModels.forEach((entityIds: number[], modelId: string) => {
               if (Array.isArray(entityIds)) {
@@ -163,7 +149,6 @@ export class ViewerIntegrationService {
         }
         // Check for get() method on selection
         else if (typeof selectionObj.get === 'function') {
-          console.log('📦 viewer.selection has get() method - might be a Map');
           // Try to iterate if it's iterable
           if (typeof selectionObj[Symbol.iterator] === 'function') {
             for (const [modelId, entityIds] of selectionObj) {
@@ -180,7 +165,6 @@ export class ViewerIntegrationService {
       // Method 2: Iterate through models and check their selection state
       if (allSelectedIds.length === 0) {
         const models = viewer.getModels?.() || [];
-        console.log(`📦 Checking ${models.length} models for selection...`);
         
         for (const model of models) {
           const modelId = model.modelId || model.id;
@@ -192,7 +176,6 @@ export class ViewerIntegrationService {
           // Check if model has getSelection method
           if (typeof model.getSelection === 'function') {
             const selection = model.getSelection();
-            console.log(`  📦 ${modelId}.getSelection():`, selection);
             if (Array.isArray(selection)) {
               entityIds = selection;
             }
@@ -200,7 +183,6 @@ export class ViewerIntegrationService {
 
           // Check if model has selectedEntities property
           if (entityIds.length === 0 && model.selectedEntities) {
-            console.log(`  📦 ${modelId}.selectedEntities:`, model.selectedEntities);
             entityIds = Array.isArray(model.selectedEntities) ? model.selectedEntities : [];
           }
 
@@ -208,7 +190,6 @@ export class ViewerIntegrationService {
           if (entityIds.length === 0 && selectionObj) {
             const modelSelection = selectionObj[modelId] || selectionObj.get?.(modelId);
             if (modelSelection) {
-              console.log(`  📦 viewer.selection[${modelId}]:`, modelSelection);
               entityIds = Array.isArray(modelSelection) ? modelSelection : [];
             }
           }
@@ -231,7 +212,6 @@ export class ViewerIntegrationService {
 
         for (const internal of internalPaths) {
           if (internal instanceof Map && internal.size > 0) {
-            console.log('📦 Found selection in internal API');
             internal.forEach((entityIds: number[], modelId: string) => {
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
@@ -246,9 +226,7 @@ export class ViewerIntegrationService {
 
       // Update facade with selected IDs
       this.assemblyFacade.setSelectedElements(allSelectedIds);
-      console.log(`🎯 Selection event processed: ${allSelectedIds.length} elements selected`, allSelectedIds.slice(0, 5));
     } catch (error) {
-      console.warn('⚠️ Error handling selection event:', error);
     }
   }
 
@@ -266,9 +244,7 @@ export class ViewerIntegrationService {
       // Update the assembly facade with selected element IDs
       this.assemblyFacade.setSelectedElements(selectedIds);
 
-      console.log(`🎯 Selection changed: ${selectedIds.length} elements selected`);
     } catch (error) {
-      console.warn('⚠️ Error handling selection change:', error);
     }
   }
 
@@ -283,10 +259,8 @@ export class ViewerIntegrationService {
       // Get element info
       const elementInfo = this.elementMappings.get(objectId);
       if (elementInfo) {
-        console.log('🖱️ Object clicked:', elementInfo);
       }
     } catch (error) {
-      console.warn('⚠️ Error handling object click:', error);
     }
   }
 
@@ -304,109 +278,68 @@ export class ViewerIntegrationService {
   async selectElementsInViewer(elementIds: string[]): Promise<boolean> {
     const viewer = this.viewerInstance();
     
-    console.log('🎯 [ViewerIntegration] selectElementsInViewer called:', {
-      elementIds: elementIds.slice(0, 5),
-      count: elementIds.length,
-      hasViewer: !!viewer
-    });
-    
     if (!viewer) {
-      console.warn('⚠️ No viewer instance available');
       return false;
     }
 
     // Log available viewer APIs for debugging
-    console.log('🔍 Exploring viewer APIs:');
     const viewerMethods = Object.keys(viewer).filter(k => typeof viewer[k] === 'function');
     const viewerProps = Object.keys(viewer).filter(k => typeof viewer[k] !== 'function');
-    console.log('  - Methods:', viewerMethods.slice(0, 30));
-    console.log('  - Properties:', viewerProps.slice(0, 20));
     
     if (viewer.selection) {
-      console.log('  - viewer.selection:', viewer.selection);
-      console.log('  - viewer.selection type:', typeof viewer.selection);
       if (typeof viewer.selection === 'object') {
         const selMethods = Object.keys(viewer.selection).filter(k => typeof viewer.selection[k] === 'function');
         const selProps = Object.keys(viewer.selection).filter(k => typeof viewer.selection[k] !== 'function');
-        console.log('    - selection methods:', selMethods);
-        console.log('    - selection properties:', selProps);
       }
     }
 
     try {
       // Try various viewer selection APIs
       if (viewer.select && typeof viewer.select === 'function') {
-        console.log('🔄 Trying viewer.select()...');
         await viewer.select(elementIds);
-        console.log('✅ Used viewer.select() API');
         return true;
       }
       
       if (viewer.setSelection && typeof viewer.setSelection === 'function') {
-        console.log('🔄 Trying viewer.setSelection()...');
         await viewer.setSelection(elementIds);
-        console.log('✅ Used viewer.setSelection() API');
         return true;
       }
       
       if (viewer.selectObjects && typeof viewer.selectObjects === 'function') {
-        console.log('🔄 Trying viewer.selectObjects()...');
         await viewer.selectObjects(elementIds);
-        console.log('✅ Used viewer.selectObjects() API');
         return true;
       }
       
       if (viewer.selection && typeof viewer.selection.set === 'function') {
-        console.log('🔄 Trying viewer.selection.set()...');
         await viewer.selection.set(elementIds);
-        console.log('✅ Used viewer.selection.set() API');
         return true;
       }
       
       if (viewer.selection && typeof viewer.selection.select === 'function') {
-        console.log('🔄 Trying viewer.selection.select()...');
         await viewer.selection.select(elementIds);
-        console.log('✅ Used viewer.selection.select() API');
         return true;
       }
       
       if (viewer.selection && typeof viewer.selection.add === 'function') {
-        console.log('🔄 Trying viewer.selection.add()...');
         await viewer.selection.add(elementIds);
-        console.log('✅ Used viewer.selection.add() API');
         return true;
       }
 
       // Try to access models and select on them
       const models = viewer.getModels?.() || viewer.models;
-      console.log('📦 Models in viewer:', models?.length || 0);
       
       if (models && models.length > 0) {
         for (const model of models) {
-          const modelId = model.modelId || model.id;
-          console.log(`  - Model ${modelId}:`, {
-            hasSelect: typeof model.select === 'function',
-            hasSetSelection: typeof model.setSelection === 'function',
-            hasAddToSelection: typeof model.addToSelection === 'function',
-            methods: Object.keys(model).filter(k => typeof model[k] === 'function').slice(0, 20)
-          });
-          
           if (model.select && typeof model.select === 'function') {
-            console.log(`🔄 Trying model.select() on ${modelId}...`);
             await model.select(elementIds);
-            console.log('✅ Used model.select() API');
             return true;
           }
           if (model.setSelection && typeof model.setSelection === 'function') {
-            console.log(`🔄 Trying model.setSelection() on ${modelId}...`);
             await model.setSelection(elementIds);
-            console.log('✅ Used model.setSelection() API');
             return true;
           }
           if (model.addToSelection && typeof model.addToSelection === 'function') {
-            console.log(`🔄 Trying model.addToSelection() on ${modelId}...`);
             await model.addToSelection(elementIds);
-            console.log('✅ Used model.addToSelection() API');
             return true;
           }
         }
@@ -416,12 +349,10 @@ export class ViewerIntegrationService {
         const firstModel = models[0];
         const modelId = firstModel.modelId || firstModel.id;
         if (modelId) {
-          console.log('🔄 Trying selection with model-prefixed IDs...');
           const prefixedIds = elementIds.map(id => `${modelId}-${id}`);
           
           if (viewer.selection && viewer.selection.selectedModels instanceof Map) {
             // Try direct manipulation of selection map
-            console.log('🔄 Trying to manipulate viewer.selection.selectedModels directly...');
             
             // Parse numeric entity IDs from the element IDs
             const numericIds = elementIds
@@ -432,23 +363,19 @@ export class ViewerIntegrationService {
               .filter((n): n is number => n !== null);
             
             if (numericIds.length > 0) {
-              console.log('  Numeric IDs extracted:', numericIds.slice(0, 10));
               
               // Try to add to selection map and dispatch event
               try {
                 viewer.selection.selectedModels.set(modelId, numericIds);
-                console.log('  Updated selectedModels map');
                 
                 // Try to dispatch a selection change event
                 if (viewer.dispatchEvent && typeof viewer.dispatchEvent === 'function') {
                   viewer.dispatchEvent(new CustomEvent('selection', { 
                     detail: { count: numericIds.length, origin: 'api' }
                   }));
-                  console.log('✅ Dispatched selection event');
                   return true;
                 }
               } catch (e) {
-                console.warn('  Failed to manipulate selection map:', e);
               }
             }
           }
@@ -458,30 +385,22 @@ export class ViewerIntegrationService {
       // Last resort: Try to use the tc-fab-viewer-3d wrapper element
       const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
       if (tcFabViewer) {
-        console.log('🔄 Trying tc-fab-viewer-3d wrapper...');
         
         const wrapperMethods = Object.keys(tcFabViewer)
           .filter(k => typeof tcFabViewer[k] === 'function')
           .filter(k => k.toLowerCase().includes('select') || k.toLowerCase().includes('highlight'));
-        console.log('  Selection/highlight methods:', wrapperMethods);
         
         for (const method of wrapperMethods) {
-          console.log(`  Trying tcFabViewer.${method}()...`);
           try {
             tcFabViewer[method](elementIds);
-            console.log(`✅ tcFabViewer.${method}() succeeded`);
             return true;
           } catch (e) {
-            console.log(`    ${method} failed:`, e);
           }
         }
       }
 
-      console.warn('⚠️ No working selection API found on viewer');
-      console.warn('💡 TIP: The viewer may not support programmatic selection, or a model needs to be loaded first.');
       return false;
     } catch (error) {
-      console.warn('⚠️ Error selecting elements in viewer:', error);
       return false;
     }
   }
@@ -524,16 +443,13 @@ export class ViewerIntegrationService {
    */
   async getAvailableElementIds(): Promise<string[]> {
     const viewer = this.viewerInstance();
-    console.log('🔍 [ViewerIntegration] getAvailableElementIds called, hasViewer:', !!viewer);
     
     if (!viewer) {
-      console.warn('⚠️ No viewer instance');
       return [];
     }
 
     try {
       // Log available viewer APIs
-      console.log('🔍 Exploring viewer for object ID APIs:');
       const relevantMethods = Object.keys(viewer)
         .filter(k => typeof viewer[k] === 'function')
         .filter(k => k.toLowerCase().includes('object') || 
@@ -541,36 +457,30 @@ export class ViewerIntegrationService {
                     k.toLowerCase().includes('element') ||
                     k.toLowerCase().includes('id') ||
                     k.toLowerCase().includes('all'));
-      console.log('  Relevant methods:', relevantMethods);
       
       // Try various ways to get element IDs
       if (viewer.getAllObjectIds && typeof viewer.getAllObjectIds === 'function') {
         const ids = await viewer.getAllObjectIds();
-        console.log('✅ Got element IDs via getAllObjectIds:', ids?.length || 0, ids?.slice(0, 5));
         return ids || [];
       }
       
       if (viewer.getObjectIds && typeof viewer.getObjectIds === 'function') {
         const ids = await viewer.getObjectIds();
-        console.log('✅ Got element IDs via getObjectIds:', ids?.length || 0, ids?.slice(0, 5));
         return ids || [];
       }
       
       if (viewer.getAllEntityIds && typeof viewer.getAllEntityIds === 'function') {
         const ids = await viewer.getAllEntityIds();
-        console.log('✅ Got element IDs via getAllEntityIds:', ids?.length || 0, ids?.slice(0, 5));
         return ids || [];
       }
 
       // Try to get from models
       const models = viewer.getModels?.() || viewer.models;
-      console.log('📦 Checking models for IDs, count:', models?.length || 0);
       
       if (models && models.length > 0) {
         const allIds: string[] = [];
         for (const model of models) {
           const modelId = model.modelId || model.id || 'unknown';
-          console.log(`  Checking model ${modelId}:`);
           
           // Log model methods for debugging
           const modelMethods = Object.keys(model)
@@ -579,35 +489,27 @@ export class ViewerIntegrationService {
                         k.toLowerCase().includes('entity') || 
                         k.toLowerCase().includes('id') ||
                         k.toLowerCase().includes('all'));
-          console.log(`    Relevant methods:`, modelMethods);
           
           let modelIds: any[] = [];
           
           if (model.getAllObjectIds && typeof model.getAllObjectIds === 'function') {
             modelIds = await model.getAllObjectIds();
-            console.log(`    getAllObjectIds:`, modelIds?.length || 0);
           } else if (model.getObjectIds && typeof model.getObjectIds === 'function') {
             modelIds = await model.getObjectIds();
-            console.log(`    getObjectIds:`, modelIds?.length || 0);
           } else if (model.getAllEntityIds && typeof model.getAllEntityIds === 'function') {
             modelIds = await model.getAllEntityIds();
-            console.log(`    getAllEntityIds:`, modelIds?.length || 0);
           } else if (model.getEntityIds && typeof model.getEntityIds === 'function') {
             modelIds = await model.getEntityIds();
-            console.log(`    getEntityIds:`, modelIds?.length || 0);
           } else if (model.objectIds) {
             modelIds = model.objectIds;
-            console.log(`    objectIds property:`, modelIds?.length || 0);
           } else if (model.entityIds) {
             modelIds = model.entityIds;
-            console.log(`    entityIds property:`, modelIds?.length || 0);
           }
           
           // Try to get entity count for iteration
           if (modelIds.length === 0) {
             const entityCount = model.entityCount || model.objectCount;
             if (entityCount && entityCount > 0) {
-              console.log(`    Entity/object count: ${entityCount}, generating IDs...`);
               // Generate IDs based on count
               for (let i = 1; i <= Math.min(entityCount, 1000); i++) {
                 modelIds.push(i);
@@ -619,30 +521,24 @@ export class ViewerIntegrationService {
           if (modelIds && modelIds.length > 0) {
             const prefixedIds = modelIds.map((id: any) => `${modelId}-${id}`);
             allIds.push(...prefixedIds);
-            console.log(`    Added ${prefixedIds.length} IDs with prefix, sample:`, prefixedIds.slice(0, 5));
           }
           
           // Also try to traverse the model's scene graph
           if (model.root && allIds.length === 0) {
-            console.log(`    Trying to traverse model.root...`);
             const rootIds = this.traverseSceneGraph(model.root, modelId, 100);
             if (rootIds.length > 0) {
               allIds.push(...rootIds);
-              console.log(`    Got ${rootIds.length} IDs from scene graph traversal`);
             }
           }
         }
         
         if (allIds.length > 0) {
-          console.log('✅ Got element IDs from models:', allIds.length, 'sample:', allIds.slice(0, 10));
           return allIds;
         }
       }
 
-      console.warn('⚠️ Could not get element IDs from viewer');
       return [];
     } catch (error) {
-      console.warn('⚠️ Error getting element IDs:', error);
       return [];
     }
   }
@@ -683,23 +579,19 @@ export class ViewerIntegrationService {
   async simulateViewerSelection(elementIds: string[]): Promise<boolean> {
     const viewer = this.viewerInstance();
     if (!viewer) {
-      console.warn('⚠️ [ViewerIntegration] simulateViewerSelection: No viewer');
       return false;
     }
     
-    console.log('🎭 [ViewerIntegration] simulateViewerSelection:', elementIds.slice(0, 5));
     
     try {
       // Get models to find a valid model ID
       const models = viewer.getModels?.() || viewer.models || [];
       if (models.length === 0) {
-        console.warn('⚠️ No models loaded');
         return false;
       }
       
       const firstModel = models[0];
       const modelId = firstModel.modelId || firstModel.id;
-      console.log('  Using model:', modelId);
       
       // Parse element IDs to get numeric entity IDs
       // Element IDs might be in format "modelId-entityId" or just numbers
@@ -712,42 +604,33 @@ export class ViewerIntegrationService {
         }
       }
       
-      console.log('  Extracted entity IDs:', entityIds.slice(0, 10));
       
       if (entityIds.length === 0) {
         // If no numeric IDs, generate some random ones for testing
-        console.log('  No numeric IDs found, generating random ones for demo...');
         for (let i = 1; i <= Math.min(elementIds.length, 10); i++) {
           entityIds.push(i * 100 + Math.floor(Math.random() * 100));
         }
-        console.log('  Generated entity IDs:', entityIds);
       }
       
       // Try to access the selection manager in various ways
       const selectionManager = viewer.selection || viewer._selection || viewer.selectionManager;
       
       if (selectionManager) {
-        console.log('  Selection manager found:', typeof selectionManager);
-        console.log('    Methods:', Object.keys(selectionManager).filter(k => typeof selectionManager[k] === 'function'));
         
         // Try different selection APIs
         const methods = ['select', 'add', 'set', 'setSelection', 'addSelection'];
         for (const method of methods) {
           if (typeof selectionManager[method] === 'function') {
-            console.log(`  Trying selectionManager.${method}()...`);
             try {
               await selectionManager[method](modelId, entityIds);
-              console.log(`✅ selectionManager.${method}() succeeded`);
               return true;
             } catch (e) {
-              console.log(`    ${method} failed:`, e);
             }
           }
         }
         
         // Try with selectedModels map
         if (selectionManager.selectedModels instanceof Map) {
-          console.log('  Trying to update selectedModels Map directly...');
           selectionManager.selectedModels.set(modelId, entityIds);
           
           // Try to trigger UI update
@@ -769,33 +652,26 @@ export class ViewerIntegrationService {
             viewer.refresh();
           }
           
-          console.log('  Updated selectedModels Map and attempted refresh');
           return true;
         }
       }
       
       // Try to call selection directly on the model
       if (firstModel) {
-        console.log('  Trying model-level selection...');
         const modelMethods = ['select', 'setSelection', 'addToSelection', 'selectEntities'];
         for (const method of modelMethods) {
           if (typeof firstModel[method] === 'function') {
-            console.log(`  Trying model.${method}()...`);
             try {
               await firstModel[method](entityIds);
-              console.log(`✅ model.${method}() succeeded`);
               return true;
             } catch (e) {
-              console.log(`    ${method} failed:`, e);
             }
           }
         }
       }
       
-      console.warn('⚠️ Could not find working selection method');
       return false;
     } catch (error) {
-      console.warn('⚠️ Error in simulateViewerSelection:', error);
       return false;
     }
   }
@@ -835,7 +711,6 @@ export class ViewerIntegrationService {
 
       return elementInfo;
     } catch (error) {
-      console.warn(`⚠️ Could not get element info for ${elementId}:`, error);
       return null;
     }
   }
@@ -946,15 +821,7 @@ export class ViewerIntegrationService {
   async highlightElements(elementIds: string[], color?: string): Promise<void> {
     const viewer = this.viewerInstance();
     
-    console.log('🔍 [ViewerIntegration] highlightElements called:', {
-      elementIds,
-      color,
-      hasViewer: !!viewer,
-      viewerType: viewer?.constructor?.name || 'none'
-    });
-    
     if (!viewer) {
-      console.warn('⚠️ [ViewerIntegration] No viewer instance - cannot highlight');
       return;
     }
 
@@ -963,21 +830,17 @@ export class ViewerIntegrationService {
       
       // Get all models in the viewer
       const models = viewer.getModels();
-      console.log(`📦 Found ${models.length} models in viewer`);
       
       if (!models || models.length === 0) {
-        console.warn('⚠️ No models loaded in viewer');
         return;
       }
       
       // For each model, try to find and highlight the entities
       for (const model of models) {
         if (!model || !model.root) {
-          console.warn('⚠️ Model or model.root is undefined');
           continue;
         }
         
-        console.log(`🔍 Searching model for entities matching: ${elementIds.join(', ')}`);
         
         // TODO: This is where we need to traverse the model's scene graph
         // and find entities by their IDs (elementIds are like "revit-805")
@@ -985,14 +848,9 @@ export class ViewerIntegrationService {
         // 
         // This requires understanding the web3d model structure.
         // For now, we'll log that we need to implement this.
-        console.warn('⚠️ Manual highlighting not yet implemented');
-        console.warn('   Need to traverse model.root scene graph to find entities');
-        console.warn('   Then apply material changes to highlight them');
       }
 
-      console.log(`✨ Attempted to highlight ${elementIds.length} elements`);
     } catch (error) {
-      console.warn('⚠️ Could not highlight elements:', error);
     }
   }
 
@@ -1010,9 +868,7 @@ export class ViewerIntegrationService {
         await viewer.resetObjectsColor();
       }
 
-      console.log('🧹 Cleared highlights');
     } catch (error) {
-      console.warn('⚠️ Could not clear highlights:', error);
     }
   }
 
@@ -1030,9 +886,7 @@ export class ViewerIntegrationService {
         await viewer.showOnly(elementIds);
       }
 
-      console.log(`👁️ Isolated ${elementIds.length} elements`);
     } catch (error) {
-      console.warn('⚠️ Could not isolate elements:', error);
     }
   }
 
@@ -1050,9 +904,7 @@ export class ViewerIntegrationService {
         await viewer.resetVisibility();
       }
 
-      console.log('👁️ Showing all elements');
     } catch (error) {
-      console.warn('⚠️ Could not show all elements:', error);
     }
   }
 
@@ -1079,12 +931,9 @@ export class ViewerIntegrationService {
       } else if (viewer.setVisibility) {
         // Alternative: set visibility for each element
         // This would require getting all elements first and setting visibility individually
-        console.warn('⚠️ Viewer does not support isolateObjects or showOnly, filter may not work correctly');
       }
 
-      console.log(`🔍 Applied filter - showing ${visibleElementIds.length} elements`);
     } catch (error) {
-      console.warn('⚠️ Could not apply filter:', error);
     }
   }
 
@@ -1102,9 +951,7 @@ export class ViewerIntegrationService {
         await viewer.fitToView(elementIds);
       }
 
-      console.log(`🔍 Zoomed to ${elementIds.length} elements`);
     } catch (error) {
-      console.warn('⚠️ Could not zoom to elements:', error);
     }
   }
 
@@ -1160,7 +1007,6 @@ export class ViewerIntegrationService {
     }
 
     await this.highlightElements(elementIds, this.SELECTION_HIGHLIGHT_COLOR);
-    console.log(`🎯 Highlighted ${elementIds.length} selected elements`);
   }
 
   /**
@@ -1172,24 +1018,19 @@ export class ViewerIntegrationService {
     if (!viewer || elementIds.length === 0) return;
 
     try {
-      console.log(`🎨 Colorizing ${elementIds.length} elements with color ${color}`);
 
       // Try various viewer APIs for setting element colors
       if (viewer.setObjectsColor && typeof viewer.setObjectsColor === 'function') {
         await viewer.setObjectsColor(elementIds, color);
-        console.log('✅ Used setObjectsColor API');
       } else if (viewer.setElementColors && typeof viewer.setElementColors === 'function') {
         await viewer.setElementColors(elementIds, color);
-        console.log('✅ Used setElementColors API');
       } else if (viewer.setMaterialColor && typeof viewer.setMaterialColor === 'function') {
         // Apply to each element individually
         for (const elementId of elementIds) {
           await viewer.setMaterialColor(elementId, color);
         }
-        console.log('✅ Used setMaterialColor API');
       } else if (viewer.colorize && typeof viewer.colorize === 'function') {
         await viewer.colorize(elementIds, color);
-        console.log('✅ Used colorize API');
       } else {
         // Fallback: Try to access model and set material properties directly
         const models = viewer.getModels?.();
@@ -1205,9 +1046,7 @@ export class ViewerIntegrationService {
               }
             }
           }
-          console.log('✅ Used model.setObjectColor API');
         } else {
-          console.warn('⚠️ No suitable colorization API found on viewer');
         }
       }
 
@@ -1216,9 +1055,7 @@ export class ViewerIntegrationService {
         this.colorizedElements.set(elementId, color);
       }
 
-      console.log(`🎨 Colorized ${elementIds.length} elements`);
     } catch (error) {
-      console.warn('⚠️ Could not colorize elements:', error);
     }
   }
 
@@ -1230,7 +1067,6 @@ export class ViewerIntegrationService {
     if (!viewer || elementIds.length === 0) return;
 
     try {
-      console.log(`🧹 Clearing colors from ${elementIds.length} elements`);
 
       if (viewer.resetObjectsColor && typeof viewer.resetObjectsColor === 'function') {
         await viewer.resetObjectsColor(elementIds);
@@ -1263,9 +1099,7 @@ export class ViewerIntegrationService {
         this.colorizedElements.delete(elementId);
       }
 
-      console.log(`🧹 Cleared colors from ${elementIds.length} elements`);
     } catch (error) {
-      console.warn('⚠️ Could not clear element colors:', error);
     }
   }
 
@@ -1274,13 +1108,11 @@ export class ViewerIntegrationService {
    */
   async colorizeAssemblyElements(assembly: IFabItem): Promise<void> {
     if (!assembly.itemIds || assembly.itemIds.length === 0) {
-      console.warn('⚠️ Assembly has no element IDs');
       return;
     }
 
     const color = assembly.assemblyColor || '#6a6e79';
     await this.colorizeElements(assembly.itemIds, color);
-    console.log(`🎨 Colorized assembly "${assembly.name}" with color ${color}`);
   }
 
   /**
@@ -1290,20 +1122,17 @@ export class ViewerIntegrationService {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
     await this.clearElementColors(assembly.itemIds);
-    console.log(`🧹 Cleared colors for assembly "${assembly.name}"`);
   }
 
   /**
    * Colorize all assemblies at once
    */
   async colorizeAllAssemblies(assemblies: IFabItem[]): Promise<void> {
-    console.log(`🎨 Colorizing ${assemblies.length} assemblies`);
 
     for (const assembly of assemblies) {
       await this.colorizeAssemblyElements(assembly);
     }
 
-    console.log(`✅ Colorized all ${assemblies.length} assemblies`);
   }
 
   /**
@@ -1315,7 +1144,6 @@ export class ViewerIntegrationService {
 
     await this.clearElementColors(elementIds);
     this.colorizedElements.clear();
-    console.log('🧹 Cleared all element colors');
   }
 
   /**
@@ -1370,7 +1198,6 @@ export class ViewerIntegrationService {
   async loadAssembliesFromModel(modelId: string): Promise<IFabItem[]> {
     const viewer = this.viewerInstance();
     if (!viewer) {
-      console.log('📦 No viewer instance available for loading assemblies');
       return [];
     }
 
@@ -1378,14 +1205,12 @@ export class ViewerIntegrationService {
       // Get models from viewer
       const models = await viewer.getModels?.();
       if (!models || models.length === 0) {
-        console.log('📦 No models loaded in viewer');
         return [];
       }
 
       // Find the specific model
       const model = models.find((m: any) => m.modelId === modelId);
       if (!model) {
-        console.log(`📦 Model ${modelId} not found in viewer`);
         return [];
       }
 
@@ -1397,9 +1222,7 @@ export class ViewerIntegrationService {
       if (viewer.getPropertySets && typeof viewer.getPropertySets === 'function') {
         try {
           propertySets = await viewer.getPropertySets(modelId);
-          console.log(`📦 getPropertySets returned ${propertySets?.length || 0} property sets`);
         } catch (e) {
-          console.log('📦 getPropertySets failed, trying alternatives:', e);
         }
       }
 
@@ -1414,9 +1237,7 @@ export class ViewerIntegrationService {
               return name.includes('assembly') || name.includes('spool') || name.includes('fab');
             }
           });
-          console.log(`📦 queryPropertySets returned ${propertySets?.length || 0} property sets`);
         } catch (e) {
-          console.log('📦 queryPropertySets failed, trying alternatives:', e);
         }
       }
 
@@ -1429,17 +1250,14 @@ export class ViewerIntegrationService {
               const name = (pset.name || pset.setName || '').toLowerCase();
               return name.includes('assembly') || name.includes('spool') || name.includes('fab');
             });
-            console.log(`📦 Filtered ${propertySets.length} assembly property sets from ${allPropertySets.length} total`);
           }
         } catch (e) {
-          console.log('📦 queryPropertySets (all) failed:', e);
         }
       }
 
       // Method 4: Try accessing model's property sets directly
       if ((!propertySets || propertySets.length === 0) && (model as any).propertySets) {
         propertySets = (model as any).propertySets;
-        console.log(`📦 Found ${propertySets.length} property sets on model object`);
       }
 
       // Method 5: Try querying objects and getting their property sets
@@ -1463,20 +1281,16 @@ export class ViewerIntegrationService {
               }
             }
             propertySets = Array.from(psetMap.values());
-            console.log(`📦 Collected ${propertySets.length} assembly property sets from objects`);
           }
         } catch (e) {
-          console.log('📦 getObjects approach failed:', e);
         }
       }
 
       // Parse property sets into assemblies
       const assemblies = this.parseAssembliesFromPropertySets(propertySets, modelId);
 
-      console.log(`📦 Loaded ${assemblies.length} assemblies from model ${modelId}`);
       return assemblies;
     } catch (error) {
-      console.warn('⚠️ Error loading assemblies from model:', error);
       return [];
     }
   }
@@ -1520,7 +1334,6 @@ export class ViewerIntegrationService {
              (lowerName.startsWith('fab') && lowerName.includes('assembly'));
     });
 
-    console.log(`📦 Found ${assemblyPropertySets.length} assembly property sets out of ${propertySets.length} total`);
 
     // Parse each property set into an IFabItem
     for (const pset of assemblyPropertySets) {
@@ -1616,7 +1429,6 @@ export class ViewerIntegrationService {
 
         assemblies.push(assembly);
       } catch (error) {
-        console.warn('⚠️ Failed to parse property set as assembly:', error, pset);
       }
     }
 
@@ -1674,7 +1486,6 @@ export class ViewerIntegrationService {
   async loadWorkPackagesFromModel(modelId: string): Promise<IFabItem[]> {
     const viewer = this.viewerInstance();
     if (!viewer) {
-      console.log('📦 No viewer instance available for loading work packages');
       return [];
     }
 
@@ -1682,14 +1493,12 @@ export class ViewerIntegrationService {
       // Get models from viewer
       const models = await viewer.getModels?.();
       if (!models || models.length === 0) {
-        console.log('📦 No models loaded in viewer');
         return [];
       }
 
       // Find the specific model
       const model = models.find((m: any) => m.modelId === modelId);
       if (!model) {
-        console.log(`📦 Model ${modelId} not found in viewer`);
         return [];
       }
 
@@ -1725,10 +1534,8 @@ export class ViewerIntegrationService {
       // Parse property sets into work packages
       const workPackages = this.parseWorkPackagesFromPropertySets(propertySets, modelId);
 
-      console.log(`📦 Loaded ${workPackages.length} work packages from model ${modelId}`);
       return workPackages;
     } catch (error) {
-      console.warn('⚠️ Error loading work packages from model:', error);
       return [];
     }
   }
@@ -1770,7 +1577,6 @@ export class ViewerIntegrationService {
              (lowerName === 'wp' || lowerName.startsWith('wp_'));
     });
 
-    console.log(`📦 Found ${wpPropertySets.length} work package property sets out of ${propertySets.length} total`);
 
     // Parse each property set into an IFabItem
     for (const pset of wpPropertySets) {
@@ -1832,7 +1638,6 @@ export class ViewerIntegrationService {
 
         workPackages.push(workPackage);
       } catch (error) {
-        console.warn('⚠️ Failed to parse property set as work package:', error, pset);
       }
     }
 

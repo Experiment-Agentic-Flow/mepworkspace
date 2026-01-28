@@ -78,7 +78,7 @@ export interface BatchAssemblyGroup {
                     [value]="group.name"
                     placeholder="Assembly name"
                     size="md"
-                    (valueChange)="onGroupNameChange(i, $event)">
+                    (inputChange)="onGroupNameChange(i, $event)">
                   </modus-wc-text-input>
                   <div class="group-meta">
                     <span class="element-count">{{ group.elementIds.length }} elements</span>
@@ -175,8 +175,10 @@ export class BatchModeComponent {
     this.initializeGroups();
   }
 
-  onGroupNameChange(index: number, event: CustomEvent | string): void {
-    const value = typeof event === 'string' ? event : event.detail;
+  onGroupNameChange(index: number, event: any): void {
+    const value = typeof event === 'string' 
+      ? event 
+      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
     const updatedGroups = [...this.groups()];
     updatedGroups[index] = {
       ...updatedGroups[index],
