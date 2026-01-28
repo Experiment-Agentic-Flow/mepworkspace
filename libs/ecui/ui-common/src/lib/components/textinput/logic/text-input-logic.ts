@@ -16,6 +16,7 @@ export enum TextInputLogicMode {
 export enum TextInputErrorCodes {
   FieldMustBeEmailAddress = 'invalidEmailAddress',
   FieldMustBeNumeric = 'fieldMustBeNumeric',
+  FieldMustBeInteger = 'fieldMustBeInteger',
   FieldMustBeMoreChars = 'fieldMustBeMoreChars',
   FieldMustBeFewerChars = 'fieldMustBeFewerChars',
   FieldMustBeCtrlCharFree = 'fieldMustBeCtrlCharFree',
@@ -43,12 +44,6 @@ export class TextInputLogic extends BaseInputLogic {
         parseNumber: (valueText: string, format: string) => FormatParse.parseFloatFromFormat(valueText, 'V12')
       };
     }
-
-    if (logicMode === TextInputLogicMode.Integer) {
-      this.maxNumberLength = 15;
-    } else if (logicMode === TextInputLogicMode.FloatingPoint) {
-      this.maxNumberLength = 30;
-    }
   }
 
   public textAlign: AlignText;
@@ -59,8 +54,8 @@ export class TextInputLogic extends BaseInputLogic {
   private _numberValue: number;
   private _floatingPointFormat: string;
 
-  public numberMinimumValue: number;
-  public numberMaximumValue: number;
+  public numberMinimumValue = -1_000_000_000_000_000; // this is the EsCon default max value, you can change after constructing the TextInputLogic
+  public numberMaximumValue = 1_000_000_000_000_000;  // this is the EsCon default min value, you can change after constructing the TextInputLogic
 
   // if this is non zero, we will "complete" the edit for the user afte this delay in milliseconds.  If the user makes more
   // changes befor the millisecond deley, we resit the timer.  This allows the user to type out a multi character number and
@@ -86,7 +81,6 @@ export class TextInputLogic extends BaseInputLogic {
 
   // largest useful max integer is approx 9E^16, so we will go with 15 here
   // and for floats, 30 digits is quite reasonable
-  maxNumberLength: number;
   isPendingNumber: boolean;
   isWarning = false;
   // optional
@@ -94,9 +88,12 @@ export class TextInputLogic extends BaseInputLogic {
     if (this._valueOriginal !== undefined) {
       this._value = this._valueOriginal;
       this.dirty = false;
+      this.clearError();
       this.parseNumberValues(this._value);
+      if (!this.hasError) {
+        this.validateKey();
+      }
 
-      this.validateKey();
       // seems we need to do this too because some things are tested only in blur,
       // and the revert might because a blur caused an error originally
       if (!this.hasError) 
@@ -128,9 +125,11 @@ export class TextInputLogic extends BaseInputLogic {
         this._valueOriginal = this._value;
       }
       this.dirty = true;
+      this.clearError();
       this.parseNumberValues(val);
-      this.validateKey();
-      //if (!this.hasError)
+      if (!this.hasError) {
+        this.validateKey();
+      }
     }
   }
 
@@ -140,41 +139,49 @@ export class TextInputLogic extends BaseInputLogic {
   }
   set ngModelValue(val: string) {
     if (val !== this._value) {
+      this.clearError();
       this._value = val;
       this.dirty = true;
       this.parseNumberValues(val, true); // setting value here could be a partial change, so don't throw error in parseNumberValues
-      this.validateKey();
-      //if (!this.hasError)
+      if (!this.hasError) {
+        this.validateKey();
+      }
     }
   }
 
   // if you are supporting escape-key revert, you will want to
   // use this to initialize the value
   setInitialValue(val: string | number, validateKey: boolean = false) {
+    this.clearError();
     if (typeof val === 'number') {
       this._valueOriginal = this._numberFormatterParser.formatNumber(val, this._floatingPointFormat);
       this._value = this._valueOriginal;
       this._numberValue = val;
+      this.validateNumberRange(val);
     } else {
       this._valueOriginal = val ? val : '';
       this._value = val;
-      if (validateKey) 
-        this.validateKey();
-
       this.parseNumberValues(val);
+      if (validateKey && !this.hasError) {
+        this.validateKey();
+      }
     }
   }
 
   // this avoids setting the dirty flag
   setValueDirect(val: string | number) {
+    this.clearError();
     if (typeof val === 'number') {
       this._value = this._numberFormatterParser.formatNumber(val, this._floatingPointFormat);
       this.validateKey();
       this._numberValue = val;
+      this.validateNumberRange(val);
     } else {
       this._value = val;
-      this.validateKey();
       this.parseNumberValues(val);
+      if (!this.hasError) {
+        this.validateKey();
+      }
     }
   }
 
@@ -283,7 +290,6 @@ export class TextInputLogic extends BaseInputLogic {
 
   // if we are handling a number, parse the text and store the number.  Show error if the text is not a number.
   parseNumberValues(value: string, dontSetErrorOnThisChange: boolean = false) {
-
     const previousErrorCode = this.errorCode;
     const numberMode = this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint;
     const numberOrUnassignedMode = this.logicMode === TextInputLogicMode.IntegerOrUndefined || this.logicMode === TextInputLogicMode.FloatingPointOrUndefined;
@@ -295,12 +301,7 @@ export class TextInputLogic extends BaseInputLogic {
         value = value.trim();
 
       if (value) {
-        if (this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.IntegerOrUndefined) {
-          result = FormatParse.parseIntegerFromFormat(value, 'N'); // parseInt(value, 10);
-        } else if (this.logicMode === TextInputLogicMode.FloatingPoint || this.logicMode === TextInputLogicMode.FloatingPointOrUndefined) {
-          result = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
-        }
-
+        result = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
         validNumber = !isNaN(result);
       }
   
@@ -310,11 +311,7 @@ export class TextInputLogic extends BaseInputLogic {
         this.errorCode = '';
         this._numberValue = result;
         if (validNumber) {
-          const minMaxErrorCode = this.checkNumberRangeError(this._numberValue, this.numberMinimumValue, this.numberMaximumValue);
-          if (minMaxErrorCode) {
-            this.errorCode = minMaxErrorCode;
-            this.errorArgs = { minimumValue: this.numberMinimumValue, maximumValue: this.numberMaximumValue };
-          }
+          this.validateNumberRange(result);
         }
       }
 
@@ -324,6 +321,18 @@ export class TextInputLogic extends BaseInputLogic {
         } else if (!previousErrorCode && this.errorCode) {
           this.errorStateChanged(true);
         }
+      }
+    }
+  }
+
+  validateNumberRange(value: number) {
+    if ((this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.IntegerOrUndefined) && value != Math.trunc(value)) {
+      this.errorCode = TextInputErrorCodes.FieldMustBeInteger;
+    } else {
+      const minMaxErrorCode = this.checkNumberRangeError(this._numberValue, this.numberMinimumValue, this.numberMaximumValue);
+      if (minMaxErrorCode) {
+        this.errorCode = minMaxErrorCode;
+        this.errorArgs = { minimumValue: this.numberMinimumValue, maximumValue: this.numberMaximumValue };
       }
     }
   }
