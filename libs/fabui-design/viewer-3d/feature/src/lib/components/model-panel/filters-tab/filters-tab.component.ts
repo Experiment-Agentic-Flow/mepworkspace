@@ -2012,13 +2012,15 @@ export class FiltersTabComponent {
   
   onFilterPanelRangeChange(event: RangeFilterChangeEvent): void {
     if (event.sectionId === 'length') {
-      const state = this.filterState();
+      // Update pending state for cascading filters (like other filter types)
+      // Don't emit directly - let Apply Filters button handle that
+      const state = this.pendingFilterState();
       const newState = {
         ...state,
         lengthMin: event.minValue,
         lengthMax: event.maxValue
       };
-      this.filterChanged.emit(newState);
+      this.pendingFilterState.set(newState);
     }
   }
   

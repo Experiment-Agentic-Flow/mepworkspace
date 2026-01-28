@@ -59,7 +59,8 @@
             [expanded]="section.expanded ?? false"
             [mode]="section.rangeMode ?? 'simple'"
             (rangeChanged)="onSectionRangeChange(section.id, $event.minValue, $event.maxValue)"
-            (clearRange)="onSectionClearRange(section.id)">
+            (clearRange)="onSectionClearRange(section.id)"
+            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
           </fabui-filter-range-section>
         } @else if (section.options.length > 0) {
           <!-- Checkbox Section (default) -->
@@ -88,6 +89,7 @@
       </modus-wc-button>
       <modus-wc-button 
         color="primary" 
+        [disabled]="hasValidationErrors()"
         (buttonClick)="onApplyFilters()">
         {{ currentConfig().applyButtonLabel || 'Apply Filters' }}
       </modus-wc-button>

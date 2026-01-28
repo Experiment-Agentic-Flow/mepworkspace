@@ -33,7 +33,7 @@
               [min]="0"
               [step]="1"
               size="md"
-              (valueChange)="onMinFeetChange($event)">
+              (inputChange)="onMinFeetChange($event)">
             </modus-wc-number-input>
             <span class="unit-label">'</span>
             <modus-wc-number-input
@@ -43,7 +43,7 @@
               [max]="11"
               [step]="1"
               size="md"
-              (valueChange)="onMinInchesChange($event)">
+              (inputChange)="onMinInchesChange($event)">
             </modus-wc-number-input>
             <span class="unit-label">"</span>
           </div>
@@ -57,7 +57,7 @@
               [min]="0"
               [step]="1"
               size="md"
-              (valueChange)="onMaxFeetChange($event)">
+              (inputChange)="onMaxFeetChange($event)">
             </modus-wc-number-input>
             <span class="unit-label">'</span>
             <modus-wc-number-input
@@ -67,7 +67,7 @@
               [max]="11"
               [step]="1"
               size="md"
-              (valueChange)="onMaxInchesChange($event)">
+              (inputChange)="onMaxInchesChange($event)">
             </modus-wc-number-input>
             <span class="unit-label">"</span>
           </div>
@@ -84,7 +84,7 @@
             [max]="currentMax() ?? rangeMax()"
             [step]="step()"
             size="md"
-            (valueChange)="onMinChange($event)">
+            (inputChange)="onMinChange($event)">
           </modus-wc-number-input>
         </div>
         <span class="range-separator">to</span>
@@ -96,11 +96,18 @@
             [max]="rangeMax()"
             [step]="step()"
             size="md"
-            (valueChange)="onMaxChange($event)">
+            (inputChange)="onMaxChange($event)">
           </modus-wc-number-input>
         </div>
       </div>
     }
     <span class="range-hint-badge">{{ rangeHint() }}</span>
+    
+    @if (validationError(); as error) {
+      <div class="validation-error">
+        <span class="validation-error-icon">!</span>
+        <span class="validation-error-text">{{ error }}</span>
+      </div>
+    }
   </div>
 </modus-wc-collapse>

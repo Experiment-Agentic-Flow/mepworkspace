@@ -47,9 +47,8 @@ interface MenuItem {
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
-  // Responsive state
+  // Responsive state - mobile (≤768px) uses overlay, desktop uses push
   isMobileView = signal(false);
-  private isMediumView = false;
 
   // Navigation state signals
   sideNavExpanded = signal(false);
@@ -148,32 +147,22 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
   
   /**
-   * Check screen size and auto-collapse nav on mobile/tablet
-   * Tablet view collapses by default but can be expanded via hamburger menu
+   * Check screen size for mobile/desktop mode
+   * Mobile (≤768px): overlay mode, auto-collapse when entering
+   * Desktop (>768px): push mode, no auto-expand/collapse on resize
    */
   private checkScreenSize(): void {
     const wasMobile = this.isMobileView();
-    const wasMedium = this.isMediumView;
     const width = window.innerWidth;
     
     this.isMobileView.set(width <= 768);
-    this.isMediumView = width > 768 && width <= 1200;
     
-    // Auto-collapse when switching to mobile view
+    // Auto-collapse only when switching TO mobile view (to hide the overlay)
     if (!wasMobile && this.isMobileView()) {
       this.sideNavExpanded.set(false);
       this.navigationFacade.setIsSidebarExpanded(false);
     }
-    // Auto-collapse when switching to medium (tablet) view (default collapsed, but can be expanded)
-    else if (!wasMedium && this.isMediumView) {
-      this.sideNavExpanded.set(false);
-      this.navigationFacade.setIsSidebarExpanded(false);
-    }
-    // Auto-expand when switching to desktop view (>1200px)
-    else if ((wasMobile || wasMedium) && !this.isMobileView() && !this.isMediumView) {
-      this.sideNavExpanded.set(true);
-      this.navigationFacade.setIsSidebarExpanded(true);
-    }
+    // No auto-expand when switching to desktop - user controls via hamburger
   }
 
   ngOnDestroy(): void {
@@ -267,15 +256,29 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle menu item selection (from modus-wc-menu-item)
+   * Handle direct click on menu item
    */
-  onSelectMenu(item: MenuItem): void {
+  onMenuItemClick(event: Event, item: MenuItem): void {
+    // Prevent event from bubbling
+    event.stopPropagation();
+    
+    // Navigate to the item's route
     if (item.href && item.href !== '#') {
       this.router.navigate([item.href]);
     }
     
-    // Close nav on mobile after navigation
+    // Close nav after navigation on mobile view
     if (this.isMobileView()) {
+      this.sideNavExpanded.set(false);
+      this.navigationFacade.setIsSidebarExpanded(false);
+    }
+  }
+  
+  /**
+   * Handle click on main content - collapses sidenav when expanded
+   */
+  onMainContentClick(): void {
+    if (this.sideNavExpanded()) {
       this.sideNavExpanded.set(false);
       this.navigationFacade.setIsSidebarExpanded(false);
     }

@@ -407,20 +407,65 @@ After completing the workflow extraction, generate user stories from the scenari
 
 ### User Story Format
 
+Each user story should follow this structure for scannability and completeness:
+
 ```markdown
 ### US-X: [Story Title]
 
-**As a** [Persona]  
-**I want to** [Action/Goal]  
-**So that** [Benefit/Outcome]
+**Priority:** High | Medium | Low
 
-**Acceptance Criteria:**
-- [ ] [Criterion derived from GIVEN/WHEN/THEN]
-- [ ] [Another criterion]
-- [ ] [Another criterion]
+**Estimated Effort:** [N] Story Points
+
+**User Goal**
+
+As a [Persona], I want to [Action/Goal]
+so that [Benefit/Outcome].
+
+**Functional Summary**
+
+[2-4 sentences explaining what this story delivers. Focus on the "what" 
+not the "how". Describe the user experience and key behavior.]
+
+**Acceptance Criteria**
+
+* **Scenario 1: [Scenario Name]**  
+  * Given [precondition]  
+  * When [action]  
+  * Then [outcome]  
+  * And [additional outcome].
+
+* **Scenario 2: [Scenario Name]**  
+  * Given [precondition]  
+  * When [action]  
+  * Then [outcome].
 
 **Related Scenarios:** X.Y, X.Z
+
+**Constraints**
+* [Limitation or technical requirement]
+* [Performance or accessibility constraint]
+
+**Dependencies**
+* [Prerequisite component, service, or story]
+* [External dependency]
+
+**Definition of Ready (Story-Specific)**
+* N/A – no story-specific DoR beyond global standards.
+
+**Definition of Done (Story-Specific)**
+* N/A – no story-specific DoD beyond global standards.
+
+**Out of Scope**
+* [What this story explicitly does NOT cover]
+* [Features deferred to other stories]
 ```
+
+**Format Guidelines:**
+
+- **Priority & Effort at TOP** - Key info first for scannability
+- **Functional Summary** - Keep to 2-4 sentences; focus on WHAT, not HOW
+- **Acceptance Criteria** - Use bullet format with named scenarios (NOT Gherkin code blocks)
+- **DoR/DoD** - Use "N/A – no story-specific..." unless there are story-specific requirements
 
 ### User Story Generation Process
 
@@ -428,8 +473,64 @@ After completing the workflow extraction, generate user stories from the scenari
 2. **Identify the persona** - Who is performing these actions? (e.g., Project Manager, VDC Designer)
 3. **Define the goal** - What does the user want to accomplish?
 4. **State the benefit** - Why is this valuable to the user?
-5. **Extract acceptance criteria** - Convert GIVEN/WHEN/THEN to checkbox criteria
-6. **Link to scenarios** - Reference the original scenario numbers
+5. **Write functional summary** - 2-4 sentences explaining what the story delivers
+6. **Extract acceptance criteria** - Convert GIVEN/WHEN/THEN to named scenarios with bullet format
+7. **Identify constraints** - Technical limitations, performance requirements
+8. **Document dependencies** - What must exist before this story can be built
+9. **Define DoR/DoD** - Story-specific requirements or mark as N/A
+10. **List out of scope** - Explicit exclusions to prevent scope creep
+11. **Link to scenarios** - Reference the original scenario numbers
+
+### Story Grouping Guidelines
+
+**Principle:** Each user story should deliver ONE distinct, shippable feature.
+
+**Do:**
+- Group scenarios that describe the SAME feature
+- Keep stories independently deliverable
+- Make dependencies between stories explicit
+- Name stories by what they DELIVER, not what the user DOES
+
+**Don't:**
+- Combine unrelated features into one story (e.g., "Quick Filters AND Presets")
+- Create stories that are too abstract (e.g., "Filtering" as a single story)
+- Group by user action type alone (viewing, searching, filtering)
+
+**When to Split Stories:**
+- If a story has scenarios from 2+ unrelated features → SPLIT IT
+- If a story is >8 points → consider splitting
+- If a story can't be completed in 1 sprint → SPLIT IT
+
+### Layered Grouping Strategy
+
+Group stories by implementation layer for clear dependencies:
+
+**Layer 1: Foundation (Build First)**
+- Shell/container components
+- Core infrastructure (state management, events)
+- Must be in place before other features
+
+**Layer 2: Core Features (Build After Foundation)**
+- Primary feature types (e.g., filter types, main interactions)
+- Features users will use most frequently
+
+**Layer 3: Productivity Features (Build After Core)**
+- Search and discovery features
+- Bulk actions and shortcuts
+- Features that improve efficiency
+
+**Layer 4: Advanced Features (Build Last)**
+- Power user features (presets, batch mode)
+- Customization options
+- Nice-to-have enhancements
+
+**Example - Filter Panel:**
+```
+Layer 1: Filter Panel Shell, Active Filters Bar
+Layer 2: Checkbox Sections, Range Sections
+Layer 3: Section Search, Category Search, Select All/Deselect All
+Layer 4: Batch Mode, Filter Summary, Quick Filters, Presets
+```
 
 ### Personas
 
@@ -440,21 +541,6 @@ Define personas based on the feature context:
 - **Shop Floor Worker** - Executes tasks, tracks progress
 - **Field Installer** - Views installation data, reports issues
 
-### Story Categorization
-
-Group user stories by functional area:
-
-1. **Viewing & Display** - Opening, viewing, displaying information
-2. **Search & Discovery** - Finding specific items
-3. **Filtering & Organization** - Narrowing down data
-4. **Data Organization** - Grouping, sorting
-5. **Selection & Actions** - Selecting items for actions
-6. **Customization** - Configuring the UI
-7. **Integration** - Cross-system synchronization
-8. **Data Export** - Exporting information
-9. **Workflow Actions** - Creating entities, triggering processes
-10. **User Experience** - UI state, persistence
-
 ### Priority Assignment
 
 Assign priority to each user story:
@@ -462,6 +548,15 @@ Assign priority to each user story:
 - **High** - Core functionality required for basic operation
 - **Medium** - Enhances productivity and efficiency
 - **Low** - Nice-to-have features that improve experience
+
+### Effort Estimation Guidelines
+
+Use story points based on complexity:
+
+- **1-2 points** - Simple, well-understood, minimal dependencies
+- **3-5 points** - Moderate complexity, some unknowns
+- **5-8 points** - Complex, multiple components involved
+- **>8 points** - Consider splitting into smaller stories
 
 ### User Stories Document Structure
 
@@ -473,31 +568,53 @@ Assign priority to each user story:
 **Total Scenarios:** [Count]  
 **User Stories:** [Count]
 
+**Recording/Reference:** [Link to design recording, Figma, or spec if available]
+
 ---
 
 ## Table of Contents
-[List of categories with links]
+[List of layers/categories with links]
 
 ---
 
-## [Category 1]
+## Layer 1: Foundation
 
 ### US-1: [Story Title]
+[Story content following format above...]
+
+---
+
+## Layer 2: Core Features
+
+### US-2: [Story Title]
 [Story content...]
 
 ---
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios |
-|---|------------|---------|----------|-----------|
-| US-1 | Story Title | Persona | High/Med/Low | N |
+| # | User Story | Persona | Priority | Effort | Scenarios |
+|---|------------|---------|----------|--------|-----------|
+| US-1 | Story Title | Persona | High | 3 pts | X.Y, X.Z |
 ...
 
 ---
 
 ## Personas
-[Persona definitions]
+[Persona definitions with goals and context]
+
+---
+
+## Priority Guidelines
+[Explanation of priority levels]
+
+---
+
+## Notes
+- Story Grouping Rationale
+- Component Reusability
+- Integration Considerations
+- Next Steps
 ```
 
 ### Output File

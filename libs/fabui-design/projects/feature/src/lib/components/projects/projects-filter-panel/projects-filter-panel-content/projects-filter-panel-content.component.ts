@@ -4,6 +4,7 @@ import { FilterPanelConfig, FilterChangeEvent, FilterSelectAllEvent, ActiveFilte
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterState } from '../../projects-filter/projects-filter.component';
 import { ModusWcDateComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
@@ -15,7 +16,8 @@ import { ModusWcDateComponent, ModusWcCollapseComponent, ModusWcTextInputCompone
     ModusWcButtonComponent,
     ActiveFiltersBarComponent,
     FilterSectionComponent,
-    ModusWcTextInputComponent
+    ModusWcTextInputComponent,
+    ModusWcDateFormatPipe
   ],
   templateUrl: './projects-filter-panel-content.component.html',
   styleUrls: ['./projects-filter-panel-content.component.scss']
@@ -36,6 +38,12 @@ export class ProjectsFilterPanelContentComponent {
   // Date range state for Due Date filter
   readonly dueDateFrom = signal<string | null>(null);
   readonly dueDateTo = signal<string | null>(null);
+  
+  // Date picker format based on browser locale (US uses mm/dd/yyyy, others use dd/mm/yyyy)
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
+  );
   
   // Main search term
   readonly mainSearchTerm = signal<string>('');
@@ -598,16 +606,22 @@ export class ProjectsFilterPanelContentComponent {
     this.filterChange.emit(filterState);
   }
   
+  // Inject the date format pipe for converting picker format to ISO
+  private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
+  
   // Date range change handlers
-  onDueDateFromChange(event: CustomEvent): void {
-    const value = event.detail?.value || event.detail || null;
-    // Validate date - if invalid, set to null
-    if (value) {
-      const dateObj = new Date(value);
-      if (isNaN(dateObj.getTime())) {
-        this.dueDateFrom.set(null);
+  onDueDateFromChange(event: any): void {
+    // modus-wc-date inputChange event: value can be in event.target.value or event.detail
+    const value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? null;
+    
+    if (value && typeof value === 'string' && value.trim()) {
+      // Convert from picker format to ISO using the pipe
+      const isoValue = this.modusWcDateFormatPipe.transform(value, this.datePickerFormat(), 'iso8601');
+      if (isoValue) {
+        // Store as ISO format (full ISO string from pipe)
+        this.dueDateFrom.set(isoValue);
       } else {
-        this.dueDateFrom.set(value);
+        this.dueDateFrom.set(null);
       }
     } else {
       this.dueDateFrom.set(null);
@@ -615,15 +629,18 @@ export class ProjectsFilterPanelContentComponent {
     this.emitFilterChange();
   }
   
-  onDueDateToChange(event: CustomEvent): void {
-    const value = event.detail?.value || event.detail || null;
-    // Validate date - if invalid, set to null
-    if (value) {
-      const dateObj = new Date(value);
-      if (isNaN(dateObj.getTime())) {
-        this.dueDateTo.set(null);
+  onDueDateToChange(event: any): void {
+    // modus-wc-date inputChange event: value can be in event.target.value or event.detail
+    const value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? null;
+    
+    if (value && typeof value === 'string' && value.trim()) {
+      // Convert from picker format to ISO using the pipe
+      const isoValue = this.modusWcDateFormatPipe.transform(value, this.datePickerFormat(), 'iso8601');
+      if (isoValue) {
+        // Store as ISO format (full ISO string from pipe)
+        this.dueDateTo.set(isoValue);
       } else {
-        this.dueDateTo.set(value);
+        this.dueDateTo.set(null);
       }
     } else {
       this.dueDateTo.set(null);
@@ -648,6 +665,30 @@ export class ProjectsFilterPanelContentComponent {
     const toValid = toDate && !isNaN(new Date(toDate).getTime());
     
     return !!(fromValid || toValid);
+  });
+  
+  // Computed: Date range validation error
+  readonly dateRangeError = computed(() => {
+    const from = this.dueDateFrom();
+    const to = this.dueDateTo();
+    
+    // Only validate if both dates are present
+    if (!from || !to) return null;
+    
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    
+    // Check if both dates are valid
+    if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
+      return null;
+    }
+    
+    // Check if from date is after to date
+    if (fromDate > toDate) {
+      return 'From date cannot be after To date';
+    }
+    
+    return null;
   });
   
   // Computed: Visible sections based on search (including Due Date)

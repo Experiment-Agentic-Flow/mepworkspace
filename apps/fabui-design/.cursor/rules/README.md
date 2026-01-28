@@ -15,7 +15,7 @@
 | **Check before committing** | [Pre-Commit Checklist](./mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard) |
 | **Fix console.log issues** | [No Console.log](./no-console-log.mdc) |
 | **Write better commit messages** | [Commit Conventions](./commit-conventions.mdc) |
-| **Use Modusy components** | [Modusy Components](./modusy-components.mdc) |
+| **Use Modus components** | [Modus Components](./modus-components.mdc) |
 | **Implement a new feature** | [Creating a New Feature](#creating-a-new-feature) |
 
 ---
@@ -67,7 +67,7 @@
    - Testing NgRx components
    - **This is how we manage shared state**
 
-6. **[Modusy Components](./modusy-components.mdc)** ⭐ **fabui-design ONLY**
+6. **[Modus Components](./modus-components.mdc)** ⭐ **fabui-design ONLY**
    - Component naming: **ModusWc prefix + Component suffix** (ModusWcButtonComponent, ModusWcBadgeComponent, etc.)
    - HTML tags: **modus-wc- prefix** (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
    - No CUSTOM_ELEMENTS_SCHEMA required
@@ -230,7 +230,7 @@
 - [ ] **Read fabui-design Architecture** - Understand code organization (20 min)
 - [ ] **Read fabui-design Modern Patterns** - See real examples (20 min)
 - [ ] **Read NgRx State Management** - Learn state patterns (20 min)
-- [ ] **Read Modusy Components** - Learn UI library (15 min)
+- [ ] **Read Modus Components** - Learn UI library (15 min)
 - [ ] **Skim Angular Patterns** - Modern Angular practices (10 min)
 - [ ] **Skim TypeScript Standards** - Type safety rules (10 min)
 
@@ -301,7 +301,7 @@ npx nx serve fabui-design
 - [ ] Exports added to `data-access/src/index.ts`
 - [ ] Page component created (route wrapper)
 - [ ] Feature component created with `.ts`, `.html`, `.scss`, `.spec.ts`
-- [ ] Component uses Modusy components (`ModusWc*Component`)
+- [ ] Component uses Modus components (`ModusWc*Component`)
 - [ ] Component uses NgRx Facade (never inject Store)
 - [ ] Component uses signals for local state
 - [ ] Component uses `takeUntilDestroyed()` for subscriptions
@@ -321,7 +321,7 @@ npx nx serve fabui-design
 ✅ Use standalone components  
 ✅ Use modern control flow (`@if`, `@for`)  
 ✅ Use signals for local state  
-✅ Use Modusy components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`)  
+✅ Use Modus components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`)  
 ✅ Use DevExtreme for grids  
 ✅ Use NgRx Facade pattern (never inject Store)  
 ✅ Use `takeUntilDestroyed()` for subscriptions  
@@ -338,7 +338,7 @@ npx nx serve fabui-design
 ❌ Don't use `any` type  
 ❌ Don't put feature code in `apps/fabui-design/src/app/`  
 ❌ Don't use relative imports across libraries  
-❌ Don't use direct Modus imports (use Modusy from `@hcworkspace/fabui-design/ui-components`)  
+❌ Don't use direct Modus imports (use Modus components from `@hcworkspace/fabui-design/ui-components`)  
 ❌ Don't manually manage subscriptions (use `takeUntilDestroyed()`)  
 ❌ Don't create single-component routes (use page + feature pattern)  
 ❌ Don't skip barrel exports in `index.ts`  
@@ -374,7 +374,7 @@ libs/fabui-design/sandbox/                 # ALL feature code goes here
         │   └── work-packages/
         └── styles/                  # Shared SCSS
 
-libs/fabui-design/ui-components/     # Modusy UI components
+libs/fabui-design/ui-components/     # Modus UI components
 libs/fabui-design/shared/feature/   # Shared feature components
 ```
 
@@ -423,10 +423,10 @@ export class MyComponent {
 
 ---
 
-## 🎨 Modusy Component Pattern
+## 🎨 Modus Component Pattern
 
 ```typescript
-// ✅ CORRECT: fabui-design uses Modusy components
+// ✅ CORRECT: fabui-design uses Modus components
 import { 
   ModusWcButtonComponent, 
   ModusWcBadgeComponent
@@ -503,7 +503,7 @@ describe('MyComponent', () => {
 | Forget barrel exports | Always export in `index.ts` |
 | Single component for routes | Use page + feature components |
 | Manual subscription cleanup | Use `takeUntilDestroyed()` |
-| Use direct Modus imports | Use Modusy (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`) |
+| Use direct Modus imports | Use Modus components (`ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`) |
 | Skip unit tests | Write tests (80%+ coverage) |
 
 ---
@@ -531,7 +531,7 @@ describe('MyComponent', () => {
 1. **Read Corsa PRD first** - Understand what you're building
 2. **Follow fabui-design Architecture** - Code organization is critical
 3. **Use the Facade pattern** - Never inject Store directly
-4. **Use Modusy components** - fabui-design uses `ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`
+4. **Use Modus components** - fabui-design uses `ModusWc*Component` from `@hcworkspace/fabui-design/ui-components`
 5. **Use DevExtreme for grids** - Advanced grid functionality
 6. **Use signals** - Modern reactive state management
 7. **Use `takeUntilDestroyed()`** - Automatic subscription cleanup

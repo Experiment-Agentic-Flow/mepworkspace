@@ -1,0 +1,145 @@
+---
+description: Modus 2.0 UI Components for fabui-design (re-exported from @trimble-oss/moduswebcomponents-angular)
+alwaysApply: false
+---
+# Modus 2.0 UI Components (fabui-design)
+
+> **Current State:** fabui-design uses **Modus 2.0** components from `@trimble-oss/moduswebcomponents-angular`, re-exported through `@hcworkspace/fabui-design/ui-components` for convenience and backward compatibility.
+
+## 🎯 Quick Reference
+
+### Import Path
+```typescript
+import { ModusWcButton, ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
+
+// OR with backward-compatible aliases (both work)
+import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+```
+
+**Key Points:**
+- ✅ Components come from official `@trimble-oss/moduswebcomponents-angular` package
+- ✅ Both `ModusWcButton` and `ModusWcButtonComponent` naming conventions work
+- ✅ No `CUSTOM_ELEMENTS_SCHEMA` required
+- ✅ Full TypeScript support and IntelliSense
+- ✅ No jQuery dependency
+
+---
+
+## 📦 Available Components
+
+All components are re-exported from `@trimble-oss/moduswebcomponents-angular`:
+
+### Form Components
+- `ModusWcButton` / `ModusWcButtonComponent`
+- `ModusWcTextInput` / `ModusWcTextInputComponent`
+- `ModusWcTextarea` / `ModusWcTextareaComponent`
+- `ModusWcSelect` / `ModusWcSelectComponent`
+- `ModusWcCheckbox` / `ModusWcCheckboxComponent`
+- `ModusWcRadio` / `ModusWcRadioComponent`
+- `ModusWcSwitch` / `ModusWcSwitchComponent`
+- `ModusWcNumberInput` / `ModusWcNumberInputComponent`
+- `ModusWcDate` / `ModusWcDateComponent`
+
+### Display Components
+- `ModusWcBadge` / `ModusWcBadgeComponent`
+- `ModusWcChip` / `ModusWcChipComponent`
+- `ModusWcIcon` / `ModusWcIconComponent`
+- `ModusWcProgress` / `ModusWcProgressComponent`
+- `ModusWcLoader` / `ModusWcLoaderComponent`
+- `ModusWcSkeleton` / `ModusWcSkeletonComponent`
+- `ModusWcAlert` / `ModusWcAlertComponent`
+
+### Layout Components
+- `ModusWcTabs` / `ModusWcTabsComponent`
+- `ModusWcAccordion` / `ModusWcAccordionComponent`
+- `ModusWcCollapse` / `ModusWcCollapseComponent`
+- `ModusWcModal` / `ModusWcModalComponent`
+- `ModusWcTooltip` / `ModusWcTooltipComponent`
+
+### Custom Components (No Modus 2.0 equivalent)
+These are custom implementations in `@hcworkspace/fabui-design/shared/feature`:
+- `ModusWcSidePanelComponent`
+- `ModusWcFloatingToolbarComponent`
+- `ModusWcDockedPanelContainerComponent`
+
+---
+
+## 🚀 Basic Usage
+
+```typescript
+import { Component } from '@angular/core';
+import { ModusWcButton, ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  selector: 'fabui-example',
+  standalone: true,
+  imports: [ModusWcButton, ModusWcBadge],
+  template: `
+    <modus-wc-button color="primary" (buttonClick)="onClick()">
+      Click Me
+    </modus-wc-button>
+    
+    <modus-wc-badge color="success">Active</modus-wc-badge>
+  `
+})
+export class ExampleComponent {
+  onClick() {
+    // Handle click
+  }
+}
+```
+
+---
+
+## 🎨 Variant-First Approach
+
+> **Before writing custom CSS, check if a variant solves your need.**
+
+### Quick Variant Reference
+
+| Component | color | variant | size |
+|-----------|-------|---------|------|
+| Button | primary, secondary, tertiary, warning, danger | filled, outlined, borderless | xs, sm, md, lg |
+| Badge | primary, secondary, tertiary, success, warning, danger | filled, text, counter | sm, md, lg |
+| Alert | - | info, success, warning, error | - |
+
+```html
+<!-- Use attributes instead of custom CSS -->
+<modus-wc-button color="primary" variant="outlined" size="sm">
+  Small Outlined Button
+</modus-wc-button>
+```
+
+---
+
+## 📊 DevExtreme for Grids
+
+For data grids and tables, use **DevExtreme** components:
+
+```typescript
+import { DxDataGridModule } from 'devextreme-angular';
+
+@Component({
+  imports: [DxDataGridModule]
+})
+```
+
+---
+
+## 📚 Resources
+
+- **Modus Web Components Docs**: https://modus-web-components.trimble.com/
+- **Modus Storybook**: https://modus-web-components.trimble.com/?path=/docs
+- **DevExtreme Docs**: https://js.devexpress.com/Documentation/
+
+---
+
+## ✅ Quick Checklist
+
+- [ ] Import components from `@hcworkspace/fabui-design/ui-components`
+- [ ] Add imports to `@Component.imports` array
+- [ ] Do NOT add `CUSTOM_ELEMENTS_SCHEMA`
+- [ ] Use Modus event names (`buttonClick`, `valueChange`, etc.)
+- [ ] Use correct HTML tags (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
+- [ ] Provide accessibility attributes (`ariaLabel`, etc.)
+- [ ] For grids, use DevExtreme components

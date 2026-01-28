@@ -533,7 +533,13 @@ export class BomGridComponent implements OnInit, OnDestroy {
   
   // Event handlers
   onSearchChange(event: any): void {
-    const value = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
+    // Handle both direct string value and event object
+    let value: string;
+    if (typeof event === 'string') {
+      value = event;
+    } else {
+      value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail?.value ?? event?.detail ?? '';
+    }
     this.searchTerm.set(value);
     // State change will be emitted via effect in ngOnInit
   }

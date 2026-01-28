@@ -14,7 +14,8 @@ import {
   FilterChangeEvent,
   FilterSelectAllEvent,
   RangeFilterChangeEvent,
-  BatchFilterApplyEvent
+  BatchFilterApplyEvent,
+  FilterValidationError
 } from './filter-panel.models';
 
 /**
@@ -89,6 +90,14 @@ export class FilterPanelComponent {
   readonly pendingFilterChanges = signal<FilterChangeEvent[]>([]);
   readonly pendingSelectAllChanges = signal<FilterSelectAllEvent[]>([]);
   readonly pendingRangeChanges = signal<RangeFilterChangeEvent[]>([]);
+  
+  // Validation errors from range sections
+  readonly rangeValidationErrors = signal<Map<string, FilterValidationError>>(new Map());
+  
+  // Computed: Check if there are any validation errors
+  readonly hasValidationErrors = computed(() => {
+    return this.rangeValidationErrors().size > 0;
+  });
   
   // Computed: Current filter state from config
   readonly currentConfig = computed(() => this.config());
@@ -388,6 +397,21 @@ export class FilterPanelComponent {
   
   onSectionClearRange(sectionId: string): void {
     this.onSectionRangeChange(sectionId, null, null);
+  }
+  
+  // Handle validation state changes from range sections
+  onRangeValidationChange(sectionId: string, isValid: boolean, error: string | null): void {
+    const current = new Map(this.rangeValidationErrors());
+    
+    if (isValid) {
+      // Remove error for this section if it was previously invalid
+      current.delete(sectionId);
+    } else if (error) {
+      // Add/update error for this section
+      current.set(sectionId, { sectionId, message: error });
+    }
+    
+    this.rangeValidationErrors.set(current);
   }
   
   // Apply pending filters in batch mode

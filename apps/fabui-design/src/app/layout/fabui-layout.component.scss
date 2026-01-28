@@ -22,6 +22,16 @@ modus-wc-navbar {
   z-index: 1002; // Above side navigation
 }
 
+// Hide the navbar's main-menu dropdown (pierce shadow DOM)
+// We use side navigation instead of navbar dropdown
+::ng-deep modus-wc-navbar {
+  .main-menu {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
 // ===== Layout Container (Side Nav + Main Content) =====
 .layout-container {
   display: flex;
@@ -30,35 +40,43 @@ modus-wc-navbar {
   position: relative;
 }
 
-// ===== Side Navigation - Desktop/Tablet Push Layout =====
+// ===== Side Navigation - Push Layout =====
+// Use position: relative for flex-based push layout (not overlay)
 modus-wc-side-navigation {
-  // Make side nav participate in flex layout (push content, not overlay)
-  // Override the component's default absolute positioning
   position: relative !important;
   display: block;
   flex-shrink: 0;
   height: 100%;
+  z-index: 999;
   
-  // Smooth width transition for desktop/tablet
+  // Collapsed width
+  width: 4rem;
+  
+  // Smooth width transition
   transition: width 0.2s ease-out;
   
-  // Collapsed state (default)
-  width: 4rem; // 64px standard Modus collapsed width
-  
-  // Expanded state - use class selector for reliability with Angular
+  // Expanded state
   &.is-expanded {
     width: 256px;
   }
   
-  // Fix menu item text wrapping and jumping
+  // Ensure menu and items are clickable
+  modus-wc-menu {
+    pointer-events: auto !important;
+  }
+  
+  // Fix menu item text wrapping and ensure clickable
   modus-wc-menu-item {
     white-space: nowrap;
     overflow: hidden;
+    pointer-events: auto !important;
+    cursor: pointer;
   }
   
-  // Reduce icon sizes in side nav
+  // Reduce icon sizes and ensure clicks pass through to parent
   modus-wc-icon {
     font-size: 20px !important;
+    pointer-events: none;
   }
 }
 
@@ -87,20 +105,25 @@ modus-wc-side-navigation.is-mobile {
   }
 }
 
-// Main content takes full width on mobile
+// Mobile: main content takes full width (sidenav is fixed overlay)
 @media (max-width: 768px) {
   .main-content {
     width: 100%;
+    margin-left: 0 !important; // Override component's margin on mobile
   }
 }
 
 // ===== Main Content =====
+// Flex layout handles push - sidenav width changes push content automatically
 .main-content {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: var(--modus-wc-color-base-page, #f9fafb);
   position: relative;
+  
+  // Reset any margin the component might try to set
+  margin-left: 0 !important;
   
   // Fix for scroll bounce on iOS/Mac
   -webkit-overflow-scrolling: touch;

@@ -198,3 +198,29 @@ export interface BatchFilterApplyEvent {
   /** All range filter change events that were pending */
   rangeChanges?: RangeFilterChangeEvent[];
 }
+
+// ============================================================================
+// Validation
+// ============================================================================
+
+/**
+ * Represents a validation error for a filter section
+ */
+export interface FilterValidationError {
+  /** Section ID that has the validation error */
+  sectionId: string;
+  /** Error message to display */
+  message: string;
+}
+
+/**
+ * Event emitted when validation state changes for a range section
+ */
+export interface RangeValidationChangeEvent {
+  /** Section ID */
+  sectionId: string;
+  /** Whether the range values are valid */
+  isValid: boolean;
+  /** Error message if invalid, null if valid */
+  error: string | null;
+}

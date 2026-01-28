@@ -157,6 +157,34 @@
   line-height: 1.4;
 }
 
+// Validation error styling
+.validation-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.validation-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  background-color: var(--modus-wc-color-danger, #da212c);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.validation-error-text {
+  flex: 1;
+}
 
 // Dark mode support for content
 :host-context([data-theme='modus-modern-dark']) {
