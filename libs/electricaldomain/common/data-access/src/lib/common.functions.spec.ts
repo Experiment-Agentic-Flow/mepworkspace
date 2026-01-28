@@ -7,6 +7,10 @@ import localeDe from '@angular/common/locales/de';
 import localeEN from '@angular/common/locales/en-GB';
 import localeNl from '@angular/common/locales/nl';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/model', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
 function withLocale<T>(locale: string, testFn: () => T): T {
     const originalToLocaleString = Number.prototype.toLocaleString;
     Number.prototype.toLocaleString = function() {

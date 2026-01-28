@@ -12,7 +12,7 @@ jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account
     GainsightAccount: jest.fn().mockImplementation(() => ({}))
 }));
 
-jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+jest.mock('libs/electricaldomain/common/data-access/src/lib/common.models', () => ({
     ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
 }));
 

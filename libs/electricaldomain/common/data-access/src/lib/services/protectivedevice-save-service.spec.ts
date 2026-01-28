@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ProtectivedeviceSaveService } from './protectivedevice-save-service';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/model', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('ProtectivedeviceSaveService', () => {
     let service: ProtectivedeviceSaveService;
 

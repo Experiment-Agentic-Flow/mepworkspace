@@ -11,8 +11,3 @@ export class GainsightUser {
   isElectricalUser: boolean = true; // The field is not dependent on the industry anymore, might be retired/refactored in the future
   isMechanicalUser: boolean = true; // The field is not dependent on the industry anymore, might be retired/refactored in the future
 }
-
-export class ElectricalDomainGainSightUser extends GainsightUser {
-  clientAppName: string;
-  clientAppVersion: string;
-}

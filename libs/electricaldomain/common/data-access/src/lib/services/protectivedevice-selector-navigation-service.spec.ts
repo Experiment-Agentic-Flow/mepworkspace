@@ -2,6 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { DeviceCombination, DeviceCombinationOptions, OcpdOptions, ProtectiveDevice } from '../common.models';
 import { ProtectivedeviceSelectorNavigationService } from './protectivedevice-selector-navigation-service';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/model', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('ProtectivedeviceSelectorNavigationService', () => {
   let service: ProtectivedeviceSelectorNavigationService;
 
