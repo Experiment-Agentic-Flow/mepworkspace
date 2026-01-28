@@ -1,5 +1,5 @@
 export class GainsightAccount {
-  id!: string;
-  name!: string;
-  Program!: string;
+  id: string;
+  name: string;
+  Program: string;
 }
