@@ -10,13 +10,13 @@ import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import {
-  DomainType,
-  IFabItem,
   AssemblyCreateRequest,
   AssemblyPreview,
   AssemblyStatusType,
   AssemblySuggestion,
   AssemblyUpdateRequest,
+  DomainType,
+  IFabItem,
 } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
@@ -98,59 +98,35 @@ export class AssemblyFacade {
     this.activeAssembly$ = this.store.pipe(select(assemblyQuery.selectActiveAssembly));
     this.assemblyCount$ = this.store.pipe(select(assemblyQuery.selectAssemblyCount));
 
-    this.selectedElementIds$ = this.store.pipe(
-      select(assemblyQuery.selectSelectedElementIds)
-    );
-    this.hasSelectedElements$ = this.store.pipe(
-      select(assemblyQuery.selectHasSelectedElements)
-    );
-    this.selectedElementCount$ = this.store.pipe(
-      select(assemblyQuery.selectSelectedElementCount)
-    );
+    this.selectedElementIds$ = this.store.pipe(select(assemblyQuery.selectSelectedElementIds));
+    this.hasSelectedElements$ = this.store.pipe(select(assemblyQuery.selectHasSelectedElements));
+    this.selectedElementCount$ = this.store.pipe(select(assemblyQuery.selectSelectedElementCount));
 
     this.currentPreview$ = this.store.pipe(select(assemblyQuery.selectCurrentPreview));
     this.previewLoading$ = this.store.pipe(select(assemblyQuery.selectPreviewLoading));
 
     this.suggestions$ = this.store.pipe(select(assemblyQuery.selectSuggestions));
-    this.suggestionsLoading$ = this.store.pipe(
-      select(assemblyQuery.selectSuggestionsLoading)
-    );
+    this.suggestionsLoading$ = this.store.pipe(select(assemblyQuery.selectSuggestionsLoading));
 
     this.viewMode$ = this.store.pipe(select(assemblyQuery.selectViewMode));
     this.panelType$ = this.store.pipe(select(assemblyQuery.selectPanelType));
-    this.pendingAssemblyName$ = this.store.pipe(
-      select(assemblyQuery.selectPendingAssemblyName)
-    );
+    this.pendingAssemblyName$ = this.store.pipe(select(assemblyQuery.selectPendingAssemblyName));
 
-    this.highlightedAssemblyId$ = this.store.pipe(
-      select(assemblyQuery.selectHighlightedAssemblyId)
-    );
+    this.highlightedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectHighlightedAssemblyId));
     this.highlightColor$ = this.store.pipe(select(assemblyQuery.selectHighlightColor));
-    this.isolatedAssemblyId$ = this.store.pipe(
-      select(assemblyQuery.selectIsolatedAssemblyId)
-    );
+    this.isolatedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectIsolatedAssemblyId));
 
     this.loading$ = this.store.pipe(select(assemblyQuery.selectLoading));
     this.error$ = this.store.pipe(select(assemblyQuery.selectError));
 
     this.canCreateAssembly$ = this.store.pipe(select(assemblyQuery.selectCanCreateAssembly));
-    this.assemblyStatusCounts$ = this.store.pipe(
-      select(assemblyQuery.selectAssemblyStatusCounts)
-    );
-    this.usedAssemblyColors$ = this.store.pipe(
-      select(assemblyQuery.selectUsedAssemblyColors)
-    );
+    this.assemblyStatusCounts$ = this.store.pipe(select(assemblyQuery.selectAssemblyStatusCounts));
+    this.usedAssemblyColors$ = this.store.pipe(select(assemblyQuery.selectUsedAssemblyColors));
 
     // Action streams
-    this.createAssemblySuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.createAssemblySuccess)
-    );
-    this.createAssemblyFailure$ = this.actions$.pipe(
-      ofType(AssemblyActions.createAssemblyFailure)
-    );
-    this.deleteAssemblySuccess$ = this.actions$.pipe(
-      ofType(AssemblyActions.deleteAssemblySuccess)
-    );
+    this.createAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblySuccess));
+    this.createAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblyFailure));
+    this.deleteAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.deleteAssemblySuccess));
   }
 
   // ============================================
@@ -187,14 +163,8 @@ export class AssemblyFacade {
   // PREVIEW
   // ============================================
 
-  public generateAssemblyPreview(
-    elementIds: string[],
-    modelId: string,
-    domain: DomainType
-  ): void {
-    this.store.dispatch(
-      AssemblyActions.generateAssemblyPreview({ elementIds, modelId, domain })
-    );
+  public generateAssemblyPreview(elementIds: string[], modelId: string, domain: DomainType): void {
+    this.store.dispatch(AssemblyActions.generateAssemblyPreview({ elementIds, modelId, domain }));
   }
 
   public clearAssemblyPreview(): void {
@@ -278,9 +248,7 @@ export class AssemblyFacade {
   // ============================================
 
   public assignAssemblyToWorkPackage(assemblyId: string, workPackageId: string): void {
-    this.store.dispatch(
-      AssemblyActions.assignAssemblyToWorkPackage({ assemblyId, workPackageId })
-    );
+    this.store.dispatch(AssemblyActions.assignAssemblyToWorkPackage({ assemblyId, workPackageId }));
   }
 
   public removeAssemblyFromWorkPackage(assemblyId: string): void {
@@ -370,4 +338,3 @@ export class AssemblyFacade {
     this.setEditingMode(false);
   }
 }
-

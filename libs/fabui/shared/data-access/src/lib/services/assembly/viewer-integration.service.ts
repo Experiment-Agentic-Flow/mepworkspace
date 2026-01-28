@@ -58,9 +58,9 @@ export class ViewerIntegrationService {
       viewer: !!viewer,
       viewerType: viewer?.constructor?.name || 'unknown',
       modelId,
-      hasGetModels: typeof viewer?.getModels === 'function'
+      hasGetModels: typeof viewer?.getModels === 'function',
     });
-    
+
     this.viewerInstance.set(viewer);
     this.currentModelId.set(modelId);
 
@@ -101,7 +101,7 @@ export class ViewerIntegrationService {
   private handleSelectionChange(event: any): void {
     try {
       const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
-      
+
       // Update the assembly facade with selected element IDs
       this.assemblyFacade.setSelectedElements(selectedIds);
 
@@ -155,7 +155,7 @@ export class ViewerIntegrationService {
 
       // Query viewer for element properties
       const properties = await this.queryElementProperties(viewer, elementId);
-      
+
       const elementInfo: ViewerElementInfo = {
         id: elementId,
         externalId: (properties?.externalId as string) || elementId,
@@ -180,25 +180,20 @@ export class ViewerIntegrationService {
    * Get multiple elements info
    */
   async getElementsInfo(elementIds: string[]): Promise<ViewerElementInfo[]> {
-    const results = await Promise.all(
-      elementIds.map((id) => this.getElementInfo(id))
-    );
+    const results = await Promise.all(elementIds.map((id) => this.getElementInfo(id)));
     return results.filter((r): r is ViewerElementInfo => r !== null);
   }
 
   /**
    * Query element properties from viewer
    */
-  private async queryElementProperties(
-    viewer: any,
-    elementId: string
-  ): Promise<Record<string, unknown> | null> {
+  private async queryElementProperties(viewer: any, elementId: string): Promise<Record<string, unknown> | null> {
     try {
       // Try to get properties from viewer API
       if (viewer.getObjectProperties) {
         return await viewer.getObjectProperties(elementId);
       }
-      
+
       if (viewer.getProperties) {
         return await viewer.getProperties(elementId);
       }
@@ -240,11 +235,7 @@ export class ViewerIntegrationService {
     const ifcType = (properties.ifcType as string)?.toLowerCase() || '';
 
     // Check for pipe/piping
-    if (
-      category.includes('pipe') ||
-      ifcType.includes('pipe') ||
-      category.includes('plumbing')
-    ) {
+    if (category.includes('pipe') || ifcType.includes('pipe') || category.includes('plumbing')) {
       return DomainType.Pipe;
     }
 
@@ -281,14 +272,14 @@ export class ViewerIntegrationService {
    */
   async highlightElements(elementIds: string[], color?: string): Promise<void> {
     const viewer = this.viewerInstance();
-    
+
     console.log('🔍 [ViewerIntegration] highlightElements called:', {
       elementIds,
       color,
       hasViewer: !!viewer,
-      viewerType: viewer?.constructor?.name || 'none'
+      viewerType: viewer?.constructor?.name || 'none',
     });
-    
+
     if (!viewer) {
       console.warn('⚠️ [ViewerIntegration] No viewer instance - cannot highlight');
       return;
@@ -296,29 +287,29 @@ export class ViewerIntegrationService {
 
     try {
       const highlightColor = color || '#ffaa00'; // Default highlight color
-      
+
       // Get all models in the viewer
       const models = viewer.getModels();
       console.log(`📦 Found ${models.length} models in viewer`);
-      
+
       if (!models || models.length === 0) {
         console.warn('⚠️ No models loaded in viewer');
         return;
       }
-      
+
       // For each model, try to find and highlight the entities
       for (const model of models) {
         if (!model || !model.root) {
           console.warn('⚠️ Model or model.root is undefined');
           continue;
         }
-        
+
         console.log(`🔍 Searching model for entities matching: ${elementIds.join(', ')}`);
-        
+
         // TODO: This is where we need to traverse the model's scene graph
         // and find entities by their IDs (elementIds are like "revit-805")
         // Then change their materials to create a highlight effect.
-        // 
+        //
         // This requires understanding the web3d model structure.
         // For now, we'll log that we need to implement this.
         console.warn('⚠️ Manual highlighting not yet implemented');
@@ -517,13 +508,13 @@ export class ViewerIntegrationService {
       // Method 2: Query property sets with filter
       if ((!propertySets || propertySets.length === 0) && viewer.queryPropertySets) {
         try {
-          propertySets = await viewer.queryPropertySets({ 
+          propertySets = await viewer.queryPropertySets({
             modelId,
             // Filter for assembly-related property sets
             filter: (pset: any) => {
               const name = (pset.name || pset.setName || '').toLowerCase();
               return name.includes('assembly') || name.includes('spool') || name.includes('fab');
-            }
+            },
           });
           console.log(`📦 queryPropertySets returned ${propertySets?.length || 0} property sets`);
         } catch (e) {
@@ -540,7 +531,9 @@ export class ViewerIntegrationService {
               const name = (pset.name || pset.setName || '').toLowerCase();
               return name.includes('assembly') || name.includes('spool') || name.includes('fab');
             });
-            console.log(`📦 Filtered ${propertySets.length} assembly property sets from ${allPropertySets.length} total`);
+            console.log(
+              `📦 Filtered ${propertySets.length} assembly property sets from ${allPropertySets.length} total`
+            );
           }
         } catch (e) {
           console.log('📦 queryPropertySets (all) failed:', e);
@@ -560,7 +553,8 @@ export class ViewerIntegrationService {
           if (objects && Array.isArray(objects)) {
             // Collect property sets from objects
             const psetMap = new Map<string, any>();
-            for (const obj of objects.slice(0, 100)) { // Limit to first 100 objects for performance
+            for (const obj of objects.slice(0, 100)) {
+              // Limit to first 100 objects for performance
               if (obj.propertySets && Array.isArray(obj.propertySets)) {
                 for (const pset of obj.propertySets) {
                   const name = (pset.name || pset.setName || '').toLowerCase();
@@ -610,25 +604,27 @@ export class ViewerIntegrationService {
       'Assembly',
       'Spool',
       'FAB_AssemblyData',
-      'FabricationAssembly'
+      'FabricationAssembly',
     ];
 
     // Filter for assembly-related property sets
     const assemblyPropertySets = propertySets.filter((ps: any) => {
       const name = (ps.name || ps.setName || ps.propertySetName || '').trim();
       if (!name) return false;
-      
+
       // Check exact matches first
-      if (ASSEMBLY_PSET_NAMES.some(n => name === n || name === `${n}_${modelId}`)) {
+      if (ASSEMBLY_PSET_NAMES.some((n) => name === n || name === `${n}_${modelId}`)) {
         return true;
       }
-      
+
       // Check case-insensitive partial matches
       const lowerName = name.toLowerCase();
-      return lowerName.includes('assembly') || 
-             lowerName.includes('spool') || 
-             lowerName.includes('fab_') ||
-             (lowerName.startsWith('fab') && lowerName.includes('assembly'));
+      return (
+        lowerName.includes('assembly') ||
+        lowerName.includes('spool') ||
+        lowerName.includes('fab_') ||
+        (lowerName.startsWith('fab') && lowerName.includes('assembly'))
+      );
     });
 
     console.log(`📦 Found ${assemblyPropertySets.length} assembly property sets out of ${propertySets.length} total`);
@@ -641,67 +637,53 @@ export class ViewerIntegrationService {
         // - data: alternative property location
         // - values: array of property values
         const properties = pset.properties || pset.data || pset.values || {};
-        
+
         // Extract assembly ID (C2F uses various field names)
-        const assemblyId = properties.assemblyId || 
-                          properties.id || 
-                          properties.spoolId ||
-                          properties.guid ||
-                          pset.id ||
-                          `assembly-${Date.now()}-${Math.random()}`;
+        const assemblyId =
+          properties.assemblyId ||
+          properties.id ||
+          properties.spoolId ||
+          properties.guid ||
+          pset.id ||
+          `assembly-${Date.now()}-${Math.random()}`;
 
         // Extract name
-        const name = properties.name || 
-                    properties.assemblyName || 
-                    properties.spoolName ||
-                    properties.displayName ||
-                    `Assembly ${assemblyId.substring(0, 8)}`;
+        const name =
+          properties.name ||
+          properties.assemblyName ||
+          properties.spoolName ||
+          properties.displayName ||
+          `Assembly ${assemblyId.substring(0, 8)}`;
 
         // Extract element IDs (C2F stores as comma-separated string or array)
         const elementIds = this.parseElementIds(
-          properties.elementIds || 
-          properties.elements || 
-          properties.elementList ||
-          properties.objectIds ||
-          []
+          properties.elementIds || properties.elements || properties.elementList || properties.objectIds || []
         );
 
         // Extract domain/type
         const domain = this.inferDomain(properties);
 
         // Extract color (C2F uses hex colors)
-        const color = properties.color || 
-                     properties.assemblyColor || 
-                     properties.spoolColor ||
-                     this.getDefaultColorForDomain(domain);
+        const color =
+          properties.color ||
+          properties.assemblyColor ||
+          properties.spoolColor ||
+          this.getDefaultColorForDomain(domain);
 
         // Extract status (C2F status values)
-        const status = properties.status || 
-                      properties.assemblyStatus || 
-                      properties.spoolStatus ||
-                      'None';
+        const status = properties.status || properties.assemblyStatus || properties.spoolStatus || 'None';
 
         // Extract ready flag
-        const ready = properties.ready !== undefined 
-          ? Boolean(properties.ready) 
-          : (status !== 'None' && status !== 'Draft');
+        const ready =
+          properties.ready !== undefined ? Boolean(properties.ready) : status !== 'None' && status !== 'Draft';
 
         // Extract work package ID
-        const workPackageId = properties.workPackageId || 
-                              properties.workPackage || 
-                              properties.wpId ||
-                              undefined;
+        const workPackageId = properties.workPackageId || properties.workPackage || properties.wpId || undefined;
 
         // Extract metadata
-        const createdBy = properties.createdBy || 
-                         properties.createdByUser || 
-                         properties.author ||
-                         undefined;
+        const createdBy = properties.createdBy || properties.createdByUser || properties.author || undefined;
 
-        const createdDate = properties.createdDate || 
-                           properties.createdAt || 
-                           properties.dateCreated ||
-                           undefined;
+        const createdDate = properties.createdDate || properties.createdAt || properties.dateCreated || undefined;
 
         const assembly: IFabItem = {
           fabItemType: 'assembly',
@@ -752,10 +734,12 @@ export class ViewerIntegrationService {
    */
   private parseElementIds(elements: any): string[] {
     if (Array.isArray(elements)) {
-      return elements.map((el: any) => {
-        if (typeof el === 'string') return el;
-        return el.id || el.elementId || el.externalId || el.guid || String(el);
-      }).filter(Boolean);
+      return elements
+        .map((el: any) => {
+          if (typeof el === 'string') return el;
+          return el.id || el.elementId || el.externalId || el.guid || String(el);
+        })
+        .filter(Boolean);
     }
     if (typeof elements === 'string') {
       // Might be comma-separated, semicolon-separated, or JSON
@@ -770,7 +754,10 @@ export class ViewerIntegrationService {
         const separators = [',', ';', '|'];
         for (const sep of separators) {
           if (elements.includes(sep)) {
-            return elements.split(sep).map((s: string) => s.trim()).filter(Boolean);
+            return elements
+              .split(sep)
+              .map((s: string) => s.trim())
+              .filter(Boolean);
           }
         }
         return elements.trim() ? [elements.trim()] : [];
@@ -822,10 +809,12 @@ export class ViewerIntegrationService {
           if (allPropertySets && Array.isArray(allPropertySets)) {
             propertySets = allPropertySets.filter((pset: any) => {
               const name = (pset.name || pset.setName || '').toLowerCase();
-              return name.includes('workpackage') || 
-                     name.includes('work_package') || 
-                     name.includes('wp') ||
-                     (name.includes('fab') && name.includes('work'));
+              return (
+                name.includes('workpackage') ||
+                name.includes('work_package') ||
+                name.includes('wp') ||
+                (name.includes('fab') && name.includes('work'))
+              );
             });
           }
         } catch (e) {
@@ -855,30 +844,27 @@ export class ViewerIntegrationService {
     }
 
     // C2F work package property set naming conventions
-    const WP_PSET_NAMES = [
-      'FAB_WorkPackage',
-      'FAB_WP',
-      'WorkPackage',
-      'Work_Package',
-      'WP'
-    ];
+    const WP_PSET_NAMES = ['FAB_WorkPackage', 'FAB_WP', 'WorkPackage', 'Work_Package', 'WP'];
 
     // Filter for work package property sets
     const wpPropertySets = propertySets.filter((ps: any) => {
       const name = (ps.name || ps.setName || ps.propertySetName || '').trim();
       if (!name) return false;
-      
+
       // Check exact matches
-      if (WP_PSET_NAMES.some(n => name === n || name === `${n}_${modelId}`)) {
+      if (WP_PSET_NAMES.some((n) => name === n || name === `${n}_${modelId}`)) {
         return true;
       }
-      
+
       // Check case-insensitive partial matches
       const lowerName = name.toLowerCase();
-      return lowerName.includes('workpackage') || 
-             lowerName.includes('work_package') || 
-             (lowerName.includes('fab') && lowerName.includes('work')) ||
-             (lowerName === 'wp' || lowerName.startsWith('wp_'));
+      return (
+        lowerName.includes('workpackage') ||
+        lowerName.includes('work_package') ||
+        (lowerName.includes('fab') && lowerName.includes('work')) ||
+        lowerName === 'wp' ||
+        lowerName.startsWith('wp_')
+      );
     });
 
     console.log(`📦 Found ${wpPropertySets.length} work package property sets out of ${propertySets.length} total`);
@@ -887,41 +873,34 @@ export class ViewerIntegrationService {
     for (const pset of wpPropertySets) {
       try {
         const properties = pset.properties || pset.data || pset.values || {};
-        
+
         // Extract work package ID
-        const wpId = properties.workPackageId || 
-                    properties.id || 
-                    properties.wpId ||
-                    properties.guid ||
-                    pset.id ||
-                    `wp-${Date.now()}-${Math.random()}`;
+        const wpId =
+          properties.workPackageId ||
+          properties.id ||
+          properties.wpId ||
+          properties.guid ||
+          pset.id ||
+          `wp-${Date.now()}-${Math.random()}`;
 
         // Extract name
-        const name = properties.name || 
-                    properties.workPackageName || 
-                    properties.wpName ||
-                    properties.displayName ||
-                    `Work Package ${wpId.substring(0, 8)}`;
+        const name =
+          properties.name ||
+          properties.workPackageName ||
+          properties.wpName ||
+          properties.displayName ||
+          `Work Package ${wpId.substring(0, 8)}`;
 
         // Extract description
-        const description = properties.description || 
-                           properties.desc ||
-                           properties.notes ||
-                           undefined;
+        const description = properties.description || properties.desc || properties.notes || undefined;
 
         // Extract status
-        const status = properties.status || 
-                      properties.wpStatus ||
-                      'Active';
+        const status = properties.status || properties.wpStatus || 'Active';
 
         // Extract metadata
-        const createdBy = properties.createdBy || 
-                         properties.createdByUser || 
-                         undefined;
+        const createdBy = properties.createdBy || properties.createdByUser || undefined;
 
-        const createdDate = properties.createdDate || 
-                           properties.createdAt || 
-                           undefined;
+        const createdDate = properties.createdDate || properties.createdAt || undefined;
 
         const workPackage: IFabItem = {
           fabItemType: 'wp',
@@ -950,4 +929,3 @@ export class ViewerIntegrationService {
     return workPackages;
   }
 }
-

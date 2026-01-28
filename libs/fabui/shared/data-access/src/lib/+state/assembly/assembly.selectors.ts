@@ -6,8 +6,8 @@
 
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FabItemHelper } from '../../models/assembly-helpers.model';
-import { DomainType, IFabItem, AssemblyStatusType } from '../../models/assembly.model';
-import { AssemblyState, ASSEMBLY_FEATURE_KEY } from './assembly.reducer';
+import { AssemblyStatusType, DomainType, IFabItem } from '../../models/assembly.model';
+import { ASSEMBLY_FEATURE_KEY, AssemblyState } from './assembly.reducer';
 
 // ============================================
 // FEATURE SELECTOR
@@ -19,109 +19,51 @@ export const selectAssemblyState = createFeatureSelector<AssemblyState>(ASSEMBLY
 // BASIC SELECTORS
 // ============================================
 
-export const selectModelItems = createSelector(
-  selectAssemblyState,
-  (state) => state.modelItems
-);
+export const selectModelItems = createSelector(selectAssemblyState, (state) => state.modelItems);
 
-export const selectAssemblyMap = createSelector(
-  selectAssemblyState,
-  (state) => state.assemblyMap
-);
+export const selectAssemblyMap = createSelector(selectAssemblyState, (state) => state.assemblyMap);
 
-export const selectSelectedElementIds = createSelector(
-  selectAssemblyState,
-  (state) => state.selectedElementIds
-);
+export const selectSelectedElementIds = createSelector(selectAssemblyState, (state) => state.selectedElementIds);
 
-export const selectActiveAssemblyId = createSelector(
-  selectAssemblyState,
-  (state) => state.activeAssemblyId
-);
+export const selectActiveAssemblyId = createSelector(selectAssemblyState, (state) => state.activeAssemblyId);
 
-export const selectCurrentPreview = createSelector(
-  selectAssemblyState,
-  (state) => state.currentPreview
-);
+export const selectCurrentPreview = createSelector(selectAssemblyState, (state) => state.currentPreview);
 
-export const selectSuggestions = createSelector(
-  selectAssemblyState,
-  (state) => state.suggestions
-);
+export const selectSuggestions = createSelector(selectAssemblyState, (state) => state.suggestions);
 
-export const selectViewMode = createSelector(
-  selectAssemblyState,
-  (state) => state.viewMode
-);
+export const selectViewMode = createSelector(selectAssemblyState, (state) => state.viewMode);
 
-export const selectPanelType = createSelector(
-  selectAssemblyState,
-  (state) => state.panelType
-);
+export const selectPanelType = createSelector(selectAssemblyState, (state) => state.panelType);
 
-export const selectPendingAssemblyName = createSelector(
-  selectAssemblyState,
-  (state) => state.pendingAssemblyName
-);
+export const selectPendingAssemblyName = createSelector(selectAssemblyState, (state) => state.pendingAssemblyName);
 
-export const selectHighlightedAssemblyId = createSelector(
-  selectAssemblyState,
-  (state) => state.highlightedAssemblyId
-);
+export const selectHighlightedAssemblyId = createSelector(selectAssemblyState, (state) => state.highlightedAssemblyId);
 
-export const selectHighlightColor = createSelector(
-  selectAssemblyState,
-  (state) => state.highlightColor
-);
+export const selectHighlightColor = createSelector(selectAssemblyState, (state) => state.highlightColor);
 
-export const selectIsolatedAssemblyId = createSelector(
-  selectAssemblyState,
-  (state) => state.isolatedAssemblyId
-);
+export const selectIsolatedAssemblyId = createSelector(selectAssemblyState, (state) => state.isolatedAssemblyId);
 
 // ============================================
 // LOADING & ERROR SELECTORS
 // ============================================
 
-export const selectLoading = createSelector(
-  selectAssemblyState,
-  (state) => state.loading
+export const selectLoading = createSelector(selectAssemblyState, (state) => state.loading);
+
+export const selectPreviewLoading = createSelector(selectAssemblyState, (state) => state.previewLoading);
+
+export const selectSuggestionsLoading = createSelector(selectAssemblyState, (state) => state.suggestionsLoading);
+
+export const selectWorkPackageLoading = createSelector(selectAssemblyState, (state) => state.workPackageLoading);
+
+export const selectWorkPackageError = createSelector(selectAssemblyState, (state) => state.workPackageError);
+
+export const selectWorkPackageMap = createSelector(selectAssemblyState, (state) => state.workPackageMap);
+
+export const selectAllWorkPackages = createSelector(selectWorkPackageMap, (workPackageMap) =>
+  Object.values(workPackageMap).filter((item) => item.fabItemType === 'wp')
 );
 
-export const selectPreviewLoading = createSelector(
-  selectAssemblyState,
-  (state) => state.previewLoading
-);
-
-export const selectSuggestionsLoading = createSelector(
-  selectAssemblyState,
-  (state) => state.suggestionsLoading
-);
-
-export const selectWorkPackageLoading = createSelector(
-  selectAssemblyState,
-  (state) => state.workPackageLoading
-);
-
-export const selectWorkPackageError = createSelector(
-  selectAssemblyState,
-  (state) => state.workPackageError
-);
-
-export const selectWorkPackageMap = createSelector(
-  selectAssemblyState,
-  (state) => state.workPackageMap
-);
-
-export const selectAllWorkPackages = createSelector(
-  selectWorkPackageMap,
-  (workPackageMap) => Object.values(workPackageMap).filter((item) => item.fabItemType === 'wp')
-);
-
-export const selectError = createSelector(
-  selectAssemblyState,
-  (state) => state.error
-);
+export const selectError = createSelector(selectAssemblyState, (state) => state.error);
 
 // ============================================
 // DERIVED SELECTORS
@@ -150,18 +92,13 @@ export const selectAllAssemblies = createSelector(selectModelItems, (modelItems)
 /**
  * Get total assembly count
  */
-export const selectAssemblyCount = createSelector(
-  selectAllAssemblies,
-  (assemblies) => assemblies.length
-);
+export const selectAssemblyCount = createSelector(selectAllAssemblies, (assemblies) => assemblies.length);
 
 /**
  * Get assemblies by domain
  */
 export const selectAssembliesByDomain = (domain: DomainType) =>
-  createSelector(selectAllAssemblies, (assemblies) =>
-    assemblies.filter((s) => s.domain === domain)
-  );
+  createSelector(selectAllAssemblies, (assemblies) => assemblies.filter((s) => s.domain === domain));
 
 /**
  * Get assemblies by status
@@ -175,9 +112,7 @@ export const selectAssembliesByStatus = (status: AssemblyStatusType) =>
  * Get assemblies by work package
  */
 export const selectAssembliesByWorkPackage = (workPackageId: string) =>
-  createSelector(selectAllAssemblies, (assemblies) =>
-    assemblies.filter((s) => s.workPackageId === workPackageId)
-  );
+  createSelector(selectAllAssemblies, (assemblies) => assemblies.filter((s) => s.workPackageId === workPackageId));
 
 /**
  * Get unassigned assemblies (no work package)
@@ -189,18 +124,12 @@ export const selectUnassignedAssemblies = createSelector(selectAllAssemblies, (a
 /**
  * Check if any elements are selected
  */
-export const selectHasSelectedElements = createSelector(
-  selectSelectedElementIds,
-  (ids) => ids.length > 0
-);
+export const selectHasSelectedElements = createSelector(selectSelectedElementIds, (ids) => ids.length > 0);
 
 /**
  * Get selected element count
  */
-export const selectSelectedElementCount = createSelector(
-  selectSelectedElementIds,
-  (ids) => ids.length
-);
+export const selectSelectedElementCount = createSelector(selectSelectedElementIds, (ids) => ids.length);
 
 /**
  * Get assembly status counts
@@ -279,4 +208,3 @@ export const assemblyQuery = {
   selectUsedAssemblyColors,
   selectCanCreateAssembly,
 };
-

@@ -6,11 +6,7 @@
  */
 
 import { createReducer, on } from '@ngrx/store';
-import {
-  IFabItem,
-  AssemblyPreview,
-  AssemblySuggestion,
-} from '../../models/assembly.model';
+import { AssemblyPreview, AssemblySuggestion, IFabItem } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 
 // ============================================
@@ -137,10 +133,7 @@ function updateAssemblyInHierarchy(
 /**
  * Remove a assembly from the hierarchy
  */
-function removeAssemblyFromHierarchy(
-  items: IFabItem[],
-  assemblyId: string
-): IFabItem[] {
+function removeAssemblyFromHierarchy(items: IFabItem[], assemblyId: string): IFabItem[] {
   return items
     .filter((item) => !(item.id === assemblyId && item.fabItemType === 'assembly'))
     .map((item) => {
@@ -324,8 +317,7 @@ export const assemblyReducer = createReducer(
       ...state,
       modelItems: removeAssemblyFromHierarchy(state.modelItems, assemblyId),
       assemblyMap: remainingAssemblyMap,
-      activeAssemblyId:
-        state.activeAssemblyId === assemblyId ? null : state.activeAssemblyId,
+      activeAssemblyId: state.activeAssemblyId === assemblyId ? null : state.activeAssemblyId,
       loading: false,
       error: null,
     };
@@ -417,19 +409,15 @@ export const assemblyReducer = createReducer(
   // ----------------------------------------
   // WORK PACKAGE
   // ----------------------------------------
-  on(
-    AssemblyActions.assignAssemblyToWorkPackageSuccess,
-    (state, { assemblyId, workPackageId }) => ({
-      ...state,
-      modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
-        ...assembly,
-        workPackageId,
-      })),
-      assemblyMap: {
-        ...state.assemblyMap,
-        [assemblyId]: { ...state.assemblyMap[assemblyId], workPackageId },
-      },
-    })
-  )
+  on(AssemblyActions.assignAssemblyToWorkPackageSuccess, (state, { assemblyId, workPackageId }) => ({
+    ...state,
+    modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
+      ...assembly,
+      workPackageId,
+    })),
+    assemblyMap: {
+      ...state.assemblyMap,
+      [assemblyId]: { ...state.assemblyMap[assemblyId], workPackageId },
+    },
+  }))
 );
-

@@ -2,12 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { firstValueFrom } from 'rxjs';
-import { Project, FileEntry } from 'trimble-connect-sdk';
+import { FileEntry, Project } from 'trimble-connect-sdk';
 
 /**
  * FAB UI-specific service for 3D Viewer functionality
  * Handles Trimble Connect file operations and model conversions
- * 
+ *
  * This service is specific to FAB UI and should NOT be in shared platform libraries.
  */
 @Injectable({
@@ -22,11 +22,11 @@ export class FabUi3DViewerService {
   /**
    * Get download URL for a Trimble Connect file
    * https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Files/DownloadURL
-   * 
+   *
    * @param fileId - The file ID to get download URL for
    * @param format - Optional format parameter (e.g., 'trb' to get converted model)
    * @returns Promise with file download information
-   * 
+   *
    * @example
    * {
    *   "id": "woC32em2Fb0",
@@ -46,7 +46,7 @@ export class FabUi3DViewerService {
   /**
    * Triggers conversion of a file to TRB format (for IFC/RVT/SKP files)
    * Uses Trimble Connect SDK to initiate the conversion process
-   * 
+   *
    * @param project - The Trimble Connect project
    * @param file - The file to convert
    * @returns Promise that resolves when conversion is triggered
@@ -59,13 +59,14 @@ export class FabUi3DViewerService {
       // POST /tc/api/2.0/files/{fileId}/process?format=TRB
       const url = `${this.connectURI}/files/${file.id}/process?format=TRB`;
       console.log(`🔍 POST ${url}`);
-      
+
       const request$ = this.httpClient.post(url, {});
       await firstValueFrom(request$);
       console.log(`✅ Conversion triggered successfully`);
     } catch (error: any) {
       // Check if it's a retry error (file already being processed)
-      if (error?.response?.status === 400 && error?.errorCode === 'InvalidOperation') {
+      // Angular HttpErrorResponse structure is: error.status === 400 && error.error?.errorCode === 'InvalidOperation'
+      if (error?.status === 400 && error?.error?.errorCode === 'InvalidOperation') {
         console.log(`ℹ️ File is already being processed, continuing...`);
         return; // Not an error, just already in progress
       }
@@ -77,7 +78,7 @@ export class FabUi3DViewerService {
   /**
    * Polls the conversion status of a file until completion
    * Makes repeated requests to check conversion progress
-   * 
+   *
    * @param project - The Trimble Connect project
    * @param fileId - The file ID
    * @param versionId - The version ID
@@ -94,7 +95,7 @@ export class FabUi3DViewerService {
     pollInterval: number = 5000
   ): Promise<number> {
     console.log(`⏳ Polling conversion status for file: ${fileId}`);
-    
+
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         // Use Angular HttpClient instead of TCPSClient to leverage auth interceptors
@@ -115,7 +116,7 @@ export class FabUi3DViewerService {
         }
 
         // Wait before next poll
-        await new Promise(resolve => setTimeout(resolve, pollInterval));
+        await new Promise((resolve) => setTimeout(resolve, pollInterval));
       } catch (error: any) {
         console.error(`❌ Error polling status:`, error);
         throw new Error(`Failed to get file status: ${error?.message || 'Unknown error'}`);
@@ -128,7 +129,7 @@ export class FabUi3DViewerService {
   /**
    * Triggers conversion and waits for it to complete
    * Combines trigger and polling into a single operation
-   * 
+   *
    * @param project - The Trimble Connect project
    * @param file - The file to convert
    * @returns Promise that resolves when conversion is complete
@@ -142,7 +143,7 @@ export class FabUi3DViewerService {
   /**
    * Check if a file has already been converted to TRB format
    * Tries to get the download URL with format=trb parameter
-   * 
+   *
    * @param fileId - The file ID to check
    * @returns Promise that resolves to true if conversion exists, false otherwise
    */
@@ -160,5 +161,3 @@ export class FabUi3DViewerService {
     }
   }
 }
-
-

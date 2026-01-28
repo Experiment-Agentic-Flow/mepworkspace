@@ -163,7 +163,7 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
-  
+
   // Work package-specific data
   fabDataWorkPackage?: FabDataWorkPackage;
 
@@ -177,7 +177,7 @@ export interface IFabItem {
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
-  
+
   // Optional description (used for work packages and other items)
   description?: string;
 
@@ -252,12 +252,36 @@ export interface AssemblySuggestion {
  * Default assembly colors for visual differentiation
  */
 export const ASSEMBLY_COLORS: string[] = [
-  '#FF0000', '#0000FF', '#00FFFF', '#7FFFD4', '#8A2BE2',
-  '#A52A2A', '#DEB887', '#5F9EA0', '#7FFF00', '#FF7F50',
-  '#6495ED', '#00008B', '#DC143C', '#008B8B', '#006400',
-  '#8B008B', '#8B0000', '#00CED1', '#00BFFF', '#FF00FF',
-  '#FF69B4', '#00FA9A', '#48D1CC', '#6B8E23', '#FF4500',
-  '#800080', '#008000', '#00868B', '#FF82AB', '#EE7AE9',
+  '#FF0000',
+  '#0000FF',
+  '#00FFFF',
+  '#7FFFD4',
+  '#8A2BE2',
+  '#A52A2A',
+  '#DEB887',
+  '#5F9EA0',
+  '#7FFF00',
+  '#FF7F50',
+  '#6495ED',
+  '#00008B',
+  '#DC143C',
+  '#008B8B',
+  '#006400',
+  '#8B008B',
+  '#8B0000',
+  '#00CED1',
+  '#00BFFF',
+  '#FF00FF',
+  '#FF69B4',
+  '#00FA9A',
+  '#48D1CC',
+  '#6B8E23',
+  '#FF4500',
+  '#800080',
+  '#008000',
+  '#00868B',
+  '#FF82AB',
+  '#EE7AE9',
 ];
 
 /**
@@ -324,10 +348,5 @@ export function isCategory(item: IFabItem): boolean {
  * Check if item can contain assemblies
  */
 export function canContainAssemblies(item: IFabItem): boolean {
-  return (
-    item?.fabItemType === 'category' ||
-    item?.fabItemType === 'domain' ||
-    item?.fabItemType === 'model'
-  );
+  return item?.fabItemType === 'category' || item?.fabItemType === 'domain' || item?.fabItemType === 'model';
 }
-
