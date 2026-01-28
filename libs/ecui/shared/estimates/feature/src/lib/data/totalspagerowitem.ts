@@ -275,7 +275,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
         }
 
         // get Markup and Subtotal rows
-        const items = estimate.totalsPageItems.getAll().sort((tpi1, tpi2) => tpi1.order - tpi2.order);
+        const items = estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
 
         items.forEach(totalsPageItem => {
             if (totalsPageItem.isNetCosts || totalsPageItem.isGrandTotal || totalsPageItem.active) {

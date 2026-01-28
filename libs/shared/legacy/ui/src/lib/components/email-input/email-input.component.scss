@@ -23,7 +23,7 @@
         box-shadow: 0px -2px 4px rgba(54, 53, 69, 0.1);
 
         &:hover {
-          background-color: $col_blue_pale_2;
+          background-color: $col_blue_pale;
           cursor: pointer;
         }
       }
@@ -37,13 +37,13 @@
     text-align: left;
 
     &.ng-option-marked {
-      background-color: $col_blue_pale_2;
+      background-color: $col_blue_pale;
     }
   }
 
   & .ng-select-container {
     min-height: 32px;
-    border: 1px solid $col_gray_1;
+    border: 1px solid $col_neutral_gray_1;
     border-radius: 0px;
     box-shadow: none;
 
@@ -66,7 +66,7 @@
 :host ::ng-deep .ng-select.ng-select-option-marked-white {
   .ng-option {
     &.ng-option-marked {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
     }
   }
 }
@@ -77,7 +77,7 @@
 }
 
 :host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
   border-radius: 0px;
   box-shadow: none;
 }
@@ -109,18 +109,18 @@
 
 .contact-tag-blue {
   background-color: $col_blue;
-  color: $col_white;
+  color: $col_neutral_white;
 
   & i.ticons-clear {
     &:hover {
-      color: $col_gray_1;
+      color: $col_neutral_gray_1;
     }
   }
 }
 
 .contact-tag-grey {
-  background-color: $col_gray_1;
-  color: $col_black;
+  background-color: $col_neutral_gray_1;
+  color: #000000;
 
   & i.ticons-clear {
     &:hover {
@@ -131,11 +131,11 @@
 
 .contact-tag-red {
   background-color: $col_red;
-  color: $col_white;
+  color: $col_neutral_white;
 
   & i.ticons-clear {
     &:hover {
-      color: $col_gray_1;
+      color: $col_neutral_gray_1;
     }
   }
 }
@@ -145,7 +145,7 @@
 }
 
 .contact-tag-grey:hover {
-  background-color: $col_gray_4;
+  background-color: #aeaeb6;
 }
 
 .contact-tag-red:hover {
@@ -164,8 +164,8 @@
 
 .contact-tooltip .tooltip-content {
   visibility: hidden;
-  background-color: $col_white;
-  color: $col_black;
+  background-color: $col_neutral_white;
+  color: #000000;
   font-size: 12px;
   box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
   padding: 8px;

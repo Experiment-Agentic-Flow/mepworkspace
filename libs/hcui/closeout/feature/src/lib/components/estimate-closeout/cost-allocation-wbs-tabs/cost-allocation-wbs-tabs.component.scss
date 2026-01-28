@@ -1,5 +1,11 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+:host {
+  display: block;
+  height: 100%;
+  max-width: 60%;
+}
+
 .wbs-tabs-container {
   display: flex;
   flex-direction: column;
@@ -9,7 +15,7 @@
     margin-right: 8px;
 
     &.active {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
       color: $col_blue;
       border-bottom: 2px solid $col_blue;
     }
@@ -21,7 +27,8 @@
 
   .tab-content {
     flex: 1;
-    overflow: auto;
+    min-height: 0;
+    overflow: hidden;
     padding: 0 8px 8px;
   }
 
@@ -29,6 +36,11 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+
+    mep-grid {
+      min-height: 0;
+      overflow: hidden;
+    }
   }
 }
 
@@ -50,6 +62,10 @@
       align-items: center;
       height: 32px;
       line-height: normal;
+    }
+
+    .text-truncate {
+      display: block;
     }
   }
 
@@ -87,11 +103,17 @@
     }
   }
 
-  .dx-data-row td[aria-label*="Contains Takeoffs"] {
-    color: $col_green;
-    font-size: 1.2rem;
-    font-weight: bold;
+  .dx-data-row td[aria-label*="Contains Takeoffs"],
+  .dx-data-row td.contains-takeoffs-column {
     height: 32px;
+    line-height: 32px;
+    color: $col_green_dark;
+    font-size: 1.4rem;
+    font-weight: bold;
+
+    .dx-checkbox {
+      pointer-events: none;
+    }
   }
 
   .dx-checkbox-checked .dx-checkbox-icon {

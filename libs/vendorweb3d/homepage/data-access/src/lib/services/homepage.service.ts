@@ -9,8 +9,8 @@ import { CategoriesData } from '@hcworkspace/vendorweb3d/homepage/model';
 })
 export class HomePageService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   getCategories(pageNum: number = null, pageSize: number = null, apiVer: string = null): Observable<CategoriesData> {

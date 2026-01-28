@@ -25,11 +25,11 @@
     display: flex;
     flex: 0 0 285px;
     flex-direction: column;
-    background-color: $col_neutral_white ;
+    background-color: $col_neutral_white;
     height: 100%;
 
     .search-panel {
-      border-bottom: 1px solid $col_gray_3;
+      border-bottom: 1px solid #bfbfc6;
       padding: 8px 8px 5px 8px;
     }
 
@@ -48,12 +48,12 @@
 
     .action-panel,
     .search-results-toolbar {
-      border-left: 1px solid $col_gray_2;
-      border-right: 1px solid $col_gray_2;
+      border-left: 1px solid $col_neutral_gray_2;
+      border-right: 1px solid $col_neutral_gray_2;
     }
 
     .search-results-toolbar {
-      border-top: 1px solid $col_gray_2;
+      border-top: 1px solid $col_neutral_gray_2;
       padding: 10px;
     }
 
