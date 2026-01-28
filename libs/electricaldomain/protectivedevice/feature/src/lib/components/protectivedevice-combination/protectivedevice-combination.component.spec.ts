@@ -24,6 +24,13 @@ jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src
         authenticatedLogin: jest.fn()
     }))
 }));
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
+  GainsightAccount: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
 
 describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
