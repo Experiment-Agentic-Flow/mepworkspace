@@ -9,19 +9,17 @@
 
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of, from } from 'rxjs';
-import { map, catchError, switchMap, tap } from 'rxjs/operators';
-import { AssemblyCreationService } from '../../services/assembly/assembly-creation.service';
-import { RunBuilderService } from '../../services/assembly/run-builder.service';
-import { ViewerIntegrationService } from '../../services/assembly/viewer-integration.service';
+import { from, of } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { IFabItem } from '../../models/assembly.model';
+import { AssemblyCreationService } from '../../services/assembly/assembly-creation.service';
+import { ViewerIntegrationService } from '../../services/assembly/viewer-integration.service';
 import * as AssemblyActions from './assembly.actions';
 
 @Injectable()
 export class AssemblyEffects {
   private actions$ = inject(Actions);
   private assemblyCreationService = inject(AssemblyCreationService);
-  private runBuilderService = inject(RunBuilderService);
   private viewerIntegration = inject(ViewerIntegrationService);
 
   // ============================================
@@ -123,10 +121,7 @@ export class AssemblyEffects {
             connections: [],
           }));
 
-          const preview = this.assemblyCreationService.generatePreview(
-            mockElements,
-            action.domain
-          );
+          const preview = this.assemblyCreationService.generatePreview(mockElements, action.domain);
 
           return of(AssemblyActions.generateAssemblyPreviewSuccess({ preview }));
         } catch (error: any) {
@@ -258,9 +253,7 @@ export class AssemblyEffects {
       switchMap((action) => {
         try {
           // TODO: Implement actual delete API call
-          return of(
-            AssemblyActions.deleteAssemblySuccess({ assemblyId: action.assemblyId })
-          );
+          return of(AssemblyActions.deleteAssemblySuccess({ assemblyId: action.assemblyId }));
         } catch (error: any) {
           return of(
             AssemblyActions.deleteAssemblyFailure({
@@ -284,7 +277,7 @@ export class AssemblyEffects {
           // TODO: Get actual element info from viewer
           // For now, return empty suggestions
           const mockElements: any[] = [];
-          
+
           const suggestions = this.assemblyCreationService.generateSuggestions(
             mockElements,
             action.domain,
@@ -324,10 +317,7 @@ export class AssemblyEffects {
           // Silent fail - not critical
           return of(
             AssemblyActions.generateAssemblyNameSuccess({
-              name: this.assemblyCreationService.generateAssemblyName(
-                action.domain,
-                0
-              ),
+              name: this.assemblyCreationService.generateAssemblyName(action.domain, 0),
             })
           );
         }
@@ -406,4 +396,3 @@ export class AssemblyEffects {
     { dispatch: false }
   );
 }
-
