@@ -36,7 +36,6 @@ export class GainsightHelperService {
         }
 
         this.electricalDomainAuthService.clientAppInfo.pipe(takeUntilDestroyed()).subscribe((clientAppInfo) => {
-          console.log("GainsightHelperService - clientAppInfo received:", clientAppInfo);
           this.clientAppInfo = clientAppInfo;
         });
         
