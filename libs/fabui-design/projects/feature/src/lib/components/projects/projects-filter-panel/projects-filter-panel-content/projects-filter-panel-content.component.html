@@ -80,20 +80,29 @@
             <modus-wc-date
               label="From"
               placeholder="Select start date"
-              [value]="dueDateFrom()"
-              (valueChange)="onDueDateFromChange($event)"
+              [format]="datePickerFormat()"
+              [value]="dueDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
+              (inputChange)="onDueDateFromChange($event)"
               size="sm">
             </modus-wc-date>
             
             <modus-wc-date
               label="To"
               placeholder="Select end date"
-              [value]="dueDateTo()"
-              [min]="dueDateFrom() || undefined"
-              (valueChange)="onDueDateToChange($event)"
+              [format]="datePickerFormat()"
+              [value]="dueDateTo() | modusWcDateFormat:datePickerFormat():'datepicker'"
+              [min]="dueDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
+              (inputChange)="onDueDateToChange($event)"
               size="sm">
             </modus-wc-date>
           </div>
+          
+          @if (dateRangeError(); as error) {
+            <div class="validation-error">
+              <span class="validation-error-icon">!</span>
+              <span class="validation-error-text">{{ error }}</span>
+            </div>
+          }
         </div>
       </modus-wc-collapse>
     }

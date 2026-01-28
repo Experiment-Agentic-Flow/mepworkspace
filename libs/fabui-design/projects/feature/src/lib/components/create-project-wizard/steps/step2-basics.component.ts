@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, Dest
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent } from '@hcworkspace/fabui-design/ui-components';
-import { DxDateBoxModule } from 'devextreme-angular';
+import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 
 export interface BasicsFormData {
   name: string;
@@ -33,7 +33,8 @@ interface SavedContact {
     ModusWcTextInputComponent,
     ModusWcSelectComponent,
     ModusWcTextareaComponent,
-    DxDateBoxModule,
+    ModusWcDateComponent,
+    ModusWcDateFormatPipe,
   ],
   templateUrl: './step2-basics.component.html',
   styleUrl: '../create-project-wizard.component.scss',
@@ -64,16 +65,14 @@ export class Step2BasicsComponent implements OnInit {
   readonly generalContractor = signal<string>('');
 
   // Date picker config based on browser locale (navigator.language)
-  // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
-  readonly dateDisplayFormat: string;
-  readonly datePlaceholder: string;
-
-  constructor() {
-    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
-    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
-    console.log('Browser locale:', navigator.language, '| Date format:', this.dateDisplayFormat);
-  }
+  // US locale uses mm/dd/yyyy and others use dd/mm/yyyy
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
+  );
+  
+  // Pipe instance for converting between picker format and ISO
+  private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
 
   // Reactive Form
   readonly form = this.fb.group({
@@ -186,19 +185,19 @@ export class Step2BasicsComponent implements OnInit {
   }
 
   onStartDateChange(event: any): void {
-    // DX DateBox returns a Date object in event.value
-    const date: Date | null = event.value;
-    // Convert to ISO string for storage (YYYY-MM-DD format)
-    const isoString = date ? date.toISOString().split('T')[0] : '';
-    this.form.patchValue({ startDate: isoString });
+    // Modus 2.0 date picker returns value in event.target.value or event.detail
+    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+    // Convert from picker format to ISO using the pipe
+    const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
+    this.form.patchValue({ startDate: isoValue || '' });
   }
 
   onEndDateChange(event: any): void {
-    // DX DateBox returns a Date object in event.value
-    const date: Date | null = event.value;
-    // Convert to ISO string for storage (YYYY-MM-DD format)
-    const isoString = date ? date.toISOString().split('T')[0] : '';
-    this.form.patchValue({ estimatedCompletion: isoString });
+    // Modus 2.0 date picker returns value in event.target.value or event.detail
+    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+    // Convert from picker format to ISO using the pipe
+    const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
+    this.form.patchValue({ estimatedCompletion: isoValue || '' });
   }
 
   onProjectTypeChange(event: any): void {

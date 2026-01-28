@@ -1,9 +1,9 @@
-import { Component, DestroyRef, effect, inject, input, OnInit, output } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent } from '@hcworkspace/fabui-design/ui-components';
-import { DxDateBoxModule } from 'devextreme-angular';
+import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcDateComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 
 interface SelectOption {
   value: string;
@@ -45,7 +45,8 @@ interface MoreDetailsFormData {
     ModusWcTextareaComponent,
     ModusWcSelectComponent,
     ModusWcNumberInputComponent,
-    DxDateBoxModule,
+    ModusWcDateComponent,
+    ModusWcDateFormatPipe,
   ],
   templateUrl: './more-details-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
@@ -55,9 +56,14 @@ export class MoreDetailsSectionComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   // Date picker config based on browser locale (navigator.language)
-  // US locale uses MM/dd/yyyy and others use dd/MM/yyyy
-  readonly dateDisplayFormat: string;
-  readonly datePlaceholder: string;
+  // US locale uses mm/dd/yyyy and others use dd/mm/yyyy
+  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
+  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
+  );
+  
+  // Pipe instance for converting between picker format and ISO
+  private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
 
   // Inputs from parent
   readonly initialData = input<Partial<MoreDetailsFormData> | null>(null);
@@ -99,10 +105,6 @@ export class MoreDetailsSectionComponent implements OnInit {
   });
 
   constructor() {
-    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-    this.dateDisplayFormat = isUSLocale ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
-    this.datePlaceholder = isUSLocale ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
-
     // Initialize with data if provided
     effect(() => {
       const data = this.initialData();
@@ -219,19 +221,19 @@ export class MoreDetailsSectionComponent implements OnInit {
   }
 
   onEstimatedCompletionChange(event: any): void {
-    // DX DateBox returns a Date object in event.value
-    const date: Date | null = event.value;
-    // Convert to ISO string for storage (YYYY-MM-DD format)
-    const isoString = date ? date.toISOString().split('T')[0] : '';
-    this.form.get('estimatedCompletion')?.setValue(isoString);
+    // Modus 2.0 date picker returns value in event.target.value or event.detail
+    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+    // Convert from picker format to ISO using the pipe
+    const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
+    this.form.get('estimatedCompletion')?.setValue(isoValue || '');
   }
 
   onActualCompletionChange(event: any): void {
-    // DX DateBox returns a Date object in event.value
-    const date: Date | null = event.value;
-    // Convert to ISO string for storage (YYYY-MM-DD format)
-    const isoString = date ? date.toISOString().split('T')[0] : '';
-    this.form.get('actualCompletion')?.setValue(isoString);
+    // Modus 2.0 date picker returns value in event.target.value or event.detail
+    const pickerValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? '';
+    // Convert from picker format to ISO using the pipe
+    const isoValue = this.modusWcDateFormatPipe.transform(pickerValue, this.datePickerFormat(), 'iso8601');
+    this.form.get('actualCompletion')?.setValue(isoValue || '');
   }
 
   onCustomerContactPersonChange(event: any): void {

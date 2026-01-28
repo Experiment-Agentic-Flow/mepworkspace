@@ -94,36 +94,22 @@
 
       <div class="form-row form-row-two">
         <div class="form-field">
-          <label class="field-label">Estimated Completion</label>
-          <dx-date-box
-            [value]="form.get('estimatedCompletion')?.value || null"
-            type="date"
-            [displayFormat]="dateDisplayFormat"
-            [useMaskBehavior]="false"
-            [showClearButton]="false"
-            pickerType="calendar"
-            applyValueMode="instantly"
-            openOnFieldClick="true"
-            [inputAttr]="{ placeholder: datePlaceholder }"
-            (onValueChanged)="onEstimatedCompletionChange($event)">
-            <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
-          </dx-date-box>
+          <modus-wc-date
+            label="Estimated Completion"
+            [format]="datePickerFormat()"
+            [value]="form.get('estimatedCompletion')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
+            [max]="form.get('actualCompletion')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
+            (inputChange)="onEstimatedCompletionChange($event)">
+          </modus-wc-date>
         </div>
         <div class="form-field">
-          <label class="field-label">Actual Completion</label>
-          <dx-date-box
-            [value]="form.get('actualCompletion')?.value || null"
-            type="date"
-            [displayFormat]="dateDisplayFormat"
-            [useMaskBehavior]="false"
-            [showClearButton]="false"
-            pickerType="calendar"
-            applyValueMode="instantly"
-            openOnFieldClick="true"
-            [inputAttr]="{ placeholder: datePlaceholder }"
-            (onValueChanged)="onActualCompletionChange($event)">
-            <dxo-drop-down-options [showTitle]="false"></dxo-drop-down-options>
-          </dx-date-box>
+          <modus-wc-date
+            label="Actual Completion"
+            [format]="datePickerFormat()"
+            [value]="form.get('actualCompletion')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
+            [min]="form.get('estimatedCompletion')?.value | modusWcDateFormat:datePickerFormat():'datepicker'"
+            (inputChange)="onActualCompletionChange($event)">
+          </modus-wc-date>
         </div>
       </div>
     </div>

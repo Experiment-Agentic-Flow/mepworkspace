@@ -34,6 +34,7 @@ export class FilterRangeSectionComponent {
   // Outputs
   readonly rangeChanged = output<{ minValue: number | null; maxValue: number | null }>();
   readonly clearRange = output<void>();
+  readonly validationChanged = output<{ isValid: boolean; error: string | null }>();
   
   // Internal state for feet-inches mode (pending values user has typed)
   readonly minFeet = signal<number | null>(null);
@@ -68,6 +69,13 @@ export class FilterRangeSectionComponent {
         // Don't reset isExpanded - let user control it
       }
     });
+    
+    // Effect to emit validation changes
+    effect(() => {
+      const isInvalid = this.isInvalid();
+      const error = this.validationError();
+      this.validationChanged.emit({ isValid: !isInvalid, error });
+    });
   }
   
   // Computed: has active filter (for visual indicator)
@@ -91,6 +99,46 @@ export class FilterRangeSectionComponent {
     
     // Can clear if there's something to clear (and not already cleared)
     return !this.hasCleared() && (hasAppliedValues || hasPendingValues);
+  });
+  
+  // Computed: validation - check if min > max
+  readonly isInvalid = computed(() => {
+    if (this.hasCleared()) return false;
+    
+    if (this.mode() === 'feet-inches') {
+      const minFt = this.currentMinFeet();
+      const minIn = this.currentMinInches();
+      const maxFt = this.currentMaxFeet();
+      const maxIn = this.currentMaxInches();
+      
+      // Only validate if both min and max have values
+      if ((minFt === null && minIn === null) || (maxFt === null && maxIn === null)) {
+        return false;
+      }
+      
+      // Convert to total inches for comparison
+      const minTotal = (minFt ?? 0) * 12 + (minIn ?? 0);
+      const maxTotal = (maxFt ?? 0) * 12 + (maxIn ?? 0);
+      
+      return minTotal > maxTotal;
+    } else {
+      // Simple mode
+      const min = this.currentMin();
+      const max = this.currentMax();
+      
+      // Only validate if both min and max have values
+      if (min === null || max === null) {
+        return false;
+      }
+      
+      return min > max;
+    }
+  });
+  
+  // Computed: validation error message
+  readonly validationError = computed(() => {
+    if (!this.isInvalid()) return null;
+    return 'Minimum value cannot be greater than maximum value';
   });
   
   // Computed: actual expanded state
@@ -195,16 +243,19 @@ export class FilterRangeSectionComponent {
   });
   
   // Simple mode handlers
-  onMinChange(event: CustomEvent): void {
-    const value = event.detail?.value ?? null;
+  onMinChange(event: any): void {
+    // modus-wc-number-input inputChange event: value can be in event.target.value or event.detail
+    const rawValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail;
+    const value = this.parseNumberValue(rawValue);
     this.rangeChanged.emit({
       minValue: value,
       maxValue: this.currentMax()
     });
   }
   
-  onMaxChange(event: CustomEvent): void {
-    const value = event.detail?.value ?? null;
+  onMaxChange(event: any): void {
+    const rawValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail;
+    const value = this.parseNumberValue(rawValue);
     this.rangeChanged.emit({
       minValue: this.currentMin(),
       maxValue: value
@@ -212,32 +263,48 @@ export class FilterRangeSectionComponent {
   }
   
   // Feet-inches mode handlers
-  onMinFeetChange(event: CustomEvent): void {
-    const feet = event.detail?.value ?? null;
+  onMinFeetChange(event: any): void {
+    // modus-wc-number-input inputChange event: value can be in event.target.value or event.detail
+    const rawValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail;
+    const feet = this.parseNumberValue(rawValue);
     this.minFeet.set(feet);
     this.hasCleared.set(false); // User is typing, reset cleared state
     this.emitFeetInchesChange();
   }
   
-  onMinInchesChange(event: CustomEvent): void {
-    const inches = event.detail?.value ?? null;
+  onMinInchesChange(event: any): void {
+    const rawValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail;
+    const inches = this.parseNumberValue(rawValue);
     this.minInches.set(inches);
     this.hasCleared.set(false); // User is typing, reset cleared state
     this.emitFeetInchesChange();
   }
   
-  onMaxFeetChange(event: CustomEvent): void {
-    const feet = event.detail?.value ?? null;
+  onMaxFeetChange(event: any): void {
+    const rawValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail;
+    const feet = this.parseNumberValue(rawValue);
     this.maxFeet.set(feet);
     this.hasCleared.set(false); // User is typing, reset cleared state
     this.emitFeetInchesChange();
   }
   
-  onMaxInchesChange(event: CustomEvent): void {
-    const inches = event.detail?.value ?? null;
+  onMaxInchesChange(event: any): void {
+    const rawValue = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail;
+    const inches = this.parseNumberValue(rawValue);
     this.maxInches.set(inches);
     this.hasCleared.set(false); // User is typing, reset cleared state
     this.emitFeetInchesChange();
+  }
+  
+  /**
+   * Parse a value to a number, returning null if invalid or empty
+   */
+  private parseNumberValue(value: any): number | null {
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const num = Number(value);
+    return isNaN(num) ? null : num;
   }
   
   private emitFeetInchesChange(): void {

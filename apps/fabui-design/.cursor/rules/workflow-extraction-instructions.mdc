@@ -146,19 +146,85 @@ Create reference tables for:
 
 ### Step 8: Generate User Stories
 
-Convert scenarios to user stories:
+Convert scenarios to user stories using this format:
 
 ```markdown
 ### US-X: [Story Title]
 
-**As a** [Persona]  
-**I want to** [Action/Goal]  
-**So that** [Benefit/Outcome]
+**Priority:** High | Medium | Low
 
-**Acceptance Criteria:**
-- [ ] [Criterion from GIVEN/WHEN/THEN]
+**Estimated Effort:** [N] Story Points
+
+**User Goal**
+
+As a [Persona], I want to [Action/Goal]
+so that [Benefit/Outcome].
+
+**Functional Summary**
+
+[2-4 sentences explaining what this story delivers. Focus on the "what" 
+not the "how". Describe the user experience and key behavior.]
+
+**Acceptance Criteria**
+
+* **Scenario 1: [Scenario Name]**  
+  * Given [precondition]  
+  * When [action]  
+  * Then [outcome].
+
+* **Scenario 2: [Scenario Name]**  
+  * Given [precondition]  
+  * When [action]  
+  * Then [outcome].
 
 **Related Scenarios:** X.Y, X.Z
+
+**Constraints**
+* [Limitation or technical requirement]
+
+**Dependencies**
+* [Prerequisite component, service, or story]
+
+**Definition of Ready (Story-Specific)**
+* N/A – no story-specific DoR beyond global standards.
+
+**Definition of Done (Story-Specific)**
+* N/A – no story-specific DoD beyond global standards.
+
+**Out of Scope**
+* [What this story explicitly does NOT cover]
+```
+
+**Key Format Rules:**
+- Priority & Effort at TOP for scannability
+- Functional Summary: 2-4 sentences max, focus on WHAT not HOW
+- Acceptance Criteria: Bullet format with named scenarios (NOT Gherkin code blocks)
+- DoR/DoD: Use "N/A – no story-specific..." unless there are story-specific requirements
+
+### Story Grouping Guidelines
+
+**Principle:** Each user story should deliver ONE distinct, shippable feature.
+
+**Do:**
+- Group scenarios that describe the SAME feature
+- Keep stories independently deliverable
+- Name stories by what they DELIVER, not what the user DOES
+
+**Don't:**
+- Combine unrelated features (e.g., "Quick Filters AND Presets")
+- Create abstract groupings (e.g., "Filtering" as one story)
+
+**When to Split:**
+- Story has scenarios from 2+ unrelated features → SPLIT
+- Story is >8 points → consider splitting
+- Story can't be completed in 1 sprint → SPLIT
+
+**Layered Grouping (Recommended):**
+```
+Layer 1: Foundation    - Shell/container components, core infrastructure
+Layer 2: Core Features - Primary feature types users need most
+Layer 3: Productivity  - Search, bulk actions, shortcuts
+Layer 4: Advanced      - Power user features, customization, presets
 ```
 
 ## Output File Structure
@@ -191,11 +257,13 @@ Required sections:
 
 Required sections:
 
-1. **Header** - Generated from, date, counts
-2. **Table of Contents** - Links to story categories
-3. **User Stories** - Grouped by functional area
-4. **Summary Table** - Story/scenario mapping
-5. **Personas** - Role definitions
+1. **Header** - Generated from, date, counts, reference link (if available)
+2. **Table of Contents** - Links to story layers/categories
+3. **User Stories** - Grouped by implementation layer (Foundation → Core → Productivity → Advanced)
+4. **Summary Table** - Story/scenario mapping with Priority and Effort columns
+5. **Personas** - Role definitions with goals and context
+6. **Priority Guidelines** - Explanation of priority levels
+7. **Notes** - Story grouping rationale, component reusability, integration considerations
 
 ### File Naming Convention
 
@@ -206,7 +274,7 @@ Required sections:
 
 ## Quality Checklist
 
-Before finalizing, verify:
+### Workflow Extraction Quality
 
 - [ ] **Granularity:** Each scenario = ONE user action
 - [ ] **Completeness:** All major interactions covered
@@ -218,6 +286,18 @@ Before finalizing, verify:
 - [ ] **Naming:** Scenario titles follow X.Y format
 - [ ] **Links:** Table of contents links work
 - [ ] **Summary:** Tables accurate
+
+### User Stories Quality
+
+- [ ] **Format:** Priority & Effort at top, Functional Summary included
+- [ ] **Grouping:** Each story = ONE distinct, shippable feature
+- [ ] **No Combining:** Related but different features are separate stories
+- [ ] **Layered:** Stories organized by implementation layer
+- [ ] **Acceptance Criteria:** Bullet format with named scenarios (not code blocks)
+- [ ] **Constraints:** Technical limitations documented
+- [ ] **Dependencies:** Prerequisites clearly stated
+- [ ] **Out of Scope:** Explicit exclusions to prevent scope creep
+- [ ] **Scannability:** Key info (priority, effort) visible at a glance
 
 ## Example Scenario Patterns
 

@@ -1023,9 +1023,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTabChange(event: CustomEvent<number> | number): void {
+  onTabChange(event: CustomEvent<{ previousTab: number; newTab: number }> | number): void {
     // Handle both CustomEvent (from modus-wc-tabs) and direct number
-    const index = typeof event === 'number' ? event : event.detail;
+    // Modus 2.0 tabChange event returns { previousTab, newTab } in detail
+    const index = typeof event === 'number' ? event : event.detail.newTab;
     const tab = this.tabs()[index];
     if (tab) {
       this.activeTab.set(tab.id as 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
