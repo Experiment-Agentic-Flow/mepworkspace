@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { accessTokenConstant } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { MepAuthenticateFacade } from "libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
-import { Subject } from "rxjs";
+import { BehaviorSubject } from "rxjs";
 import { ClientAppInfo, WebViewMessage, WebViewService } from "./web-view-service";
 
 
@@ -12,7 +12,7 @@ import { ClientAppInfo, WebViewMessage, WebViewService } from "./web-view-servic
 export class ElectricalDomainAuthService {
     private accessMode: string = accessModeAuthentication;
     private injectedAccessToken: string | null = null;
-    private readonly _clientAppInfoReceived = new Subject<ClientAppInfo>();
+    private readonly _clientAppInfoReceived = new BehaviorSubject<ClientAppInfo | undefined>(undefined);
 
     public clientAppInfo = this._clientAppInfoReceived.asObservable();
 
@@ -25,7 +25,7 @@ export class ElectricalDomainAuthService {
             this.injectedAccessToken = message.data.accessToken;
           } 
           else if (type === 'provideclientappinfo') {
-            this._clientAppInfoReceived.next(message.data);
+            this._clientAppInfoReceived.next(message.data as ClientAppInfo);
           }
         });
     }

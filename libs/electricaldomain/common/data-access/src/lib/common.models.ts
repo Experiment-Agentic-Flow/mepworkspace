@@ -76,6 +76,7 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
+import { GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { languageEnglish, languageDutch, languageGerman } from './common.constants';
 
 export const availableLanguages = [languageEnglish, languageDutch, languageGerman];
@@ -640,3 +641,8 @@ export type HashMap<T = any> = Record<string, T>;
 
 //Type for supplying the loader for the client.
 export type UiLoader = Promise<LoadedUiConfig>;
+
+export class ElectricalDomainGainSightUser extends GainsightUser {
+  clientAppName: string | undefined;
+  clientAppVersion: string | undefined;
+}
