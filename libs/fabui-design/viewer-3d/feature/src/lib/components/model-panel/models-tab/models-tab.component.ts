@@ -41,7 +41,7 @@ import { FSObject } from 'trimble-connect-sdk';
             size="md"
             placeholder="Search models..."
             [value]="searchTerm()"
-            (valueChange)="onSearchChange($event)">
+            (inputChange)="onSearchChange($event)">
           </modus-wc-text-input>
         </div>
         
@@ -199,7 +199,7 @@ export class ModelsTabComponent {
   onSearchChange(event: any): void {
     const value = typeof event === 'string' 
       ? event 
-      : (event.detail?.value ?? event.detail ?? event.target?.value ?? '');
+      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
     this.localSearchTerm.set(value);
     this.searchChanged.emit(value);
   }

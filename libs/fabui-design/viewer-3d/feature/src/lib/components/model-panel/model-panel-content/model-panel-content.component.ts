@@ -235,18 +235,15 @@ export class ModelPanelContentComponent {
     // Listen for create success
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
-      .subscribe((result) => {
+      .subscribe(() => {
         this.resetCreateForm();
         this.showCreateForm.set(false);
       });
-    
-    console.log('🔧 ModelPanelContentComponent: constructor - subscribing to TC projects');
     
     // Subscribe to Trimble Connect projects from NgRx store
     this.projectsFacade.allUserProjects$
       .pipe(takeUntilDestroyed())
       .subscribe((projects) => {
-        console.log('📦 TC Projects received:', projects.length, projects);
         this.tcProjects.set(projects);
         this.loadingProjects.set(false);
         
@@ -254,19 +251,13 @@ export class ModelPanelContentComponent {
         if (!this.selectedProject() && projects.length > 0) {
           this.selectedProject.set(projects[0]);
           this.projectSelected.emit(projects[0]);
-          console.log('✅ Auto-selected first TC project:', projects[0].name);
-          
-          // Load files for the auto-selected project
           this.loadProjectFiles(projects[0].id);
         }
       });
     
     // Load projects on component creation if not already loaded
-    // This ensures projects are loaded even if initialize() isn't called from parent
-    // Use setTimeout to ensure we check after initial subscription fires
     setTimeout(() => {
       if (this.tcProjects().length === 0 && !this.loadingProjects()) {
-        console.log('🚀 Auto-loading TC projects on component creation...');
         this.loadingProjects.set(true);
         this.projectsFacade.loadCustomerProjects();
       }
@@ -276,8 +267,6 @@ export class ModelPanelContentComponent {
     this.projectsFacade.filesAndFolders$
       .pipe(takeUntilDestroyed())
       .subscribe(async (files) => {
-        console.log('📁 TC Files received:', files?.length || 0, files);
-        
         this.tcFiles.set(files || []);
         this.loadingTCFiles.set(false);
         
@@ -306,11 +295,8 @@ export class ModelPanelContentComponent {
   initialize(): void {
     // Load Trimble Connect projects when panel opens if not already loaded
     if (this.tcProjects().length === 0) {
-      console.log('🚀 Loading TC projects...');
       this.loadingProjects.set(true);
       this.projectsFacade.loadCustomerProjects();
-    } else {
-      console.log('✅ TC projects already loaded:', this.tcProjects().length);
     }
   }
 
@@ -318,16 +304,13 @@ export class ModelPanelContentComponent {
    * Load files/models for a specific Trimble Connect project
    */
   loadProjectFiles(projectId: string): void {
-    console.log('📂 Loading files for TC project:', projectId);
     this.loadingTCFiles.set(true);
     
     // First, set the selected project in the NgRx store
-    console.log('📝 Dispatching selectProject action with ID:', projectId);
     this.store.dispatch(ProjectsActions.selectProject(projectId));
     
     // Wait a bit for the store to update, then fetch the files
     setTimeout(() => {
-      console.log('🔄 Calling getFilesAndFolders after delay...');
       this.projectsFacade.getFilesAndFolders();
     }, 100);
   }
@@ -615,14 +598,14 @@ export class ModelPanelContentComponent {
    * Handle upload request from child component
    */
   onUploadRequested(): void {
-    console.log('Upload requested');
+    // TODO: Implement upload functionality
   }
   
   /**
    * Handle more options request from child component
    */
-  onModelMoreOptions(file: FSObject): void {
-    console.log('More options requested for:', file.nm);
+  onModelMoreOptions(_file: FSObject): void {
+    // TODO: Implement more options menu
   }
   
   /**
@@ -632,8 +615,6 @@ export class ModelPanelContentComponent {
     const file = this.tcFiles().find(f => f.id === modelId);
     const isCurrentlyVisible = this.isModelVisible(modelId);
     const newVisibilityState = !isCurrentlyVisible;
-    
-    console.log(`🔄 Toggling model "${modelId}" from ${isCurrentlyVisible} to ${newVisibilityState}`);
     
     // Emit loading state change to parent (state is now managed at parent level)
     const newLoadingMap = new Map(this.modelLoading());
@@ -696,8 +677,8 @@ export class ModelPanelContentComponent {
         newThumbnails.set(fileId, thumbnailUrl);
         this.fileThumbnails.set(newThumbnails);
       }
-    } catch (error) {
-      console.warn(`⚠️ Failed to load thumbnail for file ${fileId}:`, error);
+    } catch {
+      // Thumbnail not available
     }
   }
   
@@ -735,8 +716,6 @@ export class ModelPanelContentComponent {
     this.selectedProject.set(project);
     this.showProjectDropdown.set(false);
     this.projectSelected.emit(project);
-    console.log(`✅ Selected TC project: ${project.name} (${project.id})`);
-    
     this.loadProjectFiles(project.id);
   }
 
@@ -763,18 +742,14 @@ export class ModelPanelContentComponent {
       return;
     }
     
-    console.log(`🔍 Checking conversion status for ${filesToCheck.length} file(s)...`);
-    
     const statusChecks = filesToCheck.map(async (file) => {
       try {
         const isConverted = await this.fabUi3DViewerService.isFileConvertedToTRB(file.id);
         const newStatus = new Map(this.fileConversionStatus());
         newStatus.set(file.id, isConverted);
         this.fileConversionStatus.set(newStatus);
-        
-        console.log(`   ${file.nm}: ${isConverted ? '✅ Converted' : '⚠️ Needs conversion'}`);
-      } catch (error) {
-        console.warn(`⚠️ Failed to check conversion status for ${file.nm}:`, error);
+      } catch {
+        // Conversion status unknown
       }
     });
     
@@ -822,11 +797,7 @@ export class ModelPanelContentComponent {
     this.fileConversionInProgress.set(newInProgress);
 
     try {
-      console.log(`🔄 Starting conversion for ${file.nm}...`);
-      
       await this.fabUi3DViewerService.convertFileToTRB(project as any, file as any);
-      
-      console.log(`✅ Conversion complete for ${file.nm}`);
       
       const newStatus = new Map(this.fileConversionStatus());
       newStatus.set(file.id, true);
@@ -834,7 +805,6 @@ export class ModelPanelContentComponent {
       
       alert(`Conversion complete!\n\n${file.nm} is now ready to view in 3D.`);
     } catch (error: any) {
-      console.error(`❌ Conversion failed for ${file.nm}:`, error);
       alert(
         `Conversion failed.\n\n` +
         `Error: ${error.message || 'Unknown error'}\n\n` +
@@ -967,15 +937,15 @@ export class ModelPanelContentComponent {
   /**
    * Handle assembly create request
    */
-  onAssemblyCreateRequest(request: AssemblyCreateRequest): void {
-    console.log('Assembly create request:', request);
+  onAssemblyCreateRequest(_request: AssemblyCreateRequest): void {
+    // TODO: Implement assembly create request handling
   }
   
   /**
    * Handle assembly delete request
    */
-  onAssemblyDelete(assembly: IFabItem): void {
-    console.log('Assembly deleted:', assembly.name);
+  onAssemblyDelete(_assembly: IFabItem): void {
+    // TODO: Implement assembly delete handling
   }
   
   /**
@@ -1012,14 +982,14 @@ export class ModelPanelContentComponent {
    * Handle work package create request
    */
   onWorkPackageCreateRequested(): void {
-    console.log('Work package create requested');
+    // TODO: Implement work package creation
   }
   
   /**
    * Handle work package click
    */
-  onWorkPackageClick(wp: IFabItem): void {
-    console.log('Work package clicked:', wp.name);
+  onWorkPackageClick(_wp: IFabItem): void {
+    // TODO: Implement work package click handling
   }
   
   /**
@@ -1056,52 +1026,8 @@ export class ModelPanelContentComponent {
       }
       
       const models = viewer.getModels?.() || [];
-      console.log(`📦 Found ${models?.length || 0} loaded model(s)`);
       
-      if (!models || models.length === 0) {
-        console.log('📋 No models loaded, using mock BOM data');
-        setTimeout(() => {
-          try {
-            const { items } = generateMockBOMData(500);
-            const mockParts = items.map(item => ({
-              id: item.id,
-              externalId: item.globalId,
-              modelId: 'mock-model',
-              modelName: 'Mock Model',
-              partNumber: item.partNumber,
-              name: item.name,
-              familyName: item.familyName,
-              dimensions: item.size || item.length?.toString() || '-',
-              size: item.size || '-',
-              length: item.length, // Pass through length for filtering
-              material: item.materialSpecification || item.properties?.material || '-',
-              properties: item.properties,
-              category: item.category,
-              status: item.status,
-              workPackageId: item.workPackageId,
-              workPackageName: item.workPackageName,
-              spoolId: item.spoolId,
-              spoolName: item.spoolName,
-              assemblyId: item.assemblyId,
-              assemblyName: item.assemblyName,
-              floor: item.floor,
-              area: item.area,
-              zone: item.zone
-            }));
-            this.bomParts.set(mockParts);
-            console.log(`📋 Loaded ${mockParts.length} mock BOM parts`);
-          } catch (error) {
-            console.error('❌ Error generating mock BOM data:', error);
-            this.bomError.set('Failed to generate mock BOM data');
-          } finally {
-            this.bomLoading.set(false);
-          }
-        }, 0);
-        return;
-      }
-      
-      // Simplified BOM loading - use mock data for now
-      // Full implementation would iterate through models and extract parts
+      // Use mock BOM data (simplified implementation)
       const { items } = generateMockBOMData(500);
       const mockParts = items.map(item => ({
         id: item.id,
@@ -1113,7 +1039,7 @@ export class ModelPanelContentComponent {
         familyName: item.familyName,
         dimensions: item.size || item.length?.toString() || '-',
         size: item.size || '-',
-        length: item.length, // Pass through length for filtering
+        length: item.length,
         material: item.materialSpecification || item.properties?.material || '-',
         properties: item.properties,
         category: item.category,
@@ -1130,9 +1056,7 @@ export class ModelPanelContentComponent {
       }));
       
       this.bomParts.set(mockParts);
-      console.log(`📋 BOM loaded: ${mockParts.length} parts`);
     } catch (error: any) {
-      console.error('❌ Error loading BOM:', error);
       this.bomError.set(error.message || 'Failed to load BOM');
     } finally {
       this.bomLoading.set(false);

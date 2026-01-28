@@ -49,7 +49,7 @@ import { ModusWcSelectComponent, ModusWcCheckboxComponent } from '@hcworkspace/f
             label="CSV Delimiter"
             [options]="delimiterOptions"
             [value]="delimiter()"
-            (valueChange)="onDelimiterChange($event)">
+            (inputChange)="onDelimiterChange($event)">
           </modus-wc-select>
         </div>
       </div>
@@ -102,7 +102,7 @@ export class BomImportUploadComponent {
   }
 
   onDelimiterChange(event: any): void {
-    const value = event.detail ?? event.target?.value ?? ',';
+    const value = event.target?.value ?? event.detail?.value ?? event.detail ?? ',';
     this.delimiter.set(value);
     this.delimiterChanged.emit(value);
   }

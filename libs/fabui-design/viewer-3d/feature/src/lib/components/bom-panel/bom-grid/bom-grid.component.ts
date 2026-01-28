@@ -44,19 +44,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
   // External selection input (from parent component - for viewer selection sync)
   private _externalSelectedItems: BOMItem[] = [];
   @Input() set externalSelectedItems(value: BOMItem[]) {
-    console.log('📥 BomGridComponent: externalSelectedItems setter called', {
-      newCount: value.length,
-      newIds: value.map(i => i.id).slice(0, 5),
-      prevCount: this._externalSelectedItems.length,
-      prevIds: this._externalSelectedItems.map(i => i.id).slice(0, 5)
-    });
-    
     if (JSON.stringify(value.map(i => i.id).sort()) !== JSON.stringify(this._externalSelectedItems.map(i => i.id).sort())) {
-      console.log('📥 BomGridComponent: Selection changed, applying...');
       this._externalSelectedItems = value;
       this.applyExternalSelection(value);
-    } else {
-      console.log('📥 BomGridComponent: Selection unchanged, skipping');
     }
   }
   get externalSelectedItems(): BOMItem[] {
@@ -89,16 +79,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
     // Use a more reliable comparison that includes all fields
     const valueString = JSON.stringify(value);
     if (valueString !== this._lastAppliedStateString) {
-      console.log('🔄 BomGridComponent: Applying external grid state', {
-        new: value,
-        old: this._gridState,
-        reason: 'state changed'
-      });
       this._gridState = value;
       this._lastAppliedStateString = valueString;
       this.applyGridState(value);
-    } else {
-      console.log('⏭️ BomGridComponent: Skipping external grid state (unchanged)', value);
     }
   }
   
@@ -384,14 +367,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
            this.filterStatus() !== 'all';
   });
   
-  ngOnInit(): void {
-    // Load toolbar collapsed state from localStorage
-    const saved = localStorage.getItem('bom-toolbar-collapsed');
-    if (saved !== null) {
-      this.toolbarCollapsed.set(saved === 'true');
-    }
-    
+  constructor() {
     // Emit grid state changes whenever filters/sort change
+    // Note: effect() must be called in constructor (injection context)
     effect(() => {
       // Access all state signals to trigger effect
       this.searchTerm();
@@ -408,6 +386,14 @@ export class BomGridComponent implements OnInit, OnDestroy {
         this.emitGridState();
       }
     });
+  }
+  
+  ngOnInit(): void {
+    // Load toolbar collapsed state from localStorage
+    const saved = localStorage.getItem('bom-toolbar-collapsed');
+    if (saved !== null) {
+      this.toolbarCollapsed.set(saved === 'true');
+    }
   }
   
   /**
@@ -434,14 +420,8 @@ export class BomGridComponent implements OnInit, OnDestroy {
                       [...currentKeysSet].every(key => newKeysSet.has(key));
     
     if (keysEqual) {
-      console.log('⏭️ BomGridComponent: Selection unchanged, skipping update');
       return;
     }
-    
-    console.log('🔄 BomGridComponent: Applying external selection', {
-      itemCount: items.length,
-      itemIds: items.map(i => i.id).slice(0, 5)
-    });
     
     // Clear current selection
     grid.clearSelection();
@@ -470,7 +450,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
       sortColumn: this.sortColumn(),
       sortDirection: this.sortDirection()
     };
-    console.log('📤 BomGridComponent: Emitting grid state', state);
     this.gridStateChanged.emit(state);
   }
   
@@ -481,28 +460,15 @@ export class BomGridComponent implements OnInit, OnDestroy {
     this.isApplyingExternalState = true;
     
     try {
-      console.log('🔧 BomGridComponent: Applying grid state fields', {
-        searchTerm: state.searchTerm,
-        groupBy: state.groupBy,
-        filterCategory: state.filterCategory,
-        currentGroupBy: this.groupBy()
-      });
-      
       if (state.searchTerm !== undefined) this.searchTerm.set(state.searchTerm);
       
       // Always apply groupBy, even if it's 'none' - this ensures grouping is cleared
       if (state.groupBy !== undefined) {
-        const currentGroupBy = this.groupBy();
         this.groupBy.set(state.groupBy);
         
         // Always call applyGrouping to ensure visual state matches signal state
         // applyGrouping() handles 'none' by clearing grouping
         this.applyGrouping();
-        
-        console.log('🔧 BomGridComponent: GroupBy changed', {
-          from: currentGroupBy,
-          to: state.groupBy
-        });
       }
       
       if (state.filterCategory !== undefined) this.filterCategory.set(state.filterCategory);

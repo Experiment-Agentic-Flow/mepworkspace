@@ -80,13 +80,8 @@ export class BomStateService implements OnDestroy {
       this.channel.onmessage = (event: MessageEvent<BOMSyncMessage>) => {
         this.handleBroadcast(event.data);
       };
-      
-      console.log('✅ BomStateService: BroadcastChannel initialized', {
-        windowId: this.windowId,
-        channelName: this.CHANNEL_NAME
-      });
-    } catch (error) {
-      console.warn('⚠️ BomStateService: BroadcastChannel not supported', error);
+    } catch {
+      // BroadcastChannel not supported
     }
   }
   
@@ -99,26 +94,15 @@ export class BomStateService implements OnDestroy {
       return;
     }
     
-    console.log('📨 BomStateService: Received broadcast', {
-      type: message.type,
-      sourceWindowId: message.sourceWindowId,
-      timestamp: new Date(message.timestamp).toISOString()
-    });
-    
     switch (message.type) {
       case 'STATE_UPDATE':
         if (message.payload?.gridState) {
-          console.log('📨 BomStateService: Applying STATE_UPDATE from broadcast', message.payload.gridState);
           this.gridState.set(message.payload.gridState);
         }
         break;
         
       case 'SELECTION_UPDATE':
         if (Array.isArray(message.payload?.selectedItemIds)) {
-          console.log('📨 BomStateService: Applying SELECTION_UPDATE from broadcast', {
-            itemIds: message.payload.selectedItemIds.slice(0, 10),
-            count: message.payload.selectedItemIds.length
-          });
           this.selectedItemIds.set(message.payload.selectedItemIds);
         }
         break;
@@ -156,11 +140,6 @@ export class BomStateService implements OnDestroy {
     };
     
     this.channel.postMessage(message);
-    
-    console.log('📤 BomStateService: Broadcast sent', {
-      type,
-      windowId: this.windowId
-    });
   }
   
   /**
@@ -172,12 +151,6 @@ export class BomStateService implements OnDestroy {
       ? state as BOMGridFilterState
       : { ...this.gridState(), ...state };
     
-    console.log('🔄 BomStateService: Updating grid state', {
-      current: this.gridState(),
-      new: newState,
-      windowId: this.windowId
-    });
-    
     this.gridState.set(newState);
     this.broadcast('STATE_UPDATE', { gridState: newState });
   }
@@ -186,13 +159,6 @@ export class BomStateService implements OnDestroy {
    * Update selection and broadcast to all windows
    */
   updateSelection(itemIds: string[]): void {
-    console.log('📤 BomStateService: updateSelection called', {
-      itemIdsCount: itemIds.length,
-      itemIds: itemIds.slice(0, 5),
-      windowId: this.windowId,
-      hasChannel: !!this.channel
-    });
-    
     this.selectedItemIds.set(itemIds);
     this.broadcast('SELECTION_UPDATE', { selectedItemIds: itemIds });
   }
@@ -263,13 +229,8 @@ export class BomStateService implements OnDestroy {
       if (snapshot.gridState) {
         this.gridState.set(snapshot.gridState);
       }
-      
-      console.log('✅ BomStateService: Loaded state from localStorage', {
-        gridState: snapshot.gridState,
-        timestamp: new Date(snapshot.timestamp).toISOString()
-      });
-    } catch (error) {
-      console.warn('⚠️ BomStateService: Failed to load from localStorage', error);
+    } catch {
+      // Failed to load from localStorage
     }
   }
   
@@ -288,8 +249,8 @@ export class BomStateService implements OnDestroy {
       };
       
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(snapshot));
-    } catch (error) {
-      console.warn('⚠️ BomStateService: Failed to save to localStorage', error);
+    } catch {
+      // Failed to save to localStorage
     }
   }
   
