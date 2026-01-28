@@ -14,7 +14,7 @@ a.action-link {
   display: inline-block;
 }
 
-$table-border-style: 1px solid $col_gray_1;
+$table-border-style: 1px solid $col_neutral_gray_1;
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
@@ -58,7 +58,9 @@ input {
   margin-top: 72px;
   padding: 24px;
   height: 100%;
-  box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
+  box-shadow:
+    0 1px 1px 0 rgba(54, 53, 69, 0.26),
+    0 1px 1px 0 rgba(54, 53, 69, 0.16);
 }
 
 .footer {
@@ -82,8 +84,8 @@ input {
 }
 
 .footer .pricing-button {
-  background-color: $col_gray_half;
-  border: 1px solid $col_gray_0;
+  background-color: #f9f9fb;
+  border: 1px solid #eaeaef;
   padding: 16px 24px;
   margin-left: auto;
   display: flex;
@@ -162,17 +164,17 @@ dx-button.dx-button-default.t-button {
   border-radius: 2px;
 
   background-color: $col_blue;
-  color: $col_white;
+  color: $col_neutral_white;
 
   &.secondary-color {
-    background-color: $col_gray_1;
-    color: $col_trimble_gray;
+    background-color: $col_neutral_gray_1;
+    color: $col_trimble_brand_neutral_gray;
     &:hover {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_2;
     }
 
     &:focus {
-      background-color: $col_gray_2;
+      background-color: $col_neutral_gray_2;
     }
   }
 
@@ -432,7 +434,7 @@ div.plus-circle {
   width: 16px;
   margin: 0 auto;
   border-radius: 50%;
-  border: 2px solid $col_trimble_blue_mid;
+  border: 2px solid $col_blue;
   font-size: 16px;
   font-weight: bold;
   display: flex;
@@ -482,7 +484,7 @@ div.dx-template-wrapper[data-test-field='total'] {
 
 // File Uploader Styles (Made for Drawings page)
 #drawing-list {
-  background-color: $col_gray_half;
+  background-color: #f9f9fb;
   padding-top: 16px;
 }
 
@@ -551,8 +553,8 @@ div.dx-template-wrapper[data-test-field='total'] {
   & .row-holder {
     padding: 10px 0;
     margin-top: 104px;
-    border-top: 1px solid $col_gray_1;
-    border-bottom: 1px solid $col_gray_1;
+    border-top: 1px solid $col_neutral_gray_1;
+    border-bottom: 1px solid $col_neutral_gray_1;
     background-color: #fffae3;
     height: 124px;
   }
@@ -585,7 +587,7 @@ div.dx-template-wrapper[data-test-field='total'] {
   padding-right: 30px;
   box-sizing: border-box;
   margin: 0;
-  border: 1px solid $col_gray_1;
+  border: 1px solid $col_neutral_gray_1;
   border-radius: 0;
   -moz-appearance: none;
   -webkit-appearance: none;

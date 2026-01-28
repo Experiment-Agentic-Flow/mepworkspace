@@ -38,16 +38,16 @@ describe('ProductPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let authenticationStateSubject: BehaviorSubject<{
+    hasBasicAccess: boolean;
     hasExtendedAccess: boolean;
     isAuthenticated: boolean;
-    hasUnlicensedTIDAccess: boolean;
   }>;
 
   beforeEach(() => {
     authenticationStateSubject = new BehaviorSubject({
-      hasExtendedAccess: true,
+      hasBasicAccess: true,
+      hasExtendedAccess: false,
       isAuthenticated: true,
-      hasUnlicensedTIDAccess: false,
     });
 
     const mockPopupService = {
@@ -145,21 +145,21 @@ describe('ProductPopupComponent', () => {
     it('should subscribe to authenticationState$ on initialization and set properties', () => {
       component.ngOnInit();
 
-      expect(component.hasExtendedAccess).toBe(true);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(false);
+      expect(component.hasBasicAccess).toBe(true);
+      expect(component.hasExtendedAccess).toBe(false);
     });
 
     it('should update both properties when authenticationState$ emits new value', () => {
       component.ngOnInit();
 
       authenticationStateSubject.next({
-        hasExtendedAccess: false,
+        hasBasicAccess: false,
+        hasExtendedAccess: true,
         isAuthenticated: true,
-        hasUnlicensedTIDAccess: true,
       });
 
-      expect(component.hasExtendedAccess).toBe(false);
-      expect(component.isAuthenticatedWithTIDButNoLicense).toBe(true);
+      expect(component.hasBasicAccess).toBe(false);
+      expect(component.hasExtendedAccess).toBe(true);
     });
 
     it('should initialize product details and populate product files list', () => {
@@ -202,16 +202,16 @@ describe('ProductPopupComponent', () => {
   describe('File Download', () => {
     test.each([
       {
+        hasBasicAccess: false,
         hasExtendedAccess: true,
-        isAuthenticatedWithTIDButNoLicense: false,
         testName: 'user has extended access'
       },
       {
+        hasBasicAccess: true,
         hasExtendedAccess: false,
-        isAuthenticatedWithTIDButNoLicense: true,
         testName: 'user is authenticated with TID but no license'
       },
-    ])('should add files to download list when $testName', ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense }) => {
+    ])('should add files to download list when $testName', (testCase) => {
         const mockDownloadsList: Partial<{
           items: Partial<{
             fileType: string;
@@ -235,8 +235,8 @@ describe('ProductPopupComponent', () => {
         };
         (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
 
-        component.hasExtendedAccess = hasExtendedAccess;
-        component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
         component.productFilesList = [
           {
             fileType: 'itm',
@@ -283,9 +283,9 @@ describe('ProductPopupComponent', () => {
       expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
     });
 
-    it('should prompt user to authenticate when user has no extended access and no TID access', () => {
+    it('should prompt user to authenticate when user has no basic/extendedaccess', () => {
+      component.hasBasicAccess = false;
       component.hasExtendedAccess = false;
-      component.isAuthenticatedWithTIDButNoLicense = false;
       component.addFilesToDownloadList(null);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
@@ -319,8 +319,8 @@ describe('ProductPopupComponent', () => {
     it('should show guest terms popup when not authenticated and guest terms not accepted', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+      component.hasBasicAccess = false;
       component.hasExtendedAccess = false;
-      component.isAuthenticatedWithTIDButNoLicense = false;
       component.initiateFileDownload({ downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 1 });
       acceptedGuestTerms$.next(false);
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
@@ -329,18 +329,18 @@ describe('ProductPopupComponent', () => {
 
     test.each([
       {
+        hasBasicAccess: false,
         hasExtendedAccess: true,
-        isAuthenticatedWithTIDButNoLicense: false,
       },
       {
+        hasBasicAccess: true,
         hasExtendedAccess: false,
-        isAuthenticatedWithTIDButNoLicense: true,
       },
     ])(
       'should initiate file download and call hideRoutePopupResolver',
-      ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense }) => {
-        component.hasExtendedAccess = hasExtendedAccess;
-        component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+      (testCase) => {
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
+        component.hasBasicAccess = testCase.hasBasicAccess;
         const spy = jest.spyOn(component, 'hideRoutePopupResolver');
 
         const acceptedGuestTerms$ = new Subject<boolean>();
@@ -355,16 +355,16 @@ describe('ProductPopupComponent', () => {
     describe('Download Notifications', () => {
       test.each([
         {
+          hasBasicAccess: false,
           hasExtendedAccess: true,
-          isAuthenticatedWithTIDButNoLicense: false,
         },
         {
+          hasBasicAccess: true,
           hasExtendedAccess: false,
-          isAuthenticatedWithTIDButNoLicense: true,
         },
-      ])('should handle download is successful', ({ hasExtendedAccess, isAuthenticatedWithTIDButNoLicense }) => {
-        component.hasExtendedAccess = hasExtendedAccess;
-        component.isAuthenticatedWithTIDButNoLicense = isAuthenticatedWithTIDButNoLicense;
+      ])('should handle download is successful', (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
         component.ngOnInit();
 
         const downloadedIds = ['1', '2'];

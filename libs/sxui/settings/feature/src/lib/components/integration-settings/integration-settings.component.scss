@@ -7,10 +7,10 @@
   .header-title {
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
     padding: 16px 24px;
-    border-bottom: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_neutral_gray_1;
   }
 }
 
@@ -20,7 +20,7 @@
   .general-distributor-profile-title {
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
   }
 
@@ -29,7 +29,7 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    border-bottom: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_neutral_gray_1;
 
     #nationalDistributor {
       display: block;
@@ -92,13 +92,13 @@
   padding: 16px 24px;
 
   #pricingStockQuantityContainer {
-    border-right: 1px solid $col_gray_11;
+    border-right: 1px solid $col_neutral_gray_1;
     padding-right: 16px;
 
     .pricing-stock-quantity-title {
       font-size: $font-size-16;
       font-weight: $font-weight-semi-bold;
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
       font-family: $sans-serif;
       margin-bottom: 20px;
     }
@@ -113,7 +113,7 @@
         .toggle-label {
           font-size: $font-size-12;
           font-weight: 800;
-          color: $col_gray_13;
+          color: $col_trimble_brand_neutral_gray;
           font-family: $sans-serif;
         }
       }
@@ -132,7 +132,7 @@
         .toggle-label {
           font-size: $font-size-16;
           font-weight: $font-weight-semi-bold;
-          color: $col_gray_13;
+          color: $col_trimble_brand_neutral_gray;
           font-family: $sans-serif;
         }
       }
@@ -141,7 +141,7 @@
     .procurement-title {
       font-size: $font-size-16;
       font-weight: $font-weight-semi-bold;
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
       font-family: $sans-serif;
       margin-bottom: 20px;
     }
@@ -156,7 +156,7 @@
         .toggle-label {
           font-size: $font-size-12;
           font-weight: 800;
-          color: $col_gray_13;
+          color: $col_trimble_brand_neutral_gray;
           font-family: $sans-serif;
         }
       }
@@ -166,7 +166,7 @@
   .erp-login {
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
     margin: 15px 0px;
   }
@@ -174,7 +174,7 @@
   .text-account-caption {
     font-size: $font-size-12;
     font-weight: 800;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
     margin-top: 20px;
   }
@@ -187,7 +187,7 @@
     }
   }
 
-  .status-wrapper{
+  .status-wrapper {
     margin-top: 10px;
   }
 }

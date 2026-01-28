@@ -18,8 +18,8 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
@@ -64,7 +64,7 @@ export class SharedAnnotationStateService extends StateService {
     private livecountMessageApi: LiveCountMessageApi,
     private livecountMessageHandler: LiveCountMessageHandler,
     private scalesFacade: ScalesFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private viewsFacade: ViewsFacade
   ) {
     super();
@@ -92,7 +92,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_ShowSourceName)
     );
-    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
+    this.canvasSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings)
     );
     this.canvasSettings = toSignal(this.canvasSettings$);

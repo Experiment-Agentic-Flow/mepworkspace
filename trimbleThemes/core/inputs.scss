@@ -3,21 +3,21 @@
 @use './theme-variables.scss' as theme-variables;
 
 input {
-  accent-color: colors.$col_trimble_blue;
+  accent-color: colors.$col_blue;
 }
 
 .theme-input {
-  border: 1px solid colors.$col_gray_1;
+  border: 1px solid colors.$col_neutral_gray_1;
   outline: none;
   width: 100%;
   height: 32px;
   font-weight: 400;
   font-size: font.$font-size-14;
-  color: colors.$col_trimble_gray;
-  background-color: colors.$col_white;
+  color: colors.$col_trimble_brand_neutral_gray;
+  background-color: colors.$col_neutral_white;
   padding: 8px;
   &::placeholder {
-    color: colors.$col_gray_5;
+    color: colors.$col_neutral_gray_5;
     font-size: font.$font-size-14;
     font-style: font.$font-style-italic;
     font-weight: font.$font-weight-regular;
@@ -30,23 +30,23 @@ input {
   }
   &:focus,
   &:focus:hover {
-    border-bottom: 2px solid colors.$col_trimble_blue;
+    border-bottom: 2px solid colors.$col_blue;
   }
   &.invalid {
     border-bottom: 2px solid colors.$col_red;
   }
   &:disabled {
     border-color: #d3d3d3;
-    background-color: colors.$col_white;
+    background-color: colors.$col_neutral_white;
     opacity: 0.5;
   }
   &:hover {
-    border-color: colors.$col_gray_5;
+    border-color: colors.$col_neutral_gray_5;
   }
 }
 
 label.theme-input-label {
-  color: colors.$col_gray_8;
+  color: colors.$col_neutral_gray_8;
   font-size: font.$font-size-10;
   font-weight: 600;
 }
@@ -72,7 +72,7 @@ form.submitted .theme-input.ng-invalid {
   position: absolute;
   left: 5px;
   font-size: 24px;
-  color: colors.$col_gray_8;
+  color: colors.$col_neutral_gray_8;
   text-align: center;
 }
 
@@ -114,7 +114,7 @@ button.theme-input-icon {
   input[type='checkbox'] {
     vertical-align: middle;
     position: relative;
-    accent-color: colors.$col_trimble_blue_mid;
+    accent-color: colors.$col_blue;
     width: 16px;
     height: 16px;
     bottom: 2px;
@@ -124,7 +124,7 @@ button.theme-input-icon {
     margin: 0 0 0 8px;
     font-size: font.$font-size-14;
     font-weight: font.$font-weight-regular;
-    color: colors.$col_trimble_gray;
+    color: colors.$col_trimble_brand_neutral_gray;
   }
 }
 
@@ -137,29 +137,29 @@ button.theme-input-icon {
       &:before {
         content: '';
         border-radius: 100%;
-        border: 2px solid colors.$col_gray_5;
+        border: 2px solid colors.$col_neutral_gray_5;
         display: inline-block;
         width: 12px;
         height: 12px;
         margin-right: theme-variables.$spacing-02;
       }
-      color: colors.$col_trimble_gray;
+      color: colors.$col_trimble_brand_neutral_gray;
       font-size: font.$font-size-12;
       font-weight: font.$font-weight-regular;
     }
     &:checked {
       + .theme-radio-label {
         &:before {
-          background-color: colors.$col_trimble_blue_mid;
-          border: 1px solid colors.$col_trimble_blue_mid;
-          box-shadow: inset 0 0 0 2px colors.$col_white;
+          background-color: colors.$col_blue;
+          border: 1px solid colors.$col_blue;
+          box-shadow: inset 0 0 0 2px colors.$col_neutral_white;
         }
       }
     }
     &:not(:checked):hover {
       + .theme-radio-label {
         &:before {
-          border: 2px solid colors.$col_gray_8;
+          border: 2px solid colors.$col_neutral_gray_8;
         }
       }
     }
@@ -175,13 +175,13 @@ button.theme-input-icon {
       &:before {
         content: '';
         border-radius: 100%;
-        border: 2px solid colors.$col_gray_5;
+        border: 2px solid colors.$col_neutral_gray_5;
         display: inline-block;
         width: 16px;
         height: 16px;
         margin-right: theme-variables.$spacing-02;
       }
-      color: colors.$col_trimble_gray;
+      color: colors.$col_trimble_brand_neutral_gray;
       font-size: font.$font-size-14;
       font-weight: font.$font-weight-regular;
       display: flex;
@@ -190,16 +190,16 @@ button.theme-input-icon {
     &:checked {
       + .theme-radio-label {
         &:before {
-          background-color: colors.$col_trimble_blue_mid;
-          border: 2px solid colors.$col_trimble_blue_mid;
-          box-shadow: inset 0 0 0 2px colors.$col_white;
+          background-color: colors.$col_blue;
+          border: 2px solid colors.$col_blue;
+          box-shadow: inset 0 0 0 2px colors.$col_neutral_white;
         }
       }
     }
     &:not(:checked):hover {
       + .theme-radio-label {
         &:before {
-          border: 2px solid colors.$col_gray_8;
+          border: 2px solid colors.$col_neutral_gray_8;
         }
       }
     }

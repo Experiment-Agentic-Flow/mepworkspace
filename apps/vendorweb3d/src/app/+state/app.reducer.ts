@@ -17,7 +17,6 @@ import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/dat
 import { REQUEST_LICENSE_FEATURE_KEY } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { GUEST_TERMS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DOWNLOAD_FILES_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { FITTING_ISSUES_FEATURE_KEY } from 'libs/vendorweb3d/shared/data-access/src/lib/+state/fitting-issues/fitting-issues.reducer';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

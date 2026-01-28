@@ -15,7 +15,7 @@ export class Vendorweb3dProductEffects {
     protected actions$: Actions,
     protected productDetailsService: ProductDetailsService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ product: ProductState }>
+    private readonly store: Store<{ product: ProductState }>
   ) {}
 
   ngrxOnInitEffects(): Action {

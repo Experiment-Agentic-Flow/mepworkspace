@@ -18,6 +18,7 @@ export enum TextInputErrorCodes {
   FieldMustBeNumeric = 'fieldMustBeNumeric',
   FieldMustBeMoreChars = 'fieldMustBeMoreChars',
   FieldMustBeFewerChars = 'fieldMustBeFewerChars',
+  FieldMustBeCtrlCharFree = 'fieldMustBeCtrlCharFree',
   FieldIsRequired = 'fieldIsRequired'
 }
 
@@ -364,6 +365,15 @@ export class TextInputValidator {
       logic.errorCode = TextInputErrorCodes.FieldIsRequired;
       return false;
     }
+    return true;
+  }
+
+  static validateNoControlCharacters(logic: TextInputLogic) {
+    if (logic.hasValue && !logic.value.isControlCharacterFree()) {
+      logic.errorCode = TextInputErrorCodes.FieldMustBeCtrlCharFree;
+      return false;
+    }
+    
     return true;
   }
 
