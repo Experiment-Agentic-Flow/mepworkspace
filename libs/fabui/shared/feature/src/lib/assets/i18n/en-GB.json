@@ -13,5 +13,9 @@
   "common": {
     "noLocationSpecified": "No location specified",
     "na": "N/A"
+  },
+  "apiErrors": {
+    "title": "{{ title }}",
+    "message": "{{ errors }}"
   }
 }
