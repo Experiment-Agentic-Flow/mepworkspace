@@ -98,10 +98,15 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
       isElementResetting: isElementResetting,
     };
   }),
-  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalResult, (state, action) => ({
+  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess, (state) => ({
     ...state,
     propertyCellDataToReset: undefined,
-    isPropertyChangesetRemoved: action.isSuccess,
+    isPropertyChangesetRemoved: true,
+  })),
+  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalFailure, (state) => ({
+    ...state,
+    propertyCellDataToReset: undefined,
+    isPropertyChangesetRemoved: false,
   })),
   on(quantityTakeoffManagerAction.setDrawingSelected, (state, action) => ({
     ...state,
