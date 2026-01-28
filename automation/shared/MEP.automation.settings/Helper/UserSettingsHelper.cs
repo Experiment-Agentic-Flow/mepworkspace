@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
 using System.Threading;
 
@@ -40,6 +41,32 @@ namespace MEP.automation.settings.Helper
       {
         // 2. Select it only if it's not already selected
         _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+        _userSettingsPage.IsUserSettingsPageSavedToasterVisible();
+        _userSettingsPage.IsUserSettingsPageSavedToasterInvisible();
+      }
+    }
+
+    public void Click45PolarAngleIfNotAlreadySelected()
+    {
+      // 1. Check current state
+      if (!_userSettingsPage.Is45DegreePolarAngleSelected())
+      {
+        // 2. Select it only if it's not already selected
+        _userSettingsPage.ClickPolarAngleRadioButtonByIndex(4);
+        _userSettingsPage.IsUserSettingsPageSavedToasterVisible();
+        _userSettingsPage.IsUserSettingsPageSavedToasterInvisible();
+      }
+    }
+
+    public void SetIgnoreStatePolarModeCounting(bool shouldBeSelected)
+    {
+      // 1. Check current state 
+      bool isSelected = _userSettingsPage.IsSelectedPolarModeCountCheckbox();
+
+      // 2. Only click if the current state is NOT what we want
+      if (isSelected != shouldBeSelected)
+      {
+        _userSettingsPage.ClickPolarModeCountCheckbox();
         _userSettingsPage.IsUserSettingsPageSavedToasterVisible();
         _userSettingsPage.IsUserSettingsPageSavedToasterInvisible();
       }
