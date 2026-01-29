@@ -1,11 +1,10 @@
 <div class="equipment-content">
-  <div *transloco="let t; read:'closeout.rentalEquipmentTab'">
-    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addEquipment()">
-      <div *dxTemplate="let itemData of 'buttonTemplate'">
-        <i class="ticons ticons-add_circle_outline"
-          style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('addRentalEquipment') }}
-      </div>
-    </dx-button>
+  <div id="add-button-container" *transloco="let t; read:'closeout.rentalEquipmentTab'">
+    <mep-add-button
+      buttonId="btnAddEquipment"
+      [buttonText]="t('addRentalEquipment')"
+      (buttonClick)="addEquipment()">
+    </mep-add-button>
   </div>
 
   <div class="equipment-grid-holder">

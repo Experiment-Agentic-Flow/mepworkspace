@@ -1,11 +1,10 @@
 <div class="genexpenses-content">
-  <div *transloco="let t; read: 'closeout.generalExpenses'">
-    <dx-button id="btnAddGeneralExpense" template="buttonTemplate" (onClick)="addExepnse()">
-      <div *dxTemplate="let itemData of 'buttonTemplate'">
-        <i class="ticons ticons-add_circle_outline"
-          style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('addGeneralExpense') }}
-      </div>
-    </dx-button>
+  <div id="add-button-container" *transloco="let t; read: 'closeout.generalExpenses'">
+    <mep-add-button
+      buttonId="btnAddGeneralExpense"
+      [buttonText]="t('addGeneralExpense')"
+      (buttonClick)="addExepnse()">
+    </mep-add-button>
   </div>
 
   <div class="expenses-grid-holder">
