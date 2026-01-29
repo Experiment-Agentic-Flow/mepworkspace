@@ -4,7 +4,7 @@ import { of, Subject } from 'rxjs';
 import { ExternalRoutingService } from './external-routing-service';
 import { WebViewService } from '../web-view-service';
 
-jest.mock('@hcworkspace/shared/platform/gainsight/model', () => ({
+jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
   GainsightUser: jest.fn().mockImplementation(() => ({}))
 }));
 

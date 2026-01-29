@@ -52,7 +52,6 @@ export class GainsightHelperService {
         userFields.isMechanicalUser = false;
         userFields.clientAppVersion = this.clientAppInfo?.appVersion || "unknown";
         userFields.clientAppName = this.clientAppInfo?.appName || "unknown";
-        console.log("GainsightHelperService - clientAppInfo used for Gainsight user fields:", this.clientAppInfo);
         userFields.BrowserLanguage = getBrowserCultureLang();
 
         let accountDetails = new GainsightAccount();

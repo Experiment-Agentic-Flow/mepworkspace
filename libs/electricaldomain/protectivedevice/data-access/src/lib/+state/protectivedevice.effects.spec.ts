@@ -22,7 +22,10 @@ import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
 
 jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
-    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
 }));
 
 describe('ProtectivedeviceEffects', () => {

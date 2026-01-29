@@ -23,7 +23,10 @@ interface TestSchema {
 }
 
 jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
-    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
 }));
 
 describe('ProtectivedeviceFacade', () => {
