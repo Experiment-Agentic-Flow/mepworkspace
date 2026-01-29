@@ -3,6 +3,10 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SelectorFilterComponent } from './selector-filter.component';
 
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('SelectorFilterComponent', () => {
   let component: SelectorFilterComponent<string>;
   let fixture: ComponentFixture<SelectorFilterComponent<string>>;
