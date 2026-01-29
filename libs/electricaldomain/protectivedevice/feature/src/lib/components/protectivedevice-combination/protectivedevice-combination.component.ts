@@ -72,11 +72,11 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
-    this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
   }
 
   ngOnInit(): void {
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
+    this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
     this.routeChangeSubscription = this.route.params.subscribe((params: Params) => {
       this.routeChangesHandler(params);
     });
