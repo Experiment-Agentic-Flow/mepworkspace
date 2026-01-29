@@ -1,8 +1,6 @@
 import { ToastMessageConfig } from "../../models/toast-message-config.model";
 import * as ToastMessageActions from "./toast-message.actions";
 
-export const TOAST_MESSAGE_FEATURE_KEY = 'toastMessage';
-
 export interface ToastMessageState {
   toastMessageConfig: ToastMessageConfig | null;
 }

@@ -864,6 +864,7 @@
       "@hcworkspace/admin-assist-portal/branch-search/feature": ["libs/admin-assist-portal/branch-search/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/shared/feature": ["libs/admin-assist-portal/shared/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
+      "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants": ["apps/admin-assist-portal/src/settings/admin-assist-portal-constants.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],

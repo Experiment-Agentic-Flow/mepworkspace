@@ -13,6 +13,7 @@ import { AddressFormatPipe } from './pipes/address-format.pipe';
 import { PhoneNumberFormatPipe } from './pipes/phone-number-format.pipe';
 import { UserNameFormatPipe } from './pipes/user-name-format.pipe';
 import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
+import { NoDataPipe } from './pipes/no-data.pipe';
 
 @NgModule({
   imports: [
@@ -28,6 +29,7 @@ import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
     ColumnChooserComponent,
     GridPaginationComponent,
     //Pipes
+    NoDataPipe,
     AddressFormatPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
@@ -38,6 +40,7 @@ import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
     ColumnChooserComponent,
     GridPaginationComponent,
     //Pipes
+    NoDataPipe,
     AddressFormatPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,

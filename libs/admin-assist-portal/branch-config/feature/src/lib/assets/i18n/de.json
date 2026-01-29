@@ -26,5 +26,6 @@
   "basicInformation": "Basic Information",
   "branchId": "Branch ID",
   "parentId": "Parent ID",
-  "branchType": "Branch Type"
+  "branchType": "Branch Type",
+  "noData": "No data available"
 }

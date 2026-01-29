@@ -1,5 +1,5 @@
 <div *transloco="let t; read: translationBaseSelector">
-  <div *ngIf="companyDetail" class="page-container">
+  <div *ngIf="!isLoading" class="page-container">
     <modus-wc-breadcrumbs id="breadcrumb" size="md" [items]="breadcrumbItems"></modus-wc-breadcrumbs>
 
     <div class="title-container">
@@ -32,24 +32,24 @@
 
             <div class="info-container">
               <span class="info-title">{{ t('erpSystem') }}</span>
-              <span class="info-value">No value yet</span>
+              <span class="info-value">{{ t('noData') }}</span>
             </div>
 
             <div class="space-between-container">
               <div class="info-container">
                 <span class="info-title">{{ t('companyCode') }}</span>
-                <span class="info-value">No value yet</span>
+                <span class="info-value">{{ t('noData') }}</span>
               </div>
 
               <div class="info-container">
                 <span class="info-title">{{ t('defaultPartNumber') }}</span>
-                <span class="info-value">No value yet</span>
+                <span class="info-value">{{ t('noData') }}</span>
               </div>
             </div>
 
             <div class="info-container">
               <span class="info-title">{{ t('allowedCustomerIds') }}</span>
-              <span class="info-value">No value yet</span>
+              <span class="info-value">{{ t('noData') }}</span>
             </div>
 
             <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
@@ -66,24 +66,24 @@
             <div class="space-between-container">
               <div class="info-container">
                 <span class="info-title">{{ t('pricingSource') }}</span>
-                <span class="info-value">No value yet</span>
+                <span class="info-value">{{ t('noData') }}</span>
               </div>
 
               <div class="info-container">
                 <span class="info-title">{{ t('procurementMethod') }}</span>
-                <span class="info-value">No value yet</span>
+                <span class="info-value">{{ t('noData') }}</span>
               </div>
             </div>
 
             <div class="space-between-container">
               <div class="info-container">
                 <span class="info-title">{{ t('procurementCode') }}</span>
-                <span class="info-value">No value yet</span>
+                <span class="info-value">{{ t('noData') }}</span>
               </div>
 
               <div class="info-container">
                 <span class="info-title">{{ t('pollingInterval') }}</span>
-                <span class="info-value">No value yet</span>
+                <span class="info-value">{{ t('noData') }}</span>
               </div>
             </div>
 
@@ -101,7 +101,7 @@
 
               <div class="info-container">
                 <span class="info-title">{{ t('directConnectPricing') }}</span>
-                <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl }}</span>
+                <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
               </div>
             </div>
 
@@ -118,18 +118,18 @@
         <div class="space-between-container">
           <div class="info-container">
             <span class="info-title">{{ t('branchId') }}</span>
-            <span class="info-value">{{ companyDetail.tsoCompanyId }}</span>
+            <span class="info-value">{{ companyDetail.tsoCompanyId | noData }}</span>
           </div>
 
           <div class="info-container">
             <span class="info-title">{{ t('parentId') }}</span>
-            <span class="info-value">{{ companyDetail.tsoParentCompanyId }}</span>
+            <span class="info-value">{{ companyDetail.tsoParentCompanyId | noData }}</span>
           </div>
         </div>
 
         <div class="info-container">
           <span class="info-title">{{ t('branchType') }}</span>
-          <span class="info-value">{{ companyDetail.companyHierarchyLevel }}</span>
+          <span class="info-value">{{ companyDetail.companyHierarchyLevel | noData }}</span>
         </div>
       </modus-wc-card>
     </div>

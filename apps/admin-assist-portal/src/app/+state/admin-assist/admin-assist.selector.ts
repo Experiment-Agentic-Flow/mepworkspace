@@ -1,7 +1,8 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { ADMIN_ASSIST_FEATURE_KEY, AdminAssistState } from "./admin-assist.reducer";
+import { AdminAssistState } from "./admin-assist.reducer";
+import { AdminAssistPortalConstants } from "../../../settings/admin-assist-portal-constants";
 
-const getAdminAssistState = createFeatureSelector<AdminAssistState>(ADMIN_ASSIST_FEATURE_KEY);
+const getAdminAssistState = createFeatureSelector<AdminAssistState>(AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY);
 const getCompanyDetail = createSelector(getAdminAssistState, (state: AdminAssistState) => state.companyDetail);
 const getDistributorSummary = createSelector(getAdminAssistState, (state: AdminAssistState) => state.distributorSummary);
 const getCompanySearchRequest = createSelector(getAdminAssistState, (state: AdminAssistState) => state.companySearchRequest);

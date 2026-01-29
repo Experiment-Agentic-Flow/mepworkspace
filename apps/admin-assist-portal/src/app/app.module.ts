@@ -38,6 +38,7 @@ import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
 import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
 import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 import { BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
+import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
 
 @NgModule({
   declarations: [AppComponent],
@@ -97,10 +98,10 @@ import { BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-por
         strictActionSerializability: false,
       },
     }),
-    StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
-    StoreModule.forFeature(adminReducer.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
-    StoreModule.forFeature(spinnerReducer.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
-    StoreModule.forFeature(toastMessageReducer.TOAST_MESSAGE_FEATURE_KEY, toastMessageReducer.toastMessageReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY, toastMessageReducer.toastMessageReducer),
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),

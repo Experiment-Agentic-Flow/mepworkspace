@@ -1,7 +1,5 @@
 import * as SpinnerActions from "./spinner.actions";
 
-export const SPINNER_FEATURE_KEY = 'spinner';
-
 export interface SpinnerState {
   showSpinner: boolean;
 }

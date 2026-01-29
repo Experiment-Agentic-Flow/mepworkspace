@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { CompanyDetail } from '@hcworkspace/admin-assist-portal/app';
+import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
   selector: 'mep-branch-config',
@@ -12,12 +13,13 @@ import { CompanyDetail } from '@hcworkspace/admin-assist-portal/app';
   styleUrl: './branch-config.component.scss',
   standalone: false,
 })
-export class BranchConfigComponent implements OnInit {
+export class BranchConfigComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   breadcrumbItems = [];
   companyDetail: CompanyDetail = null;
   isCheckboxDisabled = true;
+  isLoading: boolean = false;
   readonly translationBaseSelector = 'branchConfig';
 
   constructor(
@@ -27,22 +29,60 @@ export class BranchConfigComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.isLoading = true;
     this.setupBreadcrumbs();
 
     this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
-      tap(() => this.stateService[1].showSpinner()),
+      tap(() => this.stateService.showSpinner()),
       switchMap((params) => {
         const companyId = params['id'];
-        this.stateService[0].getCompanyDetail(companyId)
+        this.stateService.getCompanyDetail(companyId)
         
-        return this.stateService[0].companyDetail$.pipe(skip(1), filter(data => !!data));
+        return this.stateService.companyDetail$.pipe(skip(1), filter(data => !!data));
       })
     ).subscribe((companyDetail) => {
-      this.companyDetail = companyDetail;
-      this.stateService[1].hideSpinner();
+      this.calculatePricingSource(companyDetail);
+
+      this.isLoading = false;
+      this.stateService.hideSpinner();
+    });
+
+    this.stateService.isLoadCompanyDetailFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
+      this.companyDetail = companyBaseDetail;
+      
+      this.isLoading = false;
+      this.stateService.hideSpinner();
     });
   }
 
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  private calculatePricingSource(companyDetail: CompanyDetail) {
+    let effectiveDirectConnectFields;
+    const directConnectEnabled = companyDetail.distributorProfile?.directConnectEnabled;
+    const directConnectUseParentProfile = companyDetail.distributorProfile?.directConnectUseParentProfile;
+
+    switch(true) {
+      case directConnectEnabled === true && directConnectUseParentProfile === false:
+        effectiveDirectConnectFields = companyDetail.distributorProfile;
+        break;
+
+      case directConnectEnabled === true && directConnectUseParentProfile === true:
+        effectiveDirectConnectFields =
+          companyDetail.associatedCompanies[0]?.distributorProfile;
+        break;
+      
+       default:
+        effectiveDirectConnectFields = undefined;
+    }
+
+    this.companyDetail = { ...companyDetail, effectiveDirectConnectFields };
+  }
+  
   private setupBreadcrumbs() {
     this.breadcrumbItems = [
       {

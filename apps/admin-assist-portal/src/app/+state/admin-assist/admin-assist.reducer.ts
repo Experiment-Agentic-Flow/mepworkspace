@@ -5,8 +5,6 @@ import { CompanySummary } from "../../models/responses/company-summary.model";
 import { DistributorSummary } from "../../models/responses/distributor-summary.model";
 import * as AdminAssistActions from "./admin-assist.actions";
 
-export const ADMIN_ASSIST_FEATURE_KEY = 'adminAssist';
-
 export interface AdminAssistState {
   companyDetail: CompanyDetail | null;
   distributorSummary: DistributorSummary | null;

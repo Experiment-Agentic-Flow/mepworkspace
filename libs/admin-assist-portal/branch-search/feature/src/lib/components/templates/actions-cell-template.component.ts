@@ -1,6 +1,7 @@
 import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
   selector: 'mep-actions-cell-template',
@@ -16,8 +17,8 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
         </div>
 
         <div slot="menu">
-          <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig(cell.data.companyId)"></modus-wc-menu-item>
-          <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data.companyId, true)"></modus-wc-menu-item>
+          <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig(cell.data)"></modus-wc-menu-item>
+          <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data, true)"></modus-wc-menu-item>
         </div>
       </modus-wc-dropdown-menu>
     </div>
@@ -28,11 +29,20 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 export class ActionsCellTemplateComponent {
   constructor(private router: Router) {}
 
-  navigateToBranchConfig(id:string, isDeveloper: boolean = false) {
+  navigateToBranchConfig(data: any, isDeveloper: boolean = false) {
+    let companyBaseDetail = { 
+      companyId: data.companyId, 
+      companyName: data.companyName, 
+      companyStatus: data.companyStatus, 
+      shippingAddress: data.shippingAddress,
+      billingAddress: data.billingAddress
+    };
+    localStorage.setItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY, JSON.stringify(companyBaseDetail));
+
     if(isDeveloper) {
-      this.router.navigate(['/', AdminAssistPortalRoutes.DeveloperBranchConfig, id]);
+      this.router.navigate(['/', AdminAssistPortalRoutes.DeveloperBranchConfig, data.companyId]);
     } else {
-      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, id]);
+      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId]);
     }
   }
 }

@@ -16,4 +16,6 @@ export interface CompanyDetail extends CompanyBase {
   users: Array<User>;
   associatedCompanies: Array<AssociatedCompany>;
   distributorProfile: DistributorProfile;
+  pricingSource?: string;
+  effectiveDirectConnectFields?: DistributorProfile;
 }
