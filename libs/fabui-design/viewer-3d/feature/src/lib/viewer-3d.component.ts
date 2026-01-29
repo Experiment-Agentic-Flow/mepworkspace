@@ -79,6 +79,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track viewer background color based on theme
   // Updated dynamically via ngAfterViewInit by reading CSS variable
   viewerBackgroundColor = signal<string>('#f9fafb');
+  
+  // Track current theme for passing to tc-fab-viewer-3d
+  currentTheme = signal<'light' | 'dark'>('light');
 
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
@@ -94,6 +97,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     const isDark = theme?.includes('dark') ?? false;
     // Light mode: #f9fafb (Modus light gray), Dark mode: #171c1e (Modus dark background)
     this.viewerBackgroundColor.set(isDark ? '#171c1e' : '#f9fafb');
+    // Update theme for tc-fab-viewer-3d
+    this.currentTheme.set(isDark ? 'dark' : 'light');
     
     // Also update viewer instance dark mode settings if available
     if (this.viewerInstance && this.viewerInstance.settings) {
@@ -104,8 +109,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
     
-    // Update inline styles on contextual toolbar and settings panel
-    this.updateViewerPanelStyles(isDark);
+    // NOTE: DOM manipulation for toolbar/settings panel disabled - fab-3d-viewer now handles its own theming
+    // this.updateViewerPanelStyles(isDark);
   }
   
   /**
@@ -181,39 +186,27 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         const allElements = container.querySelectorAll('*');
         allElements.forEach((el: Element) => {
           const htmlEl = el as HTMLElement;
-          const inlineStyle = htmlEl.getAttribute('style') || '';
-          const computedStyle = window.getComputedStyle(htmlEl);
+          const tagName = el.tagName.toLowerCase();
           
-          // Identify button type: color swatch (32px) vs accordion header (100% width)
-          const isColorSwatchButton = 
-            el.tagName === 'BUTTON' && 
-            (inlineStyle.includes('width: 32px') || inlineStyle.includes('width:32px')) &&
-            (inlineStyle.includes('height: 32px') || inlineStyle.includes('height:32px'));
-          
-          const isAccordionButton = 
-            el.tagName === 'BUTTON' &&
-            (inlineStyle.includes('width: 100%') || inlineStyle.includes('width:100%')) &&
-            (inlineStyle.includes('cursor: pointer') || inlineStyle.includes('cursor:pointer'));
-          
-          // Skip color swatch buttons entirely - they keep their actual colors
-          if (isColorSwatchButton) {
+          // IMPORTANT: Skip all Modus WC custom elements and form controls
+          // These components manage their own styling and should not be modified
+          if (tagName.startsWith('modus-wc-') || 
+              tagName.startsWith('modus-') ||
+              ['input', 'select', 'textarea', 'button'].includes(tagName)) {
             return;
           }
           
-          // Apply dark mode to accordion buttons
-          if (isAccordionButton) {
-            htmlEl.style.backgroundColor = headerBgColor;
-            htmlEl.style.color = textColor;
-            if (inlineStyle.includes('border')) {
-              htmlEl.style.borderColor = borderColor;
+          // Skip elements inside Modus WC components (check parent chain)
+          let parent = htmlEl.parentElement;
+          while (parent) {
+            const parentTag = parent.tagName.toLowerCase();
+            if (parentTag.startsWith('modus-wc-') || parentTag.startsWith('modus-')) {
+              return;
             }
-            // Update text nodes inside
-            const textNodes = htmlEl.querySelectorAll('span, div');
-            textNodes.forEach((node: Element) => {
-              (node as HTMLElement).style.color = textColor;
-            });
-            return; // Already handled, skip other processing
+            parent = parent.parentElement;
           }
+          
+          const inlineStyle = htmlEl.getAttribute('style') || '';
           
           // Update background colors (but not color swatches)
           if (inlineStyle.includes('background-color: white') || inlineStyle.includes('background-color:white') ||
@@ -221,35 +214,18 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
             htmlEl.style.backgroundColor = bgColor;
           }
           
-          // Update section headers (expandable bars / accordion headers) - DIVs only now
-          // (Buttons are handled above)
-          if (el.tagName === 'DIV' && 
+          // Update section headers (expandable bars / accordion headers)
+          if (tagName === 'div' && 
               (inlineStyle.includes('cursor: pointer') || inlineStyle.includes('cursor:pointer'))) {
             htmlEl.style.backgroundColor = headerBgColor;
             htmlEl.style.color = textColor;
             if (inlineStyle.includes('border-bottom')) {
               htmlEl.style.borderBottomColor = borderColor;
             }
-            
-            // Also update text inside the accordion header
-            const headerText = htmlEl.querySelectorAll('span, div, h3, h4');
-            headerText.forEach((textEl: Element) => {
-              (textEl as HTMLElement).style.color = textColor;
-            });
           }
           
-          // Update informational message boxes (light backgrounds)
-          if (inlineStyle.includes('padding:') && (inlineStyle.includes('12px') || inlineStyle.includes('16px'))) {
-            const currentBg = htmlEl.style.backgroundColor || window.getComputedStyle(htmlEl).backgroundColor;
-            if (currentBg === 'rgb(59, 130, 246)' || currentBg.includes('blue') || 
-                currentBg === 'rgb(239, 246, 255)' || currentBg.includes('light')) {
-              htmlEl.style.backgroundColor = headerBgColor;
-              htmlEl.style.color = textColor;
-            }
-          }
-          
-          // Update text elements
-          if (['DIV', 'SPAN', 'P', 'H2', 'H3', 'H4', 'H5', 'H6', 'LABEL'].includes(el.tagName)) {
+          // Update text elements (only divs, spans, paragraphs, headings)
+          if (['div', 'span', 'p', 'h2', 'h3', 'h4', 'h5', 'h6', 'label'].includes(tagName)) {
             const currentColor = htmlEl.style.color || window.getComputedStyle(htmlEl).color;
             // Only update if it's a dark color (likely not theme-aware)
             if (!currentColor || currentColor === 'rgb(37, 42, 46)' || currentColor === 'rgb(107, 114, 128)') {
@@ -258,15 +234,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           
           // Update icons
-          if (el.tagName === 'I' || el.classList.contains('modus-icons')) {
+          if (tagName === 'i' || el.classList.contains('modus-icons')) {
             htmlEl.style.color = textColor;
-          }
-          
-          // Update inputs
-          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) {
-            htmlEl.style.backgroundColor = bgColor;
-            htmlEl.style.color = textColor;
-            htmlEl.style.borderColor = borderColor;
           }
         });
       };
@@ -338,32 +307,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     
     // Watch for dynamically created panels in the viewer
-    // This ensures styles are applied even when panels are created after initial load
-    setTimeout(() => {
-      const viewerContainer = this.viewerElement?.nativeElement?.querySelector('tc-fab-viewer-3d');
-      if (viewerContainer) {
-        const panelObserver = new MutationObserver(() => {
-          // Debounce updates to avoid excessive calls
-          setTimeout(() => {
-            const isDark = document.documentElement.getAttribute('data-theme')?.includes('dark') ?? false;
-            this.updateViewerPanelStyles(isDark);
-          }, 100);
-        });
-        
-        panelObserver.observe(viewerContainer, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['style']
-        });
-        
-        // Also periodically check (fallback for edge cases)
-        setInterval(() => {
-          const isDark = document.documentElement.getAttribute('data-theme')?.includes('dark') ?? false;
-          this.updateViewerPanelStyles(isDark);
-        }, 2000);
-      }
-    }, 1000); // Wait for viewer to initialize
+    // Only update styles when theme changes - avoid constant polling that breaks form controls
+    // The Modus WC components handle their own theming via CSS variables
     
     // Listen for toolbar button clicks from the web component
     window.addEventListener('toolbar-button-click', (event: any) => {
@@ -436,11 +381,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
             // Set up viewer integration for assembly management
             this.setupViewerIntegration();
             
-            // Remove gradients from toolbar dropdowns
-            this.removeToolbarGradients();
-            
-            // Set up observer to remove gradients from dynamically added dropdowns
-            this.setupGradientRemovalObserver();
+            // NOTE: Gradient removal and DOM manipulation disabled - fab-3d-viewer now handles its own theming
+            // this.removeToolbarGradients();
+            // this.setupGradientRemovalObserver();
             
             // Check for existing models
             try {
