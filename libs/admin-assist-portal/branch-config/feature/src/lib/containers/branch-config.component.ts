@@ -86,13 +86,11 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   private setupBreadcrumbs() {
     this.breadcrumbItems = [
       {
-        label: 'Branch Search',
-        //label: this.translocoService.translate(`${this.translationBaseSelector}.branchSearch`),
+        label: this.translocoService.translate(`${this.translationBaseSelector}.branchSearch`),
         url: AdminAssistPortalRoutes.BranchSearch,
       },
       {
-        label: 'Distributor Branch Configuration',
-        //label: this.translocoService.translate(`${this.translationBaseSelector}.distributorBranchConfig`),
+        label: this.translocoService.translate(`${this.translationBaseSelector}.distributorBranchConfig`),
         url: undefined,
       }
     ];
