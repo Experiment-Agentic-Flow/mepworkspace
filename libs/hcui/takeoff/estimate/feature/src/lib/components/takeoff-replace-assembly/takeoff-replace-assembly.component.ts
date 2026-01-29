@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
@@ -61,6 +61,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private contentService = inject(TakeoffContentService);
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
+  private readonly selectedReplacementAssemblySignal = signal<EstimateLineItem | null>(null);
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
   contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -74,6 +75,17 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   estimateId = '';
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
   selectedReplacementAssembly: EstimateLineItem;
+
+  readonly isTakeoffTypeMismatch = computed(() => {
+    const replacement = this.selectedReplacementAssemblySignal();
+    if (!replacement || !this.assemblyToReplace) return false;
+    return replacement.assemblyType !== this.assemblyToReplace.assemblyType;
+  });
+
+  readonly canReplaceAssembly = computed(() => {
+    const replacement = this.selectedReplacementAssemblySignal();
+    return replacement !== null && !this.isTakeoffTypeMismatch();
+  });
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
@@ -105,6 +117,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe((selectedLineItem) => {
       this.selectedReplacementAssembly = selectedLineItem;
+      this.selectedReplacementAssemblySignal.set(selectedLineItem);
       });
   }
 
@@ -129,11 +142,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   }
 
   onReplaceCheckboxChange(event: any): void {
-    if (event.value) {
-      this.isReplaceAllEnabled = true;
-    } else {
-      this.isReplaceAllEnabled = false;
-    }
+    this.isReplaceAllEnabled = event.value;
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
