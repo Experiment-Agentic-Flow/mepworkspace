@@ -36,9 +36,11 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
 import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
 import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
 import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
-import { TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
-import { BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
+import { AdminAssistPortalTransitionFeatureModule, TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
+import { AdminAssistPortalBranchConfigFeatureModule, BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
 import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
+import { AdminAssistPortalDeveloperBranchConfigFeatureModule } from "@hcworkspace/admin-assist-portal/developer-branch-config/feature";
+import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -109,9 +111,13 @@ import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-cons
     TranslocoLocaleModule,
     BrowserAnimationsModule,
     ModusAngularComponentsModule,
+    AdminAssistPortalSharedFeatureModule,
+    AdminAssistPortalTransitionFeatureModule,
     AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule,
-    AdminAssistPortalBranchSearchFeatureModule
+    AdminAssistPortalBranchSearchFeatureModule,
+    AdminAssistPortalBranchConfigFeatureModule,
+    AdminAssistPortalDeveloperBranchConfigFeatureModule
   ],
   bootstrap: [AppComponent],
 })
