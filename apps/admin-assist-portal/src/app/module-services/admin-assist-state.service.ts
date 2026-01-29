@@ -63,6 +63,10 @@ export class AdminAssistStateService {
       this.adminAssistFacade.resetSearchResultsCache();
     }
 
+    resetSearchRequestCache() {
+      this.adminAssistFacade.resetSearchRequestCache();
+    }
+
     getUserProfile() {
       this.loginOrchestrationFacade.getUserProfile();
     }

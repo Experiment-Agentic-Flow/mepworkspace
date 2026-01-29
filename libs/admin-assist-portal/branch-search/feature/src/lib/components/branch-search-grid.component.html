@@ -28,6 +28,8 @@
   *ngIf="totalItems > 0"
   [totalItems]="totalItems" 
   [totalPages]="totalPages" 
+  [currentPage]="currentPage"
+  [currentPageSize]="currentPageSize"
   (pageChangeEvent)="onPageChange($event)" 
   (pageSizeChangeEvent)="onPageSizeChange($event)">
 </mep-grid-pagination>

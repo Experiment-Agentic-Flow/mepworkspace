@@ -8,6 +8,7 @@ import { CompanyDetail } from "../../models/responses/company-detail.model";
 export enum AdminAssistActionTypes {
   ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
   ResetSearchResultsCache = '[Admin Assist] Reset Search Results Cache',
+  ResetSearchRequestCache = '[Admin Assist] Reset Search Request Cache',
 
   LoadDistributorSummary = '[Admin Assist] Load Distributor Summary',
   LoadDistributorSummarySuccess = '[Admin Assist] Load Distributor Summary Success',
@@ -28,6 +29,10 @@ export class ResetDistributorSummaryCache implements Action {
 
 export class ResetSearchResultsCache implements Action {
   readonly type = AdminAssistActionTypes.ResetSearchResultsCache;
+}
+
+export class ResetSearchRequestCache implements Action {
+  readonly type = AdminAssistActionTypes.ResetSearchRequestCache;
 }
 
 export class LoadDistributorSummary implements Action {
@@ -77,6 +82,7 @@ export class SearchDistributorBranchesFailure implements Action {
 export type AdminAssistActionsUnion =
   | ResetDistributorSummaryCache
   | ResetSearchResultsCache
+  | ResetSearchRequestCache
   | LoadDistributorSummary
   | LoadDistributorSummarySuccess
   | LoadDistributorSummaryFailure

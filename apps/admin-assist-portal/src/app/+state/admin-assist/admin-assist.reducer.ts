@@ -30,6 +30,12 @@ export function adminAssistReducer(
         companySearchResults: null
       };
 
+    case AdminAssistActions.AdminAssistActionTypes.ResetSearchRequestCache:
+      return {
+        ...state,
+        companySearchRequest: null
+      };
+
     case AdminAssistActions.AdminAssistActionTypes.ResetDistributorSummaryCache:
       return {
         ...state,
@@ -76,7 +82,6 @@ export function adminAssistReducer(
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranchesFailure:
       return {
         ...state,
-        companySearchRequest: null,
         companySearchResults: null
       };
       

@@ -1,7 +1,7 @@
 <div class="pagination-container" *transloco="let t; read: translationBaseSelector">
     <div class="flex-row">
         <span class="normal-text">{{ t('results') }}</span>
-        <modus-wc-select size="md" [options]="allowedPageSizes" [value]="allowedPageSizes[0].value" (inputChange)="onInputChange($event)"></modus-wc-select>
+        <modus-wc-select size="md" [options]="allowedPageSizes" [value]="currentPageSize.toString()" (inputChange)="onInputChange($event)"></modus-wc-select>
     </div>
 
     <div class="right-container">
