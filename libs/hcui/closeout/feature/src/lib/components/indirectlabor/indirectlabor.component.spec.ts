@@ -9,9 +9,9 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AddButtonComponent } from '../add-button/add-button.component';
 
 describe('IndirectlaborComponent', () => {
   let closeoutFacade: CloseoutFacade;
@@ -39,6 +39,7 @@ describe('IndirectlaborComponent', () => {
     TestBed.configureTestingModule({
       declarations: [IndirectlaborComponent],
       imports: [
+        AddButtonComponent,
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

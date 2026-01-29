@@ -20,7 +20,7 @@ describe('AddButtonComponent', () => {
   });
 
   it('should emit buttonClick event when clicked and not disabled', () => {
-    spyOn(component.buttonClick, 'emit');
+    jest.spyOn(component.buttonClick, 'emit');
     component.disabled = false;
 
     component.onClick();
@@ -29,7 +29,7 @@ describe('AddButtonComponent', () => {
   });
 
   it('should not emit buttonClick event when disabled', () => {
-    spyOn(component.buttonClick, 'emit');
+    jest.spyOn(component.buttonClick, 'emit');
     component.disabled = true;
 
     component.onClick();
