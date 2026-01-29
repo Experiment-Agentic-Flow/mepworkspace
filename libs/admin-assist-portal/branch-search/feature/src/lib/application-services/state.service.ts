@@ -7,6 +7,7 @@ export abstract class StateService {
   abstract companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
 
   abstract resetSearchResultsCache();
+  abstract resetSearchRequestCache();
   abstract showToastMessage(toastMessageConfig: ToastMessageConfig);
   abstract searchDistributorBranches(request: SearchDistributorBranches);
 }

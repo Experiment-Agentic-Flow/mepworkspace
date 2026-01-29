@@ -9,16 +9,16 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 export class GridPaginationComponent {
   @Input() totalPages: number = 0;
   @Input() totalItems: number = 0;
+  @Input() currentPage: number;
+  @Input() currentPageSize: number;
 
   @Output() pageChangeEvent = new EventEmitter();
   @Output() pageSizeChangeEvent = new EventEmitter();
 
-  currentPage: number = 1;
-  currentPageSize: number = 25;
   allowedPageSizes: any[] = [
-    { label: '25', value: 25 },
-    { label: '50', value: 50 },
-    { label: '100', value: 100 }
+    { label: '25', value: '25' },
+    { label: '50', value: '50' },
+    { label: '100', value: '100' }
   ];
   readonly translationBaseSelector = 'shared.gridPagination';
     
