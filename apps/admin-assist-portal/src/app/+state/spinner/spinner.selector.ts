@@ -1,7 +1,8 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { SPINNER_FEATURE_KEY, SpinnerState } from "./spinner.reducer";
+import { SpinnerState } from "./spinner.reducer";
+import { AdminAssistPortalConstants } from "../../../settings/admin-assist-portal-constants";
 
-const getSpinnerState = createFeatureSelector<SpinnerState>(SPINNER_FEATURE_KEY);
+const getSpinnerState = createFeatureSelector<SpinnerState>(AdminAssistPortalConstants.SPINNER_FEATURE_KEY);
 const getShowSpinner = createSelector(getSpinnerState, (state: SpinnerState) => state.showSpinner);
 
 export const spinnerQuery = {
