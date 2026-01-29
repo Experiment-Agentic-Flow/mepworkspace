@@ -1,16 +1,22 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
-import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
-import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  PaginatedProduct,
+  TreeNode,
+  FILTER_INITIAL_STATE,
+  Filters,
+  FiltersState,
+  SearchLoadTypes,
+  Schedule,
+} from '@hcworkspace/vendorweb3d/search/model';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
-  isBasicTreeStructure: boolean,
+  isBasicTreeStructure: boolean;
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
   products: PaginatedProduct;
@@ -119,10 +125,10 @@ export const searchReducer = createReducer(
     toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.clearSelectedSchedule, (state) => ({ 
-    ...state, 
-    selectedSchedule: { 
-      path: '', 
+  on(searchActions.clearSelectedSchedule, (state) => ({
+    ...state,
+    selectedSchedule: {
+      path: '',
       schedulePath: '',
       manufProductLine: null
     }

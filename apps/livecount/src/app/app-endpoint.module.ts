@@ -47,8 +47,8 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
     // { provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
     // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
-    //{ provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
-    //{ provide: SCHEDULES_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
+    // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
+    // { provide: SCHEDULES_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
   ],
 })
 export class AppEndpointModule {}

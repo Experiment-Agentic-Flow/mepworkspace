@@ -8,7 +8,7 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
 export class TokenExpirationInterceptorService implements HttpInterceptor {
   isLoggingOut = false;
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
+  constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return this.mepAuthenticateFacade.sessionToken$.pipe(

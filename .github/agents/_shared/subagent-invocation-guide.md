@@ -214,6 +214,6 @@ Include in output when tracking subagent calls:
 
 ## References
 
-- Create PRD Prompt: `.github/prompts/create-prd.prompt.md`
+- Create Specs Prompt: `.github/prompts/create-specs.prompt.md`
 - Backend Service Discovery: See `.github/agents/backend-service-discovery.agent.md` Integration section for variant-specific customizations
 - Validation Gate Template: `.github/agents/_shared/validation-gate.template.md`

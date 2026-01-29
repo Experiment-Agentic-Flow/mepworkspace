@@ -938,16 +938,16 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(estimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', 'assembly-item-456', null);
     });
 
-    it('should map the count by subtracting 1', fakeAsync(() => {
+    it('should map the count', fakeAsync(() => {
       flush();
 
       component.numberOfAssemblies$?.subscribe((count) => {
-        expect(count).toBe(5);
+        expect(count).toBe(6);
       });
     }));
 
     it('should filter out counts of 0 or less after mapping', fakeAsync(() => {
-      estimateLineItemService.getItemsCount.mockReturnValue(of(1));
+      estimateLineItemService.getItemsCount.mockReturnValue(of(0));
 
       const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
       const newComponent = newFixture.componentInstance;
@@ -974,7 +974,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
       component.numberOfAssemblies$?.subscribe((count) => {
         expect(count).toBeGreaterThan(0);
-        expect(count).toBe(5);
+        expect(count).toBe(6);
       });
     }));
 
@@ -1033,8 +1033,8 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(checkbox).toBeTruthy();
     }));
 
-    it('should not render checkbox when numberOfAssemblies$ emits 0 or less (after filter)', fakeAsync(() => {
-      estimateLineItemService.getItemsCount.mockReturnValue(of(1));
+    it('should not render checkbox when numberOfAssemblies$ emits 0 or less', fakeAsync(() => {
+      estimateLineItemService.getItemsCount.mockReturnValue(of(0));
 
       const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
       const newComponent = newFixture.componentInstance;
@@ -1191,7 +1191,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.numberOfAssemblies$).toBeDefined();
 
       component.numberOfAssemblies$?.subscribe((count) => {
-        expect(count).toBe(5);
+        expect(count).toBe(6);
       });
     }));
   });

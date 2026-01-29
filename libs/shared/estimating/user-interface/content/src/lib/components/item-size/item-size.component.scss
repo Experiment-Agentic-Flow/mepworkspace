@@ -15,7 +15,7 @@
   }
 
   .size-separator {
-    color: $col-gray_5;
+    color: $col_neutral_gray_5;
     display: flex;
     align-items: flex-end;
   }
@@ -32,7 +32,7 @@
     font-weight: 600;
     height: 44px;
     padding: 8px;
-    background: $col_gray_half;
+    background: #f9f9fb;
   }
 
   .form-control {

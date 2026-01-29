@@ -18,6 +18,9 @@ export enum SummaryActionTypes {
   AlternateItemSelected = '[Summary] Alternate Item Selected',
   GetReplacedItemDetailSuccess = '[Summary] Get Replaced Item Detail Success',
   GetReplacedItemDetailError = '[Summary] Get Replaced Item Detail Error',
+  CreateAndSendQuote = '[Summary] Create And Send Quote',
+  CreateAndSendQuoteSuccess = '[Summary] Create And Send Quote Success',
+  CreateAndSendQuoteError = '[Summary] Create And Send Quote Error',
 }
 
 export class LoadContacts implements Action {
@@ -88,6 +91,21 @@ export class GetReplacedItemDetailError implements Action {
   readonly type = SummaryActionTypes.GetReplacedItemDetailError;
 }
 
+export class CreateAndSendQuote implements Action {
+  readonly type = SummaryActionTypes.CreateAndSendQuote;
+  constructor(public payload: { itemIds: string[]; sendQuoteModel: any }) {}
+}
+
+export class CreateAndSendQuoteSuccess implements Action {
+  readonly type = SummaryActionTypes.CreateAndSendQuoteSuccess;
+  constructor(public payload: string) {}
+}
+
+export class CreateAndSendQuoteError implements Action {
+  readonly type = SummaryActionTypes.CreateAndSendQuoteError;
+  constructor(public payload: any) {}
+}
+
 export type SummaryAction =
   | LoadContacts
   | LoadSummaryNotification
@@ -102,7 +120,10 @@ export type SummaryAction =
   | ClearNotificationsFilter
   | AlternateItemSelected
   | GetReplacedItemDetailSuccess
-  | GetReplacedItemDetailError;
+  | GetReplacedItemDetailError
+  | CreateAndSendQuote
+  | CreateAndSendQuoteSuccess
+  | CreateAndSendQuoteError;
 
 export const fromSummaryActions = {
   LoadContacts,
@@ -119,4 +140,7 @@ export const fromSummaryActions = {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
+  CreateAndSendQuote,
+  CreateAndSendQuoteSuccess,
+  CreateAndSendQuoteError,
 };

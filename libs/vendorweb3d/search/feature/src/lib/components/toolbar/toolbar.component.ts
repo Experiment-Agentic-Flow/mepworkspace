@@ -19,10 +19,10 @@ export class ToolbarComponent implements OnInit {
   mode: string;
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private router: Router,
-    private activatedRoute: ActivatedRoute,
-    private searchControlService: SearchControlService
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly router: Router,
+    private readonly activatedRoute: ActivatedRoute,
+    private readonly searchControlService: SearchControlService
   ) {}
 
   ngOnInit() {

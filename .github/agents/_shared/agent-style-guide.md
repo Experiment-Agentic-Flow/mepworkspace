@@ -210,7 +210,7 @@ libs/{domain}/{feature}/{type}/src/lib/{filename}.ts
 
 ```markdown
 ❌ Use the overview template
-✅ See `.github/templates/prd-section-overview.template.md`
+✅ See `.github/templates/spec-section-overview.template.md`
 ```
 
 ## Section Headings
