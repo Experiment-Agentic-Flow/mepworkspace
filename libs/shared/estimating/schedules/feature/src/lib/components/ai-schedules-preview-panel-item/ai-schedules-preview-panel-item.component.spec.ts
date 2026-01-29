@@ -143,16 +143,16 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       
       expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
       expect(component.translatedScheduleCategories).toEqual([
-        { key: 'Communications', value: 'Communications' },
-        { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
-        { key: 'FireAlarm', value: 'Fire Alarm' },
-        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
-        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
-        { key: 'MotorsAndControls', value: 'Motors and Controls' },
         { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
-        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
-        { key: 'Security', value: 'Security' }, 
         { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
+        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
+        { key: 'FireAlarm', value: 'Fire Alarm' },
+        { key: 'Security', value: 'Security' }, 
+        { key: 'Communications', value: 'Communications' },
+        { key: 'MotorsAndControls', value: 'Motors and Controls' },
+        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
+        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
+        { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
       ]);
     });
   });
