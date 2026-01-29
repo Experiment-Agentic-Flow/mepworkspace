@@ -8,11 +8,6 @@
   position: relative;
   overflow: hidden;
   transition: flex-direction 0.3s ease;
-  
-  // Bottom panel layout
-  &.bom-layout-bottom {
-    flex-direction: column;
-  }
 }
 
 .viewer-main-area {
