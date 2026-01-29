@@ -43,7 +43,7 @@
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row" [ngClass]="mkc.data.status | fittingIssueStatusClass">
-            <img [src]="mkc.data.status | fittingIssueStatusIcon" alt="Status Image" />
+            <img [src]="mkc.data.status | fittingIssueStatusIcon" alt="Fitting Issue Status" />
             <span>{{ formatStatusText(mkc.data.status) }}</span>
           </div>
         </div>

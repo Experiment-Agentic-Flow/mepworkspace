@@ -135,7 +135,7 @@ libs/shared/estimating/drawing-compare/             @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
-libs/shared/estimating/graphical-takeoff-settings/  @@PinkPanther
+libs/shared/estimating/user-company-settings/  @@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
 libs/shared/estimating/measurements/                @@PinkPanther

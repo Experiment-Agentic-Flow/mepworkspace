@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
@@ -33,7 +34,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private actions$: Actions,
     private router: Router,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    readonly dataAccessFacade: DataAccessFacade
   ) {
     let isSidebarExpanded = false;
 

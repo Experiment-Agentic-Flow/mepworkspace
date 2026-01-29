@@ -4,8 +4,8 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AnnotationAddPointProcessor,
@@ -54,7 +54,7 @@ export class CanvasContextMenuComponent {
     private contextProcessor: ContextProcessor,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private measurementsApi: MeasurementsApi,
     private measurementsFeatures: MeasurementsFeatures,
@@ -63,7 +63,7 @@ export class CanvasContextMenuComponent {
     private translocoService: TranslocoService,
     private pendingSelectionManager: PendingSelectionManager
   ) {
-    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
+    this.sharedUserCompanySettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
       this.canvasSettings = canvasSettings;
     });
 

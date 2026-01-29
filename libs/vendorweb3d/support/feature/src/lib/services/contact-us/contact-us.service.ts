@@ -9,8 +9,8 @@ import { ContactUs } from '@hcworkspace/vendorweb3d/support/model';
 })
 export class ContactUsService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   sendContactUs(contactUs: ContactUs): Observable<HttpResponse<{ status: number }>> {

@@ -935,17 +935,21 @@ describe('EstimateTakeoff Reducer', () => {
   });
   
   describe('replaceAssemblySuccess', () => {
-    it('should set replaceAssemblySuccess to true', () => {
+    it('should set isAssemblyReplaced to true and selectedEstimateLineItem to undefined', () => {
       const currentState: EstimateTakeoffState = {
         ...initialState,
         isAssemblyReplaced: false,
       };
 
-      const action = EstimateTakeoffActions.replaceAssemblySuccess();
+      const action = EstimateTakeoffActions.replaceAssemblySuccess({
+        newDescription: 'New Assembly Description',
+        takeoffIds: ['assembly-id-1']
+      });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result).toBeDefined();
       expect(result.isAssemblyReplaced).toBe(true);
+      expect(result.selectedEstimateLineItem).toBeUndefined();
     });
   });
 });

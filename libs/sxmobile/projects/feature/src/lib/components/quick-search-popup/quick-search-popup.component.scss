@@ -20,7 +20,7 @@
 
     .dx-button {
       &.dx-state-active {
-        background-color: $col_white !important;
+        background-color: $col_neutral_white !important;
       }
     }
   }
@@ -29,7 +29,7 @@
 .quick-search-header {
   padding: 16px;
   z-index: 10000;
-  background: $col_white;
+  background: $col_neutral_white;
   width: 100%;
   top: 0;
   position: relative; /* Ensure it doesn't overlap */
@@ -57,11 +57,10 @@
 }
 
 .custom-item-container {
-
   .custom-item-container-title {
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-10;
-    color: $col_gray_14;
+    color: $col_neutral_gray_8;
   }
 
   + hr {
@@ -87,6 +86,6 @@
   position: relative;
 }
 
-.pagination-wrapper{
+.pagination-wrapper {
   padding: 16px 0;
 }

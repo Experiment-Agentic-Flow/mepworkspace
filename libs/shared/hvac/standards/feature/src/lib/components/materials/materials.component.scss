@@ -36,7 +36,7 @@ $breadcrumb_container_height: 36px;
 .select-material {
   font-weight: 700;
   font-size: 12px;
-  color: $col_gray_13;
+  color: $col_trimble_brand_neutral_gray;
   padding-left: 4px;
 }
 
@@ -79,8 +79,7 @@ $breadcrumb_container_height: 36px;
 
   text-align: center;
   letter-spacing: 0.0015em;
-  color: $col_trimble_gray;
-
+  color: $col_trimble_brand_neutral_gray;
 }
 
 #noItemsBody {
@@ -110,7 +109,8 @@ $breadcrumb_container_height: 36px;
     color: $col_neutral_gray_6;
   }
 
-  & ::ng-deep .breadcrumb-active, ::ng-deep .breadcrumb-inactive {
+  & ::ng-deep .breadcrumb-active,
+  ::ng-deep .breadcrumb-inactive {
     font-weight: 400;
     font-size: 12px;
     line-height: 18px;
@@ -121,6 +121,6 @@ $breadcrumb_container_height: 36px;
   }
 
   & ::ng-deep .breadcrumb-active {
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
   }
 }

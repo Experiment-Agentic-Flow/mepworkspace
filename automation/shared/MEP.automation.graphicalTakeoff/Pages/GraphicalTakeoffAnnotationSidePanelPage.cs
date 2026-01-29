@@ -401,6 +401,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
     }
 
+    public void WaitUntilLinkStateIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byAnnotationStateBadge);
+    }
+
     #endregion Wait Methods
   }
 }
