@@ -6,8 +6,8 @@
 ::ng-deep
   .dx-list:not(.dx-list-select-decorator-enabled)
   .dx-list-item.dx-list-item-selected.dx-state-hover:not(.dx-state-focused) {
-  color: $col_blue_light_1;
-  background-color: $col_white;
+  color: $col_blue;
+  background-color: $col_neutral_white;
   font-weight: 700;
 }
 
@@ -15,15 +15,15 @@
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-active,
 ::ng-deep.dx-list-item.dx-state-hover:not(.dx-list-item-selected),
 .dx-list-item.dx-state-active:not(.dx-list-item-selected) {
-  background-color: $col_blue_pale_2;
-  color: $col_trimble_gray;
+  background-color: $col_blue_pale;
+  color: $col_trimble_brand_neutral_gray;
 }
 ::ng-deep.dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor.dx-state-active:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
 ::ng-deep.dx-dropdowneditor-icon {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 #assemblyDetailsGridContainer {
@@ -40,7 +40,7 @@
   .dx-datagrid {
     .dx-datagrid-rowsview {
       //Enforce second bottom border after DevExtreme 24.1 upgrade
-      border-top: 1px solid $col_gray_2;
+      border-top: 1px solid $col_neutral_gray_2;
       border-right: none;
       border-bottom: none;
       border-left: none;
@@ -57,15 +57,15 @@
       tr.dx-data-row {
         td {
           &.row-selector {
-            border-color: $col_gray_2;
-            background-color: $col_gray_light;
+            border-color: $col_neutral_gray_2;
+            background-color: $col_neutral_gray_light;
           }
         }
 
         &.dx-selection {
           td {
             &.row-selector {
-              background-color: $col_blue_palest;
+              background-color: $col_blue_pale;
             }
           }
         }
@@ -76,9 +76,9 @@
           & > td:not(.dx-focused) {
             &.row-selector {
               > div.dx-template-wrapper {
-                background-color: $col_blue_palest;
+                background-color: $col_blue_pale;
               }
-              background-color: $col_blue_palest;
+              background-color: $col_blue_pale;
             }
           }
         }

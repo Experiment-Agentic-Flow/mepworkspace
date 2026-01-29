@@ -205,12 +205,15 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     [Then(@"the estimator merges the length annotation into itself")]
     public void ThenTheEstimatorMergesTheLengthAnnotationIntoItself()
     {
-      PointCoords[] xyPointCoords = { new(200, 200) };
+      PointCoords[] xyPointCoords = { new(85, 85) };
+      PointCoords[] xyPointCoords1 = { new(300, 300) };
 
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+
       _waitHelper.PowerNap("large");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());

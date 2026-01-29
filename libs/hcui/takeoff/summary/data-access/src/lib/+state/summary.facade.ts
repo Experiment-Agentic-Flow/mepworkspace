@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import {
@@ -11,6 +12,8 @@ import {
   ClearNotificationsFilter,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
+  CreateAndSendQuote,
+  SummaryActionTypes,
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
@@ -34,9 +37,15 @@ export class SummaryFacade {
   areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
   areMissingLaborItemsFiltered$ = this.store.select(summaryQuery.getAreMissingLaborItemsFiltered);
 
+  createAndSendQuoteSuccess$ = this.actions$.pipe(ofType(SummaryActionTypes.CreateAndSendQuoteSuccess));
+  createAndSendQuoteError$ = this.actions$.pipe(ofType(SummaryActionTypes.CreateAndSendQuoteError));
+
   summaryGridLoaded$ = this.store.select(summaryQuery.getSummaryGridLoaded);
 
-  constructor(private store: Store<SummaryPartialState>) {}
+  constructor(
+    private store: Store<SummaryPartialState>,
+    private actions$: Actions
+  ) {}
 
   loadSummaryNotifications() {
     this.store.dispatch(new LoadSummaryNotification());
@@ -68,5 +77,9 @@ export class SummaryFacade {
 
   clearNotificationsFilter() {
     this.store.dispatch(new ClearNotificationsFilter());
+  }
+
+  createAndSendQuote(itemIds: string[], sendQuoteModel: any) {
+    this.store.dispatch(new CreateAndSendQuote({ itemIds, sendQuoteModel }));
   }
 }

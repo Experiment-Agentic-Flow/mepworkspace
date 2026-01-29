@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { TypicalContextMenuComponent } from '@hcworkspace/hcui/typicals/feature';
 import { MepGridContextMenu, MepGridContextMenuBaseAction } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -10,7 +11,8 @@ export type TakeoffContextMenuAction =
   | 'changeBreakdowns'
   | 'duplicate'
   | 'link'
-  | 'unlink';
+  | 'unlink'
+  | 'addToTypical';
 
 @Injectable()
 export class TakeoffAuditTrailGridContextMenuDefinition {
@@ -19,7 +21,8 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
 
   getContextMenuDefinition(
     selectedRows: EstimateLineItem[],
-    hasGraphicalTakeoff: boolean
+    hasGraphicalTakeoff: boolean,
+    hasTypicalFeature: boolean
   ): MepGridContextMenu<TakeoffContextMenuAction>[] {
     const menuItems = [this.edit(selectedRows), this.duplicate(selectedRows), this.replace(selectedRows)];
 
@@ -34,7 +37,13 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       menuItems.push(this.unlink(selectedRows));
     }
 
-    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows), this.separator(), this.delete(selectedRows));
+    menuItems.push(this.separator(), this.changeBreakdowns(selectedRows));
+
+    if (hasTypicalFeature) {
+      menuItems.push(this.addToTypical(selectedRows));
+    }
+
+    menuItems.push(this.separator(), this.delete(selectedRows));
 
     return menuItems;
   }
@@ -106,6 +115,36 @@ export class TakeoffAuditTrailGridContextMenuDefinition {
       action: 'delete',
       items: [],
       disabled: selectedRows.length <= 0,
+    };
+  }
+
+  private addToTypical(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    return {
+      id: 'menuAddToTypical',
+      text: this.translocoService.translate('estimateTakeoffFeature.typicalItemsGrid.contextMenuText'),
+      action: 'addToTypical',
+      items: [this.typicalCustomComponent(selectedRows)],
+      disabled: !this.toolbarHelper.canAddToTypical(selectedRows),
+    };
+  }
+
+  private typicalCustomComponent(selectedRows: EstimateLineItem[]): MepGridContextMenu<TakeoffContextMenuAction> {
+    const itemIds = selectedRows.map((row) => row.id);
+
+    return {
+      id: 'typicalCustomComponent',
+      text: '', // Not used when customComponent is present
+      action: 'addToTypical',
+      items: [],
+      disabled: false,
+      customComponent: TypicalContextMenuComponent,
+      customComponentInputs: {
+        itemIdsToAdd: itemIds,
+      },
+      customComponentOutputs: {
+        // Handlers will be set by grid component in onContextMenuPreparing
+        createNewTypical: () => {},
+      },
     };
   }
 

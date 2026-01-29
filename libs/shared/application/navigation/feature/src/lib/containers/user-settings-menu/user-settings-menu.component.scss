@@ -13,8 +13,8 @@
   top: 56px;
   text-align: left;
   z-index: 2000;
-  background-color: $col_white;
-  color: $col_trimble_gray;
+  background-color: $col_neutral_white;
+  color: $col_trimble_brand_neutral_gray;
   width: 260px;
   box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.4);
 }
@@ -100,8 +100,8 @@
 .settings-menu {
   list-style-type: none;
   padding: 5px 0;
-  border-top: 1px solid $col_gray_2;
-  border-bottom: 1px solid $col_gray_2;
+  border-top: 1px solid $col_neutral_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
 
   a {
     display: inline-block;
@@ -112,12 +112,12 @@
     height: 32px;
     line-height: 32px;
     vertical-align: middle;
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
 
     &:hover {
       cursor: pointer;
-      background-color: $col_blue_palest;
-      color: $col_trimble_gray;
+      background-color: $col_blue_pale;
+      color: $col_trimble_brand_neutral_gray;
       text-decoration: none;
     }
 
@@ -148,7 +148,7 @@
   height: 48px;
   width: 48px;
   border: none;
-  background: $col_white url('/assets/shared/images/ai-icon.svg') center no-repeat;
+  background: $col_neutral_white url('/assets/shared/images/ai-icon.svg') center no-repeat;
   outline: none;
 
   &:focus,

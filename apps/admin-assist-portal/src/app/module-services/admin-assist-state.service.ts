@@ -16,6 +16,7 @@ export class AdminAssistStateService {
     isLoadDistributorSummaryFailure$: Observable<void>;
     isSearchDistributorBranchesFailure$: Observable<void>;
     distributorSummary$: Observable<DistributorSummary>;
+    companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
 
     constructor(
@@ -24,10 +25,15 @@ export class AdminAssistStateService {
       private loginOrchestrationFacade: LoginOrchestrationFacade) {
         this.userName$ = this.mepAuthenticationFacade.userName$;
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
+        this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
         this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
+    }
+
+    resetSearchResultsCache() {
+      this.adminAssistFacade.resetSearchResultsCache();
     }
 
     getUserProfile() {

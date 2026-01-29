@@ -34,6 +34,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
       handleNavigationAction: jest.fn(),
       addDevice: jest.fn(),
       removeDevice: jest.fn(),
+      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -120,6 +121,13 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
     component.onRemoveDevice(deviceType);
     expect(removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
+  });
+
+  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const event = { isExempt: true, deviceType: deviceType };
+    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
   });
 
   it('should dispatch applyCombinationChanges with correct parameters', () => {

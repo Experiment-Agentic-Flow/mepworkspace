@@ -6,7 +6,7 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
   providedIn: 'root',
 })
 export class QueryParamsService {
-  constructor(private router: Router) {}
+  constructor(private readonly router: Router) {}
 
   removeQueryParams(valuesToRemove: string[]) {
     const queryParams = { ...this.router.routerState.snapshot.root.queryParams };

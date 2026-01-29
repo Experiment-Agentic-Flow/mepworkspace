@@ -1,14 +1,13 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep {
-
   .assign-project-wrapper {
     .dx-popup-title.dx-toolbar {
       padding: 0 16px 0 16px;
     }
 
     .dx-widget input {
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
     }
 
     &.dx-popup-wrapper {

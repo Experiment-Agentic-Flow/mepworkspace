@@ -1,7 +1,7 @@
 ---
 name: Git Operator
 description: Safely manage branch creation, commits and pushes for agent-generated files
-tools: ['vscode/runCommand', 'execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/terminalSelection', 'read/terminalLastCommand', 'read/readFile', 'vscjava.migrate-java-to-azure/appmod-version-control']
+tools: ['vscode/runCommand', 'execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/terminalSelection', 'read/terminalLastCommand', 'read/readFile', 'agent']
 infer: true
 ---
 
@@ -21,7 +21,7 @@ Operates over: Git repository, Ticket ID, Files to commit.
 ## Core Workflow
 1. Input Analysis:
     - Receive Ticket ID (e.g., `HON-123`).
-    - Receive File(s) to commit (e.g., `PRD-HON-123-Plan.md`).
+    - Receive File(s) to commit (e.g., `SPEC-HON-123-Plan.md`).
     - Receive Context for commit message.
 2. Pre-flight Checks:
     - Verify working tree status: abort if there are unrelated unstaged or staged changes.
@@ -49,10 +49,10 @@ Operates over: Git repository, Ticket ID, Files to commit.
     ```
     - If the branch already exists remotely, check it out and rebase/merge latest from `develop` depending on repo policy (do NOT force-push).
 4. Commit & Push:
-    - Stage only the specified file(s): `git add PRD-HON-123-Plan.md`.
+    - Stage only the specified file(s): `git add SPEC-HON-123-Plan.md`.
     - Commit using Conventional Commit format:
     ```bash
-    git commit -m "docs(HON-123): Add AI-generated PRD"
+    git commit -m "docs(HON-123): Add AI-generated Specs"
     git push --set-upstream origin feature/HON-123
     ```
     - Respect `pushPolicy`: if `local-only`, skip `git push` and report the local branch name and commit hash. If `confirm`, do not push until confirmation is received.
@@ -92,4 +92,4 @@ Operates over: Git repository, Ticket ID, Files to commit.
   ```
 
 ## Workspace Policy References
-- See `.github/prompts/create-prd.prompt.md` for commit/branch conventions.
+- See `.github/prompts/create-specs.prompt.md` for commit/branch conventions.

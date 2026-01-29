@@ -8,11 +8,11 @@
 }
 
 :host ::ng-deep .dx-toolbar-items-container {
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
 }
 
 ::ng-deep .custom-column-chooser-btn {
-  border-right: 1px solid $col_gray_11;
+  border-right: 1px solid $col_neutral_gray_1;
 }
 
 :host ::ng-deep #priceFileProcessingListGrid {
@@ -26,11 +26,11 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-datagrid-column-chooser-button {
-    background: $col-white;
+    background: $col_neutral_white;
     border: none;
 
     .dx-icon {
@@ -87,7 +87,7 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-datagrid .dx-datagrid-headers {
@@ -95,15 +95,15 @@
     border-top: none;
 
     tr:nth-child(1).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines {
-      border-top: 1px solid $col_gray_11;
+      border-top: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     td {
@@ -121,7 +121,7 @@
 }
 
 .dx-datagrid-column-chooser-button {
-  background: $col-white;
+  background: $col_neutral_white;
   border: none;
 
   .dx-icon {
@@ -162,7 +162,7 @@
 }
 
 .dx-datagrid-text-content {
-  background-color: $col_gray_12;
+  background-color: #f5f5f5;
   color: #464b52;
 }
 
@@ -182,7 +182,7 @@
   font-size: $font-size-14;
   font-weight: $font-weight-semi-bold;
   line-height: 20px !important;
-  color: $col_gray_14 !important;
+  color: $col_neutral_gray_8 !important;
 }
 
 .dx-datagrid .dx-datagrid-headers {
@@ -190,15 +190,15 @@
   border-top: none;
 
   tr:nth-child(1).dx-column-lines > td {
-    border-right: 1px solid $col_gray_11;
+    border-right: 1px solid $col_neutral_gray_1;
   }
 
   tr:nth-child(2).dx-column-lines {
-    border-top: 1px solid $col_gray_11;
+    border-top: 1px solid $col_neutral_gray_1;
   }
 
   tr:nth-child(2).dx-column-lines > td {
-    border-right: 1px solid $col_gray_11;
+    border-right: 1px solid $col_neutral_gray_1;
   }
 
   td {
@@ -266,7 +266,7 @@
     font-weight: $font-weight-regular;
     font-size: $font-size-14;
     line-height: 21px;
-    color: $col-white;
+    color: $col_neutral_white;
   }
   #notificationDownloadBtn {
     width: 90px;

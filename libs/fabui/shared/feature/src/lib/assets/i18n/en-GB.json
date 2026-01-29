@@ -1,0 +1,21 @@
+{
+  "closeModal": "Close modal",
+  "deliveredOn": "{{ title }} delivered on {{ date }}",
+  "dueDate": "Due Date",
+  "generalContractor": "General Contractor",
+  "name": "Name",
+  "number": "Number",
+  "progress": "Progress",
+  "status": "Status",
+  "tags": "Tags",
+  "thumbnail": "thumbnail",
+  "type": "Type",
+  "common": {
+    "noLocationSpecified": "No location specified",
+    "na": "N/A"
+  },
+  "apiErrors": {
+    "title": "{{ title }}",
+    "message": "{{ errors }}"
+  }
+}

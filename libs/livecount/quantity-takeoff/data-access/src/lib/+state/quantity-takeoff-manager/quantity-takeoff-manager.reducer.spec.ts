@@ -162,14 +162,23 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('setPropertyChangesetRemovalResult', () => {
-    it('should update property reset status', () => {
-      const restoreStatus = true;
+  describe('setPropertyChangesetRemovalSuccess', () => {
+    it('should update property reset status to true', () => {
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: restoreStatus })
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess()
       );
-      expect(result.isPropertyChangesetRemoved).toBe(restoreStatus);
+      expect(result.isPropertyChangesetRemoved).toBe(true);
+    });
+  });
+
+  describe('setPropertyChangesetRemovalFailure', () => {
+    it('should update property reset status to false', () => {
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error: 'test error' })
+      );
+      expect(result.isPropertyChangesetRemoved).toBe(false);
     });
   });
 
