@@ -57,13 +57,13 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         if (configKey.length > 0) {
           this.uiConfigReaderService.setClientConfiguration(configKey);
         }
-        this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
 
     }
 
     ngOnInit(): void {
         if (!this._projectId || !this._ownerId || !this._locationId) { return; }
         this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
+        this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         this.routeChangesSubscription = this.route.params.pipe().subscribe((params: Params) => {
             this.routeChangesHandler(params, this.pdType);
         });
