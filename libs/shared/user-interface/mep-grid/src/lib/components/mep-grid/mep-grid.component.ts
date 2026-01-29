@@ -94,8 +94,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
   filtersCount = signal(0);
+  itemCount: Signal<number>;
 
-  private isDataGridEmpty$ = new BehaviorSubject(false);
+  private itemCount$ = new BehaviorSubject(0);
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -114,7 +115,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
-    this.isGridEmpty = toSignal(this.isDataGridEmpty$);
+    this.itemCount = toSignal(this.itemCount$);
+    this.isGridEmpty = computed(() => this.itemCount() === 0);
   }
 
   private composeEventHandlers() {
@@ -205,6 +207,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
+    this.initializeItemCount(this.gridOptions.dataSource);
+
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
@@ -221,6 +225,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       () =>
         !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() ||
         this.isGridEmpty() ||
+        this.itemCount() < 2 ||
         this.mepGridRowEditingService.isNewRowActive()
     );
   }
@@ -231,7 +236,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.gridOptions.noDataInfoGraphic)
       this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
         if (e.fullName === 'dataSource') {
-          this.setupDataGridEmptyStream(e.value);
+          this.initializeItemCount(e.value);
         }
       });
 
@@ -627,6 +632,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
           } else {
             if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            } else if (this.itemCount() < 2) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
             } else if (this.mepGridRowEditingService.isNewRowActive()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
@@ -738,13 +745,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.setupDataGridEmptyStream(this.gridOptions.dataSource);
-
-    this.isInfoGraphicVisible$ = this.isDataGridEmpty$.pipe(
+    this.isInfoGraphicVisible$ = this.itemCount$.pipe(
       map(
-        (isEmpty) =>
-          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
-          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+        (count) =>
+          (count === 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (count === 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
       ),
       tap(() => {
         isInitialLoad = false;
@@ -752,18 +757,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
-  private setupDataGridEmptyStream(dataSource) {
+  private initializeItemCount(dataSource) {
     if (dataSource instanceof DataSource) {
       dataSource.on('changed', () => {
-        this.isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+        this.itemCount$.next(this.dxGrid.instance.totalCount());
       });
     }
     if (dataSource instanceof Array) {
-      this.isDataGridEmpty$.next(dataSource.length === 0);
+      this.itemCount$.next(dataSource.length);
     }
     if (dataSource instanceof CustomStore) {
       dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
-        this.isDataGridEmpty$.next(e.data.length === 0);
+        this.itemCount$.next(e.totalCount);
       });
     }
   }
