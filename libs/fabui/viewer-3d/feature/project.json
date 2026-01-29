@@ -1,0 +1,26 @@
+{
+  "name": "fabui-viewer-3d-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/viewer-3d/feature/src",
+  "prefix": "hcworkspace",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/viewer-3d/feature/**/*.ts",
+          "libs/fabui/viewer-3d/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/viewer-3d/feature/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-viewer-3d-feature"]
+    }
+  }
+}

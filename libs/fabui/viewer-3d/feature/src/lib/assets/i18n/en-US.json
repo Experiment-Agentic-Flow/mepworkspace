@@ -1,0 +1,17 @@
+{
+  "title": "3D Viewer - Bill of Materials",
+  "welcomeMessage": "Welcome to the 3D Bill of Materials Viewer",
+  "totalItems": "Total Items",
+  "activeItems": "Active Items",
+  "avgCompletion": "Average Completion",
+  "loading": "Loading bill of materials...",
+  "noItems": "No items available",
+  "column": {
+    "name": "Name",
+    "number": "Number",
+    "company": "Company",
+    "sequence": "Sequence",
+    "startDate": "Start Date",
+    "endDate": "End Date"
+  }
+}

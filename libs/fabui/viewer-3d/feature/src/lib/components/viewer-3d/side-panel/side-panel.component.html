@@ -1,0 +1,121 @@
+<!-- Toggle Button - Attached to panel -->
+<button
+  class="panel-toggle-button"
+  [class.active]="!toolbarCollapsed()"
+  title="Bill of Materials"
+  (click)="toggleToolbar()">
+  <i class="modus-icons">clipboard_planning</i>
+</button>
+
+<div class="bom-panel" [class.collapsed]="toolbarCollapsed()">
+  <!-- Header -->
+<div class="side-panel-header">
+  <div class="header-left">
+    <h2 class="panel-title">{{ 'Bill of Materials' }}</h2>
+  </div>
+  <div class="header-actions">
+    <button
+      class="close-button"
+      title="Close"
+      (click)="close()">
+      <i class="modus-icons">close</i>
+    </button>
+  </div>
+</div>
+
+  <!-- Content -->
+  <div class="bom-panel-content">
+    @if (loading) {
+      <div class="loading-state">
+        <modus-wc-progress indeterminate></modus-wc-progress>
+        <p>Loading BOM data...</p>
+      </div>
+    } @else if (error) {
+      <div class="error-state">
+        <i class="modus-icons error-icon">error</i>
+        <p>{{ error }}</p>
+        <modus-wc-button color="secondary" size="sm" button-style="borderless" (buttonClick)="loadBOM()">
+          Retry
+        </modus-wc-button>
+      </div>
+    } @else {
+      <!-- Data Grid -->
+  <div class="grid-wrapper">
+    <dx-data-grid
+      [dataSource]="items"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+      [rowAlternationEnabled]="true"
+      [columnAutoWidth]="false"
+      [allowColumnResizing]="true"
+      [allowColumnReordering]="true"
+      [wordWrapEnabled]="false"
+      width="100%"
+      height="100%"
+      keyExpr="id">
+
+      <!-- Scrolling - Virtual Mode for large datasets -->
+      <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
+
+      <!-- Selection -->
+      <dxo-selection mode="multiple" selectAllMode="allPages" showCheckBoxesMode="always" [allowSelectAll]="true"></dxo-selection>
+
+      <!-- Sorting -->
+      <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
+
+      <!-- Paging -->
+      <dxo-paging [pageSize]="50"></dxo-paging>
+      <dxo-pager
+        [showPageSizeSelector]="true"
+        [allowedPageSizes]="[25, 50, 100, 250]"
+        [showInfo]="true"
+        [showNavigationButtons]="true">
+      </dxo-pager>
+
+      <!-- Summary -->
+      <dxo-summary>
+        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-total-item>
+        <dxi-total-item column="totalWeight" summaryType="sum" displayFormat="Weight: {0} lb" valueFormat="#,##0.00"></dxi-total-item>
+        <dxi-group-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-group-item>
+        <dxi-group-item column="totalWeight" summaryType="sum" displayFormat="{0} lb" valueFormat="#,##0.00"></dxi-group-item>
+      </dxo-summary>
+
+      <!-- Columns -->
+      <dxi-column
+        dataField="partNumber"
+        caption="Part #"
+        [width]="110"
+        [minWidth]="80"
+        [allowGrouping]="false"
+        sortOrder="asc">
+      </dxi-column>
+
+      <dxi-column
+        dataField="name"
+        caption="Name"
+        [width]="180"
+        [minWidth]="120">
+      </dxi-column>
+
+      <dxi-column
+        dataField="category"
+        caption="Category"
+        [width]="130"
+        [minWidth]="110"
+        [allowGrouping]="true"
+        cellTemplate="categoryTemplate">
+      </dxi-column>
+
+      <dxi-column
+        dataField="quantity"
+        caption="Qty"
+        dataType="number"
+        [width]="80"
+        [minWidth]="70"
+        alignment="right">
+      </dxi-column>
+
+    </dx-data-grid>
+  </div>
+    }
+</div>
