@@ -1,11 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of } from 'rxjs';
 
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceAddonafddComponent } from './protectivedevice-addonafdd.component';
+
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
 
 describe('ProtectivedeviceAddonrcdComponent', () => {
   let component: ProtectivedeviceAddonafddComponent;

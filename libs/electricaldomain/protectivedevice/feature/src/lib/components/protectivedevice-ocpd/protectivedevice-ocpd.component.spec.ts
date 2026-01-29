@@ -1,10 +1,14 @@
-import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
+import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of } from 'rxjs';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
+import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
+
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
 
 describe('ProtectivedeviceOcpdComponent', () => {
   let component: ProtectivedeviceOcpdComponent;
