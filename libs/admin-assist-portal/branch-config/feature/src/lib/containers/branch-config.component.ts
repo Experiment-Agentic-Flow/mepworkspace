@@ -6,6 +6,7 @@ import { StateService } from '../application-services/state.service';
 import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { CompanyDetail } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
+import { DistributorProfile } from 'apps/admin-assist-portal/src/app/models/responses/distributor-profile.model';
 
 @Component({
   selector: 'mep-branch-config',
@@ -62,7 +63,11 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   }
 
   private calculatePricingSource(companyDetail: CompanyDetail) {
-    let effectiveDirectConnectFields;
+    this.companyDetail = companyDetail;
+
+    let pricingSource: string | undefined;
+    let effectiveDirectConnectFields: DistributorProfile | undefined;
+
     const directConnectEnabled = companyDetail.distributorProfile?.directConnectEnabled;
     const directConnectUseParentProfile = companyDetail.distributorProfile?.directConnectUseParentProfile;
 
@@ -72,15 +77,32 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
         break;
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
-        effectiveDirectConnectFields =
-          companyDetail.associatedCompanies[0]?.distributorProfile;
+        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile;
         break;
       
        default:
         effectiveDirectConnectFields = undefined;
     }
 
-    this.companyDetail = { ...companyDetail, effectiveDirectConnectFields };
+    switch (true) {
+      case directConnectEnabled === false && effectiveDirectConnectFields !== undefined: 
+        pricingSource = 'Price File';
+        break;
+
+      case directConnectEnabled === true && effectiveDirectConnectFields === undefined: 
+        pricingSource = undefined;
+        break;
+
+      case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === false:
+        pricingSource = 'Direct Connect Legacy';
+        break;;
+
+      case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === true:
+        pricingSource = 'Direct Connect Boomi';
+        break;
+    }
+
+    this.companyDetail = { ...this.companyDetail, pricingSource, effectiveDirectConnectFields };
   }
   
   private setupBreadcrumbs() {
