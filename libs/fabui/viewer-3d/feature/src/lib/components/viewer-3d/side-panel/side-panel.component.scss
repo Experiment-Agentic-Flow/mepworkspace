@@ -1,0 +1,142 @@
+// Toggle button attached to panel
+.panel-toggle-button {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--modus-primary-color, #0e416c);
+  border: none;
+  border-radius: 4px 0 0 4px;
+  padding: 12px 10px;
+  cursor: pointer;
+  color: #ffffff;
+  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1001;
+  transition: right 0.3s ease-in-out, background-color 0.2s;
+
+  &:hover {
+    background: var(--modus-primary-hover, #0a3250);
+  }
+
+  &.active {
+    right: 600px; // Move left when panel is open
+  }
+
+  i {
+    font-size: 20px;
+    display: block;
+  }
+}
+
+.bom-panel {
+  position: fixed;
+  right: 0;
+  top: 60px; // Below navigation bar
+  height: calc(100vh - 60px); // Account for navigation height
+  width: 600px;
+  background: var(--modus-background-color, #ffffff);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: transform 0.3s ease-in-out;
+
+  &.collapsed {
+    transform: translateX(100%);
+  }
+}
+
+.side-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--modus-border-color, #e0e0e0);
+  background: var(--modus-background-color, #f8f9fa);
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--modus-text-color, #252a2e);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .close-button {
+    background: transparent;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    color: var(--modus-icon-color, #6a6e79);
+    border-radius: 4px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--modus-hover-background, #e0e1e9);
+    }
+
+    i {
+      font-size: 20px;
+    }
+  }
+}
+
+.bom-panel-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-wrapper {
+  flex: 1;
+  overflow: hidden;
+  padding: 16px;
+}
+
+// Loading state
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+
+  p {
+    color: var(--modus-text-secondary, #6a6e79);
+    font-size: 14px;
+  }
+}
+
+// Error state
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  padding: 20px;
+
+  .error-icon {
+    font-size: 48px;
+    color: var(--modus-danger-color, #da212c);
+  }
+
+  p {
+    color: var(--modus-text-secondary, #6a6e79);
+    font-size: 14px;
+    text-align: center;
+  }
+}

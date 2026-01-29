@@ -153,6 +153,25 @@ export const appRoutes: Route[] = [
     },
   },
 
+  {
+    path: '3Dviewer',
+    loadComponent: () =>
+      import('libs/fabui/viewer-3d/feature/src/lib/components/viewer-3d/viewer-3d.component').then(
+        (m) => m.Viewer3DComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+
 
 
 
