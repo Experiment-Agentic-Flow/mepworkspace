@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
 import { UiconfigDirective } from './uiconfig.directive';
 
-jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
   GainsightUser: jest.fn().mockImplementation(() => ({}))
 }));
 
