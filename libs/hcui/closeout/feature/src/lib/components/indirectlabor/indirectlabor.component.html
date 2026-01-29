@@ -1,14 +1,10 @@
 <div class="indirect-labor-content">
-  <div *transloco="let t; read: 'closeout.laborTab'">
-    <header style="padding-bottom: 8px;">
-      <dx-button id="btnAddLabor" template="buttonTemplate" text="+ {{ t('indirectLaborTab.addIndirectLabor') }}"
-        (onClick)="addLabor()">
-        <div *dxTemplate="let itemData of 'buttonTemplate'">
-          <i class="ticons ticons-add_circle_outline"
-            style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('indirectLaborTab.addIndirectLabor') }}
-        </div>
-      </dx-button>
-    </header>
+  <div id="add-button-container" *transloco="let t; read: 'closeout.laborTab'">
+    <mep-add-button 
+      buttonId="btnAddLabor"
+      [buttonText]="t('indirectLaborTab.addIndirectLabor')"
+      (buttonClick)="addLabor()">
+    </mep-add-button>
   </div>
 
   <div *transloco="let t; read: 'closeout'">
