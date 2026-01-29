@@ -405,12 +405,12 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
       let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
-      if (status.isConnected) {
+      if (status.connectionStatus === 'connected') {
         if (drawingsMenu && !drawingsMenu.selected) {
           drawingsMenu.selected = true;
           this.estimatesFacade.openingCanvasTab(false);
         }
-      } else {
+      } else if (status.connectionStatus === 'disconnected') {
         if (drawingsMenu && drawingsMenu.selected) {
           drawingsMenu.selected = false;
           this.estimatesFacade.openingCanvasTab(false);
