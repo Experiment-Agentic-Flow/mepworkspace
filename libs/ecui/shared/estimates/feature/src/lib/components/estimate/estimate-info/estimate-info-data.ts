@@ -100,9 +100,12 @@ export class EstimateInfoData  {
     }    
 
 
-    createRowsForEstimateTab(): DataEntryRow[] {
-        const pathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + ".";
-        const translocoPrefix = "jobEstimate.";        
+      createRowsForEstimateTab(): DataEntryRow[] {
+        const smallMaxLength = EstimateInfo.constraints.small.maxLength;
+        const mediumMaxLength = EstimateInfo.constraints.medium.maxLength;
+        const unitMaxLength = UnitWithCode.constraints.code.maxLength;      
+        const pathPrefix = EstimateInfo.nameof("sections") + "." + EstimateInfoSections.nameof("jobEstimate") + ".";
+        const translocoPrefix = EstimateInfoSections.nameof("jobEstimate") + ".";
         const estimateDataEntryRows: DataEntryRow[] = [
             { dataEntryCells: 
                 [
@@ -122,7 +125,7 @@ export class EstimateInfoData  {
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.UnitAutoComplete,
                     minTextLength: 0, 
-                    maxTextLength: 15
+                    maxTextLength: unitMaxLength
                     }
                 ],
             },
@@ -135,7 +138,7 @@ export class EstimateInfoData  {
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput,
                     minTextLength: 0, 
-                    maxTextLength: 50                    
+                    maxTextLength: smallMaxLength                    
                     },
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobDuration"),
@@ -144,7 +147,7 @@ export class EstimateInfoData  {
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput,
                     minTextLength: 0, 
-                    maxTextLength: 50                    
+                    maxTextLength: smallMaxLength                    
                     },
                 ],
             },   
@@ -157,7 +160,7 @@ export class EstimateInfoData  {
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput,
                     minTextLength: 0, 
-                    maxTextLength: 100
+                    maxTextLength: mediumMaxLength
                     },
                 ],
             },              
@@ -231,22 +234,25 @@ export class EstimateInfoData  {
     }
 
     createRowsForClientTab(): DataEntryRow[] { 
-        const sectionPathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("client") + ".";
-        const translocoPrefix = "client.";
-
+        const smallMaxLength = EstimateInfo.constraints.small.maxLength;
+        const mediumMaxLength = EstimateInfo.constraints.medium.maxLength;
+        const largeMaxLength = EstimateInfo.constraints.large.maxLength;
+        const sectionPathPrefix = EstimateInfo.nameof("sections") + "." + EstimateInfoSections.nameof("client") + ".";
+        const translocoPrefix = EstimateInfoSections.nameof("client") + ".";
+        
         // this is just a simple set of text inputs, nothing tricky
         const clientFieldNameRowsAndMaxLength: {fieldName: string, maxLength: number}[][] =  [
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("name"), maxLength: 300 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("contact"), maxLength: 300 }  ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address1"), maxLength: 300 }  ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address2"), maxLength: 300 }  ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("city"), maxLength: 100 }  ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"), maxLength: 100 }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("postalCode"), maxLength: 50} ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("country"), maxLength: 100 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"), maxLength: 50 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("faxNumber"), maxLength: 50 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"), maxLength: 100 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress"), maxLength: 100 } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("name"), maxLength: largeMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("contact"), maxLength: largeMaxLength }  ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address1"), maxLength: largeMaxLength }  ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address2"), maxLength: largeMaxLength }  ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("city"), maxLength: mediumMaxLength }  ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"), maxLength: mediumMaxLength }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("postalCode"), maxLength: smallMaxLength} ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("country"), maxLength: mediumMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"), maxLength: smallMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("faxNumber"), maxLength: smallMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"), maxLength: mediumMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress"), maxLength: mediumMaxLength } ],
         ];
         const clientDataEntryRows: DataEntryRow[] = clientFieldNameRowsAndMaxLength.map((entries) => {
             const  cells: DataEntryCell[] = [];
@@ -272,19 +278,22 @@ export class EstimateInfoData  {
     }
 
     createWideRowsForClientTab(): DataEntryRow[] { 
-        const sectionPathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("client") + ".";
-        const translocoPrefix = "client.";
+        const smallMaxLength = EstimateInfo.constraints.small.maxLength;
+        const mediumMaxLength = EstimateInfo.constraints.medium.maxLength;
+        const largeMaxLength = EstimateInfo.constraints.large.maxLength;
+        const sectionPathPrefix = EstimateInfo.nameof("sections") + "." + EstimateInfoSections.nameof("client") + ".";
+        const translocoPrefix = EstimateInfoSections.nameof("client") + ".";
 
         // this is just a simple set of text inputs, nothing tricky
         const clientFieldNameRowsAndMaxLength: {fieldName: string, maxLength: number}[][] =  [
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("name"), maxLength: 300 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("contact"), maxLength: 300 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address1"), maxLength: 300 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address2"), maxLength: 300 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("city"), maxLength: 100 }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"), maxLength: 100 } ], 
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("postalCode"), maxLength: 50 }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("country"), maxLength: 100 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"), maxLength: 50 },  { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("faxNumber"), maxLength: 50 } ],
-            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"), maxLength: 100 }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress"), maxLength: 100 } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("name"), maxLength: largeMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("contact"), maxLength: largeMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address1"), maxLength: largeMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("address2"), maxLength: largeMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("city"), maxLength: mediumMaxLength }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"), maxLength: mediumMaxLength } ], 
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("postalCode"), maxLength: smallMaxLength }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("country"), maxLength: mediumMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"), maxLength: smallMaxLength },  { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("faxNumber"), maxLength: smallMaxLength } ],
+            [ { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"), maxLength: mediumMaxLength }, { fieldName: FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress"), maxLength: mediumMaxLength } ],
         ];
 
         const clientDataEntryRows: DataEntryRow[] = clientFieldNameRowsAndMaxLength.map((entries) => {
@@ -355,7 +364,8 @@ export class EstimateInfoData  {
     }
 
     dataEntryCellToLogic(cell: DataEntryCell) : DataEntryLogic {
-        const fieldDisplayName = this.translation.translate("fieldDisplayNames.estimateInfo." + cell.labelTranslocoKey);
+        // NOTE: cell.labelTranslocoKey can be empty for 'spacer' entries
+        const fieldDisplayName = cell.labelTranslocoKey ? this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sections." + cell.labelTranslocoKey) : "";
         const entry = new DataEntryInfo(
             cell.dataEntryMode,
             cell.fieldName,

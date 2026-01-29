@@ -15,7 +15,6 @@
   <mep-send-quote
     *ngIf="isQuotePanelVisible"
     [showSendQuotePanel]="isQuotePanelVisible"
-    [sendQuoteModel]="newQuoteModel"
     [numSelected]="(selectedRows$ | async).length"
     (closeSendQuotePanel)="onQuotePanelCloseClicked()"
     (sendQuotePanel)="onQuotePanelSendQuoteClicked($event)"

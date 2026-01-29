@@ -4,9 +4,9 @@ $header_height: 44px;
 
 #dimensionsPanel {
   .title {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     // this color is being overridden by the legacy theme, so we must set it explicitly
-    color: #6A6976; //$col_gray_8;
+    color: #6a6976; //$col_neutral_gray_8;
     padding: 8px 16px;
     height: $header_height;
     line-height: 28px;
@@ -22,7 +22,7 @@ $header_height: 44px;
   }
 
   ::ng-deep #closePanel {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     height: $header_height;
   }
 
@@ -64,5 +64,4 @@ $header_height: 44px;
     appearance: none;
     margin: 0;
   }
-  
 }

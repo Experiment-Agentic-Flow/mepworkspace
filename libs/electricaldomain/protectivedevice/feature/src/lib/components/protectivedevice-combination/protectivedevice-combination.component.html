@@ -12,7 +12,8 @@
                 <div class="common-content-area" *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
                     <div *ngIf="showPdc(deviceCombinationEntity)">
                         <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity  [isInputEnabledValue]= "isInputEnabledSignal()"
-                            (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
+                            (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)"
+                            (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)">
                         </mep-electricaldomain-protection>
                     </div>
                 </div>

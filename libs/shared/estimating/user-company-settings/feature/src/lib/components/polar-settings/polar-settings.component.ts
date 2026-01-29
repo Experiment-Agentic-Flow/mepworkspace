@@ -1,0 +1,58 @@
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { PolarSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { TranslocoService } from '@jsverse/transloco';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+@Component({
+  selector: 'mep-polar-settings',
+  templateUrl: './polar-settings.component.html',
+  styleUrls: ['./polar-settings.component.scss'],
+  standalone: false,
+})
+export class PolarSettingsComponent implements OnChanges {
+  polarSettingsForm: FormGroup;
+  polarOptions: { value: number; label: string }[] = [
+    { value: 7.5, label: '7.5° (0, 7.5, 15, 22.5, 30, 37.5, 45, 52.5, 60, 67.5, 75, 82.5, 90)' },
+    { value: 15, label: '15° (0, 15, 30, 45, 60, 75, 90)' },
+    { value: 22.5, label: '22.5° (0, 22.5, 45, 67.5, 90)' },
+    { value: 30, label: '30° (0, 30, 60, 90)' },
+    { value: 45, label: '45° (0, 45, 90)' },
+    {
+      value: 90,
+      label: '90° (0, ' + this.translocoService.translateObject('settings.polarSettings.only', { value: '90' }) + ')',
+    },
+  ];
+
+  @Input() polarSettingsViewModel: PolarSettings;
+  @Output() polarSettingsChanged: EventEmitter<{ value: { polarSettings: PolarSettings } }> = new EventEmitter<{
+    value: { polarSettings: PolarSettings };
+  }>();
+  constructor(
+    public formBuilder: FormBuilder,
+    private translocoService: TranslocoService
+  ) {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.polarSettingsViewModel?.currentValue) {
+      this.createPolarSettingsForm();
+    }
+  }
+
+  createPolarSettingsForm() {
+    this.polarSettingsForm = this.formBuilder.group({
+      polarCountEnabled: [!this.polarSettingsViewModel.polarCountEnabled],
+      angleInterval: [this.polarSettingsViewModel.angleInterval],
+    });
+    this.polarFormValuesChanges();
+  }
+
+  polarFormValuesChanges() {
+    this.polarSettingsForm.valueChanges.pipe(distinctUntilChanged(), debounceTime(500)).subscribe((data) => {
+      const polarSettings: PolarSettings = {
+        polarCountEnabled: !data.polarCountEnabled,
+        angleInterval: data.angleInterval,
+      };
+      this.polarSettingsChanged.emit({ value: { polarSettings } });
+    });
+  }
+}

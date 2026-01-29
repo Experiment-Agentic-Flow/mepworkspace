@@ -3,7 +3,15 @@
 $breadcrumb_container_height: 36px;
 $dimension_offset: 64px;
 
-::ng-deep .dx-edit-dialog>.dx-overlay-content>.dx-popup-title>.dx-toolbar-items-container>.dx-toolbar-before>.dx-item>.dx-item-content>div {
+::ng-deep
+  .dx-edit-dialog
+  > .dx-overlay-content
+  > .dx-popup-title
+  > .dx-toolbar-items-container
+  > .dx-toolbar-before
+  > .dx-item
+  > .dx-item-content
+  > div {
   text-transform: none;
 }
 
@@ -14,11 +22,11 @@ $dimension_offset: 64px;
   background-color: white;
 }
 
-.details-container>div {
+.details-container > div {
   height: calc(100% - $dimension_offset);
 }
 
-::ng-deep as-split>as-split-area.as-split-area#standardsTreeArea {
+::ng-deep as-split > as-split-area.as-split-area#standardsTreeArea {
   overflow-y: hidden;
   position: relative;
 }
@@ -34,10 +42,10 @@ $dimension_offset: 64px;
   display: block;
 
   & .dx-treeview-node-container:first-child {
-    & li[aria-label=" "] {
+    & li[aria-label=' '] {
       display: none;
+    }
   }
-}
 
   #standardsTreeToolbar {
     width: 100%;
@@ -52,7 +60,7 @@ $dimension_offset: 64px;
 .select-standard {
   font-weight: 700;
   font-size: 12px;
-  color: $col_gray_13;
+  color: $col_trimble_brand_neutral_gray;
   padding-left: 4px;
 }
 
@@ -87,7 +95,7 @@ $dimension_offset: 64px;
   justify-content: center;
   background-color: $col_blue;
   padding: 6px;
-  color: $col_white;
+  color: $col_neutral_white;
   margin-top: 30px;
 
   .span-import-image {
@@ -103,7 +111,7 @@ $dimension_offset: 64px;
   .span-import-text {
     width: 160px;
     height: 21px;
-    font-size: "Open Sans";
+    font-size: 'Open Sans';
     font-weight: 600;
     font-size: 14px;
     line-height: 21px;
@@ -138,8 +146,7 @@ $dimension_offset: 64px;
   line-height: 28px;
   text-align: center;
   letter-spacing: 0.0015em;
-  color: $col_trimble_gray;
-
+  color: $col_trimble_brand_neutral_gray;
 }
 
 #noItemsBody {
@@ -196,10 +203,10 @@ $dimension_offset: 64px;
   }
 
   & ::ng-deep .breadcrumb-active {
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
   }
 }
 
 #importStandard {
-  color: $col_gray_13;
+  color: $col_trimble_brand_neutral_gray;
 }

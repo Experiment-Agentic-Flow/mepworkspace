@@ -69,7 +69,7 @@ import { EstimateLineItem, OriginTranslated, PriceOrigin } from '@hcworkspace/ta
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -344,7 +344,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
-    
+
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       getLeftEditToolbarItem({
@@ -839,17 +839,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     // Force text selection for editable numeric columns (Net Price, DM, Labor)
-    if (e.parentType === 'dataRow' && 
-        (e.dataField === this.columnDefinitions.netPrice.dataField ||
-         e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
-         e.dataField === this.columnDefinitions.labor.dataField)) {
-      
+    if (
+      e.parentType === 'dataRow' &&
+      (e.dataField === this.columnDefinitions.netPrice.dataField ||
+        e.dataField === this.columnDefinitions.discountMultiplier.dataField ||
+        e.dataField === this.columnDefinitions.labor.dataField)
+    ) {
       const originalOnInitialized = e.editorOptions.onInitialized;
       e.editorOptions.onInitialized = (args) => {
         if (originalOnInitialized) {
           originalOnInitialized(args);
         }
-        
+
         const component = args.component;
         if (component) {
           requestAnimationFrame(() => {
@@ -953,45 +954,75 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (this.contextMenuComponentRef) {
       this.contextMenuComponentRef.destroy();
     }
-
     if (e.row.rowType !== 'data') {
       return;
     }
 
-    if (!this.mepGrid.dxGrid.instance.getSelectedRowsData().some((item) => item.id === e.row.data.id)) {
-      this.mepGrid.dxGrid.instance.selectRows([e.row.data.id], false);
-    }
+    this.ensureRowIsSelected(e.row.data.id);
+    this.createContextMenuComponent(e);
+  }
 
+  private ensureRowIsSelected(rowId: string): void {
+    const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+    const isRowSelected = selectedRowsData.some((item) => item.id === rowId);
+
+    if (!isRowSelected) {
+      this.mepGrid.dxGrid.instance.selectRows([rowId], false);
+    }
+  }
+
+  private createContextMenuComponent(e: ContextMenuPreparingEvent): void {
     runInInjectionContext(this.environmentInjector, () => {
-      // Use the modern Angular API to create the standalone component
       const componentRef = createComponent(MepGridContextMenuComponent<TakeoffContextMenuAction>, {
         environmentInjector: this.environmentInjector,
       });
+      const menuDefinition = this.getMenuDefinitionWithWiredOutputs();
 
-      // Set input properties
-      componentRef.instance.menuOptions = this.contextMenuDefinition.getContextMenuDefinition(
-        this.mepGrid.dxGrid.instance.getSelectedRowsData(),
-        this.hasGraphicalTakeoff
-      );
-
-      // Subscribe to output events
+      componentRef.instance.menuOptions = menuDefinition;
       componentRef.instance.menuItemClicked.pipe(takeUntilDestroyed()).subscribe(({ action }) => {
         this.handleContextMenuAction(action);
       });
-
-      // Detect changes to ensure the component renders correctly
       componentRef.changeDetectorRef.detectChanges();
 
-      // Return the component's DOM element
-      const htmlElement = componentRef.location.nativeElement;
+      this.attachMenuToEvent(e, componentRef);
 
-      e.items = [
-        {
-          // Use the rendered component as HTML content
-          template: () => htmlElement,
-        },
-      ];
+      this.contextMenuComponentRef = componentRef;
     });
+  }
+
+  private getMenuDefinitionWithWiredOutputs() {
+    const menuDefinition = this.contextMenuDefinition.getContextMenuDefinition(
+      this.mepGrid.dxGrid.instance.getSelectedRowsData(),
+      this.hasGraphicalTakeoff,
+      this.isTypicalsEnabled()
+    );
+
+    menuDefinition.forEach((menuItem) => {
+      if (!menuItem.items?.length) {
+        return;
+      }
+
+      menuItem.items.forEach((subMenuItem) => {
+        if (subMenuItem.action === 'addToTypical' && subMenuItem.customComponentOutputs) {
+          subMenuItem.customComponentOutputs = {
+            createNewTypical: () => this.openCreateTypicalsDialog(),
+          };
+        }
+      });
+    });
+    return menuDefinition;
+  }
+
+  private attachMenuToEvent(
+    e: ContextMenuPreparingEvent,
+    componentRef: ComponentRef<MepGridContextMenuComponent<TakeoffContextMenuAction>>
+  ): void {
+    const htmlElement = componentRef.location.nativeElement;
+    e.items = [
+      {
+        template: () => htmlElement,
+      },
+    ];
   }
 
   private handleContextMenuAction(action: TakeoffContextMenuAction): void {
@@ -1016,6 +1047,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         break;
       case 'changeBreakdowns':
         this.changeWorkBreakdowns();
+        break;
+      case 'addToTypical':
+        // Handled by custom component outputs
         break;
       default:
         console.error(`Unhandled context menu action: ${action}`);

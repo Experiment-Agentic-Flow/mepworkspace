@@ -6,15 +6,14 @@
 @import 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
 
 .dx-overlay-wrapper {
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   font-size: $font-size-xsmall;
 }
 
-.dx-list:not(.dx-list-select-decorator-enabled)
-  .dx-list-item.dx-list-item-selected {
+.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
   font-family: $primary-font;
   font-size: $font-size-small;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 }
 
 .dx-list-item,

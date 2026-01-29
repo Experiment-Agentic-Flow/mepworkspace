@@ -10,7 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
   standalone: false,
 })
 export class ConnectApplicationsComponent implements OnInit, OnDestroy {
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
   appConnectors: { [key: string]: { title: string; button: string; isExpanded: boolean } } = {
     fabrication: {
@@ -30,7 +30,7 @@ export class ConnectApplicationsComponent implements OnInit, OnDestroy {
   isDownloadInProgress: boolean = false;
   areApplicationsLoading: boolean = true;
 
-  constructor(private connectApplicationService: ConnectApplicationService) {}
+  constructor(private readonly connectApplicationService: ConnectApplicationService) {}
 
   ngOnInit() {
     this.connectApplicationService

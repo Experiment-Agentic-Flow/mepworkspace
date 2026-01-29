@@ -3,7 +3,7 @@ import { Store } from "@ngrx/store";
 import { EMPTY, ReplaySubject } from "rxjs";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AdminAssistFacade } from "./admin-assist.facade";
-import { LoadDistributorSummary, SearchDistributorBranches } from "./admin-assist.actions";
+import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache } from "./admin-assist.actions";
 import { adminAssistQuery } from "./admin-assist.selector";
 import { provideMockActions } from "@ngrx/effects/testing";
 import * as AdminAssistActions from "./admin-assist.actions";
@@ -23,6 +23,17 @@ describe('AdminAssistFacade', () => {
     TestBed.configureTestingModule({
       providers: [AdminAssistFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
     });
+  });
+
+  it(`should dispatch 'ResetSearchResultsCache' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(AdminAssistFacade);
+    component.resetSearchResultsCache();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ResetSearchResultsCache());
   });
 
   it(`should dispatch 'LoadDistributorSummary' action`, () => {
@@ -57,6 +68,18 @@ describe('AdminAssistFacade', () => {
 
     const component = TestBed.inject(AdminAssistFacade);
     expect(component.distributorSummary$).toBeObservable(hot('a', { a: 'distributor summary' }));
+  });
+
+  it('should provide the company search request object from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === adminAssistQuery.getCompanySearchRequest ? hot('a', { a: 'company search request' }) : hot('-')
+      );
+
+    const component = TestBed.inject(AdminAssistFacade);
+    expect(component.companySearchRequest$).toBeObservable(hot('a', { a: 'company search request' }));
   });
 
   it('should provide the company search results object from the store session', () => {
