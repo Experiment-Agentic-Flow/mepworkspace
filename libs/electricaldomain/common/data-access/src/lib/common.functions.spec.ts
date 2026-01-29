@@ -7,7 +7,7 @@ import localeDe from '@angular/common/locales/de';
 import localeEN from '@angular/common/locales/en-GB';
 import localeNl from '@angular/common/locales/nl';
 
-jest.mock('@hcworkspace/shared/platform/gainsight/model', () => ({
+jest.mock('../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
   GainsightUser: jest.fn().mockImplementation(() => ({}))
 }));
 

@@ -76,7 +76,7 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
-import { GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { GainsightUser } from '../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user';
 import { languageEnglish, languageDutch, languageGerman } from './common.constants';
 
 export const availableLanguages = [languageEnglish, languageDutch, languageGerman];
