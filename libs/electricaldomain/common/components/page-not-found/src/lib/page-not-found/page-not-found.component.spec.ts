@@ -4,6 +4,10 @@ import { PageNotFoundComponent } from './page-not-found.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('PageNotFoundComponent', () => {
   let component: PageNotFoundComponent;
   let fixture: ComponentFixture<PageNotFoundComponent>;
