@@ -26,12 +26,19 @@ export class TabManager implements OnDestroy {
     const storedName = sessionStorage.getItem('TAB_NAME');
     
     // Generate a unique session key to detect duplicates
-    const sessionKey = `TAB_SESSION_${Date.now()}_${Math.random()}`;
     const existingSessionKey = sessionStorage.getItem('TAB_SESSION_KEY');
+    const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const isReload = navigationEntry?.type === 'reload';
+    const sessionKey = isReload && existingSessionKey
+      ? existingSessionKey
+      : `TAB_SESSION_${Date.now()}_${Math.random()}`;
+    if (isReload) {
+      this.writeToConsole('Tab reload detected');
+    }
     
-    // If sessionStorage was copied (duplicate/new tab from parent), 
-    // the session key will match — generate new ID
-    if (storedId && existingSessionKey) {
+    // Only treat as duplicate when sessionStorage was copied into a new tab
+    // (not on refresh/reload).
+    if (storedId && existingSessionKey && !isReload) {
       // This is a duplicated tab - generate new ID
       this.myTab.id = uuidv4();
       this.myTab.name = '';
