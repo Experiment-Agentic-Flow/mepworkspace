@@ -10,8 +10,8 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AddButtonComponent } from '../../..';
 
 describe('EquipmenttabComponent', () => {
   let closeoutFacade: CloseoutFacade;
@@ -35,6 +35,7 @@ describe('EquipmenttabComponent', () => {
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
       imports: [
+        AddButtonComponent,
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
