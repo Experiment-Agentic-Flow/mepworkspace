@@ -179,6 +179,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
         _lengthHelper.DrawIsometricLengthOnLayerStyle("default", DrawCoords, "500");
       }
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
