@@ -39,6 +39,6 @@ export interface WebViewMessage{
 }
 
 export interface ClientAppInfo{
-  appName: string,
-  appVersion: string;
+  AppName: string;
+  AppVersion: string;
 }
