@@ -20,10 +20,10 @@
         <!-- 3D Viewer with fabrication toolbar preset -->
         <tc-fab-viewer-3d
           #viewer
-          web3d-path="/assets/web3d"
+          web3d-path="/assets/web3d/"
           [attr.background-color]="viewerBackgroundColor()"
           [attr.project-unit]="currentProjectUnit()"
-          [attr.style]="'--toolbar-offset: ' + (viewerRightMargin() / 2) + 'px'"
+          [attr.theme]="currentTheme()"
           show-toolbar="true"
           use-connect-toolbar="true"
           toolbar-preset="full"

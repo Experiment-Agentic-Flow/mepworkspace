@@ -1122,9 +1122,9 @@ modus-wc-tabs {
       }
 
       &.active {
-        background: #0063a3;
-        border-color: #0063a3;
-        color: white;
+        background: var(--modus-wc-color-primary, #0063a3);
+        border-color: var(--modus-wc-color-primary, #0063a3);
+        color: var(--modus-wc-color-base-100, #fff);
       }
     }
   }
@@ -1164,8 +1164,8 @@ modus-wc-tabs {
   }
 
   &.active {
-    background: #e8f4fd;
-    border-color: #0063a3;
+    background: var(--modus-wc-color-primary-light, #e8f4fc);
+    border-color: var(--modus-wc-color-primary, #0063a3);
   }
 
   .color-indicator {

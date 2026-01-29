@@ -1,0 +1,664 @@
+.viewer-page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row; // Default: Side-by-side layout
+  position: relative;
+  overflow: clip; // Use clip instead of hidden - allows positioned children to overflow
+}
+
+// Row container for Model Panel and Viewer (wraps them when BOM is at bottom)
+.viewer-row-container {
+  flex: 1; // Takes remaining space (when BOM is at bottom, this excludes BOM height)
+  display: flex;
+  flex-direction: row; // Model Panel and Viewer side-by-side
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viewer-main-area {
+  flex: 1; // Takes remaining space
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: visible; // Allow gizmo to be visible
+  min-width: 400px; // Minimum viewer width
+  min-height: 300px; // Minimum viewer height
+  // No transition by default - prevents animation on page load
+  
+  &.animations-enabled {
+    // Enable transitions only after initial render
+    transition: flex 0.3s ease, margin-right 0.3s ease-out;
+  }
+}
+
+// Override SidePanel to use flexbox layout instead of absolute positioning
+// This makes the panel push the viewer instead of overlaying it
+.viewer-page-container {
+  modus-wc-side-panel {
+    // Make the component host element a flex item
+    display: contents; // Make host element transparent to flexbox - children participate directly
+    
+    // Override absolute positioning - use relative positioning to be part of flex flow
+    ::ng-deep .modus-side-panel {
+      position: relative !important; // Override absolute positioning
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      display: flex !important; // Ensure it's a flex container
+      flex-direction: column !important;
+      flex-shrink: 0; // Don't shrink, maintain its width/height
+      
+      &.mode-docked {
+        &.position-right {
+          position: relative !important; // Part of flex flow, pushes viewer
+          height: 100%;
+        }
+        
+        &.position-left {
+          position: relative !important; // Part of flex flow, pushes viewer
+          height: 100%;
+        }
+        
+        &.position-bottom {
+          position: relative !important; // Part of flex flow, pushes viewer
+          width: 100% !important;
+        }
+        
+        &.position-top {
+          position: relative !important; // Part of flex flow, pushes viewer
+          width: 100% !important;
+        }
+      }
+    }
+  }
+}
+
+// Model Panel specific overrides (inside viewer-row-container)
+// The model panel is now absolutely positioned and doesn't participate in flex layout
+.viewer-row-container {
+  position: relative; // Needed for absolute positioning of model panel
+  
+  // Allow model panel to overflow (for sliding animation)
+  fabui-model-panel {
+    overflow: visible;
+  }
+}
+
+
+tc-fab-viewer-3d {
+  flex: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
+  position: relative;
+  
+  // Remove contain property - it interferes with canvas coordinate calculations
+  // contain: layout style;
+  
+  // Override Connect toolbar inline styles for dark mode
+  ::ng-deep {
+    // Global rule: Remove all gradients from toolbar and dropdown elements
+    .fab-viewer-3d-container,
+    tc-fab-viewer-3d,
+    web3d-viewer {
+      // Remove gradients from any element with background-image or gradient in style
+      *[style*="background-image"],
+      *[style*="background: linear-gradient"],
+      *[style*="background:linear-gradient"],
+      *[style*="gradient"] {
+        background-image: none !important;
+        background: var(--modus-wc-color-base-100, #fff) !important;
+      }
+      
+      // Specifically target dropdown containers - be very aggressive
+      div[style*="position: absolute"],
+      div[style*="position:absolute"],
+      div[style*="z-index"] {
+        background-image: none !important;
+        background: var(--modus-wc-color-base-100, #fff) !important;
+        
+        &,
+        * {
+          background-image: none !important;
+          
+          &[style*="gradient"],
+          &[style*="background-image"] {
+            background-image: none !important;
+            background: transparent !important;
+          }
+        }
+      }
+      
+      // Target all divs that might be dropdowns
+      div {
+        &[style*="position: absolute"][style*="z-index"],
+        &[style*="position:absolute"][style*="z-index"] {
+          background-image: none !important;
+          background: var(--modus-wc-color-base-100, #fff) !important;
+        }
+      }
+    }
+    
+    // Ensure CSS custom property cascades through all elements
+    .fab-viewer-3d-container {
+      --toolbar-offset: inherit;
+    }
+    
+    // Toolbar wrapper - this element has the centering transform (left: 50%, translateX(-50%))
+    // We override it to add our panel offset while preserving the centering
+    .fab-viewer-3d-toolbar {
+      --toolbar-offset: inherit;
+      // Combine the original centering (-50%) with our panel offset
+      transform: translateX(calc(-50% + var(--toolbar-offset, 0px))) !important;
+      transition: transform 0.3s ease-out;
+    }
+    
+    .connect-toolbar {
+      background-color: var(--modus-wc-color-base-100, #fff) !important;
+      background-image: none !important; // Remove any gradient backgrounds
+      background: var(--modus-wc-color-base-100, #fff) !important; // Override any gradient backgrounds
+      box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1)) !important;
+      
+      // Toolbar buttons - default state (transparent)
+      button,
+      .connect-icon {
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+        background-image: none !important; // Remove gradients from buttons
+        
+        i {
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+        }
+      }
+      
+      // Hover states
+      button:hover,
+      .connect-icon:hover {
+        background-color: var(--modus-wc-color-base-200, rgba(0, 0, 0, 0.05)) !important;
+        background-image: none !important; // Remove gradients on hover
+      }
+      
+      // Active/selected states - use inline style selector since Connect uses inline styles
+      // Target buttons with background-color in their style attribute (Connect's way of marking active buttons)
+      button[style*="background-color: rgb"],
+      button[style*="background-color:rgb"],
+      button.active,
+      button[aria-pressed="true"],
+      button[aria-selected="true"],
+      .connect-icon.active,
+      .connect-icon[aria-pressed="true"],
+      .connect-toolbar-button-wrapper.active > button,
+      button[data-active="true"] {
+        background: var(--modus-wc-color-gray-2, #d9d9d9) !important;
+        background-image: none !important; // Remove gradients from active state
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+        border: none !important;
+        box-shadow: inset 0 0 0 2px var(--modus-wc-color-base-400, #cbcdd6) !important;
+        
+        i {
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+        }
+      }
+      
+      // Pressed state (only while clicking)
+      button:active:not(.active) {
+        background-color: var(--modus-wc-color-base-300, rgba(0, 0, 0, 0.1)) !important;
+        background-image: none !important; // Remove gradients on press
+      }
+      
+      // Dropdown menus - remove all gradients and fix drop shadows
+      .connect-dropdown,
+      .dropdown-menu,
+      [class*="dropdown"],
+      [role="menu"],
+      div[style*="position: absolute"][style*="z-index"],
+      div[style*="position:absolute"][style*="z-index"],
+      // Target any absolutely positioned divs that might be dropdowns
+      div[style*="position: absolute"]:not([style*="display: none"]),
+      div[style*="position:absolute"]:not([style*="display:none"]) {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        background-image: none !important; // Remove gradients
+        background: var(--modus-wc-color-base-100, #fff) !important; // Override any gradient backgrounds
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+        // Use a clean, simple drop shadow (no gradients)
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+        border: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+        
+        // Remove any inset shadows or gradient-like effects
+        &::before,
+        &::after {
+          display: none !important;
+        }
+        
+        // Remove gradients from all child elements
+        * {
+          background-image: none !important;
+          background: transparent !important;
+          
+          &::before,
+          &::after {
+            background-image: none !important;
+            background: transparent !important;
+          }
+        }
+        
+        // Dropdown items
+        .dropdown-item,
+        [role="menuitem"],
+        button,
+        a,
+        div[role="menuitem"],
+        div[class*="menu-item"],
+        div[style*="cursor: pointer"],
+        div[style*="cursor:pointer"],
+        // Target any divs that might be menu items
+        > div,
+        > div > div {
+          background-color: transparent !important;
+          background-image: none !important; // Remove gradients
+          background: transparent !important; // Override any gradient backgrounds
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+          box-shadow: none !important; // Remove any drop shadows on items
+          border: none !important; // Remove borders/strokes
+          border-top: none !important;
+          border-bottom: none !important;
+          border-left: none !important;
+          border-right: none !important;
+          outline: none !important;
+          
+          &:hover {
+            background-color: var(--modus-wc-color-base-200, #f0f0f0) !important;
+            background-image: none !important; // Remove gradients on hover
+            background: var(--modus-wc-color-base-200, #f0f0f0) !important;
+            box-shadow: none !important; // Remove drop shadows on hover
+            border: none !important; // Remove borders on hover
+            outline: none !important;
+          }
+          
+          // Remove borders from child elements too
+          * {
+            border: none !important;
+            outline: none !important;
+          }
+        }
+        
+        // Dropdown text
+        span,
+        p,
+        div {
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+          background-image: none !important; // Remove gradients from text elements
+          background: transparent !important;
+          text-shadow: none !important; // Remove text shadows that might look like gradients
+        }
+      }
+    }
+    
+    // Viewer canvas background should also adapt
+    canvas {
+      background-color: var(--modus-wc-color-base-page, #f9fafb) !important;
+    }
+    
+    // Contextual toolbar (selection/measurement tools at bottom)
+    // Target by class name and also by inline style attribute
+    .contextual-toolbar,
+    div[class="contextual-toolbar"] {
+      background-color: var(--modus-wc-color-base-100, #fff) !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+      box-shadow: 0 0 0.375rem rgba(0, 0, 0, 0.15) !important;
+      
+      // Override inline styles that might set background-color to white
+      &[style*="background-color"] {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+      }
+      
+      // Buttons in contextual toolbar
+      button {
+        color: var(--modus-wc-color-base-content, #474655) !important;
+        
+        &:hover {
+          background-color: var(--modus-wc-color-base-200, rgba(0, 0, 0, 0.05)) !important;
+        }
+      }
+      
+      // Dropdown menus in contextual toolbar
+      > div[style*="position: absolute"] {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        border: 1px solid var(--modus-wc-color-base-300, #e5e7eb) !important;
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+        
+        // Text elements in dropdowns
+        h4, span, div, p {
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+        }
+        
+        // Buttons in dropdowns
+        button {
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+          
+          &:hover {
+            background-color: var(--modus-wc-color-base-200, rgba(0, 0, 0, 0.05)) !important;
+          }
+        }
+      }
+    }
+    
+    // Settings panel container (side panel on right side)
+    // Target the div wrapper that contains SettingsPanel - use multiple selector strategies
+    .fab-viewer-3d-container > div[style*="position: absolute"][style*="right"],
+    .fab-viewer-3d-container > div[style*="position:absolute"][style*="right"],
+    .fab-viewer-3d-container > div[style*="z-index: 9998"],
+    .fab-viewer-3d-container > div[style*="z-index:9998"],
+    // Also target by style attribute containing white background
+    .fab-viewer-3d-container > div[style*="background-color: white"],
+    .fab-viewer-3d-container > div[style*="background-color:white"] {
+      background-color: var(--modus-wc-color-base-100, #fff) !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.15) !important;
+      
+      // Override inline styles
+      &[style*="background-color"] {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+      }
+      
+      // Settings panel content
+      > div {
+        background-color: var(--modus-wc-color-base-100, #fff) !important;
+        color: var(--modus-wc-color-base-content, #252a2e) !important;
+        
+        // Header section (first div with padding and border-bottom)
+        > div:first-child {
+          background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+          border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+          
+          // Header text and icons
+          h2, h3, h4, span, div, i {
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+          }
+        }
+        
+        // Content sections
+        > div:not(:first-child) {
+          background-color: var(--modus-wc-color-base-100, #fff) !important;
+          color: var(--modus-wc-color-base-content, #252a2e) !important;
+          
+          // All text elements
+          h4, h5, h6, p, span, div, label, button {
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+          }
+          
+          // Accordion section headers - these are BUTTONS with width: 100%
+          // Like "Preferences", "Display & Performance", "Unit Settings"
+          button[style*="width: 100%"][style*="cursor: pointer"],
+          button[style*="width:100%"][style*="cursor:pointer"] {
+            background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+            border: none !important;
+            border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb) !important;
+            
+            // Text in accordion headers
+            span, div, h3, h4 {
+              color: var(--modus-wc-color-base-content, #252a2e) !important;
+            }
+            
+            // Icons in accordion headers
+            i {
+              color: var(--modus-wc-color-base-content, #252a2e) !important;
+            }
+          }
+          
+          // Also target nested divs with cursor pointer (for nested accordions)
+          div[style*="cursor: pointer"]:not([style*="width: 32px"]):not([style*="width:32px"]) {
+            background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+            
+            span, div, h3, h4 {
+              color: var(--modus-wc-color-base-content, #252a2e) !important;
+            }
+          }
+          
+          
+          // Informational message boxes (light blue areas)
+          div[style*="background-color"][style*="blue"],
+          div[style*="background"][style*="#"],
+          div[style*="padding"][style*="12px"],
+          div[style*="padding"][style*="16px"] {
+            background-color: var(--modus-wc-color-base-200, #f9fafb) !important;
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+            border: 1px solid var(--modus-wc-color-base-300, #e5e7eb) !important;
+            
+            // Text in info boxes
+            span, div, p, i {
+              color: var(--modus-wc-color-base-content, #252a2e) !important;
+            }
+          }
+          
+          // Inputs and selects
+          input[type="text"],
+          input[type="number"],
+          select,
+          textarea {
+            background-color: var(--modus-wc-color-base-100, #fff) !important;
+            color: var(--modus-wc-color-base-content, #111827) !important;
+            border: 1px solid var(--modus-wc-color-base-300, #d1d5db) !important;
+          }
+          
+          // Color swatch buttons - preserve their actual colors
+          // These are 32px x 32px buttons with actual color backgrounds (not white)
+          // We don't override them - they should display their actual colors
+          
+          // Formatting settings container
+          .formatting-settings-container {
+            background-color: var(--modus-wc-color-base-100, #fff) !important;
+            color: var(--modus-wc-color-base-content, #252a2e) !important;
+            
+            span, div, label {
+              color: var(--modus-wc-color-base-content, #252a2e) !important;
+            }
+          }
+          
+          // Checkboxes and radio buttons
+          input[type="checkbox"],
+          input[type="radio"] {
+            accent-color: var(--modus-wc-color-primary, #0063a3) !important;
+          }
+          
+          // Sliders/ranges
+          input[type="range"] {
+            &::-webkit-slider-thumb {
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+            }
+            &::-moz-range-thumb {
+              background-color: var(--modus-wc-color-primary, #0063a3) !important;
+            }
+          }
+        }
+      }
+    }
+    
+    // Additional targeting for any remaining white backgrounds
+    // Target any div with white background-color in inline styles
+    // BUT exclude color swatch buttons
+    .fab-viewer-3d-container div[style*="background-color: white"]:not(button),
+    .fab-viewer-3d-container div[style*="background-color:white"]:not(button),
+    .fab-viewer-3d-container div[style*="background: white"]:not(button),
+    .fab-viewer-3d-container div[style*="background:white"]:not(button) {
+      background-color: var(--modus-wc-color-base-100, #fff) !important;
+    }
+    
+  }
+}
+
+// Custom Toolbar - Top Left (multiple buttons)
+.custom-toolbar-left {
+  position: absolute;
+  top: calc(1rem - 6px); // 6px higher to align with main toolbar
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+// Legacy class for backwards compatibility
+.custom-toolbar-layers {
+  position: absolute;
+  top: calc(1rem - 6px);
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  gap: 0.5rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0.375rem rgba(0, 0, 0, 0.15);
+}
+
+.custom-tool-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.25rem;
+  background-color: var(--modus-wc-color-base-200, #f5f5f5);
+  color: var(--modus-wc-color-base-content, #474655);
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-300, #e8e8e8);
+  }
+
+  &:active,
+  &.active {
+    background-color: var(--modus-wc-color-gray-2, #d9d9d9);
+  }
+
+  // Icon styling - using Connect icon font
+  i {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+}
+
+// Feature disabled message
+.feature-disabled-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  
+  p {
+    font-size: 1.125rem;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    text-align: center;
+  }
+}
+
+// Empty state overlay for 3D viewer when no model is loaded
+.viewer-empty-state {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  z-index: 50; // Above canvas but below toolbar and panels
+}
+
+.empty-state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 400px;
+  padding: 2rem;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--modus-wc-color-base-200, #e8e8e8);
+  
+  i.modus-icons {
+    font-size: 40px;
+    color: var(--modus-wc-color-gray-5, #90939f);
+  }
+}
+
+.empty-state-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.empty-state-description {
+  margin: 0 0 1rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+}
+
+.panel-reference-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
+  background-color: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-primary, #0063a3);
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #f0f0f0);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, rgba(0, 99, 163, 0.25));
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &:active {
+    background-color: var(--modus-wc-color-base-300, #e0e1e3);
+  }
+  
+  i.modus-icons {
+    font-size: 18px;
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+}
