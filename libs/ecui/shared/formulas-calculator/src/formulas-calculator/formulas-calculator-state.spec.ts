@@ -40,27 +40,28 @@ describe('FormulasCalculatorState', () => {
     expect(state.errorMessage()).toBe('');
   });
 
-  it('clear and setErrorMessage behave as expected', () => {
-    const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
+  it('clearErrorMessage clears error state', () => {
+    const mgr: any = {
+      emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }),
+      evaluateFormula: () => throwError(() => new HttpErrorResponse({ status: 500, statusText: 'fail' })),
+    };
     const state = createState(mgr);
 
-    state.setErrorMessage('boom');
-    expect(state.errorMessage()).toBe('boom');
+    const formula = new Formula();
+    formula.id = 'f1';
+    formula.name = 'Test';
+    formula.unit = 'EA';
+    formula.formulaDefinition = 'A';
+
+    state.calculateQuantityResultSingle(formula, [], () => undefined as any);
+    expect(state.errorMessage()).toContain('errorMessageForServiceFailures.errorFormulaService');
+
     state.clearErrorMessage();
     expect(state.errorMessage()).toBe('');
 
     state.setStatus(FormulasCalculatorStatus.Calculating);
     state.clear();
     expect(state.status()).toBe(FormulasCalculatorStatus.None);
-  });
-
-  it('warningMessage includes formulaNotFound info when set', () => {
-    const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = createState(mgr);
-
-    state.setFormulaNotFound(true);
-    state.setErrorArgs(['X', 'Y']);
-    expect(state.warningMessage()).toContain('takeoffCalculator.memberItemDeleted');
   });
 
   it('calculateQuantityResultSingle handles empty definition', () => {

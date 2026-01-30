@@ -179,14 +179,8 @@
         @if (showCalculatorPanel) {
           <div class="container hidescrollbar">
             <twineworkspace-formulas-calculator
-              [isActive]="true"
-              [showAddSubButtons]="false"
-              [showPassControls]="false"
               [unitByCodeRepository]="unitByCodeRepository"
               [formula]="formulaForCalculator"
-              [containerHeight]="rightPanelHeight()"
-              [heightWithoutVariables]="160"
-              [titleHeight]="0"
             ></twineworkspace-formulas-calculator>
           </div>
         }
