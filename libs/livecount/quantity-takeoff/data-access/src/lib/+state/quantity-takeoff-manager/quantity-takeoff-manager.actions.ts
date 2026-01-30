@@ -16,7 +16,6 @@ export enum QuantityTakeoffManagerActionTypes {
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
   ResetIsTakeoffManagerLoaded = '[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded',
-  ItemDelete = '[Quantity Takeoff Manager] Delete Takeoff Item',
   TakeoffEntryDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry Success',
   TakeoffEntryDeleteFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry Failure',
   SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
@@ -46,7 +45,7 @@ export enum QuantityTakeoffManagerActionTypes {
   AddTakeoffEntry = '[Quantity Takeoff Manager] Add Takeoff Entry',
   AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
   AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure',
-  DeleteManualTakeoff = '[Quantity Takeoff Manager] Delete Manual Takeoff',
+  DeleteTakeoffEntry = '[Quantity Takeoff Manager] Delete Takeoff Entry',
   UpdateTakeoffEntry = '[Quantity Takeoff Manager] Update Takeoff Entry',
   UpdateTakeoffEntrySuccess = '[Quantity Takeoff Manager] Update Takeoff Entry Success',
   UpdateTakeoffEntryFailure = '[Quantity Takeoff Manager] Update Takeoff Entry Failure',
@@ -74,10 +73,7 @@ export const takeoffManagerLoadedSuccess = createAction(
 export const resetIsTakeoffManagerLoaded = createAction(
   QuantityTakeoffManagerActionTypes.ResetIsTakeoffManagerLoaded
 );
-export const itemDelete = createAction(
-  QuantityTakeoffManagerActionTypes.ItemDelete, 
-  props<{ id: string; parentToUpdate?: ConnectFileItem }>()
-);
+
 export const takeoffEntryDeleteSuccess = createAction(
   QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess
 );
@@ -212,9 +208,12 @@ export const addTakeoffEntryFailure = createAction(
   props<{ error: any }>()
 );
 
-export const deleteManualTakeoff = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteManualTakeoff,
-  props<{ id: string; parentToUpdate?: ConnectFileItem }>()
+export const deleteTakeoffEntry = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntry,
+  props<{ 
+    itemToDelete: ConnectFileItem;
+    parentToUpdate?: ConnectFileItem;
+  }>()
 );
 
 export const updateTakeoffEntry = createAction(

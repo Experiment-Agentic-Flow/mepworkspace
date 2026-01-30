@@ -24,44 +24,6 @@ export class QuantityTakeoffManagerEffects {
     private estimatesApi: EstimatesApi
   ) {}
 
-  delete3DTakeoffEntry$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.itemDelete),
-      concatMap(({ id, parentToUpdate }) => {
-        const deleteRequest: ChangeSetUpdateRequest = {
-          id,
-          estimateId: this.estimatesApi.selectedEstimateId(),
-          parentId: parentToUpdate?.id ?? null,
-          isDeleted: true,
-        };
-
-        return this.quantityTakeoffService.updateTakeoffItem(deleteRequest).pipe(
-          concatMap(async (result) => {
-            if (!result) {
-              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-                error: new Error('Failed to delete 3D takeoff entry'),
-              });
-            }
-            
-            // API succeeded - now perform OPFS cleanup
-            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
-            
-            if (!opfsSuccess) {
-              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-                error: new Error('Failed to update OPFS after 3D takeoff deletion'),
-              });
-            }
-            
-            return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
-          }),
-          catchError((error) => {
-            return of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
   // clear highlights when the selected row is missing or has Manual origin
   clear3DHighlightsOnManualOrDeselecting$ = createEffect(() =>
     this.actions$.pipe(
@@ -253,36 +215,30 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  deleteManualTakeoff$ = createEffect(() =>
+  deleteTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.deleteManualTakeoff),
-      concatMap(({ id, parentToUpdate }) => {
-        // Build the request for the API
-        // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
-        const itemsToUpsert = 
-          parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId
-            ? [parentToUpdate]
-            : undefined;
+      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntry),
+      concatMap(({ itemToDelete, parentToUpdate }) => {
+        // Determine API call based on item origin
+        const apiCall$ = this.executeDeleteApiCall(itemToDelete, parentToUpdate);
         
-        const request: ManualTakeoffBatchModificationRequest = {
-          idToDelete: id,
-          itemsToUpsert
-        };
-        
-        return this.quantityTakeoffService.applyTakeoffChanges(request).pipe(
+        return apiCall$.pipe(
           concatMap(async (result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-                error: new Error('Failed to delete manual takeoff entry'),
+                error: new Error('Failed to delete takeoff entry'),
               });
             }
             
-            // API succeeded - now perform OPFS cleanup with parent update
-            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
+            // API succeeded - now perform OPFS cleanup
+            const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(
+              itemToDelete.id,
+              parentToUpdate
+            );
             
             if (!opfsSuccess) {
               return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-                error: new Error('Failed to update OPFS after manual takeoff deletion'),
+                error: new Error('Failed to update OPFS after takeoff deletion'),
               });
             }
             
@@ -299,7 +255,7 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.updateTakeoffEntry),
       concatMap(({ itemToUpdate, propertyName, parentToUpdate }) => {
         // Determine API call based on item origin
-        const apiCall$ = this.buildUpdateApiCall(itemToUpdate, propertyName, parentToUpdate);
+        const apiCall$ = this.executeUpdateApiCall(itemToUpdate, propertyName, parentToUpdate);
         
         return apiCall$.pipe(
           concatMap(async (result) => {
@@ -327,9 +283,63 @@ export class QuantityTakeoffManagerEffects {
   );
 
   /**
-   * Builds the appropriate API call based on item origin (manual vs 3D model)
+   * Executes the appropriate deletion API call based on item origin (manual vs 3D model)
    */
-  private buildUpdateApiCall(
+  private executeDeleteApiCall(
+    itemToDelete: ConnectFileItem,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    const isManualTakeoff = itemToDelete.origin === OriginType.manual;
+    
+    if (isManualTakeoff) {
+      return this.executeManualTakeoffDelete(itemToDelete, parentToUpdate);
+    } else {
+      return this.execute3DModelDelete(itemToDelete, parentToUpdate);
+    }
+  }
+
+  /**
+   * Executes API call for manual takeoff deletion using applyTakeoffChanges
+   */
+  private executeManualTakeoffDelete(
+    itemToDelete: ConnectFileItem,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
+    const itemsToUpsert = 
+      parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId
+        ? [parentToUpdate]
+        : undefined;
+    
+    const request: ManualTakeoffBatchModificationRequest = {
+      idToDelete: itemToDelete.id,
+      itemsToUpsert
+    };
+    
+    return this.quantityTakeoffService.applyTakeoffChanges(request);
+  }
+
+  /**
+   * Executes API call for 3D model takeoff deletion using updateTakeoffItem
+   */
+  private execute3DModelDelete(
+    itemToDelete: ConnectFileItem,
+    parentToUpdate?: ConnectFileItem
+  ): Observable<boolean> {
+    const deleteRequest: ChangeSetUpdateRequest = {
+      id: itemToDelete.id,
+      estimateId: this.estimatesApi.selectedEstimateId(),
+      parentId: parentToUpdate?.id ?? null,
+      isDeleted: true,
+    };
+    
+    return this.quantityTakeoffService.updateTakeoffItem(deleteRequest);
+  }
+
+  /**
+   * Executes the appropriate API call based on item origin (manual vs 3D model)
+   */
+  private executeUpdateApiCall(
     itemToUpdate: ConnectFileItem,
     propertyName: string,
     parentToUpdate?: ConnectFileItem
@@ -337,16 +347,16 @@ export class QuantityTakeoffManagerEffects {
     const isManualTakeoff = itemToUpdate.origin === OriginType.manual;
     
     if (isManualTakeoff) {
-      return this.buildManualTakeoffUpdateRequest(itemToUpdate, propertyName, parentToUpdate);
+      return this.executeManualTakeoffUpdate(itemToUpdate, propertyName, parentToUpdate);
     } else {
-      return this.build3DModelUpdateRequest(itemToUpdate, propertyName);
+      return this.execute3DModelUpdate(itemToUpdate, propertyName);
     }
   }
 
   /**
-   * Builds API request for manual takeoff updates using applyTakeoffChanges
+   * Executes API call for manual takeoff updates using applyTakeoffChanges
    */
-  private buildManualTakeoffUpdateRequest(
+  private executeManualTakeoffUpdate(
     itemToUpdate: ConnectFileItem,
     propertyName: string,
     parentToUpdate?: ConnectFileItem
@@ -374,11 +384,11 @@ export class QuantityTakeoffManagerEffects {
   }
 
   /**
-   * Builds API request for 3D model takeoff updates using updateTakeoffItem
+   * Executes API call for 3D model takeoff updates using updateTakeoffItem
    * Note: The 3D model API expects all changeset values as serialized strings,
    * unlike the manual takeoff API which accepts typed primitives
    */
-  private build3DModelUpdateRequest(
+  private execute3DModelUpdate(
     itemToUpdate: ConnectFileItem,
     propertyName: string
   ): Observable<boolean> {

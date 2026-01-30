@@ -433,10 +433,10 @@ export class TakeoffItemDataSourceConfig {
       }
       
       // Dispatch deletion to API - effect will handle OPFS cleanup on success
-      if (this.selectedRowItem?.origin === OriginType.manual) {
-        this.quantityTakeoffManagerFacade.deleteManualTakeoff(key, updatedParent);
-      } else if (this.selectedRowItem?.origin === OriginType.model3D) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(key, updatedParent);
+      if (this.selectedRowItem) {
+        this.quantityTakeoffManagerFacade.deleteTakeoffEntry(this.selectedRowItem, updatedParent);
+      } else {
+        console.error('Cannot delete: no item selected');
       }
     } catch (error) {
       console.error('Error during grid item deletion:', error);
