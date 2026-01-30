@@ -25,13 +25,15 @@ export class CostAllocationWbsGridConfig {
       keyExpr: 'id',
       height: '100%',
       columns: this.columnDefinitions.getColumns(selectedCostsCount),
+      columnAutoWidth: false,
       editing: {
         allowUpdating: true,
         mode: 'cell'
       },
       selection: createSelectionOptions({
         mode: 'multiple',
-        showCheckBoxesMode: 'always'
+        showCheckBoxesMode: 'always',
+        selectAllMode: 'page'
       }),
       sorting: {
         mode: 'none'

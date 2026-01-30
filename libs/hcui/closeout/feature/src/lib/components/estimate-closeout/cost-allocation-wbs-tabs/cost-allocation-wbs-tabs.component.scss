@@ -45,6 +45,12 @@
 }
 
 ::ng-deep #wbsCostAllocationGrid {
+  .dx-command-select {
+    width: 50px;
+    min-width: 50px;
+    max-width: 50px;
+  }
+
   .dx-data-row td:first-child {
     padding-right: 0;
   }
