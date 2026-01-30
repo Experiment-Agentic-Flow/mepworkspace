@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HeaderButtonsComponent } from './add-button.component';
+import { HeaderButtonsComponent } from './header-buttons.component';
 
 describe('HeaderButtonsComponent', () => {
   let component: HeaderButtonsComponent;
