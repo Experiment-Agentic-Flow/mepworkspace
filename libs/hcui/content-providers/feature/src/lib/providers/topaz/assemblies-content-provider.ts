@@ -124,6 +124,10 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
+          itemProps: {
+            upc: component.upc,
+            tsi: component.tsi,
+          }
         }
     );
     return mappedItems;
