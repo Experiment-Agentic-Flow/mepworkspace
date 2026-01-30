@@ -121,28 +121,29 @@ export class CostAllocationGridColumnDefinition {
     });
   }
 
-  private getWbsColumns(): MEPColumnOptions[] {
+  private getWbsColumns(): any[] {
     // Get WBS trees from estimate
     const estimateWbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
 
-    // Sort by translated name and create columns without custom templates
+    // Sort by translated name and create columns with custom cell templates for colored chips
     return estimateWbsTrees
       .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)))
       .map((tree) => {
         const wbsDataField = this.getWbsDataFieldName(tree.name);
-        return createColumnOptions({
+        const columnOptions = createColumnOptions({
           dataField: wbsDataField,
           caption: this.getTranslatedWbsTreeName(tree.name),
           dataType: 'string',
           allowSorting: true,
           allowFiltering: true,
-          width: 100,
-          lookup: {
-            dataSource: this.allocationStatusFilterOptions,
-            valueExpr: 'value',
-            displayExpr: 'text'
-          }
+          width: 140,
+          filterValues: [
+            AllocationStatus.Allocated,
+            AllocationStatus.PartlyAllocated,
+            AllocationStatus.NotAllocated
+          ]
         });
+        return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });
   }
 

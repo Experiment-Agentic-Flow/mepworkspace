@@ -30,13 +30,13 @@ describe('MEPEstimate', () => {
 
         let subject = new MEPEstimate(dto);
 
-        expect(subject.createdOn).toBe(date);
+        expect(subject.createdOn).toEqual(date);
         subject.createdOn = date2;
         expect(subject.createdOn).toBe(date2);
 
-        expect(subject.lastModifiedOn).toBe(date);
+        expect(subject.lastModifiedOn).toEqual(date);
         subject.lastModifiedOn = date2;
-        expect(subject.lastModifiedOn).toBe(date2);
+        expect(subject.lastModifiedOn).toEqual(date2);
 
         subject.name = "name1";
         expect(subject.name).toBe("name1");

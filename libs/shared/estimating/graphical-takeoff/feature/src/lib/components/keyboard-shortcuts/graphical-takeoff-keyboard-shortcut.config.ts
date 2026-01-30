@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, firstValueFrom, map } from 'rxjs';

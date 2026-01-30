@@ -17,12 +17,12 @@ validateDevExtremeLicense();
 })
 export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean = false;
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private aptrinsicService: AptrinsicService,
-    private router: Router
+    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {

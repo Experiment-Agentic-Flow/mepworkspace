@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AppComponent } from './app.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { Renderer2, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -11,6 +11,7 @@ import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Storage } from './+state/app.reducer';
+import { DataAccessFacade, fabQuery } from '@hcworkspace/fabui/shared/data-access';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -19,10 +20,11 @@ describe('AppComponent', () => {
   let mockMepAuthenticateFacade: any;
   let mockToastService: any;
   let mockRouter: any;
-  let mockStore: any;
+  let mockStore: MockStore;
   let mockRenderer: any;
   let mockActionsSubject: any;
   let mockTranslocoService: any;
+  let mockDataAccessFacade: any;
 
   beforeEach(async () => {
     // Mock services
@@ -56,15 +58,16 @@ describe('AppComponent', () => {
       navigateByUrl: jest.fn()
     };
 
-    mockStore = {
-      dispatch: jest.fn(),
-      select: () => of({})
-    };    mockRenderer = {
+    mockRenderer = {
       listen: jest.fn().mockImplementation((obj, event, handler) => {
         // Save the handler for testing
         mockRenderer.storedHandler = handler;
         return () => {}; // Return the remove listener function
       })
+    };
+
+    mockDataAccessFacade = {
+      apiErrors: jest.fn(() => null),
     };
 
     mockTranslocoService = { 
@@ -84,7 +87,28 @@ describe('AppComponent', () => {
       providers: [
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
-        { provide: Store, useValue: mockStore },
+        provideMockStore({
+          selectors: [
+            { selector: fabQuery.getLocationRegionPicklist, value: [] },
+            { selector: fabQuery.getProjectTypePicklist, value: [] },
+            { selector: fabQuery.getProjectSortPicklist, value: [] },
+            { selector: fabQuery.getBuildingTypePicklist, value: [] },
+            { selector: fabQuery.getMaterialOptionPicklist, value: [] },
+            { selector: fabQuery.getMaterialTypePicklist, value: [] },
+            { selector: fabQuery.getCountryPicklist, value: [] },
+            { selector: fabQuery.getContractTypePicklist, value: [] },
+            { selector: fabQuery.getSampleStrings, value: [] },
+            { selector: fabQuery.getProjects, value: [] },
+            { selector: fabQuery.getTotalProjectCount, value: 0 },
+            { selector: fabQuery.getTotalActiveProjects, value: 0 },
+            { selector: fabQuery.getTotalAvgCompletion, value: 0 },
+            { selector: fabQuery.getUsers, value: [] },
+            { selector: fabQuery.getTasks, value: [] },
+            { selector: fabQuery.getLoading, value: false },
+            { selector: fabQuery.getError, value: null },
+          ],
+        }),
+        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
         { provide: TranslocoService, useValue: mockTranslocoService },
         { provide: Renderer2, useValue: mockRenderer },
         { provide: MepToastService, useValue: mockToastService },
@@ -101,6 +125,9 @@ describe('AppComponent', () => {
       ]
     }).compileComponents();
     
+    mockStore = TestBed.inject(MockStore);
+    jest.spyOn(mockStore, 'dispatch');
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
   });

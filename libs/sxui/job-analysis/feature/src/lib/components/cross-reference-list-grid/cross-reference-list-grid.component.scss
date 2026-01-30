@@ -1,14 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 ::ng-deep .alternate-items-list-wrapper {
   padding: 16px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
   height: calc(100vh - 40px);
   .alternate-items-breadcrumb {
-    border: 1px solid $col_gray_11;
+    border: 1px solid $col_neutral_gray_1;
     height: 49px;
     padding: 12px 24px;
     font-size: 16px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
 
     .breadcrumb .breadcrumb-inactive {
       color: #0063a3;

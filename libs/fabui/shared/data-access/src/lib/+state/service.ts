@@ -33,12 +33,12 @@ export class DataAccessService {
     const url = `${environment.corsaURI}/picklists?${params.toString()}`;
     return this.httpClient.get<any>(url).pipe(
       map((result) => {
-        const picklistTypes = result.picklistTypes;
+        const picklistTypes = result.picklists;
         const lists = picklistTypes.map((type: any) => ({
           listName: type.name,
           list: type.items.map((item: any) => ({
             key: item.value,
-            value: item.displayName,
+            value: item.label,
           })),
         }));
         return lists;
