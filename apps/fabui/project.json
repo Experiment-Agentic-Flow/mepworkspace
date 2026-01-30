@@ -18,6 +18,7 @@
         "inlineStyleLanguage": "scss",
         "assets": [
           "apps/fabui/src/index",
+          "apps/fabui/src/assets/favicon",
           {
             "glob": "**/*",
             "input": "apps/fabui/public"

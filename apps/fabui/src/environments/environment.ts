@@ -14,4 +14,5 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
+  newRelicScriptPath: 'assets/scripts/newRelicDevScript.js',
 };
