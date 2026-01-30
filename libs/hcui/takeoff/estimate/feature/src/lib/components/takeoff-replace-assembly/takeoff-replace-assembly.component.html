@@ -47,7 +47,7 @@
         </div>
 
         <div class="takeoff-type-validation-message {{ !isTakeoffTypeMismatch() ? 'info' : 'error' }}">
-          <i class="ticons ticons-info_outline"></i>
+          <img [src]="warningIconPath()" alt="warning" />
           <span>{{ t('takeoffTypeValidationMessage') }}</span>
         </div>
 
