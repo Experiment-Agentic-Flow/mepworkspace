@@ -5,4 +5,4 @@ export * from './lib/services/sub-contractors-resolver.service';
 export * from './lib/services/general-expenses-resolver.service';
 export * from './lib/services/labor-resolver.service';
 export * from './lib/services/operation-toast.service';
-export * from './lib/components/add-button/add-button.component';
+export * from './lib/components/header-buttons/header-buttons.component';

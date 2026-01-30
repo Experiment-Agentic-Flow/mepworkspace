@@ -11,7 +11,7 @@ import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AddButtonComponent } from '../add-button/add-button.component';
+import { HeaderButtonsComponent } from '../header-buttons/header-buttons.component';
 
 describe('IndirectlaborComponent', () => {
   let closeoutFacade: CloseoutFacade;
@@ -39,7 +39,7 @@ describe('IndirectlaborComponent', () => {
     TestBed.configureTestingModule({
       declarations: [IndirectlaborComponent],
       imports: [
-        AddButtonComponent,
+        HeaderButtonsComponent,
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
