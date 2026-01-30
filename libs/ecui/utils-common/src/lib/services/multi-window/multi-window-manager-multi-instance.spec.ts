@@ -1,8 +1,26 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MultiWindowManager, CommunicationStatusChangedPayload } from './multi-window-manager';
-import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 import { MockMultiWindowService } from './mock-multi-window-service';
 import { InjectionToken } from '@angular/core';
+import { TabInfo, TabManager } from './tab-manager';
+
+jest.mock('uuid', () => ({
+  v4: () => 'test-uuid'
+}));
+
+class MockBroadcastChannel {
+  public onmessage: ((event: MessageEvent) => void) | null = null;
+
+  constructor(public name: string) {}
+
+  postMessage(): void {
+    // no-op
+  }
+
+  close(): void {
+    // no-op
+  }
+}
 
 const PARENT_SERVICE_1 = new InjectionToken<MockMultiWindowService>('ParentService1');
 const CHILD_SERVICE_1 = new InjectionToken<MockMultiWindowService>('ChildService1');
@@ -16,12 +34,23 @@ describe('MultiWindowManager Multi Instance', () => {
   let multiWindowManagerParent2: MultiWindowManager;
   let multiWindowManagerChild2: MultiWindowManager;
 
+  let originalPerformanceEntries: typeof performance.getEntriesByType | undefined;
+
   let mockMultiWindowServiceParent1: MockMultiWindowService = new MockMultiWindowService();
   let mockMultiWindowServiceChild1: MockMultiWindowService = new MockMultiWindowService();
   let mockMultiWindowServiceParent2: MockMultiWindowService = new MockMultiWindowService();
   let mockMultiWindowServiceChild2: MockMultiWindowService = new MockMultiWindowService();
 
   beforeEach(() => {
+    sessionStorage.clear();
+    (globalThis as unknown as { BroadcastChannel: typeof MockBroadcastChannel }).BroadcastChannel = MockBroadcastChannel;
+
+    originalPerformanceEntries = performance.getEntriesByType;
+    Object.defineProperty(performance, 'getEntriesByType', {
+      configurable: true,
+      value: jest.fn().mockReturnValue([])
+    });
+
     TestBed.configureTestingModule({
       providers: [
         // Provide each mock service with its token
@@ -33,22 +62,22 @@ describe('MultiWindowManager Multi Instance', () => {
         // Factory providers for each MultiWindowManager
         {
           provide: 'ParentManager1',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as MultiWindowService),
+          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
           deps: [PARENT_SERVICE_1]
         },
         {
           provide: 'ChildManager1',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as MultiWindowService),
+          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
           deps: [CHILD_SERVICE_1]
         },
         {
           provide: 'ParentManager2',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as MultiWindowService),
+          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
           deps: [PARENT_SERVICE_2]
         },
         {
           provide: 'ChildManager2',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as MultiWindowService),
+          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
           deps: [CHILD_SERVICE_2]
         }
       ]
@@ -61,8 +90,19 @@ describe('MultiWindowManager Multi Instance', () => {
     multiWindowManagerChild2 = TestBed.inject('ChildManager2' as any);
   });
 
-  function setMockWindows(windows: {id: string, name: string}[]): void {
-    const knownWindows: KnownAppWindow[] = windows.map(win => ({
+  afterEach(() => {
+    if (originalPerformanceEntries) {
+      Object.defineProperty(performance, 'getEntriesByType', {
+        configurable: true,
+        value: originalPerformanceEntries
+      });
+    } else {
+      delete (performance as { getEntriesByType?: unknown }).getEntriesByType;
+    }
+  });
+
+  function setMockWindows(windows: TabInfo[]): void {
+    const knownWindows: TabInfo[] = windows.map(win => ({
       id: win.id,
       name: win.name,
       stalled: false,
