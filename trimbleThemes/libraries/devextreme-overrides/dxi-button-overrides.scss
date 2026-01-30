@@ -6,14 +6,14 @@
   font-family: font.$primary-font;
   font-size: font.$font-size-regular;
   font-weight: font.$font-weight-bold;
-  color: colors.$col_trimble_gray;
+  color: colors.$col_trimble_brand_neutral_gray;
   border-radius: 2px;
   height: 32px;
 }
 
 .dx-button-default {
   background-color: colors.$col_blue_light;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
 }
 
 .dx-button-default.dx-state-hover {
@@ -46,7 +46,7 @@
   //Primary button
   &.btn-primary {
     background-color: colors.$col_blue;
-    color: colors.$col_white;
+    color: colors.$col_neutral_white;
 
     &.dx-state-hover {
       background-color: colors.$col_blue_light;

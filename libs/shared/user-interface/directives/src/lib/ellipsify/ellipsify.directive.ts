@@ -23,7 +23,7 @@ export class MepEllipsifyDirective implements AfterViewInit {
     this.setToolTip();
   }
 
-  @HostListener('window:resize', ['$event.target'])
+  @HostListener('window:resize')
   setToolTip() {
     this.domElement.offsetWidth <= this.domElement.scrollWidth
       ? this.renderer.setAttribute(this.domElement, 'title', this.domElement.textContent)

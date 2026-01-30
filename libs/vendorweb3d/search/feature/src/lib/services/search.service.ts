@@ -8,7 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class SearchService {
   resetTreeView = new BehaviorSubject<boolean>(false);
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+  constructor(private readonly searchFacade: Vendorweb3dSearchFacade) {}
 
   loadTreeData(isBasicTreeStructure: boolean): void {
     this.searchFacade.loadTreeData(isBasicTreeStructure);

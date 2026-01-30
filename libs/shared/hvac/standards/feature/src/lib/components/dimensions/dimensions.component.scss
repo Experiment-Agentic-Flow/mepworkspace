@@ -48,8 +48,7 @@
 
   text-align: center;
   letter-spacing: 0.0015em;
-  color: $col_trimble_gray;
-
+  color: $col_trimble_brand_neutral_gray;
 }
 
 #noItemsBody {
@@ -104,21 +103,19 @@
     .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
       border: 1px solid $col_neutral_gray_2;
     }
-  
-    .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td {
+
+    .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
       border: 1px solid $col_neutral_gray_2;
-    }  
+    }
 
     .dx-datagrid {
-
       .dx-datagrid-rowsview,
       .dx-datagrid-headers {
         border: none;
       }
     }
 
-    .dx-selection>.dx-editor-cell>.dx-selectbox {
-
+    .dx-selection > .dx-editor-cell > .dx-selectbox {
       &.dx-state-hover,
       .dx-texteditor-input,
       .dx-dropdowneditor-icon,
@@ -129,13 +126,12 @@
     }
 
     tr.dx-row {
-      >td:nth-child(3) {
+      > td:nth-child(3) {
         padding: 0;
       }
 
       &:not(.dx-selection):hover {
-
-        >td:not(:first-child),
+        > td:not(:first-child),
         div.dx-template-wrapper {
           background-color: inherit;
         }

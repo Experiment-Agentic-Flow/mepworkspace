@@ -15,7 +15,7 @@
 
 .toggle-cards {
   font-size: 14px;
-  color: #6A6976;
+  color: #6a6976;
   width: 100%;
   font-weight: 600;
 }
@@ -37,7 +37,7 @@
 .text-area-label {
   height: 16px;
   font-size: 12px;
-  color: #6A6976;
+  color: #6a6976;
   font-weight: 400;
 }
 
@@ -71,9 +71,9 @@
 .disabled-add-image {
   pointer-events: none;
   cursor: not-allowed;
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
 }
 
 textarea[disabled] {
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
 }

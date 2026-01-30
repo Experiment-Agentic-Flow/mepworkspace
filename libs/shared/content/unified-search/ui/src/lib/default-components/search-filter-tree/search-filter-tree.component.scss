@@ -15,7 +15,7 @@
   .dx-treelist-rowsview {
     .dx-row:hover {
       & > td {
-        background-color: $col_gray_0;
+        background-color: #eaeaef;
       }
     }
     .dx-row {
@@ -66,18 +66,18 @@
 
     .dx-treelist-text-content {
       width: fit-content;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
     }
 
     .dx-treelist-expanded span {
       &:before {
-        color: $col_trimble_gray;
+        color: $col_trimble_brand_neutral_gray;
       }
     }
 
     .dx-treelist-collapsed span {
       &:before {
-        color: $col_trimble_gray;
+        color: $col_trimble_brand_neutral_gray;
       }
     }
 

@@ -5,10 +5,10 @@
   height: 64px;
   bottom: 0;
   width: 100%;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   display: flex;
   justify-content: space-around;
-  border-top: 1px solid $col_gray_neutral_light;
+  border-top: 1px solid $col_neutral_gray_0;
 
   @media screen and (min-width: 540px) {
     justify-content: center;
@@ -33,10 +33,10 @@
         font-weight: $font-weight-semi-bold;
         line-height: 14px;
         letter-spacing: 0.05px;
-        color: $col_gray_8;
+        color: $col_neutral_gray_8;
 
         .active-route-text {
-          color: $col_trimble_blue;
+          color: $col_blue;
           font-weight: $font-weight-bold;
         }
       }
@@ -55,7 +55,7 @@
         font-weight: $font-weight-bold;
         line-height: 14px;
         text-align: center;
-        border: 2px solid $col_white;
+        border: 2px solid $col_neutral_white;
       }
     }
   }

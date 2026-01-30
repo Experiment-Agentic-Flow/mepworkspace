@@ -50,6 +50,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-sele
 export class TakeoffReplaceAssemblyComponent implements OnInit {
   @Input() assemblyToReplace: EstimateLineItem;
   @Output() close = new EventEmitter<void>();
+  @Output() replacementSuccess = new EventEmitter<void>();
 
   private estimatesApi = inject(EstimatesApi);
   private authenticateApi = inject(AuthenticateApi);
@@ -73,6 +74,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   isReplaceAllEnabled = false;
   estimateId = '';
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
+  selectedReplacementAssembly: EstimateLineItem;
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
@@ -96,9 +98,26 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
         this.numberOfAssemblies$ = this.estimateLineItemService
           .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
           .pipe(
-            map((numberOfAssemblies) => numberOfAssemblies - 1),
+            map((numberOfAssemblies) => numberOfAssemblies),
             filter((numberOfAssemblies) => numberOfAssemblies > 0)
           );
+      });
+
+    this.estimateTakeoffFacade.selectedLineItem$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selectedLineItem) => {
+        this.selectedReplacementAssembly = selectedLineItem;
+      });
+
+    // Subscribe to assembly replacement success
+    this.estimateTakeoffFacade.isAssemblyReplaced$
+      .pipe(
+        filter((success) => success),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.replacementSuccess.emit();
+        this.onClose();
       });
   }
 
@@ -109,8 +128,16 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   }
 
   onReplaceAssembly(): void {
-    // TODO: Implement replace assembly logic
-    this.onClose();
+    if (!this.selectedReplacementAssembly || !this.assemblyToReplace) {
+      return;
+    }
+
+    this.estimateTakeoffFacade.replaceAssembly(
+      this.estimateId,
+      this.assemblyToReplace,
+      this.selectedReplacementAssembly,
+      this.isReplaceAllEnabled
+    );
   }
 
   onReplaceCheckboxChange(event: any): void {

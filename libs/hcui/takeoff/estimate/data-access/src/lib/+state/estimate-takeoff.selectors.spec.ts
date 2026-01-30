@@ -92,3 +92,10 @@ it("getIsWbsUpdatedSuccessfully() should return the value of 'isUpdatedWbsSucces
 
   expect(result).toBe(true);
 });
+
+it("getIsAssemblyReplaced() should return the value of 'isAssemblyReplaced'", () => {
+  const storeState = { estimateTakeoff: { isAssemblyReplaced: true } };
+  const result = estimateTakeoffQuery.getIsAssemblyReplaced(storeState);
+
+  expect(result).toBe(true);
+});
