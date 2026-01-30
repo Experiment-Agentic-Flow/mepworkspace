@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { BranchSearchComponent } from './branch-search.component';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../application-services/state.service';
@@ -13,7 +13,6 @@ import { TypeEnum } from '../enums/type.enum';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
-  let searchResultsSubject: Subject<any>;
   let stateServiceStub: Partial<StateService>;
 
   let component: BranchSearchComponent;
@@ -23,18 +22,19 @@ describe('BranchSearchComponent', () => {
 
   beforeEach(() => {
     failureSubject = new Subject();
-    searchResultsSubject = new Subject();
 
     stateServiceStub = {
+      resetSearchResultsCache: jest.fn(),
       searchDistributorBranches: jest.fn(),
-      isSearchDistributorBranchesFailure$: failureSubject.asObservable(),
-      companySearchResults$: searchResultsSubject.asObservable(),
+      isSearchDistributorBranchesFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
 
     TestBed.configureTestingModule({
       declarations: [BranchSearchComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useValue: stateServiceStub }],
+      providers: [{ provide: StateService, useValue: stateServiceStub },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -266,11 +266,12 @@ describe('BranchSearchComponent', () => {
 
     statusControl?.setValue(StatusEnum.Active);
     branchTypeControl?.setValue(HierarchyLevelEnum.Branch);
+    component.branchSearchGrid = { isLoading: true } as any;
 
     component.onSearchClick();
 
     expect(spySearchDistributorBranches).toHaveBeenCalledWith({
-      pagination: { pageNumber: 1, pageSize: 10 },
+      pagination: { pageNumber: 1, pageSize: 25 },
       sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc },
       companyType: TypeEnum.Distributor,
       companyStatus: StatusEnum.Active,
@@ -280,22 +281,13 @@ describe('BranchSearchComponent', () => {
   });
 
   it('should set showToast to true when search fails', () => {
+    component.branchSearchGrid = { isLoading: true } as any;
     component.showToast = false;
-    component.onSearchClick();
 
+    component.onSearchClick();
     failureSubject.next(true);
 
     expect(component.showToast).toBe(true);
-  });
-
-  it('should subscribe to companySearchResults$', () => {
-    const spy = jest.spyOn(searchResultsSubject, 'subscribe');
-    component.onSearchClick();
-
-    const mockResults = { companies: [] };
-    searchResultsSubject.next(mockResults);
-
-    expect(spy).toHaveBeenCalled();
   });
 
   //#endregion

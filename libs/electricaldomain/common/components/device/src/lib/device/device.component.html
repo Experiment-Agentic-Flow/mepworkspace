@@ -32,6 +32,20 @@
                             </modus-button>
                         </div>
                     </div>
+                    @if(selectivityChecksOptsAvailable){
+                    <div class="device-checkbox-container">
+                      <modus-checkbox id="isExemptFromEarthFaultSelectivityChecksCheckbox" #isExemptFromEarthFaultSelectivityChecksCheckbox
+                        [label]="t('common.device.deviceExemptFromEarthFaultSelectivityChecks')" size='small'
+                        [checked]="isExemptFromEarthFaultSelectivityChecks"
+                        (checkboxClick)="onUpdateIsExemptFromEarthFaultSelectivityChecks(isExemptFromEarthFaultSelectivityChecksCheckbox.checked)"
+                        [disabled]="!isInputEnabled">
+                      </modus-checkbox>
+                      <mat-icon id="isExemptFromEarthFaultSelectivityChecksToolTip" class="modus-icons device-help-icon"
+                        matTooltip="{{t('common.device.isExemptFromEarthFaultSelectivityChecksToolTip', {reg1:'536.4', reg2:'531.3.2'})}}"
+                        matTooltipClass="large-tooltip">help
+                      </mat-icon>
+                    </div>
+                    }
                 </div>
                 <div *ngIf="showSpinner">
                     <modus-spinner size="1.75rem"></modus-spinner>

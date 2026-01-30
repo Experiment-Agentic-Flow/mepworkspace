@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -81,6 +81,7 @@ describe('AutocountDrawComponent', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: SearchResultService, useValue: searchResultService },
         { provide: StylesFacade, useValue: stylesFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

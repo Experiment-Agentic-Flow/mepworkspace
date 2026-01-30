@@ -3,7 +3,7 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/mode
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -106,6 +107,7 @@ describe('LayoutComponent', () => {
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: activatedRoute },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

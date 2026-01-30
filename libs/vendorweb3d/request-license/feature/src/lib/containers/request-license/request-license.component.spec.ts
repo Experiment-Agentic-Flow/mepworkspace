@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RequestLicenseComponent } from './request-license.component';
 import { PAGE_MODE_FORM, PAGE_MODE_SUCCESS } from '@hcworkspace/vendorweb3d/request-license/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { of } from 'rxjs';
@@ -26,6 +26,7 @@ describe('RequestLicenseComponent', () => {
       providers: [
         { provide: Router, useValue: mockRouter },
         { provide: Vendorweb3dRequestLicenseFacade, useValue: requestLicenseFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

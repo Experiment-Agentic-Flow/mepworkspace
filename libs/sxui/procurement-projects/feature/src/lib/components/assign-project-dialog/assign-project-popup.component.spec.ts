@@ -6,7 +6,7 @@ import { FormBuilder } from '@angular/forms';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { AssignProjectPopupComponent } from "./assign-project-popup.component";
 
 describe('AssignProjectPopupComponent', () => {
@@ -43,6 +43,7 @@ describe('AssignProjectPopupComponent', () => {
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

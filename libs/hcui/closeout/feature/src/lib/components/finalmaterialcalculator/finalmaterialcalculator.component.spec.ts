@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FinalmaterialcalculatorComponent } from './finalmaterialcalculator.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -50,7 +51,9 @@ describe('FinalmaterialcalculatorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalmaterialcalculatorComponent, MockComponent(FinalmaterialdetailComponent)],
-      providers: [{ provide: FeatureFlagsApi, useValue: featureFlagsApi }],
+      providers: [{ provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalmaterialcalculatorComponent);

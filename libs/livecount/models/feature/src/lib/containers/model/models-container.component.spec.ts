@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModelsContainerComponent } from './models-container.component';
 import { ModelGridComponent } from '../../components/model-grid/model-grid.component';
@@ -20,6 +21,9 @@ describe('ModelComponent', () => {
         }),
       ],
       declarations: [ModelsContainerComponent, MockComponent(ModelGridComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelsContainerComponent);

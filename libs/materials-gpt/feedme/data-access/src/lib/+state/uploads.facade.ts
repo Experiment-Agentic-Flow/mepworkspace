@@ -11,6 +11,7 @@ import {
   mapSortBy,
   mapSortDirection,
 } from '../../../../feature/src/lib/components/uploads-grid/uploads-grid-sort.utils';
+
 @Injectable()
 export class MaterialsGptUploadsFacade {
   fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
@@ -32,9 +33,12 @@ export class MaterialsGptUploadsFacade {
     pageNumber: number,
     sortBy: string,
     sortDirection: string,
-    searchText?: string
+    searchText?: string,
+    documentTypes?: string
   ): void {
-    this.store.dispatch(UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection, searchText }));
+    this.store.dispatch(
+      UploadsActions.loadFileUploads({ pageSize, pageNumber, sortBy, sortDirection, searchText, documentTypes })
+    );
   }
 
   reloadFileUploadsGrid(): void {
@@ -65,17 +69,22 @@ export class MaterialsGptUploadsFacade {
     this.store.dispatch(UploadsActions.clearCatalogSuppliers());
   }
 
-  getGridDataSource(totalResultCountChange?: (count: number) => void, searchText?: string): CustomStore {
+  getGridDataSource(
+    totalResultCountChange?: (count: number) => void,
+    searchText?: string,
+    getIncludedDocumentTypes?: () => string | undefined
+  ): CustomStore {
     return new CustomStore({
       key: 'id',
       load: (loadOptions) => {
+        const documentTypes = getIncludedDocumentTypes?.();
         const page = Math.floor(loadOptions.skip / loadOptions.take) + 1;
         const pageSize = loadOptions.take;
         let sortDescriptor = loadOptions.sort?.[0];
         let sortBy: UploadsGridSortBy = sortDescriptor ? mapSortBy(sortDescriptor.selector) : null;
         let sortDirection: UploadsGridSortDirection = sortDescriptor ? mapSortDirection(sortDescriptor.desc) : null;
         this.clearFileUploads();
-        this.loadFileUploads(pageSize, page, sortBy, sortDirection, searchText);
+        this.loadFileUploads(pageSize, page, sortBy, sortDirection, searchText, documentTypes);
         return firstValueFrom(
           this.fileUploads$.pipe(
             filter((state) => state.pageSize === pageSize && state.pageNumber === page),

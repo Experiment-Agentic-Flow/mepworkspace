@@ -13,7 +13,6 @@ import { Subject } from 'rxjs';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 
 import {
-  GrandCostItem,
   ItemRow,
   ItemRowCollections,
   RecalcedChanges

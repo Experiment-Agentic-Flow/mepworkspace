@@ -7,7 +7,6 @@ import {
   inject,
   OnInit,
   Output,
-  signal,
   Signal,
   TemplateRef,
   ViewChild,
@@ -25,15 +24,13 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
-  MantaEmailRequestModel,
-  QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
   StateService,
   ManufacturerPriceUpdateFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, lastValueFrom, Observable } from 'rxjs';
@@ -57,7 +54,7 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
@@ -70,6 +67,7 @@ import { FeatureFlags } from '../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DistributorManagementApi } from '@hcworkspace/shared/content/distributor/management/api';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -109,6 +107,9 @@ export class SummaryGridComponent implements OnInit {
   private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_SupplierPricing_CustomItems
   );
+  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations_EditPriceLabor
+  );
 
   gridOptions: MEPGridOptions;
   groupByColumns$;
@@ -119,7 +120,6 @@ export class SummaryGridComponent implements OnInit {
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
-  newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
   selectedRows$ = new BehaviorSubject<any[]>([]);
 
@@ -183,6 +183,15 @@ export class SummaryGridComponent implements OnInit {
     private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => (this.estimate = estimate));
+
+    this.summaryFacade.createAndSendQuoteSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+      this.reloadGridData();
+    });
+
+    this.summaryFacade.createAndSendQuoteError$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+    });
   }
 
   ngOnInit() {
@@ -427,7 +436,8 @@ export class SummaryGridComponent implements OnInit {
       event.rowType === 'data' &&
       event.column.allowEditing &&
       event.data.isDesignation &&
-      event.column.dataField !== 'supplier'
+      event.column.dataField !== 'supplier' &&
+      ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') || !this.isEditableDesignation(event.data))
     ) {
       event.cellElement.classList.add('read-only-cell');
     }
@@ -438,11 +448,15 @@ export class SummaryGridComponent implements OnInit {
       event.component.cancelEditData();
     }
 
-    if (event.dataField === 'netPrice' && event.row?.data?.isDesignation) {
+    if (
+      event.dataField === 'netPrice' &&
+      event.row?.data?.isDesignation &&
+      !this.isEditableDesignation(event.row?.data)
+    ) {
       event.component.cancelEditData();
     }
 
-    if (event.dataField === 'labor' && event.row?.data?.isDesignation) {
+    if (event.dataField === 'labor' && event.row?.data?.isDesignation && !this.isEditableDesignation(event.row?.data)) {
       event.component.cancelEditData();
     }
 
@@ -450,6 +464,10 @@ export class SummaryGridComponent implements OnInit {
     if (event.dataField === 'discountMultiplier' && event.row?.data.unitPrice === 0) {
       event.component.cancelEditData();
     }
+  };
+
+  private isEditableDesignation = (data) => {
+    return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
   };
 
   private onOptionChanged = (event) => {
@@ -646,7 +664,6 @@ export class SummaryGridComponent implements OnInit {
         id: 'summary-send-for-quote',
         itemClicked: () => {
           if (!this.isQuotePanelVisible) {
-            this.initializeNewQuoteModel();
             this.toggleQuotePanelVisible(true);
           }
         },
@@ -727,23 +744,6 @@ export class SummaryGridComponent implements OnInit {
     });
   }
 
-  private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
-    if (this.isSupplierPricingEnabled()) {
-      if (item.catalog !== Catalog.ItemLibrary) {
-        return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
-      }
-      return !this.checkPriceCode(item);
-    }
-
-    const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
-      (catalog) => catalog !== Catalog.ItemLibrary
-    );
-    return (
-      unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
-      (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
-    );
-  }
-
   private checkPriceCode(item: EstimateLineItem) {
     return this.contentViewType == ContentViewType.UK
       ? !!item.componentProperties?.tsi
@@ -753,12 +753,14 @@ export class SummaryGridComponent implements OnInit {
   private publishItemsForDistributorPricing() {
     this.toggleBusySpinner(true);
 
+    const items = <PricingItem[]>(
+      this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
+    )
+
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.estimate?.id,
-      <PricingItem[]>(
-        this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
-      )
+      items
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
@@ -773,25 +775,30 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private mapDistributorPricingItem(item): PricingItem {
-    const pricingItem: PricingItem = {
+    return {
       itemDescription: item.itemDescription,
       quantity: item.quantityCount || item.quantityLength,
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: item.catalog == Catalog.ItemLibrary ? item.componentProperties.upc : item.itemId,
-      source: undefined,
+      identifier: this.getItemIdentifier(item),
+      source: this.getIdentifierSource(item),
       componentInstanceIds: [...item.id],
     };
-    switch (item.catalog) {
-      case Catalog.ItemLibrary:
-      case Catalog.UpcCode:
-        pricingItem.source = IdentifierSource.UPCCODE;
-        break;
-      default:
-        pricingItem.source = IdentifierSource.TOPAZID;
+  }
+
+  private getItemIdentifier(item: EstimateLineItem): string {
+    if (item.catalog === Catalog.ItemLibrary) {
+      return this.contentViewType === ContentViewType.UK ? item.componentProperties.tsi : item.componentProperties.upc;
     }
-    return pricingItem;
+    return item.itemId;
+  }
+
+  private getIdentifierSource(item: EstimateLineItem): IdentifierSource {
+    if (item.catalog === Catalog.ItemLibrary || item.catalog === Catalog.UpcCode) {
+      return this.contentViewType === ContentViewType.UK ? IdentifierSource.LUCKINS : IdentifierSource.UPCCODE;
+    }
+    return IdentifierSource.TOPAZID;
   }
 
   customizeExcelCell(options): any {
@@ -868,67 +875,13 @@ export class SummaryGridComponent implements OnInit {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
-
-    combineLatest([this.stateService.customer$, this.stateService.selectedEstimate$])
-      .pipe(
-        take(1),
-        map(([customer, estimate]) => {
-          const createQuoteModel: QuoteCreateRequestModel = {
-            attachments: sendQuoteModel.attachments,
-            customerName: customer.accountName,
-            isSplitPriceLabourUnitEnabled: true,
-            estimateId: estimate.id,
-            estimateLineItemIds: itemIds,
-            estimateName: estimate.name,
-            estimateNumber: estimate.estimateid,
-            fromAddress: sendQuoteModel.fromAddress,
-            fromName: sendQuoteModel.fromName,
-            htmlContent: sendQuoteModel.htmlContent,
-            quoteName: sendQuoteModel.subject,
-            suppliers: sendQuoteModel.vendors.map((vendor) => ({
-              supplierName: vendor.vendorName,
-              supplierEmail: vendor.vendorEmail,
-            })),
-          };
-          return createQuoteModel;
-        }),
-        concatMap((quoteCreateRequest) => this.estimateLineItemSummaryService.createAndSendQuote(quoteCreateRequest))
-      )
-      .subscribe({
-        next: () => {
-          this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
-          this.reloadGridData();
-        },
-        error: () => {
-          this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
-        },
-      });
+    this.summaryFacade.createAndSendQuote(itemIds, sendQuoteModel);
 
     this.toggleQuotePanelVisible(false);
   }
 
   onQuotePanelCloseClicked() {
     this.toggleQuotePanelVisible(false);
-  }
-
-  private initializeNewQuoteModel() {
-    this.stateService.sessionToken$
-      .pipe(
-        take(1),
-        map((user) => {
-          return <MantaEmailRequestModel>{
-            subject: '',
-            fromName: user.name,
-            fromAddress: user.email,
-            vendors: [{ vendorName: '', vendorEmail: '' }],
-            htmlContent: null,
-            attachments: [],
-          };
-        })
-      )
-      .subscribe((quoteModel) => {
-        this.newQuoteModel = quoteModel;
-      });
   }
 
   onContactsPanelFormChanged(event) {
@@ -984,12 +937,14 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private filterSupplierPricingItems(items: EstimateLineItem[]): EstimateLineItem[] {
-    return items.filter((item) => !this.isItemUnsupportedForSupplierPricing(item));
+    return items.filter((item) => !this.isUnsupportedItemForSupplierPricing(item));
   }
 
-  private isItemUnsupportedForSupplierPricing(item: EstimateLineItem): boolean {
+  private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
+
+      return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+        (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
     } else {
       const unsupportedSupplierPricingCatalogs: Catalog[] = this.unsupportedSupplierPricingCatalogs.filter(
         (catalog) => catalog !== Catalog.ItemLibrary

@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
@@ -39,6 +39,7 @@ describe('ItemTypeCellTemplateComponent', () => {
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective), MockComponent(DxSelectBoxComponent)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

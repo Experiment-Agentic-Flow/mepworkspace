@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationEndpoint, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -7,12 +7,12 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
-  GraphicalTakeoffSettings,
+  UserCompanySettings,
   verticalLength,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   SharedGraphicalTakeoffFeatures,
   TakeoffInProgress,
@@ -62,7 +62,7 @@ describe('CanvasContextMenuComponent', () => {
   let measurementsFeatures: MeasurementsFeatures;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stateService: StateService;
   let pendingSelectionManager: PendingSelectionManager;
 
@@ -119,16 +119,16 @@ describe('CanvasContextMenuComponent', () => {
       multiPage: signal(true),
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return of({ verticalLength: 'Adder' } as CanvasSettings);
       },
       canvasSettings: signal({} as CanvasSettings),
 
-      graphicalTakeoffSettings$: of({} as GraphicalTakeoffSettings),
-      graphicalTakeoffSettings: signal({} as GraphicalTakeoffSettings),
+      userCompanySettings$: of({} as UserCompanySettings),
+      userCompanySettings: signal({} as UserCompanySettings),
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
@@ -192,8 +192,9 @@ describe('CanvasContextMenuComponent', () => {
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -461,7 +462,7 @@ describe('CanvasContextMenuComponent', () => {
           describe('Elevations (vertical length is type Elevation)', () => {
             beforeEach(() => {
               jest
-                .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+                .spyOn(sharedUserCompanySettingsApi, 'canvasSettings$', 'get')
                 .mockReturnValue(of({ verticalLength: verticalLength.elevation } as CanvasSettings));
 
               createComponent();

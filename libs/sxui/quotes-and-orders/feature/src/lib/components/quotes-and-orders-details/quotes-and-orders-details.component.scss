@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-::ng-deep #QuoteAndOrderDetailsWrapper{
+::ng-deep #QuoteAndOrderDetailsWrapper {
   padding: 16px;
 }
 
@@ -8,7 +8,7 @@
   height: 49px;
   padding: 12px 24px;
   font-size: 16px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 
   .breadcrumb .breadcrumb-inactive {
     color: #0063a3;
@@ -20,7 +20,7 @@
   padding: 24px 5px;
   margin-top: 10px;
   margin-bottom: 15px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 
   .dx-button {
     margin-right: 10px;
@@ -32,7 +32,7 @@
   }
 
   .dx-button-normal {
-    background-color: $col-white;
+    background-color: $col_neutral_white;
   }
 }
 
@@ -61,21 +61,21 @@
 }
 
 :host ::ng-deep .dx-drawer-content {
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 }
 
 :host ::ng-deep .drawer-open .dx-drawer-panel-content {
   width: 450px !important;
   margin-left: 0px !important;
   margin-right: 10px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 }
 
 :host ::ng-deep .drawer-close .dx-drawer-panel-content {
   width: 210px !important;
   margin-left: 0px !important;
   margin-right: 10px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 }
 
 :host ::ng-deep #ordersAndQuoteDetailsSideDrawer {
@@ -83,7 +83,7 @@
     .details-header {
       font-size: $font-size-18;
       font-weight: $font-weight-semi-bold;
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
       font-family: $sans-serif;
     }
 
@@ -102,7 +102,7 @@
   .details-header {
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
   }
 
@@ -135,7 +135,7 @@
     .contractor-details-header {
       font-size: $font-size-18;
       font-weight: $font-weight-semi-bold;
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
       font-family: $sans-serif;
       padding-bottom: 12px;
     }
@@ -144,17 +144,18 @@
 
 :host ::ng-deep #ordersAndQuoteDetailsListGrid {
   padding: 16px;
-  .dx-datagrid-text-content, .custom-column-header {
+  .dx-datagrid-text-content,
+  .custom-column-header {
     font-family: $sans-serif;
     font-style: normal !important;
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
-  .right-justify-header .dx-datagrid-text-content{
-  justify-content: flex-end
+  .right-justify-header .dx-datagrid-text-content {
+    justify-content: flex-end;
   }
 
   .header-row {
@@ -164,7 +165,7 @@
 
   .list-count {
     padding: 16px 24px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
     font-family: $sans-serif;
   }
 
@@ -173,7 +174,7 @@
   }
 
   .dx-datagrid-text-content.column-total-items {
-    background-color: $col-white;
+    background-color: $col_neutral_white;
   }
 
   .dx-datagrid-text-content {
@@ -187,22 +188,22 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-datagrid .dx-datagrid-headers {
     border-top: none;
 
     tr:nth-child(1).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines {
-      border-top: 1px solid $col_gray_11;
+      border-top: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     td {
@@ -214,14 +215,14 @@
     border: none;
   }
 
-  .dx-datagrid-header-panel{
-    border: 1px solid $col_gray_11;
+  .dx-datagrid-header-panel {
+    border: 1px solid $col_neutral_gray_1;
     border-bottom: 0;
   }
 }
 
 :host ::ng-deep .dx-editor-cell .dx-texteditor .dx-texteditor-input {
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
   text-align: left;
 }
 
@@ -235,7 +236,7 @@
   .footer-total-wrapper {
     display: flex;
     width: fit-content;
-    border-bottom: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_neutral_gray_1;
 
     .total-wrapper {
       align-items: center;
@@ -280,7 +281,7 @@
 
 #paymentTermsValue {
   &::placeholder {
-    color: $col_gray_5;
+    color: $col_neutral_gray_5;
     font-size: $font-size-14;
     font-style: normal;
     font-weight: $font-weight-regular;

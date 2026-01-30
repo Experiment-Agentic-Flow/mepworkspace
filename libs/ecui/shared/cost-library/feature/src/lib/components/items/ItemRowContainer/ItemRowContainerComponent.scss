@@ -69,7 +69,7 @@
   background-color: #ccc;
 }
 .text-area-label {
-  color: #6A6976;
+  color: #6a6976;
 }
 
 .memo-field {
@@ -80,11 +80,11 @@
 }
 
 textarea[disabled] {
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
 }
 
 .image-busy-spinner {
-  height: 64px
+  height: 64px;
 }
 
 ::placeholder {

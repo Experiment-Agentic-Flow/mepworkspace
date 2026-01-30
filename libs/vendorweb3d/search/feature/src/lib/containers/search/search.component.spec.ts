@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
-import { SearchSuggestionService, Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
 import {
   SearchControlService,
@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, firstValueFrom, of, skip, Subject } from 'rxjs';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
   ProductsViewTypes,
   FILTERS_TEST_DATA_MOCK,
@@ -30,11 +30,13 @@ import {
   PRODUCTS_OBJECT,
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { Vendorweb3dDownloadFilesFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  UserAccessLevelFacade,
+  Vendorweb3dDownloadFilesFacade,
+  Vendorweb3dProductFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductSelectionService } from '../../services/product-selection.service';
 
@@ -49,17 +51,20 @@ describe('SearchComponent', () => {
   let searchControlService: SearchControlService;
   let queryParamsService: QueryParamsService;
   let mockActivatedRoute: Partial<ActivatedRoute>;
-  let licenseFacade: LicenseFacade;
-  let authFacade: MepAuthenticateFacade;
+  let userAccessLevelFacade: UserAccessLevelFacade;
   let popupService: PopupControlService;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
   let isBasicTreeStructure$: BehaviorSubject<boolean>;
+  let authenticationStateSubject: BehaviorSubject<{
+      hasBasicAccess: boolean;
+      hasExtendedAccess: boolean;
+      isAuthenticated: boolean;
+    }>;
   let router: Router;
   let searchFacadeStub: any;
-  let searchSuggestionService: any;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -72,7 +77,13 @@ describe('SearchComponent', () => {
   beforeEach(async () => {
     isBasicTreeStructure$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
+    authenticationStateSubject = new BehaviorSubject({
+      hasBasicAccess: true,
+      hasExtendedAccess: false,
+      isAuthenticated: true,
+    });
     productDetailsSubject = new Subject<any>();
+
     const downloadFilesFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
     };
@@ -100,11 +111,7 @@ describe('SearchComponent', () => {
       setFiltersState: jest.fn(),
     };
 
-    searchSuggestionService = {
-      handleSuggestionSelected: jest.fn(),
-    } as any;
-
-    const routerStub = { 
+    const routerStub = {
       navigateByUrl: jest.fn(),
       navigate: jest.fn(),
     };
@@ -140,12 +147,14 @@ describe('SearchComponent', () => {
       select() {},
     };
 
-    const mockAuthFacade = {
-      validAuthentication$: of(true),
-    };
+    authenticationStateSubject = new BehaviorSubject({
+      hasBasicAccess: true,
+      hasExtendedAccess: false,
+      isAuthenticated: true,
+    });
 
-    const mockLicenseFacade = {
-      licenseCheckedOut$: of(true),
+    const mockUserAccessLevelFacade = {
+      authenticationState$: authenticationStateSubject.asObservable(),
     };
 
     mockActivatedRoute = {
@@ -187,18 +196,17 @@ describe('SearchComponent', () => {
         { provide: SearchService, useValue: searchServiceStub },
         { provide: SearchControlService, useValue: searchControlServiceMock },
         { provide: QueryParamsService, useValue: queryParamsServiceMock },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute},
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useFactory: () => storeStub },
-        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
-        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: DownloadNotificationsService, useValue: downloadNotificationsServiceMock },
         { provide: ProductSelectionService, useValue: selectionServiceMock },
-        { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -214,8 +222,7 @@ describe('SearchComponent', () => {
     route = TestBed.inject(ActivatedRoute);
     searchControlService = TestBed.inject(SearchControlService);
     queryParamsService = TestBed.inject(QueryParamsService);
-    licenseFacade = TestBed.inject(LicenseFacade);
-    authFacade = TestBed.inject(MepAuthenticateFacade);
+    userAccessLevelFacade = TestBed.inject(UserAccessLevelFacade);
     popupService = TestBed.inject(PopupControlService);
     downloadNotificationsService = TestBed.inject(DownloadNotificationsService);
     selectionService = TestBed.inject(ProductSelectionService);
@@ -226,11 +233,23 @@ describe('SearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check user authentication on initialization', () => {
+  it('should subscribe to user access level on initialization', () => {
     component.ngOnInit();
-    expect(authFacade.validAuthentication$).toBeDefined();
-    expect(component.hasExtendedAccess).toBe(true);
-    expect(licenseFacade.licenseCheckedOut$).toBeDefined();
+
+    expect(component.hasBasicAccess).toBe(true);
+    expect(component.hasExtendedAccess).toBe(false);
+  });
+
+  it('should update both properties when authenticationState$ emits new value', () => {
+    component.ngOnInit();
+
+    authenticationStateSubject.next({
+      hasBasicAccess: false,
+      hasExtendedAccess: true,
+      isAuthenticated: true,
+    });
+
+    expect(component.hasBasicAccess).toBe(false);
     expect(component.hasExtendedAccess).toBe(true);
   });
 
@@ -531,16 +550,52 @@ describe('SearchComponent', () => {
     expect(component.showToastNotification).toBe(false);
   });
 
-  it('openDownloadList should call switchPopups when openDownloadList is called', () => {
-    component.openDownloadList();
+  describe('openDownloadList', () => {
+    test.each([
+      { hasBasicAccess: false, hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: false, hasExtendedAccess: false, shouldCall: false },
+    ])(
+      'openDownloadList should call switchPopups when openDownloadList is called',
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
 
-    expect(popupService.switchPopup).toHaveBeenCalled();
+        component.openDownloadList();
+
+        if (testCase.shouldCall) {
+          expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+        } else {
+          expect(popupService.switchPopup).not.toHaveBeenCalled();
+        }
+      }
+    );
   });
 
-  it('openDownloadHistory should call switchPopups when openDownloadHistory is called', () => {
-    component.openDownloadHistory();
+  describe('openDownloadHistory', () => {
+    test.each([
+      { hasBasicAccess: false, hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shouldCall: true },
+      { hasBasicAccess: true,  hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: false, hasExtendedAccess: false, shouldCall: false },
+    ])(
+      'openDownloadHistory should call switchPopups when openDownloadHistory is called',
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
 
-    expect(popupService.switchPopup).toHaveBeenCalled();
+        component.openDownloadHistory();
+
+        if (testCase.shouldCall) {
+          expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+          expect((component as any).fileDownloadService.openHistoryTab.next).toHaveBeenCalledWith(true);
+        } else {
+          expect(popupService.switchPopup).not.toHaveBeenCalled();
+          expect((component as any).fileDownloadService.openHistoryTab.next).not.toHaveBeenCalled();
+        }
+      }
+    );
   });
 
   it('onPageChange should not call loadProducts if areProductsLoading is true', () => {
@@ -840,18 +895,45 @@ describe('SearchComponent', () => {
   });
 
   describe('initDownloadNotifications', () => {
-    it('should initialize download notifications', () => {
-      component.initDownloadNotifications();
-
-      expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(component.hasExtendedAccess);
+    beforeEach(() => {
+      jest.clearAllMocks();
     });
 
-    it('should update toastConfig and show toast notification', () => {
-      component.initDownloadNotifications();
-      expect(component.toastConfig).toEqual({ message: 'Test Toast' });
-      expect(component.showToastNotification).toBe(true);
-      expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
-    });
+    test.each([
+      { hasBasicAccess: false, hasExtendedAccess: true,  expectedValue: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, expectedValue: true },
+      { hasBasicAccess: true,  hasExtendedAccess: true,  expectedValue: true },
+      { hasBasicAccess: false, hasExtendedAccess: false, expectedValue: false },
+    ])(
+      'should initialize download notifications',
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
+
+        component.initDownloadNotifications();
+
+        expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(testCase.expectedValue);
+      }
+    );
+
+    test.each([
+      { hasBasicAccess: false, hasExtendedAccess: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false },
+      { hasBasicAccess: true,  hasExtendedAccess: true },
+      { hasBasicAccess: false, hasExtendedAccess: false },
+    ])(
+      'should update toastConfig and show toast notification for all access levels',
+      (testCase) => {
+        component.hasBasicAccess = testCase.hasBasicAccess;
+        component.hasExtendedAccess = testCase.hasExtendedAccess;
+        
+        component.initDownloadNotifications();
+
+        expect(component.toastConfig).toEqual({ message: 'Test Toast' });
+        expect(component.showToastNotification).toBe(true);
+        expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
+      }
+    );
   });
 
   describe('initProductView', () => {
@@ -1105,7 +1187,7 @@ describe('SearchComponent', () => {
     // });
   });
 
- describe('subscribeToProductSuggestions', () => {
+  describe('subscribeToProductSuggestions', () => {
     it('should set productSuggestions from productSuggestions$ observable', () => {
       const mockSuggestions = [
         { description: 'Product 1' },

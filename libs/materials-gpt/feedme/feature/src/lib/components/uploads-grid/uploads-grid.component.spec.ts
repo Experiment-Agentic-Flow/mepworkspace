@@ -2,11 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadsGridComponent } from './uploads-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { DxiColumnModule } from 'devextreme-angular/ui/nested';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { Store } from '@ngrx/store';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
+import { DocumentTypeHeaderFilter } from '@hcworkspace/materials-gpt/feedme/model';
 
 describe('UploadsGridComponent', () => {
   let component: UploadsGridComponent;
@@ -53,6 +54,7 @@ describe('UploadsGridComponent', () => {
       providers: [
         { provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
         { provide: Store, useValue: storeStub },
+        provideZoneChangeDetection(),
       ],
       imports: [DxDataGridModule, DxiColumnModule, UploadsGridComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -154,6 +156,29 @@ describe('UploadsGridComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(42);
   });
 
+  it('should pass document type getter to facade and call extractDocumentTypeFilter', () => {
+    const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
+    const extractSpy = jest.spyOn(component, 'extractDocumentTypeFilter');
+
+    uploadsFacade.getGridDataSource = (
+      cb: (count: number) => void,
+      _searchText?: string,
+      getDocumentTypes?: () => string | undefined
+    ) => {
+      cb(42);
+
+      getDocumentTypes?.();
+
+      return {} as any;
+    };
+
+    component.ngOnInit();
+
+    expect(component.totalResultCount).toBe(42);
+    expect(emitSpy).toHaveBeenCalledWith(42);
+    expect(extractSpy).toHaveBeenCalled();
+  });
+
   it('should call updateDimensions via setTimeout in onGridContentReady', () => {
     jest.useFakeTimers();
     component.dataGrid = {
@@ -221,5 +246,49 @@ describe('UploadsGridComponent', () => {
     fixture.detectChanges();
     // Assert
     expect(component.pdfBytes).toBe(testBytes);
+  });
+
+  describe('extractDocumentTypeFilter', () => {
+    const createGridMock = (excluded?: string[] | null) =>
+      ({
+        instance: {
+          columnOption: jest.fn().mockReturnValue(excluded),
+        },
+      }) as any;
+
+    it('should return undefined when dataGrid is undefined', () => {
+      component.dataGrid = undefined as any;
+      expect(component.extractDocumentTypeFilter()).toBeUndefined();
+    });
+
+    it('should return undefined when excluded filterValues are null', () => {
+      component.dataGrid = createGridMock(null);
+      expect(component.extractDocumentTypeFilter()).toBeUndefined();
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith('documentType', 'filterValues');
+    });
+
+    it('should return undefined when excluded filterValues are empty', () => {
+      component.dataGrid = createGridMock([]);
+      expect(component.extractDocumentTypeFilter()).toBeUndefined();
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith('documentType', 'filterValues');
+    });
+
+    it('should return undefined when all document types are excluded', () => {
+      const excluded = DocumentTypeHeaderFilter.map((f) => f.value);
+      component.dataGrid = createGridMock(excluded);
+
+      expect(component.extractDocumentTypeFilter()).toBeUndefined();
+    });
+
+    it('should build query params for included document types based on excluded values', () => {
+      const excluded = ['Catalogs', 'Invoices']; // adjust to real values if needed
+      component.dataGrid = createGridMock(excluded);
+
+      const expected = DocumentTypeHeaderFilter.filter((f) => !excluded.includes(f.value))
+        .map((f) => `documentTypes=${encodeURIComponent(f.value)}`)
+        .join('&');
+
+      expect(component.extractDocumentTypeFilter()).toBe(expected);
+    });
   });
 });

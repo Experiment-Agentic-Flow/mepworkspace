@@ -400,24 +400,18 @@ describe('NavigationFacade', () => {
     expect(action).toEqual(NavigationActions.setUserSettings({ userSettings }));
   });
 
-  it('setTrimbleAssistantVisible() should dispatch a setTrimbleAssistantVisible action', () => {
+  it('setSupportAssistantContext() should dispatch a setSupportAssistantContext action', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
+    const applicationName = 'TestApp';
     const isTrimbleAssistantVisible = true;
 
-    facade.setTrimbleAssistantVisible(isTrimbleAssistantVisible);
+    facade.setSupportAssistantContext(applicationName, isTrimbleAssistantVisible);
     const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible }));
-  });
-  
-  it('setApplicationName() should dispatch a setApplicationName action', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-    const facade = new NavigationFacade(store);
-    const applicationName = 'TestApp';  
-    facade.setApplicationName(applicationName);
-    const action = dispatchSpy.mock.calls[0][0];
-    expect(action).toEqual(NavigationActions.setApplicationName({ applicationName }));
+    expect(action).toEqual(
+      NavigationActions.setSupportAssistantContext({ applicationName, isTrimbleAssistantVisible })
+    );
   });
 });

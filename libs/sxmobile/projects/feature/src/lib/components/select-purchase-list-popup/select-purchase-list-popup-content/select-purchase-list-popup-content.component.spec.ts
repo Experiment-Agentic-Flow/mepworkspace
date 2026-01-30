@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { SelectPurchaseListPopupContentComponent } from "./select-purchase-list-popup-content.component"
 import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
-import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SelectPurchaseListPopupContentComponent', () => {
     let component: SelectPurchaseListPopupContentComponent;
@@ -37,7 +37,10 @@ describe('SelectPurchaseListPopupContentComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             declarations: [SelectPurchaseListPopupContentComponent],
-            schemas: [CUSTOM_ELEMENTS_SCHEMA]
+            schemas: [CUSTOM_ELEMENTS_SCHEMA],
+            providers: [
+              provideZoneChangeDetection()
+            ]
         }).compileComponents();
 
         fixture = TestBed.createComponent(SelectPurchaseListPopupContentComponent);

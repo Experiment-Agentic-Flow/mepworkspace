@@ -430,7 +430,7 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
  * @param auto The string that represents that the device has an auto rating.
  * @returns Returns the name of the device.
  */
-export const getDeviceName = (device: ProtectiveDevice | null, auto: string, calculatedNominalRating?: number): string => {
+export const getDeviceName = (device: ProtectiveDevice | null, auto: string, calculatedNominalRating?: number | null): string => {
   if (device == null) {
     return "";
   }
@@ -478,7 +478,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string, cal
   return pdName;
 }
 
-function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number): string {
+function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number | null): string {
   const AMPERE_UNIT = 'A';
   if (device.isAutoRating) {
     if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {

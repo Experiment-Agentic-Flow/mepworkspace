@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, Directive, Input }    from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
@@ -115,6 +115,7 @@ describe('AiScheduleReaderComponent ', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
+        provideZoneChangeDetection()
       ],
           }).overrideComponent(AiScheduleReaderComponent, {
         set: {

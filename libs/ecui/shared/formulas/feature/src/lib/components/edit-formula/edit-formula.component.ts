@@ -248,7 +248,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.emptyStateData = new EmptyStateData();
     this.emptyStateData.icon = "empty-variable-member.svg";
     this.emptyStateData.title = this.translation.translate("editFormula.emptyCard.noVariable1");
-    this.emptyStateData.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+    this.emptyStateData.innerText = this.translation.translate("editFormula.emptyCard.noVariable2");
   }  
 
 

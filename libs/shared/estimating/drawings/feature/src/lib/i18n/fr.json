@@ -178,7 +178,8 @@
       "allDrawingsAreAlreadyIndividuallyInConnect": "Tous les dessins sont déjà téléchargés individuellement sur le projet Trimble Connect.",
       "doneCountOutOfTotalCountUploaded": "{{ doneCount }} sur {{ totalCount }} ont été téléchargés.",
       "totalCountUploaded": "{{ totalCount }} ont été téléchargés.",
-      "failCountFailedToUpload": "{{ failCount }} ont échoué lors du téléchargement."
+      "failCountFailedToUpload": "{{ failCount }} ont échoué lors du téléchargement.",
+      "publishWithAnnotationsToTrimbleConnect": "Publier avec annotations sur Trimble Connect"
     },
     "versionDrawings": "Pour versionner des dessins",
     "cannotSetScaleMultipleDrawings": {
@@ -254,13 +255,23 @@
     "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
   },
   "downloadDrawings": {
-    "downloadDrawings": "Télécharger les dessins",
+    "title": "Télécharger les dessins",
     "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
     "horizontalLengths": "Longueurs horizontales",
     "verticalLengths": "Longueurs verticales",
     "drawingLegend": "Légende du dessin",
     "cancel": "Annuler",
-    "download": "Télécharger"
+    "submitButtonText": "Télécharger"
+  },
+  "publishDrawings": {
+    "title": "Publier avec annotations sur Trimble Connect",
+    "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins publiés.",
+    "horizontalLengths": "Longueurs horizontales",
+    "verticalLengths": "Longueurs verticales",
+    "drawingLegend": "Légende du dessin",
+    "cancel": "Annuler",
+    "submitButtonText": "Publier",
+    "drawingsWithAnnotationsFolderName": "Dessins avec annotations"
   },
   "schedules": {
     "title": "Pour scanner les horaires",
@@ -272,35 +283,27 @@
     "Communications": "Communications",
     "ConduitsAndRaceways": "Conduits et chemins de roulement",
     "ControlsAndSensors": "Commandes et capteurs",
-    "Dampers": "Amortisseurs",
-    "Ductwork": "Conduits",
-    "ExpansionTanks": "Vases d'expansion",
-    "FansAndBlowers": "Ventilateurs et soufflantes",
-    "Filters": "Filtres",
+    "Dampers": "Registres",
+    "DuctFittings": "Raccords de gaine",
+    "Ducts": "Gaines",
     "FireAlarm": "Alarme incendie",
     "FireProtectionSystems": "Systèmes de protection incendie",
-    "Fittings": "Raccords",
-    "GrillesAndDiffusers": "Grilles et Diffuseurs",
-    "HeatExchangers": "Échangeurs de chaleur",
-    "HvacSystems": "Systèmes CVC",
     "Insulation": "Isolation",
     "ScheduleLightingFixtures": "Luminaires",
     "MechanicalEquipment": "Équipement mécanique",
-    "Meters": "Mètres",
     "MotorizedAndHVACEquipment": "Équipements motorisés et CVC",
     "MotorsAndControls": "Moteurs et commandes",
     "OutletsAndReceptacles": "Prises et prises",
-    "PipingSystems": "Systèmes de tuyauterie",
+    "PipeFittings": "Raccords de tuyauterie",
+    "Pipes": "Tuyauterie",
     "PlumbingFixtures": "Appareils de plomberie",
     "PowerDistributionEquipment": "Équipement de distribution d'énergie",
-    "Pumps": "Pompes",
     "Security": "Sécurité",
     "SwitchesAndSensors": "Commutateurs et capteurs",
     "TanksAndStorage": "Réservoirs et stockage",
     "TerminalUnits": "Unités terminales",
     "TrapsAndDrains": "Siphons et drains",
     "Valves": "Vannes",
-    "VentsAndLouvers": "Aérations et persiennes",
     "Uncategorized": "Non classé"
   }
 }

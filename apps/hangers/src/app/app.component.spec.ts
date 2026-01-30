@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -31,7 +31,8 @@ describe('AppComponent', () => {
       declarations: [AppComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: DotNetRequestMessageService, useClass: MockDotNetRequestMessageService }
+        { provide: DotNetRequestMessageService, useClass: MockDotNetRequestMessageService },
+        provideZoneChangeDetection()
       ]
       }).compileComponents();
   }));

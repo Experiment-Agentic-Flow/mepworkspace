@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { SelectCategoryComponent } from './select-category.component';
 import { SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 
@@ -23,7 +23,9 @@ describe('SelectCategoryComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SelectCategoryComponent, MockComponent(SysqueSelectBoxComponent)],
       imports: [CommonModule],
-      providers: [{ provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade }],
+      providers: [{ provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(SelectCategoryComponent);

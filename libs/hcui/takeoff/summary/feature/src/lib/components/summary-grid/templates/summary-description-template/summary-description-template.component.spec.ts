@@ -1,4 +1,4 @@
-import { Component, getDebugNode } from '@angular/core';
+import { Component, getDebugNode, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
@@ -56,7 +56,9 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
         }),
       ],
       declarations: [WrapperComponent, SummaryDescriptionCellTemplateComponent, MockComponent(ItemInfoComponent)],
-      providers: [{ provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub }],
+      providers: [{ provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

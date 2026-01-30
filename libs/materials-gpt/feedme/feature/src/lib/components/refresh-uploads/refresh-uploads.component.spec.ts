@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RefreshUploadsComponent } from './refresh-uploads.component';
 import { DxTooltipModule } from 'devextreme-angular';
 
@@ -9,6 +10,9 @@ describe('RefreshUploadsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DxTooltipModule, RefreshUploadsComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RefreshUploadsComponent);

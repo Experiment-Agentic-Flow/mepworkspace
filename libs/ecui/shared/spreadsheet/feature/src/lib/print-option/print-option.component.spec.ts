@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { PrintOptionComponent } from './print-option.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -19,6 +20,9 @@ describe(PrintOptionComponent.name, () => {
           }
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

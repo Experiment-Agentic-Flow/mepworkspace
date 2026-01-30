@@ -9,6 +9,15 @@
     flex: 1;
     height: calc(100% - 32px);
     position: relative;
+
+    .filter-dropdowns {
+      position: absolute;
+      display: flex;
+      right: 0;
+      top: 0;
+      width: 70%;
+      gap: 6px;
+    }
   }
 }
 
@@ -88,7 +97,7 @@
 :host ::ng-deep .dx-searchbox {
   top: 0;
   z-index: 1000;
-  width: 50%;
+  width: 30%;
   background-color: var(--neutral-white, #fff);
 }
 
@@ -181,9 +190,10 @@
 }
 
 mep-multi-select-dropdown {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 50%;
-  padding-left: 8px;
+  flex: 1;
+  min-width: 0;
+
+  &:first-child {
+    padding-left: 15px;
+  }
 }

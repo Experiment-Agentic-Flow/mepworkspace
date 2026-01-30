@@ -22,7 +22,7 @@
 :host ::ng-deep tr.dx-row.dx-header-row td {
   height: table.$tb_header_height;
   &.dx-editor-cell {
-    background-color: colors.$col_white;
+    background-color: colors.$col_neutral_white;
   }
 
   & div.dx-datagrid-text-content {
@@ -30,7 +30,8 @@
     background-color: table.$tb_header_background_color;
     border: table.$tb_header_border_width table.$tb_header_border_color;
     height: table.$tb_header_height;
-    padding: table.$tb_header_padding_top table.$tb_header_padding_right table.$tb_header_padding_bottom table.$tb_header_padding_left;
+    padding: table.$tb_header_padding_top table.$tb_header_padding_right table.$tb_header_padding_bottom
+      table.$tb_header_padding_left;
     font-size: table.$tb_header_font_size;
     font-weight: table.$tb_header_font_weight;
     text-align: table.$tb_header_alphanumeric_align;
@@ -56,10 +57,11 @@
     background-color: table.$tb_row_background_color;
     vertical-align: middle;
     text-align: center;
-    padding: table.$tb_row_padding_top table.$tb_row_padding_right table.$tb_row_padding_bottom table.$tb_row_padding_left;
+    padding: table.$tb_row_padding_top table.$tb_row_padding_right table.$tb_row_padding_bottom
+      table.$tb_row_padding_left;
 
     &.dx-editor-cell {
-      background-color: colors.$col_white;
+      background-color: colors.$col_neutral_white;
     }
 
     & div.dx-template-wrapper {
@@ -84,14 +86,14 @@
   }
 
   &.dx-row-inserted td div.dx-template-wrapper {
-    background-color: colors.$col_white;
+    background-color: colors.$col_neutral_white;
   }
   &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(
       .dx-row-focused
     ) {
     & > td.editable-cell:not(.dx-focused),
     & > td:not(.dx-focused) {
-      background-color: colors.$col_yellow_pale_darkened;
+      background-color: #faf5df;
     }
   }
 
@@ -124,32 +126,32 @@
   &.dx-selection.dx-row:not(.dx-row-focused) {
     &:hover:not(.dx-row-lines) > td,
     &:not(.dx-row-lines) > td {
-      border-bottom: 1px solid colors.$col_blue_dark_3;
-      border-top: 1px solid colors.$col_blue_dark_3;
+      border-bottom: 1px solid #a9b9ca;
+      border-top: 1px solid #a9b9ca;
     }
   }
   &:hover td,
   &.dx-state-hover td {
-    background-color: colors.$col_yellow_pale_darkened;
+    background-color: #faf5df;
 
     & div.dx-template-wrapper {
-      background-color: colors.$col_yellow_pale_darkened;
+      background-color: #faf5df;
 
       .notification {
         &.amber-notification {
-          background-color: colors.$col_yellow_pale_darkened;
+          background-color: #faf5df;
         }
 
         &.green-notification {
-          background-color: colors.$col_yellow_pale_darkened;
+          background-color: #faf5df;
         }
       }
     }
     &.editable-cell {
-      background-color: colors.$col_yellow_pale_2;
+      background-color: #fffaeb;
       cursor: pointer;
       & > div {
-        background-color: colors.$col_yellow_pale_2;
+        background-color: #fffaeb;
         cursor: pointer;
       }
     }
@@ -160,7 +162,7 @@
   & > tr > td,
   & > td,
   & > tr > td {
-    background-color: colors.$col_yellow_pale_darkened;
+    background-color: #faf5df;
   }
 }
 
@@ -176,13 +178,13 @@
     width: inherit;
     height: inherit;
     min-width: inherit;
-    color: colors.$col_gray_8;
+    color: colors.$col_neutral_gray_8;
     font-size: 9.5px;
     opacity: 1;
     font-weight: 700;
 
     &:hover {
-      color: colors.$col_trimble_blue_light;
+      color: colors.$col_blue_light;
     }
 
     &::before {
@@ -192,7 +194,7 @@
 }
 
 :host ::ng-deep .dx-datagrid .dx-datagrid-filter-row .dx-menu-item-content .dx-icon {
-  color: colors.$col_gray_8;
+  color: colors.$col_neutral_gray_8;
 }
 
 // The grid applys 'dx-cell-modified' for new row cells that have been modified (including those with default values provided)

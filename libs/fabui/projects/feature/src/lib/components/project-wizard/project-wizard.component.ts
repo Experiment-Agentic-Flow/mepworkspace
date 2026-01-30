@@ -11,6 +11,8 @@ import { ProjectWizardIntegrationsComponent } from './project-wizard-integration
 import { ProjectWizardLocationComponent } from './project-wizard-location/project-wizard-location.component';
 import { ProjectWizardTagsComponent } from './project-wizard-tags/project-wizard-tags.component';
 import { ModusWcButton, ModusWcModal } from '@trimble-oss/moduswebcomponents-angular';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location' | 'contacts';
 interface WizardStep {
@@ -32,34 +34,6 @@ interface WizardMessage {
 	readonly messageGroups: readonly WizardMessageGroup[];
 }
 
-const WIZARD_STEPS: readonly WizardStep[] = [
-	{ id: 'home', label: 'Getting started', description: 'Decide how you want to configure integrations.' },
-	{ id: 'integrations', label: 'Integrations', description: 'Connect external project systems.' },
-	{ id: 'basics', label: 'Basics', description: 'Define core project details and schedule.' },
-	{ id: 'tags', label: 'Tags', description: 'Categorize the project for search and filtering.' },
-	{ id: 'location', label: 'Location', description: 'Specify location and shipping information.' },
-	{ id: 'contacts', label: 'Contacts', description: 'Assign project stakeholders and contacts.' },
-] as const;
-
-const INITIAL_PROJECT_DRAFT: Partial<Project> = {
-	status: ProjectStatus.Planning,
-	priority: ProjectPriority.Medium,
-	tags: [],
-	autoSyncAccess: false,
-	projectSightMode: 'create',
-	trimbleConnectMode: 'create',
-};
-
-
-const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
-	home: false,
-	integrations: false,
-	basics: false,
-	tags: false,
-	location: false,
-	contacts: false,
-};
-
 @Component({
 	selector: 'fabui-project-wizard',
 	standalone: true,
@@ -73,56 +47,93 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 		ProjectWizardContactsComponent,
     ModusWcButton,
     ModusWcModal,
+    TranslocoModule,
+
 	],
 	templateUrl: './project-wizard.component.html',
 	styleUrls: ['./project-wizard.component.scss'],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class ProjectWizardComponent {
-	readonly steps = WIZARD_STEPS;
 
-  readonly wizardTitle = 'Create New Project';
-  readonly wizardDescription = 'Follow the steps to set up your new project with the necessary details and configurations.';
+	readonly steps = computed<readonly WizardStep[]>(() => [
+		{ id: 'home' as WizardStepId, label: this.translocoService.translate('projects.wizard.steps.home.label'), description: this.translocoService.translate('projects.wizard.steps.home.description') },
+		{ id: 'integrations' as WizardStepId, label: this.translocoService.translate('projects.wizard.steps.integrations.label'), description: this.translocoService.translate('projects.wizard.steps.integrations.description') },
+		{ id: 'basics' as WizardStepId, label: this.translocoService.translate('projects.wizard.steps.basics.label'), description: this.translocoService.translate('projects.wizard.steps.basics.description') },
+		{ id: 'tags' as WizardStepId, label: this.translocoService.translate('projects.wizard.steps.tags.label'), description: this.translocoService.translate('projects.wizard.steps.tags.description') },
+		{ id: 'location' as WizardStepId, label: this.translocoService.translate('projects.wizard.steps.location.label'), description: this.translocoService.translate('projects.wizard.steps.location.description') },
+		{ id: 'contacts' as WizardStepId, label: this.translocoService.translate('projects.wizard.steps.contacts.label'), description: this.translocoService.translate('projects.wizard.steps.contacts.description') },
+	]);
+
+  readonly wizardTitle = computed(() => this.translocoService.translate('projects.wizard.title'));
+  readonly wizardDescription = computed(() => this.translocoService.translate('projects.wizard.description'));
 
 	private readonly projectsFacade = inject(ProjectsFacade);
 
-	readonly draft: WritableSignal<Partial<Project>> = signal({ ...INITIAL_PROJECT_DRAFT });
-	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
+	private readonly INITIAL_PROJECT_DRAFT: Partial<Project> = {
+		status: ProjectStatus.Planning,
+		priority: ProjectPriority.Medium,
+		tags: [],
+		autoSyncAccess: false,
+		projectSightMode: 'create',
+		trimbleConnectMode: 'create',
+	};
+
+	private readonly INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
+		home: false,
+		integrations: false,
+		basics: false,
+		tags: false,
+		location: false,
+		contacts: false,
+	};
+
+	readonly draft: WritableSignal<Partial<Project>> = signal({ ...this.INITIAL_PROJECT_DRAFT });
+	readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...this.INITIAL_STEP_VALIDITY });
 	readonly currentStepIndex = signal(0);
 	readonly furthestEnabledIndex = signal(0);
 	readonly loading = signal(false);
 	readonly error = signal<HttpErrorResponse | null>(null);
 	readonly skipIntegrations = signal(false);
 
-	readonly currentStep = computed(() => this.steps[this.currentStepIndex()]);
+	readonly currentStep = computed(() => this.steps()[this.currentStepIndex()]);
 	readonly isFirstStep = computed(() => this.currentStepIndex() === 0);
-	readonly isLastStep = computed(() => this.currentStepIndex() === this.steps.length - 1);
+	readonly isLastStep = computed(() => this.currentStepIndex() === this.steps().length - 1);
 	readonly completedStepsCount = computed(() => Object.values(this.stepValidity()).filter(Boolean).length);
-	readonly progress = computed(() => (this.steps.length === 0 ? 0 : Math.min(1, this.completedStepsCount() / this.steps.length)));
+	readonly progress = computed(() => (this.steps().length === 0 ? 0 : Math.min(1, this.completedStepsCount() / this.steps().length)));
 	readonly canAdvance = computed(() => this.stepValidity()[this.currentStep().id] ?? false);
-	readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
+	readonly canSubmit = computed(() => this.steps().every((step: WizardStep) => this.stepValidity()[step.id]));
 
   private wizardDialog = signal<HTMLDialogElement | null>(null);
   protected wizardModal: { open: () => void; close: () => void } = {
-    open: () => {
-      if (!this.wizardDialog()) {
-        this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
-      }
-      if (this.wizardDialog() && !this.wizardDialog().open) {
-        this.wizardDialog().showModal();
-      }
-    },
-    close: () => {
-      if (!this.wizardDialog()) {
-        this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
-      }
-      if (this.wizardDialog() && this.wizardDialog().open) {
-        this.wizardDialog().close();
-      }
-    },
+	open: () => {
+	  if (!this.wizardDialog()) {
+		this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
+	  }
+	  const dialog = this.wizardDialog();
+	  if (dialog && !dialog.open) {
+		dialog.showModal();
+	  }
+	},
+	close: () => {
+	  if (!this.wizardDialog()) {
+		this.wizardDialog.set( document.querySelector<HTMLDialogElement>('#WizardMessageModal') );
+	  }
+	  const dialog = this.wizardDialog();
+	  if (dialog && dialog.open) {
+		dialog.close();
+	  }
+	},
   };
 	protected wizardMessage = computed<WizardMessage | null>(() => this.resolveWizardMessage(this.error()));
 
-	constructor() {
+	constructor(private translocoService: TranslocoService) {
 		this.projectsFacade.loading$.pipe(takeUntilDestroyed()).subscribe((isLoading) => this.loading.set(isLoading));
 		this.projectsFacade.error$.pipe(takeUntilDestroyed()).subscribe((res) => this.error.set((res instanceof HttpErrorResponse) ? res : null));
 		this.projectsFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => this.handleCreateSuccess());
@@ -224,8 +235,8 @@ export class ProjectWizardComponent {
 	}
 
 	resetWizard(): void {
-		this.draft.set({ ...INITIAL_PROJECT_DRAFT });
-		this.stepValidity.set({ ...INITIAL_STEP_VALIDITY });
+		this.draft.set({ ...this.INITIAL_PROJECT_DRAFT });
+		this.stepValidity.set({ ...this.INITIAL_STEP_VALIDITY });
 		this.currentStepIndex.set(0);
 		this.furthestEnabledIndex.set(0);
 		this.skipIntegrations.set(false);
@@ -257,8 +268,8 @@ export class ProjectWizardComponent {
 	}
 
 	private findNextIndex(currentIndex: number): number {
-		for (let index = currentIndex + 1; index < this.steps.length; index += 1) {
-			if (!this.isStepSkipped(this.steps[index].id)) {
+		for (let index = currentIndex + 1; index < this.steps().length; index += 1) {
+			if (!this.isStepSkipped(this.steps()[index].id)) {
 				return index;
 			}
 		}
@@ -267,7 +278,7 @@ export class ProjectWizardComponent {
 
 	private findPreviousIndex(currentIndex: number): number {
 		for (let index = currentIndex - 1; index >= 0; index -= 1) {
-			if (!this.isStepSkipped(this.steps[index].id)) {
+			if (!this.isStepSkipped(this.steps()[index].id)) {
 				return index;
 			}
 		}
@@ -279,7 +290,7 @@ export class ProjectWizardComponent {
 	}
 
 	private indexOf(stepId: WizardStepId): number {
-		return this.steps.findIndex((step) => step.id === stepId);
+		return this.steps().findIndex((step) => step.id === stepId);
 	}
 
 	private resolveWizardMessage(error: HttpErrorResponse | null): WizardMessage | null {
@@ -294,7 +305,7 @@ export class ProjectWizardComponent {
 	}
 
 	private resolveErrorTitle(error: HttpErrorResponse): string {
-		return this.normalizeString(error?.error?.title ?? 'Oops! Something went wrong.');
+		return this.normalizeString(error?.error?.title ?? this.translocoService.translate('projects.wizard.errorTitle')) ?? '';
 	}
 
 	private resolveErrorGroups(error: HttpErrorResponse): readonly WizardMessageGroup[] {
@@ -302,7 +313,7 @@ export class ProjectWizardComponent {
     const errorData = error?.error?.errors ?? null;
     if (errorData && typeof errorData === 'object') {
       for (const [key, value] of Object.entries(errorData)) {
-        const normalizedKey = this.normalizeString(key) ?? 'Error';
+        const normalizedKey = this.normalizeString(key) ?? this.translocoService.translate('projects.wizard.errorGroup');
         const messages: string[] = [];
         if (Array.isArray(value)) {
           for (const item of value) {
@@ -314,7 +325,7 @@ export class ProjectWizardComponent {
         }
         if (messages.length > 0) {
           extractedGroups.push({
-            groupName: normalizedKey,
+            groupName: normalizedKey ?? '',
             messageList: messages,
           });
         }
@@ -325,8 +336,8 @@ export class ProjectWizardComponent {
     }
 		return [
 			{
-				groupName: 'Error',
-				messageList: ['An unexpected error occurred. Please try again later.'],
+				groupName: this.translocoService.translate('projects.wizard.errorGroup') ?? '',
+				messageList: [this.translocoService.translate('projects.wizard.unexpectedError')],
 			},
 		];
 	}

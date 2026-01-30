@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './quotes-and-orders-status-cell-template.component';
 
 describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
@@ -9,6 +10,9 @@ describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [QuotesAndOrdersStatusCellTemplateComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
       fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
       component = fixture.componentInstance;

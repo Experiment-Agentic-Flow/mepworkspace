@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   MEPCellNotificationOptions,
@@ -50,6 +50,9 @@ describe('SummaryNotficationCellTemplate', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WrapperComponent, SummaryNotficationCellTemplateComponent, MEPCellNotificationDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

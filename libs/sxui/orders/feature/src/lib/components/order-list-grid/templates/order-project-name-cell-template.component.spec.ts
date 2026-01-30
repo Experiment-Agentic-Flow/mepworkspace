@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { OrderProjectNameCellTemplateComponent } from "./order-project-name-cell-template.component";
 import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
@@ -30,7 +30,10 @@ describe('OrderProjectNameCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
-        declarations: [OrderProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent]
+        declarations: [OrderProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { ResultFilterComponent } from './result-filter.component';
@@ -30,6 +31,9 @@ describe('ResultFilterPanelComponent', () => {
         MockDirective(DxTemplateDirective),
         MockDirective(SpinnerDirective),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

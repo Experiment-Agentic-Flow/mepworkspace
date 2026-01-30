@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
@@ -544,6 +544,20 @@ describe('AnnotationsApiService', () => {
       TestBed.inject(AnnotationsApiService).linkAnnotationGroup('annotation-group-id', 'takeoff-id');
 
       expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('annotation-group-id', 'takeoff-id');
+    });
+  });
+
+   describe('updateDescriptionsByTakeoffIds', () => {
+    it('should update the annotation description by takeoff id', () => {
+      jest.spyOn(annotationsFacade, 'updateDescriptionsByTakeoffIds').mockImplementation();
+      const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [{
+        takeoffIds: ['takeoff-id-1', 'takeoff-id-2'],
+        description: 'New Description',
+      }]
+
+      TestBed.inject(AnnotationsApiService).updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
+
+      expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith(descriptionByTakeoffIds);
     });
   });
 });

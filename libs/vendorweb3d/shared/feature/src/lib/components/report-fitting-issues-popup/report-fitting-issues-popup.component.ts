@@ -26,8 +26,8 @@ export class ReportFittingIssuesPopupComponent implements OnInit, OnDestroy {
   };
 
   constructor(
-    private popupControlService: PopupControlService,
-    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
+    private readonly popupControlService: PopupControlService,
+    private readonly fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
   ) {}
 
   ngOnInit(): void {

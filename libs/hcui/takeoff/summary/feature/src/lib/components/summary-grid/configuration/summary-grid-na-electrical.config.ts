@@ -56,6 +56,7 @@ export class SummaryGridNaElectricalConfig implements OnDestroy {
       this.columnDefinitions.laborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
+      this.columnDefinitions.priceCode,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
 

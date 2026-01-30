@@ -584,17 +584,17 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
         "libs/shared/estimating/graphical-takeoff-main/flags"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-api": [
-        "libs/shared/estimating/graphical-takeoff-settings/api/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/api": [
+        "libs/shared/estimating/user-company-settings/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access": [
-        "libs/shared/estimating/graphical-takeoff-settings/data-access/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/data-access": [
+        "libs/shared/estimating/user-company-settings/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
-        "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/feature": [
+        "libs/shared/estimating/user-company-settings/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
-        "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/model": [
+        "libs/shared/estimating/user-company-settings/model/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff/api": [
         "libs/shared/estimating/graphical-takeoff/api/src/index.ts"
@@ -827,6 +827,7 @@
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],
       "@hcworkspace/takeoff/estimate/ui": ["libs/hcui/takeoff/estimate/ui/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/util": ["libs/hcui/takeoff/estimate/util/src/index.ts"],
       "@hcworkspace/takeoff/graphical/data-access": ["libs/hcui/takeoff/graphical/data-access/src/index.ts"],
       "@hcworkspace/takeoff/graphical/feature": ["libs/hcui/takeoff/graphical/feature/src/index.ts"],
       "@hcworkspace/takeoff/graphical/model": ["libs/hcui/takeoff/graphical/model/src/index.ts"],
@@ -858,7 +859,10 @@
       "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/transition/feature": ["libs/admin-assist-portal/transition/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/branch-config/feature": ["libs/admin-assist-portal/branch-config/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/developer-branch-config/feature": ["libs/admin-assist-portal/developer-branch-config/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/branch-search/feature": ["libs/admin-assist-portal/branch-search/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/shared/feature": ["libs/admin-assist-portal/shared/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],

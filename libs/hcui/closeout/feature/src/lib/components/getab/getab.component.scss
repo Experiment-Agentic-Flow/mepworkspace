@@ -3,7 +3,7 @@
 
 .genexpenses-content {
   padding: 12px 24px 24px 24px;
-  background-color: $col_gray_half;
+  background-color: #f9f9fb;
   border: 1px solid #dedee0;
   display: inline-block;
 }
@@ -18,7 +18,7 @@
 
 :host ::ng-deep #btnAddGeneralExpense {
   border-radius: 8px;
-  border: 1px dashed $col_gray_2;
+  border: 1px dashed $col_neutral_gray_2;
   width: 100%;
   background-color: white;
   color: #1f7bb5;
@@ -50,7 +50,7 @@
   justify-content: flex-end;
   padding: 0 24px;
   border-top: 1px solid #dadadc;
-  box-shadow: 0 1px 0 0 $col_gray_1;
+  box-shadow: 0 1px 0 0 $col_neutral_gray_1;
   height: 72px;
   margin: 0 -15px;
   position: absolute;
@@ -70,13 +70,13 @@
 
 .closeout-footer-title {
   font-size: 10px;
-  color: $col_gray_dark_2;
+  color: #1b1a26;
 }
 
 .closeout-footer-value {
   font-size: 18px;
   font-weight: 600;
-  color: $col_gray_dark_2;
+  color: #1b1a26;
 }
 
 .closeout-footer-totalcost {
@@ -94,7 +94,13 @@
   border-color: transparent;
 }
 
-:host ::ng-deep #gridGeneralExpense .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+:host
+  ::ng-deep
+  #gridGeneralExpense
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }
 
