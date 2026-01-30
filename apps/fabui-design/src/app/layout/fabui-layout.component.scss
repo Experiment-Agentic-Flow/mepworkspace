@@ -73,6 +73,11 @@ modus-wc-side-navigation {
     cursor: pointer;
   }
   
+  // Clip any text bleeding through when collapsed
+  &:not(.is-expanded) {
+    overflow: hidden;
+  }
+  
   // Reduce icon sizes and ensure clicks pass through to parent
   modus-wc-icon {
     font-size: 20px !important;
