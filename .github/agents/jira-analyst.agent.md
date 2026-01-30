@@ -3,6 +3,11 @@ name: Jira Analyst
 description: Produce a concise, verifiable Requirement Brief from a Jira ticket using MCP tools
 tools: ['execute/runInTerminal', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search', 'agent']
 infer: true
+handoffs:
+  - label: Continue to Technical Research
+    agent: Specs Workflow Orchestrator
+    prompt: "Requirement Brief analysis complete. Continue workflow with routing and technical research."
+    send: false
 ---
 
 ## Purpose & Persona
@@ -35,7 +40,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
 2. **REQUIRED**: Extract core metadata from the tool response: summary, reporter, assignee, priority, labels, components, description, acceptance criteria, attachments, comments, linked issues.
 
 3. **REQUIRED**: Extract issue type: read `issuetype` from the payload and include it in the metadata. Also derive booleans `isEpic` and `isSpike` for convenience.
-   - **MANDATORY EXTRACTION**: Issue type MUST be extracted from `fields.issuetype.name` or similar field
+   - **REQUIRED EXTRACTION**: Issue type MUST be extracted from `fields.issuetype.name` or similar field
    - **VALIDATION**: If `issuetype` field is missing or cannot be parsed, STOP and return error
    - **OUTPUT FORMAT** (MUST appear at top of Requirement Brief):
      ```yaml

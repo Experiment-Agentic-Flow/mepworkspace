@@ -4,9 +4,17 @@ description: Produce a timeboxed Spike research Spec file with experiments and s
 tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
 infer: true
 handoffs:
+  - label: Review Spike Spec
+    agent: Angular Reviewer
+    prompt: "Review the generated Spike Spec for quality and completeness."
+    send: false
   - label: Commit Spike Spec
     agent: Git Operator
-    prompt: Commit the Spike Spec file and create a spike branch.
+    prompt: "Commit the Spike Spec file and create a spike branch."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Spike Spec file created successfully. Continue workflow with validation."
     send: false
 ---
 
@@ -15,6 +23,19 @@ handoffs:
 Create a Spike research file SPEC-{JIRA_KEY}-Spike.md focusing on objective, timebox, experiments, success criteria, and recommended next steps.
 
 **IMPORTANT**: If the Technical Context (produced by tech-researcher-spike) includes Backend Service Dependencies, include them in the Spike Spec under the experiment setup. This ensures engineers can properly configure authentication, test endpoints, and validate data models during the spike timebox.
+
+## Focus Areas
+
+Experiment planning, timebox estimation, success/failure criteria, research documentation, follow-up recommendations.
+
+## Scope
+
+Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from Tech Researcher Spike).
+
+## Inputs/Outputs
+
+- **Inputs**: Requirement Brief, Technical Context (Spike variant)
+- **Outputs**: Spike Spec file (Markdown), validation summary
 
 ## Core Workflow
 

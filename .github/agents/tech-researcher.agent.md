@@ -6,7 +6,11 @@ infer: true
 handoffs:
   - label: Generate Spec
     agent: Specs Writer
-    prompt: Create a formal Spec document from the requirement brief and technical context above.
+    prompt: "Create a formal Spec document from the requirement brief and technical context above."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Technical Context complete. Continue workflow with Spec generation."
     send: false
 ---
 
@@ -35,7 +39,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Identify affected projects, libraries, and teams based on tags and components.
 
 2.5. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
-   - **MANDATORY**: Make explicit decision using checklist below
+   - **REQUIRED**: Make explicit decision using checklist below
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
    - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
 
@@ -107,18 +111,16 @@ Operates over: Entire workspace (apps, libs), existing documentation.
   - Feasibility Analysis and Risks
 
 ## Error Handling & Rules
-**Requirement Brief unavailable**: Do NOT abort. Use semantic search and workspace structure for fallback. Annotate sections based on fallback mapping.
+
+- **Requirement Brief unavailable**: Do NOT abort. Use semantic search and workspace structure for fallback. Annotate sections based on fallback mapping.
 - **Missing tools**: Use `nx_mcp` alternatives or manual instruction file references. Document fallback approach.
 - **Missing file paths**: Annotate as "to be created" with justification.
-- **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for pattern
-- Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed. If context is insufficient, reference relevant instruction files and workspace conventions.
-
-## Failure Handling & Rules
-
-- If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.
-- If `nx_mcp` tools are unavailable, record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/instructions/nx.instructions.md` and workspace structure.
+- **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patterns.
+- **File path not found**: If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.
+- **Nx tools unavailable**: Record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/instructions/nx.instructions.md` and workspace structure.
 - Always return a Technical Context section, even if some subsections are partial or based on fallback strategies. Clearly annotate which sections are based on fallback/manual mapping.
 - Do NOT modify code in this step — produce a plan only.
+- Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed. If context is insufficient, reference relevant instruction files and workspace conventions.
 
 ---
 
@@ -132,7 +134,7 @@ See `.github/agents/_shared/validation-gate.template.md` for detailed validation
 
 ### Quick Validation Checklist
 
-**MANDATORY**: Before outputting Technical Context, confirm:
+**REQUIRED**: Before outputting Technical Context, confirm:
 
 ✅ **If feature requires backend services** (reads/writes data, modifies DTOs, changes schemas):
 - `Backend services required: Yes` is declared near the top of the Technical Context
