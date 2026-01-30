@@ -73,7 +73,7 @@ import { GeneralExpensesResolverService } from './services/general-expenses-reso
 import { LaborResolverService } from './services/labor-resolver.service';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { FinalquotesComponent } from './components/finalquotes/finalquotes.component';
-import { AddButtonComponent } from './components/add-button/add-button.component';
+import { HeaderButtonsComponent } from './components/header-buttons/header-buttons.component';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -297,7 +297,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceMepGridModule,
     MepNoDataPlaceholderComponent,
     SharedContactsFeatureModule,
-    AddButtonComponent,
+    HeaderButtonsComponent
   ],
   declarations: [
     LaborComponent,

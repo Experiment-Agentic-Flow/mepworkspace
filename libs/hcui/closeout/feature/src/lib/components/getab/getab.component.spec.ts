@@ -14,7 +14,7 @@ import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AddButtonComponent } from '../../..';
+import { HeaderButtonsComponent } from '../header-buttons/header-buttons.component';
 
 describe('GetabComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
@@ -38,7 +38,7 @@ describe('GetabComponent', () => {
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
       imports: [
-        AddButtonComponent,
+        HeaderButtonsComponent,
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

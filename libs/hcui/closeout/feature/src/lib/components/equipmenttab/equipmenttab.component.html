@@ -1,10 +1,10 @@
 <div class="equipment-content">
   <div id="add-button-container" *transloco="let t; read:'closeout.rentalEquipmentTab'">
-    <mep-add-button
+    <mep-header-buttons
       buttonId="btnAddEquipment"
       [buttonText]="t('addRentalEquipment')"
       (buttonClick)="addEquipment()">
-    </mep-add-button>
+    </mep-header-buttons>
   </div>
 
   <div class="equipment-grid-holder">

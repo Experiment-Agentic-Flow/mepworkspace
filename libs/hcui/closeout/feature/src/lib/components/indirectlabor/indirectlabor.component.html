@@ -1,10 +1,10 @@
 <div class="indirect-labor-content">
   <div id="add-button-container" *transloco="let t; read: 'closeout.laborTab'">
-    <mep-add-button 
+    <mep-header-buttons 
       buttonId="btnAddLabor"
       [buttonText]="t('indirectLaborTab.addIndirectLabor')"
       (buttonClick)="addLabor()">
-    </mep-add-button>
+    </mep-header-buttons>
   </div>
 
   <div *transloco="let t; read: 'closeout'">

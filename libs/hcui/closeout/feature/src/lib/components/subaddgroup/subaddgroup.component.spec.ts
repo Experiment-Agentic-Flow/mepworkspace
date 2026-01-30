@@ -11,7 +11,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AddButtonComponent } from '../add-button/add-button.component';
+import { HeaderButtonsComponent } from '../header-buttons/header-buttons.component';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -56,7 +56,7 @@ describe('SubaddgroupComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SubaddgroupComponent],
       imports: [
-        AddButtonComponent,
+        HeaderButtonsComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

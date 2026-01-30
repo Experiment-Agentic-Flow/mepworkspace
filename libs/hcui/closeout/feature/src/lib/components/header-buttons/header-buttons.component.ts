@@ -2,14 +2,14 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'mep-add-button',
-  templateUrl: './add-button.component.html',
-  styleUrls: ['./add-button.component.scss'],
+  selector: 'mep-header-buttons',
+  templateUrl: './header-buttons.component.html',
+  styleUrls: ['./header-buttons.component.scss'],
   standalone: true,
   imports: [CommonModule],
 })
-export class AddButtonComponent {
-  @Input() buttonText = 'Add';
+export class HeaderButtonsComponent {
+  @Input() buttonText?: string;
   @Input() buttonId = 'addButton';
   @Input() disabled = false;
   @Input() dataProductId?: string;
