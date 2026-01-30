@@ -69,3 +69,9 @@ textarea[disabled] {
 	padding: 0px 0px 1em 0px;
 	overflow-y: auto;
 }
+
+.variables-container {
+  height: calc(100vh - 400px);
+  overflow-y: auto;
+  align-items: flex-start
+}

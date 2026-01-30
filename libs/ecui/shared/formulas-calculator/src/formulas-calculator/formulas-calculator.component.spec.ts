@@ -68,14 +68,6 @@ describe('FormulasCalculatorComponent', () => {
     expect(component.variablesList.length).toBe(0);
   });
 
-  it('resizing inputs recompute variable list height', () => {
-    component.heightWithoutVariables = 160;
-    component.titleHeight = 10;
-    component.containerHeight = 400;
-    expect(component.heightOfVariablesList()).toContain('px');
-    expect(component.componentHeight).toContain('px');
-  });
-
   it('resultPlaceholder varies by status', () => {
     component.formulaCalculatorState.setStatus('calculating' as any);
     expect(component.resultPlaceholder).toContain('takeoffCalculator.calculating');

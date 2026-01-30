@@ -4,7 +4,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
-import { FocusHelper, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { FormulasCalculatorState, FormulasCalculatorStatus } from './formulas-calculator-state';
 import { FormulasCalculatorVariable } from './formulas-calculator-variable';
@@ -17,10 +17,19 @@ import { FormulasCalculatorVariable } from './formulas-calculator-variable';
   styleUrl: './formulas-calculator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy {
+export class FormulasCalculatorComponent implements OnDestroy {
+
+  @Input('unitByCodeRepository') set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
+    if (repo) {
+      this.unitByCodeRepository = repo;
+    }
+  }
+
+  @Input('formula') set set_formula(formula: Formula | undefined) {
+    this.setFormula(formula);
+  }
 
   private readonly translationLanguageChanged: TranslationLanguageChanged;
-  private readonly focusHelper = new FocusHelper();
 
   public variablesList: FormulasCalculatorVariable[] = [];
   public calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
@@ -53,20 +62,6 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
         this.setResultValue();
       }
     });
-  }
-
-  @Input('unitByCodeRepository') set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
-    if (repo) {
-      this.unitByCodeRepository = repo;
-    }
-  }
-
-  @Input('formula') set set_formula(formula: Formula | undefined) {
-    this.setFormula(formula);
-  }
-
-  ngAfterViewChecked(): void {
-    this.focusHelper.setFocus();
   }
 
   ngOnDestroy(): void {
