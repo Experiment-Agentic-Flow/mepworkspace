@@ -38,7 +38,7 @@ import dxDataGrid, {
   InitializedEvent,
 } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
-import { Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
@@ -91,7 +91,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
-  rowCount = signal(0);
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
   filtersCount = signal(0);
@@ -103,6 +102,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
+  // Computed signals for semantic state
+  private readonly isGridEmpty = computed(() => this.itemCount() === 0);
+  private readonly hasFewerThanTwoItems = computed(() => this.itemCount() < 2);
   private readonly disabledColor = '#F1F1F6';
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
   private readonly FILTERS_COUNT_ID = 'filtersCount';
@@ -116,7 +118,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
     this.itemCount = toSignal(this.itemCount$);
-    this.isGridEmpty = computed(() => this.itemCount() === 0);
   }
 
   private composeEventHandlers() {
@@ -225,7 +226,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       () =>
         !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() ||
         this.isGridEmpty() ||
-        this.itemCount() < 2 ||
+        this.hasFewerThanTwoItems() ||
         this.mepGridRowEditingService.isNewRowActive()
     );
   }
@@ -233,12 +234,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
-    if (this.gridOptions.noDataInfoGraphic)
-      this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-        if (e.fullName === 'dataSource') {
-          this.initializeItemCount(e.value);
-        }
-      });
+    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+      if (e.fullName === 'dataSource') {
+        this.initializeItemCount(e.value);
+      }
+    });
 
     //set up toolbar before loading the Group state
     this.prepareToolbar();
@@ -393,7 +393,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    this.rowCount.set(event.component.totalCount());
     if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
       this.totalItemsCount.set(event.component.getTotalSummaryValue('count'));
     }
@@ -631,9 +630,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
               this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
             );
           } else {
-            if (this.rowCount() <= 0) {
+            if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
-            } else if (this.itemCount() < 2) {
+            } else if (this.hasFewerThanTwoItems()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
             } else if (this.mepGridRowEditingService.isNewRowActive()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
