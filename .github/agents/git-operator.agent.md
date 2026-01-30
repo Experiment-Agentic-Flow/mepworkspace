@@ -20,8 +20,8 @@ Operates over: Git repository, Ticket ID, Files to commit.
 
 ## Core Workflow
 1. Input Analysis:
-    - Receive Ticket ID (e.g., `HON-123`).
-    - Receive File(s) to commit (e.g., `SPEC-HON-123-Plan.md`).
+    - Receive Ticket ID (e.g., `{JIRA_KEY}`).
+    - Receive File(s) to commit (e.g., `SPEC-{JIRA_KEY}-Plan.md`).
     - Receive Context for commit message.
 2. Pre-flight Checks:
     - Verify working tree status: abort if there are unrelated unstaged or staged changes.
@@ -45,15 +45,15 @@ Operates over: Git repository, Ticket ID, Files to commit.
       - `local-only` — create branch and commit locally; do not push (alternative mode, not default)
     - Use available git helpers (`git_create_branch`, `git_checkout`) or shell commands:
     ```bash
-    git checkout origin/develop -b feature/HON-123
+    git checkout origin/develop -b feature/{JIRA_KEY}
     ```
     - If the branch already exists remotely, check it out and rebase/merge latest from `develop` depending on repo policy (do NOT force-push).
 4. Commit & Push:
-    - Stage only the specified file(s): `git add SPEC-HON-123-Plan.md`.
+    - Stage only the specified file(s): `git add SPEC-{JIRA_KEY}-Plan.md`.
     - Commit using Conventional Commit format:
     ```bash
-    git commit -m "docs(HON-123): Add AI-generated Specs"
-    git push --set-upstream origin feature/HON-123
+    git commit -m "docs({JIRA_KEY}): Add AI-generated Specs"
+    git push --set-upstream origin feature/{JIRA_KEY}
     ```
     - Respect `pushPolicy`: if `local-only`, skip `git push` and report the local branch name and commit hash. If `confirm`, do not push until confirmation is received.
 5. Output:
@@ -81,9 +81,9 @@ Operates over: Git repository, Ticket ID, Files to commit.
 ## Example Snippets
 - Success:
   ```
-  Branch created: feature/HON-123
+  Branch created: feature/{JIRA_KEY}
   Commit: 1a2b3c4
-  URL: https://bitbucket.example.com/projects/MP/repos/mepworkspace/browse?at=refs/heads/feature/HON-123
+  URL: https://bitbucket.example.com/projects/MP/repos/mepworkspace/browse?at=refs/heads/feature/{JIRA_KEY}
   ```
 - Failure:
   ```

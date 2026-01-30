@@ -37,6 +37,24 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
   - Ensure all sections (Overview, Requirements, Architecture, Security, etc.) are populated.
 3.  **Formatting**: Use clean Markdown.
 4.  **Review**: Check for consistency between requirements and technical plan.
+5.  **REQUIRED: Create Spec File**:
+  - **Tool**: MUST use `create_file` tool (not manual instructions)
+  - **Filename**: `SPEC-{JIRA_KEY}-Plan.md` (extract JIRA_KEY from Requirement Brief)
+  - **Location**: Repository root (absolute path: `/workspace/SPEC-{JIRA_KEY}-Plan.md`)
+  - **Content**: Complete Spec document from steps 1-4
+  - **Example**:
+    ```typescript
+    await create_file({
+      filePath: '/workspace/SPEC-{JIRA_KEY}-Plan.md',
+      content: specMarkdownContent
+    });
+    ```
+6.  **REQUIRED: Validate File Creation**:
+  - **Verify**: File exists at expected path
+  - **Check**: File size > 0 bytes (not empty)
+  - **Confirm**: Filename matches pattern `SPEC-{JIRA_KEY}-Plan.md`
+  - **On Failure**: STOP, report error, do NOT proceed to Git Operator
+  - **On Success**: Output validation summary with filename and file size
 
 ## User Interaction Policy
 - No user confirmation required for automated Spec generation.
@@ -46,9 +64,42 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 - If required inputs are missing, abort and report error.
 - If backend declaration or Swagger URLs (when backend work exists) are missing, abort with remediation steps instead of producing a Spec.
 - If validation fails, return missing sections and remediation steps.
+- **If file creation fails**: STOP workflow, do NOT proceed to Git Operator, report error with path and cause
+- **If file validation fails**: STOP workflow, verify file exists and is not empty before proceeding
 
 ## Output Format
-- Markdown Spec file, validation summary.
+- Markdown Spec file (MUST be created using create_file tool)
+- File location: `/workspace/SPEC-{JIRA_KEY}-Plan.md`
+- Validation summary (file created, size, sections included)
+
+**Success Output Example**:
+```markdown
+✅ Spec File Created Successfully
+
+Filename: SPEC-{JIRA_KEY}-Plan.md
+Location: /workspace/SPEC-{JIRA_KEY}-Plan.md
+Size: 12,345 bytes
+Sections: 11/11 complete
+Validation: PASSED
+
+Ready for Git Operator commit.
+```
+
+**Failure Output Example**:
+```markdown
+❌ Spec File Creation Failed
+
+Error: create_file tool returned error
+Attempted path: /workspace/SPEC-{JIRA_KEY}-Plan.md
+Cause: [specific error message]
+
+Required Actions:
+1. Verify write permissions to /workspace
+2. Check filename pattern is correct
+3. Retry file creation
+
+Workflow BLOCKED - cannot proceed to Git Operator.
+```
 
 ## Example Snippets
 - Success: Spec file created, validation summary.
@@ -78,7 +129,7 @@ The top-level [`create-specs.prompt.md`](../prompts/create-specs.prompt.md) work
 
 ## Spec Structure Template
 
-The Spec MUST follow this exact structure and include all sections. The generated file MUST be saved as `SPEC-{JIRA_KEY}-Plan.md` (example: `SPEC-HON-123-Plan.md`). Every Spec must include an explicit line near the top: `Backend services required: Yes/No`. When backend work is required, include a Backend Service Dependencies subsection that references the real Swagger/OpenAPI URLs provided in the Technical Context.
+The Spec MUST follow this exact structure and include all sections. The generated file MUST be saved as `SPEC-{JIRA_KEY}-Plan.md`. Every Spec must include an explicit line near the top: `Backend services required: Yes/No`. When backend work is required, include a Backend Service Dependencies subsection that references the real Swagger/OpenAPI URLs provided in the Technical Context.
 
 The following modular templates compose the Spec structure and should be assembled in order:
 

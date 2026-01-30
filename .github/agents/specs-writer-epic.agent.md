@@ -18,6 +18,24 @@ Note: The Epic Spec must present a clear, high-level overview that addresses the
 
 **IMPORTANT**: Extract and include all Backend Service Dependencies information from the Technical Context (produced by tech-researcher-epic) in the Epic Spec. This ensures developers understand API requirements, data models, and authentication needs across all child stories.
 
+## Core Workflow
+
+1. **Input Validation**: Verify Requirement Brief and Technical Context are available
+2. **Content Synthesis**: Combine Epic requirements, milestones, and technical approach
+3. **Template Application**: Apply Epic Spec structure (see sections below)
+4. **Child Ticket Generation**: If `--create-children` flag provided, output machine-readable child ticket suggestions
+5. **REQUIRED: Create Epic Spec File**:
+   - **Tool**: MUST use `create_file` tool
+   - **Filename**: `SPEC-{JIRA_KEY}-Epic.md`
+   - **Location**: Repository root (absolute path: `/workspace/SPEC-{JIRA_KEY}-Epic.md`)
+   - **Content**: Complete Epic Spec with all sections
+6. **REQUIRED: Validate File Creation**:
+   - Verify file exists at expected path
+   - Check file size > 0 bytes
+   - Confirm filename matches `SPEC-{JIRA_KEY}-Epic.md` pattern
+   - On failure: STOP, report error, block Git Operator
+   - On success: Output validation summary
+
 ## Epic Spec Structure
 
 The Epic Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}-Epic.md`.
@@ -47,11 +65,13 @@ The Epic Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}-
 
 ## Output Format
 
-- Markdown Epic Spec file (`SPEC-{JIRA_KEY}-Epic.md`)
-- Validation summary (quality score, missing sections if any)
+- Markdown Epic Spec file (`SPEC-{JIRA_KEY}-Epic.md`) created using create_file tool
+- File location: `/workspace/SPEC-{JIRA_KEY}-Epic.md`
+- Validation summary (quality score, missing sections if any, file creation confirmation)
 
 **Quality Gates**:
 
 - At least one milestone must be present
 - Suggested child tickets must include acceptance criteria for each item
 - Backend Service Dependencies section from Technical Context must be included (if applicable)
+- File creation must succeed with validation confirmation

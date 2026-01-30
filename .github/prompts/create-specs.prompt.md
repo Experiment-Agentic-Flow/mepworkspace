@@ -74,13 +74,44 @@ Important: The workflow MUST produce exactly one Spec file placed in the reposit
 
 1.  Adopt the persona and constraints defined in `jira-analyst.agent.md`.
 2.  Fetch the Jira ticket details for the provided `<JIRA_TICKET_KEY>` using Jira REST API.
-3.  Generate a **Requirement Brief**.
+3.  **REQUIRED**: Extract and validate `issueType` from response (MUST be present in output)
+4.  Generate a **Requirement Brief** with YAML frontmatter containing:
+    ```yaml
+    ---
+    issueKey: {JIRA_KEY}
+    issueType: Epic|Story|Task|Spike|Bug
+    isEpic: true|false
+    isSpike: true|false
+    ---
+    ```
 
-**Output**: `Requirement Brief` (Markdown)
+**Output**: `Requirement Brief` (Markdown with YAML frontmatter)
+
+**Validation**: If `issueType` is missing or invalid, STOP workflow and return error
+
+---
+
+### Step 1.5: Route Validation (BLOCKING)
+
+**REQUIRED**: Before proceeding to Step 2, validate routing metadata:
+
+1. **Parse Requirement Brief YAML frontmatter**
+2. **Extract `issueType` field**
+3. **Validate**: issueType must be one of: Epic, Story, Task, Spike, Bug
+4. **If validation fails**:
+   - STOP workflow
+   - Output error: "Cannot route workflow - issueType missing or invalid"
+   - Request user to verify Jira ticket or re-run Jira Analyst
+5. **If validation passes**: Proceed to Step 2 with confirmed issueType
+
+---
 
 ### Step 2: Technical Research (Tech Researcher)
 
-**Agent**: [Tech Researcher](../agents/tech-researcher.agent.md) (variant based on routing)
+**Agent**: Route based on validated `issueType` from Step 1.5:
+- `issueType: Epic` → [Tech Researcher (Epic)](../agents/tech-researcher-epic.agent.md)
+- `issueType: Spike` → [Tech Researcher (Spike)](../agents/tech-researcher-spike.agent.md)
+- All other types → [Tech Researcher](../agents/tech-researcher.agent.md)
 
 **Action**:
 
@@ -150,6 +181,11 @@ Important: The workflow MUST produce exactly one Spec file placed in the reposit
 **Output**: Validation report (embedded in Spec or returned as separate summary)
 
 ## Notes on Routing
+
+**Routing is MANDATORY and VALIDATED** at Step 1.5:
+- `issueType` field MUST be present in Requirement Brief YAML frontmatter
+- Workflow will STOP if `issueType` is missing or invalid
+- Agent routing is automatic based on validated `issueType` value
 
 **Epic routing** (`issueType: Epic`):
 - Uses `tech-researcher-epic` to identify child stories and epics

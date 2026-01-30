@@ -34,7 +34,25 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Search codebase for existing implementations or similar features using semantic search.
    - Identify affected projects, libraries, and teams based on tags and components.
 
-3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
+2.5. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
+   - **MANDATORY**: Make explicit decision using checklist below
+   - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
+   - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
+
+   **Backend Discovery Required Checklist** (if ANY item is Yes → Backend services required: Yes):
+   - [ ] Feature reads data from API endpoints?
+   - [ ] Feature writes/updates/deletes data via API?
+   - [ ] Feature modifies existing DTOs or interfaces?
+   - [ ] Feature adds new data models or entity types?
+   - [ ] Feature changes API request/response structures?
+   - [ ] Feature modifies authentication headers/scopes?
+   - [ ] Feature integrates with new backend service?
+   - [ ] Feature requires database schema changes?
+
+   **If ALL items are No** → `Backend services required: No` (skip Step 3)
+   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 3)
+
+3. **REQUIRED**: Backend Service Discovery (ONLY if Step 2.5 = "Yes"):
    - Record the decision `Backend services required: Yes|No` near the top of the Technical Context before continuing downstream steps.
    - If **Yes**: invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()` with "Backend Service Discovery" description, pull real Swagger/OpenAPI evidence, and capture spec URLs.
    - If **No**: explicitly state "No backend services involved" and skip service discovery.
@@ -104,15 +122,17 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 ---
 
-## 8. Pre-Output Validation Gate
+## 8. **BLOCKING VALIDATION GATE** (REQUIRED - CANNOT SKIP)
 
 **Purpose**: Ensure backend service documentation is accurate and complete before Technical Context is returned to the Specs Writer.
+
+**CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails.
 
 See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 
 ### Quick Validation Checklist
 
-Before outputting Technical Context, confirm:
+**MANDATORY**: Before outputting Technical Context, confirm:
 
 ✅ **If feature requires backend services** (reads/writes data, modifies DTOs, changes schemas):
 - `Backend services required: Yes` is declared near the top of the Technical Context
@@ -135,6 +155,8 @@ Before outputting Technical Context, confirm:
 ❌ Missing `Backend services required: Yes/No` declaration
 
 **On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
+
+**NO EXCEPTIONS**: Technical Context with validation failures MUST NOT proceed to Spec generation.
 
 ### Non-Negotiable Requirement
 
