@@ -1,6 +1,7 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, OnDestroy, inject, Signal, WritableSignal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, computed, AfterViewInit, ElementRef, ViewChild, OnInit, OnDestroy, inject, Signal, WritableSignal, HostListener, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
@@ -11,6 +12,7 @@ import {
   ViewerIntegrationService,
   IFabItem
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'fabui-viewer-3d',
@@ -25,6 +27,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
+  private destroyRef = inject(DestroyRef);
+  private toastService = inject(MepToastService);
   
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
@@ -67,6 +71,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   isMobileViewport = signal<boolean>(false);
   private mediaQuery?: MediaQueryList;
   private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
+  
+  // Track currently selected elements (for keyboard shortcuts)
+  selectedElements = signal<string[]>([]);
+  
+  // Track if we're currently selecting connected elements (loading state)
+  isSelectingConnected = signal<boolean>(false);
+  
+  // Track selection chain order for grow selection feature
+  // This preserves the order in which elements were added via R/T keys
+  private selectionChain: string[] = [];
   
   // Computed margin for viewer when panels are open
   // Toolbar always overlays the viewer (no margin for toolbar)
@@ -257,6 +271,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.show3DViewer()) {
       return;
     }
+    
+    // Subscribe to selected elements from the facade
+    this.assemblyFacade.selectedElementIds$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((elements) => {
+        this.selectedElements.set(elements);
+      });
   }
   
   ngOnDestroy(): void {
@@ -429,6 +450,337 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // ============================================
+  // KEYBOARD SHORTCUTS
+  // ============================================
+
+  /**
+   * Handle keyboard shortcuts for the 3D viewer
+   * 'R' key: Grow selection forward (add next connected element in direction 1)
+   * 'T' key: Grow selection backward (add next connected element in direction 2)
+   * 'D' key: Debug - log properties of selected elements
+   */
+  @HostListener('document:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    
+    // Don't trigger if user is typing in an input field
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+      return;
+    }
+    
+    // Check if viewer is available and has loaded model
+    if (!this.viewerInstance || !this.hasLoadedModel()) {
+      return;
+    }
+    
+    // Check if there are selected elements
+    const selected = this.selectedElements();
+    if (selected.length === 0) {
+      return;
+    }
+    
+    if (key === 'r') {
+      // Grow selection forward (direction 1)
+      event.preventDefault();
+      this.growSelection('forward');
+    } else if (key === 't') {
+      // Grow selection backward (direction 2)
+      event.preventDefault();
+      this.growSelection('backward');
+    } else if (key === 'd') {
+      // Debug: log properties of selected elements
+      event.preventDefault();
+      this.debugSelectedElements();
+    }
+  }
+
+  /**
+   * Grow the current selection by adding the next connected element
+   * @param direction 'forward' expands from the end of the chain, 'backward' from the start
+   */
+  async growSelection(direction: 'forward' | 'backward'): Promise<void> {
+    const selected = this.selectedElements();
+    if (selected.length === 0) {
+      console.log('[Viewer3D] No elements selected');
+      return;
+    }
+    
+    // Initialize or sync the selection chain
+    // Reset if chain is empty, out of sync, or selection was changed externally
+    const selectedSet = new Set(selected);
+    const chainsMatch = this.selectionChain.length === selected.length && 
+                        this.selectionChain.every(id => selectedSet.has(id));
+    
+    if (!chainsMatch) {
+      // Reset chain - user made a new selection or selection changed externally
+      this.selectionChain = [...selected];
+      console.log(`[Viewer3D] Reset selection chain with ${this.selectionChain.length} elements`);
+    }
+    
+    console.log(`[Viewer3D] Growing selection ${direction} from ${this.selectionChain.length} elements`);
+    console.log(`[Viewer3D] Chain order: [${this.selectionChain.map(id => id.split('-')[1]).join(' -> ')}]`);
+    
+    try {
+      // Find the next connected element using the ordered chain
+      const nextElements = await this.viewerIntegration.getNextConnectedElements(
+        this.selectionChain, 
+        direction
+      );
+      
+      if (nextElements.length === 0) {
+        console.log(`[Viewer3D] No more elements to add in ${direction} direction`);
+        this.toastService.info(`End of run (${direction})`, 'grow-selection-end', 2000);
+        return;
+      }
+      
+      // Add new elements to the appropriate end of the chain
+      if (direction === 'forward') {
+        this.selectionChain.push(...nextElements);
+      } else {
+        this.selectionChain.unshift(...nextElements);
+      }
+      
+      // Update facade and viewer with the new chain
+      this.assemblyFacade.setSelectedElements([...this.selectionChain]);
+      await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
+      
+      console.log(`[Viewer3D] Added ${nextElements.length} element(s), total: ${this.selectionChain.length}`);
+      console.log(`[Viewer3D] New chain: [${this.selectionChain.map(id => id.split('-')[1]).join(' -> ')}]`);
+      this.toastService.success(`+${nextElements.length} element (${this.selectionChain.length} total)`, 'grow-selection', 1500);
+      
+    } catch (error) {
+      console.error('[Viewer3D] Error growing selection:', error);
+    }
+  }
+
+  /**
+   * Debug: Query and log properties of currently selected elements
+   * This helps understand what data is available for connectivity detection
+   */
+  async debugSelectedElements(): Promise<void> {
+    const selected = this.selectedElements();
+    if (selected.length === 0) {
+      console.log('[Viewer3D Debug] No elements selected');
+      return;
+    }
+    
+    console.log('='.repeat(80));
+    console.log('[Viewer3D Debug] Analyzing', selected.length, 'selected elements');
+    console.log('='.repeat(80));
+    
+    // Get the viewer and model
+    const viewer = this.viewerInstance;
+    const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
+    const models = viewer?.getModels?.() || [];
+    
+    console.log('[Debug] Viewer instance:', viewer);
+    console.log('[Debug] tc-fab-viewer-3d:', tcFabViewer);
+    console.log('[Debug] Models:', models.map((m: any) => m.modelId || m.id));
+    
+    // Find the actual model (not markup)
+    const actualModel = models.find((m: any) => {
+      const id = m.modelId || m.id;
+      return id && !id.includes('markup');
+    });
+    
+    if (actualModel) {
+      console.log('[Debug] Actual model:', actualModel.modelId || actualModel.id);
+      console.log('[Debug] Model methods:', Object.keys(actualModel).filter(k => typeof actualModel[k] === 'function'));
+      console.log('[Debug] Model properties:', Object.keys(actualModel).filter(k => typeof actualModel[k] !== 'function'));
+    }
+    
+    // Query properties for each selected element
+    for (const elementId of selected) {
+      console.log('-'.repeat(60));
+      console.log(`[Debug] Element: ${elementId}`);
+      
+      // Parse element ID
+      const match = elementId.match(/^(.+)-(\d+)$/);
+      if (match) {
+        const modelId = match[1];
+        const entityId = parseInt(match[2], 10);
+        console.log(`[Debug] Parsed: modelId=${modelId}, entityId=${entityId}`);
+        
+        // Try to get properties from various sources
+        await this.queryElementPropertiesDebug(viewer, actualModel, tcFabViewer, modelId, entityId);
+      }
+    }
+    
+    console.log('='.repeat(80));
+    console.log('[Viewer3D Debug] Analysis complete');
+    console.log('='.repeat(80));
+  }
+
+  /**
+   * Query element properties from all available sources
+   */
+  private async queryElementPropertiesDebug(
+    viewer: any, 
+    model: any, 
+    tcFabViewer: any,
+    modelId: string, 
+    entityId: number
+  ): Promise<void> {
+    const fullId = `${modelId}-${entityId}`;
+    
+    // Try viewer.getObjectProperties
+    if (viewer?.getObjectProperties) {
+      try {
+        const props = await viewer.getObjectProperties(fullId);
+        console.log(`[Debug] viewer.getObjectProperties(${fullId}):`, props);
+      } catch (e) {
+        console.log(`[Debug] viewer.getObjectProperties failed:`, e);
+      }
+    }
+    
+    // Try viewer.getProperties
+    if (viewer?.getProperties) {
+      try {
+        const props = await viewer.getProperties(fullId);
+        console.log(`[Debug] viewer.getProperties(${fullId}):`, props);
+      } catch (e) {
+        console.log(`[Debug] viewer.getProperties failed:`, e);
+      }
+    }
+    
+    // Try model.getObjectProperties
+    if (model?.getObjectProperties) {
+      try {
+        const props = await model.getObjectProperties(entityId);
+        console.log(`[Debug] model.getObjectProperties(${entityId}):`, props);
+      } catch (e) {
+        console.log(`[Debug] model.getObjectProperties failed:`, e);
+      }
+    }
+    
+    // Try model.getProperties
+    if (model?.getProperties) {
+      try {
+        const props = await model.getProperties(entityId);
+        console.log(`[Debug] model.getProperties(${entityId}): ${props?.length || 0} property sets`);
+        
+        // Log each property set in detail
+        if (Array.isArray(props)) {
+          props.forEach((pset: any, index: number) => {
+            console.log(`[Debug]   PropertySet ${index}:`, JSON.stringify(pset, null, 2));
+          });
+        }
+      } catch (e) {
+        console.log(`[Debug] model.getProperties failed:`, e);
+      }
+    }
+    
+    // Try model.getEntity
+    if (model?.getEntity) {
+      try {
+        const entity = await model.getEntity(entityId);
+        console.log(`[Debug] model.getEntity(${entityId}):`, entity);
+        if (entity) {
+          console.log(`[Debug] Entity keys:`, Object.keys(entity));
+          if (entity.properties) console.log(`[Debug] Entity properties:`, entity.properties);
+          if (entity.attributes) console.log(`[Debug] Entity attributes:`, entity.attributes);
+          if (entity.psets) console.log(`[Debug] Entity psets:`, entity.psets);
+        }
+      } catch (e) {
+        console.log(`[Debug] model.getEntity failed:`, e);
+      }
+    }
+    
+    // Try tc-fab-viewer-3d methods
+    if (tcFabViewer?.getObjectProperties) {
+      try {
+        const props = await tcFabViewer.getObjectProperties(modelId, entityId);
+        console.log(`[Debug] tcFabViewer.getObjectProperties:`, props);
+      } catch (e) {
+        console.log(`[Debug] tcFabViewer.getObjectProperties failed:`, e);
+      }
+    }
+    
+    // Try getting bounding box
+    if (viewer?.getObjectBounds) {
+      try {
+        const bounds = await viewer.getObjectBounds(fullId);
+        console.log(`[Debug] viewer.getObjectBounds(${fullId}):`, bounds);
+      } catch (e) {
+        console.log(`[Debug] viewer.getObjectBounds failed:`, e);
+      }
+    }
+    
+    if (model?.getObjectBounds) {
+      try {
+        const bounds = await model.getObjectBounds(entityId);
+        console.log(`[Debug] model.getObjectBounds(${entityId}):`, bounds);
+      } catch (e) {
+        console.log(`[Debug] model.getObjectBounds failed:`, e);
+      }
+    }
+  }
+
+  /**
+   * Select all elements connected to the currently selected element(s)
+   * This is the "pipe system selector" feature - press 'R' to select the entire pipe run
+   */
+  async selectConnectedElements(): Promise<void> {
+    const selected = this.selectedElements();
+    if (selected.length === 0) {
+      console.log('[Viewer3D] No elements selected for connected selection');
+      return;
+    }
+    
+    // Set loading state
+    this.isSelectingConnected.set(true);
+    this.toastService.info('Finding connected elements...', 'select-connected-searching', 2000);
+    
+    try {
+      console.log(`[Viewer3D] Finding connected elements for: ${selected.join(', ')}`);
+      
+      // Get connected elements from the integration service
+      const connectedIds = await this.viewerIntegration.getConnectedElements(selected[0]);
+      
+      if (connectedIds.length <= 1) {
+        // Only the original element found - no connected elements
+        console.log('[Viewer3D] No additional connected elements found');
+        this.toastService.info('No connected elements found', 'select-connected-none', 3000);
+        return;
+      }
+      
+      console.log(`[Viewer3D] Found ${connectedIds.length} connected elements:`, connectedIds.slice(0, 10), '...');
+      
+      // Update the facade with the new selection first
+      this.assemblyFacade.setSelectedElements(connectedIds);
+      
+      // Try to select/highlight in the viewer
+      const success = await this.viewerIntegration.selectElementsInViewer(connectedIds);
+      console.log(`[Viewer3D] selectElementsInViewer returned: ${success}`);
+      
+      // Show success message
+      this.toastService.success(
+        `Found ${connectedIds.length} connected elements`,
+        'select-connected-success',
+        3000
+      );
+      
+      // Also try to highlight as additional visual feedback
+      try {
+        await this.viewerIntegration.highlightConnectedElements(connectedIds);
+      } catch (e) {
+        console.log('[Viewer3D] Highlight failed (non-critical):', e);
+      }
+      
+    } catch (error) {
+      console.error('[Viewer3D] Error selecting connected elements:', error);
+      this.toastService.error(
+        'Failed to select connected elements',
+        'select-connected-error',
+        5000
+      );
+    } finally {
+      this.isSelectingConnected.set(false);
+    }
+  }
+
   onAssembliesButtonClick(): void {
     // Open model panel and switch to assemblies tab
     this.modelPanel?.openAssembliesTab();
@@ -454,7 +806,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       // Ignore - viewer integration not critical
     }
   }
-  
+
   /**
    * Remove gradients and fix drop shadows from toolbar dropdowns
    */
