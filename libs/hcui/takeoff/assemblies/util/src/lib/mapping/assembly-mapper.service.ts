@@ -190,6 +190,8 @@ export class AssemblyMapperService {
       priceQuantity: item.priceQuantity,
       sizeString: item.size,
       unitPrice: item.unitPrice,
+      upc: item.componentProperties?.upc,
+      tsi: item.componentProperties?.tsi,
     };
   }
 
