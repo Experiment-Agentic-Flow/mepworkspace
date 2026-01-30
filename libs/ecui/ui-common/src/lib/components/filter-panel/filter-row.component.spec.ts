@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -44,7 +45,8 @@ describe('FilterRowComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { GridFiltersCountComponent } from './grid-filters-count.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -26,6 +27,9 @@ describe('GridFiltersCountComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(GridFiltersCountComponent);

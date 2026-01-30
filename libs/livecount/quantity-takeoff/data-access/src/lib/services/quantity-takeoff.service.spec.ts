@@ -144,6 +144,28 @@ describe('QuantityTakeoffService', () => {
       expect(req.request.method).toBe('POST');
       req.flush(true);
     });
+
+    it('should use provided estimateId parameter instead of current estimate', () => {
+      const connectFileItems = [
+        { id: 'item1' } as ConnectFileItem,
+        { id: 'item2' } as ConnectFileItem
+      ];
+      const customEstimateId = 'custom-estimate-456';
+
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.publishTakeoffData(connectFileItems, customEstimateId).subscribe();
+
+      const req = httpTestingController.expectOne(
+        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
+      );
+      expect(req.request.body).toEqual(connectFileItems);
+      // Should use the provided estimateId, not the one from EstimatesApi
+      expect(req.request.params.get('jobId')).toBe(customEstimateId);
+      expect(req.request.method).toBe('POST');
+      req.flush(true);
+    });
   });
 
   it('should make a service call to insert/update takeoff item', () => {

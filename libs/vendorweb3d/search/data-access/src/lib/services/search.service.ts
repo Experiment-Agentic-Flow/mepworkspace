@@ -11,8 +11,8 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 })
 export class SearchService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   getTree(isBasic: boolean): Observable<TreeNode[]> {

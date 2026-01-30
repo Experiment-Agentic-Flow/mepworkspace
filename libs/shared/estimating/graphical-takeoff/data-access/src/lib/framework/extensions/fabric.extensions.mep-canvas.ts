@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { Subject } from 'rxjs';

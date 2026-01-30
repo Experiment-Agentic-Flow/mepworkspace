@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -109,6 +109,7 @@ describe('ManageProjectComponent', () => {
         { provide: ManageProjectService, useValue: manageProjectService },
         { provide: StateService, useValue: stateService },
         { provide: ToastService, useValue: toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -61,13 +61,23 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     isTakeoffManagerLoaded: false,
   })),
+  on(quantityTakeoffManagerAction.itemDelete, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
+  on(quantityTakeoffManagerAction.deleteManualTakeoff, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
   on(quantityTakeoffManagerAction.takeoffEntryDeleteSuccess, (state) => ({
     ...state,
     isTakeoffItemDeleted: true,
+    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.takeoffEntryDeleteFailure, (state) => ({
     ...state,
     isTakeoffItemDeleted: false,
+    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.resetIsTakeoffItemDeleted, (state) => ({
     ...state,
@@ -98,10 +108,15 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
       isElementResetting: isElementResetting,
     };
   }),
-  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalResult, (state, action) => ({
+  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess, (state) => ({
     ...state,
     propertyCellDataToReset: undefined,
-    isPropertyChangesetRemoved: action.isSuccess,
+    isPropertyChangesetRemoved: true,
+  })),
+  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalFailure, (state) => ({
+    ...state,
+    propertyCellDataToReset: undefined,
+    isPropertyChangesetRemoved: false,
   })),
   on(quantityTakeoffManagerAction.setDrawingSelected, (state, action) => ({
     ...state,

@@ -11,7 +11,7 @@ import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
@@ -240,6 +240,7 @@ describe(TakeoffItemGridComponent.name, () => {
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
         provideMockStore({ initialState: {} }),
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffItemGridComponent, {
@@ -815,7 +816,6 @@ describe(TakeoffItemGridComponent.name, () => {
             component.deleteTakeoffItem();
 
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(loadingSpy).toHaveBeenCalled(); // Assert loading is started
               expect(removeSpy).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
               done();
             });
@@ -823,11 +823,9 @@ describe(TakeoffItemGridComponent.name, () => {
             dialogResult.afterClosed$.next(true);
           });
 
-          it('should handle errors in the catch block and call reset and endCustomLoading', () => {
+          it('should handle errors in the catch block and call reset', () => {
             // Arrange
             const error = new Error('Delete failed');
-            const beginCustomLoadingSpy = jest.spyOn(component, 'beginCustomLoading');
-            const endCustomLoadingSpy = jest.spyOn(component, 'endCustomLoading');
             const resetSpy = jest.spyOn(
               component['quantityTakeoffManagerFacade'],
               'resetIsTakeoffItemDeleted'
@@ -844,10 +842,6 @@ describe(TakeoffItemGridComponent.name, () => {
             component.mepGrid = {
               dxGrid: {
                 instance: {
-                  instance: jest.fn().mockReturnValue({
-                    beginCustomLoading: jest.fn(),
-                    endCustomLoading: jest.fn(),
-                  }),
                   getDataSource: () => dataSource,
                 },
               },
@@ -857,11 +851,9 @@ describe(TakeoffItemGridComponent.name, () => {
             component.deleteRowFromGrid('some-id');
 
             // Assert
-            expect(beginCustomLoadingSpy).toHaveBeenCalled();
             expect(store.remove).toHaveBeenCalledWith('some-id');
             expect(consoleLogSpy).toHaveBeenCalledWith('Failed to Delete Item', error);
             expect(resetSpy).toHaveBeenCalled();
-            expect(endCustomLoadingSpy).toHaveBeenCalled();
 
             // Cleanup
             consoleLogSpy.mockRestore();

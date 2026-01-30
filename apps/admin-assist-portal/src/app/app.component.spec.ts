@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AppComponent } from './app.component';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
@@ -48,6 +49,7 @@ describe('AppComponent', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

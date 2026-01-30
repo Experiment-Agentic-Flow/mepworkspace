@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemInfoComponent } from './item-info.component';
 import { ItemInfo } from '../models/item-info.model';
 import { By } from '@angular/platform-browser';
-import { ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, provideZoneChangeDetection } from '@angular/core';
 
 describe('ItemInfoComponent', () => {
   let component: ItemInfoComponent;
@@ -11,6 +11,9 @@ describe('ItemInfoComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ItemInfoComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
       .overrideComponent(ItemInfoComponent, {
         set: { changeDetection: ChangeDetectionStrategy.Default },

@@ -1,0 +1,143 @@
+---
+name: Specs Section - Spike Details
+description: Template for Spike Specs Objective, Timebox, and Experiments
+---
+
+# 1. Objective & Background
+
+**Research Goal**: What are we trying to learn or evaluate?
+
+- **Primary Question**: {The core question this spike answers}
+- **Secondary Questions**: {Related unknowns to explore}
+- **Success Definition**: {What does "successful research" look like}
+
+**Background**:
+
+- Why is this spike needed now
+- What decisions depend on the results
+- Business/technical impact of the spike outcome
+
+## 2. Timebox & Experiment Plan
+
+**Timebox**: {Number of days/hours allocated for research}
+
+- Start Date: {Date}
+- End Date: {Date}
+- Effort: {Dev days or hours}
+
+**Experiment Plan**:
+
+1. **Experiment 1: {Title}**
+   - **Objective**: {What are we testing}
+   - **Approach**: {How will we test it}
+   - **Expected Outcome**: {What success looks like}
+   - **Time Allocation**: {Hours}
+
+2. **Experiment 2: {Title}**
+   - **Objective**: {What are we testing}
+   - **Approach**: {How will we test it}
+   - **Expected Outcome**: {What success looks like}
+   - **Time Allocation**: {Hours}
+
+3. **Experiment 3: {Title}**
+   - **Objective**: {What are we testing}
+   - **Approach**: {How will we test it}
+   - **Expected Outcome**: {What success looks like}
+   - **Time Allocation**: {Hours}
+
+### 3. Backend Service Dependencies (if applicable)
+
+**Required Services for Spike Experiments**:
+
+| Service | Environment | Base URL | Auth | Notes |
+| --------- | ------------- | ---------- | ------ | ------- |
+| {Service Name} | dev | `{devUrl}` | {type} | Needed for Experiment 1-2 |
+
+**Key Endpoints to Test**:
+
+1. **{METHOD} {path}** - {Purpose}
+   - Request: `{RequestType}` ({fields})
+   - Response: `{ResponseType}` ({fields})
+   - Sample payload: {Example JSON}
+
+**Data Models for Testing** (from Swagger):
+
+```typescript
+// Key DTOs for spike experiments
+export interface {RequestDTO} {
+  {field}: {type};
+}
+
+export interface {ResponseDTO} {
+  {field}: {type};
+}
+```
+
+**Authentication Setup**:
+
+- Credentials location: {environment variable, config, etc.}
+- Token refresh needed: {Yes/No}
+- CORS/CSRF considerations: {If any}
+
+### 4. Success/Failure Criteria
+
+**Success Criteria** (Spike is successful if):
+
+- [ ] {Specific, measurable criterion}
+- [ ] {Another criterion}
+- [ ] {Critical finding or learning achieved}
+
+**Failure Criteria** (Spike inconclusive if):
+
+- [ ] {Specific blocking issue}
+- [ ] {Unavailable information}
+- [ ] {Technical blocker encountered}
+
+**Metrics** (How to measure results):
+
+- {Metric 1}: {How to measure}
+- {Metric 2}: {How to measure}
+
+### 5. Minimal Repro Steps / Prototype Guidance
+
+**Steps to Reproduce Experiments**:
+
+1. Clone/checkout branch: `git checkout {branch}`
+2. Setup environment: `npm ci --legacy-peer-deps`
+3. Configure backend: `export API_URL={devUrl}`
+4. Run Experiment 1:
+
+    ```bash
+    npm run {script}
+    # Expected output: {description}
+    ```
+
+5. Validate results: {Validation steps}
+
+**Code Locations**:
+
+- Experiment 1 code: `libs/{domain}/{feature}/src/lib/{file}.ts`
+- Test data: `libs/{domain}/{feature}/src/lib/__fixtures__/{data}.json`
+- Config: `environment.{env}.ts`
+
+**Prototype Implementation** (if applicable):
+
+```typescript
+// Minimal prototype to test spike hypothesis
+// Key implementation details that informed the spike decision
+```
+
+### 6. Recommended Follow-up Stories
+
+Based on spike findings, recommend creation of:
+
+| Title | Purpose | Effort | Labels |
+| ------- | --------- | -------- | -------- |
+| `FR-{ID}`: {Story Title} | {Implement learning from Experiment 1} | 13 | `domain:{domain}`, `type:feature` |
+| `FR-{ID}`: {Story Title} | {Implement learning from Experiment 2} | 8 | `domain:{domain}`, `type:feature` |
+
+**Next Steps If Spike Results**:
+
+- {Positive outcome}: Proceed with FR-{ID}
+- {Negative outcome}: Investigate alternative approach
+- {Inconclusive}: {Recommendation for follow-up research}

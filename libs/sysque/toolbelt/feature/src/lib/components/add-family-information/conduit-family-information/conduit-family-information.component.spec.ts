@@ -11,7 +11,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
@@ -180,7 +180,8 @@ describe('ConduitFamilyInformationComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
           { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

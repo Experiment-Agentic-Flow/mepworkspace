@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadDocumentsComponent } from './upload-documents.component';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { DxDropDownButtonModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
@@ -29,7 +29,9 @@ describe('UploadDocumentsComponent', () => {
         CommonModule,
         DxDropDownButtonModule
       ],
-      providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock }],
+      providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UploadDocumentsComponent);

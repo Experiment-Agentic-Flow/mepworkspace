@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -21,6 +21,7 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     lineItemType: AnnotationGroupType;
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
+  readonly isAssemblyReplaced: Signal<boolean>;
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -28,6 +29,7 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
   ) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
+    this.isAssemblyReplaced = this.estimateTakeoffFacade.isAssemblyReplaced;
   }
 
   getSelectedItems(): EstimateLineItem[] {

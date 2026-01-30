@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectApplicationsComponent } from './connect-applications.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
 import { of } from 'rxjs';
@@ -26,7 +26,9 @@ describe('ConnectApplicationsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConnectApplicationsComponent, MepSpinnerStubDirective],
-      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }],
+      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

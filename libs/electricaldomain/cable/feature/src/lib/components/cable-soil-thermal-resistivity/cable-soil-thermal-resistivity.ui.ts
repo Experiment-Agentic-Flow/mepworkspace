@@ -1,13 +1,15 @@
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
-import { FormsModule, NgModel } from '@angular/forms';
-import { MatSelectChange, MatSelectModule } from '@angular/material/select';
-import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { InGroundProperties, InGroundPropertiesOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
+import { FormsModule, NgModel } from '@angular/forms';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
 
 @Component({
     selector: 'mep-cable-soil-thermal-resistivity-ui',
@@ -20,23 +22,22 @@ export class CableSoilThermalResistivityUi implements OnInit {
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCs$: Observable<number | undefined>;
-  isInputEnabledSignal: Signal<boolean>;
+  isInputEnabledSignal: Signal<boolean>; 
+
+  overrideCs: number | null = null;
 
   private isSoilThermalResistivityValid: boolean;
   private isOverrideCsValid: boolean;
 
   constructor(private cableFacade: CableFacade) {
-    this.inGroudProperties$ = cableFacade.inGroudProperties$.pipe(
-      map(inGroudProperties => {
-        // Return a copy to avoid mutating the state directly
-        return { ...inGroudProperties };
-      })
-    );
+    this.inGroudProperties$ = cableFacade.inGroudProperties$;
     this.inGroudPropertiesOptions$ = cableFacade.fetchedInGroundPropertiesOptions$;
     this.calculatedCs$ = cableFacade.fetchedCalculatedCs$;
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+
+    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }
 
   static validationGroup = 'SoilThermalResistivity';

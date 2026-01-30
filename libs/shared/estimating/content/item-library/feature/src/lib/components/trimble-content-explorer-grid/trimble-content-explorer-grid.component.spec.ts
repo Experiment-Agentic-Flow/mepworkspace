@@ -1,4 +1,4 @@
-import { signal, ViewContainerRef } from '@angular/core';
+import { signal, ViewContainerRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -132,6 +132,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: Renderer2, useValue: renderer2 },
+        provideZoneChangeDetection()
       ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {

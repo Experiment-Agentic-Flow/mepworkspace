@@ -7,16 +7,16 @@
         </mat-toolbar>
       </div>
       <div class="common-contentarea">
-        <mat-sidenav-container class="common-side-nav-container">
+        <mat-sidenav-container class="common-side-nav-container" autosize="true">
           <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
             <mat-nav-list>
-              <mat-list-item id="supplyConnectionAndVoltageTab" 
+              <mat-list-item id="supplyConnectionAndVoltageTab"
                 routerLink="connectionvoltage"
                 queryParamsHandling="merge"
                 class="common-nav-list-item"
                 [routerLinkActive]="['is-active']"
                 >
-                <span 
+                <span
                   [ngClass]="{ 'error':  hasConnectionAndVoltageValidationErrorsSignal() }">
                   {{t('supply.navigation.connectionAndVoltage')}}
                 </span>
@@ -27,13 +27,13 @@
                 class="common-nav-list-item"
                 [routerLinkActive]="['is-active']"
                 >
-                <span 
+                <span
                   [ngClass]="{ 'error':  hasFaultConditionsValidationErrorsSignal() }">
                   {{t('supply.navigation.faultConditions')}}
                 </span>
               </mat-list-item>
-              <mat-list-item id="supplyProtectionTab" 
-                *uiconfig="'supply.navigation.protection'" 
+              <mat-list-item id="supplyProtectionTab"
+                *uiconfig="'supply.navigation.protection'"
                 routerLink="protection"
                 queryParamsHandling="merge"
                 class="common-nav-list-item"
@@ -43,7 +43,7 @@
               </mat-list-item>
             </mat-nav-list>
           </mat-sidenav>
-        
+
           <mat-sidenav-content opened="true" class="common-side-nav-content">
             <router-outlet></router-outlet>
           </mat-sidenav-content>
@@ -52,7 +52,7 @@
       <div class="common-footer">
         <div class="common-apply-button-container">
           <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
-            (click)="saveSupply(projectId,supplyId, supply)" 
+            (click)="saveSupply(projectId,supplyId, supply)"
             [disabled]="!isApplyEnabledSignal()"
             (mouseenter)="onMouseOverApply()"
             (mouseleave)="onMouseOutApply()">
@@ -63,7 +63,7 @@
               </span>
             }@else{
               <span>{{t('supply.window.applyBtn')}}</span>
-            } 
+            }
           </button>
         </div>
       </div>

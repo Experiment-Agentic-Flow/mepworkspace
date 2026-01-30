@@ -38,9 +38,19 @@
     "deleteQuote": "Delete Quote",
     "deleteQuoteDisabled": "A Quote must be selected to delete it",
     "quoteGridTotal": "Total",
-    "quoteSaveFailureToast": "Failed to save data, please try again"
+    "quoteSaveFailureToast": "Failed to save data, please try again",
+    "allocateCost": "Allocate Cost",
+    "allocateCostTooltip": "Allocate quotes to work breakdowns"
   },
   "costAllocationGrid": {
+    "tabs": {
+      "area": "Area",
+      "phase": "Phase",
+      "system": "System",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Work Breakdown"
+    },
     "columns": {
       "description": "Description",
       "costCategory": "Cost Category",
@@ -68,6 +78,10 @@
       "generalExpenses": "General Expenses",
       "subContractors": "Sub-contractors",
       "quotes": "Quotes"
+    },
+    "wbsCostAllocation": {
+      "noCostSelectedPlaceholderTitle": "No Cost Selected",
+      "noCostSelectedPlaceholderMessage": "Select one or more rows to allocate costs to work breakdowns."
     }
   }
 }

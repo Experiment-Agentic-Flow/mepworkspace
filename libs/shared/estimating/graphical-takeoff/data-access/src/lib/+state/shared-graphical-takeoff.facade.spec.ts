@@ -16,12 +16,12 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
-  GraphicalTakeoffSettings,
+  UserCompanySettings,
   verticalLength,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -48,10 +48,10 @@ import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
+import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { AutoBranchingRoutesInfo } from '../framework/auto-branching/auto-branching.manager';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
@@ -60,7 +60,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stateService: StateService;
 
   beforeEach(() => {
@@ -107,15 +107,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
       getFlagStatus: () => signal(false),
     });
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       canvasSettings$: of({} as CanvasSettings),
       canvasSettings: signal({} as CanvasSettings),
 
-      graphicalTakeoffSettings$: of({} as GraphicalTakeoffSettings),
-      graphicalTakeoffSettings: signal({} as GraphicalTakeoffSettings),
+      userCompanySettings$: of({} as UserCompanySettings),
+      userCompanySettings: signal({} as UserCompanySettings),
     });
 
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
@@ -124,7 +124,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -165,7 +165,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('adderOrElevationValue', () => {
     it('should return the current adder or elevation value', () => {
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
         .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
       jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(10));
 
@@ -176,7 +176,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     it('should return the adder value from settings if current adder or elevation value is not defined and adder is enabled', () => {
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
         .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
       jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(null));
 
@@ -187,7 +187,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     it('should return 0 if current adder value is 0, even if adder default is available', () => {
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
         .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
       jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(0));
 
@@ -198,7 +198,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     it('should return 0 if current adder or elevation value is not defined and elevation is enabled', () => {
       jest
-        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
         .mockImplementation(signal({ verticalLength: verticalLength.elevation, adderValue: 5 } as CanvasSettings));
       jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(null));
 
@@ -217,7 +217,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       it(`should return ${expectedValue} if vertical length is ${verticalLengthEnabled} and vertical length is ${verticalLength}`, () => {
         fakeSelector(SharedGraphicalTakeoffSelectors.getVerticalLengthEnabled, of(verticalLengthEnabled));
         jest
-          .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
           .mockImplementation(signal({ verticalLength } as CanvasSettings));
 
         const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -236,7 +236,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       it(`should return ${expectedValue} if vertical length is ${verticalLengthEnabled} and vertical length is ${verticalLength}`, () => {
         fakeSelector(SharedGraphicalTakeoffSelectors.getVerticalLengthEnabled, of(verticalLengthEnabled));
         jest
-          .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings')
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
           .mockImplementation(signal({ verticalLength } as CanvasSettings));
 
         const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1337,6 +1337,45 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.setCanvasTool).toHaveBeenCalledWith(
         {
           name: AnnotationGroupType.autoCountTakeoff,
+          addToGroupId: 'groupId',
+        },
+        false
+      );
+    });
+
+    it('should activate add to run tool for pathway', async () => {
+      fakeSelector(
+        SharedGraphicalTakeoffSelectors.getTakeoffInProgress,
+        of({
+          isLinkToEstimatingStep: false,
+        } as TakeoffInProgress)
+      );
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups$', 'get').mockReturnValue(
+        of([
+          {
+            id: 'groupId',
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.pathway,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(AnnotationObjectInfo, 'supportAddToRun').mockReturnValue(true);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'setCanvasTool').mockImplementation();
+      await subject.activateAddToRunTool();
+
+      expect(subject.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.pathway,
           addToGroupId: 'groupId',
         },
         false

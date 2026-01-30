@@ -4,9 +4,43 @@
   height: 100%;
 }
 
-mep-cost-allocation-grid
-{
+mep-cost-allocation-grid {
   display: flex;
   height: 100%;
   padding: $spacing-03;
+}
+
+.bottom-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  mep-cost-allocation-wbs-tabs {
+    flex: 1;
+    padding: $spacing-03;
+  }
+
+  .nodatatext-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 440px;
+    min-height: 133px;
+    background-color: $col_neutral_gray_light;
+    border-radius: 25px;
+    padding: $spacing-04;
+    margin: auto;
+
+    .wbs-cost-allocation-title {
+      font-size: $font-size-18;
+      font-weight: $font-weight-semi-bold;
+    }
+
+    .wbs-cost-allocation-description {
+      text-align: center;
+      margin: $spacing-02;
+      line-height: 21px;
+    }
+  }
 }

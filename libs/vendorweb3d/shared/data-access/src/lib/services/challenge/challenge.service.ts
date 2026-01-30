@@ -7,7 +7,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 export class ChallengeService {
   readonly maxRetryAttempts = 3;
     
-  constructor(@Inject(CONTENT_BASE_URI) private baseUri: string) {}
+  constructor(@Inject(CONTENT_BASE_URI) private readonly baseUri: string) {}
 
   getChallengeUrl(): string {
     return this.baseUri + '/challenge';

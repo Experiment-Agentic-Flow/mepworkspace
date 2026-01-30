@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MyQuotesAndOrdersComponent } from './my-quotes-and-orders.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -30,6 +31,7 @@ describe('MyQuotesAndOrdersComponent', () => {
       declarations: [MyQuotesAndOrdersComponent, MockComponent(OrderListGridComponent)],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

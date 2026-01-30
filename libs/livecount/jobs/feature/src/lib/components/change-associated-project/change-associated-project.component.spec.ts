@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -55,6 +56,7 @@ describe('ChangeAssociatedProjectComponent', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

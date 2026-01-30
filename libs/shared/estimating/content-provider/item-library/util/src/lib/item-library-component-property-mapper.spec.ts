@@ -40,6 +40,7 @@ describe('ItemLibraryComponentPropertyMapper', () => {
           unitPrice: 50,
           itemType: 'item-type',
           upc: '12345',
+          tsi: '67890',
         },
       };
       const result = subject.mapLibraryItemToComponent(item, item.itemProps.laborHours);
@@ -62,6 +63,7 @@ describe('ItemLibraryComponentPropertyMapper', () => {
         },
         size: item.itemProps.size,
         upc: item.itemProps.upc,
+        tsi: item.itemProps.tsi,
         color: undefined,
         finish: undefined,
         installationType: undefined,
