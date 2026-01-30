@@ -34,14 +34,13 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { Message, MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { environment } from '../environments/environment';
 import LocalStore from 'devextreme/data/local_store';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
-import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { Message, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 
 const featureMenuItems: any = [
   {
@@ -199,8 +198,6 @@ describe('AppComponent', () => {
       logout() {},
     };
 
-    const multiWindowService = MockService(MultiWindowService);
-
     routes = [
       { path: 'libraries', component: AppComponent },
       { path: 'estimates', component: AppComponent },
@@ -247,7 +244,6 @@ describe('AppComponent', () => {
         { provide: LocalStore, useFactory: () => mockLocalStorage },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        { provide: MultiWindowService, useValue: multiWindowService },
         { provide: MultiWindowManager, useValue: multiWindowManagerStub },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
         { provide: CompanySetupFacade, useFactory: () => companySetupFacadeStub },
@@ -669,17 +665,6 @@ describe('AppComponent', () => {
         expect(component.featureMenuItems[1].featureName).toBe("Estimates");
       });
     });
-  });
-
-  it('should call beforeUnloadHandler and unloadHandler', () => {
-    let multiWindowService = TestBed.inject(MultiWindowService);
-    let clearSpy = spyOn(multiWindowService, 'clear');
-
-    component.beforeUnloadHandler(undefined);
-    expect(clearSpy).toHaveBeenCalled();
-
-    component.unloadHandler(undefined);
-    expect(clearSpy).toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {

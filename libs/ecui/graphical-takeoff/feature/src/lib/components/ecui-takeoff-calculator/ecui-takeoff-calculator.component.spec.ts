@@ -23,10 +23,9 @@ import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, S
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Message } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
-import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowManager, Message } from '@hcworkspace/ecui/utils-common';
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
