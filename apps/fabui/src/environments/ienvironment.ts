@@ -12,4 +12,5 @@ export interface IEnvironment {
   connectURI: string;
   connectLicensesURI: string;
   corsaURI: string;
+  newRelicScriptPath: string;
 }
