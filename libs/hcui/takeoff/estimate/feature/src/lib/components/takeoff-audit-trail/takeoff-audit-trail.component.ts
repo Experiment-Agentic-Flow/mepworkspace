@@ -141,6 +141,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isReplaceTakeoffPanelOpen = true;
   }
 
+  onReplaceItemPanelClosed() {
+    this.isReplaceTakeoffPanelOpen = false;
+    this.itemToReplace = null;
+  }
+
   onAuditTrailGridReplaceAssemblyClicked(assembly: EstimateLineItem) {
     this.assemblyToReplace = cloneDeep(assembly);
     this.isReplaceAssemblyDialogOpen = true;
@@ -188,5 +193,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onWbsUpdateSuccess() {
     this.reloadAuditTrail();
     this.takeoffFacade.resetIsUpdatedWbsSuccessfully();
+  }
+
+  onReplacementSuccess() {
+    // Reload the grid to fetch the updated item data
+    this.reloadAuditTrail();
+    // Clear the itemToReplace reference to prevent stale data
+    this.itemToReplace = null;
+    this.assemblyToReplace = null;
+    // Clear grid selection to force fresh data on next replace
+    this.auditTrailGrid.clearRowSelection();
   }
 }
