@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, effect, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -61,7 +61,6 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private contentService = inject(TakeoffContentService);
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
-  private readonly selectedReplacementAssemblySignal = signal<EstimateLineItem | null>(null);
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
   contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -74,18 +73,42 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   isReplaceAllEnabled = false;
   estimateId = '';
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
-  selectedReplacementAssembly: EstimateLineItem;
+
+  readonly selectedReplacementAssembly = toSignal(
+    this.estimateTakeoffFacade.selectedLineItem$,
+    { initialValue: null }
+  );
+
+  private readonly lastKnownMismatchState = signal<boolean>(false);
 
   readonly isTakeoffTypeMismatch = computed(() => {
-    const replacement = this.selectedReplacementAssemblySignal();
-    if (!replacement || !this.assemblyToReplace) return false;
-    return replacement.assemblyType !== this.assemblyToReplace.assemblyType;
+    const replacement = this.selectedReplacementAssembly();
+    const original = this.assemblyToReplace;
+
+    if (!replacement || !original) return this.lastKnownMismatchState();
+
+    return replacement.assemblyType !== original.assemblyType;
   });
 
+  readonly warningIconPath = computed(() =>
+    this.isTakeoffTypeMismatch()
+      ? 'assets/shared/images/warning_outline_red.svg'
+      : 'assets/shared/images/warning_outline_black.svg'
+  );
+
   readonly canReplaceAssembly = computed(() => {
-    const replacement = this.selectedReplacementAssemblySignal();
-    return replacement !== null && !this.isTakeoffTypeMismatch();
+    return this.selectedReplacementAssembly() !== null && !this.isTakeoffTypeMismatch();
   });
+
+  constructor() {
+    effect(() => {
+      const replacement = this.selectedReplacementAssembly();
+      if (replacement && this.assemblyToReplace) {
+        const isMismatch = replacement.assemblyType !== this.assemblyToReplace.assemblyType;
+        this.lastKnownMismatchState.set(isMismatch);
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
@@ -106,18 +129,12 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
       .subscribe((selectedEstimateId) => {
         this.estimateId = selectedEstimateId;
 
-      this.numberOfAssemblies$ = this.estimateLineItemService
-        .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
-        .pipe(
-          map((numberOfAssemblies) => numberOfAssemblies - 1),
-          filter((numberOfAssemblies) => numberOfAssemblies > 0)
-        );
-    });
-
-    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe((selectedLineItem) => {
-      this.selectedReplacementAssembly = selectedLineItem;
-      this.selectedReplacementAssemblySignal.set(selectedLineItem);
+        this.numberOfAssemblies$ = this.estimateLineItemService
+          .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+          .pipe(
+            map((numberOfAssemblies) => numberOfAssemblies - 1),
+            filter((numberOfAssemblies) => numberOfAssemblies > 0)
+          );
       });
   }
 
@@ -128,14 +145,15 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   }
 
   onReplaceAssembly(): void {
-    if (!this.selectedReplacementAssembly || !this.assemblyToReplace) {
+    const replacement = this.selectedReplacementAssembly();
+    if (!replacement || !this.assemblyToReplace) {
       return;
     }
 
     this.estimateTakeoffFacade.replaceAssembly(
       this.estimateId,
       this.assemblyToReplace,
-      this.selectedReplacementAssembly,
+      replacement,
       this.isReplaceAllEnabled
     );
     this.onClose();
