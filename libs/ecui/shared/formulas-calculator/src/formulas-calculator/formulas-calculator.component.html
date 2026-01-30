@@ -1,4 +1,4 @@
-<div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
+<div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
 	@if (variablesList && !(isLoading || noCalculatorFormulaLoaded)) {
 		@if (formulaName) {
 			<div class="row">
@@ -11,9 +11,9 @@
 		<div
 			id="variableField"
 			class="col"
-			[style.overflow]="heightOfVariablesList() == 'auto' ? 'hidden' : 'auto'"
+			[style.overflow]="'auto'"
 			style="align-items: flex-start;"
-			[style.height]="heightOfVariablesList()"
+			[style.height]="'auto'"
 		>
 			@for (item of variablesList; track item.id; let ix = $index) {
 				<div style="padding-top: 10px; height: auto">
@@ -88,7 +88,7 @@
 			}
 		</div>
 
-		<div id="addSubtract" class="col" style="padding-top: 15px">
+		<div class="col" style="padding-top: 15px">
 			<div class="col">
 				<div class="col-12">
 					<div class="row" id="qtyResult">
@@ -115,7 +115,7 @@
 				</div>
 			</div>
 
-			@if (takeoffCalculatorState.errorMessage().trim()) {
+			@if (formulaCalculatorState.errorMessage()) {
 				<div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
 					<div class="col">
 						<div class="mb-0">
@@ -126,7 +126,7 @@
 								class="form-control text-area-error"
 								id="errorFieldControlTextarea"
 								rows="3"
-								[value]="takeoffCalculatorState.errorMessage()"
+								[value]="formulaCalculatorState.errorMessage()"
 								readonly
 							></textarea>
 						</div>
@@ -134,7 +134,7 @@
 				</div>
 			}
 
-			@if (takeoffCalculatorState.warningMessage().trim()) {
+			@if (formulaCalculatorState.warningMessage()) {
 				<div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
 					<div class="col">
 						<div class="mb-0">
@@ -145,7 +145,7 @@
 								class="form-control text-area-warning"
 								id="warningMessageTextarea"
 								rows="3"
-								[value]="takeoffCalculatorState.warningMessage()"
+								[value]="formulaCalculatorState.warningMessage()"
 								readonly
 							></textarea>
 						</div>

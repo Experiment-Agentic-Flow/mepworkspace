@@ -1,10 +1,9 @@
-import {  AfterViewChecked,  Component,  Input,  OnDestroy,  effect,  inject,  signal,} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { AfterViewChecked,  ChangeDetectionStrategy,  Component,  Input,  OnDestroy,  effect,  inject,} from '@angular/core';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SuggestionSelection, TextInputLogic, TextInputLogicMode, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { FormulasCalculatorState, FormulasCalculatorStatus } from './formulas-calculator-state';
@@ -12,43 +11,13 @@ import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
 @Component({
   selector: 'twineworkspace-formulas-calculator',
-  imports: [CommonModule, TranslocoModule, UiCommonModule],
+  imports: [TranslocoModule, TextInputComponent, AutoCompleteComponent],
   providers: [FormulasCalculatorState],
   templateUrl: './formulas-calculator.component.html',
   styleUrl: './formulas-calculator.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy {
-  // Kept for drop-in template compatibility with the old takeoff calculator usage.
-  @Input() showAddSubButtons = false;
-  @Input() showPassControls = false;
-
-  private _containerHeight = 0;
-  private _heightWithoutVariables = 0;
-  private _titleHeight = 0;
-
-  @Input() set containerHeight(value: number) {
-    this._containerHeight = value ?? 0;
-    this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
-  }
-  get containerHeight(): number {
-    return this._containerHeight;
-  }
-
-  @Input() set heightWithoutVariables(value: number) {
-    this._heightWithoutVariables = value ?? 0;
-    this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
-  }
-  get heightWithoutVariables(): number {
-    return this._heightWithoutVariables;
-  }
-
-  @Input() set titleHeight(value: number) {
-    this._titleHeight = value ?? 0;
-    this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
-  }
-  get titleHeight(): number {
-    return this._titleHeight;
-  }
 
   private readonly translationLanguageChanged: TranslationLanguageChanged;
   private readonly focusHelper = new FocusHelper();
@@ -67,11 +36,8 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   private values: VariableValue[] = [];
   private unitByCodeRepository: RepositoryByKey<UnitWithCode> = new RepositoryByKey<UnitWithCode>('code');
 
-  public readonly heightOfVariablesList = signal('300px');
-  public readonly takeoffCalculatorState = inject(FormulasCalculatorState);
+  public readonly formulaCalculatorState = inject(FormulasCalculatorState);
 
-  public isActiveState = false;
-  public focusFirstVariable = true;
   public missingUnitPlaceholderText = ' ';
 
   constructor(private readonly translation: TranslocoService) {
@@ -79,22 +45,14 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
     this.languageChanged();
 
     effect(() => {
-      const status = this.takeoffCalculatorState.status();
+      const status = this.formulaCalculatorState.status();
       // Track formulaResult as a reactive dependency.
-      this.takeoffCalculatorState.formulaResult();
+      this.formulaCalculatorState.formulaResult();
 
       if (status === FormulasCalculatorStatus.None) {
         this.setResultValue();
       }
     });
-  }
-
-  @Input('isActive') set isActive(newActiveState: boolean) {
-    if (!newActiveState && this.variablesList?.length) {
-      this.focusFirstVariable = true;
-    }
-
-    this.isActiveState = newActiveState;
   }
 
   @Input('unitByCodeRepository') set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
@@ -127,36 +85,12 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
     this.statusTextCalculating = this.translation.translate('takeoffCalculator.calculating');
   }
 
-  get componentHeight(): string {
-    if (!this.heightWithoutVariables) {
-      return 'auto';
-    }
-
-    let height = '800px';
-    if (this.containerHeight) {
-      height = this.containerHeight - this.titleHeight + 'px';
-    }
-    return height;
-  }
-
-  private calcHeightOfVariablesList(): string {
-    if (!this.heightWithoutVariables) {
-      return 'auto';
-    }
-
-    let height = '300px';
-    if (this.containerHeight) {
-      height = Math.max(100, this.containerHeight - this.titleHeight - this.heightWithoutVariables) + 'px';
-    }
-    return height;
-  }
-
   get isLoading(): boolean {
-    return this.takeoffCalculatorState.status() === FormulasCalculatorStatus.Loading;
+    return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading;
   }
 
   get isCalculating(): boolean {
-    return this.takeoffCalculatorState.status() === FormulasCalculatorStatus.Calculating;
+    return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Calculating;
   }
 
   get noCalculatorFormulaLoaded(): boolean {
@@ -173,19 +107,17 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
     this.formula = formula;
     this.formulaName = formula?.name ?? '';
 
-    this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
-
     if (!formula) {
       this.variablesList = [];
       this.values = [];
       this.calculationResultLogic.value = '';
       this.resultUnit = '';
-      this.takeoffCalculatorState.clear();
+      this.formulaCalculatorState.clear();
       return;
     }
 
-    this.takeoffCalculatorState.prepareForLoad();
-    this.takeoffCalculatorState.formulaLoaded(formula);
+    this.formulaCalculatorState.prepareForLoad();
+    this.formulaCalculatorState.formulaLoaded(formula);
 
     this.values = (formula.variables ?? []).map((v) => Variable.toVariableValue(v));
     this.setVariablesList(formula.variables ?? []);
@@ -203,7 +135,7 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   }
 
   private setResultValue(): void {
-    const result = this.takeoffCalculatorState.formulaResult();
+    const result = this.formulaCalculatorState.formulaResult();
 
     const value = result?.value ?? 0;
     this.resultUnit = result?.unit ?? '';
@@ -310,16 +242,16 @@ export class FormulasCalculatorComponent implements AfterViewChecked, OnDestroy 
   private calculate(): void {
     if (!this.formula) return;
 
-    this.takeoffCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
-    this.takeoffCalculatorState.clearErrorMessage();
+    this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
+    this.formulaCalculatorState.clearErrorMessage();
 
-    this.takeoffCalculatorState.calculateQuantityResultSingle(
+    this.formulaCalculatorState.calculateQuantityResultSingle(
       this.formula,
       this.values,
       (unit: string) => this.unitByCodeRepository.getByKey(unit) as UnitWithCode
     );
 
-    if (this.takeoffCalculatorState.status() === FormulasCalculatorStatus.None) {
+    if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.None) {
       this.setResultValue();
     }
   }

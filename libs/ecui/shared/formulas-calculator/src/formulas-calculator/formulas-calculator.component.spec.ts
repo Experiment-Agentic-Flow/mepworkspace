@@ -77,11 +77,11 @@ describe('FormulasCalculatorComponent', () => {
   });
 
   it('resultPlaceholder varies by status', () => {
-    component.takeoffCalculatorState.setStatus('calculating' as any);
+    component.formulaCalculatorState.setStatus('calculating' as any);
     expect(component.resultPlaceholder).toContain('takeoffCalculator.calculating');
-    component.takeoffCalculatorState.setStatus('loading' as any);
+    component.formulaCalculatorState.setStatus('loading' as any);
     expect(component.resultPlaceholder).toContain('takeoffCalculator.loading');
-    component.takeoffCalculatorState.setStatus('none' as any);
+    component.formulaCalculatorState.setStatus('none' as any);
     expect(component.resultPlaceholder).toBe('');
   });
 
@@ -128,9 +128,9 @@ describe('FormulasCalculatorComponent', () => {
 
     expect(evaluateSpy).toHaveBeenCalled();
     expect(component.calculationResultLogic.floatingPointValue).toBe(456);
-    expect(component.takeoffCalculatorState.errorMessage()).toContain('E1');
-    expect(component.takeoffCalculatorState.errorMessage()).toContain('UE1');
-    expect(component.takeoffCalculatorState.warningMessage()).toContain('UW1');
+    expect(component.formulaCalculatorState.errorMessage()).toContain('E1');
+    expect(component.formulaCalculatorState.errorMessage()).toContain('UE1');
+    expect(component.formulaCalculatorState.warningMessage()).toContain('UW1');
   });
 
   it('onEnteringVariableValue blanks result', () => {
@@ -236,25 +236,8 @@ describe('FormulasCalculatorComponent', () => {
     expect((component as any).unitByCodeRepository).toBe(repo);
   });
 
-  it('isActive setter flips state and resets focusFirstVariable on deactivate', () => {
-    const v1 = new Variable('v1', 'A', 'EA');
-    v1.initialValue = 1;
-    const f = new Formula();
-    f.id = 'f1';
-    f.name = 'Test';
-    f.unit = 'EA';
-    f.variables = [v1];
-    f.formulaDefinition = '';
-    component.setFormula(f);
-
-    component.focusFirstVariable = false;
-    (component as any).isActive = false;
-    expect(component.isActiveState).toBe(false);
-    expect(component.focusFirstVariable).toBe(true);
-  });
-
   it('handles NaN result values by coercing to 0', () => {
-    component.takeoffCalculatorState.setFormulaResult({ id: 'f', name: 'n', value: Number.NaN, unit: 'EA' } as any);
+    component.formulaCalculatorState.setFormulaResult({ id: 'f', name: 'n', value: Number.NaN, unit: 'EA' } as any);
     expect(component.calculationResultLogic.floatingPointValue).toBe(0);
   });
 
@@ -323,6 +306,6 @@ describe('FormulasCalculatorComponent', () => {
     f.formulaDefinition = 'A';
 
     cmp.setFormula(f);
-    expect(cmp.takeoffCalculatorState.errorMessage()).toContain('errorMessageForServiceFailures.errorFormulaService');
+    expect(cmp.formulaCalculatorState.errorMessage()).toContain('errorMessageForServiceFailures.errorFormulaService');
   });
 });

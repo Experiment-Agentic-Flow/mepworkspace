@@ -23,11 +23,7 @@ export enum FormulasCalculatorStatus {
 
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
-  formulaUnit: string;
   status: FormulasCalculatorStatus;
-
-  errorArgs: string[] | undefined;
-  formulaNotFound: boolean;
 
   primaryErrorMessage: string;
   primaryWarningMessage: string;
@@ -35,10 +31,7 @@ type FormulasCalculatorInternalState = {
 
 const initialState: FormulasCalculatorInternalState = {
   formulaResult: new FormulaResult(),
-  formulaUnit: '',
   status: FormulasCalculatorStatus.None,
-  errorArgs: undefined,
-  formulaNotFound: false,
   primaryErrorMessage: '',
   primaryWarningMessage: '',
 };
@@ -55,7 +48,7 @@ function getErrorMessageFromHttpErrorResponse(translation: TranslocoService, err
 
 export const FormulasCalculatorState = signalStore(
   withState(initialState),
-  withComputed(({ formulaNotFound, errorArgs, primaryWarningMessage, primaryErrorMessage }) => {
+  withComputed(({ primaryWarningMessage, primaryErrorMessage }) => {
     const translation = inject(TranslocoService);
     const messageSeparator = '\r\n\r\n';
 
@@ -66,18 +59,12 @@ export const FormulasCalculatorState = signalStore(
     return {
       warningMessage: computed(() => {
         let warningMessage = '';
-
-        if (formulaNotFound()) {
-          const message = translate('memberItemDeleted');
-          warningMessage = appendToMessage(warningMessage, message.replace('[[0]]', errorArgs()?.join(', ') ?? ''));
-        }
-
         const warning = primaryWarningMessage();
         if (warning) {
           warningMessage = appendToMessage(warningMessage, warning);
         }
 
-        return warningMessage;
+        return warningMessage.trim();
       }),
       errorMessage: computed(() => primaryErrorMessage() ?? ''),
     };
@@ -109,10 +96,7 @@ export const FormulasCalculatorState = signalStore(
       },
       prepareForLoad(): void {
         patchState(store, {
-          formulaUnit: '',
           status: FormulasCalculatorStatus.None,
-          formulaNotFound: false,
-          errorArgs: undefined,
           primaryErrorMessage: '',
           primaryWarningMessage: '',
         });
@@ -120,7 +104,6 @@ export const FormulasCalculatorState = signalStore(
       formulaLoaded(formula: Formula): void {
         try {
           patchState(store, {
-            formulaUnit: formula.unit,
             formulaResult: new FormulaResult(formula.id, formula.name, 0, formula.unit),
             status: FormulasCalculatorStatus.None,
             primaryErrorMessage: '',
@@ -135,15 +118,6 @@ export const FormulasCalculatorState = signalStore(
       },
       setFormulaResult(formulaResult: FormulaResult): void {
         patchState(store, { formulaResult });
-      },
-      setErrorArgs(errorArgs: string[] | undefined): void {
-        patchState(store, { errorArgs });
-      },
-      setFormulaNotFound(formulaNotFound: boolean): void {
-        patchState(store, { formulaNotFound });
-      },
-      setErrorMessage(text: string): void {
-        patchState(store, { primaryErrorMessage: text ?? '' });
       },
       clearErrorMessage(): void {
         patchState(store, { primaryErrorMessage: '' });
