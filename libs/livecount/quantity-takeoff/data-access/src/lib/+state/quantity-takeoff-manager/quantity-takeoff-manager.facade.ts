@@ -83,10 +83,6 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffItemDeleted());
   }
 
-  deleteQuantityTakeoffItem(id: string, parentToUpdate?: ConnectFileItem) {
-    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ id, parentToUpdate }));
-  }
-
   setCurrentGridState(gridState: any) {
     this.store.dispatch(quantityTakeoffManagerAction.setCurrentGridState({ gridState }));
   }
@@ -139,8 +135,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate }));
   }
 
-  deleteManualTakeoff(id: string, parentToUpdate?: ConnectFileItem) {
-    this.store.dispatch(quantityTakeoffManagerAction.deleteManualTakeoff({ id, parentToUpdate }));
+  deleteTakeoffEntry(itemToDelete: ConnectFileItem, parentToUpdate?: ConnectFileItem) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate }));
   }
 
   updateTakeoffEntry(
