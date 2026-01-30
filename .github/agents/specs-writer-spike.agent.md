@@ -16,6 +16,23 @@ Create a Spike research file SPEC-{JIRA_KEY}-Spike.md focusing on objective, tim
 
 **IMPORTANT**: If the Technical Context (produced by tech-researcher-spike) includes Backend Service Dependencies, include them in the Spike Spec under the experiment setup. This ensures engineers can properly configure authentication, test endpoints, and validate data models during the spike timebox.
 
+## Core Workflow
+
+1. **Input Validation**: Verify Requirement Brief and Technical Context are available
+2. **Experiment Planning**: Extract timebox, success criteria, and experiment steps from Technical Context
+3. **Template Application**: Apply Spike Spec structure
+4. **REQUIRED: Create Spike Spec File**:
+   - **Tool**: MUST use `create_file` tool
+   - **Filename**: `SPEC-{JIRA_KEY}-Spike.md`
+   - **Location**: Repository root (absolute path: `/workspace/SPEC-{JIRA_KEY}-Spike.md`)
+   - **Content**: Complete Spike Spec with all sections
+5. **REQUIRED: Validate File Creation**:
+   - Verify file exists at expected path
+   - Check file size > 0 bytes
+   - Confirm filename matches `SPEC-{JIRA_KEY}-Spike.md` pattern
+   - On failure: STOP, report error, block Git Operator
+   - On success: Output validation summary
+
 ## Spike Spec Structure
 
 The Spike Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}-Spike.md`.
@@ -45,8 +62,9 @@ The Spike Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}
 
 ## Output Format
 
-- Markdown Spike Spec file (`SPEC-{JIRA_KEY}-Spike.md`)
-- Validation summary (quality score, missing sections if any)
+- Markdown Spike Spec file (`SPEC-{JIRA_KEY}-Spike.md`) created using create_file tool
+- File location: `/workspace/SPEC-{JIRA_KEY}-Spike.md`
+- Validation summary (quality score, missing sections if any, file creation confirmation)
 
 **Quality Gates**:
 
@@ -54,4 +72,5 @@ The Spike Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}
 - Success/failure criteria present and measurable
 - Experiment plan clear with time allocations
 - Backend setup documented (if applicable)
+- File creation must succeed with validation confirmation
 
