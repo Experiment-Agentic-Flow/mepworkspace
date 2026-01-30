@@ -4,13 +4,17 @@ description: Synthesize requirements and technical context into a formal Spec fi
 tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
 infer: true
 handoffs:
-  - label: Commit Changes
-    agent: Git Operator
-    prompt: Commit the Spec file and create a feature branch.
-    send: false
   - label: Review Spec
     agent: Angular Reviewer
-    prompt: Review the generated Spec for quality and completeness.
+    prompt: "Review the generated Spec for quality and completeness."
+    send: false
+  - label: Commit Changes
+    agent: Git Operator
+    prompt: "Commit the Spec file and create a feature branch."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Spec file created successfully. Continue workflow with validation."
     send: false
 ---
 

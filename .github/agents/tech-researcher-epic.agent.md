@@ -6,7 +6,11 @@ infer: true
 handoffs:
   - label: Generate Epic Spec
     agent: Specs Writer (Epic)
-    prompt: Create a formal Epic Spec document from the requirement brief and technical context above.
+    prompt: "Create a formal Epic Spec document from the requirement brief and technical context above."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Technical Context (Epic) complete. Continue workflow with Epic Spec generation."
     send: false
 ---
 
@@ -36,7 +40,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - For Epic-level features, assess scope across multiple stories and identify common infrastructure/shared services needed.
 
 2.5. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
-   - **MANDATORY**: Make explicit decision using checklist below
+   - **REQUIRED**: Make explicit decision using checklist below
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
    - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
 

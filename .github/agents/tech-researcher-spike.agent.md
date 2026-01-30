@@ -6,7 +6,11 @@ infer: true
 handoffs:
   - label: Generate Spike Spec
     agent: Specs Writer (Spike)
-    prompt: Create a Spike Spec using the experiments plan and Technical Context above.
+    prompt: "Create a Spike Spec using the experiments plan and Technical Context above."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Technical Context (Spike) complete. Continue workflow with Spike Spec generation."
     send: false
 ---
 
@@ -23,7 +27,7 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 2. **Codebase Exploration**: Search for similar implementations and lightweight experiments using semantic search and `nx_mcp` tools.
 
 2.5. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
-   - **MANDATORY**: Make explicit decision using checklist below
+   - **REQUIRED**: Make explicit decision using checklist below
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
    - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
 
