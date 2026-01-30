@@ -76,28 +76,29 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     return margin;
   });
   
-  // Track viewer background color based on theme
-  // Updated dynamically via ngAfterViewInit by reading CSS variable
-  viewerBackgroundColor = signal<string>('#f9fafb');
-  
   // Track current theme for passing to tc-fab-viewer-3d
-  currentTheme = signal<'light' | 'dark'>('light');
+  // Note: backgroundColor is now auto-detected by fab-3d-viewer from document's data-theme
+  currentTheme: WritableSignal<'light' | 'dark'>;
 
   constructor() {
+    // Initialize theme signal based on current document theme
+    const theme = document.documentElement.getAttribute('data-theme');
+    const isDark = theme?.includes('dark') ?? false;
+    this.currentTheme = signal<'light' | 'dark'>(isDark ? 'dark' : 'light');
+    
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
   }
   
   /**
-   * Update viewer background color and dark mode settings based on current theme
-   * Reads the data-theme attribute from document.documentElement
+   * Update theme settings based on current document theme
+   * Note: backgroundColor is now auto-detected by fab-3d-viewer from document's data-theme
    */
   private updateBackgroundColorFromTheme(): void {
     const theme = document.documentElement.getAttribute('data-theme');
     const isDark = theme?.includes('dark') ?? false;
-    // Light mode: #f9fafb (Modus light gray), Dark mode: #171c1e (Modus dark background)
-    this.viewerBackgroundColor.set(isDark ? '#171c1e' : '#f9fafb');
-    // Update theme for tc-fab-viewer-3d
+    
+    // Update theme for tc-fab-viewer-3d toolbar theming
     this.currentTheme.set(isDark ? 'dark' : 'light');
     
     // Also update viewer instance dark mode settings if available
@@ -108,9 +109,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Ignore - viewer may not support dark mode settings
       }
     }
-    
-    // NOTE: DOM manipulation for toolbar/settings panel disabled - fab-3d-viewer now handles its own theming
-    // this.updateViewerPanelStyles(isDark);
   }
   
   /**
