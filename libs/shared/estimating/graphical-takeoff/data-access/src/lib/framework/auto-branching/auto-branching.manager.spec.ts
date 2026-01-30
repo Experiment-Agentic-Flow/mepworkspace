@@ -91,22 +91,43 @@ describe('AutoBranchingManager', () => {
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-1-circle-1',
                 left: -99.0313391007885,
                 top: 134.1610041491411,
+                connectionIds: [{ attach: 'start', lineId: 'pathway-1-line-1' }],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-1-line-1',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-1-circle-2',
                 left: -99.03133910078847,
                 top: 553.5133636084427,
+                connectionIds: [
+                  { attach: 'end', lineId: 'pathway-1-line-1' },
+                  { attach: 'start', lineId: 'pathway-1-line-2' },
+                ],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-1-line-2',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-1-circle-3',
                 left: 369.46375408586607,
                 top: 553.5133636084427,
+                connectionIds: [{ attach: 'end', lineId: 'pathway-1-line-2' }],
               },
             ],
           },
@@ -116,22 +137,43 @@ describe('AutoBranchingManager', () => {
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-2-circle-1',
                 left: 9.327775572801329,
                 top: 890.1125007276626,
+                connectionIds: [{ attach: 'start', lineId: 'pathway-2-line-1' }],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-2-line-1',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-2-circle-2',
                 left: -36.12676988174417,
                 top: 1376.4761370912988,
+                connectionIds: [
+                  { attach: 'end', lineId: 'pathway-2-line-1' },
+                  { attach: 'start', lineId: 'pathway-2-line-2' },
+                ],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-2-line-2',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-2-circle-3',
                 left: 822.9641392091648,
                 top: 999.2034098185716,
+                connectionIds: [{ attach: 'end', lineId: 'pathway-2-line-2' }],
               },
             ],
           },
@@ -329,18 +371,28 @@ describe('AutoBranchingManager', () => {
           [
             {
               id: 'pathwayGroupId-1',
-              points: [
-                { x: -99.0313391007885, y: 134.1610041491411 },
-                { x: -99.03133910078847, y: 553.5133636084427 },
-                { x: 369.46375408586607, y: 553.5133636084427 },
+              segments: [
+                {
+                  start: { x: -99.0313391007885, y: 134.1610041491411 },
+                  end: { x: -99.03133910078847, y: 553.5133636084427 },
+                },
+                {
+                  start: { x: -99.03133910078847, y: 553.5133636084427 },
+                  end: { x: 369.46375408586607, y: 553.5133636084427 },
+                },
               ],
             },
             {
               id: 'pathwayGroupId-2',
-              points: [
-                { x: 9.327775572801329, y: 890.1125007276626 },
-                { x: -36.12676988174417, y: 1376.4761370912988 },
-                { x: 822.9641392091648, y: 999.2034098185716 },
+              segments: [
+                {
+                  start: { x: 9.327775572801329, y: 890.1125007276626 },
+                  end: { x: -36.12676988174417, y: 1376.4761370912988 },
+                },
+                {
+                  start: { x: -36.12676988174417, y: 1376.4761370912988 },
+                  end: { x: 822.9641392091648, y: 999.2034098185716 },
+                },
               ],
             },
           ],
