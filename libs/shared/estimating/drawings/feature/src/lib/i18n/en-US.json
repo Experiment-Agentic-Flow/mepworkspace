@@ -265,7 +265,8 @@
   "schedules": {
     "title": "Scan schedules",
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
-    "processSchedulesButtonText": "Done"
+    "processSchedulesButtonText": "Done",
+    "saveSchedulesFailed": "Failed to save the schedule, please try again"
   },
   "scheduleCategories": {
     "Communications": "Communications",
