@@ -70,6 +70,7 @@ import {
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
+  provideSchedulesListDeletionHandler,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
@@ -163,6 +164,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -360,6 +362,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_companyDetails: signal(false),
       };
     }),
+    provideSchedulesListDeletionHandler(),
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
