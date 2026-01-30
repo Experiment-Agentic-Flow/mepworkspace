@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';

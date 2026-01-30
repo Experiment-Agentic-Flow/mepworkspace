@@ -9,7 +9,7 @@ import {
   FabricWorkspaceAnnotation,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 

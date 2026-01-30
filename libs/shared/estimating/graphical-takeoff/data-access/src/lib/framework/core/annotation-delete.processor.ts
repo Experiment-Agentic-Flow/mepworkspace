@@ -23,7 +23,7 @@ import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import Connection from './connection';
 import Selector from './selector';
 import Utilities from './utilities';

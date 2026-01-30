@@ -4,11 +4,12 @@ import {
   AnnotationGroupType,
   AnnotationType,
   AvoidanceAreaAnnotation,
+  PathwayAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LengthTakeoffProcessor } from '../length-takeoff/length-takeoff.processor';
 import { AutoBranchingProcessor } from './auto-branching.processor';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 export type AutoBranchingRoutesInfo = {
   allRoutes: {
@@ -94,7 +95,7 @@ export class AutoBranchingManager {
   private getGeometryDataFromAnnotations(endpointId: string, startPointIds: string[]) {
     const startPointsCoords: Point[] = [];
     let endpointCoords: Point;
-    const pathways: { id: string; points: Point[] }[] = [];
+    const pathways: { id: string; segments: { start: Point; end: Point }[] }[] = [];
     const avoidanceAreas: Point[][] = [];
 
     this.annotationsApi.annotationGroups().forEach((group) => {
@@ -116,12 +117,7 @@ export class AutoBranchingManager {
         case AnnotationGroupType.pathway: {
           pathways.push({
             id: group.id,
-            points: group.annotations
-              .filter((annotation) => annotation.type === AnnotationType.circle)
-              .map((annotation) => ({
-                x: annotation.left,
-                y: annotation.top,
-              })),
+            segments: this.getPathwaySegments(group.annotations as PathwayAnnotation[]),
           });
           break;
         }
@@ -135,5 +131,31 @@ export class AutoBranchingManager {
       }
     });
     return { startPointsCoords, endpointCoords, pathways, avoidanceAreas };
+  }
+
+  private getPathwaySegments(annotations: PathwayAnnotation[]) {
+    const segments: { start: Point; end: Point }[] = [];
+
+    const lines = annotations.filter((annotation) => annotation.type === AnnotationType.line);
+    const circles = annotations.filter((annotation) => annotation.type === AnnotationType.circle);
+
+    lines.forEach((line) => {
+      const lineId = line.id;
+      const circleStart = circles.find((circle) =>
+        circle.connectionIds.find((con) => con.attach === 'start' && con.lineId === lineId)
+      );
+      const circleEnd = circles.find((circle) =>
+        circle.connectionIds.find((con) => con.attach === 'end' && con.lineId === lineId)
+      );
+
+      if (circleStart && circleEnd) {
+        segments.push({
+          start: { x: circleStart.left, y: circleStart.top },
+          end: { x: circleEnd.left, y: circleEnd.top },
+        });
+      }
+    });
+
+    return segments;
   }
 }
