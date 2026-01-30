@@ -17,14 +17,13 @@ export class CostAllocationWbsGridConfig {
   getGridOptions(
     dataSource: BreakdownItem[],
     currencySymbol: Signal<string>,
-    getToBeDistributedAmount: () => number,
-    selectedCostsCount: Signal<number>
+    getToBeDistributedAmount: () => number
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
       keyExpr: 'id',
       height: '100%',
-      columns: this.columnDefinitions.getColumns(selectedCostsCount),
+      columns: this.columnDefinitions.getColumns(),
       editing: {
         allowUpdating: true,
         mode: 'cell'
