@@ -65,6 +65,7 @@ describe('AssembliesComponent', () => {
       createAiDesignationsAndContentList: jest.fn(),
       aiSchedulesPending: signal([]),
       aiSchedulesCreated: signal([]),
+      createSchedulesComplete: jest.fn(),
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
