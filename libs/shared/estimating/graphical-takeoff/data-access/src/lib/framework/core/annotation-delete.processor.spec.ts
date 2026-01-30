@@ -19,7 +19,7 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import Connection from './connection';
