@@ -1,19 +1,34 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
-import { v4 as uuidv4 } from 'uuid';
+import { Guid } from 'guid-typescript';
 
 export interface TabInfo {
-  id: string;
-  name: string;
+  // The tab unique identifier, generated when the tab is created
+  id: string;  
+  // This can be later renamed to sessionId if we find additional use cases for multi-window-communication.
+  // At the moment with this name it is a lot clearer what it represents.
+  estimateId: string | null;
+  role: TabRole | null;
+}
+
+export enum TabRole {
+  Parent = 'parent',
+  Child = 'child',
+  Listener = 'listener'
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class TabManager implements OnDestroy {
+  private readonly ecuiSessionStorageKey_Id = 'ecui-tab-id';
+  private readonly ecuiSessionStorageKey_EstimateId = 'ecui-tab-estimate-id';
+  private readonly ecuiSessionStorageKey_Role = 'ecui-tab-role';
+  private readonly ecuiSessionStorageKey_SessionKey = 'ecui-tab-session-key';
+
   private readonly isLoggingEnabled = true; // Set to true to enable logging //TODOSS
 
   private channel: BroadcastChannel;
-  private myTab: TabInfo = { id: '', name: '' };
+  private myTab: TabInfo = { id: '', estimateId: null, role: null };
   
   // Use signal so components get the current value immediately
   public otherTabs = signal<TabInfo[]>([]);
@@ -22,11 +37,12 @@ export class TabManager implements OnDestroy {
     this.writeToConsole('Initializing TabManager');
 
     // Recover candidate ID from sessionStorage
-    const storedId = sessionStorage.getItem('TAB_ID');
-    const storedName = sessionStorage.getItem('TAB_NAME');
+    const storedId = sessionStorage.getItem(this.ecuiSessionStorageKey_Id);
+    const storedEstimateId = sessionStorage.getItem(this.ecuiSessionStorageKey_EstimateId);
+    const storedRole = sessionStorage.getItem(this.ecuiSessionStorageKey_Role);
     
     // Generate a unique session key to detect duplicates
-    const existingSessionKey = sessionStorage.getItem('TAB_SESSION_KEY');
+    const existingSessionKey = sessionStorage.getItem(this.ecuiSessionStorageKey_SessionKey);
     const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const isReload = navigationEntry?.type === 'reload';
     const sessionKey = isReload && existingSessionKey
@@ -40,60 +56,69 @@ export class TabManager implements OnDestroy {
     // (not on refresh/reload).
     if (storedId && existingSessionKey && !isReload) {
       // This is a duplicated tab - generate new ID
-      this.myTab.id = uuidv4();
-      this.myTab.name = '';
+      this.myTab.id = Guid.create().toString();;
+      this.myTab.estimateId = null;
+      this.myTab.role = null;
       this.writeToConsole('Duplicate tab detected, generating new ID');
     } else {
       // Normal refresh or fresh tab
-      this.myTab.id = storedId || uuidv4();
-      this.myTab.name = storedName || '';
+      this.myTab.id = storedId || Guid.create().toString();
+      this.myTab.estimateId = storedEstimateId || null;
+      this.myTab.role = this.isTabRole(storedRole) ? storedRole : null;
     }
     
     // Mark this tab as initialized and store the ID
-    sessionStorage.setItem('TAB_ID', this.myTab.id);
-    sessionStorage.setItem('TAB_SESSION_KEY', sessionKey);
-    sessionStorage.setItem('TAB_NAME', this.myTab.name);
+    sessionStorage.setItem(this.ecuiSessionStorageKey_Id, this.myTab.id);
+    sessionStorage.setItem(this.ecuiSessionStorageKey_SessionKey, sessionKey);
+    sessionStorage.setItem(this.ecuiSessionStorageKey_EstimateId, this.myTab.estimateId);
+    sessionStorage.setItem(this.ecuiSessionStorageKey_Role, this.myTab.role);
 
     this.writeToConsole('My Tab ID is', this.myTab.id);
 
-    this.channel = new BroadcastChannel('app_tab_channel');
+    this.channel = new BroadcastChannel('ecui_tab_channel');
 
     this.channel.onmessage = (event) => {
       this.handleMessage(event);
     };
 
-    // 2. Announce presence
+    // Announce presence to other tabs
     this.announcePresence();
     
-    // 3. Ask others who is there - defer to next tick to ensure handler is ready
+    // Ask others tabs who is there - defer to next tick to ensure handler is ready
     setTimeout(() => {
       this.writeToConsole('Requesting presence from other tabs');
-      this.channel.postMessage({ type: 'DETECT_PRESENCE', from: this.myTab.id, name: this.myTab.name });
+      this.channel.postMessage({ type: 'DETECT_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
     }, 0);
 
-    // 4. Handle Refresh/Close
+    // Handle Refresh/Close
     window.addEventListener('beforeunload', () => {
-      this.channel.postMessage({ type: 'END_PRESENCE', from: this.myTab.id, name: this.myTab.name });
       // We do NOT remove the ID from sessionStorage here, so it remains if the user is just refreshing.
+      this.channel.postMessage({ type: 'END_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
     });
   }
 
-  public setTabName(name: string): void {
-    this.writeToConsole('Setting tab name to', name);
+  public setTabProperties(estimateId: string | null, role: TabRole | null): void {
+    this.writeToConsole('Setting tab properties to', estimateId, role);
 
-    this.myTab.name = name;
-    sessionStorage.setItem('TAB_NAME', name);
-    this.channel.postMessage({ type: 'SET_NAME', from: this.myTab.id, name });
+    this.myTab.estimateId = estimateId;
+    this.myTab.role = role;
+    sessionStorage.setItem(this.ecuiSessionStorageKey_EstimateId, estimateId);
+    sessionStorage.setItem(this.ecuiSessionStorageKey_Role, role);
+    this.channel.postMessage({ type: 'SET_PROPERTIES', from: this.myTab.id, estimateId, role });
   }
 
   public getTabInfo(): TabInfo {
     return { ...this.myTab };
   }
 
+  private isTabRole(value: string | null): value is TabRole {
+    return value === TabRole.Parent || value === TabRole.Child || value === TabRole.Listener;
+  }
+
   private handleMessage(event: MessageEvent) {
     this.writeToConsole('Received message', event.data);
 
-    const { type, from, name } = event.data;
+    const { type, from, estimateId, role } = event.data;
 
     // Ignore messages from myself
     if (from === this.myTab.id) {
@@ -103,28 +128,28 @@ export class TabManager implements OnDestroy {
     const currentTabs = this.otherTabs();
 
     if (type === 'DETECT_PRESENCE') {
-      // Someone is asking who is here. Reply.
+      // A new tab is asking what other tabs are present
       this.writeToConsole(`Responding to DETECT_PRESENCE from ${from}`);
-      this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, name: this.myTab.name });
+      this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
     } else if (type === 'ANNOUNCE_PRESENCE') {
-      this.writeToConsole(`Received ANNOUNCE_PRESENCE from ${from} with name ${name}`);
-      // Someone is announcing themselves. Add if not exists.
+      this.writeToConsole(`Received ANNOUNCE_PRESENCE from ${from} with estimateId ${estimateId} and role ${role}`);
+      // Another tab is announcing itself. Add if it doesn't exist.
       if (!currentTabs.find(t => t.id === from)) {
-        this.otherTabs.set([...currentTabs, { id: from, name }]);
+        this.otherTabs.set([...currentTabs, { id: from, estimateId, role }]);
       }
     } else if (type === 'END_PRESENCE') {
       this.writeToConsole(`Received END_PRESENCE from ${from}`);
       // Remove the tab
       this.otherTabs.set(currentTabs.filter(t => t.id !== from));
-    } else if (type === 'SET_NAME') {
-      this.writeToConsole(`Received SET_NAME from ${from} with name ${name}`);
-      // Update the name
-      this.otherTabs.set(currentTabs.map(t => t.id === from ? { ...t, name } : t));
+    } else if (type === 'SET_PROPERTIES') {
+      this.writeToConsole(`Received SET_PROPERTIES from ${from} with estimateId ${estimateId} and role ${role}`);
+      // Update the properties
+      this.otherTabs.set(currentTabs.map(t => t.id === from ? { ...t, estimateId, role } : t));
     }
   }
 
   private announcePresence() {
-     this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, name: this.myTab.name });
+     this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
   }
 
   ngOnDestroy() {
@@ -133,7 +158,7 @@ export class TabManager implements OnDestroy {
 
   private writeToConsole(...args: unknown[]): void {
     if (this.isLoggingEnabled) {
-      console.log(`${new Date().toISOString()}: TabManager ${this.myTab.id} ${this.myTab.name}:`, ...args);
+      console.log(`${new Date().toISOString()}: TabManager ${this.myTab.id} ${this.myTab.estimateId} ${this.myTab.role}:`, ...args);
     }
   }
 }
