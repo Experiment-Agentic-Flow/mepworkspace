@@ -61,6 +61,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-sele
 export class TakeoffReplaceAssemblyComponent implements OnInit {
   @Input() assemblyToReplace: EstimateLineItem;
   @Output() close = new EventEmitter<void>();
+  @Output() replacementSuccess = new EventEmitter<void>();
 
   private estimatesApi = inject(EstimatesApi);
   private authenticateApi = inject(AuthenticateApi);
@@ -140,9 +141,20 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
         this.numberOfAssemblies$ = this.estimateLineItemService
           .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
           .pipe(
-            map((numberOfAssemblies) => numberOfAssemblies - 1),
+            map((numberOfAssemblies) => numberOfAssemblies),
             filter((numberOfAssemblies) => numberOfAssemblies > 1)
           );
+      });
+
+    // Subscribe to assembly replacement success
+    this.estimateTakeoffFacade.isAssemblyReplaced$
+      .pipe(
+        filter((success) => success),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.replacementSuccess.emit();
+        this.onClose();
       });
   }
 
@@ -164,7 +176,6 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
       replacement,
       this.isReplaceAllEnabled
     );
-    this.onClose();
   }
 
   onReplaceCheckboxChange(event: any): void {

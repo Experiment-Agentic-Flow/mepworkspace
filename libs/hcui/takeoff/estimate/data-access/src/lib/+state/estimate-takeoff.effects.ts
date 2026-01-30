@@ -8,11 +8,13 @@ import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of, zip } from 'rxjs';
+import { EMPTY, of, zip } from 'rxjs';
 import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -25,7 +27,8 @@ export class EstimateTakeoffEffects {
     private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
     private typicalsApi: TypicalsApi,
-    private estimateLineItemMapper: EstimateLineItemMapper
+    private estimateLineItemMapper: EstimateLineItemMapper,
+    private annotationsApi: AnnotationsApi
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -245,11 +248,14 @@ export class EstimateTakeoffEffects {
         };
 
         return this.estimateItemService.replaceAssembly(replaceAssemblyRequest).pipe(
-          map(() => {
+          map((response: any) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.successReplace')
             );
-            return EstimateTakeoffActions.replaceAssemblySuccess();
+            return EstimateTakeoffActions.replaceAssemblySuccess({
+              takeoffIds: response.message.assemblyHeaderIds,
+              newDescription: selectedAssemblyUpdate.itemDescription,
+            });
           }),
           catchError(() => {
             this.toastService.error(
@@ -260,6 +266,24 @@ export class EstimateTakeoffEffects {
         );
       })
     )
+  );
+
+  replaceAssemblySuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.replaceAssemblySuccess),
+        map((action) => {
+          const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+            {
+              takeoffIds: action.takeoffIds,
+              description: action.newDescription,
+            },
+          ];
+          this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
+          return EMPTY;
+        })
+      ),
+    { dispatch: false }
   );
 
   getItemsByAnnotationGroupIds$ = createEffect(() =>
