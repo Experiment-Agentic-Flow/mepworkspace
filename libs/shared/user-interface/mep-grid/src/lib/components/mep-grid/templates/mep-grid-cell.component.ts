@@ -19,7 +19,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
       [ngClass]="{
         'cell-value-manually-changed': isCellManuallyChanged(),
       }"
-      [title]="formattedValue"
+      [attr.title]="showTooltip() ? formattedValue : null"
     >
       {{ formattedValue }}
     </div>
@@ -29,6 +29,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
   imports: [CommonModule, TranslocoLocaleModule, SharedUserInterfaceMepGridNotificationsModule],
 })
 export class MepGridCellComponent {
+  showTooltip = input<boolean>(true);
   rowIndex = input<number>();
   cellText = input<string>();
   rowData = input<any>();
