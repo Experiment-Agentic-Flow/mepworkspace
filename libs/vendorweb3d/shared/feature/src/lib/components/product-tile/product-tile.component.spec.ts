@@ -3,7 +3,7 @@ import { ProductTileComponent } from './product-tile.component';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
 import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 const MOCK_ITEM: ProductDetails = {
@@ -40,6 +40,9 @@ describe('ProductTileComponent', () => {
       declarations: [ProductTileComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
@@ -61,120 +64,94 @@ describe('ProductTileComponent', () => {
   });
 
   describe('handleProductClick', () => {
+    describe('should emit productClicked when conditions for select/remove are not met', () => {
+      test.each([
+        { isDisabled: true,  hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: true,  ctrlKey: true },
+        { isDisabled: true,  hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: true,  ctrlKey: false },
+        { isDisabled: true,  hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: false, ctrlKey: true },
+        { isDisabled: true,  hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: false, ctrlKey: false },
+        { isDisabled: true,  hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: true,  ctrlKey: true },
+        { isDisabled: true,  hasBasicAccess: false, hasExtendedAccess: false, shiftKey: true,  ctrlKey: false },
+        { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: true,  ctrlKey: true },
+        { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: true,  ctrlKey: false },
+        { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: false, ctrlKey: true },
+        { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: false, shiftKey: false, ctrlKey: false },
+        { isDisabled: false, hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: false, ctrlKey: false },
+        { isDisabled: false, hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: false, ctrlKey: false },
+      ])('should emit productClicked when select or remove selection condition not met', (testCase) => {
+          const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
+          const mockData = MOCK_ITEM;
+
+          const mockEvent = new MouseEvent('click', { shiftKey: testCase.shiftKey, ctrlKey: testCase.ctrlKey });
+          jest.spyOn(mockEvent, 'stopPropagation');
+
+          component.isDisabled = testCase.isDisabled;
+          component.hasBasicAccess = testCase.hasBasicAccess;
+          component.hasExtendedAccess = testCase.hasExtendedAccess;
+
+          component.handleProductClick(mockEvent, mockData);
+
+          expect(mockEvent.stopPropagation).toHaveBeenCalled();
+          expect(productClickedSpy).toHaveBeenCalledWith(mockData);
+        }
+      );
+    });
+
+describe('with basic or extended access', () => {
     test.each([
-      { isDisabled: true, hasExtendedAccess: true, shiftKey: true, ctrKey: true },
-      { isDisabled: true, hasExtendedAccess: true, shiftKey: true, ctrKey: false },
-      { isDisabled: true, hasExtendedAccess: true, shiftKey: false, ctrKey: true },
-      { isDisabled: true, hasExtendedAccess: true, shiftKey: false, ctrKey: false },
-
-      { isDisabled: true, hasExtendedAccess: false, shiftKey: true, ctrKey: true },
-      { isDisabled: true, hasExtendedAccess: false, shiftKey: true, ctrKey: false },
-      { isDisabled: true, hasExtendedAccess: false, shiftKey: false, ctrKey: true },
-      { isDisabled: true, hasExtendedAccess: false, shiftKey: false, ctrKey: false },
-
-      { isDisabled: false, hasExtendedAccess: false, shiftKey: true, ctrKey: true },
-      { isDisabled: false, hasExtendedAccess: false, shiftKey: true, ctrKey: false },
-      { isDisabled: false, hasExtendedAccess: false, shiftKey: false, ctrKey: true },
-      { isDisabled: false, hasExtendedAccess: false, shiftKey: false, ctrKey: false },
-    ])('should emit productClicked when select or remove selection condition not met', (testCase) => {
+      { hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: true,  ctrlKey: false, selected: false },
+      { hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: false, ctrlKey: true,  selected: false },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: true,  ctrlKey: false, selected: false },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: false, ctrlKey: true,  selected: false },
+    ])('should emit selectProducts when product clicked with shift or ctrl key and product is not selected', (testCase) => {
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
       const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
       const mockData = MOCK_ITEM;
 
-      const mockEvent = new MouseEvent('click', { shiftKey: testCase.shiftKey, ctrlKey: testCase.ctrKey });
+      const mockEvent = new MouseEvent('click', { shiftKey: testCase.shiftKey, ctrlKey: testCase.ctrlKey });
       jest.spyOn(mockEvent, 'stopPropagation');
 
-      component.isDisabled = testCase.isDisabled;
+      component.isDisabled = false;
+      component.hasBasicAccess = testCase.hasBasicAccess;
       component.hasExtendedAccess = testCase.hasExtendedAccess;
-
-      component.handleProductClick(mockEvent, mockData);
-
-      expect(mockEvent.stopPropagation).toHaveBeenCalled();
-      expect(productClickedSpy).toHaveBeenCalledWith(mockData);
-    });
-
-    it('should emit selectProducts when the product is clicked with shift and selected is false', () => {
-      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
-      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
-      const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
-      const mockData = MOCK_ITEM;
-
-      const mockEvent = new MouseEvent('click', { shiftKey: true });
-      jest.spyOn(mockEvent, 'stopPropagation');
-
-      component.isDisabled = false;
-      component.hasExtendedAccess = true;
       component.selected = false;
 
       component.handleProductClick(mockEvent, mockData);
 
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
-      expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: true });
+      expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: testCase.shiftKey });
       expect(removeSelectedProductSpy).not.toHaveBeenCalled();
       expect(productClickedSpy).not.toHaveBeenCalled();
     });
 
-    it('should emit selectProducts when the product is clicked with ctrl and selected is false', () => {
-      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+    test.each([
+      { hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: true,  ctrlKey: false },
+      { hasBasicAccess: false, hasExtendedAccess: true,  shiftKey: false, ctrlKey: true },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: true,  ctrlKey: false },
+      { hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: false, ctrlKey: true },
+    ])('should emit removeSelectedProduct when product clicked with shift or ctrl key and product is selected', (testCase) => {
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');   
       const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
       const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
       const mockData = MOCK_ITEM;
 
-      const mockEvent = new MouseEvent('click', { ctrlKey: true });
+      const mockEvent = new MouseEvent('click', { shiftKey: testCase.shiftKey, ctrlKey: testCase.ctrlKey });
       jest.spyOn(mockEvent, 'stopPropagation');
 
       component.isDisabled = false;
-      component.hasExtendedAccess = true;
-      component.selected = false;
-
-      component.handleProductClick(mockEvent, mockData);
-
-      expect(mockEvent.stopPropagation).toHaveBeenCalled();
-      expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: false });
-      expect(removeSelectedProductSpy).not.toHaveBeenCalled();
-      expect(productClickedSpy).not.toHaveBeenCalled();
-    });
-
-    it('should emit removeSelectedProduct when the product is clicked with shift and selected is true', () => {
-      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
-      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
-      const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
-      const mockData = MOCK_ITEM;
-
-      const mockEvent = new MouseEvent('click', { shiftKey: true });
-      jest.spyOn(mockEvent, 'stopPropagation');
-
-      component.isDisabled = false;
-      component.hasExtendedAccess = true;
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
       component.selected = true;
 
       component.handleProductClick(mockEvent, mockData);
 
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
-      expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: true });
+      expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: testCase.shiftKey });
       expect(selectProductsSpy).not.toHaveBeenCalled();
       expect(productClickedSpy).not.toHaveBeenCalled();
     });
-
-    it('should emit removeSelectedProduct when the product is clicked with shift and selected is true', () => {
-      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
-      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
-      const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
-      const mockData = MOCK_ITEM;
-
-      const mockEvent = new MouseEvent('click', { ctrlKey: true });
-      jest.spyOn(mockEvent, 'stopPropagation');
-
-      component.isDisabled = false;
-      component.hasExtendedAccess = true;
-      component.selected = true;
-
-      component.handleProductClick(mockEvent, mockData);
-
-      expect(mockEvent.stopPropagation).toHaveBeenCalled();
-      expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: false });
-      expect(selectProductsSpy).not.toHaveBeenCalled();
-      expect(productClickedSpy).not.toHaveBeenCalled();
-    });
+  });
   });
 
   describe('handleCheckboxClick', () => {

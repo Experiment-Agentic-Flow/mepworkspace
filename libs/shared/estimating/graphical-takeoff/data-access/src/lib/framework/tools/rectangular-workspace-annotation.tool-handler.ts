@@ -3,8 +3,8 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ColorUtilities } from '../../utils/color-utilities';
 import { StyleConstants } from '../config/style-constants';
-import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
@@ -19,7 +19,6 @@ import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-hand
   providedIn: 'root',
 })
 export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
-  private readonly annotationObjectStyler = inject(AnnotationObjectStyler);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly calculate = inject(Calculate);
   private readonly objectFactory = inject(ObjectFactory);
@@ -32,10 +31,7 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
       this.options.groupId = ObjectUtils.generateGuid();
 
       const style = this.annotationStylesApi.activeStyle();
-      this.options.fill = this.annotationObjectStyler.convertHexToRGBA(
-        style.fillColor,
-        StyleConstants.STYLE_OPTIONS.fillOpacity
-      );
+      this.options.fill = ColorUtilities.convertHexToRGBA(style.fillColor, StyleConstants.STYLE_OPTIONS.fillOpacity);
 
       this.mouseStartCoord = this.canvas.getPointer(event.e);
 

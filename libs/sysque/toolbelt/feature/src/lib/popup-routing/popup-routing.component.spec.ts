@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PopupRoutingComponent } from './popup-routing.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
@@ -27,6 +28,7 @@ describe('PopupRoutingComponent', () => {
           initialState,
         }),
         { provide: ActivatedRoute, useValue: activatedRouteStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -21,11 +21,11 @@ This file contains rules for creating and modifying agent files in `.github/agen
 
 ### 1. `validation-gate.template.md`
 
-**Purpose**: Pre-output validation to ensure Technical Context accuracy before PRD generation
+**Purpose**: Pre-output validation to ensure Technical Context accuracy before Specs generation
 
 **When to use**:
 - All Tech Researcher variants MUST include validation gates
-- Any agent that produces Technical Context for PRD Writer
+- Any agent that produces Technical Context for Specs Writer
 - Agents that analyze backend service dependencies
 
 **How to use**:
@@ -112,6 +112,28 @@ tools: ['tool/category', 'another/tool']
 infer: true
 ---
 ```
+
+### 6. `workflow-state.template.md`
+
+**Purpose**: Generic patterns for passing state between agents in orchestrated workflows
+
+**When to use**:
+- Designing new multi-agent workflows
+- Understanding state transition patterns
+- Defining workflow-specific state schemas
+
+**Note**: This is a **pattern guide**, not workflow-specific. For Specs workflow state schema, see `specs-workflow-orchestrator.agent.md`.
+
+### 7. `agent-contracts.template.md`
+
+**Purpose**: Generic patterns for defining input/output contracts between agents
+
+**When to use**:
+- Designing contracts for new workflows
+- Understanding contract structure patterns
+- Defining agent input/output schemas
+
+**Note**: This is a **pattern guide**, not workflow-specific. For Specs workflow contracts, see `specs-workflow-orchestrator.agent.md`.
 
 ## Agent File Structure Requirements
 
@@ -234,13 +256,13 @@ See `.github/agents/_shared/subagent-invocation-guide.md` for proper invocation 
 - [ ] Reference `error-handling-guidelines.md` in error section
 - [ ] Reference `subagent-invocation-guide.md` if calling other agents
 - [ ] Include only generic examples (NO real ticket references)
-- [ ] Add to appropriate workflow (e.g., `create-prd.prompt.md`)
+- [ ] Add to appropriate workflow (e.g., `create-specs.prompt.md`)
 - [ ] Document in `AGENTS.md` if it's a user-facing agent
 
 ### Template Usage Decision Tree
 
 ```
-Does agent produce Technical Context for PRD Writer?
+Does agent produce Technical Context for Specs Writer?
 ├─ YES → Include validation-gate.template.md reference
 └─ NO  → Skip validation gate
 

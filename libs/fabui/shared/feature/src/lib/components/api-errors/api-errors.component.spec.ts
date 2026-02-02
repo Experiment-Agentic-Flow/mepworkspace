@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -9,7 +9,6 @@ describe('ApiErrorsComponent', () => {
   let component: ApiErrorsComponent;
   let fixture: ComponentFixture<ApiErrorsComponent>;
   let mockDataAccessFacade: Partial<DataAccessFacade>;
-  let mockTranslocoService: Partial<TranslocoService>;
   let mockLogger: Partial<Logger>;
   let apiErrorsSignal: any;
 
@@ -22,10 +21,6 @@ describe('ApiErrorsComponent', () => {
       clearApiErrors: jest.fn(),
     };
 
-    mockTranslocoService = {
-      translate: jest.fn(),
-      selectTranslate: jest.fn(),
-    };
     mockLogger = {
       error: jest.fn(),
       warn: jest.fn(),
@@ -46,6 +41,7 @@ describe('ApiErrorsComponent', () => {
       providers: [
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
         { provide: Logger, useValue: mockLogger },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

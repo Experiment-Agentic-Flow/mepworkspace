@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
+import { AptrinsicService } from '../../../../../../shared/platform/gainsight/util/src';
 import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
@@ -21,15 +22,23 @@ interface TestSchema {
   protectivedevice: ProtectivedeviceState;
 }
 
+jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('ProtectivedeviceFacade', () => {
   let facade: ProtectivedeviceFacade;
   let store: Store<TestSchema>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   // Shared test constants
   const projectId = 'projectId';
   const ownerId = 'ownerId';
   const locationId = 'locationId';
+  aptrinsicService = {
+      aptrinsicTrack: jest.fn(),
+  } as unknown as jest.Mocked<AptrinsicService>;
 
   describe('used in NgModule', () => {
     beforeEach(() => {
@@ -39,13 +48,15 @@ describe('ProtectivedeviceFacade', () => {
           EffectsModule.forFeature([ProtectivedeviceEffects]),
           HttpClientModule
         ],
-        providers: [ProtectivedeviceFacade],
+        providers: [ProtectivedeviceFacade, 
+        { provide: AptrinsicService, useValue: aptrinsicService }],
       })
       class CustomFeatureModule { }
 
       @NgModule({
         imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-        providers: [ProtectivedeviceDataAccessConfig]
+        providers: [ProtectivedeviceDataAccessConfig, 
+        { provide: AptrinsicService, useValue: aptrinsicService }],
       })
       class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
@@ -250,6 +261,21 @@ describe('ProtectivedeviceFacade', () => {
       expect(getCombinationOptionsSpy).toHaveBeenCalledWith(projectId, ownerId, locationId);
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
+    });
+
+    it('should updateIsExemptFromEarthFaultSelectivityChecks', () => {
+      const isExempt = true;
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.updateIsExemptFromEarthFaultSelectivityChecks(isExempt, deviceType);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({
+          isExemptFromEarthFaultSelectivityChecks: isExempt,
+          deviceType
+        })
+      );
     });
   });
 });

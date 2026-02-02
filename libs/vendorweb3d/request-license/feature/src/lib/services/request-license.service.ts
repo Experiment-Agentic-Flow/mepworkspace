@@ -8,8 +8,8 @@ import { RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
 })
 export class RequestLicenseService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   requestLicense(payload: RequestLicense) {

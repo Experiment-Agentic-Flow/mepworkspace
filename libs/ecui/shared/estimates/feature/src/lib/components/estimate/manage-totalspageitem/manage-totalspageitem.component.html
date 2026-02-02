@@ -13,7 +13,7 @@
           <span style="padding-left: 20px"></span>
           @for (item of undoRedoToolbarHelper.items; track item) {
             <icon-button
-              [icon]="item.icon" [isSvgIcon]="item.svgIcon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+              [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
               (onButton)="undoRedoToolbarHelper.onToolbarButton(item.id)">
           </icon-button>
         }

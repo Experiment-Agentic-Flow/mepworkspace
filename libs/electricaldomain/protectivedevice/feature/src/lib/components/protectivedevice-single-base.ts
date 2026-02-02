@@ -3,10 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
-import { noExternalNavRequired } from '../../../../../common/data-access/src/lib/common.constants';
+import { customerConfigRoute, noExternalNavRequired } from '../../../../../common/data-access/src/lib/common.constants';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceUseCase, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
+import { GainsightHelperService } from '../../../../../common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../common/data-access/src/lib/transloco.helper';
+import { UiConfigReaderService } from '../../../../../common/directives/src/lib/services/uiconfigreader.services';
 import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 @Injectable()
@@ -36,6 +38,8 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         translocoService: TranslocoService,
         private protectivedeviceFacade: ProtectivedeviceFacade,
         private navigationService: ProtectivedeviceSelectorNavigationService,
+        private gainsightHelperService: GainsightHelperService,
+        private uiConfigReaderService: UiConfigReaderService,
     ) {
 
         this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
@@ -49,12 +53,17 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
             
             this.navigationService.deviceCallerPath = `/pd/${pdTypeName}/${this._projectId}/${this._ownerId}/${this._locationId}`;
         });
+        const configKey = this.route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+        if (configKey.length > 0) {
+          this.uiConfigReaderService.setClientConfiguration(configKey);
+        }
 
     }
 
     ngOnInit(): void {
         if (!this._projectId || !this._ownerId || !this._locationId) { return; }
         this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
+        this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         this.routeChangesSubscription = this.route.params.pipe().subscribe((params: Params) => {
             this.routeChangesHandler(params, this.pdType);
         });
@@ -98,6 +107,10 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         if (this._projectId && this._ownerId && this._locationId) {
             this.protectivedeviceFacade.removeDevice(this._projectId, this._ownerId, this._locationId, deviceType);
         }
+    }
+
+    onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+        this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
     }
 
     saveCableProtection(): void {

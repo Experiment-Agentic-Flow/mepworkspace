@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManufacturersComponent } from './manufacturers.component';
-import { SearchSuggestionService, Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { of } from 'rxjs';
 
@@ -28,10 +28,6 @@ describe('ManufacturerComponent', () => {
     setFiltersState: jest.fn(),
   });
 
-  const searchSuggestionService = {
-    handleSuggestionSelected: jest.fn(),
-  } as any;
-
   const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
     loadManufacturersData: jest.fn(),
   });
@@ -47,8 +43,8 @@ describe('ManufacturerComponent', () => {
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
-        { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -63,6 +63,11 @@ export const getIsWbsUpdatedSuccessfully = createSelector(
   (state: EstimateTakeoffState) => state.isUpdatedWbsSuccessfully
 );
 
+export const getIsAssemblyReplaced = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isAssemblyReplaced
+);
+
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
   getIsLineItemsQuantitiesUpdated,
@@ -76,4 +81,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemReplaced,
   getAuditTrailExpandedRowDetails,
   getIsWbsUpdatedSuccessfully,
+  getIsAssemblyReplaced,
 };

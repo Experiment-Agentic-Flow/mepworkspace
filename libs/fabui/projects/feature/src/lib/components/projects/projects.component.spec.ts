@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import enUS from '../../assets/i18n/en-US.json';
 import { BehaviorSubject } from 'rxjs';
 import { ProjectsComponent } from './projects.component';
 
@@ -137,10 +139,10 @@ describe('ProjectsComponent', () => {
       imports: [
         ProjectsComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { 'en-US': { projects: enUS } },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US', 'en-GB'],
+            defaultLang: 'en-US',
           },
         }),
       ],
@@ -148,6 +150,7 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: Router, useValue: mockRouter },
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(ProjectsComponent, {
@@ -1084,7 +1087,7 @@ describe('ProjectsComponent', () => {
         // Manually trigger the onload callback
         if (mockFileReader.onload) {
           mockFileReader.onload({ target: { result: 'data:image/png;base64,dummydata' } } as any);
-          expect(component.newProject().photoUrl).toBe('data:image/png;base64,dummydata');
+          expect(component.newProject().photoUrl as string).toBe('data:image/png;base64,dummydata');
           done();
         }
 
@@ -1144,14 +1147,14 @@ describe('ProjectsComponent', () => {
         // Update a field to trigger re-validation
         component.updateProjectField('name', '');
 
-        // Should have all validation errors
+        // Should have all validation errors (translated values from translocoService.translate in tests)
         const errors = component.validationErrors();
-        expect(errors['name']).toBe('Project Name is required.');
-        expect(errors['projectType']).toBe('Project Type is required.');
-        expect(errors['startDate']).toBe('Start Date is required.');
-        expect(errors['estimatedCompletion']).toBe('End Date is required.');
-        expect(errors['locationRegion']).toBe('Region / Location is required.');
-        expect(errors['sequence']).toBe('Sequence is required.');
+        expect(errors['name']).toBe('Project name is required');
+        expect(errors['projectType']).toBe('Project type is required');
+        expect(errors['startDate']).toBe('Start date is required');
+        expect(errors['estimatedCompletion']).toBe('End date is required');
+        expect(errors['locationRegion']).toBe('Region/Location is required');
+        expect(errors['sequence']).toBe('Sequence is required');
       });
     });
 

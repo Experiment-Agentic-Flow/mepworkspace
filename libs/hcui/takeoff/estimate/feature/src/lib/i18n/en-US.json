@@ -134,7 +134,9 @@
       "assemblyDescription": "Assembly Description",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour (Hrs)"
-    }
+    },
+    "successReplace": "Successfully replaced item(s)",
+    "failedReplace": "Failed to replace item(s)"
   },
   "footer": {
     "nextSummary": "Next: Summary"
@@ -187,7 +189,8 @@
   },
   "typicalItemsGrid": {
     "noDataTitle": "No Typical Items",
-    "noDataDescription": "To add items and assemblies to this Typical, select them on the Audit Trail and select <b>Add to Existing Typical</b>"
+    "noDataDescription": "To add items and assemblies to this Typical, select them on the Audit Trail and select <b>Add to Existing Typical</b>",
+    "contextMenuText": "Add to Typical"
   },
   "updateEstimateLineItemsWbs": {
     "updateSuccess": "Successfully updated the Audit Trail",

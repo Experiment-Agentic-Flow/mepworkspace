@@ -15,12 +15,12 @@ export const listSelected = createAction(
 
 export const checkListExists = createAction(
   '[Content List Management] Check List Exists',
-  props<{ description: string, categories: string[], parentId: string, entityId?: string }>()
+   props<{ description: string, categories: string[], parentId: string, entityId?: string, requestId?: string  }>()
 );
 
 export const checkListExistsComplete = createAction(
     '[Content List Management] Check List Exists Complete',
-    props<{ exists: boolean, description: string, categories: string[], parentId: string, entityId?: string }>()
+    props<{ exists: boolean, description: string, categories: string[], parentId: string, entityId?: string, requestId?: string }>()
 );
 
 export const checkListExistsFailure = createAction(

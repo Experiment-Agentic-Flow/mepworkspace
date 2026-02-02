@@ -44,4 +44,7 @@ export class TypicalsApiService implements TypicalsApi {
     return this.typicalsService.getTypicalDefinition(estimateId, id);
   }
 
+  addItemsToTypical(typicalHeaderId: string, typicalDefinitionIds: string[]) {
+    return this.typicalsFacade.addItemsToTypical(typicalHeaderId, typicalDefinitionIds);
+  }
 }

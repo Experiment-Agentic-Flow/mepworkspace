@@ -4,7 +4,7 @@ import {
   DownloadFile,
   DownloadFilesData,
   DownloadFilesInitState,
-  DownloadScreenState as DownloadScreenState,
+  DownloadScreenState,
   DownloadScreenType,
   DownloadState,
   FileDownloadParams,
@@ -13,8 +13,7 @@ import {
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { BehaviorSubject, filter, Observable, Subject, take } from 'rxjs';
-import { firstValueFrom } from 'rxjs';
+import { BehaviorSubject, filter, firstValueFrom, Observable, Subject, take } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
 import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
@@ -48,9 +47,9 @@ export class DownloadFilesService {
   openHistoryTab = new BehaviorSubject<boolean>(false);
 
   constructor(
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private popupControlService: PopupControlService,
-    private challengeService: ChallengeService
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly challengeService: ChallengeService
   ) { }
 
   async initDownloadFiles(

@@ -16,7 +16,7 @@
     white-space: normal;
 
     & .dx-list-item-selected {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
       color: $col_blue;
       font-weight: bold;
 
@@ -30,7 +30,7 @@
     }
 
     & .dx-list-item.dx-state-hover:not(.dx-option-selected) {
-      background-color: $col_blue_pale_2;
+      background-color: $col_blue_pale;
       font-weight: 600;
     }
   }

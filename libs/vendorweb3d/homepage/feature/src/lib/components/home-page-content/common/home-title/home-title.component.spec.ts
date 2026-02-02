@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HomeTitleComponent } from './home-title.component';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -14,6 +15,9 @@ describe('HomeTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HomeTitleComponent],
       imports: [RouterModule.forRoot([])],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeTitleComponent);

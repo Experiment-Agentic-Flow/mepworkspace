@@ -38,7 +38,7 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
     this.clickedInside = true;
   }
 
-  @HostListener('document:click', ['$event'])
+  @HostListener('document:click')
   clickout() {
     if (!this.clickedInside) {
       this.closeAllPopups();

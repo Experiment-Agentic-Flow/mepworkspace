@@ -2,7 +2,7 @@
 
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
-  // The code until & .text-capitalize  is copied from manage-dialog.component.scss since 
+  // The code until & .text-capitalize  is copied from manage-dialog.component.scss since
   // we don't have a common file for all components and their look is similar
   padding: 0;
 
@@ -20,7 +20,7 @@
       letter-spacing: 0.0015em;
       text-transform: capitalize;
 
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
     }
   }
 
@@ -29,7 +29,7 @@
     padding-left: $spacing-03; // 16px
 
     & .dx-closebutton.dx-button-normal.dx-state-hover {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
     }
   }
 
@@ -38,7 +38,7 @@
   }
 
   & .dialog-label {
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     height: 16px;
 
     font-weight: 600;
@@ -50,11 +50,10 @@
     &.theme-input-label.theme-input-required-asterisk.error {
       color: $col_red;
     }
-
   }
 
   & .dialog-tip {
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     margin-bottom: 3px;
     margin-top: 3px;
     height: 16px;
@@ -99,7 +98,7 @@
         }
 
         ::ng-deep .dx-texteditor-input {
-          color: $col_trimble_gray;
+          color: $col_trimble_brand_neutral_gray;
           font-family: $primary-font;
           font-weight: 400;
           font-size: 12px;
@@ -107,21 +106,19 @@
 
           letter-spacing: 0.0025em;
         }
-
       }
-
     }
 
     ::ng-deep .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
     }
 
     ::ng-deep .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hover) .dx-dropdowneditor-icon {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
     }
 
     ::ng-deep .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
     }
   }
 
@@ -147,7 +144,7 @@
   }
 
   #dialogInput,
-  .form-group>div:has(ng-select) {
+  .form-group > div:has(ng-select) {
     // Apply max width if the select dropdown is hidden
     max-width: 275px;
 
@@ -155,11 +152,9 @@
       border-bottom-color: $col_red;
     }
   }
-
 }
 
 #importTreeView {
-
   max-height: 260px;
 
   ::ng-deep .dx-scrollable-container {
@@ -174,7 +169,7 @@
     }
 
     .dx-state-focused {
-      >.dx-checkbox {
+      > .dx-checkbox {
         .dx-checkbox-icon {
           border: 1px solid #ddd;
         }
@@ -185,8 +180,8 @@
 
 ::ng-deep .dx-checkbox-checked {
   & .dx-checkbox-icon {
-    background-color: $col_trimble_blue_mid;
-    color: $col_white;
+    background-color: $col_blue;
+    color: $col_neutral_white;
   }
 }
 
@@ -206,12 +201,9 @@
 }
 
 ::ng-deep .dx-item.dx-treeview-item {
-
   background-color: inherit;
 
   & .dx-item-content.dx-treeview-item-content {
-
-
     & span {
       text-overflow: ellipsis;
       overflow: hidden;

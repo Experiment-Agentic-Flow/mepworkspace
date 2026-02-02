@@ -3,7 +3,7 @@ import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-pan
 import { TranslocoService } from '@jsverse/transloco';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { of } from 'rxjs';
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
@@ -102,7 +102,8 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: SchedulesFacade, useValue: mockSchedulesFacade },
-        { provide: EstimatesApi, useValue: estimateApi }
+        { provide: EstimatesApi, useValue: estimateApi },
+        provideZoneChangeDetection()
       ]
     })
     .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
@@ -143,16 +144,16 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       
       expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
       expect(component.translatedScheduleCategories).toEqual([
-        { key: 'Communications', value: 'Communications' },
-        { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
-        { key: 'FireAlarm', value: 'Fire Alarm' },
-        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
-        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
-        { key: 'MotorsAndControls', value: 'Motors and Controls' },
         { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
-        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
-        { key: 'Security', value: 'Security' }, 
         { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
+        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
+        { key: 'FireAlarm', value: 'Fire Alarm' },
+        { key: 'Security', value: 'Security' }, 
+        { key: 'Communications', value: 'Communications' },
+        { key: 'MotorsAndControls', value: 'Motors and Controls' },
+        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
+        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
+        { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
       ]);
     });
   });
