@@ -230,7 +230,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceLengthCoords);
-      _waitHelper.PowerNap("medium");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
@@ -275,6 +274,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
         _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords, "500");
       }
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
@@ -307,7 +307,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       PointCoords[] deselectCoords = { new(100, 100) };
 
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
@@ -330,17 +329,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSource);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(deselectSource);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSource);
-      _waitHelper.PowerNap("medium");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 200, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasSetupHelper.SetScale("Not To Scale / Isometric", "canvas");
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _graphicalTakeoffIsometricPage.WaitForInvisibilityOfIsometricLengthInputDialog();
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("500.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -352,7 +348,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(2);
       _canvasSetupHelper.SetScale("3/16\" = 1'", "canvas");
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       Assert.Equal("Cannot paste this annotation on a scaled drawing.", _canvasToasterPage.ReturnTextToasterMessageBox());
     }
@@ -363,11 +358,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       PointCoords[] selectSourceLengthCoords = { new(85, 200) };
       PointCoords[] deselectCoords = { new(500, 500) };
 
-      // sleep added to allow the merge to complete
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 200, "delete");
-      // sleep added to allow the delete to complete
-      _waitHelper.PowerNap("large");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
@@ -391,12 +382,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords1, "500");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords2, "250");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
-      // sleep added to allow the merge to complete
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_unlinkedState);
       Assert.Equal("8 of 8", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -423,7 +410,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectMovedCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectMovedCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("6 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("2 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("500.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -439,6 +426,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
       _lengthHelper.DrawDisconnectedIsometricLength(DrawCoords1, DrawCoords2, "500");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("6 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("2 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("500.00 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
