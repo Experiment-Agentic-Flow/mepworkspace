@@ -29,7 +29,7 @@ export const ngrxSignalr = {
   startSignalRHub,
   createSignalRHub,
   stopSignalRHub,
-  signalrHubUnstarted
+  signalrHubUnstarted,
 };
 
 @Injectable()
@@ -74,17 +74,20 @@ export class ModelsEffects {
     )
   );
 
-  deleteModels$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ModelsActions.deleteModels),
-        tap((_action) =>
-          this.modelsService
-            .deleteModels(this.estimatesApi.selectedEstimateId(), this.getDeleteModelsGroupId(), _action.modelIds)
-            .subscribe()
-        )
-      ),
-    { dispatch: false }
+  deleteModels$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteModels),
+      switchMap((_action) => {
+        return this.modelsService
+          .deleteModels(this.estimatesApi.selectedEstimateId(), this.getDeleteModelsGroupId(), _action.modelIds)
+          .pipe(
+            map(() => ({ type: 'NO_ACTION' })),
+            catchError((error) => {
+              return of(ModelsActions.deleteModelsFailure({ error }));
+            })
+          );
+      })
+    )
   );
 
   createDeleteModelsConnection$ = createEffect(() =>

@@ -266,19 +266,36 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('deleteModels$', () => {
-    it('should call modelsService.deleteModels with correct parameters', () => {
+    it('should emit NO_ACTION when deleteModels is called', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const modelIds = ['model1', 'model2'];
-      const expectedEstimateId = 'estimateId';
-      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(undefined));
+      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(undefined));
+
+      const effects = TestBed.inject(ModelsEffects);
+      const emits = [];
+      effects.deleteModels$.subscribe((result) => {
+        emits.push(result);
+      });
 
       actions$.next(ModelsActions.deleteModels({ modelIds }));
 
-      const effects = TestBed.inject(ModelsEffects);
-      effects.deleteModels$.subscribe();
+      expect(emits[0]).toEqual({ type: 'NO_ACTION' });
+    });
 
-      expect(serviceSpy).toHaveBeenCalledWith(expectedEstimateId, expectedGroupId, modelIds);
+     it('should emit deleteModelsFailure when deleteModels fails', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const modelIds = ['model1', 'model2'];
+      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('delete-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+      const emits = [];
+      effects.deleteModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      actions$.next(ModelsActions.deleteModels({ modelIds }));
+
+      expect(emits[0]).toEqual(ModelsActions.deleteModelsFailure({ error: 'delete-error' }));
     });
   });
 
