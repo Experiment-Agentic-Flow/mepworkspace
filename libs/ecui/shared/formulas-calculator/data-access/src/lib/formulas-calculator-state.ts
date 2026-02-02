@@ -2,13 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, computed, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
-import {
-  patchState,
-  signalStore,
-  withComputed,
-  withMethods,
-  withState,
-} from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withState} from '@ngrx/signals';
 
 import { Formula, FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -24,7 +18,6 @@ export enum FormulasCalculatorStatus {
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
   status: FormulasCalculatorStatus;
-
   primaryErrorMessage: string;
   primaryWarningMessage: string;
 };
@@ -35,6 +28,10 @@ const initialState: FormulasCalculatorInternalState = {
   primaryErrorMessage: '',
   primaryWarningMessage: '',
 };
+
+const messageSeparator = '\r\n\r\n';
+const appendToMessage = (message: string, append: string): string =>
+  message ? message.concat(messageSeparator, append) : append;
 
 function getErrorMessageFromHttpErrorResponse(translation: TranslocoService, error: HttpErrorResponse): string {
   const status = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translation, error);
@@ -48,27 +45,18 @@ function getErrorMessageFromHttpErrorResponse(translation: TranslocoService, err
 
 export const FormulasCalculatorState = signalStore(
   withState(initialState),
-  withComputed(({ primaryWarningMessage, primaryErrorMessage }) => {
-    const translation = inject(TranslocoService);
-    const messageSeparator = '\r\n\r\n';
+  withComputed(({ primaryWarningMessage, primaryErrorMessage }) => ({
+    warningMessage: computed(() => {
+      let warningMessage = '';
+      const warning = primaryWarningMessage();
+      if (warning) {
+        warningMessage = appendToMessage(warningMessage, warning);
+      }
 
-    const translate = (key: string): string => translation.translate('takeoffCalculator.' + key);
-    const appendToMessage = (message: string, append: string): string =>
-      message ? message.concat(messageSeparator, append) : append;
-
-    return {
-      warningMessage: computed(() => {
-        let warningMessage = '';
-        const warning = primaryWarningMessage();
-        if (warning) {
-          warningMessage = appendToMessage(warningMessage, warning);
-        }
-
-        return warningMessage.trim();
-      }),
-      errorMessage: computed(() => primaryErrorMessage() ?? ''),
-    };
-  }),
+      return warningMessage.trim();
+    }),
+    errorMessage: computed(() => primaryErrorMessage() ?? ''),
+  })),
   withMethods(
     (
       store,
@@ -76,9 +64,6 @@ export const FormulasCalculatorState = signalStore(
       formulaEngineManager = inject(FormulaEngineManager),
       destroyRef = inject(DestroyRef)
     ) => {
-    const messageSeparator = '\r\n\r\n';
-    const appendToMessage = (message: string, append: string): string =>
-      message ? message.concat(messageSeparator, append) : append;
 
     let formulaEvaluationSubscription: Subscription | undefined;
 

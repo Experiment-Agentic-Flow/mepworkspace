@@ -9,7 +9,7 @@ import { FormulaRowComponent } from './components/formula-row/formula-row.compon
 import { EditFormulaComponent } from './components/edit-formula/edit-formula.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { FormulasCalculatorComponent } from '@hcworkspace/ecui/shared/formulas-calculator';
+import { FormulasCalculatorComponent } from '@hcworkspace/ecui/shared/formulas-calculator/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
 
