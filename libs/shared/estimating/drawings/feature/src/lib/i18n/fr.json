@@ -276,7 +276,8 @@
   "schedules": {
     "title": "Pour scanner les horaires",
     "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
-    "processSchedulesButtonText": "Fait"
+    "processSchedulesButtonText": "Fait",
+    "saveSchedulesFailed": "Impossible d'enregistrer le planning, veuillez réessayer"
   },
   "scheduleCategories": {
     "Communications": "Communications",
