@@ -25,6 +25,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { PathwayAnnotationToolHandler } from './pathway-annotation.tool-handler';
 
@@ -36,6 +37,7 @@ describe('PathwayAnnotationToolHandler', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let canvas: Canvas;
   let connection: Connection;
+  let cursorEventsProcessor: CursorEventsProcessor;
   let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -58,6 +60,10 @@ describe('PathwayAnnotationToolHandler', () => {
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
+
+    cursorEventsProcessor = MockService(CursorEventsProcessor, {
+      getMostRecentPointer: jest.fn().mockReturnValue({ x: 11, y: 22 }),
+    });
 
     fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
       setCurrentAnnotationGroup: jest.fn(),
@@ -84,6 +90,7 @@ describe('PathwayAnnotationToolHandler', () => {
 
     canvas = {
       add: jest.fn().mockName('canvas.add'),
+      fire: jest.fn().mockName('canvas.fire'),
       remove: jest.fn().mockName('canvas.remove'),
       getPointer: jest
         .fn()
@@ -145,6 +152,7 @@ describe('PathwayAnnotationToolHandler', () => {
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -462,6 +470,45 @@ describe('PathwayAnnotationToolHandler', () => {
     it('should return true if canvas tool is pathway and ActiveMode.isPanning is false and the canvas mode is not pan', () => {
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(true);
+    });
+  });
+
+  describe('undoInRun', () => {
+    it('should cancel the run when there are fewer than two lines', () => {
+      tool.onMouseUp({ e: { button: 0 } } as any);
+
+      (canvas.requestRenderAll as jest.Mock).mockClear();
+
+      tool.undoInRun();
+
+      expect(canvas.fire).toHaveBeenCalledExactlyOnceWith(Constants.EVENTS.cancelRun, { isExternal: false });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('should remove the last circle and line, update state, and rerender when there are at least two lines', () => {
+      tool.onMouseUp({ e: { button: 0 } } as any);
+      tool.onMouseUp({ e: { button: 0 } } as any);
+
+      const preUndoObjects = [...tool['objectsToSave']];
+      const expectedLastCircle = preUndoObjects[preUndoObjects.length - 2];
+      const expectedLastLine = preUndoObjects[preUndoObjects.length - 1];
+
+      const moveToPointerSpy = jest.spyOn(tool as any, 'moveToPointer');
+      (canvas.requestRenderAll as jest.Mock).mockClear();
+      (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mockClear();
+
+      tool.undoInRun();
+
+      expect(tool['lines'].length).toBe(1);
+      expect(tool['objectsToSave'].length).toBe(2);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith(expectedLastLine);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith(expectedLastCircle);
+      expect(tool['options'].ordinal).toBe(2);
+      expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalledTimes(1);
+      expect(moveToPointerSpy).toHaveBeenCalledWith({ x: 11, y: 22 });
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([]);
+      expect(canvas.requestRenderAll).toHaveBeenCalledTimes(2);
     });
   });
 });
