@@ -1,16 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  EventEmitter,
-  inject,
-  Input,
-  OnInit,
-  Output,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
@@ -86,15 +75,16 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   estimateId = '';
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
 
-  readonly selectedReplacementAssembly = toSignal(this.estimateTakeoffFacade.selectedLineItem$, { initialValue: null });
-
-  private readonly lastKnownMismatchState = signal<boolean>(false);
+  readonly selectedReplacementAssembly = toSignal(
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(filter((value) => value !== null)),
+    { initialValue: null }
+  );
 
   readonly isTakeoffTypeMismatch = computed(() => {
     const replacement = this.selectedReplacementAssembly();
     const original = this.assemblyToReplace;
 
-    if (!replacement || !original) return this.lastKnownMismatchState();
+    if (!replacement || !original) return false;
 
     return replacement.assemblyType !== original.assemblyType;
   });
@@ -108,16 +98,6 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   readonly canReplaceAssembly = computed(() => {
     return this.selectedReplacementAssembly() !== null && !this.isTakeoffTypeMismatch();
   });
-
-  constructor() {
-    effect(() => {
-      const replacement = this.selectedReplacementAssembly();
-      if (replacement && this.assemblyToReplace) {
-        const isMismatch = replacement.assemblyType !== this.assemblyToReplace.assemblyType;
-        this.lastKnownMismatchState.set(isMismatch);
-      }
-    });
-  }
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;

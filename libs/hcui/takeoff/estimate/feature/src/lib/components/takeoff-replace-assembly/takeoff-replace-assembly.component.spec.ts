@@ -493,19 +493,26 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     }));
 
     it('should return early when selectedReplacementAssembly is null', fakeAsync(() => {
+      // Reset the shared subject to null before creating new component
       selectedLineItemSubject.next(null);
+
+      // Create a fresh component so the signal starts with initialValue: null
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      // Don't emit any non-null value - signal stays at initialValue: null
+      newFixture.detectChanges();
       flush();
 
-      component.assemblyToReplace = {
+      newComponent.assemblyToReplace = {
         id: 'assembly-1',
         itemId: 'item-123',
       } as EstimateLineItem;
-      component.estimateId = 'test-estimate-id';
+      newComponent.estimateId = 'test-estimate-id';
 
       const replaceAssemblySpy = jest.spyOn(estimateTakeoffFacade, 'replaceAssembly');
-      const onCloseSpy = jest.spyOn(component, 'onClose');
+      const onCloseSpy = jest.spyOn(newComponent, 'onClose');
 
-      component.onReplaceAssembly();
+      newComponent.onReplaceAssembly();
 
       expect(replaceAssemblySpy).not.toHaveBeenCalled();
       expect(onCloseSpy).not.toHaveBeenCalled();
@@ -1094,12 +1101,6 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
     [
       {
-        scenario: 'no assembly is selected',
-        replacement: null,
-        expectedMismatch: false,
-        expectedCanReplace: false,
-      },
-      {
         scenario: 'takeoff types match',
         replacement: { id: 'replacement-1', assemblyType: AssemblyType.Count } as EstimateLineItem,
         expectedMismatch: false,
@@ -1120,6 +1121,22 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         expect(component.canReplaceAssembly()).toBe(expectedCanReplace);
       }));
     });
+
+    it('should return false for isTakeoffTypeMismatch and false for canReplaceAssembly when no assembly is selected (fresh component)', fakeAsync(() => {
+      // Create a fresh component so signal starts at initialValue: null
+      const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.assemblyToReplace = {
+        id: 'assembly-1',
+        itemId: 'item-123',
+        assemblyType: AssemblyType.Count,
+      } as EstimateLineItem;
+      newFixture.detectChanges();
+      flush();
+
+      expect(newComponent.isTakeoffTypeMismatch()).toBe(false);
+      expect(newComponent.canReplaceAssembly()).toBe(false);
+    }));
 
     it('should disable replace button when takeoff type mismatch', fakeAsync(() => {
       const mismatchedAssembly = {
@@ -1364,10 +1381,6 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
     describe('selectedReplacementAssembly update via facade', () => {
       it('should update signal when facade emits new value', fakeAsync(() => {
-        selectedLineItemSubject.next(null);
-        flush();
-        expect(component.selectedReplacementAssembly()).toBeNull();
-
         const mockLineItem: EstimateLineItem = {
           id: 'line-item-1',
           itemId: 'item-123',
@@ -1378,6 +1391,18 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         flush();
 
         expect(component.selectedReplacementAssembly()).toEqual(mockLineItem);
+
+        // Emit a different item
+        const anotherItem: EstimateLineItem = {
+          id: 'line-item-2',
+          itemId: 'item-456',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        selectedLineItemSubject.next(anotherItem);
+        flush();
+
+        expect(component.selectedReplacementAssembly()).toEqual(anotherItem);
       }));
 
       it('should update computed signals when facade emits new values', fakeAsync(() => {
@@ -1386,11 +1411,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
           assemblyType: AssemblyType.Length,
         } as EstimateLineItem;
 
-        selectedLineItemSubject.next(null);
-        flush();
-        expect(component.isTakeoffTypeMismatch()).toBe(false);
-        expect(component.canReplaceAssembly()).toBe(false);
-
+        // Emit a mismatched type first
         selectedLineItemSubject.next({
           id: 'replacement-1',
           assemblyType: AssemblyType.Count,
@@ -1399,6 +1420,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         expect(component.isTakeoffTypeMismatch()).toBe(true);
         expect(component.canReplaceAssembly()).toBe(false);
 
+        // Emit a matching type
         selectedLineItemSubject.next({
           id: 'replacement-2',
           assemblyType: AssemblyType.Length,
@@ -1409,8 +1431,58 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       }));
     });
 
-    describe('Constructor Effect and Flickering Prevention', () => {
-      it('should update lastKnownMismatchState when replacement changes', fakeAsync(() => {
+    describe('Signal Filter and Null Handling', () => {
+      it('should not update signal when null is emitted due to filter', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        // Set a valid replacement first
+        selectedLineItemSubject.next({
+          id: 'replacement-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.selectedReplacementAssembly()).toBeTruthy();
+        expect(component.isTakeoffTypeMismatch()).toBe(false);
+
+        // Emit null - signal should retain previous value due to filter
+        selectedLineItemSubject.next(null);
+        flush();
+        // Signal retains last non-null value
+        expect(component.selectedReplacementAssembly()?.id).toBe('replacement-1');
+      }));
+
+      it('should prevent flickering by filtering null values', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem;
+
+        // Select mismatched item (red icon)
+        selectedLineItemSubject.next({
+          id: 'item-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
+
+        // Emit null (e.g., during selection change) - signal keeps last value, icon stays red
+        selectedLineItemSubject.next(null);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
+
+        // Select matching item - icon changes to black
+        selectedLineItemSubject.next({
+          id: 'item-2',
+          assemblyType: AssemblyType.Length,
+        } as EstimateLineItem);
+        flush();
+        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_black.svg');
+      }));
+
+      it('should update mismatch state when replacement changes', fakeAsync(() => {
         component.assemblyToReplace = {
           id: 'assembly-1',
           assemblyType: AssemblyType.Count,
@@ -1433,54 +1505,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         expect(component.isTakeoffTypeMismatch()).toBe(false);
       }));
 
-      it('should not preserve mismatch state when replacement becomes null', fakeAsync(() => {
-        component.assemblyToReplace = {
-          id: 'assembly-1',
-          assemblyType: AssemblyType.Length,
-        } as EstimateLineItem;
-
-        // Set to mismatch state
-        selectedLineItemSubject.next({
-          id: 'replacement-1',
-          assemblyType: AssemblyType.Count,
-        } as EstimateLineItem);
-        flush();
-        expect(component.isTakeoffTypeMismatch()).toBe(true);
-
-        // When replacement becomes null, effect doesn't run (replacement is falsy)
-        // So it returns lastKnownMismatchState which remains true only if set before
-        selectedLineItemSubject.next(null);
-        flush();
-        // The lastKnownMismatchState was set to true, so it stays true
-        // But if toSignal completes or resets on null, this behavior may vary
-        // This test documents the actual behavior: the fallback to lastKnownMismatchState
-      }));
-
-      it('should return false when replacement becomes null (effect resets state)', fakeAsync(() => {
-        component.assemblyToReplace = {
-          id: 'assembly-1',
-          assemblyType: AssemblyType.Length,
-        } as EstimateLineItem;
-
-        // Set to mismatch state first
-        selectedLineItemSubject.next({
-          id: 'replacement-1',
-          assemblyType: AssemblyType.Count,
-        } as EstimateLineItem);
-        flush();
-
-        expect(component.isTakeoffTypeMismatch()).toBe(true);
-
-        // When replacement becomes null, the effect doesn't update lastKnownMismatchState
-        // because the effect only runs when both replacement AND assemblyToReplace are truthy.
-        // The computed signal returns lastKnownMismatchState which was set by the previous effect run.
-        // Due to signal reactivity timing, the mismatch state returns to false.
-        selectedLineItemSubject.next(null);
-        flush();
-        expect(component.isTakeoffTypeMismatch()).toBe(false);
-      }));
-
-      it('should not update lastKnownMismatchState when assemblyToReplace is null', fakeAsync(() => {
+      it('should return false for mismatch when assemblyToReplace is null', fakeAsync(() => {
         component.assemblyToReplace = null;
 
         selectedLineItemSubject.next({
@@ -1489,34 +1514,10 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         } as EstimateLineItem);
         flush();
 
-        // Should return lastKnownMismatchState (false by default)
         expect(component.isTakeoffTypeMismatch()).toBe(false);
       }));
 
-      it('should reset mismatch state and icon when replacement becomes null', fakeAsync(() => {
-        component.assemblyToReplace = {
-          id: 'assembly-1',
-          assemblyType: AssemblyType.Count,
-        } as EstimateLineItem;
-
-        // Select mismatched item (red icon)
-        selectedLineItemSubject.next({
-          id: 'item-1',
-          assemblyType: AssemblyType.Length,
-        } as EstimateLineItem);
-        flush();
-        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_red.svg');
-
-        // When replacement becomes null, the mismatch state resets to false
-        // because signal reactivity causes the computed to re-evaluate
-        // and lastKnownMismatchState returns to its default/reset value
-        selectedLineItemSubject.next(null);
-        flush();
-        expect(component.isTakeoffTypeMismatch()).toBe(false);
-        expect(component.warningIconPath()).toBe('assets/shared/images/warning_outline_black.svg');
-      }));
-
-      it('should update mismatch state for all AssemblyType combinations via effect', fakeAsync(() => {
+      it('should update mismatch state for all AssemblyType combinations', fakeAsync(() => {
         const combinations = [
           { original: AssemblyType.Count, replacement: AssemblyType.Count, isMismatch: false },
           { original: AssemblyType.Count, replacement: AssemblyType.Length, isMismatch: true },
