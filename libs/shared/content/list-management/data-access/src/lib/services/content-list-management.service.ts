@@ -17,7 +17,12 @@ export class ContentListManagementService {
     private httpClient: HttpClient
   ) {}
 
-  checkListExists(description: string, categories: string[], parentId?: string, entityId?: string): Observable<boolean> {
+  checkListExists(
+    description: string,
+    categories: string[],
+    parentId?: string,
+    entityId?: string
+  ): Observable<boolean> {
     let queryParams = new HttpParams().set('description', description);
     categories.forEach((category) => (queryParams = queryParams.append('categories', category)));
 
@@ -89,12 +94,7 @@ export class ContentListManagementService {
     return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
   }
 
-  moveList(
-    listId: string,
-    lowerBoundId?: string,
-    upperBoundId?: string,
-    destinationListId?: string
-  ): Observable<void> {
+  moveList(listId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string): Observable<void> {
     const body = {
       lowerBoundId,
       upperBoundId,
@@ -160,8 +160,10 @@ export class ContentListManagementService {
       .pipe(map((response) => response.data));
   }
 
-  sanitizedItemsCount() {
-    return this.httpClient.get<number>(`${this.listManagementBaseURI}/contentlist/items/sanitizedcount`);
+  sanitizedItemsCount(categories: string[]) {
+    let params = new HttpParams();
+    categories.forEach((c) => (params = params.append('categories', c)));
+    return this.httpClient.get<number>(`${this.listManagementBaseURI}/contentlist/items/sanitized/count`, { params });
   }
 
   acceptAllSanitizedItems(categories: string[]): Observable<boolean> {
