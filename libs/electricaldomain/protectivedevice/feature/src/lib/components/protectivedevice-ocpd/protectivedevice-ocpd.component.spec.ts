@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
-import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
-import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 jest.mock('../../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))
