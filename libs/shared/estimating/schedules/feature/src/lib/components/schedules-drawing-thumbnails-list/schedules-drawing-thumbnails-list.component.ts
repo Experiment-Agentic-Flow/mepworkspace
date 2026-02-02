@@ -54,7 +54,7 @@ export class SchedulesDrawingThumbnailsListComponent {
       }
     });
 
-    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.schedulesFacade.aiSchedules$])
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.schedulesFacade.aiSchedulesPending$])
       .pipe(takeUntilDestroyed())
       .subscribe(([activeDrawings, aiSchedules]) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {

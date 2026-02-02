@@ -67,7 +67,6 @@ namespace liveCount_e2e.Helper
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal("Custom symbol successfully created", _canvasToasterPage.ReturnTextToasterMessageBox());
       _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
-      _waitHelper.PowerNap("large");
     }
 
     public void DefineCustomSymbolPointArea()
@@ -78,13 +77,11 @@ namespace liveCount_e2e.Helper
       _symbolPointsPage.ClickAnnotatonPropertiesCreateCustomSymbol();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(customSymbolPointCoords);
       _symbolPointsPage.WaitForCreateSymbolPointNameField();
-      _waitHelper.PowerNap("large");
     }
 
     public void DefineCustomSymbolPointInvalidName()
     {
       _symbolPointsPage.ClickCanvasModalCreateSymbolButton();
-      _waitHelper.PowerNap("large");
       Assert.Equal("Name is required", _symbolPointsPage.ReturnTextCanvasModalUndefinedNameText());
     }
 
@@ -94,7 +91,6 @@ namespace liveCount_e2e.Helper
       _symbolPointsPage.ClickDeleteSymbolPointButton();
       _symbolPointsPage.ClickConfirmPointDeletion();
       _symbolPointsPage.WaitForNoCompanySymbolMessage();
-      _waitHelper.PowerNap("large");
     }
 
     public void DeleteCompanySymbolPointIfOneExists()
@@ -110,7 +106,6 @@ namespace liveCount_e2e.Helper
         DeleteAllCompanySymbolPoints();
         _headerPage.ClickGoBackLink();
         _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-        _waitHelper.PowerNap("large");
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
       if (customSymbolVisible == false)
@@ -118,7 +113,6 @@ namespace liveCount_e2e.Helper
         // when no company symbol point exists, then return to the canvas and continue with the test
         _headerPage.ClickGoBackLink();
         _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-        _waitHelper.PowerNap("large");
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
     }

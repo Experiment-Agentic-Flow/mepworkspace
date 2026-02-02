@@ -297,7 +297,8 @@ describe('CreateEstimateComponent', () => {
     });
 
     it('should showSnackbar', () => {
-      const spy = spyOn(component, 'showSnackbar').and.callThrough();
+      const snack = TestBed.inject(SnackbarService);  
+      const spy = spyOn(snack, 'show');
       component.unitsAreLoaded = false; 
       component.unitLogic.dirty = true;
       component.onOk();
