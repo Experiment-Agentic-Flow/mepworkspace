@@ -1,4 +1,4 @@
-import { AfterViewChecked,  ChangeDetectionStrategy,  Component,  Input,  OnDestroy,  effect,  inject,} from '@angular/core';
+import { ChangeDetectionStrategy,  Component,  OnDestroy,  effect,  inject, input,} from '@angular/core';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
@@ -6,8 +6,8 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
-import { FormulasCalculatorState, FormulasCalculatorStatus } from './formulas-calculator-state';
-import { FormulasCalculatorVariable } from './formulas-calculator-variable';
+import { FormulasCalculatorState, FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/data-access';
+import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-calculator/model';
 
 @Component({
   selector: 'twineworkspace-formulas-calculator',
@@ -18,40 +18,39 @@ import { FormulasCalculatorVariable } from './formulas-calculator-variable';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FormulasCalculatorComponent implements OnDestroy {
+  public formula = input<Formula>();
+  public readonly unitByCodeRepository = input<RepositoryByKey<UnitWithCode>>();
 
-  @Input('unitByCodeRepository') set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
-    if (repo) {
-      this.unitByCodeRepository = repo;
-    }
-  }
-
-  @Input('formula') set set_formula(formula: Formula | undefined) {
-    this.setFormula(formula);
-  }
-
+  public readonly formulaCalculatorState = inject(FormulasCalculatorState);
   private readonly translationLanguageChanged: TranslationLanguageChanged;
 
   public variablesList: FormulasCalculatorVariable[] = [];
   public calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
 
-  public formula: Formula | undefined;
   public formulaName = '';
   public resultUnit = '';
-
   public statusTextLoading = '';
   public statusTextCalculating = '';
   public calculationResultLabel = '';
 
   private values: VariableValue[] = [];
-  private unitByCodeRepository: RepositoryByKey<UnitWithCode> = new RepositoryByKey<UnitWithCode>('code');
-
-  public readonly formulaCalculatorState = inject(FormulasCalculatorState);
-
-  public missingUnitPlaceholderText = ' ';
+  private unitRepository: RepositoryByKey<UnitWithCode> = new RepositoryByKey<UnitWithCode>('code');
 
   constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
+
+    effect(() => {
+      const repo = this.unitByCodeRepository();
+      if (repo) {
+        this.unitRepository = repo;
+      }
+    });
+
+    effect(() => {
+      const formula = this.formula();
+      this.setFormula(formula);
+    });
 
     effect(() => {
       const status = this.formulaCalculatorState.status();
@@ -70,36 +69,35 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
   private languageChanged(): void {
     this.calculationResultLabel = this.translation.translate('takeoffCalculator.result');
-    this.loadStatusLabels();
+    this.statusTextLoading = this.translation.translate('takeoffCalculator.loading');
+    this.statusTextCalculating = this.translation.translate('takeoffCalculator.calculating');
     this.calculationResultLogic.localeChanged();
     this.variablesList?.forEach((v) => v.textInputLogic.localeChanged());
   }
 
-  private loadStatusLabels(): void {
-    this.statusTextLoading = this.translation.translate('takeoffCalculator.loading');
-    this.statusTextCalculating = this.translation.translate('takeoffCalculator.calculating');
-  }
-
-  get isLoading(): boolean {
+  public get isLoading(): boolean {
     return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading;
   }
 
-  get isCalculating(): boolean {
-    return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Calculating;
+  public get noCalculatorFormulaLoaded(): boolean {
+    return !this.formula();
   }
 
-  get noCalculatorFormulaLoaded(): boolean {
-    return !this.formula;
-  }
-
-  get resultPlaceholder(): string {
-    if (this.isCalculating) return this.statusTextCalculating;
-    if (this.isLoading) return this.statusTextLoading;
+  public get resultPlaceholder(): string {
+    if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.Calculating) {
+      return this.statusTextCalculating;
+    }
+    if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading) {
+      return this.statusTextLoading;
+    }
     return '';
   }
 
-  setFormula(formula: Formula | undefined): void {
-    this.formula = formula;
+  public setFormula(formula: Formula | undefined): void {
+    if(!formula) {
+      return;
+    }
+
     this.formulaName = formula?.name ?? '';
 
     if (!formula) {
@@ -120,28 +118,6 @@ export class FormulasCalculatorComponent implements OnDestroy {
     this.calculate();
   }
 
-  private setVariablesList(variables: Variable[]): void {
-    this.calculationResultLogic.value = '';
-    this.variablesList = [];
-
-    variables?.forEach((variable) => {
-      this.variablesList.push(new FormulasCalculatorVariable(variable));
-    });
-  }
-
-  private setResultValue(): void {
-    const result = this.formulaCalculatorState.formulaResult();
-
-    const value = result?.value ?? 0;
-    this.resultUnit = result?.unit ?? '';
-
-    if (!isNaN(value)) {
-      this.calculationResultLogic.setValueDirect(value);
-    } else {
-      this.calculationResultLogic.setValueDirect(0);
-    }
-  }
-
   onEnteringVariableValue(_event: KeyboardEvent, _variable: FormulasCalculatorVariable): void {
     // While the user is changing text, blank out the result.
     this.calculationResultLogic.setValueDirect(0);
@@ -157,7 +133,9 @@ export class FormulasCalculatorComponent implements OnDestroy {
       errorCode !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
       errorCode !== FormulasCalculatorVariable.valueAboveMaxWarnCode;
 
-    if (isBlockingError) return;
+    if (isBlockingError) {
+      return;
+    }
 
     const value = variable.textInputLogic.floatingPointValue;
     let choiceName = '';
@@ -199,11 +177,11 @@ export class FormulasCalculatorComponent implements OnDestroy {
     }
   }
 
+  // Private Methods
   private validateOtherFieldsErrorState(): boolean {
     for (const v of this.variablesList) {
       const code = v.textInputLogic.errorCode;
-      if (
-        code !== '' &&
+      if (code !== '' &&
         code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
         code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
       ) {
@@ -224,7 +202,8 @@ export class FormulasCalculatorComponent implements OnDestroy {
         changed = true;
       }
     } else {
-      const variable = this.formula?.variables?.find((v) => v.name === name);
+      const formula = this.formula();
+      const variable = formula?.variables?.find((v) => v.name === name);
       if (variable) {
         this.values.push(new VariableValue(variable.name, value, variable.unit, valueName, '', ''));
         changed = true;
@@ -233,17 +212,42 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
     return changed;
   }
+  
+  private setVariablesList(variables: Variable[]): void {
+    this.calculationResultLogic.value = '';
+    this.variablesList = [];
+
+    variables?.forEach((variable) => {
+      this.variablesList.push(new FormulasCalculatorVariable(variable));
+    });
+  }
+
+  private setResultValue(): void {
+    const result = this.formulaCalculatorState.formulaResult();
+
+    const value = result?.value ?? 0;
+    this.resultUnit = result?.unit ?? '';
+
+    if (!isNaN(value)) {
+      this.calculationResultLogic.setValueDirect(value);
+    } else {
+      this.calculationResultLogic.setValueDirect(0);
+    }
+  }
 
   private calculate(): void {
-    if (!this.formula) return;
+    const formula = this.formula();
+    if (!formula) {
+      return;
+    }  
 
     this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
     this.formulaCalculatorState.clearErrorMessage();
 
     this.formulaCalculatorState.calculateQuantityResultSingle(
-      this.formula,
+      formula,
       this.values,
-      (unit: string) => this.unitByCodeRepository.getByKey(unit) as UnitWithCode
+      (unit: string) => this.unitRepository.getByKey(unit) as UnitWithCode
     );
 
     if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.None) {

@@ -1,6 +1,6 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('ecui/shared/formulas-calculator', {
+export default jestConfigBuilder('ecui/shared/formulas-calculator/feature', {
     coverageThreshold: {
       global: {
         statements: 85,
