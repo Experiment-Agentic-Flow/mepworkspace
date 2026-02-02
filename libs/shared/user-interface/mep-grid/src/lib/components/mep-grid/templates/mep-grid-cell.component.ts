@@ -9,6 +9,8 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
   selector: 'mep-grid-cell',
   template: `
     <div
+      [attr.data-test-row]="rowIndex"
+      [attr.data-test-field]="column.dataField"
       mepCellNotification
       [notificationOption]="cellNotificationOption"
       [ngClass]="{
@@ -30,10 +32,11 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
   imports: [CommonModule, TranslocoLocaleModule, SharedUserInterfaceMepGridNotificationsModule],
 })
 export class MepGridCellComponent {
+  @Input() rowIndex: number;
   @Input() cellText: string;
   @Input() rowData: any;
   @Input() column: any;
-  @Input() cellType: 'string' | 'number' = 'string';
+  @Input() cellType: 'text' | 'number' = 'text';
   @Input() minFractionDigits: number = 1;
   @Input() maxFractionDigits: number = 1;
   @Input() extensions: MEPExtensionMethods;
