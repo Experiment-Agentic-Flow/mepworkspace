@@ -34,6 +34,7 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
   private values: VariableValue[] = [];
   private unitRepository: RepositoryByKey<UnitWithCode> = new RepositoryByKey<UnitWithCode>('code');
+  private currentFormulaId: string | undefined;
 
   constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -48,7 +49,10 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
     effect(() => {
       const formula = this.formula();
-      this.setFormula(formula);
+      if (formula?.id !== this.currentFormulaId) {
+        this.currentFormulaId = formula?.id;
+        this.setFormula(formula);
+      }
     });
 
     effect(() => {
