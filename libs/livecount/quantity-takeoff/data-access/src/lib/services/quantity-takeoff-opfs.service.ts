@@ -37,8 +37,6 @@ import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ProcessingMetadata } from '../models/processing-metadata.interface';
-import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -210,12 +208,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Load estimate items (parent items) from OPFS
-   * @param estimateId The ID of the estimate
    * @param projectFields Optional array of field names to include in the result (projection)
+   * @param estimateId Optional estimate ID (defaults to currently selected estimate)
    * @returns Observable of the loaded parent items
    */
-  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[]): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
+  loadEstimateItems(projectFields?: (keyof ConnectFileItem)[], estimateId?: string): Observable<ConnectFileItem[]> {
+    const targetEstimateId = estimateId ?? this.estimateId;
+    return from(this.opfsService.loadEstimateItems(targetEstimateId)).pipe(
       switchMap((items) => {
         // If no projection needed or no items to process, return as-is
         if (!projectFields?.length || !items.length) {
@@ -469,14 +468,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Download connect models from provided model list and save them to OPFS
-   * Only downloads models that don't already exist, preserving existing connect-files
+   * First deletes the estimate subdirectory to ensure clean data
    * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
    * @returns Observable of boolean indicating whether all downloads were successful
    */
   downloadConnectModels(jobModelsList: Model3D[]): Observable<boolean> {
-    // Download only missing models - preserve existing connect-files
-    // The estimates directory (with processed results & metadata) is also preserved
-    return this.processModelFileDownloads(jobModelsList);
+    // Start the operation chain with directory cleanup
+    return this.cleanupEstimateDirectory().pipe(
+      // After cleanup, validate and process the models
+      switchMap(() => this.processModelFileDownloads(jobModelsList))
+    );
   }
 
   /**
@@ -503,19 +504,26 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
   /**
+   * Cleans up the estimate directory before downloading models
+   * @param estimateId The ID of the estimate whose directory should be deleted
+   * @returns Observable indicating the cleanup operation result
+   */
+  private cleanupEstimateDirectory(): Observable<boolean> {
+    return from(this.opfsService.eraseEstimateData(this.estimateId));
+  }
+
   /**
    * Processes the download of model files
-   * Only downloads models that don't already exist in the connect-files directory
    * @param jobModelsList Array of models to download
    * @returns Observable indicating overall success
    */
   private processModelFileDownloads(jobModelsList: Model3D[]): Observable<boolean> {
-    // Input validation
+    // Input validation - runs after directory deletion
     if (!jobModelsList?.length) {
       return of(true); // Success - nothing to download
     }
 
-    // Process all models in parallel - each will check existence before downloading
+    // Process all models in parallel
     const downloadTasks = jobModelsList.map((model) => this.downloadSingleModel(model));
 
     return forkJoin(downloadTasks).pipe(
@@ -531,9 +539,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       })
     );
   }
+
   /**
-   * Downloads a single model only if it doesn't already exist
-   * Preserves existing connect-files (raw 3D model data) to avoid unnecessary re-downloads
+   * Downloads a single model if it doesn't already exist
    * @param model Model metadata containing connectFileId and fileDownloadUrl
    * @returns Observable indicating download success
    */
@@ -546,16 +554,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       return of(false);
     }
 
-    // Check if file already exists before downloading
+    // First check if the model already exists
     return from(this.opfsService.connectFileExists(connectFileId)).pipe(
       switchMap((exists) => {
+        // Skip download if model already exists
         if (exists) {
-          console.log(`Model ${connectFileId} already exists, skipping download`);
           return of(true);
         }
-        
-        // Download only if file doesn't exist
-        console.log(`Downloading new model ${connectFileId}`);
+
+        // Download and save the model
         return from(this.downloadAndSaveConnectFile(connectFileId, fileDownloadUrl));
       })
     );
@@ -590,24 +597,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Process connect file data with intelligent change detection
-   * 
-   * Strategy: Check if data has changed since last processing using checksums
-   * - If unchanged: Skip processing
-   * - If changed: Full reprocessing to ensure data integrity
-   * 
-   * Flow:
-   * 1. Load existing metadata (if any)
-   * 2. Fetch fresh data from server (always required to detect changes)
-   * 3. Calculate checksums of fetched data
-   * 4. Compare with saved metadata
-   * 5. If MATCH → skip processing ⚡
-   * 6. If MISMATCH or no metadata → process and save new metadata 🔄
-   * 
-   * Multi-user safety: Checksums detect ALL server-side changes including:
-   * - Changesets added/modified by other users
-   * - Manual entries created by other users
-   * - Model updates from other sessions
+   * Process connect file data for an estimate
+   * - Fetches required data from APIs
+   * - Saves data to OPFS in organized structure
+   * - Asks worker to process data directly from OPFS
+   * - Worker saves processed results directly to OPFS
    *
    * @param jobModelsList Array of model objects containing connectFileId and groupingDefinition
    * @returns Observable<boolean> that emits true if successful, false otherwise
@@ -617,251 +611,43 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
 
-    console.log(`Starting data processing for estimate ${this.estimateId} with ${jobModelsList.length} models`);
-
-    // STEP 1: Load existing metadata to check if we can skip processing
-    return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
-      switchMap((existingMetadata) => {
-        console.log('Existing metadata:', existingMetadata ? 'Found' : 'Not found');
-
-        // STEP 2: Fetch fresh data from server (always required to detect changes)
-        return forkJoin({
-          psetDefinitions: hasModels
-            ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-                catchError((error) => {
-                  console.error('Error loading PSet definitions:', error);
-                  return of([]);
-                })
-              )
-            : of([]),
-          changeSetDetails: hasModels
-            ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
-                catchError((error) => {
-                  console.error('Error loading change sets:', error);
-                  return of([]);
-                })
-              )
-            : of([]),
-          manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
+    // Step 1: Fetch required data in parallel (conditionally based on hasModels)
+    return forkJoin({
+      psetDefinitions: hasModels
+        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
             catchError((error) => {
-              console.error('Error loading manual takeoff data:', error);
+              console.error('Error loading PSet definitions:', error);
               return of([]);
             })
-          ),
-        }).pipe(
-          switchMap((freshData) => {
-            // STEP 3: Calculate checksums for change detection (async operation)
-            return from(this.calculateDataChecksums(
-              freshData,
-              jobModelsList,
-              connectFileIds
-            )).pipe(
-              switchMap((currentChecksums) => {
-                // STEP 4: Compare checksums to determine if processing is needed
-                const needsReprocessing = this.shouldReprocess(existingMetadata, currentChecksums);
+          )
+        : of([]),
+      changeSetDetails: hasModels
+        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
+            catchError((error) => {
+              console.error('Error loading change sets:', error);
+              return of([]);
+            })
+          )
+        : of([]),
+      manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
+        catchError((error) => {
+          console.error('Error loading manual takeoff data:', error);
+          return of([]);
+        })
+      ),
+    }).pipe(
+      // Step 2: Save fetched data to OPFS
+      switchMap((data) => this.saveDataToOPFS(data)),
 
-                if (!needsReprocessing) {
-                  // FAST PATH: Data unchanged - skip processing
-                  console.log('Data unchanged - skipping processing (using cached results)');
-                  return of(true);
-                }
-
-                // SLOW PATH: Data changed - full reprocessing required
-                console.log('Data changed - reprocessing required');
-                if (existingMetadata) {
-                  this.logChanges(existingMetadata, currentChecksums);
-                }
-
-                // STEP 5: Clean up old processed data before saving new data
-                return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
-                  switchMap((cleanupSuccess) => {
-                    if (!cleanupSuccess) {
-                      console.warn('Cleanup failed, but continuing with processing...');
-                    }
-
-                    // STEP 6: Save data to OPFS and process
-                    return this.saveDataToOPFS(freshData).pipe(
-                      switchMap((dataSaved) => {
-                        if (!dataSaved) {
-                          console.error('Cannot process data: prerequisite data save failed');
-                          return of(false);
-                        }
-
-                        // Process with worker
-                        return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob).pipe(
-                          switchMap((success) => {
-                            if (success) {
-                              // STEP 7: Save new metadata after successful processing
-                              const newMetadata: ProcessingMetadata = {
-                                lastProcessedTimestamp: Date.now(),
-                                changeSetChecksum: currentChecksums.changeSetChecksum,
-                                manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
-                                modelChecksums: currentChecksums.modelChecksums,
-                                psetDefinitionChecksums: currentChecksums.psetDefinitionChecksums,
-                              };
-
-                              return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
-                                map((metadataSaved) => {
-                                  if (metadataSaved) {
-                                    console.log('Processing metadata saved successfully');
-                                  } else {
-                                    console.warn('Failed to save processing metadata (processing succeeded but cache will not work)');
-                                  }
-                                  return success;
-                                })
-                              );
-                            }
-                            return of(success);
-                          })
-                        );
-                      })
-                    );
-                  })
-                );
-              })
-            );
-          })
-        );
-      }),
-      catchError((error) => {
-        console.error(' Error in processConnectFilesData:', error);
-        return of(false);
+      // Step 3: Process data with worker if data was saved successfully
+      switchMap((dataSaved) => {
+        if (!dataSaved) {
+          console.error('Cannot process data: prerequisite data save failed');
+          return of(false);
+        }
+        return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob);
       })
     );
-  }
-
-  /**
-   * Calculate checksums for all data sources
-   * Uses SHA-256 for cryptographically secure change detection
-   */
-  private async calculateDataChecksums(
-    freshData: {
-      psetDefinitions: ConnectFilePsetDefinition[];
-      changeSetDetails: ChangeSetDetails[];
-      manualTakeoffData: ConnectFileItem[];
-    },
-    jobModelsList: Model3D[],
-    connectFileIds: string[]
-  ): Promise<{
-    changeSetChecksum: string;
-    manualTakeoffChecksum: string;
-    modelChecksums: Record<string, string>;
-    psetDefinitionChecksums: Record<string, string>;
-  }> {
-    // Generate checksums in parallel for better performance
-    const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
-      generateChecksum(freshData.changeSetDetails),
-      generateChecksum(freshData.manualTakeoffData)
-    ]);
-
-    // Checksums for each model's configuration (grouping, selected types, etc.)
-    const modelConfigMap: Record<string, unknown> = {};
-    for (const model of jobModelsList) {
-      // Include model configuration that affects processing
-      modelConfigMap[model.connectFileId] = {
-        connectFileId: model.connectFileId,
-        groupingDefinition: model.groupingDefinition,
-        selectedItemTypes: model.selectedItemTypes,
-        // Add other model properties that affect processing
-      };
-    }
-    const modelChecksums = await generateModelChecksums(modelConfigMap);
-
-    // Checksums for PSet definitions per connect file
-    const psetDefinitionMap: Record<string, unknown> = {};
-    for (const connectFileId of connectFileIds) {
-      const psetForFile = freshData.psetDefinitions.find((def) => def.connectFileId === connectFileId);
-      psetDefinitionMap[connectFileId] = psetForFile?.pSetDefinitions || [];
-    }
-    const psetDefinitionChecksums = await generateModelChecksums(psetDefinitionMap);
-
-    return {
-      changeSetChecksum,
-      manualTakeoffChecksum,
-      modelChecksums,
-      psetDefinitionChecksums,
-    };
-  }
-
-  /**
-   * Determine if reprocessing is needed based on metadata comparison
-   */
-  private shouldReprocess(
-    existingMetadata: ProcessingMetadata | null,
-    currentChecksums: {
-      changeSetChecksum: string;
-      manualTakeoffChecksum: string;
-      modelChecksums: Record<string, string>;
-      psetDefinitionChecksums: Record<string, string>;
-    }
-  ): boolean {
-    // No metadata = first time processing
-    if (!existingMetadata) {
-      console.log('Reason: First time processing (no metadata found)');
-      return true;
-    }
-
-    // Changeset modified
-    if (existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum) {
-      console.log('Reason: Changesets modified');
-      return true;
-    }
-
-    // Manual entries modified
-    if (existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum) {
-      console.log('Reason: Manual takeoff entries modified');
-      return true;
-    }
-
-    // Model configurations changed
-    if (!areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)) {
-      console.log('Reason: Model configurations changed');
-      return true;
-    }
-
-    // PSet definitions changed
-    if (!areChecksumsEqual(existingMetadata.psetDefinitionChecksums || {}, currentChecksums.psetDefinitionChecksums)) {
-      console.log('Reason: PSet definitions changed');
-      return true;
-    }
-
-    // All checksums match - no reprocessing needed!
-    return false;
-  }
-
-  /**
-   * Log what specifically changed for debugging
-   */
-  private logChanges(
-    existingMetadata: ProcessingMetadata,
-    currentChecksums: {
-      changeSetChecksum: string;
-      manualTakeoffChecksum: string;
-      modelChecksums: Record<string, string>;
-      psetDefinitionChecksums: Record<string, string>;
-    }
-  ): void {
-    const changes: string[] = [];
-
-    if (existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum) {
-      changes.push('  • Changesets');
-    }
-
-    if (existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum) {
-      changes.push('  • Manual entries');
-    }
-
-    if (!areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)) {
-      changes.push('  • Model configurations');
-    }
-
-    if (!areChecksumsEqual(existingMetadata.psetDefinitionChecksums || {}, currentChecksums.psetDefinitionChecksums)) {
-      changes.push('  • PSet definitions');
-    }
-
-    if (changes.length > 0) {
-      console.log('🔍 Detected changes in:\n' + changes.join('\n'));
-    }
   }
 
   /**
