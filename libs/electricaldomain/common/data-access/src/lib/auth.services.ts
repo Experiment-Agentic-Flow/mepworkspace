@@ -1,8 +1,8 @@
 import { Injectable } from "@angular/core";
-import { accessTokenConstant } from "libs/electricaldomain/common/data-access/src/lib/common.models";
-import { WebViewService } from "./web-view-service";
+import { accessTokenConstant } from "./common.models";
+import { MepAuthenticateFacade } from "../../../../../shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
 import { Subscription } from "rxjs";
-import { MepAuthenticateFacade } from "libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
+import { WebViewService } from "./web-view-service";
 
 
 @Injectable(
