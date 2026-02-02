@@ -97,6 +97,8 @@ Before outputting Technical Context, confirm:
 
 **On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
 
+**User Interaction Requirement**: If validation fails, return the failure report to the orchestrator so it can prompt the user to continue or stop. Proceed only if the user explicitly chooses to continue.
+
 ### Non-Negotiable Requirement
 
 Spike Technical Context output MUST include EITHER:

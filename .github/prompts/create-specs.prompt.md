@@ -85,6 +85,8 @@ Issue type determines which agent variants are used:
 2. **Backend Service Validation** (Step 2): If backend services required, Swagger documentation must be present
 3. **Spec Quality Validation** (Step 5): Quality score determines workflow outcome
 
+**User Interaction**: If backend validation fails, the workflow pauses and asks whether to continue without verified backend contracts or stop and apply remediation.
+
 ### Quality Score Buckets
 
 | Score | Bucket | Action |
@@ -123,6 +125,7 @@ The orchestrator handles errors at each step:
 - **Jira errors**: Verify ticket key and MCP server configuration
 - **Routing errors**: Ensure Jira ticket has valid issue type
 - **Backend validation errors**: Verify dev environment services are accessible
+- **Backend validation override**: If you choose to continue, the spec is generated with a clear “backend validation skipped” warning and manual API review required
 - **File creation errors**: Check write permissions
 - **Git errors**: Resolve conflicts or stash unrelated changes
 
