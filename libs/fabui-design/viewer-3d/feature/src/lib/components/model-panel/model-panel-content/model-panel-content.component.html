@@ -37,13 +37,17 @@
         [currentPreview]="currentPreview()"
         [assemblyLoading]="assemblyLoading()"
         [allWorkPackages]="allWorkPackages()"
+        [showCreateFormInput]="assemblyShowCreateForm()"
+        [batchModeEnabledInput]="assemblyBatchModeEnabled()"
         (createRequested)="onAssemblyCreateRequest($event)"
         (cancelRequested)="cancelCreate()"
         (assemblyClicked)="onAssemblyClick($event)"
         (highlightRequested)="onAssemblyHighlight($event)"
         (isolateRequested)="onAssemblyIsolate($event)"
         (showAllRequested)="onShowAllAssemblies()"
-        (deleteRequested)="onAssemblyDelete($event)">
+        (deleteRequested)="onAssemblyDelete($event)"
+        (showCreateFormChanged)="onAssemblyShowCreateFormChanged($event)"
+        (batchModeEnabledChanged)="onAssemblyBatchModeEnabledChanged($event)">
       </fabui-assemblies-tab>
     }
     

@@ -38,23 +38,10 @@ export class FabUi3DViewerService {
     let url = `${this.connectURI}/files/fs/${fileId}/downloadurl`;
     if (format) {
       url += `?format=${format}`;
-    }
-    // #region agent log
-    const _reqStart = Date.now();
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'fabui-3d-viewer.service.ts:getConnectFileDownloadUrl:request',message:'HTTP request starting',data:{fileId,format,url},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
-    try {
+    }    try {
       const request$ = this.httpClient.get<{ id: string; versionId: string; url: string }>(url);
-      const result = await firstValueFrom(request$);
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'fabui-3d-viewer.service.ts:getConnectFileDownloadUrl:response',message:'HTTP request succeeded',data:{fileId,format,durationMs:Date.now()-_reqStart,hasUrl:!!result?.url},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-      // #endregion
-      return result;
-    } catch (err: any) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'fabui-3d-viewer.service.ts:getConnectFileDownloadUrl:error',message:'HTTP request failed',data:{fileId,format,durationMs:Date.now()-_reqStart,errorStatus:err?.status,errorMessage:err?.message},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-      // #endregion
-      throw err;
+      const result = await firstValueFrom(request$);      return result;
+    } catch (err: any) {      throw err;
     }
   }
 

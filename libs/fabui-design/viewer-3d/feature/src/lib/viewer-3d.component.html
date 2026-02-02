@@ -30,8 +30,30 @@
           fit-to-view="true">
         </tc-fab-viewer-3d>
         
-        <!-- Empty state overlay - shown when no model is loaded -->
-        @if (!hasLoadedModel()) {
+        <!-- Loading state overlay - shown when a model is being downloaded -->
+        @if (isModelLoading()) {
+          <div class="viewer-empty-state viewer-loading-state">
+            <div class="empty-state-content">
+              <div class="loading-spinner-container">
+                <div class="loading-spinner"></div>
+              </div>
+              <h3 class="empty-state-title">Loading Model</h3>
+              <p class="empty-state-description loading-model-name">
+                {{ loadingModelName() }}
+              </p>
+              <div class="download-progress-container">
+                <div class="download-progress-bar">
+                  <div class="download-progress-fill" [style.width.%]="downloadProgress()"></div>
+                </div>
+                <span class="download-progress-text">{{ downloadProgress() }}%</span>
+              </div>
+              <p class="loading-hint">Preparing your model...</p>
+            </div>
+          </div>
+        }
+        
+        <!-- Empty state overlay - shown when no model is loaded and not loading -->
+        @if (!hasLoadedModel() && !isModelLoading()) {
           <div class="viewer-empty-state">
             <div class="empty-state-content">
               <div class="empty-state-icon">

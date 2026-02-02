@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, inject, OnInit } from '@angular/core';
+import { Component, input, output, signal, computed, inject, OnInit, effect } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -120,6 +120,10 @@ export class AssembliesTabComponent implements OnInit {
   readonly currentPreview = input<AssemblyPreview | null>(null);
   readonly assemblyLoading = input<boolean>(false);
   readonly allWorkPackages = input<IFabItem[]>([]);
+  
+  // UI state inputs (for persistence across panel close/reopen)
+  readonly showCreateFormInput = input<boolean>(false);
+  readonly batchModeEnabledInput = input<boolean>(false);
 
   // Outputs (for parent model-panel component)
   readonly createRequested = output<AssemblyCreateRequest>();
@@ -129,11 +133,18 @@ export class AssembliesTabComponent implements OnInit {
   readonly isolateRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
+  
+  // UI state outputs (for persistence)
+  readonly showCreateFormChanged = output<boolean>();
+  readonly batchModeEnabledChanged = output<boolean>();
 
   // Local state
   readonly showCreateForm = signal(false);
   readonly isAddingMore = signal(false);
   readonly batchModeEnabled = signal(false);
+  
+  // Track if UI state has been initialized from inputs
+  private uiStateInitialized = false;
 
   // Computed
   readonly usedAssemblyColors = computed(() => 
@@ -147,17 +158,44 @@ export class AssembliesTabComponent implements OnInit {
   );
 
   constructor() {
+    // Effect to sync UI state from inputs on initialization
+    effect(() => {
+      const showForm = this.showCreateFormInput();
+      const batchMode = this.batchModeEnabledInput();
+      if (!this.uiStateInitialized) {
+        this.uiStateInitialized = true;
+        this.showCreateForm.set(showForm);
+        this.batchModeEnabled.set(batchMode);
+      }
+    });
+    
     // Subscribe to creation success to reset form
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ result }) => {
         if (result.success && result.assembly) {
-          // Clear form
-          this.showCreateForm.set(false);
+          // Clear form and emit change for persistence
+          this.setShowCreateForm(false);
           // Colorize the new assembly
           this.viewerIntegration.colorizeAssemblyElements(result.assembly);
         }
       });
+  }
+  
+  /**
+   * Set showCreateForm state and emit change for persistence
+   */
+  private setShowCreateForm(show: boolean): void {
+    this.showCreateForm.set(show);
+    this.showCreateFormChanged.emit(show);
+  }
+  
+  /**
+   * Set batchModeEnabled state and emit change for persistence
+   */
+  private setBatchModeEnabled(enabled: boolean): void {
+    this.batchModeEnabled.set(enabled);
+    this.batchModeEnabledChanged.emit(enabled);
   }
 
   ngOnInit(): void {
@@ -180,7 +218,7 @@ export class AssembliesTabComponent implements OnInit {
 
   onClearSelection(): void {
     this.assemblyFacade.clearSelectedElements();
-    this.showCreateForm.set(false);
+    this.setShowCreateForm(false);
   }
 
   onSelectAll(): void {
@@ -209,12 +247,12 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
 
   onShowCreateForm(): void {
-    this.showCreateForm.set(true);
+    this.setShowCreateForm(true);
     this.generatePreview();
   }
 
   onCancelCreate(): void {
-    this.showCreateForm.set(false);
+    this.setShowCreateForm(false);
     this.cancelRequested.emit();
   }
 
@@ -292,9 +330,9 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
 
   onBatchModeToggled(enabled: boolean): void {
-    this.batchModeEnabled.set(enabled);
+    this.setBatchModeEnabled(enabled);
     if (enabled) {
-      this.showCreateForm.set(false);
+      this.setShowCreateForm(false);
     }
   }
 
@@ -317,7 +355,7 @@ export class AssembliesTabComponent implements OnInit {
     }
 
     // Reset batch mode
-    this.batchModeEnabled.set(false);
+    this.setBatchModeEnabled(false);
   }
 
   // ============================================

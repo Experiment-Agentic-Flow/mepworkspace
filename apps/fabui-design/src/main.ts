@@ -1,25 +1,7 @@
-// #region agent log
-// HYPOTHESIS T/U/V: Detect global state before any module loads
-// This runs BEFORE fab-3d-viewer is imported to see what Cursor's Electron provides
-const _browserType = (window as any).process?.type ? 'electron' : ((navigator.userAgent.includes('CursorBrowser') || (window as any).__CURSOR_BROWSER__) ? 'cursor-embedded' : 'chrome');
-fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'main.ts:top:globalState',message:'Global state BEFORE fab-3d-viewer import',data:{browserType:_browserType,hasExports:typeof (globalThis as any).exports !== 'undefined',hasModule:typeof (globalThis as any).module !== 'undefined',hasRequire:typeof (globalThis as any).require !== 'undefined',hasProcess:typeof (globalThis as any).process !== 'undefined',userAgent:navigator.userAgent.substring(0,100),globalKeys:Object.keys(globalThis).filter(k=>['exports','module','require','process','__dirname','__filename'].includes(k))},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'T'})}).catch(()=>{});
-// #endregion
 
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-
-// #region agent log
-// Log state AFTER Angular import but BEFORE fab-3d-viewer
-fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'main.ts:afterAngular:globalState',message:'Global state AFTER Angular import, BEFORE fab-3d-viewer',data:{hasExports:typeof (globalThis as any).exports !== 'undefined',hasModule:typeof (globalThis as any).module !== 'undefined',hasRequire:typeof (globalThis as any).require !== 'undefined',exportsValue:typeof (globalThis as any).exports === 'object' ? Object.keys((globalThis as any).exports || {}).slice(0,10) : String((globalThis as any).exports),requireType:typeof (globalThis as any).require},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'T'})}).catch(()=>{});
-// #endregion
-
 // Import fab-3d-viewer - it auto-registers the web component on import
 import '@trimble/fab-3d-viewer';
-
-// #region agent log
-// Log state AFTER fab-3d-viewer import
-fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'main.ts:afterFab3d:globalState',message:'Global state AFTER fab-3d-viewer import',data:{hasExports:typeof (globalThis as any).exports !== 'undefined',hasModule:typeof (globalThis as any).module !== 'undefined',hasRequire:typeof (globalThis as any).require !== 'undefined',tcFabViewerDefined:typeof customElements !== 'undefined' && customElements.get('tc-fab-viewer-3d') !== undefined},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'T,V'})}).catch(()=>{});
-// #endregion
-
 // Import Modus 2.0 web components loader
 import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 import { locale } from 'devextreme/localization';

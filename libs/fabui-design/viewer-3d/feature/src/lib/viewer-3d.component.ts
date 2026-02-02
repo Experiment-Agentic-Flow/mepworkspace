@@ -10,7 +10,8 @@ import {
   AssemblyFacade, 
   AssemblyCreateRequest,
   ViewerIntegrationService,
-  IFabItem
+  IFabItem,
+  ModelCacheService
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -25,6 +26,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private featureFlagsApi = inject(FeatureFlagsApi);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
+  private modelCache = inject(ModelCacheService);
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
   private destroyRef = inject(DestroyRef);
@@ -38,15 +40,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
   // Track loaded TC models: modelId -> { url, fileId }
-  private loadedTCModels = new Map<string, { url, fileId: string }>();
-  
-  // #region agent log
-  // FIX: Track if a model load is in progress to prevent concurrent loads
-  // Concurrent loads can cause the viewer to hang or fail to render
-  private isLoadingModel = false;
-  private pendingLoadRequest: { modelId: string; visible: boolean; fileName?: string } | null = null;
-  // #endregion
-  
+  private loadedTCModels = new Map<string, { url, fileId: string }>();  
   // Track if toolbar should be shown
   // The toolbar needs to be initialized, but we load models via API instead of model-url attribute
   showToolbar = signal<boolean>(true);
@@ -64,6 +58,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track if any model is currently loaded in the viewer
   // Shows empty state when false
   hasLoadedModel = signal<boolean>(false);
+  
+  // Track model loading state for UI feedback
+  isModelLoading = signal<boolean>(false);
+  loadingModelName = signal<string>('');
+  downloadProgress = signal<number>(0); // 0-100 percentage
   
   viewerAnimationsEnabled = signal<boolean>(false); // Disabled on load, enabled after first render
   
@@ -791,6 +790,46 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // ============================================
 
   /**
+   * Fetch model with progress tracking using XMLHttpRequest
+   * Updates downloadProgress signal during download
+   */
+  private fetchModelWithProgress(url: string): Promise<ArrayBuffer> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.responseType = 'arraybuffer';
+      
+      xhr.onprogress = (event) => {
+        if (event.lengthComputable) {
+          const percentComplete = Math.round((event.loaded / event.total) * 100);
+          this.downloadProgress.set(percentComplete);
+        } else {
+          // If length is not computable, show indeterminate progress
+          // Estimate based on typical model sizes (show slow progress)
+          const estimatedTotal = 50 * 1024 * 1024; // Assume 50MB max
+          const percentComplete = Math.min(Math.round((event.loaded / estimatedTotal) * 100), 95);
+          this.downloadProgress.set(percentComplete);
+        }
+      };
+      
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          this.downloadProgress.set(100);
+          resolve(xhr.response as ArrayBuffer);
+        } else {
+          reject(new Error(`Failed to fetch model: ${xhr.status} ${xhr.statusText}`));
+        }
+      };
+      
+      xhr.onerror = () => {
+        reject(new Error('Network error while fetching model'));
+      };
+      
+      xhr.send();
+    });
+  }
+
+  /**
    * Set up the viewer integration for assembly management
    */
   private setupViewerIntegration(): void {
@@ -1072,12 +1111,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /**
    * Handle model visibility change event from panel
    */
-  async onModelVisibilityChanged(event: { modelId: string; visible: boolean; fileName?: string }): Promise<void> {
-    // #region agent log
-    const _eventId = `event_${Date.now()}_${Math.random().toString(36).substr(2,5)}`;
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:onModelVisibilityChanged:entry',message:'Visibility change event received',data:{eventId:_eventId,modelId:event.modelId,visible:event.visible,fileName:event.fileName},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'E'})}).catch(()=>{});
-    // #endregion
-    // Set loading state in the panel
+  async onModelVisibilityChanged(event: { modelId: string; visible: boolean; fileName?: string }): Promise<void> {    // Set loading state in the panel
     if (this.modelPanel) {
       this.modelPanel.setModelLoading(event.modelId, true);
     }
@@ -1112,22 +1146,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    * @param visible Whether the model should be loaded (true) or unloaded (false)
    * @param fileName Optional file name to determine format (IFC/RVT/SKP will request TRB conversion)
    */
-  async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
-    // #region agent log
-    const _loadId = `load_${Date.now()}_${Math.random().toString(36).substr(2,5)}`;
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:setModelVisibility:entry',message:'setModelVisibility called',data:{loadId:_loadId,modelId,visible,fileName,hasViewerInstance:!!this.viewerInstance,isLoadingModel:this.isLoadingModel},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A,J'})}).catch(()=>{});
-    // #endregion
-    
-    // #region agent log
-    // FIX: Prevent concurrent loads - if a load is in progress for a LOAD operation (visible=true), queue this request
-    if (visible && this.isLoadingModel) {
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:setModelVisibility:queued',message:'Load already in progress - queueing this request',data:{loadId:_loadId,modelId,queuedOver:this.pendingLoadRequest?.modelId},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'J'})}).catch(()=>{});
-      // Store as pending - will be processed when current load completes
-      this.pendingLoadRequest = { modelId, visible, fileName };
-      return;
-    }
-    // #endregion
-    
+  async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {    
     // If viewer instance is not set, try one more time to get it directly
     if (!this.viewerInstance && this.viewerElement) {
       const webComp = this.viewerElement.nativeElement as any;
@@ -1149,22 +1168,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    if (!this.viewerInstance) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:setModelVisibility:noViewer',message:'Viewer instance not ready - throwing error',data:{loadId:_loadId,modelId},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
-      // #endregion
-      throw new Error('Viewer instance not ready');
-    }
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:setModelVisibility:viewerReady',message:'Viewer instance is ready',data:{loadId:_loadId,modelId,viewerHasLoad:typeof this.viewerInstance?.load},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
-    // #endregion
-    
+    if (!this.viewerInstance) {      throw new Error('Viewer instance not ready');
+    }    
     try {
       if (visible) {
-        // #region agent log
-        // FIX: Mark that we're starting a load
-        this.isLoadingModel = true;
-        // #endregion
+        // Set loading state for UI feedback
+        this.isModelLoading.set(true);
+        this.loadingModelName.set(fileName || modelId);
+        this.downloadProgress.set(0);
         
         // ✅ LOAD MODEL - Check if it's a TC file or local file
         let modelLoadUrl: string;
@@ -1172,6 +1183,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Check if this is a Trimble Connect file (has TC file ID format)
         // TC file IDs are typically alphanumeric like "woC32em2Fb0"
         const isTCFile = modelId.length < 20 && !modelId.includes('/') && !modelId.includes('.');
+        
+        let modelArrayBuffer: ArrayBuffer;
+        let versionId: string | undefined;
         
         if (isTCFile) {
           console.log(`📥 Loading Trimble Connect model: ${modelId}`);
@@ -1187,15 +1201,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           
           // Get download URL from Trimble Connect (with format parameter if needed)
           try {
-            // #region agent log
-            const _urlFetchStart = Date.now();
-            fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:getDownloadUrl:start',message:'Starting download URL fetch',data:{loadId:_loadId,modelId,format},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-            // #endregion
             const downloadUrlResponse = await this.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
-            // #region agent log
-            fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:getDownloadUrl:success',message:'Download URL fetch succeeded',data:{loadId:_loadId,modelId,durationMs:Date.now()-_urlFetchStart,urlLength:downloadUrlResponse?.url?.length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-            // #endregion
             modelLoadUrl = downloadUrlResponse.url;
+            versionId = downloadUrlResponse.versionId;
             
             // Store TC model info for later unloading
             this.loadedTCModels.set(modelId, {
@@ -1229,6 +1237,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
                 
                 const convertedUrlResponse = await this.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
                 modelLoadUrl = convertedUrlResponse.url;
+                versionId = convertedUrlResponse.versionId;
                 
                 this.loadedTCModels.set(modelId, {
                   url: modelLoadUrl,
@@ -1247,79 +1256,50 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
               throw downloadError;
             }
           }
+          
+          // Check cache first for TC files
+          const cachedModel = await this.modelCache.get(modelId, versionId);
+          if (cachedModel) {
+            console.log(`⚡ Using cached model: ${modelId}`);
+            this.downloadProgress.set(100);
+            modelArrayBuffer = cachedModel;
+          } else {
+            // Download the model with progress tracking
+            modelArrayBuffer = await this.fetchModelWithProgress(modelLoadUrl);
+            
+            // Cache the downloaded model for future use
+            this.modelCache.set(modelId, versionId, modelArrayBuffer, fileName).catch(() => {
+              // Don't fail the load if caching fails
+              console.warn('[ModelCache] Failed to cache model, continuing without cache');
+            });
+          }
         } else {
-          // Local file path
+          // Local file path - no caching
           modelLoadUrl = modelId;
-        }
-        
-        // Load the model using viewer.load() API
-        // IMPORTANT: viewer.load() expects an ArrayBuffer, NOT a URL!
-        // We must fetch the URL first to get the model data
-        // #region agent log
-        const _loadStart = Date.now();
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:start',message:'Starting model fetch and load',data:{loadId:_loadId,modelId,urlLength:modelLoadUrl?.length},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'L'})}).catch(()=>{});
-        // #endregion
-        
-        // FIX: Fetch the URL to get ArrayBuffer, then pass to viewer.load()
-        // The viewer.load() API expects ArrayBuffer data, not a URL string
-        const modelResponse = await window.fetch(modelLoadUrl);
-        if (!modelResponse.ok) {
-          throw new Error(`Failed to fetch model: ${modelResponse.status} ${modelResponse.statusText}`);
-        }
-        const modelArrayBuffer = await modelResponse.arrayBuffer();
-        
-        // #region agent log
-        // Log viewer API availability
-        const _viewerMethods = {
-          hasLoad: typeof this.viewerInstance?.load === 'function',
-          hasUnload: typeof this.viewerInstance?.unload === 'function',
-          hasGetModels: typeof this.viewerInstance?.getModels === 'function',
-          hasCamera: typeof this.viewerInstance?.camera === 'object',
-          viewerTagName: this.viewerInstance?.tagName,
-          viewerKeys: Object.keys(this.viewerInstance || {}).slice(0, 20),
-        };
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:fetchComplete',message:'Model data fetched, checking viewer API',data:{loadId:_loadId,modelId,bufferSize:modelArrayBuffer.byteLength,fetchDurationMs:Date.now()-_loadStart,viewerMethods:_viewerMethods},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'L,O'})}).catch(()=>{});
-        // #endregion
-        
+          modelArrayBuffer = await this.fetchModelWithProgress(modelLoadUrl);
+        }        
         // The modelId for the viewer - don't add .trb suffix, let the viewer handle it
         // The viewer/TrimBimProvider adds .trb internally via getTrbModelName()
         const viewerModelId = modelId;
         
         // Load model via tc-fab-viewer-3d's modelData property
-        // The TrimBimProvider now handles stuck loading states properly
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:setModelData',message:'Setting modelData on tc-fab-viewer-3d',data:{loadId:_loadId,modelId,viewerModelId,bufferSize:modelArrayBuffer.byteLength},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'X'})}).catch(()=>{});
-        // #endregion
-        
+        // The TrimBimProvider now handles stuck loading states properly        
         const tcFabViewer = this.viewerElement?.nativeElement;
         if (tcFabViewer) {
           // Set the modelId and modelData properties - triggers SolidJS effect
           (tcFabViewer as any).modelId = viewerModelId;
-          (tcFabViewer as any).modelData = modelArrayBuffer;
-          
-          // #region agent log
-          fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:modelDataSet',message:'modelData property set',data:{loadId:_loadId,modelId,viewerModelId},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'X'})}).catch(()=>{});
-          // #endregion
-        }
-        
+          (tcFabViewer as any).modelData = modelArrayBuffer;        }        
         // Wait for the SolidJS effect to process - the provider now has timeout handling
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
+        await new Promise(resolve => setTimeout(resolve, 500));        
         // Simple resize dispatches
         for (let i = 0; i < 5; i++) {
           window.dispatchEvent(new Event('resize'));
           await new Promise(resolve => setTimeout(resolve, 100));
-        }
-        
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:afterInitialWait',message:'Initial wait and resize complete',data:{loadId:_loadId,modelId,viewerModelId},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'S'})}).catch(()=>{});
-        // #endregion
-        
+        }        
         // Poll for model to appear
         const pollStart = Date.now();
         const maxWait = 30000;
-        let modelFound = false;
-        
+        let modelFound = false;        
         while (!modelFound && (Date.now() - pollStart) < maxWait) {
           // Keep forcing resize
           window.dispatchEvent(new Event('resize'));
@@ -1341,26 +1321,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
             if (!modelFound && models.length > 1) {
               const nonMarkup = models.filter((m: any) => m.modelId !== 'markup');
               modelFound = nonMarkup.length > 0;
-            }
-            
-            // #region agent log
-            const modelIds = models.map((m: any) => m.modelId);
-            fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:polling',message:'Polling for model',data:{loadId:_loadId,modelId,viewerModelId,elapsedMs:Date.now()-pollStart,modelFound,modelsCount:models.length,actualModelIds:modelIds},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'S'})}).catch(()=>{});
-            // #endregion
-          } catch {
+            }          } catch {
             // Ignore polling errors
           }
         }
         
         if (!modelFound) {
           throw new Error(`Model ${modelId} did not appear within ${maxWait/1000}s`);
-        }
-        
-        // #region agent log
-        const _modelsAfterLoad = this.viewerInstance?.getModels?.() || [];
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:loadComplete',message:'Model load verified via polling',data:{loadId:_loadId,modelId,viewerModelId,totalDurationMs:Date.now()-_loadStart,modelsCount:_modelsAfterLoad.length,modelIds:_modelsAfterLoad.map((m:any)=>m.modelId)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'P'})}).catch(()=>{});
-        // #endregion
-        // Update loaded model state
+        }        // Update loaded model state
         this.hasLoadedModel.set(true);
         
         // Load assembly data for this model
@@ -1380,13 +1348,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         } else if (this.viewerInstance.fitToView) {
           await this.viewerInstance.fitToView();
-        }
-        
-        // #region agent log
-        const _modelsAfterFitToView = this.viewerInstance?.getModels?.() || [];
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:viewerLoad:complete',message:'Model load complete',data:{loadId:_loadId,modelId,viewerModelId,totalDurationMs:Date.now()-_loadStart,modelsCount:_modelsAfterFitToView.length,modelIds:_modelsAfterFitToView.map((m:any)=>m.modelId)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'L'})}).catch(()=>{});
-        // #endregion
-      } else {
+        }      } else {
         // UNLOAD MODEL using viewer.unload() API
         const models = this.viewerInstance.getModels();
         const nonMarkupModels = models.filter((m: any) => !m.modelId.includes('markup'));
@@ -1421,28 +1383,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
     } catch (error) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:setModelVisibility:error',message:'Error in setModelVisibility',data:{loadId:_loadId,modelId,errorMessage:(error as any)?.message,errorName:(error as any)?.name,errorStack:(error as any)?.stack?.substring?.(0,500)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B,C,D'})}).catch(()=>{});
-      // #endregion
       throw error; // Re-throw so parent component knows it failed
     } finally {
-      // #region agent log
-      // FIX: Clear loading flag and process any pending request
-      if (visible) {
-        this.isLoadingModel = false;
-        fetch('http://127.0.0.1:7242/ingest/681b827b-ed60-45af-8eda-cd89a252ce48',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'viewer-3d.component.ts:setModelVisibility:finally',message:'Load completed, checking for pending requests',data:{loadId:_loadId,modelId,hasPending:!!this.pendingLoadRequest,pendingModelId:this.pendingLoadRequest?.modelId},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'J'})}).catch(()=>{});
-        
-        // Process pending request if any
-        if (this.pendingLoadRequest) {
-          const pending = this.pendingLoadRequest;
-          this.pendingLoadRequest = null;
-          // Use setTimeout to avoid stack overflow and allow UI to update
-          setTimeout(() => {
-            this.setModelVisibility(pending.modelId, pending.visible, pending.fileName);
-          }, 100);
-        }
-      }
-      // #endregion
+      // Reset loading state
+      this.isModelLoading.set(false);
+      this.loadingModelName.set('');
+      this.downloadProgress.set(0);
     }
   }
 }
