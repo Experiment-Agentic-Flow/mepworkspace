@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -27,6 +28,9 @@ describe('TakeoffToolbarComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

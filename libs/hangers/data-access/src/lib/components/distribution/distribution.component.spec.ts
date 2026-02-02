@@ -3,6 +3,7 @@
  */
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -111,7 +112,9 @@ describe('DistributionComponent', () => {
   beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState })],
+      providers: [Store, provideMockStore({ initialState: mockedState }),
+        provideZoneChangeDetection()
+      ],
       imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

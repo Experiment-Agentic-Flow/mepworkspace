@@ -1,8 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host {
-
-  .requisition-summary-container{
+  .requisition-summary-container {
     height: calc(100vh - 64px);
   }
 
@@ -49,7 +48,6 @@
   mep-card {
     ::ng-deep {
       .mep-card {
-
         .custom-card-body {
           overflow-x: hidden;
         }
@@ -152,7 +150,7 @@
       max-width: 56px;
       height: 56px;
       object-fit: contain;
-      border: 1px solid $col-gray_0;
+      border: 1px solid #eaeaef;
 
       + img {
         margin-left: 8px;
@@ -191,8 +189,8 @@
     padding-top: 16px;
     padding-bottom: 0px;
   }
-  
-  .middle-align-title{
+
+  .middle-align-title {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -216,18 +214,17 @@
     max-height: 200px;
     margin: 0 auto;
 
-    .dropdown-list-text{
-        display: block;
-        font-family: "Open Sans", sans-serif;
-        padding: 8px;
+    .dropdown-list-text {
+      display: block;
+      font-family: 'Open Sans', sans-serif;
+      padding: 8px;
 
-        &.selected {
-            background-color: $col_blue_pale;
-            font-weight: 700;
-        }
+      &.selected {
+        background-color: $col_blue_pale;
+        font-weight: 700;
+      }
     }
-
-}
+  }
 }
 
 .items-header {
@@ -236,12 +233,11 @@
   line-height: 16px;
 }
 
-
 .modus-tab-container .disabled {
   pointer-events: none;
 }
 
-.spinner-container{
+.spinner-container {
   position: relative;
   top: 7%;
   left: 50%;
@@ -259,29 +255,27 @@
   font-weight: 400;
 }
 
-
 .error-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin-top:150px;
+  margin-top: 150px;
 
-  .error-message{
+  .error-message {
     font-size: 12px;
     font-weight: 700;
-    color: #6A6E79;
+    color: #6a6e79;
     line-height: 18px;
     margin-bottom: 16px;
   }
 
-  .reload-button{
+  .reload-button {
     font-weight: 700;
     font-size: 12px;
     width: 131px;
     height: 40px;
     border-radius: 4px;
   }
-
 }

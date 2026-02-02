@@ -9,8 +9,8 @@ import { Observable } from 'rxjs';
 })
 export class FittingIssuesService {
   constructor(
-    @Inject(CONTENT_BASE_URI) private baseUri: string,
-    private httpClient: HttpClient
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string,
+    private readonly httpClient: HttpClient
   ) {}
 
   reportFittingIssue(formData: FormData): Observable<FormData> {

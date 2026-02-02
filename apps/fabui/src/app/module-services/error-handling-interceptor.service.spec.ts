@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpHandler, HttpRequest } from '@angular/common/http';
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ApiErrors, DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { of, throwError } from 'rxjs';
@@ -29,6 +30,14 @@ describe('ErrorHandlingInterceptorService', () => {
     } as any;
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+      ],
       providers: [
         ErrorHandlingInterceptorService,
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
@@ -126,13 +135,18 @@ describe('ErrorHandlingInterceptorService', () => {
 
       mockHttpHandler.handle.mockReturnValue(throwError(() => errorResponse));
 
+      const transloco = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(transloco, 'translate');
       service.intercept(mockRequest, mockHttpHandler).subscribe({
+        next: () => fail('Should have errored'),
         error: (error: HttpErrorResponse) => {
-          expect(mockToastService.error).toHaveBeenCalledWith(
-            'An error occurred. Status code: 404 (Not Found)',
-            undefined,
-            5000
+          // Verify translate was called with the correct parameters
+          expect(translateSpy).toHaveBeenCalledWith(
+            'errors.general',
+            { statusCode: 404, statusText: 'Not Found' }
           );
+          // Verify toast service was called with the translated message
+          expect(mockToastService.error).toHaveBeenCalled();
           expect(apiErrorsSignal()).toBeNull();
           expect(error).toBe(errorResponse);
           done();
@@ -149,13 +163,18 @@ describe('ErrorHandlingInterceptorService', () => {
 
       mockHttpHandler.handle.mockReturnValue(throwError(() => errorResponse));
 
+      const transloco = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(transloco, 'translate');
       service.intercept(mockRequest, mockHttpHandler).subscribe({
+        next: () => fail('Should have errored'),
         error: (error: HttpErrorResponse) => {
-          expect(mockToastService.error).toHaveBeenCalledWith(
-            'An error occurred. Status code: 0 (Unknown Error)',
-            undefined,
-            5000
+          // Verify translate was called with the correct parameters
+          expect(translateSpy).toHaveBeenCalledWith(
+            'errors.general',
+            { statusCode: 0, statusText: 'Unknown Error' }
           );
+          // Verify toast service was called with the translated message
+          expect(mockToastService.error).toHaveBeenCalled();
           expect(apiErrorsSignal()).toBeNull();
           expect(error).toBe(errorResponse);
           done();

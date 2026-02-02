@@ -1,8 +1,6 @@
-using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
@@ -21,7 +19,6 @@ namespace liveCount_e2e.Helper
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
     private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -39,8 +36,7 @@ namespace liveCount_e2e.Helper
         GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
         GraphicalTakeoffWorkspacePage graphicalTakeoffWorkspacePage,
         GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
-        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-        WaitHelper waitHelper
+        LeftHandNavigationPanelPage leftHandNavigationPanelPage
        )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -54,7 +50,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
       _graphicalTakeoffWorkspacePage = graphicalTakeoffWorkspacePage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -63,9 +58,7 @@ namespace liveCount_e2e.Helper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceScaleDropdown();
-      Thread.Sleep(2000);
       _graphicalTakeoffWorkspacePage.ClickCalibratedOptionSidePanel();
-      _waitHelper.PowerNap("medium");
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
       _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(calibrationCoords);
@@ -94,25 +87,17 @@ namespace liveCount_e2e.Helper
     public void UpdateRectangleWorkSpaceStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
 
     public void UpdateRectangularWorkspaceLayer(PointCoords[] selectWSCoords, PointCoords[] deselectWSCoords)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
     }

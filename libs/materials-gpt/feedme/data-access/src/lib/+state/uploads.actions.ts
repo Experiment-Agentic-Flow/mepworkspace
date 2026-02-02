@@ -16,7 +16,7 @@ export const clearFileUploaded = createAction('[Uploads] Clear File Uploaded');
 
 export const loadFileUploads = createAction(
   '[Uploads] Load File Uploads',
-  props<{ pageSize: number; pageNumber: number; sortBy: string; sortDirection: string; searchText?: string }>()
+  props<{ pageSize: number; pageNumber: number; sortBy: string; sortDirection: string; searchText?: string, documentTypes?: string }>()
 );
 export const loadFileUploadsSuccess = createAction(
   '[Uploads] Load File Uploads Success',

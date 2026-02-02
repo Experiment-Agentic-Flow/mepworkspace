@@ -8,7 +8,7 @@ import { DxTemplateModule } from 'devextreme-angular/core';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { waitForAsync } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@jsverse/transloco';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -49,7 +49,9 @@ describe('PurchaseOrderCellTemplateComponent', () => {
         }),
       ],
       declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   }));
 

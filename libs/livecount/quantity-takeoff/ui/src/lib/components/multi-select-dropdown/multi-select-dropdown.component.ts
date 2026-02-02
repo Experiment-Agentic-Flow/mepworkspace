@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItem, FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-multi-select-dropdown',
@@ -9,20 +9,22 @@ import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeo
   standalone: false,
 })
 export class MultiSelectDropdownComponent {
-  @Input() dataSource: ModelPropertiesFilterType[] = [];
-  @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
+  @Input() dataSource: FilterableItem[] = [];
+  @Input() filterCategory: FilterCategoryType = FilterCategoryType.Models;
+  @Output() filterSelectionApplied = new EventEmitter<FilterableItemSelectionEvent>();
+  @Output() opened = new EventEmitter<void>();
   dropdownOpen: boolean = false;
   allSelected: boolean = true;
   previousSelectedStates: { id: string; selected: boolean }[] = [];
 
   constructor(private translocoService: TranslocoService) {}
 
-  get selectedModelsCount(): string {
-    const selectedModelsCount = this.dataSource?.filter((m) => m.selected).length;
-    if (selectedModelsCount === this.dataSource?.length) {
+  get selectedItemsCount(): string {
+    const selectedItemsCount = this.dataSource?.filter((m) => m.selected).length;
+    if (selectedItemsCount === this.dataSource?.length) {
       return this.translocoService.translate('quantityTakeoffUi.filterDropdown.all');
     }
-    return ` ${selectedModelsCount} `;
+    return `${selectedItemsCount}`;
   }
 
   get isAnyModelSelected(): boolean {
@@ -33,12 +35,14 @@ export class MultiSelectDropdownComponent {
     if (!this.dropdownOpen) {
       // Store id and selected state for each field
       this.previousSelectedStates = this.dataSource.map((field) => ({ id: field.id, selected: field.selected }));
+      this.allSelected = this.dataSource.every((field) => field.selected);
+      this.opened.emit();
     }
-    this.toggleDropdown();
+    this.dropdownOpen = !this.dropdownOpen;
   }
 
-  toggleDropdown() {
-    this.dropdownOpen = !this.dropdownOpen;
+  close() {
+    this.dropdownOpen = false;
   }
 
   onSelectAllToggled(e) {
@@ -48,19 +52,22 @@ export class MultiSelectDropdownComponent {
     });
   }
 
-  onChange(quantityField: ModelPropertiesFilterType, event: any) {
+  onChange(item: FilterableItem, event: any) {
     if (event.target.checked) {
-      quantityField.selected = true;
+      item.selected = true;
     } else {
-      quantityField.selected = false;
+      item.selected = false;
     }
     this.allSelected = this.dataSource.every((field) => field.selected);
   }
 
   onApplyFields() {
-    const filteredModels = this.dataSource.filter((field) => field.selected);
-    this.modelsSelectionApplied.emit(filteredModels);
-    this.toggleDropdown();
+    const filteredItems = this.dataSource.filter((field) => field.selected);
+    this.filterSelectionApplied.emit({
+      type: this.filterCategory,
+      items: filteredItems
+    });
+    this.close();
   }
 
   onCancelSelection() {
@@ -71,6 +78,6 @@ export class MultiSelectDropdownComponent {
       }
     });
     this.allSelected = this.dataSource.every((field) => field.selected);
-    this.toggleDropdown();
+    this.close();
   }
 }

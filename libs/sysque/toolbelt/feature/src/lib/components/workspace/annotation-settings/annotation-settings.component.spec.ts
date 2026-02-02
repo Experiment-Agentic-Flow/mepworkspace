@@ -13,7 +13,7 @@ import {
 } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of, Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList, provideZoneChangeDetection } from '@angular/core';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 import { CommonModule } from '@angular/common';
@@ -97,6 +97,7 @@ describe('AnnotationSettingsComponent', () => {
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
         { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

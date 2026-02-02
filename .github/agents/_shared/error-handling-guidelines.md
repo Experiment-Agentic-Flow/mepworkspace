@@ -5,7 +5,7 @@ description: Standardized error handling patterns across all agents
 
 # Error Handling Guidelines for AI Agents
 
-This document provides standardized error handling patterns to eliminate duplication and improve consistency across all PRD generation agents.
+This document provides standardized error handling patterns to eliminate duplication and improve consistency across all Specs generation agents.
 
 ## Error Classification
 
@@ -89,7 +89,7 @@ Errors are categorized by type and handling strategy:
 
 **Examples**:
 
-- PRD missing security section → Add threat analysis
+- Specs missing security section → Add threat analysis
 - Low test coverage → Insufficient unit test specs
 - Acceptance criteria not testable → Reword as measurable statements
 
@@ -135,7 +135,7 @@ Errors are categorized by type and handling strategy:
 
 **HARD STOP Errors**:
 
-- Jira client not configured → "Jira MCP server unavailable. See `.github/prompts/create-prd.prompt.md` Step 5"
+- Jira client not configured → "Jira MCP server unavailable. See `.github/prompts/create-specs.prompt.md` Step 5"
 - Ticket not found → "Jira ticket {key} does not exist. Verify ticket key and try again."
 - Google Docs critical extraction failure → See doc extraction skill error handling
 
@@ -156,7 +156,7 @@ Errors are categorized by type and handling strategy:
 - File path doesn't exist yet → "Annotate as 'to be created' with justification"
 - Similar implementation reference not found → "No reference implementation found; document as 'manual review needed'"
 
-### PRD Writer
+### Specs Writer
 
 **VALIDATION Errors**:
 
@@ -237,5 +237,5 @@ Error: File not found.
 2. Fetch Swagger spec manually from backend team
 3. Add to Technical Context "Backend Service Dependencies" section
 
-**Next Steps**: Continue PRD generation; review API section before finalizing.
+**Next Steps**: Continue Specs generation; review API section before finalizing.
 ```

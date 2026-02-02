@@ -8,7 +8,7 @@
                     <div class="label-container">
                         <label class="correction-factor-label-text">{{t('cable.details.distance')}}</label>
                     </div>
-                    <div><label>m</label></div>
+                    <div><label>mm</label></div>
 
                     <div class="input-container medium"
                         [ngClass]="{'error' : !checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance) }">
@@ -50,7 +50,7 @@
                                     type="number" 
                                     maxlength="10" 
                                     #ciModel="ngModel"
-                                    [(ngModel)]="cableThermalIns.settings.overrideCi" 
+                                    [(ngModel)]="overrideCi" 
                                     (input)="onOverrideCiEditing(ciModel, cableThermalIns.opts.overrideCi)" 
                                     (change)="onOverrideCiEditComplete(ciModel.value, cableThermalIns.opts.overrideCi)" 
                                     />

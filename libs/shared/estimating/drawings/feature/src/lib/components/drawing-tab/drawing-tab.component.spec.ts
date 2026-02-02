@@ -1,4 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -71,6 +72,7 @@ describe('DrawingTabComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ToastService, useValue: toastService },
         { provide: OutsideClickService, useValue: outsideClickService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

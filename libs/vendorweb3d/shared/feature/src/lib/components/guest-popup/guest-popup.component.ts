@@ -25,17 +25,17 @@ export class GuestPopupComponent implements OnInit {
     contentClass: 'guest-popup-content-wrapper',
   };
 
-  constructor(private PopupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   ngOnInit() {
     this.initPopup();
   }
 
   private initPopup() {
-    this.showPopup$ = this.PopupControlService.showGuestPopup;
+    this.showPopup$ = this.popupControlService.showGuestPopup;
   }
 
   handlePopupHiding() {
-    this.PopupControlService.switchPopup(false, PopupType.Guest);
+    this.popupControlService.switchPopup(false, PopupType.Guest);
   }
 }

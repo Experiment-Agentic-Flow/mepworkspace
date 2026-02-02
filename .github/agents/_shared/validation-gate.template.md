@@ -1,15 +1,15 @@
 ---
 name: Validation Gate Template
-description: Reusable validation pattern for technical context before PRD generation
+description: Reusable validation pattern for technical context before Specs generation
 ---
 
 # Validation Gate Template
 
-Use this template in Step 7 of tech-researcher agents to ensure no assumptions about backend services before PRD generation.
+Use this template in Step 7 of tech-researcher agents to ensure no assumptions about backend services before Specs generation.
 
 ## Purpose
 
-Validate that Technical Context contains all required information and real (non-assumed) data before proceeding to PRD Writer. This prevents fabricated API documentation and ensures developers have accurate implementation guidance.
+Validate that Technical Context contains all required information and real (non-assumed) data before proceeding to the Specs Writer. This prevents fabricated API documentation and ensures developers have accurate implementation guidance.
 
 ## Validation Gate - [AGENT_NAME]
 
@@ -32,7 +32,7 @@ Validate that Technical Context contains all required information and real (non-
 ✅ **If feature does NOT require backend services** (UI-only changes, routing, styling, component refactoring):
 
 - No backend validation required
-- Proceed directly to PRD Writer
+- Proceed directly to Specs Writer
 
 **Validation Failures** (ABORT if any occur):
 
@@ -43,12 +43,21 @@ Validate that Technical Context contains all required information and real (non-
 
 **On Validation Failure**:
 
-1. **STOP**: Do NOT proceed to PRD Writer
+1. **STOP**: Do NOT proceed to the Specs Writer
 2. **Report**: Output validation failure report (see template below)
-3. **Escalate**: Indicate that backend API documentation must be obtained before PRD can be generated
+3. **Escalate**: Indicate that backend API documentation must be obtained before the Specs can be generated
 4. **Exit**: Return control to user with specific remediation steps
 
-**On Validation Success**: Proceed to handoff to PRD Writer
+**Optional User Decision Path (When orchestrator supports interaction)**:
+
+- **Pause** and ask the user whether to continue without verified backend contracts.
+- If the user **continues**, mark validation as **skipped** with explicit warnings and capture:
+  - attempted Swagger URLs
+  - failure reason (e.g., auth, DNS, 404, SSL)
+  - timestamp and owner
+- If the user **stops**, end the workflow with the remediation steps above.
+
+**On Validation Success**: Proceed to handoff to the Specs Writer
 
 ## Validation Failure Report Template
 
@@ -97,4 +106,4 @@ Validate that Technical Context contains all required information and real (non-
 - [ ] Update Technical Context with real API data
 - [ ] Re-run validation gate
 
-**Cannot proceed to PRD generation until backend APIs are properly documented.**
+**Cannot proceed to Specs generation until backend APIs are properly documented.**

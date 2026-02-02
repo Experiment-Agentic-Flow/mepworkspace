@@ -16,7 +16,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   @Input() filters: FilterItem[];
   @Input() filterType: string;
   @Input() showCategories: boolean;
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
   isExpanded = false;
   isManufProductLineActive = false;
   activeValue: string;
@@ -27,9 +27,9 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private queryParamsService: QueryParamsService,
-    private searchControlService: SearchControlService
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly queryParamsService: QueryParamsService,
+    private readonly searchControlService: SearchControlService
   ) {}
 
   displayExprFn = (item: FilterItem | null) => {

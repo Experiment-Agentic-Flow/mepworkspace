@@ -5,7 +5,7 @@ import { MockIdentityService } from '../../../testing/mocks/mock-identity-servic
 import { MockStateService } from '../../../testing/mocks/mock-state.service';
 import { StateService } from '../../services/state.service';
 import { AccountViewModel } from '../../models/responses/account-view-model';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 
@@ -33,7 +33,8 @@ describe( 'CustomerSelectComponent', () => {
       declarations: [ CustomerSelectComponent ],
       providers: [
         { provide: IdentityService, useClass: MockIdentityService },
-        { provide: StateService, useClass: MockStateService }
+        { provide: StateService, useClass: MockStateService },
+        provideZoneChangeDetection()
       ]
     })
     .compileComponents();

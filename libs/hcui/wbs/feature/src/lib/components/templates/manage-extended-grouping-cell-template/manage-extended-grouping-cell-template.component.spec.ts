@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
@@ -21,6 +22,9 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManageExtendedGroupingCellTemplateComponent);
