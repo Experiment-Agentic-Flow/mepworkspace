@@ -8,27 +8,14 @@
   display: none !important;
 }
 
-:host ::ng-deep #btnAddLabor {
-  border-radius: 8px;
-  border: 1px dashed #d0d0d7;
-  width: 100%;
+#add-button-container {
+  text-align: right;
   background-color: white;
-  color: #1f7bb5;
-  height: 70px;
-  padding: 12px;
-
-  & .dx-template-wrapper.dx-button-content {
-    font-weight: normal;
-    padding-top: 4px;
-  }
-
-  & span {
-    font-weight: normal;
-  }
+  margin-bottom: 8px;
 }
 
-#btnAddLabor:hover {
-  background-color: gainsboro;
+:host ::ng-deep #btnAddLabor {
+ margin: 8px 16px 8px;
 }
 
 .indirect-labor-content {
