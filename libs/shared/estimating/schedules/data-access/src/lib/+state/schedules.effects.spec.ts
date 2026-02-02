@@ -28,6 +28,7 @@ import { SchedulesFacade } from './schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
+import * as SchedulesActions from './schedules.actions';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -72,6 +73,7 @@ describe('SchedulesEffects', () => {
       aiSelectedDrawing: signal(null),
       aiSchedulesInProgress: signal([]),
       loadedSchedules: signal([]),
+      loadingInProgress: signal(false),
     });
 
     toastService = MockService(MepToastService);
@@ -1098,12 +1100,32 @@ describe('SchedulesEffects', () => {
 
   });
 
+  describe('loadSchedules$', () => {
+    it('should dispatch action to load content lists', () => {
+      const action = SchedulesActions.loadSchedules({
+        listCategories: ['Estimating:Schedules'],
+        estimateId: '123',
+      });
+      actions$ = of(action);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([
+        ContentListManagementCommands.loadLists({ categories: ['Estimating:Schedules'], entityId: '123' }),
+      ]);
+    });
+  });
+
   describe('expandedListsLoadedSuccess$', () => {
-    it('should return loadSchedulesSuccess with empty array when loadedLists is null', () => {
+     it('should return loadSchedulesSuccess with empty array when loadedLists is null and loading In Progress', () => {
       const action = ContentListManagementEvents.expandedListsLoadedSuccess({
         loadedLists: null,
       });
       actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1114,11 +1136,13 @@ describe('SchedulesEffects', () => {
       ]);
     });
 
-    it('should return loadSchedulesSuccess with empty array when loadedLists is empty', () => {
+   it('should return loadSchedulesSuccess with empty array when loadedLists is empty and loading In Progress', () => {
       const action = ContentListManagementEvents.expandedListsLoadedSuccess({
         loadedLists: [],
       });
       actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1129,7 +1153,7 @@ describe('SchedulesEffects', () => {
       ]);
     });
 
-    it('should show an error and emit loadSchedulesFailed if getAiDesignationsByListIds fails ', () => {
+    it('should show an error and emit loadSchedulesFailed if getAiDesignationsByListIds fails and loading In Progress', () => {
       const loadedLists = [
         { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
         { id: 'list-2', description: 'Schedule 2', parentId: null, hasChildren: false, isSeeded: false, orderKey: 1, entityId: '123' },
@@ -1138,6 +1162,8 @@ describe('SchedulesEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translocoService, 'translate')
       const serviceSpy = jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(throwError(() => new Error('Service failure')));
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const action = ContentListManagementEvents.expandedListsLoadedSuccess({
         loadedLists,
@@ -1156,7 +1182,7 @@ describe('SchedulesEffects', () => {
       expect(translateSpy).toHaveBeenCalledWith('schedulesDataAccess.effects.loadSchedulesFailed');
     });
 
-    it('should call getAiDesignationsByListIds with correct list ids', () => {
+    it('should call getAiDesignationsByListIds with correct list ids if  and loading In Progress', () => {
       const loadedLists = [
         { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
         { id: 'list-2', description: 'Schedule 2', parentId: null, hasChildren: false, isSeeded: false, orderKey: 1, entityId: '123' },
@@ -1168,6 +1194,8 @@ describe('SchedulesEffects', () => {
         loadedLists,
       });
       actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1176,7 +1204,7 @@ describe('SchedulesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith(['list-1', 'list-2']);
     });
 
-    it('should map loaded lists and assemblies to AI schedules correctly', () => {
+    it('should map loaded lists and assemblies to AI schedules correctly if loading In Progress', () => {
       const loadedLists = [
         { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
         { id: 'list-2', description: 'Schedule 2', parentId: null, hasChildren: false, isSeeded: false, orderKey: 1, entityId: '123' },
@@ -1194,6 +1222,8 @@ describe('SchedulesEffects', () => {
         loadedLists,
       });
       actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1218,7 +1248,7 @@ describe('SchedulesEffects', () => {
       expect(emits[0].schedules[1].designations[0]).toEqual({ id: 'B1', description: 'Designation B1' });
     });
 
-    it('should handle lists with no matching assemblies', () => {
+    it('should handle lists with no matching assemblies if loading In Progress', () => {
       const loadedLists = [
         { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
       ];
@@ -1233,6 +1263,8 @@ describe('SchedulesEffects', () => {
         loadedLists,
       });
       actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
@@ -1244,7 +1276,7 @@ describe('SchedulesEffects', () => {
       expect(emits[0].schedules[0].category).toBe('');
     });
 
-    it('should use empty string for category when no matching assembly found', () => {
+    it('should use empty string for category when no matching assembly found if loading In Progress', () => {
       const loadedLists = [
         { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
       ];
@@ -1255,12 +1287,35 @@ describe('SchedulesEffects', () => {
         loadedLists,
       });
       actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(true);
 
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
       subject.expandedListsLoadedSuccess$.subscribe((result) => emits.push(result));
 
       expect(emits[0].schedules[0].category).toBe('');
+    });
+
+    it('should not emit if loading is not In Progress', () => {
+      const loadedLists = [
+        { id: 'list-1', description: 'Schedule 1', parentId: null, hasChildren: false, isSeeded: false, orderKey: 0, entityId: '123' },
+      ];
+
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+
+      const action = ContentListManagementEvents.expandedListsLoadedSuccess({
+        loadedLists,
+      });
+      actions$ = of(action);
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      schedulesFacade.loadingInProgress = signal(false);
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.expandedListsLoadedSuccess$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([]);
     });
   });
 });
