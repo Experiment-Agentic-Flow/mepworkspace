@@ -13,6 +13,7 @@ export * from './lib/+state/assembly';
 
 // Services
 export * from './lib/services/fabui-3d-viewer.service';
+export * from './lib/services/model-cache.service';
 export * from './lib/services/assembly';
 export * from './lib/services/bom';
 export * from './lib/services/tag-standards.service';

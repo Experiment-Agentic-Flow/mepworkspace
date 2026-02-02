@@ -282,6 +282,81 @@ tc-fab-viewer-3d {
 }
 
 // ============================================
+// Loading State Styles
+// ============================================
+
+.viewer-loading-state {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+}
+
+.loading-spinner-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.5rem;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--modus-wc-color-base-300, #e0e1e3);
+  border-top-color: var(--modus-wc-color-primary, #0063a3);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-model-name {
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  word-break: break-word;
+  max-width: 300px;
+}
+
+.download-progress-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+  margin: 1rem 0 0.5rem 0;
+}
+
+.download-progress-bar {
+  flex: 1;
+  height: 8px;
+  background-color: var(--modus-wc-color-base-300, #e0e1e3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.download-progress-fill {
+  height: 100%;
+  background-color: var(--modus-wc-color-primary, #0063a3);
+  border-radius: 4px;
+  transition: width 0.2s ease-out;
+}
+
+.download-progress-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-primary, #0063a3);
+  min-width: 45px;
+  text-align: right;
+}
+
+.loading-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--modus-wc-color-gray-5, #90939f);
+}
+
+// ============================================
 // Dark Mode Support
 // ============================================
 :host-context([data-theme='modus-modern-dark']) {
@@ -356,5 +431,35 @@ tc-fab-viewer-3d {
     i.modus-icons {
       color: var(--modus-wc-color-primary-light, #4da6ff);
     }
+  }
+  
+  // Loading state dark mode styles
+  .viewer-loading-state {
+    background-color: var(--modus-wc-color-base-page, #121212);
+  }
+  
+  .loading-spinner {
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    border-top-color: var(--modus-wc-color-primary-light, #4da6ff);
+  }
+  
+  .loading-model-name {
+    color: var(--modus-wc-color-base-content, #e8e8e8);
+  }
+  
+  .download-progress-bar {
+    background-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+  
+  .download-progress-fill {
+    background-color: var(--modus-wc-color-primary-light, #4da6ff);
+  }
+  
+  .download-progress-text {
+    color: var(--modus-wc-color-primary-light, #4da6ff);
+  }
+  
+  .loading-hint {
+    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
   }
 }

@@ -2,6 +2,7 @@ import { Component, signal, output, input, effect, HostListener, ElementRef, inj
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { combineLatest } from 'rxjs';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcTabsComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModelPanelProjectSelectorComponent } from '../model-panel-project-selector/model-panel-project-selector.component';
 import { ModelsTabComponent } from '../models-tab/models-tab.component';
@@ -70,6 +71,21 @@ export class ModelPanelContentComponent {
   
   // Sync filter state from input on initialization
   private filterStateInitialized = false;
+  
+  // Assembly UI state inputs from parent (persisted at parent level)
+  assemblyShowCreateFormInput = input<boolean>(false);
+  assemblyBatchModeEnabledInput = input<boolean>(false);
+  
+  // Internal assembly UI state - synced from inputs
+  assemblyShowCreateForm = signal<boolean>(false);
+  assemblyBatchModeEnabled = signal<boolean>(false);
+  
+  // Outputs to emit assembly UI state changes to parent
+  assemblyShowCreateFormChanged = output<boolean>();
+  assemblyBatchModeEnabledChanged = output<boolean>();
+  
+  // Sync assembly UI state from inputs
+  private assemblyStateInitialized = false;
   
   // Model visibility states - received from parent to persist across view switches
   modelVisibility = input<Map<string, boolean>>(new Map());
@@ -169,6 +185,17 @@ export class ModelPanelContentComponent {
       }
     });
     
+    // Effect to sync assembly UI state from inputs on initialization
+    effect(() => {
+      const showForm = this.assemblyShowCreateFormInput();
+      const batchMode = this.assemblyBatchModeEnabledInput();
+      if (!this.assemblyStateInitialized) {
+        this.assemblyStateInitialized = true;
+        this.assemblyShowCreateForm.set(showForm);
+        this.assemblyBatchModeEnabled.set(batchMode);
+      }
+    });
+    
     // Effect to emit filter count changes to parent
     effect(() => {
       const count = this.activeFilterCount();
@@ -240,15 +267,37 @@ export class ModelPanelContentComponent {
         this.showCreateForm.set(false);
       });
     
-    // Subscribe to Trimble Connect projects from NgRx store
-    this.projectsFacade.allUserProjects$
+    // Combine projects and selected project streams to properly handle initialization
+    // This ensures we use the stored selection when available, and only auto-select
+    // the first project when there's truly no selection in the store
+    combineLatest([
+      this.projectsFacade.allUserProjects$,
+      this.projectsFacade.selectedProject$
+    ])
       .pipe(takeUntilDestroyed())
-      .subscribe((projects) => {
+      .subscribe(([projects, storedProject]) => {
         this.tcProjects.set(projects);
         this.loadingProjects.set(false);
         
-        // Auto-select first project if none selected and projects available
-        if (!this.selectedProject() && projects.length > 0) {
+        // If the store has a selected project, use it
+        if (storedProject && storedProject.id) {
+          // Find the full project object from the projects list
+          const fullProject = projects.find(p => p.id === storedProject.id) || storedProject;
+          
+          // Only update if different from current selection
+          if (!this.selectedProject() || this.selectedProject()?.id !== fullProject.id) {
+            this.selectedProject.set(fullProject);
+            // Load files if not already loaded
+            if (this.tcFiles().length === 0 && !this.loadingTCFiles()) {
+              this.loadProjectFiles(fullProject.id);
+            }
+          }
+        } 
+        // Only auto-select first project if:
+        // 1. No stored selection in NgRx
+        // 2. No local selection
+        // 3. Projects are available
+        else if (!this.selectedProject() && projects.length > 0) {
           this.selectedProject.set(projects[0]);
           this.projectSelected.emit(projects[0]);
           this.loadProjectFiles(projects[0].id);
@@ -866,6 +915,22 @@ export class ModelPanelContentComponent {
     this.assemblyFacade.cancelAssemblyCreation();
     this.resetCreateForm();
     this.showCreateForm.set(false);
+  }
+  
+  /**
+   * Handle assembly show create form state change (for persistence)
+   */
+  onAssemblyShowCreateFormChanged(show: boolean): void {
+    this.assemblyShowCreateForm.set(show);
+    this.assemblyShowCreateFormChanged.emit(show);
+  }
+  
+  /**
+   * Handle assembly batch mode state change (for persistence)
+   */
+  onAssemblyBatchModeEnabledChanged(enabled: boolean): void {
+    this.assemblyBatchModeEnabled.set(enabled);
+    this.assemblyBatchModeEnabledChanged.emit(enabled);
   }
   
   /**

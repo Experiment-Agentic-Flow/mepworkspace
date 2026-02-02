@@ -59,13 +59,17 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
               [modelVisibility]="modelVisibilityState()"
               [modelLoading]="modelLoadingState()"
               [filterStateInput]="filterState()"
+              [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
+              [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
               (closeRequested)="onCloseRequested()"
               (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
               (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
               (modelLoadingStateChanged)="modelLoadingState.set($event)"
               (projectSelected)="projectSelected.emit($event)"
               (activeFilterCountChanged)="activeFilterCount.set($event)"
-              (filterStateChanged)="filterState.set($event)" />
+              (filterStateChanged)="filterState.set($event)"
+              (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
+              (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)" />
           } @else {
             <fabui-bom-panel
               #bomPanel
@@ -129,13 +133,17 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
                   [modelVisibility]="modelVisibilityState()"
                   [modelLoading]="modelLoadingState()"
                   [filterStateInput]="filterState()"
+                  [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
+                  [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
                   (closeRequested)="onCloseRequested()"
                   (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
                   (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
                   (modelLoadingStateChanged)="modelLoadingState.set($event)"
                   (projectSelected)="projectSelected.emit($event)"
                   (activeFilterCountChanged)="activeFilterCount.set($event)"
-                  (filterStateChanged)="filterState.set($event)" />
+                  (filterStateChanged)="filterState.set($event)"
+                  (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
+                  (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)" />
               } @else {
                 <fabui-bom-panel
                   #bomPanel
@@ -472,6 +480,10 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   
   // Filter state - persisted at parent level to survive component recreation
   filterState = signal<ModelFilterState>(DEFAULT_FILTER_STATE);
+  
+  // Assembly UI state - persisted at parent level to survive component recreation
+  assemblyShowCreateForm = signal<boolean>(false);
+  assemblyBatchModeEnabled = signal<boolean>(false);
   
   // Computed transform based on panel state, width, and position
   slideTransform = computed(() => {
