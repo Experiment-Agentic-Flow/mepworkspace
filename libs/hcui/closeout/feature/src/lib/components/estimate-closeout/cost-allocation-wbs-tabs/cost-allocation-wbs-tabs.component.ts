@@ -81,12 +81,16 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     effect(() => {
-      const count = this.selectedCostsCount();
-      const shouldShowAmountColumn = count === 1;
+      const shouldShowAmountColumn = this.selectedCostsCount() === 1;
 
-      if (this.mepGrid?.dxGrid?.instance) {
-        this.mepGrid.dxGrid.instance.columnOption('amount', 'visible', shouldShowAmountColumn);
-      }
+      setTimeout(() => {
+        if (this.mepGrid?.dxGrid?.instance) {
+          const instance = this.mepGrid.dxGrid.instance;
+          if (typeof instance.columnOption === 'function') {
+            instance.columnOption('amount', 'visible', shouldShowAmountColumn);
+          }
+        }
+      }, 0);
     });
   }
 
@@ -137,8 +141,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.gridOptions = this.gridConfig.getGridOptions(
       this.breakdownItems(),
       this.currencySymbol,
-      () => this.calculateToBeDistributed(),
-      this.selectedCostsCount
+      () => this.calculateToBeDistributed()
     );
     this.gridOptions.stateStoring.storageKey = `cost-allocation-wbs-grid-user-state-${this.authenticateApi.userId()}`;
   }
@@ -246,8 +249,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       this.gridOptions = this.gridConfig.getGridOptions(
         items,
         this.currencySymbol,
-        () => this.calculateToBeDistributed(),
-        this.selectedCostsCount
+        () => this.calculateToBeDistributed()
       );
     }
   }

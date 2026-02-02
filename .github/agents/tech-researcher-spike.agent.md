@@ -1,12 +1,16 @@
 ---
 name: Tech Researcher (Spike)
 description: Produce focused Technical Context for a Spike/Research ticket
-tools: ['read/readFile', 'agent', 'search/fileSearch', 'search/listDirectory', 'search/textSearch', 'azure-mcp/search', 'nx-mcp-server/*']
+tools: ['execute', 'read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'agent']
 infer: true
 handoffs:
   - label: Generate Spike Spec
     agent: Specs Writer (Spike)
-    prompt: Create a Spike Spec using the experiments plan and Technical Context above.
+    prompt: "Create a Spike Spec using the experiments plan and Technical Context above."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Technical Context (Spike) complete. Continue workflow with Spike Spec generation."
     send: false
 ---
 
@@ -22,7 +26,25 @@ Note: This is a specialized variant of [tech-researcher.agent.md](tech-researche
 
 2. **Codebase Exploration**: Search for similar implementations and lightweight experiments using semantic search and `nx_mcp` tools.
 
-3. **REQUIRED**: Backend Service Discovery (for any change that touches backend contracts: data reads/writes, DTO or data model additions/edits, API request/response or endpoint changes, auth header/scope changes, new service integrations, or database/schema migrations):
+2.5. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
+   - **REQUIRED**: Make explicit decision using checklist below
+   - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
+   - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
+
+   **Backend Discovery Required Checklist** (if ANY item is Yes → Backend services required: Yes):
+   - [ ] Spike investigates data from API endpoints?
+   - [ ] Spike tests writing/updating data via API?
+   - [ ] Spike explores DTOs or interface modifications?
+   - [ ] Spike evaluates new data models or entity types?
+   - [ ] Spike assesses API request/response changes?
+   - [ ] Spike validates authentication/authorization patterns?
+   - [ ] Spike evaluates new backend service integration?
+   - [ ] Spike investigates database schema feasibility?
+
+   **If ALL items are No** → `Backend services required: No` (skip Step 3)
+   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 3)
+
+3. **REQUIRED**: Backend Service Discovery (ONLY if Step 2.5 = "Yes"):
    - Use `.github/agents/backend-service-discovery.agent.md` agent
    - Invoke via `runSubagent()` with "Backend Service Discovery" description
    - **Apply Spike variant**: Add sample request/response and rate limit customization per agent Integration section
@@ -74,6 +96,8 @@ Before outputting Technical Context, confirm:
 ❌ Swagger fetch failed but NOT documented as blocker
 
 **On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
+
+**User Interaction Requirement**: If validation fails, return the failure report to the orchestrator so it can prompt the user to continue or stop. Proceed only if the user explicitly chooses to continue.
 
 ### Non-Negotiable Requirement
 

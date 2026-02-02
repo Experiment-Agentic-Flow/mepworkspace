@@ -1,25 +1,33 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LoadComponent } from './load.component';
-import { LoadFacade } from '../../../../../data-access/src';
-import { RouterModule } from '@angular/router';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MockService } from 'ng-mocks';
-import { provideMockStore } from '@ngrx/store/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
-import { LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
+import { LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
+import { LoadFacade } from '../../../../../data-access/src';
+import { LoadComponent } from './load.component';
 
 import localeDe from '@angular/common/locales/de';
 import localeNl from '@angular/common/locales/nl';
+import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
 
 describe('LoadComponent', () => {
   let component: LoadComponent;
   let fixture: ComponentFixture<LoadComponent>;
   let loadFacadeStub: LoadFacade;
+  let gainsightHelperService: jest.Mocked<GainsightHelperService>;
 
   beforeEach(async () => {
     loadFacadeStub = MockService(LoadFacade);
+
+    gainsightHelperService = {
+      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      identifyGainsightUser: jest.fn(),
+    } as unknown as jest.Mocked<GainsightHelperService>
+
     await TestBed.configureTestingModule({
       imports: [
         LoadComponent,
@@ -33,7 +41,10 @@ describe('LoadComponent', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
+      providers: [
+        {provide: LoadFacade, loadFacadeStub },
+        {provide: GainsightHelperService, useValue: gainsightHelperService },
+        provideMockStore(),
         provideZoneChangeDetection()
       ]
     }).compileComponents();

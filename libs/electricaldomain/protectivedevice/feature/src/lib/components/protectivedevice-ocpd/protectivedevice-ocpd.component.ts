@@ -3,10 +3,13 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+
 import { DeviceComponent } from '../../../../../../common/components/device/src/lib/device/device.component';
 import { provideUiConfig } from '../../../../../../common/data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../../common/data-access/src/lib/common.models';
+import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
 import { UiconfigDirective } from '../../../../../../common/directives/src/lib/uiconfig/uiconfig.directive';
 import { ProtectivedeviceFacade } from '../../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { loader, providerUiConfig } from '../../transloco.scope';
@@ -52,7 +55,9 @@ export class ProtectivedeviceOcpdComponent extends ProtectivedeviceSingleBaseCom
     translocoService: TranslocoService,
     protectivedeviceFacade: ProtectivedeviceFacade,
     navigationService: ProtectivedeviceSelectorNavigationService,
+    gainsightHelperService: GainsightHelperService,
+    uiConfigReaderService: UiConfigReaderService,
   ) {
-    super(route, translocoService, protectivedeviceFacade, navigationService);
+    super(route, translocoService, protectivedeviceFacade, navigationService, gainsightHelperService, uiConfigReaderService);
   }
 }
