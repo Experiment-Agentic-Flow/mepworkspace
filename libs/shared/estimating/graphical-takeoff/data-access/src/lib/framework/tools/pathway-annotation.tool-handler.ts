@@ -21,6 +21,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -31,6 +32,7 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly connection = inject(Connection);
+  private readonly cursorEventsProcessor = inject(CursorEventsProcessor);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly objectFactory = inject(ObjectFactory);
   private readonly translocoService = inject(TranslocoService);
@@ -146,6 +148,30 @@ export class PathwayAnnotationToolHandler extends CanvasToolHandler {
     return {
       isExternal: args.isExternal,
     };
+  }
+
+  undoInRun() {
+    if (this.lines.length < 2) {
+      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal: false });
+
+      return;
+    }
+
+    this.lines.pop();
+
+    const lastLine = this.objectsToSave.pop(); // remove line in progress
+    const lastCircle = this.objectsToSave.pop(); // remove last circle
+
+    ObjectUtils.destroy(lastLine);
+    ObjectUtils.destroy(lastCircle);
+
+    this.options.ordinal = this.options.ordinal - 2;
+
+    this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
+
+    this.setCurrentAnnotationGroup();
+
+    this.canvas.requestRenderAll();
   }
 
   private buildLine({ x, y }) {
