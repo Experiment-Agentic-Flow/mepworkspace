@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
 describe('FormulasCalculatorVariable', () => {
@@ -8,6 +8,42 @@ describe('FormulasCalculatorVariable', () => {
     const calcVar = new FormulasCalculatorVariable(v);
     expect(calcVar.id).toBe('v1');
     expect(calcVar.toolTip).toBe('hello');
+  });
+
+  it('id getter returns empty string when id is undefined', () => {
+    const v = new Variable('', 'A', 'EA');
+    const calcVar = new FormulasCalculatorVariable(v);
+    expect(calcVar.id).toBe('');
+  });
+
+  it('toolTip getter returns empty string when note is undefined', () => {
+    const v = new Variable('v1', 'A', 'EA');
+    const calcVar = new FormulasCalculatorVariable(v);
+    expect(calcVar.toolTip).toBe('');
+  });
+
+  it('hasChoices returns true when variable has choices', () => {
+    const v = new Variable('v1', 'A', 'EA');
+    const choice1 = new VariableChoice(1, 'Choice 1', 0);
+    const choice2 = new VariableChoice(2, 'Choice 2', 1);
+    v.choices = [choice1, choice2];
+    const calcVar = new FormulasCalculatorVariable(v);
+    expect(calcVar.hasChoices).toBe(true);
+  });
+
+  it('hasChoices returns false when variable has no choices', () => {
+    const v = new Variable('v1', 'A', 'EA');
+    const calcVar = new FormulasCalculatorVariable(v);
+    expect(calcVar.hasChoices).toBe(false);
+  });
+
+  it('constructor initializes choicesSearchProvider when variable has choices', () => {
+    const v = new Variable('v1', 'A', 'EA');
+    const choice1 = new VariableChoice(1, 'Choice 1', 0);
+    const choice2 = new VariableChoice(2, 'Choice 2', 1);
+    v.choices = [choice1, choice2];
+    const calcVar = new FormulasCalculatorVariable(v);
+    expect(calcVar.choicesSearchProvider).toBeDefined();
   });
 
   it('validateValue warns below minimum', () => {
@@ -49,5 +85,29 @@ describe('FormulasCalculatorVariable', () => {
     calcVar.validateValue();
 
     expect(calcVar.textInputLogic.errorCode).toBe('');
+  });
+
+  it('validateValue does not warn when no minimum is set', () => {
+    const v = new Variable('v1', 'A', 'EA');
+    v.maximum = 10;
+    v.initialValue = 0;
+
+    const calcVar = new FormulasCalculatorVariable(v);
+    calcVar.textInputLogic.setValueDirect(1);
+    calcVar.validateValue();
+
+    expect(calcVar.textInputLogic.isWarning).toBe(false);
+  });
+
+  it('validateValue does not warn when no maximum is set', () => {
+    const v = new Variable('v1', 'A', 'EA');
+    v.minimum = 5;
+    v.initialValue = 0;
+
+    const calcVar = new FormulasCalculatorVariable(v);
+    calcVar.textInputLogic.setValueDirect(20);
+    calcVar.validateValue();
+
+    expect(calcVar.textInputLogic.isWarning).toBe(false);
   });
 });

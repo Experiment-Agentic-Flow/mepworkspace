@@ -15,7 +15,6 @@ import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-ca
   providers: [FormulasCalculatorState],
   templateUrl: './formulas-calculator.component.html',
   styleUrl: './formulas-calculator.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FormulasCalculatorComponent implements OnDestroy {
   public formula = input<Formula>();
