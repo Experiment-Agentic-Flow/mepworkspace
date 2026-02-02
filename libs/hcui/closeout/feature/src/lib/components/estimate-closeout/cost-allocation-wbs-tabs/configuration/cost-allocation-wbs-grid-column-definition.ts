@@ -24,11 +24,11 @@ export class CostAllocationWbsGridColumnDefinition {
       });
   }
 
-  getColumns(selectedCostsCount: Signal<number>): MEPColumnOptions[] {
+  getColumns(): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
       this.getBreakdownColumn(),
       this.getPercentageColumn(),
-      this.getAmountColumn(selectedCostsCount),
+      this.getAmountColumn(),
       this.getContainsTakeoffsColumn()
     ];
 
@@ -66,7 +66,7 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAmountColumn(selectedCostsCount: Signal<number>): MEPColumnOptions {
+  private getAmountColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'amount',
       caption: this.currencySymbol || '$',
@@ -79,7 +79,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowEditing: true,
       allowFiltering: false,
       allowSorting: false,
-      visible: selectedCostsCount() === 1
+      visible: false
     });
   }
 
