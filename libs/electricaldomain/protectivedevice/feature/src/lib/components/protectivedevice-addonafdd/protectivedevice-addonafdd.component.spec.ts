@@ -3,14 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
-
-import { ElectricalDomainAuthService } from '../../../../../../../electricaldomain/common/data-access/src/lib/auth.services';
-import { UiConfigReaderService } from '../../../../../../../electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { AptrinsicService } from '../../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
-import { TokenParserService } from '../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service';
-import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
-import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceAddonafddComponent } from './protectivedevice-addonafdd.component';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 jest.mock('../../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))
