@@ -72,7 +72,7 @@ describe('CostAllocationGridComponent', () => {
         { provide: TranslocoService, useClass: MockTranslocoService },
         { provide: Router, useClass: MockRouter },
         { provide: ActivatedRoute, useClass: MockActivatedRoute },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -256,7 +256,7 @@ describe('CostAllocationGridComponent', () => {
         const translations: Record<string, string> = {
           'closeoutFeature.costAllocationGrid.filters.allocated': 'Allocated',
           'closeoutFeature.costAllocationGrid.filters.partlyAllocated': 'Partly Allocated',
-          'closeoutFeature.costAllocationGrid.filters.notAllocated': 'Not Allocated'
+          'closeoutFeature.costAllocationGrid.filters.notAllocated': 'Not Allocated',
         };
         return translations[key] || key;
       });
@@ -265,19 +265,25 @@ describe('CostAllocationGridComponent', () => {
     it('should return translated text for Allocated status', () => {
       const result = component.getAllocationStatusText('Allocated');
       expect(result).toBe('Allocated');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.filters.allocated');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.filters.allocated'
+      );
     });
 
     it('should return translated text for PartlyAllocated status', () => {
       const result = component.getAllocationStatusText('PartlyAllocated');
       expect(result).toBe('Partly Allocated');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.filters.partlyAllocated');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.filters.partlyAllocated'
+      );
     });
 
     it('should return translated text for NotAllocated status', () => {
       const result = component.getAllocationStatusText('NotAllocated');
       expect(result).toBe('Not Allocated');
-      expect(mockTranslocoService.translate).toHaveBeenCalledWith('closeoutFeature.costAllocationGrid.filters.notAllocated');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'closeoutFeature.costAllocationGrid.filters.notAllocated'
+      );
     });
 
     it('should return original status for unknown status', () => {
@@ -310,10 +316,10 @@ describe('CostAllocationGridComponent', () => {
       const testRoutes = [
         '/estimate-closeout/labor',
         '/estimate-closeout/rental-equipment',
-        '/estimate-closeout/general-expenses'
+        '/estimate-closeout/general-expenses',
       ];
 
-      testRoutes.forEach(route => {
+      testRoutes.forEach((route) => {
         const mockEvent = { detail: route };
         (component as any).handleNavigate(mockEvent);
         expect(mockRouter.navigate).toHaveBeenCalledWith([route]);
@@ -475,7 +481,7 @@ describe('CostAllocationGridComponent', () => {
 
     beforeEach(() => {
       mockRouter = TestBed.inject(Router) as unknown as MockRouter;
-      
+
       // Create mock MEPGrid with nested structure
       mockMepGrid = {
         dxGrid: {
@@ -485,7 +491,7 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-      
+
       component.mepGrid = mockMepGrid;
       mockRouter.getCurrentNavigation.mockClear();
     });
@@ -503,11 +509,7 @@ describe('CostAllocationGridComponent', () => {
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
-        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-          'costCategory',
-          'filterValue',
-          'Quotes'
-        );
+        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costCategory', 'filterValue', 'Quotes');
         expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
         done();
       }, 10);
@@ -515,7 +517,7 @@ describe('CostAllocationGridComponent', () => {
 
     it('should apply filter when filterByCostCategory is in history.state', (done) => {
       mockRouter.getCurrentNavigation.mockReturnValue(null);
-      
+
       // Mock history.state
       const originalHistoryState = history.state;
       Object.defineProperty(history, 'state', {
@@ -526,13 +528,9 @@ describe('CostAllocationGridComponent', () => {
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
-        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
-          'costCategory',
-          'filterValue',
-          'Quotes'
-        );
+        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costCategory', 'filterValue', 'Quotes');
         expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
-        
+
         // Restore original history.state
         Object.defineProperty(history, 'state', {
           configurable: true,
@@ -544,7 +542,7 @@ describe('CostAllocationGridComponent', () => {
 
     it('should clear filter when filterByCostCategory is not present', () => {
       mockRouter.getCurrentNavigation.mockReturnValue(null);
-      
+
       const originalHistoryState = history.state;
       Object.defineProperty(history, 'state', {
         configurable: true,
@@ -555,7 +553,7 @@ describe('CostAllocationGridComponent', () => {
 
       expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
       expect(mockMepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
-      
+
       // Restore original history.state
       Object.defineProperty(history, 'state', {
         configurable: true,
@@ -574,9 +572,47 @@ describe('CostAllocationGridComponent', () => {
 
     it('should handle empty navigation state gracefully', () => {
       mockRouter.getCurrentNavigation.mockReturnValue({ extras: {} });
-      
+
       expect(() => (component as any).applyNavigationFilter()).not.toThrow();
       expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should disconnect MutationObserver', () => {
+      component.ngAfterViewInit();
+      const disconnectSpy = jest.spyOn((component as any).observer, 'disconnect');
+      component.ngOnDestroy();
+      expect(disconnectSpy).toHaveBeenCalled();
+    });
+
+    it('should remove event listener and clear message element', () => {
+      const mockMessageElement = document.createElement('div');
+      mockMessageElement.className = 'infographic-message';
+      const infographicElement = document.createElement('div');
+      infographicElement.id = 'noDataInfographic';
+      infographicElement.appendChild(mockMessageElement);
+      document.body.appendChild(infographicElement);
+
+      (component as any).addNoDataText();
+
+      const removeEventListenerSpy = jest.spyOn(mockMessageElement, 'removeEventListener');
+      component.ngOnDestroy();
+
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
+      expect(mockMessageElement.innerHTML).toBe('');
+
+      document.body.removeChild(infographicElement);
+    });
+
+    it('should handle null observer gracefully', () => {
+      (component as any).observer = null;
+      expect(() => component.ngOnDestroy()).not.toThrow();
+    });
+
+    it('should handle null messageElement gracefully', () => {
+      (component as any).messageElement = null;
+      expect(() => component.ngOnDestroy()).not.toThrow();
     });
   });
 });
