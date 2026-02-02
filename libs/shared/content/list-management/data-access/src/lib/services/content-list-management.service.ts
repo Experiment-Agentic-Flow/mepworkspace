@@ -7,8 +7,8 @@ import {
   ResolvedListItem,
 } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { delay, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListManagementService {
@@ -129,6 +129,38 @@ export class ContentListManagementService {
     return this.httpClient
       .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/items/sanitized`)
       .pipe(map((response) => response.data));
+      
+    const items: ContentListItem[] = Array.from({ length: 400 }, (_, i) => ({
+      id: `b84d832c-f171-b286-eeba-e8ee568a9db4-${i+1}`,
+      description: `No Name ${i + 1}`,
+      listId: '63d1bb6d-713c-a4a0-009c-62a669264c91',
+      source: '',
+      sourceIdentifier: '',
+      orderKey: 0,
+      itemProps: {
+        catalogNumber: `PS15AC1-I-${i+1}`,
+        manufacturer: 'PASS & SEYMOUR',
+        measureType: 'count',
+        priceQuantity: 100 + i,
+        laborQuantity: 100 + i,
+        laborHours: 0 + i * 0.1,
+        labor2Hours: 17.5 + i * 0.1,
+        labor3Hours: 21 + i * 0.1,
+        necaNormal: 20 + i,
+        necaDifficult: 25 + i,
+        necaVeryDifficult: 30 + i,
+        unitPrice: 1659 + i,
+        discountMultiplier: 0.85,
+        size: '',
+        upc: `78500719652${i+1}`,
+        netPrice: 1410.15 + i * 1.1,
+      },
+      sanitizedProps: {
+        discountMultiplier: -1,
+        laborHours: "NULL"
+      },
+    }));
+    return of(items).pipe(delay(10));
   }
 
   deleteItem(listId: string, itemId: string): Observable<boolean> {

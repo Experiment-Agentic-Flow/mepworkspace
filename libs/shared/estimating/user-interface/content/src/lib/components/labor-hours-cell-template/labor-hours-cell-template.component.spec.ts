@@ -5,9 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { MEPTimeFormattedTooltipDirective } from '../mep-time-formatted-tooltip.directive';
-import { TimeFormattedTooltipCellTemplateComponent } from './time-formatted-tooltip-cell-template.component';
-
+import { LaborHoursCellTemplateComponent } from './labor-hours-cell-template.component';  
 validateDevExtremeLicense();
 
 @Component({
@@ -35,7 +33,7 @@ class WrapperComponent {
   isGroupingApplied: boolean;
 }
 
-describe('TimeFormattedTooltipCellTemplateComponent', () => {
+describe('LaborHoursCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -54,7 +52,7 @@ describe('TimeFormattedTooltipCellTemplateComponent', () => {
       providers: [provideTranslocoLocale(), DxTemplateHost,
         provideZoneChangeDetection()
       ],
-      declarations: [WrapperComponent, TimeFormattedTooltipCellTemplateComponent, MEPTimeFormattedTooltipDirective],
+      declarations: [WrapperComponent, LaborHoursCellTemplateComponent, MEPTimeFormattedTooltipDirective],
     })
       .compileComponents();
   }));
@@ -68,7 +66,7 @@ describe('TimeFormattedTooltipCellTemplateComponent', () => {
   describe('getUnitPath', () => {
     let component;
     beforeEach(() => {
-      component = new TimeFormattedTooltipCellTemplateComponent();
+      component = new LaborHoursCellTemplateComponent();
     });
 
     [null, undefined].forEach((value) => {

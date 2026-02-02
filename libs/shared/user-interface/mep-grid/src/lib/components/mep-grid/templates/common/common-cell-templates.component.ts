@@ -13,5 +13,5 @@ export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwo
 })
 export class CommonCellTemplatesComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
-  @Input() isGroupingApplied: boolean;
+
 }
