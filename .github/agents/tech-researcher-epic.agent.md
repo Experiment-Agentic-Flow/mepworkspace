@@ -90,6 +90,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Use template from `.github/agents/_shared/validation-gate.template.md`
    - Verify backend service documentation is accurate and complete (not templated/assumed)
    - On validation failure: STOP, report specific issues, exit with remediation steps
+   - If the orchestrator supports user interaction, return the failure report for an explicit continue/stop decision
    - On validation success: Proceed to Specs Writer (Epic)
 
 **Hard Stop Example Output**:
@@ -110,6 +111,8 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 **Cannot proceed to Spec generation until backend APIs are properly documented.**
 ```
+
+If the orchestrator supports user interaction, return this report and wait for an explicit continue/stop decision.
 
 ## User Interaction Policy
 
@@ -183,6 +186,8 @@ Before outputting Technical Context, confirm:
 ❌ Swagger fetch failed for any critical service but NOT documented as blocker
 
 **On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
+
+**User Interaction Requirement**: If validation fails, return the failure report to the orchestrator so it can prompt the user to continue or stop. Proceed only if the user explicitly chooses to continue.
 
 ### Non-Negotiable Requirement
 

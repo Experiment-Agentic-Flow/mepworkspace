@@ -128,7 +128,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 **Purpose**: Ensure backend service documentation is accurate and complete before Technical Context is returned to the Specs Writer.
 
-**CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails.
+**CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails without explicit user confirmation.
 
 See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
 
@@ -157,6 +157,8 @@ See `.github/agents/_shared/validation-gate.template.md` for detailed validation
 ❌ Missing `Backend services required: Yes/No` declaration
 
 **On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
+
+**User Interaction Requirement**: If validation fails, return the failure report to the orchestrator so it can prompt the user to continue or stop. Proceed only if the user explicitly chooses to continue.
 
 **NO EXCEPTIONS**: Technical Context with validation failures MUST NOT proceed to Spec generation.
 

@@ -163,7 +163,8 @@ routing:
 2. Receive Technical Context with backend validation results
 3. Verify `backendServicesRequired` declaration present
 4. Verify `backendValidationPassed` if backend services required
-5. Update workflow state: `currentStep: generate`
+5. If backend validation fails, pause and prompt the user to continue or stop
+6. Update workflow state: `currentStep: generate`
 
 **State Update**:
 ```yaml
@@ -174,9 +175,12 @@ artifacts:
 validation:
   backendServicesRequired: {extracted}
   backendValidationPassed: {extracted}
+  backendValidationOverride: {true | false | pending}
+  backendValidationDecision: {continue | stop | pending}
+  backendValidationNotes: {optional}
 ```
 
-**Validation Gate**: If backend validation fails (required but not passed), return with HARD STOP.
+**Validation Gate**: If backend validation fails (required but not passed), prompt the user to continue or stop. If the user continues, set `backendValidationOverride: true`, `backendValidationDecision: continue`, and capture `backendValidationNotes`. Proceed only with that explicit decision.
 
 ### Step 3: Generate Spec (GENERATE)
 
@@ -486,6 +490,9 @@ artifacts:
 validation:
   backendServicesRequired: true | false | pending
   backendValidationPassed: true | false | pending
+  backendValidationOverride: true | false | pending
+  backendValidationDecision: continue | stop | pending
+  backendValidationNotes: {string | null}
   qualityScore: {0-100 | null}
   gatesPassed: [list-of-passed-gates]
   gatesFailed: [list-of-failed-gates]
@@ -528,6 +535,9 @@ artifacts:
 validation:
   backendServicesRequired: pending
   backendValidationPassed: pending
+  backendValidationOverride: pending
+  backendValidationDecision: pending
+  backendValidationNotes: null
   qualityScore: null
   gatesPassed: []
   gatesFailed: []
@@ -569,6 +579,9 @@ artifacts:
 validation:
   backendServicesRequired: true
   backendValidationPassed: true
+  backendValidationOverride: false
+  backendValidationDecision: pending
+  backendValidationNotes: null
 ```
 
 #### Final State (COMPLETE)
@@ -585,6 +598,9 @@ artifacts:
 validation:
   backendServicesRequired: true
   backendValidationPassed: true
+  backendValidationOverride: false
+  backendValidationDecision: pending
+  backendValidationNotes: null
   qualityScore: 85
   gatesPassed: [swagger-validation, architecture-check, security-scan]
   gatesFailed: []
@@ -599,7 +615,7 @@ errors:
 | `analyze` | `workflowId`, `ticket.key` |
 | `route` | `ticket.issueType`, `routing.*` |
 | `research` | `artifacts.requirementBrief`, `validation.backendServicesRequired` |
-| `generate` | `artifacts.technicalContext`, `validation.backendValidationPassed` |
+| `generate` | `artifacts.technicalContext`, `validation.backendValidationPassed` (or `validation.backendValidationOverride` with `validation.backendValidationDecision: continue`) |
 | `validate` | `artifacts.specFile`, `routing.specFilename` |
 | `commit` | `validation.qualityScore` (passed) |
 | `complete` | `artifacts.branchName`, `artifacts.commitHash` |
