@@ -1,6 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-
 :host {
   display: block;
   height: 100%;
@@ -24,6 +23,12 @@ mep-grid {
       display: flex;
       align-items: center;
       height: 32px;
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .dx-datagrid-rowsview {
+      border-bottom: 0;
     }
   }
 
@@ -45,7 +50,7 @@ mep-grid {
     font-size: $font-size-10;
     font-weight: $font-weight-bold;
     white-space: nowrap;
-    line-height: 16px;
+    line-height: 14px;
 
     &.status-allocated {
       background-color: $col_green_dark;
