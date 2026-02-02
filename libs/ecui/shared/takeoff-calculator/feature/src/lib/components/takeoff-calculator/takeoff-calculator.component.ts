@@ -1691,28 +1691,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
   }
 
-  onVariableChoiceSelected(selected: SuggestionSelection, takeoffVariable: TakeoffVariable) {
-    const newChoice = takeoffVariable.choicesSearchProvider.getSelectedObject(selected);
-    if (newChoice) {
-      takeoffVariable.textInputLogic.setValueDirect(newChoice.code);
-
-      this.onChangeVariableValue(takeoffVariable);
-    }
-  }
-
-  onVariableChoiceEntered(takeoffVariable: TakeoffVariable) {
-    takeoffVariable.textInputLogic.errorCode = "";
-    if (takeoffVariable.textInputLogic.hasValue) {
-      const match = takeoffVariable.variable.choices.find(vc => vc.code === takeoffVariable.textInputLogic.floatingPointValue);
-      if (!match) {
-        takeoffVariable.textInputLogic.errorCode = "noMatchesFound";
-      } else {
-        this.onChangeVariableValue(takeoffVariable);
-      }
-    }
-  }
-
-
  
   get numberOfPassesTitle(): string {
     return this.translation.translate("passes.numberOfPassesTitle", { value: this.numberOfPasses.toString()});

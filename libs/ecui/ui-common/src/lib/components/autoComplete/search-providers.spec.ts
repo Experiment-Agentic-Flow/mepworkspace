@@ -210,7 +210,7 @@ describe("CodeNumberAndNameSearchProvider", () => {
     subject.reloadSuggestions();
 
     const existingChoiceText = subject.formatCodeAndName(4000, "4000 PSI");
-    const nonExistingChoiceText = subject.formatCodeAndName(4000, "4000 PSI");
+    const nonExistingChoiceText = subject.formatCodeAndName(5000, "5000 PSI");
     expect(subject.hasItems).toBeTruthy();
     expect(subject.suggest(existingChoiceText)).toBe(1);
     expect(subject.suggest(nonExistingChoiceText)).toBe(0);

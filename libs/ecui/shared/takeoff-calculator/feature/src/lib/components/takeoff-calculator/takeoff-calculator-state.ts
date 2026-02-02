@@ -88,7 +88,7 @@ export class TakeoffCalculatorState {
             this.status = TakeoffCalculatorStatus.None;
             this.unitMismatch = ! this.canConvertUnits(this.formulaUnit, this.itemUnit);
 
-            let variables = formula.variables ? [...formula.variables.sort((v1, v2) => v1.order - v2.order)] : [];
+            let variables = [...formula.variables.sort((v1, v2) => v1.order - v2.order)];
             if (formula.formulaMetaData) {
                 const formulaMetaData = formula.formulaMetaData;
                 if (formulaMetaData?.variablesUsed) {

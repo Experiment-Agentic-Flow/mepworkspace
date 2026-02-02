@@ -473,8 +473,8 @@ export class CodeNumberAndNameSearchProvider<T> extends SearchProvider {
 
   suggest(input: string, id?: string): number {
       this.suggestions.clear();
-      //if (input && input.length > 0)
-          this.suggestImpl(input, id);
+      this.suggestImpl(input, id);
+      
       return this.suggestions.length;
   }
 
