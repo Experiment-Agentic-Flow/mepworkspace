@@ -4,6 +4,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationToDeleteInfo,
+  CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   MiscFabricGroupType,
@@ -220,6 +221,24 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteObjects()', () => {
+    [
+      AnnotationGroupType.areaTakeoff,
+      AnnotationGroupType.pathway,
+      AnnotationGroupType.polygon,
+      AnnotationGroupType.polygonWorkspace,
+      AnnotationGroupType.avoidanceArea,
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.lineHighlighter,
+    ].forEach((toolType) => {
+      it(`should return false if the tool is '${toolType}'`, () => {
+        const tool = { name: toolType } as CanvasTool;
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(tool));
+
+        const result = annotationDeleteProcessor.deleteObjects([]);
+
+        expect(result).toBe(false);
+      });
+    });
     it('should call cancelSelectionRectangle if a selection rectangle passing its id', () => {
       const selectionRectangle = {
         id: '123',
