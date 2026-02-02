@@ -15,13 +15,14 @@
     margin-right: 8px;
 
     &.active {
-      background-color: $col_neutral_white;
       color: $col_blue;
-      border-bottom: 2px solid $col_blue;
+      border-bottom: 3px solid $col_blue;
+      background-color: unset;
     }
 
     &:hover:not(.active) {
-      background-color: $col_blue_pale;
+      border-bottom: 3px solid $col_neutral_gray_2;
+      cursor: pointer;
     }
   }
 
@@ -72,6 +73,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-size: 12px;
     }
   }
 
@@ -84,7 +86,9 @@
     padding-bottom: 0;
     vertical-align: middle;
 
-    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(.text-truncate) {
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(
+        .text-truncate
+      ) {
       height: 32px;
       line-height: 32px;
     }
@@ -128,7 +132,7 @@
     }
   }
 
-  .dx-data-row td[aria-label*="Contains Takeoffs"],
+  .dx-data-row td[aria-label*='Contains Takeoffs'],
   .dx-data-row td.contains-takeoffs-column {
     height: 32px;
     line-height: 32px;
@@ -151,7 +155,7 @@
     border-color: $col_green_dark;
   }
 
-  .dx-datagrid-total-footer>.dx-datagrid-content {
+  .dx-datagrid-total-footer > .dx-datagrid-content {
     padding-top: 0;
     padding-bottom: 0;
   }
@@ -161,7 +165,10 @@
     max-height: 32px;
     min-height: 32px;
 
-    table, tbody, tr, td {
+    table,
+    tbody,
+    tr,
+    td {
       height: 32px;
       max-height: 32px;
       min-height: 32px;
@@ -193,7 +200,8 @@
         padding-bottom: 0;
       }
 
-      div, span {
+      div,
+      span {
         height: 32px;
         max-height: 32px;
         line-height: 32px;
