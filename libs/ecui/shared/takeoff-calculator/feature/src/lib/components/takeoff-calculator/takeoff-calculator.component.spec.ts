@@ -5,9 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Formula, FormulaResult, FormulaTools, Variable, VariableChoice, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { CodeAndNameSearchType, SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -1701,35 +1701,6 @@ describe('TakeoffCalculatorComponent', () => {
     formula.id = '1234';
     component.set_formula = formula;
     expect(component.formulaId).toBe('1234');
-  });
-
-  describe('onVariableChoiceSelected and onVariableChoiceEntered', () => {
-    const choice1 = new VariableChoice(1, 'one');
-    const choice2 = new VariableChoice(2, 'two');
-    const variable = new Variable('1', 'Choices Variable', 'fact', [choice1, choice2]);
-    const takeoffVariable = new TakeoffVariable(variable);
-
-    takeoffVariable.choicesSearchProvider.setItems(variable.choices);
-
-    it('should onVariableChoiceSelected', () => {
-      const spy = spyOn(component, "onChangeVariableValue");
-      const selected = new SuggestionSelection();
-      selected.suggestion = new CodeAndNameSearchType({ code: choice1.code.toString(), name: choice1.name }, choice1.code + ' ' + choice1.name);
-      selected.sender = variable.id;
-
-      component.onVariableChoiceSelected(selected, takeoffVariable);
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should onVariableChoiceEntered', () => {
-      takeoffVariable.textInputLogic.setValueDirect(2);
-      component.onVariableChoiceEntered(takeoffVariable);
-      expect(takeoffVariable.textInputLogic.errorCode).toBeFalsy();
-
-      takeoffVariable.textInputLogic.setValueDirect(6);
-      component.onVariableChoiceEntered(takeoffVariable);
-      expect(takeoffVariable.textInputLogic.errorCode).toBeTruthy();
-    });
   });
 
   describe('onFormulaSelectSelected and onFormulaSelectEntered and updateAllFormulas', () => {

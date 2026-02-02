@@ -1,5 +1,5 @@
-import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
-import { CodeNumberAndNameSearchProvider, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 
 export class TakeoffVariable {
   static valueBelowMinWarnCode = "valueBelowMinWarn";
@@ -10,7 +10,6 @@ export class TakeoffVariable {
   
   variable: Variable;
   textInputLogic: TextInputLogic;
-  choicesSearchProvider: CodeNumberAndNameSearchProvider<VariableChoice> = new CodeNumberAndNameSearchProvider<VariableChoice>();
   isLinkable: boolean = false;
   isCurrentAutoLink: boolean = false;
   annotationId: string;
@@ -27,10 +26,6 @@ export class TakeoffVariable {
     this.textInputLogic.completeEditAfterMillisecondDelay = 750;
     this.textInputLogic.setInitialValue(variable.initialValue);
     //this.textInputLogic.validatorKey = () => this.validateTakeoffVariableKey();
-
-    if (variable.choices && variable.choices.length) {
-      this.choicesSearchProvider.setItems(variable.choices);
-    }
   }
 
   get id(): string {
@@ -49,10 +44,6 @@ export class TakeoffVariable {
     this.textInputLogic.isPendingNumber = false;
   }
 
-  get hasChoices(): boolean {
-    return this.variable.choices && this.variable.choices.length > 0;
-  }
-  
   validateValue() {
     this.textInputLogic.clearError();
 
@@ -73,3 +64,4 @@ export class TakeoffVariable {
     }
   }
 }
+
