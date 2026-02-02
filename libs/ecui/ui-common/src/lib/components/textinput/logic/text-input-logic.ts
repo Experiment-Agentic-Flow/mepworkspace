@@ -368,7 +368,7 @@ export class TextInputValidator {
     return true;
   }
 
-  static validateNoControlCharacters(logic: TextInputLogic) {
+  static validateNoControlCharacters(logic: TextInputLogic): boolean {
     if (logic.hasValue && !logic.value.isControlCharacterFree()) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeCtrlCharFree;
       return false;
