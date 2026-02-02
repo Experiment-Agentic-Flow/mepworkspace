@@ -24,3 +24,4 @@ export * from './lib/services/export.service';
 export * from './lib/services/linked-view.service';
 export * from './lib/services/selection-rectangle.service';
 export * from './lib/shared-estimating-graphical-takeoff-data-access.module';
+export * from './lib/utils/color-utilities';
