@@ -9,7 +9,11 @@ import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { AISchedule, ScheduleCategory, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-automate-search-category',
@@ -19,7 +23,7 @@ import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/sch
 })
 export class AutomateSearchCategoryComponent {
   isLoaded = signal(false);
-  aiSchedules: Signal<AISchedule[]>;
+  loadedSchedules: Signal<AISchedule[]>;
   aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
 
   AICategories: { id: string; name: string; checked: boolean }[] = [
@@ -33,6 +37,7 @@ export class AutomateSearchCategoryComponent {
   @Input() selectedDrawingIds: string[] = [];
   @Output() onClose = new EventEmitter<void>();
 
+  loadSchedulesInProgress: boolean = false;
   selectedScheduleItems: AiScheduleItem[] = [];
   showInProgressSpinner: boolean = false;
   areCheckedCategories = false;
@@ -47,7 +52,9 @@ export class AutomateSearchCategoryComponent {
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private viewContainerRef: ViewContainerRef,
-    private schedulesApi: SchedulesApi
+    private schedulesApi: SchedulesApi,
+    private toastService: MepToastService,
+    private estimatesApi: EstimatesApi,
   ) {
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
       this.AICategories.push({
@@ -101,7 +108,27 @@ export class AutomateSearchCategoryComponent {
 
     this.setCheckedCategories();
 
-    this.aiSchedules = this.schedulesApi.aiSchedules;
+    this.loadSchedules();
+
+    this.loadedSchedules = this.schedulesApi.loadedSchedules;
+
+     schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.scheduleProcessing();
+    });
+
+    schedulesApi.createAiDesignationsFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.scheduleProcessing();
+    });
+
+    schedulesApi.loadSchedulesSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.loadSchedulesInProgress = false;
+      this.closePopUp();
+    });
+
+    schedulesApi.loadSchedulesFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.loadSchedulesInProgress = false;
+      this.closePopUp();
+    });
   }
 
   async loadAiScheduleReader() {
@@ -116,12 +143,13 @@ export class AutomateSearchCategoryComponent {
       
       this.aiScheduleReaderComponentRef = this.viewContainerRef.createComponent(AiScheduleReaderComponent);
       this.aiScheduleReaderComponentRef.instance.cancelButtonClicked.subscribe(() => this.onSchedulePopupCancelButtonClicked());
-      this.aiScheduleReaderComponentRef.instance.processButtonClicked.subscribe(() => this.onProcessSchedulesClicked());
-      this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = this.showInProgressSpinner;
+      this.aiScheduleReaderComponentRef.instance.processButtonClicked.subscribe((event) => this.onProcessSchedulesClicked(event));
+      this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = false;
       this.aiScheduleReaderComponentRef.instance.title = this.translocoService.translate(`${featureScopeName}.schedules.title`);
       this.aiScheduleReaderComponentRef.instance.description = this.translocoService.translate(`${featureScopeName}.schedules.description`);
       this.aiScheduleReaderComponentRef.instance.processButtonText = this.translocoService.translate(`${featureScopeName}.schedules.processSchedulesButtonText`);
       this.aiScheduleReaderComponentRef.instance.showScheduleCategories = true;
+      this.aiScheduleReaderComponentRef.instance.listCategories = ['Estimating:Schedules'];
       this.isLoaded.set(true);
 
     } catch (e) {
@@ -202,12 +230,50 @@ export class AutomateSearchCategoryComponent {
     this.isLoaded.set(false);
   }
 
-  onProcessSchedulesClicked() {
-    this.aiScheduleReaderComponentRef.destroy();
-    //Stil to implement getting list of schedule keys and using on auto takeff.
-    //For now just closing the popup.
-    this.isLoaded.set(false);
-    this.showInProgressSpinner = false;
+  onProcessSchedulesClicked(schedules: AISchedule[]) {
+    this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = true;
+    const listCategories = 'Estimating:Schedules';
+    const estimateId = this.estimatesApi.selectedEstimateId();
+
+    const batchSchedules = schedules.map(schedule => ({
+      designations: schedule.designations.map(designation => ({ ...designation, scheduleCategory: schedule.category, key: designation.id })),
+      contentList: {
+        description: schedule.name,
+        parentId: null,
+        entityId: estimateId,
+      } as ContentList,
+      drawingId: schedule.drawingId,
+    }));
+
+    this.schedulesApi.createAiDesignationsAndContentList(
+      estimateId,
+      listCategories,
+      batchSchedules
+    );
+  }
+
+   scheduleProcessing() {
+    if (this.schedulesApi.aiSchedulesPending().length === this.schedulesApi.aiSchedulesCreated().length) {
+      this.loadSchedulesInProgress = false;
+      this.closePopUp();
+      this.schedulesApi.createSchedulesComplete();
+      if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
+        this.toastService.error(
+          this.translocoService.translate(
+          `${featureScopeName}.schedules.saveSchedulesFailed`
+        ),
+        )
+      }
+    }
+  }
+
+  private loadSchedules() {
+    if (!this.schedulesApi.schedulesLoaded()){
+      this.loadSchedulesInProgress = true;
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      const listCategories = ['Estimating:Schedules'];
+      this.schedulesApi.loadSchedules(estimateId, listCategories);
+    }
   }
 
   private setCheckedCategories() {
@@ -227,5 +293,14 @@ export class AutomateSearchCategoryComponent {
     });
 
     this.setCheckedCategories();
+  }
+
+  closePopUp() {
+    if (this.aiScheduleReaderComponentRef){
+      this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = false
+      this.aiScheduleReaderComponentRef.destroy();     
+    }
+    
+    this.isLoaded.set(false);
   }
 }
