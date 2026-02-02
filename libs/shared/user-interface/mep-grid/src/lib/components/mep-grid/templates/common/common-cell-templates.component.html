@@ -6,13 +6,13 @@
 <div
   [attr.data-test-name]="'defaultCell'"
   *dxTemplate="let cell of 'defaultCell'"
-  [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
   class="text-truncate"
   [title]="cell.text"
 >
   <mep-grid-cell
+    [cellType]="'text'"
     [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
     [column]="cell.column"
     [cellText]="cell.text"
     [extensions]="extensionMethods"
@@ -22,13 +22,13 @@
 <div
   *dxTemplate="let cell of 'precisionOneCell'"
   [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
 >
   <mep-grid-cell
-    cellType="number"
-    [rowData]="cell.data"
-    [column]="cell.column"
+    [cellType]="'number'"
     [cellText]="cell.text"
+    [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
+    [column]="cell.column"
     [extensions]="extensionMethods"
   >
   </mep-grid-cell>
@@ -37,12 +37,12 @@
 <div
   *dxTemplate="let cell of 'precisionTwoCell'"
   [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
 >
   <mep-grid-cell
-    cellType="number"
+    [cellType]="'number'"
     [cellText]="cell.text"
     [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
     [column]="cell.column"
     [minFractionDigits]="2"
     [maxFractionDigits]="2"
@@ -53,12 +53,12 @@
 <div
   *dxTemplate="let cell of 'precisionThreeCell'"
   [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
 >
   <mep-grid-cell
-    cellType="number"
+    [cellType]="'number'"
     [cellText]="cell.text"
     [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
     [column]="cell.column"
     [minFractionDigits]="3"
     [maxFractionDigits]="3"
