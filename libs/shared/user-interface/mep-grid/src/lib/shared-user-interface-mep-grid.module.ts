@@ -47,6 +47,7 @@ import { MepGridCellComponent } from './components/mep-grid/templates/mep-grid-c
     GridItemsCountComponent,
     GridFiltersCountComponent,
     SharedUserInterfaceMepGridNotificationsModule,
+    CommonCellTemplatesComponent,
     MepGridCellComponent
   ],
   declarations: [
@@ -54,7 +55,6 @@ import { MepGridCellComponent } from './components/mep-grid/templates/mep-grid-c
     MEPGridOptionsDirective,
     MEPTemplateDirective,
     CommonHeaderCellTemplatesComponent,
-    CommonCellTemplatesComponent,
     ContentHostDirective,
     MEPColumnPickerComponent,
     GroupingSelectionComponent,

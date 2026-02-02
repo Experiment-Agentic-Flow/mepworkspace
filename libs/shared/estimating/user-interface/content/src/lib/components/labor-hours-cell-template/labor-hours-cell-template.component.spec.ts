@@ -1,39 +1,19 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { LaborHoursCellTemplateComponent } from './labor-hours-cell-template.component';  
+import { LaborHoursCellTemplateComponent } from './labor-hours-cell-template.component';
 validateDevExtremeLicense();
-
-@Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <div
-        *dxTemplate="let cell of 'mepTimeFormattedTooltip'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell)
-      }"
-      mepTimeFormattedTooltip
-      [cellValue]="cell.value"
-      [gridRowData]="cell.data"
-      [unitPropertyPath]="getUnitPath(cell.column)"
-      >
-      {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}</div>
-  </dx-data-grid>`,
-  standalone: false
-})
-class WrapperComponent {
-  dataSource = [];
-  columns = [];
-  extensionMethods: MEPExtensionMethods;
-  isGroupingApplied: boolean;
+class MockDxTemplateHost {
+  setTemplate(): void {}
 }
 
 describe('LaborHoursCellTemplateComponent', () => {
+   let component: LaborHoursCellTemplateComponent;
+  let fixture: ComponentFixture<LaborHoursCellTemplateComponent>;
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -48,41 +28,35 @@ describe('LaborHoursCellTemplateComponent', () => {
           preloadLangs: true,
         }),
         TranslocoLocaleModule,
+        LaborHoursCellTemplateComponent,
       ],
-      providers: [provideTranslocoLocale(), DxTemplateHost,
-        provideZoneChangeDetection()
+      providers: [
+        provideTranslocoLocale(), 
+        provideZoneChangeDetection(),
+        { provide: DxTemplateHost, useClass: MockDxTemplateHost },
       ],
-      declarations: [WrapperComponent, LaborHoursCellTemplateComponent, MEPTimeFormattedTooltipDirective],
-    })
-      .compileComponents();
+      declarations: [],
+    }).compileComponents();
   }));
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LaborHoursCellTemplateComponent);
+    component = fixture.componentInstance;
+  });
+
   it('should create', () => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  describe('getUnitPath', () => {
-    let component;
-    beforeEach(() => {
-      component = new LaborHoursCellTemplateComponent();
-    });
-
-    [null, undefined].forEach((value) => {
+   describe('getUnitPath', () => {
+    [null, undefined, ''].forEach((value) => {
       it(`should return default path when column is ${value}`, () => {
-        expect(component.getUnitPath(value)).toBe('laborQuantity');
+        expect(component.computeLaborUnitPath(value)).toBe('laborQuantity');
       });
     });
 
-    it('should return default path when column has no dataField property', () => {
-      const column = { someOtherProp: 'value' };
-      expect(component.getUnitPath(column)).toBe('laborQuantity');
-    });
-
     it('should return default path when column dataField is not in the pathMap', () => {
-      const column = { dataField: 'unknownField' };
-      expect(component.getUnitPath(column)).toBe('laborQuantity');
+      expect(component.computeLaborUnitPath('unknownField')).toBe('laborQuantity');
     });
 
     [
@@ -95,9 +69,8 @@ describe('LaborHoursCellTemplateComponent', () => {
       { dataField: 'itemProps.necaDifficult', expected: 'itemProps.laborQuantity' },
       { dataField: 'itemProps.necaVeryDifficult', expected: 'itemProps.laborQuantity' }
     ].forEach(test => {
-      it('should return mapped path for known dataFields', () => {
-        const column = { dataField: test.dataField };
-        expect(component.getUnitPath(column)).toBe(test.expected);
+      it(`should return mapped path for known dataField: ${test.dataField}`, () => {
+        expect(component.computeLaborUnitPath(test.dataField)).toBe(test.expected);
       });
     });
   });
