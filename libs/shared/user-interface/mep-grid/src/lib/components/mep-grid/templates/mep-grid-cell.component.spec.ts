@@ -17,21 +17,22 @@ describe('MepGridCellComponent', () => {
   function createComponent(config: {
     cellText?: string;
     rowData?: any;
+    rowIndex?: number;
     column?: any;
     cellType?: 'text' | 'number';
     minFractionDigits?: number;
     maxFractionDigits?: number;
     extensions?: MEPExtensionMethods;
   }): void {
-    component.cellText = config.cellText ?? '';
-    component.rowData = config.rowData ?? {};
-    component.column = config.column ?? { dataField: 'testField' };
-    component.cellType = config.cellType ?? 'text';
-    component.minFractionDigits = config.minFractionDigits ?? 1;
-    component.maxFractionDigits = config.maxFractionDigits ?? 1;
-    component.extensions = config.extensions ?? ({} as MEPExtensionMethods);
-    
-    component.ngOnInit();
+    fixture.componentRef.setInput('cellText', config.cellText ?? '');
+    fixture.componentRef.setInput('rowData', config.rowData ?? {});
+    fixture.componentRef.setInput('rowIndex', config.rowIndex ?? 0);
+    fixture.componentRef.setInput('column', config.column ?? { dataField: 'testField' });
+    fixture.componentRef.setInput('cellType', config.cellType ?? 'text');
+    fixture.componentRef.setInput('minFractionDigits', config.minFractionDigits ?? 1);
+    fixture.componentRef.setInput('maxFractionDigits', config.maxFractionDigits ?? 1);
+    fixture.componentRef.setInput('extensions', config.extensions ?? ({} as MEPExtensionMethods));
+
     fixture.detectChanges();
   }
 
@@ -79,11 +80,7 @@ describe('MepGridCellComponent', () => {
   });
 
   describe('Value Rendering', () => {
-    it('should create the component', () => {
-      expect(component).toBeTruthy();
-    });
-
-    it('should render text cell type correctly', () => {
+    it('should render "text" cell type correctly', () => {
       createComponent({
         cellText: 'Test Value',
         cellType: 'text',
@@ -94,7 +91,7 @@ describe('MepGridCellComponent', () => {
       expect(cellElement?.textContent?.trim()).toBe('Test Value');
     });
 
-    it('should render number cell type with default fraction digits', () => {
+    it('should render "number" cell type with default fraction digits', () => {
       createComponent({
         cellText: '1234.56',
         cellType: 'number',
@@ -107,7 +104,7 @@ describe('MepGridCellComponent', () => {
       expect(cellElement?.textContent?.trim()).toContain('1234');
     });
 
-    it('should render number cell type with custom fraction digits', () => {
+    it('should render "number" cell type with custom fraction digits', () => {
       createComponent({
         cellText: '1234.567',
         cellType: 'number',
@@ -128,10 +125,7 @@ describe('MepGridCellComponent', () => {
         column: { dataField: 'numberField' },
       });
 
-      expect(mockPipeTransform).toHaveBeenCalledWith(
-        '123.45',
-        { minimumFractionDigits: 1, maximumFractionDigits: 1 }
-      );
+      expect(mockPipeTransform).toHaveBeenCalledWith('123.45', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     });
 
     it('should call translocoDecimal pipe with custom fraction digits', () => {
@@ -143,13 +137,10 @@ describe('MepGridCellComponent', () => {
         column: { dataField: 'customField' },
       });
 
-      expect(mockPipeTransform).toHaveBeenCalledWith(
-        '999.999',
-        { minimumFractionDigits: 2, maximumFractionDigits: 4 }
-      );
+      expect(mockPipeTransform).toHaveBeenCalledWith('999.999', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
     });
 
-    it('should NOT call translocoDecimal pipe for string type', () => {
+    it('should NOT call translocoDecimal pipe for "text" type', () => {
       createComponent({
         cellText: 'Some Text',
         cellType: 'text',
@@ -197,7 +188,7 @@ describe('MepGridCellComponent', () => {
 
   describe('Cell Notifications', () => {
     it('should set cellNotificationOption when extensions.showCellNotification is provided', () => {
-      const mockNotificationOption: MEPCellNotificationOptions = amberCellNotificationOption()
+      const mockNotificationOption: MEPCellNotificationOptions = amberCellNotificationOption();
 
       const mockExtensions: MEPExtensionMethods = {
         showCellNotification: jest.fn().mockReturnValue(mockNotificationOption),
@@ -210,7 +201,7 @@ describe('MepGridCellComponent', () => {
         extensions: mockExtensions,
       });
 
-      expect(component.cellNotificationOption).toEqual(mockNotificationOption);
+      expect(component.cellNotificationOption()).toEqual(mockNotificationOption);
     });
 
     it('should handle missing extensions', () => {
@@ -223,7 +214,7 @@ describe('MepGridCellComponent', () => {
         });
       }).not.toThrow();
 
-      expect(component.cellNotificationOption).toBeUndefined();
+      expect(component.cellNotificationOption()).toBeNull();
     });
 
     it('should pass correct data to showCellNotification callback', () => {
@@ -283,6 +274,82 @@ describe('MepGridCellComponent', () => {
       const cellElement = getCellContent('emptyField');
       expect(cellElement).toBeTruthy();
       expect(cellElement?.textContent?.trim()).toBe('');
+    });
+  });
+
+  describe('Data Test Attributes', () => {
+    it('should set data-test-row and data-test-field attributes', () => {
+      createComponent({
+        cellText: 'Attribute Test',
+        rowData: {},
+        rowIndex: 5,
+        column: { dataField: 'attrField' },
+      });
+      fixture.componentRef.setInput('rowIndex', 5);
+      fixture.detectChanges();
+
+      const cellElement = getCellContent('attrField');
+      expect(cellElement?.getAttribute('data-test-row')).toBe('5');
+      expect(cellElement?.getAttribute('data-test-field')).toBe('attrField');
+    });
+  });
+
+  describe('Tooltip', () => {
+    it('should set title attribute with formatted text value', () => {
+      createComponent({
+        cellText: 'Tooltip Text',
+        cellType: 'text',
+        column: { dataField: 'textField' },
+      });
+
+      const cellElement = getCellContent('textField');
+      expect(cellElement?.getAttribute('title')).toBe('Tooltip Text');
+    });
+
+    it('should set title attribute with formatted number value', () => {
+      createComponent({
+        cellText: '1234.56',
+        cellType: 'number',
+        column: { dataField: 'numberField' },
+      });
+
+      const cellElement = getCellContent('numberField');
+      expect(cellElement?.getAttribute('title')).toBe('1234.6');
+    });
+
+    it('should handle null cellText in title', () => {
+      createComponent({
+        cellText: null as any,
+        cellType: 'text',
+        column: { dataField: 'nullField' },
+      });
+
+      const cellElement = getCellContent('nullField');
+      expect(cellElement?.hasAttribute('title')).toBe(true);
+    });
+  });
+
+  describe('Text Truncate CSS Class', () => {
+    it('should apply text-truncate class for "text" cell type', () => {
+      createComponent({
+        cellText: 'Long text that should be truncated',
+        cellType: 'text',
+        column: { dataField: 'textField' },
+      });
+
+      const cellElement = getCellContent('textField');
+      expect(hasCssClass(cellElement, 'text-truncate')).toBe(true);
+    });
+
+    it('should NOT apply text-truncate class for "number" cell type', () => {
+      createComponent({
+        cellText: '123456789.99',
+        cellType: 'number',
+        column: { dataField: 'numberField' },
+      });
+
+      const cellElement = getCellContent('numberField');
+      expect(hasCssClass(cellElement, 'text-truncate')).toBe(false);
     });
   });
 });

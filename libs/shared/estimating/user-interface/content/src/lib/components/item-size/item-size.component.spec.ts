@@ -177,7 +177,7 @@ describe('ItemSizeComponent', () => {
         .query(By.css(`[data-test-select='itemSize']`))
         .injector.get(NgSelectComponent);
 
-      expect(selectPlaceholder.placeholder()).toEqual('sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
+      expect(selectPlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
     });
 
     it('should fire the onChange event when the selected size is set', () => {
