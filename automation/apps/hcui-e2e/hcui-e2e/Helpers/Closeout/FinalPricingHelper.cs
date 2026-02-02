@@ -3,6 +3,7 @@ using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Xunit;
 
@@ -22,11 +23,12 @@ namespace hcui_e2e.Helpers.AuditTrail
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
+    private Spinners _spinner;
 
     public FinalPricingHelper(
       BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringPage breakdownFactoringPage, IndirectLaborHelper indirectLaborHelper, IndirectLaborPage indirectLaborPage,
       CloseoutPage closeoutPage, WaitHelper waitHelper, ProjectHelper projectHelper, FinalPricingPage finalPricingPage,
-      NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, DirectLaborPage directLaborPage)
+      NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, DirectLaborPage directLaborPage, Spinners spinner)
     {
       _breakdownFactoringHelper = breakdownFactoringHelper;
       _breakdownFactoringPage = breakdownFactoringPage;
@@ -40,6 +42,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _waitHelper = waitHelper;
+      _spinner = spinner;
     }
 
     public void GeneralExpensesAdjustment(CloseoutLineItemData addGeneralExpensesAdjustmentData)
@@ -91,9 +94,11 @@ namespace hcui_e2e.Helpers.AuditTrail
       _laborPage.ClickDirectLabor();
       _directLaborHelper.AddAverageCrewRate(directLaborData);
       _directLaborPage.ClickBackToLaborLink();
+      _spinner.WaitForMepBlueSpinnerToBeInvisible();
       _laborPage.ClickBreakdownFactoring();
       _breakdownFactoringHelper.EditGlobalFactor(breakdownFactoringData);
       _breakdownFactoringPage.ClickBackToLaborLink();
+      _spinner.WaitForMepBlueSpinnerToBeInvisible();
       _laborPage.ClickIndirectLabor();
       _indirectLaborHelper.AddIndirectLabor(indirectLaborData, 0);
       _indirectLaborPage.ClickBackToLaborLink();
