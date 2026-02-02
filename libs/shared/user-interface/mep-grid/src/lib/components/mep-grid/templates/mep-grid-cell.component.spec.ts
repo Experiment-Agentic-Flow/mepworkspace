@@ -295,7 +295,7 @@ describe('MepGridCellComponent', () => {
   });
 
   describe('Tooltip', () => {
-    it('should set title attribute with formatted text value', () => {
+    it('should show tooltip with formatted text value', () => {
       createComponent({
         cellText: 'Tooltip Text',
         cellType: 'text',
@@ -306,7 +306,7 @@ describe('MepGridCellComponent', () => {
       expect(cellElement?.getAttribute('title')).toBe('Tooltip Text');
     });
 
-    it('should set title attribute with formatted number value', () => {
+    it('should show tooltip with formatted number value', () => {
       createComponent({
         cellText: '1234.56',
         cellType: 'number',
@@ -317,7 +317,7 @@ describe('MepGridCellComponent', () => {
       expect(cellElement?.getAttribute('title')).toBe('1234.6');
     });
 
-    it('should handle null cellText in title', () => {
+    it('should handle null cellText', () => {
       createComponent({
         cellText: null as any,
         cellType: 'text',
@@ -326,6 +326,19 @@ describe('MepGridCellComponent', () => {
 
       const cellElement = getCellContent('nullField');
       expect(cellElement?.hasAttribute('title')).toBe(true);
+    });
+
+    it('should NOT show a tooltip when showTooltip is false', () => {
+      createComponent({
+        cellText: 'No Tooltip',
+        cellType: 'text',
+        column: { dataField: 'textField' },
+      });
+      fixture.componentRef.setInput('formattedValue', false);
+      fixture.detectChanges();
+
+      const cellElement = getCellContent('textField');
+      expect(cellElement?.getAttribute('title')).toBeNull();
     });
   });
 

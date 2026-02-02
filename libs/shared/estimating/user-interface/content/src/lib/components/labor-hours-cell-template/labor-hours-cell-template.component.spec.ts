@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -6,12 +6,15 @@ import { DxDataGridModule, DxTemplateHost, DxTemplateModule } from 'devextreme-a
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { LaborHoursCellTemplateComponent } from './labor-hours-cell-template.component';
 validateDevExtremeLicense();
+
+
 class MockDxTemplateHost {
-  setTemplate(): void {}
+  setTemplate(e): void {
+  }
 }
 
 describe('LaborHoursCellTemplateComponent', () => {
-   let component: LaborHoursCellTemplateComponent;
+  let component: LaborHoursCellTemplateComponent;
   let fixture: ComponentFixture<LaborHoursCellTemplateComponent>;
 
   beforeEach(waitForAsync(() => {
@@ -31,7 +34,7 @@ describe('LaborHoursCellTemplateComponent', () => {
         LaborHoursCellTemplateComponent,
       ],
       providers: [
-        provideTranslocoLocale(), 
+        provideTranslocoLocale(),
         provideZoneChangeDetection(),
         { provide: DxTemplateHost, useClass: MockDxTemplateHost },
       ],
@@ -48,7 +51,7 @@ describe('LaborHoursCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-   describe('getUnitPath', () => {
+  describe('getUnitPath', () => {
     [null, undefined, ''].forEach((value) => {
       it(`should return default path when column is ${value}`, () => {
         expect(component.computeLaborUnitPath(value)).toBe('laborQuantity');
@@ -67,8 +70,8 @@ describe('LaborHoursCellTemplateComponent', () => {
       { dataField: 'itemProps.labor3Hours', expected: 'itemProps.laborQuantity' },
       { dataField: 'itemProps.necaNormal', expected: 'itemProps.laborQuantity' },
       { dataField: 'itemProps.necaDifficult', expected: 'itemProps.laborQuantity' },
-      { dataField: 'itemProps.necaVeryDifficult', expected: 'itemProps.laborQuantity' }
-    ].forEach(test => {
+      { dataField: 'itemProps.necaVeryDifficult', expected: 'itemProps.laborQuantity' },
+    ].forEach((test) => {
       it(`should return mapped path for known dataField: ${test.dataField}`, () => {
         expect(component.computeLaborUnitPath(test.dataField)).toBe(test.expected);
       });

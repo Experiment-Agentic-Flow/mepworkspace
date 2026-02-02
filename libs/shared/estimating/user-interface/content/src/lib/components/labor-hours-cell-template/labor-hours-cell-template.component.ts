@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import {
   BaseCellTemplateComponent,
   MepGridCellComponent,
@@ -10,10 +10,9 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
 @Component({
   selector: 'mep-labor-hours-cell-template',
   template: `
-    
     <div *dxTemplate="let cell of 'mepLaborHoursCell'">
       <mep-grid-cell
-        cellType="number"
+        [cellType]="'number'"
         [cellText]="cell.text"
         [rowData]="cell.data"
         [rowIndex]="cell.rowIndex"
@@ -21,6 +20,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
         [minFractionDigits]="3"
         [maxFractionDigits]="3"
         [extensions]="extensionMethods"
+        [showTooltip]="false",
         mepTimeFormattedTooltip
         [cellValue]="cell.value"
         [unitPropertyPath]="computeLaborUnitPath(cell.column.dataField)"
@@ -30,11 +30,10 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
   `,
   standalone: true,
   imports: [DxTemplateModule, MepGridCellComponent, SharedEstimatingUserInterfaceDirectivesModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LaborHoursCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
-  laborUnitPath: string;
-
   computeLaborUnitPath(dataField) {
     let columnDataField = dataField ?? '';
     var path = columnDataField.startsWith('itemProps.') ? 'itemProps.laborQuantity' : 'laborQuantity';
