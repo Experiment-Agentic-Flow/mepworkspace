@@ -612,6 +612,60 @@ describe('DrawingGridComponent', () => {
       );
       expect(component.cancellingInProgress).toBeFalse();
     });
+
+    it('should use the feature flag for useServiceEndpoint when feature flag is enabled', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      createComponent();
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',
+            estimateId: 'est_123',
+          },
+        ],
+      };
+
+      component.onRetryFailedVersions();
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
+        expect.objectContaining({
+          useServiceEndpoint: true,
+        }),
+      ]);
+    });
+
+    it('should use the feature flag for useServiceEndpoint when feature flag is disabled', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+
+      createComponent();
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',
+            estimateId: 'est_123',
+          },
+        ],
+      };
+
+      component.onRetryFailedVersions();
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
+        expect.objectContaining({
+          useServiceEndpoint: false,
+        }),
+      ]);
+    });
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
