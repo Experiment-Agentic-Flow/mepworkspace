@@ -44,6 +44,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
+    this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onSelectionChanged = (e: any) => {
       const selectedCount = e.selectedRowKeys?.length || 0;
