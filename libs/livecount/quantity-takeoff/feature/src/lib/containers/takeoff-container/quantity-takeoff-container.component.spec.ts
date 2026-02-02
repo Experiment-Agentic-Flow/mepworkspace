@@ -1,13 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  QuantityTakeoffFacade,
-  QuantityTakeoffManagerFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import {
-  OriginType,
-  QuantityTakeoffItemType,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -21,12 +15,11 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { By } from '@angular/platform-browser';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
-  let quantityTakeoffFacade: QuantityTakeoffFacade;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
@@ -44,10 +37,6 @@ describe('TakeoffContainerComponent', () => {
       activeContextRequiresCanvas$: of(false),
     });
     spyOnAllFunctions(autocountFacade);
-
-    quantityTakeoffFacade = MockService(QuantityTakeoffFacade, {
-    });
-    spyOnAllFunctions(quantityTakeoffFacade);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -68,10 +57,12 @@ describe('TakeoffContainerComponent', () => {
       isDrawingSelected$: of(true),
       show3DView$: of(true),
       set3DView: jest.fn(),
-      isQuantityTakeoffLoading: signal(false)
+      isQuantityTakeoffLoading: signal(false),
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
+    const annotationsApi = MockService(AnnotationsApi);
+    
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -88,14 +79,14 @@ describe('TakeoffContainerComponent', () => {
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
-        provideZoneChangeDetection()
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
