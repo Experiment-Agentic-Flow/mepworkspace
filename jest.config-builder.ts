@@ -2,10 +2,11 @@ import { pathsToModuleNameMapper } from 'ts-jest';
 import baseConfig from './jest.config';
 const { compilerOptions } = require('./tsconfig.base.json');
 import * as fs from 'fs';
+import * as path from 'path';
 
-export default (path: string, override = {}) => {
+export default (projectPath: string, override = {}) => {
   // determine route path relative to library. It adds "../" for each directory it needs to go back
-  const dirCount = [...path].reduce((acc, x) => (x === '/' ? acc + 1 : acc), 0); // counts the / in the path
+  const dirCount = [...projectPath].reduce((acc, x) => (x === '/' ? acc + 1 : acc), 0); // counts the / in the path
   let dirPrefix = '<rootDir>/../../';
 
   for (let i = 0; i < dirCount; i++) {
@@ -15,16 +16,17 @@ export default (path: string, override = {}) => {
   // check if provided path is valid
   // we are expecting a path inside libs/apps folders
   let folder: 'libs' | 'apps';
-  if (fs.existsSync(`libs/${path}`)) {
+  const workspaceRoot = path.resolve(__dirname);
+  if (fs.existsSync(path.join(workspaceRoot, 'libs', projectPath))) {
     folder = 'libs';
-  } else if (fs.existsSync(`apps/${path}`)) {
+  } else if (fs.existsSync(path.join(workspaceRoot, 'apps', projectPath))) {
     folder = 'apps';
   } else {
-    throw new Error(`jestConfigBuilder argument path is invalid: "${path}".`);
+    throw new Error(`jestConfigBuilder argument path is invalid: "${projectPath}".`);
   }
 
   //@ts-ignore
-  const displayName: string = path.replaceAll('/', '-');
+  const displayName: string = projectPath.replaceAll('/', '-');
   const outputDir = `${dirPrefix}testreports/${displayName}`;
   const jestJunitPath = '<rootDir>../../';
 
@@ -59,7 +61,7 @@ export default (path: string, override = {}) => {
     ],
     globals: {
       'ts-jest': {
-        tsconfig: `${folder}/${path}/tsconfig.spec.json`,
+        tsconfig: `${folder}/${projectPath}/tsconfig.spec.json`,
         isolatedModules: true,
       },
     },

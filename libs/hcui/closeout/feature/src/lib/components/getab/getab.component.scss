@@ -8,40 +8,22 @@
   display: inline-block;
 }
 
+#add-button-container {
+  text-align: right;
+  background-color: white;
+  margin-bottom: 8px;
+}
+
+:host ::ng-deep #btnAddGeneralExpense {
+  margin: 8px 16px 8px;
+}
+
 :host ::ng-deep tr.dx-header-row > td.dx-datagrid-action {
   text-align: left !important;
 }
 
 :host ::ng-deep .dx-revert-button {
   display: none !important;
-}
-
-:host ::ng-deep #btnAddGeneralExpense {
-  border-radius: 8px;
-  border: 1px dashed $col_neutral_gray_2;
-  width: 100%;
-  background-color: white;
-  color: #1f7bb5;
-  height: 70px;
-  padding: 12px;
-  margin-bottom: 8px;
-
-  & .dx-template-wrapper.dx-button-content {
-    font-weight: normal;
-    padding-top: 4px;
-  }
-
-  & span {
-    font-weight: normal;
-  }
-
-  &:hover {
-    background-color: gainsboro;
-  }
-}
-
-#btnAddGeneralExpense:hover {
-  background-color: gainsboro;
 }
 
 .closeout-footer {
