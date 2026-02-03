@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { BidBreakdownComponent } from './bid-breakdown.component';
+import { BidBreakdownsComponent } from './bid-breakdown.component';
 
-describe('BidBreakdownComponent', () => {
-  let component: BidBreakdownComponent;
-  let fixture: ComponentFixture<BidBreakdownComponent>;
+describe('BidBreakdownsComponent', () => {
+  let component: BidBreakdownsComponent;
+  let fixture: ComponentFixture<BidBreakdownsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BidBreakdownComponent],
+      imports: [BidBreakdownsComponent],
       providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(BidBreakdownComponent);
+    fixture = TestBed.createComponent(BidBreakdownsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
