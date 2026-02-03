@@ -38,18 +38,6 @@ class MockTabManager {
 
   constructor() {}
 
-  onWindows(): Observable<TabInfo[]> {
-    return this.windowsSubject.asObservable();
-  }
-
-  onMessage(): Observable<Message> {
-    return this.messageSubject.asObservable();
-  }
-
-  sendMessage(windowId: string, event: string, payload?: unknown): void {
-    // Mock implementation - tests inspect BroadcastChannel posted messages instead
-  }
-
   // Compatibility with TabManager API
   public setTabProperties(estimateId: string | null, role: TabRole | null): void {
     this._estimateId = estimateId;
@@ -58,10 +46,6 @@ class MockTabManager {
 
   getTabInfo(): TabInfo {
     return { id: this.id, estimateId: this._estimateId, role: this._role };
-  }
-
-  getKnownWindows(): TabInfo[] {
-    return this.mockTabs;
   }
 
   // Test helper methods
