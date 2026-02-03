@@ -40,8 +40,10 @@ export class CustomItemDataSourceBuilderService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
-        if (method === 'update' && options.data) {
+
+        if (method === 'update' && options.data?.values) {
           options.data.estimateId = this.selectedEstimateId;
+          this.updateRequestWithComponentIdentifiers(dataSource, options);
         }
         errorHandler = (error) => this.onErrorHandler(method, error);
         return this.stateService.accessToken$
@@ -93,5 +95,29 @@ export class CustomItemDataSourceBuilderService {
     filter.push(['catalog', '=', ContentCatalog.Custom]);
 
     return filter;
+  }
+
+  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
+    // Find the item in the current data source that matches the composite key sent in the update request
+    let updateItem;
+    const itemsStack = [...dataSource.items()];
+    while (itemsStack.length > 0) {
+      const item = itemsStack.pop();
+
+      const rowKey = item.id;
+      const updateKey = JSON.parse(options.data.key);
+      const keysMatch = JSON.stringify(updateKey) === JSON.stringify(rowKey);
+
+      if (keysMatch) {
+        updateItem = item;
+        break;
+      }
+    }
+
+    if (updateItem) {
+      options.data.key = JSON.stringify([]);
+      options.data.itemId = updateItem.itemId;
+      options.data.sizeString = updateItem.sizeString;
+    }
   }
 }
