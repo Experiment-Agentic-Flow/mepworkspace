@@ -3,4 +3,5 @@ export class AiDesignationsOrchestrationRequest {
   drawingId?: string;
   snapshotImageUrl?: string;
   correlationId?: string;
+  listCategories?: string[];
 }

@@ -97,10 +97,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     public void ThenTheEstimatorLaunchesThenCancelsAnnotationMerge()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
-      _waitHelper.PowerNap("large");
       _canvasSnackbarPage.IsSnackbarCancelButtonVisible();
       _canvasSnackbarPage.ClickSnackbarCancelButton();
-      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator merges the two separate annotation groups")]
@@ -110,11 +108,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       PointCoords[] xyPointCoords = { new(500, 500) };
       PointCoords[] xyPointCoords1 = { new(300, 85) };
 
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
     }
 
@@ -138,7 +133,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     {
       PointCoords[] xyPointCoords = { new(200, 85) };
 
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       UnlinkedSecondLengthCancelMergePropertiesValidation();
     }
@@ -171,10 +165,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoordsLength);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedManualCount", xyPointCoordsCount);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator draws two separate unlinked length runs on default layer with default style")]
@@ -192,7 +184,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator validates the toaster message for invalid annotation type merge")]
@@ -205,13 +196,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     [Then(@"the estimator merges the length annotation into itself")]
     public void ThenTheEstimatorMergesTheLengthAnnotationIntoItself()
     {
-      PointCoords[] xyPointCoords = { new(200, 200) };
+      PointCoords[] xyPointCoords = { new(85, 85) };
+      PointCoords[] xyPointCoords1 = { new(300, 300) };
 
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
-      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("large");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
@@ -223,10 +213,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       PointCoords[] xyPointCoordsLength = { new(200, 85), new(300, 85) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoordsLength);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoordsCount);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
@@ -237,10 +225,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       PointCoords[] xyPointCoords1 = { new(200, 85), new(300, 85) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords1);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
@@ -256,11 +242,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     {
       PointCoords[] xyPointCoords = { new(85, 85) };
 
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "merge");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator draws one segment linked length annotation and a two point unlinked manual count point group on default layer with default style")]
@@ -271,12 +254,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoordsLength);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedManualCount", xyPointCoordsCount);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
     }
-
-
   }
 }

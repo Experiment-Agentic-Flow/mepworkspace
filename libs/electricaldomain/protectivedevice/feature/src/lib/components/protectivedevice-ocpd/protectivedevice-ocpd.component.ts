@@ -3,14 +3,17 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-import { DeviceComponent } from '../../../../../../common/components/device/src/lib/device/device.component';
-import { provideUiConfig } from '../../../../../../common/data-access/src/lib/common.functions';
-import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { UiconfigDirective } from '../../../../../../common/directives/src/lib/uiconfig/uiconfig.directive';
-import { ProtectivedeviceFacade } from '../../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { DeviceComponent } from 'libs/electricaldomain/common/components/device/src/lib/device/device.component';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { CircuitProtectionDeviceType, DeviceUseCase, VoltageLevel, DeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { UiconfigDirective } from 'libs/electricaldomain/common/directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
     selector: 'mep-protectivedevice-ocpd',
@@ -52,7 +55,9 @@ export class ProtectivedeviceOcpdComponent extends ProtectivedeviceSingleBaseCom
     translocoService: TranslocoService,
     protectivedeviceFacade: ProtectivedeviceFacade,
     navigationService: ProtectivedeviceSelectorNavigationService,
+    gainsightHelperService: GainsightHelperService,
+    uiConfigReaderService: UiConfigReaderService,
   ) {
-    super(route, translocoService, protectivedeviceFacade, navigationService);
+    super(route, translocoService, protectivedeviceFacade, navigationService, gainsightHelperService, uiConfigReaderService);
   }
 }
