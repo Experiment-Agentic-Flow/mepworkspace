@@ -1,17 +1,4 @@
-import {
-  Assembly,
-  AssemblyItemUi,
-  AssemblyItemUpdate,
-  CalculationBaseType,
-  ContentList,
-  ItemsResponse,
-  ListCategories,
-  ListStatusMode,
-  MeasureType,
-  SplitterConfig,
-} from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { SchedulesState, initialState as defaultInitialState, reducer } from './schedules.reducer';
-import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { SchedulesState, reducer } from './schedules.reducer';
 import * as SchedulesActions from './schedules.actions';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
@@ -21,16 +8,31 @@ describe('Assemblies Reducer', () => {
   beforeEach(() => {
     initialState = {
       showAISchedulesPreviewPanel: false,
-      aiSchedules: [],
+      loadedSchedules: [],
       aiSchedulesCreated: [],
       aiSelectedDrawing: null,
       aiSchedulesInProgress: [],
       currentSchedule: null,
-      forceUniqueScheduleNames: false,
+      aiSchedulesPending: [],
     };
   });
 
-  describe('showAISchedulesPreviewPanel', () => {
+  describe('loadSchedulesFailed', () => {
+    it('should set the loadedSchedules to an empty array and schedules loaded to false', () => {
+      initialState.loadedSchedules = [<any>{ id: '1', name: 'Schedule 1' }];
+      initialState.schedulesLoaded = true;
+
+      const newState = reducer(initialState, SchedulesActions.loadSchedulesFailed);
+
+      expect(newState).toEqual({
+        ...initialState,
+        loadedSchedules: [],
+        schedulesLoaded: false,
+      });
+    });
+  });
+
+   describe('showAISchedulesPreviewPanel', () => {
     it('should set the showAISchedulesPreviewPanel value to the opposite of its current value', () => {
       initialState.showAISchedulesPreviewPanel = false;
 
@@ -45,19 +47,19 @@ describe('Assemblies Reducer', () => {
 
   describe('updateScheduleCategory', () => {
     it('should update the schedule category for the specifc schedule', () => {
-     initialState.aiSchedules = [
+     initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
       ];
 
-      const action = SchedulesActions.updateScheduleCategory({ scheduleId: '2', newCategory: ScheduleCategory.ductwork });
+      const action = SchedulesActions.updateScheduleCategory({ scheduleId: '2', newCategory: ScheduleCategory.Ductwork });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(3);
-      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedules[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
-      expect(result.aiSchedules[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.ductwork });
+      expect(result.aiSchedulesPending.length).toBe(3);
+      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesPending[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedulesPending[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456', category: ScheduleCategory.Ductwork });
     });
   });
 
@@ -77,105 +79,112 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('getAiDesignationsReturned', () => {
-    it('should set the currentSchedule and remove the drawing Id from the list of drawings in progress', () => {
+    it('should set the currentSchedule', () => {
       initialState.currentSchedule = null;
-      initialState.aiSchedulesInProgress = ['drawing-123', 'drawing-456'];
       const action = SchedulesActions.getAiDesignationsReturned({
         aiSchedule: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        listCategories: ['Estimating:Schedules'],
       });
 
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedulesInProgress).toEqual(['drawing-456']);
     });
   });
 
-  describe('orchestrateGetAiDesignations', () => {
+  describe('getAiDesignations', () => {
     it('should add the current selected drawing id to the list of drawings in progress and set if each schedule should have a unique name', () => {
-      const action = SchedulesActions.orchestrateGetAiDesignations({
-        aiDesignationsRequest: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
-        forceUniqueScheduleNames: true,
+      const action = SchedulesActions.getAiDesignations({
+        aiDesignationsRequest: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123', listCategories: ['Estimating:Schedules'] },
       });
 
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedulesInProgress).toEqual(['drawing-123']);
-      expect(result.forceUniqueScheduleNames).toBe(true);
+      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-123', listCategories: ['Estimating:Schedules']}]);
     });
   });
 
   describe('getAiDesignationsSuccess', () => {
-    it('should set the list name on the current schedule, add it to aiSchedules, and show the preview panel', () => {
-      initialState.aiSchedules = [
+    it('should set the list name on the current schedule, add it to aiSchedulesPending, and show the preview panel', () => {
+      initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
       ];
+
+      initialState.aiSchedulesInProgress = [{drawingId: 'drawing-456', listCategories: []}];
+
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
 
-      const action = SchedulesActions.getAiDesignationsSuccess({ listName: 'schedule 2_2025-10-1-9-30' });
+      const action = SchedulesActions.getAiDesignationsSuccess({ listName: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(3);
-      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
-      expect(result.aiSchedules[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
+      expect(result.aiSchedulesPending.length).toBe(3);
+      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedulesPending[2]).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
       expect(result.showAISchedulesPreviewPanel).toBe(true);
       expect(result.currentSchedule).toEqual({ id: '2', name: 'schedule 2_2025-10-1-9-30', drawingId: 'drawing-456' });
+      expect(result.aiSchedulesInProgress).toEqual([]);
     });
   });
 
   describe('getAiDesignationsNoResultsFound', () => {
     it(`should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel
       and remove the drawingId from the list of drawings in progress`, () => {
-      initialState.aiSchedules = [
+      initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
       initialState.showAISchedulesPreviewPanel = true;
-      initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
+      initialState.aiSchedulesInProgress = [
+        {drawingId: 'drawing-456', listCategories: []}, 
+        {drawingId: 'drawing-789', listCategories: []}, 
+      ];
 
       const action = SchedulesActions.getAiDesignationsNoResultsFound({
         aiSchedule: <any>{ id: '2', name: '', drawingId: 'drawing-456' },
       });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(3);
-      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedules[2]).toEqual({ id: '2', name: '', drawingId: 'drawing-456' });
-      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedulesPending.length).toBe(3);
+      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesPending[2]).toEqual({ id: '2', name: '', drawingId: 'drawing-456' });
+      expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
-      expect(result.aiSchedulesInProgress).toEqual(['drawing-789']);
+      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
   describe('getAiDesignationsFailed', () => {
     it(`should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel
        and remove the drawingId from the list of drawings in progress`, () => {
-      initialState.aiSchedules = [
+       initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         <any>{ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' },
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
       initialState.showAISchedulesPreviewPanel = true;
-      initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
+      initialState.aiSchedulesInProgress = [
+        {drawingId: 'drawing-456', listCategories: []}, 
+        {drawingId: 'drawing-789', listCategories: []}, 
+      ];
 
       const action = SchedulesActions.getAiDesignationsFailed({
         aiSchedule: <any>{ id: '', name: '', drawingId: 'drawing-456' },
       });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(3);
-      expect(result.aiSchedules[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedules[2]).toEqual({ id: '', name: '', drawingId: 'drawing-456' });
-      expect(result.aiSchedules[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedulesPending.length).toBe(3);
+      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesPending[2]).toEqual({ id: '', name: '', drawingId: 'drawing-456' });
+      expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
-      expect(result.aiSchedulesInProgress).toEqual(['drawing-789']);
+      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
@@ -185,18 +194,18 @@ describe('Assemblies Reducer', () => {
       const designationId = 'designation-1';
       const newDescription = 'Updated Description';
 
-      initialState.aiSchedules = [
+      initialState.aiSchedulesPending = [
         {
           id: scheduleId,
           drawingId: 'drawing-123',
           name: 'Schedule 1',
-          designations: [{ id: designationId, description: 'Old Description' }],
+          designations: [{ id: designationId, description: 'Old Description', key: 'A1' }],
         },
         {
           id: scheduleId,
           drawingId: 'drawing-123',
           name: 'Schedule 3',
-          designations: [{ id: '123', description: 'Old Description' }],
+          designations: [{ id: '123', description: 'Old Description', key: 'A2' }],
         },
       ];
 
@@ -208,8 +217,8 @@ describe('Assemblies Reducer', () => {
 
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules[0].designations[0].description).toBe(newDescription);
-      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+      expect(result.aiSchedulesPending[0].designations[0].description).toBe(newDescription);
+      expect(result.aiSchedulesPending[1].designations[0].description).toBe('Old Description');
     });
 
     it('should not update the description of the designation if the schedule is not in state', () => {
@@ -217,18 +226,18 @@ describe('Assemblies Reducer', () => {
       const designationId = 'designation-1';
       const newDescription = 'Updated Description';
 
-      initialState.aiSchedules = [
+      initialState.aiSchedulesPending = [
         {
           id: '123',
           drawingId: 'drawing-123',
           name: 'Schedule 1',
-          designations: [{ id: designationId, description: 'Old Description' }],
+          designations: [{ id: designationId, description: 'Old Description', key: 'A1' }],
         },
         {
           id: '456',
           drawingId: 'drawing-123',
           name: 'Schedule 3',
-          designations: [{ id: '123', description: 'Old Description' }],
+          designations: [{ id: '123', description: 'Old Description',  key: 'A2' }]
         },
       ];
 
@@ -240,8 +249,8 @@ describe('Assemblies Reducer', () => {
 
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules[0].designations[0].description).toBe('Old Description');
-      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+      expect(result.aiSchedulesPending[0].designations[0].description).toBe('Old Description');
+      expect(result.aiSchedulesPending[1].designations[0].description).toBe('Old Description');
     });
 
     it('should update currentSchedule with the modified schedule when scheduleId matches', () => {
@@ -249,18 +258,18 @@ describe('Assemblies Reducer', () => {
       const designationId = 'designation-1';
       const newDescription = 'Updated Description';
 
-      initialState.aiSchedules = [
+      initialState.aiSchedulesPending = [
         {
           id: scheduleId,
           drawingId: 'drawing-123',
           name: 'Schedule 1',
-          designations: [{ id: designationId, description: 'Old Description' }],
+          designations: [{ id: designationId, description: 'Old Description', key: 'A1' }],
         },
         {
           id: 'schedule-2',
           drawingId: 'drawing-456',
           name: 'Schedule 2',
-          designations: [{ id: 'designation-2', description: 'Other Description' }],
+          designations: [{ id: 'designation-2', description: 'Other Description', key: 'A2' }],
         },
       ];
       initialState.currentSchedule = <any>{ id: scheduleId, name: 'Schedule 1', drawingId: 'drawing-123' };
@@ -277,7 +286,7 @@ describe('Assemblies Reducer', () => {
         id: scheduleId,
         drawingId: 'drawing-123',
         name: 'Schedule 1',
-        designations: [{ id: designationId, description: newDescription }],
+        designations: [{ id: designationId, description: newDescription, key: 'A1' }],
       });
     });
 
@@ -293,12 +302,12 @@ describe('Assemblies Reducer', () => {
         designations: [{ id: 'designation-1', description: 'Current Description' }],
       };
 
-      initialState.aiSchedules = [
+      initialState.loadedSchedules = [
         {
           id: 'schedule-2',
           drawingId: 'drawing-456',
           name: 'Schedule 2',
-          designations: [{ id: 'designation-2', description: 'Other Description' }],
+          designations: [{ id: 'designation-2', description: 'Other Description', key: 'A2' }],
         },
       ];
       initialState.currentSchedule = existingCurrentSchedule;
@@ -319,12 +328,12 @@ describe('Assemblies Reducer', () => {
       const designationId = 'designation-1';
       const newDescription = 'Updated Description';
 
-      initialState.aiSchedules = [
+      initialState.aiSchedulesPending = [
         {
           id: scheduleId,
           drawingId: 'drawing-123',
           name: 'Schedule 1',
-          designations: [{ id: designationId, description: 'Old Description' }],
+          designations: [{ id: designationId, description: 'Old Description', key: 'A1' }],
         },
       ];
       initialState.currentSchedule = null;
@@ -341,34 +350,37 @@ describe('Assemblies Reducer', () => {
         id: scheduleId,
         drawingId: 'drawing-123',
         name: 'Schedule 1',
-        designations: [{ id: designationId, description: newDescription }],
+        designations: [{ id: designationId, description: newDescription, key: 'A1' }],
       });
     });
   });
 
   describe('createAiDesignationCancelled', () => {
     it('should remove the schedule with the passed drawing id and the drawingId from the list of drawings in progress', () => {
-      initialState.aiSchedules = <any>[
+      initialState.aiSchedulesPending = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
       initialState.currentSchedule = <any>{ id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' };
-      initialState.aiSchedulesInProgress = ['drawing-456', 'drawing-789'];
+      initialState.aiSchedulesInProgress = [
+        { drawingId: 'drawing-456', listCategories: [] }, 
+        {drawingId: 'drawing-789', listCategories: []}
+      ];
 
       const action = SchedulesActions.createAiDesignationCancelled({ drawingId: 'drawing-456', itemId: '9' });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedules.length).toBe(1);
-      expect(result.aiSchedules).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
+      expect(result.aiSchedulesPending.length).toBe(1);
+      expect(result.aiSchedulesPending).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
       expect(result.currentSchedule).toBeNull();
-      expect(result.aiSchedulesInProgress).toEqual(['drawing-789']);
+      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
   describe('createAiDesignationsSuccess', () => {
-    it('should add schedule to aiSchedulesCreated with success status', () => {
-      initialState.aiSchedules = <any>[
+    it('should add schedule to aiSchedulesCreated and to the loaded schedules with success status', () => {
+      initialState.aiSchedulesPending = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -379,10 +391,12 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesCreated.length).toBe(1);
       expect(result.aiSchedulesCreated).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.loadedSchedules.length).toBe(1);
+      expect(result.loadedSchedules).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
     });
 
-    it('should NOT add schedule to aiSchedulesCreated with success status if schedule name not found', () => {
-      initialState.aiSchedules = <any>[
+    it('should NOT add schedule to aiSchedulesCreated or loadedSchedules with success status if schedule name not found', () => {
+      initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -393,12 +407,22 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesCreated.length).toBe(0);
       expect(result.aiSchedulesCreated).toEqual([]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.loadedSchedules.length).toBe(2);
+      expect(result.loadedSchedules).toEqual([
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ]);
     });
   });
   
   describe('createAiDesignationsFailed', () => {
-    it('should add schedule to aiSchedulesCreated with failure status', () => {
-      initialState.aiSchedules = <any>[
+    it('should add schedule to aiSchedulesCreated with failure status but not to loadedSchedules', () => {
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -416,10 +440,15 @@ describe('Assemblies Reducer', () => {
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'failure' }
       ]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.loadedSchedules.length).toBe(2);
+      expect(result.loadedSchedules).toEqual([
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
+      ]);
     });
 
     it('should NOT add schedule to aiSchedulesCreated with failure status if schedule name not found', () => {
-      initialState.aiSchedules = <any>[
+      initialState.loadedSchedules = <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -436,7 +465,8 @@ describe('Assemblies Reducer', () => {
   describe('deleteAllSchedules', () => {
     it('should delete all ai schedules and close the preview panel', () => {
       initialState.showAISchedulesPreviewPanel = true;
-      initialState.aiSchedules = <any>[
+      initialState.schedulesLoaded = true;
+      initialState.loadedSchedules = <any>[
         { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
         { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
       ];
@@ -446,8 +476,50 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         showAISchedulesPreviewPanel: false,
-        aiSchedules: [],
+        loadedSchedules: [],
         aiSchedulesCreated: [],
+        schedulesLoaded: false,
+      });
+    });
+  });
+
+  describe('createSchedulesComplete', () => {
+    it('should clear created and pending schedules list', () => {
+      initialState.aiSchedulesCreated = <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123', status: 'success' },
+      ];
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '9', scheduleName: 'Schedule 9', drawingId: 'drawing-456' },
+      ];
+
+      const newState = reducer(initialState, SchedulesActions.createSchedulesComplete);
+
+      expect(newState).toEqual({
+        ...initialState,
+        aiSchedulesCreated: [],
+        aiSchedulesPending: []
+      });
+    });
+  });
+
+   describe('loadSchedulesSuccess', () => {
+    it('should update state with the returned schedules', () => {
+      initialState.loadedSchedules = <any>[ ];
+      initialState.schedulesLoaded = false;
+
+      const newState = reducer(initialState, SchedulesActions.loadSchedulesSuccess({ schedules: <any>[
+        { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+      ]}));
+
+      expect(newState).toEqual({
+        ...initialState,
+        loadedSchedules: [
+          { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+          { id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        ],
+        schedulesLoaded: true,
       });
     });
   });
