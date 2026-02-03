@@ -1,22 +1,78 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+// 1. REUSABLE MIXINS
+// This pattern is used 6+ times in your code. 
+// It ensures a flex child can shrink properly within a nested hierarchy.
+@mixin flex-column-fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   HOST SETUP 
+   ========================================================================== */
+:host {
+  @include flex-column-fill;
+  width: 100%;
+}
+
+/* ==========================================================================
+   PARENT OVERRIDES 
+   (Encapsulated blocks for external container overrides)
+   ========================================================================== */
+::ng-deep {
+  .closeout-container {
+    @include flex-column-fill;
+    overflow: hidden !important; // Forced override
+
+    > .col {
+      @include flex-column-fill;
+      flex-direction: column !important;
+    }
+  }
+
+  .closeout-wrapper > .container-fluid > .row {
+    flex-direction: row !important;
+  }
+
+  // Split Component Overrides
+  as-split {
+    @include flex-column-fill;
+    width: 100% !important;
+
+    > .as-split-area {
+      @include flex-column-fill;
+      background-color: $col_neutral_white;
+    }
+  }
+}
+
+/* ==========================================================================
+   INTERNAL COMPONENT LAYOUT
+   ========================================================================== */
 .cost-allocation-container {
-  height: 100%;
+  @include flex-column-fill;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: $col_neutral_gray_light;
 }
 
 mep-cost-allocation-grid {
-  display: flex;
-  height: 100%;
-  padding: $spacing-03;
+  @include flex-column-fill;
+  width: 100%;
 }
 
 .bottom-panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  @include flex-column-fill;
+  width: 100%;
 
   mep-cost-allocation-wbs-tabs {
-    flex: 1;
+    @include flex-column-fill;
+    overflow: auto; // Allow scroll for tabs content specifically
     padding: $spacing-03;
   }
 
@@ -25,12 +81,14 @@ mep-cost-allocation-grid {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    
+    margin: auto;
     max-width: 440px;
     min-height: 133px;
+    padding: $spacing-04;
+    
     background-color: $col_neutral_gray_light;
     border-radius: 25px;
-    padding: $spacing-04;
-    margin: auto;
 
     .wbs-cost-allocation-title {
       font-size: $font-size-18;
