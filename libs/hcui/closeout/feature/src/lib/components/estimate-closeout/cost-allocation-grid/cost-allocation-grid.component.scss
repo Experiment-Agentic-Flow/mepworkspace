@@ -11,6 +11,11 @@ mep-grid {
 }
 
 :host ::ng-deep #costAllocationGrid {
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row.dx-datagrid-filter-row > td {
+    border-bottom: 1px solid white !important;
+    //border-bottom: none !important;
+  }
+
   .dx-data-row td:first-child {
     padding-right: 0;
   }
@@ -25,10 +30,6 @@ mep-grid {
       height: 32px;
       font-size: 12px;
       line-height: 18px;
-    }
-
-    .dx-datagrid-rowsview {
-      border-bottom: 0;
     }
   }
 
