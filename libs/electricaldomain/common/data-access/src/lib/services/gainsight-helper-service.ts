@@ -1,5 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { getBrowserCultureLang } from "@jsverse/transloco";
+import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 import { environment } from 'apps/electricaldomain/src/environments/environment';
 import { GainsightAccount } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-account";
 import { GainsightUser } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-user";
@@ -7,7 +8,6 @@ import { AptrinsicService } from "libs/shared/platform/gainsight/util/src/lib/se
 import { AuthorizationClaims } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/authorization-claims.model";
 import { SessionToken } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model";
 import { TokenParserService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service';
-import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 
 @Injectable({ providedIn: 'root' })
 export class GainsightHelperService {

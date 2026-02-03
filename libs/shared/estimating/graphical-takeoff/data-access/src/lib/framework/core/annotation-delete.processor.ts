@@ -69,15 +69,16 @@ export class AnnotationDeleteProcessor {
     this.deleteObjects(objects, removeGroup);
   }
 
-  deleteObject(object, removeGroup = false) {
+  deleteObject(object, removeGroup = false): boolean {
     return this.deleteObjects([object], removeGroup);
   }
 
-  deleteObjects(objects: any[], removeGroups = false) {
+  deleteObjects(objects: any[], removeGroups = false): boolean {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
     if (
       tool &&
       (tool.name === AnnotationGroupType.areaTakeoff ||
+        tool.name === AnnotationGroupType.pathway ||
         tool.name === AnnotationGroupType.polygon ||
         tool.name === AnnotationGroupType.polygonWorkspace ||
         tool.name === AnnotationGroupType.avoidanceArea ||

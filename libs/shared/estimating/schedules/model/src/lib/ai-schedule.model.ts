@@ -8,6 +8,7 @@ export interface AISchedule {
   name: string;
   category?: ScheduleCategory;
   status?: AIScheduleStatus;
+  listCategories?: string[];
 }
 
 export enum AIScheduleStatus {
