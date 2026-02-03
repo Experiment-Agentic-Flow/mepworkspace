@@ -46,12 +46,18 @@ export class EstimateAssembliesDataSourceBuilderService {
           tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
           take(1)
         );
-
+        if (method === 'update' && options.data?.values) {
+          const parsed = JSON.parse(options.data.values);
+          const propertyName = Object.keys(parsed)[0];
+          if (propertyName == 'itemDescription') {
+            this.updateRequestWithComponentIdentifiers(dataSource, options);
+          }
+        }
         //To promise has been deprecated in rxjs 7.0.0
         return await lastValueFrom(accessToken$);
       },
       loadUrl: loadUrl,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/update-estimate-assembly`,
       onUpdated: (key, values) => {
         // Notify audit trail only when an item is successfully updated
         if (key) {
@@ -77,6 +83,30 @@ export class EstimateAssembliesDataSourceBuilderService {
     this.dataSource = dataSource;
 
     return dataSource;
+  }
+
+  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
+    // Find the item in the current data source that matches the composite key sent in the update request125
+    let updateItem;
+    const itemsStack = [...dataSource.items()];
+    while (itemsStack.length > 0) {
+      const item = itemsStack.pop();
+      const rowKey = item.id;
+      const updateKey = JSON.parse(options.data.key);
+      if (
+        updateKey.length === rowKey.length &&
+        updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
+      ) {
+        updateItem = item;
+        break;
+      }
+    }
+
+    if (updateItem) {
+      options.data.itemId = updateItem.itemId;
+      options.data.description = updateItem.itemDescription;
+      options.data.estimateId = this.selectedEstimateId;
+    }
   }
 
   private onErrorHandler(method: any, error: Error) {
