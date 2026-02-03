@@ -1,6 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { getBrowserCultureLang } from "@jsverse/transloco";
+import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 import { environment } from 'apps/electricaldomain/src/environments/environment';
 import { ElectricalDomainGainSightUser } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { GainsightAccount } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-account";

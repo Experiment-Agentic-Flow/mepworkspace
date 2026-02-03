@@ -31,20 +31,22 @@ export class AiSymbolRequestComponent {
       case Industry.ICT:
         return [
           {
-            name: 'Conduits and Raceways',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
-          },
-          {
-            name: 'Lighting Fixtures',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
-          },
-          {
             name: 'Outlets and Receptacles',
             label: this.transloco.translate('autoCount.aiSymbolRequest.OutletsAndReceptacles'),
           },
           {
             name: 'Switches and Sensors',
             label: this.transloco.translate('autoCount.aiSymbolRequest.SwitchesAndSensors'),
+          },
+          {
+            name: 'Lighting Fixtures',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
+          },
+          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
+          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
+          {
+            name: 'Communications',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
           },
           {
             name: 'Motors and Controls',
@@ -54,61 +56,45 @@ export class AiSymbolRequestComponent {
             name: 'Motorized and HVAC Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.MotorizedAndHVACEquipment'),
           },
-          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
-          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
           {
             name: 'Power Distribution Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.PowerDistributionEquipment'),
           },
           {
-            name: 'Communications',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
+            name: 'Conduits and Raceways',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
           },
-        ].sort((a, b) => a.label.localeCompare(b.label));
+        ];
       case Industry.Mechanical:
       case Industry.SheetMetal:
         return [
-          { name: 'HVAC Systems', label: this.transloco.translate('autoCount.aiSymbolRequest.HVACSystems') },
-          { name: 'Ductwork', label: this.transloco.translate('autoCount.aiSymbolRequest.Ductwork') },
-          { name: 'Piping Systems', label: this.transloco.translate('autoCount.aiSymbolRequest.PipingSystems') },
+          { name: 'Pipes', label: this.transloco.translate('autoCount.aiSymbolRequest.Pipes') },
+          { name: 'Pipe Fittings', label: this.transloco.translate('autoCount.aiSymbolRequest.PipeFittings') },
+          { name: 'Ducts', label: this.transloco.translate('autoCount.aiSymbolRequest.Ducts') },
+          { name: 'Duct Fittings', label: this.transloco.translate('autoCount.aiSymbolRequest.DuctFittings') },
           { name: 'Valves', label: this.transloco.translate('autoCount.aiSymbolRequest.Valves') },
-          { name: 'Fittings', label: this.transloco.translate('autoCount.aiSymbolRequest.Fittings') },
-          { name: 'Pumps', label: this.transloco.translate('autoCount.aiSymbolRequest.Pumps') },
-          {
-            name: 'Fans and Blowers',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.FansAndBlowers'),
-          },
-          { name: 'Heat Exchangers', label: this.transloco.translate('autoCount.aiSymbolRequest.HeatExchangers') },
-          { name: 'Terminal Units', label: this.transloco.translate('autoCount.aiSymbolRequest.TerminalUnits') },
+          { name: 'Dampers', label: this.transloco.translate('autoCount.aiSymbolRequest.Dampers') },
+          { name: 'Traps and Drains', label: this.transloco.translate('autoCount.aiSymbolRequest.TrapsAndDrains') },
           {
             name: 'Controls and Sensors',
             label: this.transloco.translate('autoCount.aiSymbolRequest.ControlsAndSensors'),
           },
-          { name: 'Meters', label: this.transloco.translate('autoCount.aiSymbolRequest.Meters') },
-          { name: 'Insulation', label: this.transloco.translate('autoCount.aiSymbolRequest.Insulation') },
+          { name: 'Plumbing Fixtures', label: this.transloco.translate('autoCount.aiSymbolRequest.PlumbingFixtures') },
+          { name: 'Terminal Units', label: this.transloco.translate('autoCount.aiSymbolRequest.TerminalUnits') },
           {
             name: 'Fire Protection Systems',
             label: this.transloco.translate('autoCount.aiSymbolRequest.FireProtectionSystems'),
           },
-          { name: 'Plumbing Fixtures', label: this.transloco.translate('autoCount.aiSymbolRequest.PlumbingFixtures') },
           {
             name: 'Mechanical Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.MechanicalEquipment'),
           },
-          { name: 'Vents and Louvers', label: this.transloco.translate('autoCount.aiSymbolRequest.VentsAndLouvers') },
-          {
-            name: 'Grilles and Diffusers',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.GrillesAndDiffusers'),
-          },
-          { name: 'Expansion Tanks', label: this.transloco.translate('autoCount.aiSymbolRequest.ExpansionTanks') },
-          { name: 'Filters', label: this.transloco.translate('autoCount.aiSymbolRequest.Filters') },
-          { name: 'Dampers', label: this.transloco.translate('autoCount.aiSymbolRequest.Dampers') },
-          { name: 'Traps and Drains', label: this.transloco.translate('autoCount.aiSymbolRequest.TrapsAndDrains') },
           {
             name: 'Tanks and Storage',
             label: this.transloco.translate('autoCount.aiSymbolRequest.TanksAndStorage'),
           },
-        ].sort((a, b) => a.label.localeCompare(b.label));
+          { name: 'Insulation', label: this.transloco.translate('autoCount.aiSymbolRequest.Insulation') },
+        ];
       case Industry.SpecialtyConstruction:
       case Industry.GeneralConstruction:
         return [
@@ -129,20 +115,22 @@ export class AiSymbolRequestComponent {
       default:
         return [
           {
-            name: 'Conduits and Raceways',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
-          },
-          {
-            name: 'Lighting Fixtures',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
-          },
-          {
             name: 'Outlets and Receptacles',
             label: this.transloco.translate('autoCount.aiSymbolRequest.OutletsAndReceptacles'),
           },
           {
             name: 'Switches and Sensors',
             label: this.transloco.translate('autoCount.aiSymbolRequest.SwitchesAndSensors'),
+          },
+          {
+            name: 'Lighting Fixtures',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.LightingFixtures'),
+          },
+          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
+          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
+          {
+            name: 'Communications',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
           },
           {
             name: 'Motors and Controls',
@@ -152,70 +140,41 @@ export class AiSymbolRequestComponent {
             name: 'Motorized and HVAC Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.MotorizedAndHVACEquipment'),
           },
-          { name: 'Security', label: this.transloco.translate('autoCount.aiSymbolRequest.Security') },
-          { name: 'Fire Alarm', label: this.transloco.translate('autoCount.aiSymbolRequest.FireAlarm') },
           {
             name: 'Power Distribution Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.PowerDistributionEquipment'),
           },
           {
-            name: 'Communications',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
+            name: 'Conduits and Raceways',
+            label: this.transloco.translate('autoCount.aiSymbolRequest.ConduitsAndRaceways'),
           },
-          { name: 'HVAC Systems', label: this.transloco.translate('autoCount.aiSymbolRequest.HVACSystems') },
-          { name: 'Ductwork', label: this.transloco.translate('autoCount.aiSymbolRequest.Ductwork') },
-          { name: 'Piping Systems', label: this.transloco.translate('autoCount.aiSymbolRequest.PipingSystems') },
+          { name: 'Pipes', label: this.transloco.translate('autoCount.aiSymbolRequest.Pipes') },
+          { name: 'Pipe Fittings', label: this.transloco.translate('autoCount.aiSymbolRequest.PipeFittings') },
+          { name: 'Ducts', label: this.transloco.translate('autoCount.aiSymbolRequest.Ducts') },
+          { name: 'Duct Fittings', label: this.transloco.translate('autoCount.aiSymbolRequest.DuctFittings') },
           { name: 'Valves', label: this.transloco.translate('autoCount.aiSymbolRequest.Valves') },
-          { name: 'Fittings', label: this.transloco.translate('autoCount.aiSymbolRequest.Fittings') },
-          { name: 'Pumps', label: this.transloco.translate('autoCount.aiSymbolRequest.Pumps') },
-          {
-            name: 'Fans and Blowers',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.FansAndBlowers'),
-          },
-          { name: 'Heat Exchangers', label: this.transloco.translate('autoCount.aiSymbolRequest.HeatExchangers') },
-          { name: 'Terminal Units', label: this.transloco.translate('autoCount.aiSymbolRequest.TerminalUnits') },
+          { name: 'Dampers', label: this.transloco.translate('autoCount.aiSymbolRequest.Dampers') },
+          { name: 'Traps and Drains', label: this.transloco.translate('autoCount.aiSymbolRequest.TrapsAndDrains') },
           {
             name: 'Controls and Sensors',
             label: this.transloco.translate('autoCount.aiSymbolRequest.ControlsAndSensors'),
           },
-          { name: 'Meters', label: this.transloco.translate('autoCount.aiSymbolRequest.Meters') },
-          { name: 'Insulation', label: this.transloco.translate('autoCount.aiSymbolRequest.Insulation') },
+          { name: 'Plumbing Fixtures', label: this.transloco.translate('autoCount.aiSymbolRequest.PlumbingFixtures') },
+          { name: 'Terminal Units', label: this.transloco.translate('autoCount.aiSymbolRequest.TerminalUnits') },
           {
             name: 'Fire Protection Systems',
             label: this.transloco.translate('autoCount.aiSymbolRequest.FireProtectionSystems'),
           },
-          { name: 'Plumbing Fixtures', label: this.transloco.translate('autoCount.aiSymbolRequest.PlumbingFixtures') },
           {
             name: 'Mechanical Equipment',
             label: this.transloco.translate('autoCount.aiSymbolRequest.MechanicalEquipment'),
           },
-          { name: 'Vents and Louvers', label: this.transloco.translate('autoCount.aiSymbolRequest.VentsAndLouvers') },
-          {
-            name: 'Grilles and Diffusers',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.GrillesAndDiffusers'),
-          },
-          { name: 'Expansion Tanks', label: this.transloco.translate('autoCount.aiSymbolRequest.ExpansionTanks') },
-          { name: 'Filters', label: this.transloco.translate('autoCount.aiSymbolRequest.Filters') },
-          { name: 'Dampers', label: this.transloco.translate('autoCount.aiSymbolRequest.Dampers') },
-          { name: 'Traps and Drains', label: this.transloco.translate('autoCount.aiSymbolRequest.TrapsAndDrains') },
           {
             name: 'Tanks and Storage',
             label: this.transloco.translate('autoCount.aiSymbolRequest.TanksAndStorage'),
           },
-          { name: 'Foundations', label: this.transloco.translate('autoCount.aiSymbolRequest.Foundations') },
-          { name: 'Walls', label: this.transloco.translate('autoCount.aiSymbolRequest.Walls') },
-          { name: 'Columns', label: this.transloco.translate('autoCount.aiSymbolRequest.Columns') },
-          { name: 'Beams', label: this.transloco.translate('autoCount.aiSymbolRequest.Beams') },
-          { name: 'Roofs', label: this.transloco.translate('autoCount.aiSymbolRequest.Roofs') },
-          { name: 'Floors', label: this.transloco.translate('autoCount.aiSymbolRequest.Floors') },
-          {
-            name: 'Stairs and Elevators',
-            label: this.transloco.translate('autoCount.aiSymbolRequest.StairsAndElevators'),
-          },
-          { name: 'Doors', label: this.transloco.translate('autoCount.aiSymbolRequest.Doors') },
-          { name: 'Windows', label: this.transloco.translate('autoCount.aiSymbolRequest.Windows') },
-          { name: 'Furniture', label: this.transloco.translate('autoCount.aiSymbolRequest.Furniture') },
-        ].sort((a, b) => a.label.localeCompare(b.label));
+          { name: 'Insulation', label: this.transloco.translate('autoCount.aiSymbolRequest.Insulation') },
+        ];
     }
   });
 
