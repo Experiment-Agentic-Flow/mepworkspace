@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { estimateCloseoutRoutes, BidBreakdownComponent, BidBreakdownBreadcrumbResolver } from '@hcworkspace/hcui/closeout/feature';
+import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
   AllEstimatesBreadcrumbResolver,
@@ -652,36 +652,6 @@ export const appRoutes: Routes = [
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
-    },
-  },
-  {
-    path: 'bid-breakdowns',
-    component: BidBreakdownComponent,
-    canActivate: [
-      canActivateWithValidAuthentication,
-      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
-      canActivateWithSelectedEstimate,
-      canActivateWithFeatureFlag,
-    ],
-    data: {
-      breadcrumb: {
-        label: (_breadcrumb, activatedRouteSnapshot) => {
-          return activatedRouteSnapshot.data.breadcrumbData;
-        },
-      },
-      routeTranslationKey: 'bidBreakdown',
-      breadcrumbScopeName: 'leftNavigation',
-      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
-      featureFlagGuard: {
-        name: 'TruEst_BidBreakdown',
-        redirectTo: '',
-        useDefaultRedirect: false,
-      },
-    },
-    resolve: {
-      breadcrumbData: BidBreakdownBreadcrumbResolver,
     },
   },
   {
