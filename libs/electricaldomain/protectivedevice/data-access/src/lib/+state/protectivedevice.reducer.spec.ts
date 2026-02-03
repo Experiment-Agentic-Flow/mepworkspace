@@ -6,10 +6,6 @@ import {
   protectivedeviceReducer
 } from './protectivedevice.reducer';
 
-jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
-}));
-
 describe('Protectivedevice Reducer', () => {
   // Common test data constants
   const mockOcpdDevice = {

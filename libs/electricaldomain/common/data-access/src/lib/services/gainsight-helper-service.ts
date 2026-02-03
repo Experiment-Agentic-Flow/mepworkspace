@@ -10,7 +10,6 @@ import { AuthorizationClaims } from "libs/shared/platform/mep-authenticate/data-
 import { SessionToken } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model";
 import { TokenParserService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service';
 import { filter, take } from "rxjs";
-import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 import { ClientAppInfo } from "../web-view-service";
 
 @Injectable({ providedIn: 'root' })
