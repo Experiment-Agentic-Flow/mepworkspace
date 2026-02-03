@@ -320,6 +320,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.replaceAssemblySuccess.type: {
       state = {
         ...state,
+        selectedEstimateLineItem: undefined,
         isAssemblyReplaced: true,
       };
       break;

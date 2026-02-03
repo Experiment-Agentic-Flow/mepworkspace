@@ -37,7 +37,7 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.fileDownloadService.clearFilesSelection.pipe(takeUntil(this.unsubscribe$)).subscribe((clear) => {
-      if (clear && this.dataGrid && this.dataGrid.instance) {
+      if (clear && this.dataGrid?.instance) {
         this.dataGrid.instance.clearSelection();
       }
     });

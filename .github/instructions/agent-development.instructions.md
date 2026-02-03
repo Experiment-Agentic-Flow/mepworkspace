@@ -113,6 +113,28 @@ infer: true
 ---
 ```
 
+### 6. `workflow-state.template.md`
+
+**Purpose**: Generic patterns for passing state between agents in orchestrated workflows
+
+**When to use**:
+- Designing new multi-agent workflows
+- Understanding state transition patterns
+- Defining workflow-specific state schemas
+
+**Note**: This is a **pattern guide**, not workflow-specific. For Specs workflow state schema, see `specs-workflow-orchestrator.agent.md`.
+
+### 7. `agent-contracts.template.md`
+
+**Purpose**: Generic patterns for defining input/output contracts between agents
+
+**When to use**:
+- Designing contracts for new workflows
+- Understanding contract structure patterns
+- Defining agent input/output schemas
+
+**Note**: This is a **pattern guide**, not workflow-specific. For Specs workflow contracts, see `specs-workflow-orchestrator.agent.md`.
+
 ## Agent File Structure Requirements
 
 ### Required Sections (in order)
