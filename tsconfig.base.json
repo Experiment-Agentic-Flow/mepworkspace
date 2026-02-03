@@ -300,9 +300,7 @@
       "@hcworkspace/quick-adds-assistant/uploads/feature": ["libs/quick-adds-assistant/uploads/feature/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/model": ["libs/quick-adds-assistant/uploads/model/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/tokens": ["libs/quick-adds-assistant/uploads/tokens.ts"],
-      "@hcworkspace/materials-gpt/home-page/data-access": [
-        "libs/materials-gpt/home-page/data-access/src/index.ts"
-      ],
+      "@hcworkspace/materials-gpt/home-page/data-access": ["libs/materials-gpt/home-page/data-access/src/index.ts"],
       "@hcworkspace/materials-gpt/home-page/feature": ["libs/materials-gpt/home-page/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/home-page/model": ["libs/materials-gpt/home-page/model/src/index.ts"],
       "@hcworkspace/materials-gpt/shared/data-access": ["libs/materials-gpt/shared/data-access/src/index.ts"],
@@ -313,7 +311,9 @@
       "@hcworkspace/materials-gpt/feedme/feature": ["libs/materials-gpt/feedme/feature/src/index.ts"],
       "@hcworkspace/materials-gpt/feedme/model": ["libs/materials-gpt/feedme/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-chat-bot-api": ["libs/shared/platform/mep-chat-bot/api/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-chat-bot-data-access": ["libs/shared/platform/mep-chat-bot/data-access/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-chat-bot-data-access": [
+        "libs/shared/platform/mep-chat-bot/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared-platform-mep-chat-bot-feature": ["libs/shared/platform/mep-chat-bot/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
@@ -396,12 +396,8 @@
       "@hcworkspace/shared/estimating/content/topaz/data-access": [
         "libs/shared/estimating/content/topaz/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/content/topaz/model": [
-        "libs/shared/estimating/content/topaz/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content/topaz/util": [
-        "libs/shared/estimating/content/topaz/util/src/index.ts"
-      ],
+      "@hcworkspace/shared/estimating/content/topaz/model": ["libs/shared/estimating/content/topaz/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/content/topaz/util": ["libs/shared/estimating/content/topaz/util/src/index.ts"],
       "@hcworkspace/shared/estimating/content/topaz/tokens": ["libs/shared/estimating/content/topaz/tokens.ts"],
       "@hcworkspace/shared/content/unified-search/data-access": [
         "libs/shared/content/unified-search/data-access/src/index.ts"
@@ -459,9 +455,7 @@
         "libs/shared/estimating/schedules/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/schedules/feature": ["libs/shared/estimating/schedules/feature/src/index.ts"],
-      "@hcworkspace/shared/estimating/schedules/model": [
-        "libs/shared/estimating/schedules/model/src/index.ts"
-      ],
+      "@hcworkspace/shared/estimating/schedules/model": ["libs/shared/estimating/schedules/model/src/index.ts"],
       "@hcworkspace/shared/estimating/schedules/util": ["libs/shared/estimating/schedules/util/src/index.ts"],
       "@hcworkspace/shared/estimating/schedules/tokens": ["libs/shared/estimating/schedules/tokens.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
@@ -534,7 +528,9 @@
       "@hcworkspace/shared/estimating/content/assembly-library/model": [
         "libs/shared/estimating/content/assembly-library/model/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/content/assembly-library/tokens": ["libs/shared/estimating/content/assembly-library/tokens.ts"],
+      "@hcworkspace/shared/estimating/content/assembly-library/tokens": [
+        "libs/shared/estimating/content/assembly-library/tokens.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/data-access": [
         "libs/shared/estimating/drawing-compare/data-access/src/index.ts"
@@ -611,6 +607,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/model": [
         "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff/wasm": [
+        "libs/shared/estimating/graphical-takeoff/wasm/sgto.js"
+      ],
       "@hcworkspace/shared/estimating/industries/api": ["libs/shared/estimating/industries/api/src/index.ts"],
       "@hcworkspace/shared/estimating/industries/data-access": [
         "libs/shared/estimating/industries/data-access/src/index.ts"
@@ -625,7 +624,9 @@
       "@hcworkspace/shared/estimating/content/item-library/feature": [
         "libs/shared/estimating/content/item-library/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/content/item-library/tokens": ["libs/shared/estimating/content/item-library/tokens.ts"],
+      "@hcworkspace/shared/estimating/content/item-library/tokens": [
+        "libs/shared/estimating/content/item-library/tokens.ts"
+      ],
       "@hcworkspace/shared/estimating/content/item-library/util": [
         "libs/shared/estimating/content/item-library/util/src/index.ts"
       ],
@@ -698,9 +699,7 @@
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/platform/terms-of-service/api": [
-        "libs/shared/platform/terms-of-service/api/index.ts"
-      ],
+      "@hcworkspace/shared/platform/terms-of-service/api": ["libs/shared/platform/terms-of-service/api/index.ts"],
       "@hcworkspace/shared/platform/terms-of-service/feature": [
         "libs/shared/platform/terms-of-service/feature/src/index.ts"
       ],
@@ -861,12 +860,22 @@
       "@hcworkspace/admin-assist-portal/app": ["apps/admin-assist-portal/src/app/index.ts"],
       "@hcworkspace/admin-assist-portal/login/feature": ["libs/admin-assist-portal/login/feature/src/index.ts"],
       "@hcworkspace/admin-assist-portal/home/feature": ["libs/admin-assist-portal/home/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/transition/feature": ["libs/admin-assist-portal/transition/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/branch-config/feature": ["libs/admin-assist-portal/branch-config/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/developer-branch-config/feature": ["libs/admin-assist-portal/developer-branch-config/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/branch-search/feature": ["libs/admin-assist-portal/branch-search/feature/src/index.ts"],
+      "@hcworkspace/admin-assist-portal/transition/feature": [
+        "libs/admin-assist-portal/transition/feature/src/index.ts"
+      ],
+      "@hcworkspace/admin-assist-portal/branch-config/feature": [
+        "libs/admin-assist-portal/branch-config/feature/src/index.ts"
+      ],
+      "@hcworkspace/admin-assist-portal/developer-branch-config/feature": [
+        "libs/admin-assist-portal/developer-branch-config/feature/src/index.ts"
+      ],
+      "@hcworkspace/admin-assist-portal/branch-search/feature": [
+        "libs/admin-assist-portal/branch-search/feature/src/index.ts"
+      ],
       "@hcworkspace/admin-assist-portal/shared/feature": ["libs/admin-assist-portal/shared/feature/src/index.ts"],
-      "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": ["apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"],
+      "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes": [
+        "apps/admin-assist-portal/src/settings/admin-assist-portal-routes.ts"
+      ],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
