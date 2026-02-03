@@ -5,9 +5,29 @@
     0 1px 1px 0 rgba(54, 53, 69, 0.26),
     0 1px 1px 0 rgba(54, 53, 69, 0.16);
   height: calc(100% - 72px);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   &.no-footer {
     height: 100%;
+  }
+  &.no-container-scroll {
+    height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  // Disable scroll when sub-contractors is loaded (has its own internal scrolling)
+  &:has(mep-estimate-closeout-sub-contractors) {
+    height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  // Disable scroll for final pricing page
+  &:has(mep-estimate-closeout-final-pricing) {
+    height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
   }
 }
 
