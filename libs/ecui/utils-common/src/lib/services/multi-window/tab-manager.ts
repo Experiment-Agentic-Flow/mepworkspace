@@ -16,6 +16,14 @@ export enum TabRole {
   Listener = 'listener'
 }
 
+export interface TabBroadcastMessage
+{
+  type: 'DETECT_PRESENCE' | 'ANNOUNCE_PRESENCE' | 'END_PRESENCE' | 'SET_PROPERTIES';
+  from: string;
+  estimateId: string | null;
+  role: TabRole | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -87,13 +95,15 @@ export class TabManager implements OnDestroy {
     // Ask others tabs who is there - defer to next tick to ensure handler is ready
     setTimeout(() => {
       this.writeToConsole('Requesting presence from other tabs');
-      this.channel.postMessage({ type: 'DETECT_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
+      const message : TabBroadcastMessage = { type: 'DETECT_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role };
+      this.channel.postMessage(message);
     }, 0);
 
     // Handle Refresh/Close
     window.addEventListener('beforeunload', () => {
-      // We do NOT remove the ID from sessionStorage here, so it remains if the user is just refreshing.
-      this.channel.postMessage({ type: 'END_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
+      // Don't remove the ID from sessionStorage here, so it remains if the user is just refreshing.
+      const message : TabBroadcastMessage = { type: 'END_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role };
+      this.channel.postMessage(message);
     });
   }
 
@@ -104,7 +114,8 @@ export class TabManager implements OnDestroy {
     this.myTab.role = role;
     sessionStorage.setItem(this.ecuiSessionStorageKey_EstimateId, estimateId);
     sessionStorage.setItem(this.ecuiSessionStorageKey_Role, role);
-    this.channel.postMessage({ type: 'SET_PROPERTIES', from: this.myTab.id, estimateId, role });
+    const message : TabBroadcastMessage = { type: 'SET_PROPERTIES', from: this.myTab.id, estimateId, role };
+    this.channel.postMessage(message);
   }
 
   public getTabInfo(): TabInfo {
@@ -130,7 +141,7 @@ export class TabManager implements OnDestroy {
     if (type === 'DETECT_PRESENCE') {
       // A new tab is asking what other tabs are present
       this.writeToConsole(`Responding to DETECT_PRESENCE from ${from}`);
-      this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
+      this.announcePresence();
     } else if (type === 'ANNOUNCE_PRESENCE') {
       this.writeToConsole(`Received ANNOUNCE_PRESENCE from ${from} with estimateId ${estimateId} and role ${role}`);
       // Another tab is announcing itself. Add if it doesn't exist.
@@ -149,7 +160,12 @@ export class TabManager implements OnDestroy {
   }
 
   private announcePresence() {
-     this.channel.postMessage({ type: 'ANNOUNCE_PRESENCE', from: this.myTab.id, estimateId: this.myTab.estimateId, role: this.myTab.role });
+    const message : TabBroadcastMessage = { 
+      type: 'ANNOUNCE_PRESENCE', 
+      from: this.myTab.id, 
+      estimateId: this.myTab.estimateId, 
+      role: this.myTab.role };
+     this.channel.postMessage(message);
   }
 
   ngOnDestroy() {

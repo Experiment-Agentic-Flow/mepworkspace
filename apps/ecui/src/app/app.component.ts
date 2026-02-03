@@ -1,10 +1,11 @@
 import { Location } from '@angular/common';
-import { Component, inject, OnInit, OnDestroy, Renderer2, signal } from '@angular/core';
+import { Component, inject, NgZone, OnInit, OnDestroy, Renderer2, signal, ChangeDetectorRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, SnackbarEntryMessageType, SnackbarService, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import {
+  ConnectionStatus,
   FormatParse,
   Message,
   ModalUrlService,
@@ -60,8 +61,8 @@ export class AppComponent implements OnInit, OnDestroy {
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   importInProgress$ = this.companySetupFacade.selectShowSpinner$; 
-  isSignOut = false;
   isCustomersPage = false;
+  isModal = false;
 
   eulaURL = '/eula/download';
   labEqDatabaseURL = '/labor/tables';
@@ -126,6 +127,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  private snackbarService = inject(SnackbarService);
+  private ngZone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -397,33 +401,40 @@ export class AppComponent implements OnInit, OnDestroy {
     // sync ngrx store on multiple tabs
     this.renderer.listen('window', 'storage', (event) => {
       if (event.key.startsWith('ngxmw_w')) {
-        // Ignore multi-window events to prevent pollution of the redux dev tools action log
+        // Ignore ngx-multi-window events to prevent pollution of the redux dev tools action log
         return;
       }
       this.store.dispatch(new Storage(event.key));
     });
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
-      if (status.connectionStatus === 'connected') {
-        if (drawingsMenu && !drawingsMenu.selected) {
-          drawingsMenu.selected = true;
-          this.estimatesFacade.openingCanvasTab(false);
-        }
-      } else if (status.connectionStatus === 'disconnected') {
-        if (drawingsMenu && drawingsMenu.selected) {
-          drawingsMenu.selected = false;
-          this.estimatesFacade.openingCanvasTab(false);
-        }
-        if (status.selfWasChild) {
-          if (!this.disableApplication) {
-            this.disableApplication = true;
-            if (this.isTranslationLoaded) {
-              this.showAlert('app.alertMessage');
+      this.ngZone.run(() => {
+        console.log('MultiWindowRelationStatusChanged', status);
+        let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
+        if (status.connectionStatus === ConnectionStatus.Connected || status.connectionStatus === ConnectionStatus.Pending) {
+          if (drawingsMenu && !drawingsMenu.selected) {
+            drawingsMenu.selected = true;
+            this.cdr.detectChanges();
+            this.estimatesFacade.openingCanvasTab(false);
+
+          }
+        } else if (status.connectionStatus === ConnectionStatus.Disconnected) {
+          if (drawingsMenu && drawingsMenu.selected) {
+            drawingsMenu.selected = false;
+            this.estimatesFacade.openingCanvasTab(false);
+            this.cdr.detectChanges();
+          }
+          if (status.selfWasChild) {
+            if (!this.disableApplication) {
+              this.disableApplication = true;
+              if (this.isTranslationLoaded) {
+                this.showAlert('app.alertMessage');
+              }
+              this.cdr.detectChanges();
             }
           }
         }
-      }
+      });
     });
   }
 
@@ -605,8 +616,7 @@ export class AppComponent implements OnInit, OnDestroy {
         if (match) {
           match.selected = true;
         }
-        if (drawingsMenu) {
-          this.estimatesFacade.openingCanvasTab(true);
+        if (drawingsMenu) {          
           drawingsMenu.selected = true;
         }
       } else {
@@ -649,7 +659,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private navigateToDrawingsPage(estimateId: string) {
-    let tabPresentForCurrentEstimate = this.multiWindowManager.hasRegisteredChild();
+    let tabPresentForCurrentEstimate = this.multiWindowManager.isAnyChildRegistered();
 
     if (!tabPresentForCurrentEstimate) {
       this.multiWindowManager.promoteToParent();
@@ -657,11 +667,14 @@ export class AppComponent implements OnInit, OnDestroy {
       const url = this.router.serializeUrl(
         this.router.createUrlTree(['/drawings'], { queryParams: { estimateId } })
       );
+
+      this.estimatesFacade.openingCanvasTab(true);
+
       window.open(url, '_blank');
+    } else {
+      this.snackbarService.show("ecui-app", SnackbarEntryMessageType.Warning, this.translation.translate('estimates.estimate.navigateToDrawingsPage.alreadyOpenMessage'), null);
     }
   }
-
-  isModal = false;
 
   signOut() {
     this.mepAuthenticateFacade.logout();
