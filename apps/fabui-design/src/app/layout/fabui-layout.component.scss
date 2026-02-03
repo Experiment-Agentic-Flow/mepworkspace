@@ -49,6 +49,9 @@ modus-wc-side-navigation {
   height: 100%;
   z-index: 999;
   
+  // Drop shadow for visual separation from main content (matching navbar style)
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+  
   // Collapsed width
   width: 4rem;
   
