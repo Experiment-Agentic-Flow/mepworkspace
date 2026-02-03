@@ -25,6 +25,16 @@ export class AutoBranchingProcessor {
       distanceToPathway: number;
     }[][] = [];
 
+    const pathwayData = pathways.map((pathway) => {
+      const closestEnd = this.getClosestPointOnPathwaySegments(endpointCoords, pathway.segments);
+      const fromClosestPointToEnd = this.findOrthogonalPath(closestEnd.point, endpointCoords, avoidanceAreas);
+      return {
+        ...pathway,
+        closestEnd,
+        fromClosestPointToEnd,
+      };
+    });
+
     startPointsCoords.forEach((startPointCoords) => {
       const pathwayRoutes: {
         pathwayId: string;
@@ -33,11 +43,12 @@ export class AutoBranchingProcessor {
         startPointCoords: Point;
         distanceToPathway: number;
       }[] = [];
-      pathways.forEach((pathway) => {
+      pathwayData.forEach((pathway) => {
         const { path, distance, distanceToPathway } = this.getPathwayRoutesAndDistances(
           startPointCoords,
           pathway.segments,
-          endpointCoords,
+          pathway.closestEnd,
+          pathway.fromClosestPointToEnd,
           avoidanceAreas
         );
         pathwayRoutes.push({
@@ -106,11 +117,11 @@ export class AutoBranchingProcessor {
   private getPathwayRoutesAndDistances(
     startPointCoords: Point,
     pathwaySegments: { start: Point; end: Point }[],
-    endpointCoords: Point,
+    closestEnd: { point: Point | null; segmentIndex: number },
+    fromClosestPointToEnd: Point[],
     avoidanceAreas: Point[][]
   ) {
     const closestStart = this.getClosestPointOnPathwaySegments(startPointCoords, pathwaySegments);
-    const closestEnd = this.getClosestPointOnPathwaySegments(endpointCoords, pathwaySegments);
     const closestPointToStart = closestStart.point;
     const closestPointToEnd = closestEnd.point;
     if (!closestPointToStart || !closestPointToEnd) {
@@ -137,8 +148,6 @@ export class AutoBranchingProcessor {
     }
 
     const fromStartToClosestPoint = this.findOrthogonalPath(startPointCoords, closestPointToStart, avoidanceAreas);
-
-    const fromClosestPointToEnd = this.findOrthogonalPath(closestPointToEnd, endpointCoords, avoidanceAreas);
 
     const pathwayRoute = [...fromStartToClosestPoint, ...pathwayPath.slice(1), ...fromClosestPointToEnd.slice(1)];
     const pathwayRouteDistance = this.getPathDistance(pathwayRoute);
