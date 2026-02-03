@@ -79,37 +79,29 @@ All review commands utilize the dedicated Angular Reviewer agent mode (`agents/a
 
 | Command | Purpose | Mode Behavior |
 |---------|---------|---------------|
-| `/create-specs <JIRA-KEY>` | Generate implementation-ready Specs from Jira ticket | Fetches Jira ticket → analyzes codebase → generates Specs → validates quality → creates branch → commits locally → prompts for push confirmation → updates Jira. Use `--push` flag to skip confirmation and auto-push. |
+| `/create-specs <JIRA-KEY>` | Generate implementation-ready Specs from Jira ticket | Orchestrator coordinates multi-agent workflow: Jira Analyst → Tech Researcher → Specs Writer → Git Operator → Angular Reviewer. Use `--push` flag to skip push confirmation. |
 
 #### AI-Powered Specs Generation
 
-The `/create-specs` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Specs.
+The `/create-specs` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Specs using the **Specs Workflow Orchestrator**.
 
 **Usage**:
 ```
 /create-specs HON-123
 ```
 
-**What it does**:
-1. **Requirement Analysis** (Jira Analyst): Fetches Jira ticket details, extracts metadata, analyzes description/comments/attachments, automatically extracts content from attached Google Docs/Presentations using OAuth authentication, generates Requirement Brief with user stories and acceptance criteria
-2. **Route by Issue Type**: Determines workflow path based on issue type (Epic → specialized Epic agents, Spike → Spike agents, Story/Task → default agents)
-3. **Technical Research** (Tech Researcher variant):
-   - Uses Nx MCP tools to analyze monorepo structure and project dependencies
-   - Performs semantic search to find similar features and existing patterns
-   - Discovers backend service dependencies (APIs, Swagger specs, endpoints, authentication)
-   - Invokes Plan Agent for structured implementation breakdown
-   - Generates comprehensive Technical Context with file paths, commands, and DTOs
-4. **Spec Generation** (Specs Writer variant):
-   - Synthesizes Requirement Brief and Technical Context into formal Specs
-   - Applies Angular 20+ patterns and Nx layering conventions
-   - Creates appropriate Specs type: `SPEC-{KEY}-Plan.md` (Story/Task), `SPEC-{KEY}-Epic.md` (Epic), or `SPEC-{KEY}-Spike.md` (Spike)
-   - Includes security analysis, testing strategy, and risk assessment
-5. **Quality Validation** (Angular Reviewer): Scans Specs for architectural violations, security issues, test adequacy, computes quality score
-6. **Git Operations** (Git Operator):
-   - Creates feature branch from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`, `epic/HON-123`, `spike/HON-123`)
-   - Commits Spec file locally with conventional commit message
-   - Prompts for push confirmation (default for all issue types; use `--push` flag to skip)
-7. **Jira Update** (Optional): Attaches Specs to ticket, adds comment with quality metrics, branch link, and complexity estimate
+**Orchestrator Workflow**:
+
+The [specs-workflow-orchestrator](agents/specs-workflow-orchestrator.agent.md) manages the entire workflow:
+
+1. **INIT**: Initialize workflow state with ticket key
+2. **ANALYZE** (Jira Analyst): Fetches Jira ticket, extracts metadata, generates Requirement Brief with YAML frontmatter containing `issueType`
+3. **ROUTE**: Validates `issueType` and routes to appropriate agent variants (Epic/Spike/Standard)
+4. **RESEARCH** (Tech Researcher variant): Analyzes codebase, discovers backend services, invokes Plan Agent, generates Technical Context
+5. **GENERATE** (Specs Writer variant): Synthesizes Requirement Brief and Technical Context into Spec file
+6. **COMMIT** (Git Operator): Creates branch, commits Spec, optionally pushes
+7. **VALIDATE** (Angular Reviewer): Computes quality score and validation report
+8. **COMPLETE**: Returns final summary with branch URL and next steps
 
 **Example Workflow**:
 ```
