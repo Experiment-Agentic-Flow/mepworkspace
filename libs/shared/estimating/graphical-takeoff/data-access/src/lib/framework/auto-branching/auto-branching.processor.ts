@@ -1,16 +1,22 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import init, { findOrthogonalPath } from '@hcworkspace/shared/estimating/graphical-takeoff/wasm';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AutoBranchingProcessor {
-  generateRoutesPerStartPoints(
+  private readonly logger = inject(Logger);
+
+  async generateRoutesPerStartPoints(
     startPointsCoords: Point[],
     endpointCoords: Point,
     pathways: { id: string; segments: { start: Point; end: Point }[] }[],
     avoidanceAreas: Point[][]
   ) {
+    await init({ module_or_path: '/assets/estimation/sgto_bg.wasm' });
+
     const routesPerStartPoint: {
       pathwayId: string;
       points: Point[];
@@ -618,226 +624,34 @@ export class AutoBranchingProcessor {
    * @returns An array of points representing the path from 'a' to 'b'.
    */
   private findOrthogonalPath(a: Point, b: Point, avoidanceAreas: Point[][]): Point[] {
-    // Get the "base" nodes: start, end, and the (inflated) corners of all obstacles.
-    // These are the primary points of interest.
-    const baseNodes = this.buildNodes(a, b, avoidanceAreas);
-
-    // Create a compact "search grid" using unique X/Y coordinates from base nodes.
-    const xs = Array.from(new Set(baseNodes.map((n) => n.x)));
-    const ys = Array.from(new Set(baseNodes.map((n) => n.y)));
-    const gridNodes: Point[] = [];
-    xs.forEach((x) => {
-      ys.forEach((y) => {
-        gridNodes.push({ x, y });
-      });
-    });
-
-    const startKey = this.pointKey(a);
-    const endKey = this.pointKey(b);
-    const filteredNodes = [...baseNodes, ...gridNodes].filter((node) => {
-      const key = this.pointKey(node);
-      if (key === startKey || key === endKey) {
-        return true;
-      }
-      return !this.isPointInsideOrOnAnyPolygon(node, avoidanceAreas);
-    });
-
-    // Combine all nodes and deduplicate.
-    const keyToPoint = new Map<string, Point>();
-    filteredNodes.forEach((node) => {
-      const key = this.pointKey(node);
-      if (!keyToPoint.has(key)) {
-        keyToPoint.set(key, node);
-      }
-    });
-
-    // --- 2. Build Graph Edges (Adjacency List) ---
-
-    // The graph's edges will be stored in a Map.
-    // Key: string (from node's key)
-    // Value: Array of { to: string (to node's key), dist: number }
-    const edges = new Map<string, { to: string; dist: number }[]>();
-    let edgeCount = 0;
-
-    const addEdge = (p: Point, q: Point) => {
-      if (this.blocksAnyPolygon(p, q, avoidanceAreas)) {
-        return;
-      }
-      const k1 = this.pointKey(p);
-      const k2 = this.pointKey(q);
-      const dist = Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
-      if (!edges.has(k1)) {
-        edges.set(k1, []);
-      }
-      if (!edges.has(k2)) {
-        edges.set(k2, []);
-      }
-      edges.get(k1)!.push({ to: k2, dist });
-      edges.get(k2)!.push({ to: k1, dist });
-      edgeCount++;
-    };
-
-    const nodes = Array.from(keyToPoint.values());
-    const nodesByX = new Map<number, Point[]>();
-    const nodesByY = new Map<number, Point[]>();
-
-    nodes.forEach((node) => {
-      if (!nodesByX.has(node.x)) {
-        nodesByX.set(node.x, []);
-      }
-      if (!nodesByY.has(node.y)) {
-        nodesByY.set(node.y, []);
-      }
-      nodesByX.get(node.x)!.push(node);
-      nodesByY.get(node.y)!.push(node);
-    });
-
-    nodesByX.forEach((list) => {
-      list.sort((p, q) => p.y - q.y);
-      for (let i = 0; i < list.length - 1; i++) {
-        addEdge(list[i], list[i + 1]);
-      }
-    });
-
-    nodesByY.forEach((list) => {
-      list.sort((p, q) => p.x - q.x);
-      for (let i = 0; i < list.length - 1; i++) {
-        addEdge(list[i], list[i + 1]);
-      }
-    });
-
-    // --- 3. Run Dijkstra's Shortest Path Algorithm ---
-
-    // We now have a graph (allNodes, edges). We want the shortest path from 'a' to 'b'.
-    const dist = new Map<string, number>(); // Shortest distance from 'a' to this node
-    const prev = new Map<string, string | null>(); // Previous node in the shortest path
-    const unvisited = new Set<string>(); // All nodes we haven't processed yet
-
-    // Initialize all nodes
-    for (const k of keyToPoint.keys()) {
-      dist.set(k, Infinity);
-      prev.set(k, null);
-      unvisited.add(k);
-    }
-
-    // The distance from the start node 'a' to itself is 0.
-    dist.set(startKey, 0);
-
-    while (unvisited.size > 0) {
-      // Find the unvisited node with the smallest known distance
-      let u: string | null = null;
-      let minKnownDist = Infinity;
-      for (const k of unvisited) {
-        const d = dist.get(k)!;
-        if (d < minKnownDist) {
-          minKnownDist = d;
-          u = k;
+    try {
+      const avoidanceAreasFlat: number[] = [];
+      for (const area of avoidanceAreas) {
+        for (const pt of area) {
+          avoidanceAreasFlat.push(pt.x, pt.y);
         }
       }
 
-      // If 'u' is null, it means the remaining nodes are unreachable.
-      // If the min distance is Infinity, same thing.
-      if (!u || minKnownDist === Infinity) {
-        break;
+      const avoidanceAreasLengths = avoidanceAreas.map((area) => area.length);
+
+      const result = findOrthogonalPath(
+        a.x,
+        a.y,
+        b.x,
+        b.y,
+        Float32Array.from(avoidanceAreasFlat),
+        Int32Array.from(avoidanceAreasLengths)
+      );
+
+      const resultPoints: Point[] = [];
+      for (let i = 0; i < result.length; i += 2) {
+        resultPoints.push({ x: result[i], y: result[i + 1] });
       }
-
-      // We've found the next node to process. Remove it from the unvisited set.
-      unvisited.delete(u);
-
-      // If we've reached our destination 'b', we can stop.
-      if (u === endKey) {
-        break;
-      }
-
-      // "Relax" all neighbors of 'u'
-      for (const { to: v, dist: edgeDistance } of edges.get(u) || []) {
-        if (!unvisited.has(v)) continue; // Skip if already visited
-
-        // Calculate the distance to 'v' *through* 'u'
-        const altPathDist = dist.get(u)! + edgeDistance;
-
-        // If this alternate path is shorter than any we've found so far...
-        if (altPathDist < dist.get(v)!) {
-          // ...update the shortest distance and mark 'u' as the predecessor.
-          dist.set(v, altPathDist);
-          prev.set(v, u);
-        }
-      }
+      return resultPoints;
+    } catch (error) {
+      this.logger.error('Error in findOrthogonalPath:', error);
+      return [a, b];
     }
-
-    // --- 4. Reconstruct and Clean the Path ---
-
-    const path: Point[] = [];
-    let u: string | null = endKey;
-
-    // Work backward from the destination 'b' using the 'prev' map.
-    while (u) {
-      path.unshift(keyToPoint.get(u)!); // Add to the *front* of the path array
-      u = prev.get(u) || null;
-    }
-
-    // At this point, 'path' might be [a, p1, p2, b].
-    // If a, p1, and p2 are all on the same line, p1 is redundant.
-    // This optional cleanup step removes such redundant points.
-    const cleanPath: Point[] = [];
-    for (let i = 0; i < path.length; i++) {
-      if (i > 0 && i < path.length - 1) {
-        const p = path[i - 1]; // previous
-        const q = path[i]; // current
-        const r = path[i + 1]; // next
-
-        // If p, q, and r are collinear (all share an x or all share a y),
-        // then q is a redundant "bend" and can be skipped.
-        const isCollinearX = p.x === q.x && q.x === r.x;
-        const isCollinearY = p.y === q.y && q.y === r.y;
-
-        if (isCollinearX || isCollinearY) {
-          continue; // Skip adding 'q' to the clean path
-        }
-      }
-      cleanPath.push(path[i]);
-    }
-
-    // --- 5. Format and Return the Result ---
-
-    // If path[0] isn't 'a', it means no path was found.
-    if (cleanPath.length === 0 || this.pointKey(cleanPath[0]) !== startKey) {
-      return []; // No path found
-    }
-
-    // A path was found. Return it and its distance.
-    return cleanPath;
-  }
-
-  /**
-   * Builds the initial set of "base" nodes.
-   * This includes the start, end, and "inflated" corners of all avoidance areas.
-   */
-  private buildNodes(startPoint: Point, endPoint: Point, avoidanceAreas: Point[][]): Point[] {
-    // A margin is added to the avoidance rectangles to ensure the path
-    // doesn't hug their edges exactly.
-    const margin = 10;
-    const nodes: Point[] = [startPoint, endPoint];
-
-    // Iterate over each polygon avoidance area
-    for (const area of avoidanceAreas) {
-      if (!area.length) {
-        continue; // Skip if this area has no points
-      }
-
-      // For each vertex in the polygon, add four "inflated" nodes
-      // around it. This creates a "safety cloud" for the pathfinder.
-      for (const v of area) {
-        nodes.push(
-          { x: v.x - margin, y: v.y - margin }, // Top-Left
-          { x: v.x + margin, y: v.y - margin }, // Top-Right
-          { x: v.x + margin, y: v.y + margin }, // Bottom-Right
-          { x: v.x - margin, y: v.y + margin } // Bottom-Left
-        );
-      }
-    }
-
-    return nodes;
   }
 
   /**
@@ -846,145 +660,6 @@ export class AutoBranchingProcessor {
    */
   private pointKey(p: Point): string {
     return `${p.x},${p.y}`;
-  }
-
-  /**
-   * Checks if a line segment between p1 and p2 is blocked by ANY avoidance polygon.
-   * This is the function you will call from inside 'findPath'.
-   */
-  private blocksAnyPolygon(p1: Point, p2: Point, avoidanceAreas: Point[][]): boolean {
-    // 1. Calculate the "shrunk" segment
-    const v = { x: p2.x - p1.x, y: p2.y - p1.y };
-    const len = Math.sqrt(v.x * v.x + v.y * v.y);
-
-    // If the segment is just a point (or near-zero), it can't be blocked.
-    if (len < this.EPSILON) {
-      return false;
-    }
-
-    const uv = { x: v.x / len, y: v.y / len };
-
-    // Create new endpoints "shrunk" inwards by EPSILON
-    const p1_shrunk: Point = {
-      x: p1.x + uv.x * this.EPSILON,
-      y: p1.y + uv.y * this.EPSILON,
-    };
-    const p2_shrunk: Point = {
-      x: p2.x - uv.x * this.EPSILON,
-      y: p2.y - uv.y * this.EPSILON,
-    };
-
-    // 2. Check if this new "shrunk" segment intersects any polygon
-    return avoidanceAreas.some((area) => this.polygonIntersectsSegment(p1_shrunk, p2_shrunk, area));
-  }
-
-  /**
-   * Checks if a line segment (p1, p2) intersects with a polygon.
-   */
-  private polygonIntersectsSegment(p1: Point, p2: Point, area: Point[]): boolean {
-    if (area.length < 3) {
-      return false; // Not a valid polygon
-    }
-
-    // 1. Check if the segment's midpoint is inside the polygon.
-    // This catches segments that are fully contained.
-    const midPoint: Point = {
-      x: (p1.x + p2.x) / 2,
-      y: (p1.y + p2.y) / 2,
-    };
-    if (this.isPointInPolygon(midPoint, area)) {
-      return true;
-    }
-
-    // 2. Check if the "shrunk" segment crosses any of the polygon's edges.
-    const n = area.length;
-    for (let i = 0; i < n; i++) {
-      const edgeStart = area[i];
-      const edgeEnd = area[(i + 1) % n]; // Wrap around to the first point
-
-      if (this.doSegmentsIntersect(p1, p2, edgeStart, edgeEnd)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  private isPointInsideOrOnAnyPolygon(point: Point, areas: Point[][]): boolean {
-    return areas.some((area) => this.isPointInsideOrOnPolygon(point, area));
-  }
-
-  private isPointInsideOrOnPolygon(point: Point, area: Point[]): boolean {
-    if (this.isPointOnPolygonEdge(point, area)) {
-      return true;
-    }
-
-    return this.isPointInPolygon(point, area);
-  }
-
-  private isPointOnPolygonEdge(point: Point, area: Point[]): boolean {
-    const n = area.length;
-    for (let i = 0; i < n; i++) {
-      const edgeStart = area[i];
-      const edgeEnd = area[(i + 1) % n];
-      if (this.onSegment(edgeStart, point, edgeEnd)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * HELPER: Checks if a point is inside a polygon using the ray-casting algorithm.
-   */
-  private isPointInPolygon(point: Point, polygon: Point[]): boolean {
-    let isInside = false;
-    const n = polygon.length;
-    for (let i = 0, j = n - 1; i < n; j = i++) {
-      const vi = polygon[i];
-      const vj = polygon[j];
-
-      const intersect =
-        vi.y > point.y !== vj.y > point.y && point.x < ((vj.x - vi.x) * (point.y - vi.y)) / (vj.y - vi.y) + vi.x;
-
-      if (intersect) {
-        isInside = !isInside;
-      }
-    }
-    return isInside;
-  }
-
-  /**
-   * HELPER: Checks if line segment 'p1q1' and 'p2q2' intersect.
-   */
-  private doSegmentsIntersect(p1: Point, q1: Point, p2: Point, q2: Point): boolean {
-    const o1 = this.getOrientation(p1, q1, p2);
-    const o2 = this.getOrientation(p1, q1, q2);
-    const o3 = this.getOrientation(p2, q2, p1);
-    const o4 = this.getOrientation(p2, q2, q1);
-
-    // General case
-    if (o1 !== o2 && o3 !== o4) {
-      return true;
-    }
-
-    // Special Cases (collinear)
-    if (o1 === 0 && this.onSegment(p1, p2, q1)) return true;
-    if (o2 === 0 && this.onSegment(p1, q2, q1)) return true;
-    if (o3 === 0 && this.onSegment(p2, p1, q2)) return true;
-    if (o4 === 0 && this.onSegment(p2, q1, q2)) return true;
-
-    return false;
-  }
-
-  /**
-   * HELPER: Finds orientation of ordered triplet (p, q, r).
-   * 0 -> Collinear, 1 -> Clockwise, 2 -> Counterclockwise
-   */
-  private getOrientation(p: Point, q: Point, r: Point): number {
-    const val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
-    if (Math.abs(val) < this.EPSILON) return 0; // Collinear
-    return val > 0 ? 1 : 2; // Clockwise or Counterclockwise
   }
 
   /**
