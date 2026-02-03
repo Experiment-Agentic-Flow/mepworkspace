@@ -44,22 +44,23 @@ export class AppComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
 
     // Set up route observation to determine when to show the layout
-    // Start with checking current URL immediately
-    const initialShowLayout = 
-      !this.router.url.includes('/login') && 
-      !this.router.url.includes('/logout') && 
-      !this.router.url.includes('/externalRedirect') &&
-      !this.router.url.includes('/bom-detached');
+    // Check both router URL and browser URL since router might not have resolved yet
+    // when opening a new window directly to a route
+    const browserUrl = window.location.pathname;
+    const routerUrl = this.router.url;
+    
+    // Routes that should NOT show the main layout
+    const noLayoutRoutes = ['/login', '/logout', '/externalRedirect', '/bom-detached'];
+    const shouldHideLayout = (url: string) => noLayoutRoutes.some(route => url.includes(route));
+    
+    const initialShowLayout = !shouldHideLayout(routerUrl) && !shouldHideLayout(browserUrl);
     
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
         // Hide layout for login, logout, external redirect, and detached BOM routes
-        return !currentUrl.includes('/login') && 
-              !currentUrl.includes('/logout') && 
-              !currentUrl.includes('/externalRedirect') &&
-              !currentUrl.includes('/bom-detached');
+        return !shouldHideLayout(currentUrl);
       }),
       startWith(initialShowLayout)
     );
