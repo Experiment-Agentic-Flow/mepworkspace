@@ -1,14 +1,20 @@
-import { Component, OnInit, AfterViewInit, ViewChild, signal, inject, effect, CUSTOM_ELEMENTS_SCHEMA, DestroyRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, signal, inject, effect, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { take } from 'rxjs';
 import {
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
@@ -43,9 +49,14 @@ interface TabChangeEvent extends CustomEvent {
 })
 export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
+  selectedCostsCount = input<number>(0);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
+  private readonly wbsApi = inject(HcuiWbsApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly estimateLineItemService = inject(EstimateLineItemService);
+  private readonly estimatesFacade = inject(EstimatesFacade);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
   private readonly ACTIVE_TAB_STORAGE_KEY = 'cost-allocation-active-tab';
@@ -58,41 +69,72 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   gridOptions!: MEPGridOptions;
 
   constructor() {
-	  this.setupSubscriptions();
+    this.estimatesApi.currencySymbol$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(symbol => this.currencySymbol.set(symbol));
+
     effect(() => {
       const activeId = this.activeTabId();
       if (activeId) {
         this.localStorageService.set(this.ACTIVE_TAB_STORAGE_KEY, activeId);
       }
     });
-  }
 
-  private setupSubscriptions(): void {
-    this.estimatesApi.currencySymbol$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((symbol) => {
-        this.currencySymbol.set(symbol);
-      });
+    effect(() => {
+      const shouldShowAmountColumn = this.selectedCostsCount() === 1;
+
+      setTimeout(() => {
+        if (this.mepGrid?.dxGrid?.instance) {
+          const instance = this.mepGrid.dxGrid.instance;
+          if (typeof instance.columnOption === 'function') {
+            instance.columnOption('amount', 'visible', shouldShowAmountColumn);
+          }
+        }
+      }, 0);
+    });
   }
 
   onTabClick(tabId: string): void {
-    const updatedTabs = this.tabs().map(tab => ({
-      ...tab,
-      active: tab.id === tabId
-    }));
-
-    this.tabs.set(updatedTabs);
+    this.tabs.set(this.tabs().map(tab => ({ ...tab, active: tab.id === tabId })));
     this.activeTabId.set(tabId);
+    this.loadBreakdownItems();
+    this.refreshGrid();
   }
 
   ngOnInit(): void {
     this.loadTabs();
-	this.loadBreakdownItems();
+    this.initializeDataSource();
+    this.loadBreakdownItems();
     this.initializeGridOptions();
   }
 
   ngAfterViewInit(): void {
-    // Grid initialization logic if needed
+  }
+
+  private initializeDataSource(): void {
+    if (this.estimateLineItemService.auditTrailDataSource) {
+      return;
+    }
+
+    this.estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe(selectedEstimate => {
+      if (!selectedEstimate?.id) {
+        return;
+      }
+
+      const dataSource = this.estimateLineItemService.getDataSourceConfiguration(
+        null as any,
+        {
+          filterOptions: {
+            estimateId: selectedEstimate.id
+          },
+          distinctBy: undefined
+        }
+      );
+
+      dataSource.load().then(() => {
+        this.loadBreakdownItems();
+      });
+    });
   }
 
   private initializeGridOptions(): void {
@@ -101,10 +143,10 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       this.currencySymbol,
       () => this.calculateToBeDistributed()
     );
+    this.gridOptions.stateStoring.storageKey = `cost-allocation-wbs-grid-user-state-${this.authenticateApi.userId()}`;
   }
 
   private calculateToBeDistributed(): number {
-    // Mock calculation - will be replaced with actual logic
     return 2000;
   }
 
@@ -131,9 +173,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   private getTabsFromEstimateWbs(): WbsTab[] {
-    const estimateWbsTrees = this.estimatesApi.estimateWbsTreeList() || [];
-
-    return estimateWbsTrees.map((tree) => ({
+    return (this.estimatesApi.estimateWbsTreeList() || []).map(tree => ({
       id: this.getWbsDataFieldName(tree.name),
       labelKey: this.getTranslationKey(tree.name),
       active: false
@@ -154,40 +194,77 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   onTabChange(event: TabChangeEvent): void {
-    const newActiveTabId = event.detail;
+    this.tabs.set(this.tabs().map(tab => ({ ...tab, active: tab.id === event.detail })));
+    this.activeTabId.set(event.detail);
+    this.loadBreakdownItems();
+    this.refreshGrid();
+  }
 
-    const updatedTabs = this.tabs().map(tab => ({
-      ...tab,
-      active: tab.id === newActiveTabId
-    }));
-
-    this.tabs.set(updatedTabs);
-    this.activeTabId.set(newActiveTabId);
-	this.loadBreakdownItems();
+  private refreshGrid(): void {
+    setTimeout(() => {
+      if (this.mepGrid?.dxGrid?.instance) {
+        this.mepGrid.dxGrid.instance.repaint();
+      }
+    }, 0);
   }
 
   private loadBreakdownItems(): void {
-    // TODO: Replace with actual API call to fetch breakdown items for the active WBS tab
-    // For now, using mock data
-    const mockItems: BreakdownItem[] = [
-      { id: '1', breakdown: 'Area 1', percentage: null, amount: null, containsTakeoffs: true },
-      { id: '2', breakdown: 'Area 2', percentage: null, amount: null, containsTakeoffs: true },
-      { id: '3', breakdown: 'Area 3', percentage: null, amount: null, containsTakeoffs: false }
-    ];
-    this.breakdownItems.set(mockItems);
+    const activeTab = this.activeTabId();
+    if (!activeTab) {
+      this.breakdownItems.set([]);
+      return;
+    }
 
-    // Refresh grid options with new data
-    if (this.gridOptions) {
+    // Get the active WBS tree to find its ID
+    const activeTree = this.estimatesApi.estimateWbsTreeList()
+      ?.find(tree => this.getWbsDataFieldName(tree.name) === activeTab);
+
+    if (!activeTree) {
+      this.breakdownItems.set([]);
+      return;
+    }
+
+    const allNodes = this.wbsApi.wbsNodesList();
+    const auditTrailItems = this.estimateLineItemService.auditTrailDataSource?.items() || [];
+
+
+    const items: BreakdownItem[] = allNodes
+      .filter(node => node.treeId === activeTree.id)
+      .map(node => ({
+        id: node.id,
+        breakdown: node.nodeName,
+        percentage: null,
+        amount: null,
+        containsTakeoffs: this.doesNodeContainTakeoffs(node.id, node.treeId, auditTrailItems)
+      }))
+      .sort((a, b) => a.breakdown.localeCompare(b.breakdown));
+
+    this.breakdownItems.set(items);
+
+    if (this.mepGrid?.dxGrid?.instance) {
+      const instance = this.mepGrid.dxGrid.instance;
+      instance.option('dataSource', items);
+      instance.refresh();
+    } else {
       this.gridOptions = this.gridConfig.getGridOptions(
-        mockItems,
+        items,
         this.currencySymbol,
         () => this.calculateToBeDistributed()
       );
     }
   }
 
+  private doesNodeContainTakeoffs(nodeId: string, treeId: string, lineItems: EstimateLineItem[]): boolean {
+    return lineItems.some(item => {
+      if (!item.wbsMetadata) return false;
+
+      return Object.values(item.wbsMetadata).some((metadata: any) => {
+        return metadata && metadata.nodeId === nodeId && metadata.treeId === treeId;
+      });
+    });
+  }
+
   onSelectionChanged(event: any): void {
-    const keys = event.selectedRowKeys || [];
-    this.selectedItemKeys.set(keys);
+    this.selectedItemKeys.set(event.selectedRowKeys || []);
   }
 }

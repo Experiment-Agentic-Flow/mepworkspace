@@ -2,7 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CanvasTool,
   FabricPathwayCircleAnnotation,
@@ -12,10 +13,12 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { TranslocoService } from '@jsverse/transloco';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
@@ -28,6 +31,7 @@ import { PathwayAnnotationToolHandler } from './pathway-annotation.tool-handler'
 describe('PathwayAnnotationToolHandler', () => {
   let tool: PathwayAnnotationToolHandler;
 
+  let annotationsApi: AnnotationsApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
   let annotationStylesApi: AnnotationStylesApi;
   let canvas: Canvas;
@@ -39,12 +43,12 @@ describe('PathwayAnnotationToolHandler', () => {
   let utilities: Utilities;
 
   beforeEach(() => {
-    annotationSaveProcessor = MockService(AnnotationSaveProcessor, {
-      saveAnnotationObjects: jest
-        .fn()
-        .mockName('dataSerializer.saveAnnotationObjects')
-        .mockImplementation((objects) => objects),
+    annotationsApi = MockService(AnnotationsApi, {
+      discardPendingAnnotationGroups: jest.fn().mockName('annotationsApi.discardPendingAnnotationGroups'),
     });
+
+    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
+    spyOnAllFunctions(annotationSaveProcessor);
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
@@ -133,8 +137,11 @@ describe('PathwayAnnotationToolHandler', () => {
 
     ActiveMode.isPanning = false;
 
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Connection, useValue: connection },
@@ -280,15 +287,15 @@ describe('PathwayAnnotationToolHandler', () => {
 
       expect(tool['runStarted']).toBe(true);
       expect(tool['options'].groupId).toBe('existing-group-id');
-      expect(tool['lines'].length).toBe(2); // 1 existing + 1 new line
-      expect(tool['additionStarts']).toBe(3); // existing group has 3 objects
+      expect(tool['lines'].length).toBe(1); // 1 new line
+      expect(tool['options'].ordinal).toBe(4); // existing group has 3 objects + line in progress
       expect(canvas.add).toHaveBeenCalledTimes(1);
       expect(connection.connect).toHaveBeenCalledTimes(1);
       expect((connection.connect as jest.Mock).mock.calls[0][0].id).toBe('existing-circle-id2');
 
       expect(tool['objectsToSave'].length).toBe(4); // 3 existing + 1 new line
 
-      const line = tool['lines'][1];
+      const line = tool['lines'][0];
       expect(line.x1).toBe(1);
       expect(line.y1).toBe(2);
       expect(line.x2).toBe(147);
@@ -349,23 +356,12 @@ describe('PathwayAnnotationToolHandler', () => {
       expect(canvas.remove).toHaveBeenCalledExactlyOnceWith(expectedRemovedLine);
       expect(connection.connect).not.toHaveBeenCalled();
 
-      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledTimes(1);
-      const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
-      const savedObjects = saveCall[0];
-      const saveOptions = saveCall[1];
-      expect(savedObjects.length).toBe(3);
-      savedObjects.forEach((obj, idx) => {
-        expect(obj.groupType).toBe(AnnotationGroupType.pathway);
-        expect(obj.ordinal).toBeGreaterThan(0);
-      });
-      expect(saveOptions).toEqual(
-        expect.objectContaining({
-          actionType: ActionType.createGroup,
-        })
+      expect(annotationSaveProcessor.commitPendingAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
+        'generated-guid-123'
       );
 
       expect(utilities.moveObjectsToMainCanvas).toHaveBeenCalledBefore(
-        annotationSaveProcessor.saveAnnotationObjects as jest.Mock
+        annotationSaveProcessor.commitPendingAnnotationGroup as jest.Mock
       );
 
       expect(tool['runStarted']).toBe(false);
@@ -375,16 +371,7 @@ describe('PathwayAnnotationToolHandler', () => {
   });
 
   describe('cancelRun', () => {
-    it('should do nothing if there are no objects to remove', () => {
-      tool.cancelRun({ isExternal: true });
-
-      expect(canvas.remove).not.toHaveBeenCalled();
-      expect(canvas.requestRenderAll).toHaveBeenCalledOnce();
-
-      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
-    });
-
-    it('should remove all objects and reset the tool state if there are objects to remove', () => {
+    it('should remove all objects and reset the tool state if there are objects to remove if it is not in addition mode', () => {
       tool.onMouseUp({ e: { button: 0 } } as any);
       tool.onMouseUp({ e: { button: 0 } } as any);
 
@@ -408,7 +395,7 @@ describe('PathwayAnnotationToolHandler', () => {
       expect(tool['objectsToSave'].length).toBe(0);
     });
 
-    it('should remove added objects when the tool is in addition mode', () => {
+    it('should remove all objects from foregroundCanvas and discard pending annotation groups when the tool is in addition mode', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
         .mockImplementation(signal({ name: AnnotationGroupType.pathway, addToGroupId: 'existing-group-id' }));
@@ -451,18 +438,11 @@ describe('PathwayAnnotationToolHandler', () => {
 
       tool.cancelRun({ isExternal: false });
 
-      objectsToRemove.forEach((obj, index) => {
-        if (index < 2) {
-          // existing objects
-          expect(ObjectUtils.destroy).not.toHaveBeenCalledWith(obj);
-        } else if (index === 2) {
-          const circle = obj as FabricPathwayCircleAnnotation;
-          const startConnection = circle.connections.find((c) => c.attach === 'start');
-          expect(circle.removeConnection).toHaveBeenCalledExactlyOnceWith(startConnection.line.id);
-        } else if (index > 2) {
-          expect(ObjectUtils.destroy).toHaveBeenCalledWith(obj);
-        }
+      objectsToRemove.forEach((obj) => {
+        expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(obj);
       });
+
+      expect(annotationsApi.discardPendingAnnotationGroups).toHaveBeenCalledExactlyOnceWith(['existing-group-id']);
 
       expect(canvas.requestRenderAll).toHaveBeenCalledOnce();
     });

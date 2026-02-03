@@ -32,7 +32,7 @@ import { AutoBranchingManager } from '../auto-branching/auto-branching.manager';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { PendingSelectionManager } from '../core/pending-selection.manager';

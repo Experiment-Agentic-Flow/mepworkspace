@@ -8,8 +8,8 @@
   right: $spacing-02; // 8px
   text-align: left;
   z-index: 2000;
-  background-color: $col_white;
-  color: $col_trimble_gray;
+  background-color: $col_neutral_white;
+  color: $col_trimble_brand_neutral_gray;
   width: 136px;
   box-shadow: $box-shadow;
 }
@@ -17,8 +17,8 @@
 #popOverMenu {
   list-style-type: none;
   padding: 5px 0;
-  border-top: 1px solid $col_gray_2;
-  border-bottom: 1px solid $col_gray_2;
+  border-top: 1px solid $col_neutral_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
 
   a {
     display: inline-block;
@@ -29,12 +29,12 @@
     height: 32px;
     line-height: 32px;
     vertical-align: middle;
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
 
     &:hover {
       cursor: pointer;
-      background-color: $col_blue_palest;
-      color: $col_trimble_gray;
+      background-color: $col_blue_pale;
+      color: $col_trimble_brand_neutral_gray;
       text-decoration: none;
     }
 
@@ -44,7 +44,7 @@
 
     &.disabled {
       pointer-events: none;
-      color: $col_gray_2;
+      color: $col_neutral_gray_2;
     }
   }
 }

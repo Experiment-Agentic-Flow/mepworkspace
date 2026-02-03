@@ -18,7 +18,7 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -94,15 +94,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
   filtersCount = signal(0);
+  itemCount: Signal<number>;
 
-  private isDataGridEmpty$ = new BehaviorSubject(false);
+  private itemCount$ = new BehaviorSubject(0);
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
+  // Computed signals for semantic state
+  private readonly isGridEmpty = computed(() => this.itemCount() === 0);
+  private readonly hasFewerThanTwoItems = computed(() => this.itemCount() < 2);
   private readonly disabledColor = '#F1F1F6';
-  private isGridEmpty: Signal<boolean>;
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
   private readonly FILTERS_COUNT_ID = 'filtersCount';
   private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
@@ -114,7 +117,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
-    this.isGridEmpty = toSignal(this.isDataGridEmpty$);
+    this.itemCount = toSignal(this.itemCount$);
   }
 
   private composeEventHandlers() {
@@ -205,6 +208,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
+    this.initializeItemCount(this.gridOptions.dataSource);
+
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
@@ -221,6 +226,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       () =>
         !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() ||
         this.isGridEmpty() ||
+        this.hasFewerThanTwoItems() ||
         this.mepGridRowEditingService.isNewRowActive()
     );
   }
@@ -228,12 +234,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
-    if (this.gridOptions.noDataInfoGraphic)
-      this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-        if (e.fullName === 'dataSource') {
-          this.setupDataGridEmptyStream(e.value);
-        }
-      });
+    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+      if (e.fullName === 'dataSource') {
+        this.initializeItemCount(e.value);
+      }
+    });
 
     //set up toolbar before loading the Group state
     this.prepareToolbar();
@@ -627,6 +632,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
           } else {
             if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            } else if (this.hasFewerThanTwoItems()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
             } else if (this.mepGridRowEditingService.isNewRowActive()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
@@ -738,13 +745,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.setupDataGridEmptyStream(this.gridOptions.dataSource);
-
-    this.isInfoGraphicVisible$ = this.isDataGridEmpty$.pipe(
+    this.isInfoGraphicVisible$ = this.itemCount$.pipe(
       map(
-        (isEmpty) =>
-          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
-          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+        (count) =>
+          (count === 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (count === 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
       ),
       tap(() => {
         isInitialLoad = false;
@@ -752,18 +757,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
-  private setupDataGridEmptyStream(dataSource) {
+  private initializeItemCount(dataSource) {
     if (dataSource instanceof DataSource) {
       dataSource.on('changed', () => {
-        this.isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+        this.itemCount$.next(this.dxGrid.instance.totalCount());
       });
     }
     if (dataSource instanceof Array) {
-      this.isDataGridEmpty$.next(dataSource.length === 0);
+      this.itemCount$.next(dataSource.length);
     }
     if (dataSource instanceof CustomStore) {
       dataSource.on('loaded', (e: { data: any[]; totalCount: number }) => {
-        this.isDataGridEmpty$.next(e.data.length === 0);
+        this.itemCount$.next(e.totalCount);
       });
     }
   }

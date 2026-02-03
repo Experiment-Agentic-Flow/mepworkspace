@@ -996,7 +996,8 @@ describe('ContentListEffects', () => {
             categories: ['category_1'],
             description: 'description_123',
             parentId: 'parent_id_123',
-            entityId: 'entity_id_123'
+            entityId: 'entity_id_123',
+            requestId: 'request_id_123'
           }),
         }) as any;
 
@@ -1007,7 +1008,8 @@ describe('ContentListEffects', () => {
               parentId: 'parent_id_123',
               categories: ['category_1'],
               description: 'description_123',
-              entityId: 'entity_id_123'
+               entityId: 'entity_id_123',
+              requestId: 'request_id_123'
             }),
           })
         );

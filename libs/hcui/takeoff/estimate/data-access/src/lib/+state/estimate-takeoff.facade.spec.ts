@@ -364,4 +364,34 @@ describe('EstimateTakeoffFacade', () => {
       })
     );
   });
+
+  it('isAssemblyReplaced should return when assembly is replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, true);
+    storeMock.refreshState();
+
+    expect(subject.isAssemblyReplaced()).toBe(true);
+
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, false);
+    storeMock.refreshState();
+
+    expect(subject.isAssemblyReplaced()).toBe(false);
+  });
+
+  it('isAssemblyReplaced$ should return true if assembly has been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, true);
+
+    const emits = [];
+    subject.isAssemblyReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('isAssemblyReplaced$ should return false if assembly has not been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, false);
+
+    const emits = [];
+    subject.isAssemblyReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(false);
+  });
 });

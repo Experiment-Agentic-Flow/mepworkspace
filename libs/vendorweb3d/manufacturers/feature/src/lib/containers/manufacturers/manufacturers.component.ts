@@ -24,7 +24,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   standalone: false,
 })
 export class ManufacturersComponent implements OnInit {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
@@ -47,17 +47,17 @@ export class ManufacturersComponent implements OnInit {
   currentPage = 1;
 
   constructor(
-    private router: Router,
-    private searchFacade: Vendorweb3dSearchFacade,
-    private manufacturersFacade: Vendorweb3dManufacturersFacade,
-    private popupControlService: PopupControlService,
+    private readonly router: Router,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly manufacturersFacade: Vendorweb3dManufacturersFacade,
+    private readonly popupControlService: PopupControlService,
   ) {}
 
   ngOnInit() {
     this.manufacturersFacade.resetState();
 
     this.subscribeToRouteFolderPopup();
-    //this.subscribeToProductSuggestions();
+    this.subscribeToProductSuggestions();
 
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 

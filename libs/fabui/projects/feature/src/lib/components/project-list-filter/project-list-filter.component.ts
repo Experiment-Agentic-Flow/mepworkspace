@@ -50,7 +50,7 @@ export class ProjectListFilterComponent {
   // Get label for sort dropdown
   getDropdownSortLabel(): string {
     const option = this.sortOptions().find((opt) => opt.value === this.sortBy());
-    return option?.label || this.translocoService.translate('projects.filter.projectNumber');
+      return option ? option.label : this.translocoService.translate('projects.picklists.sortOptions.number') ;
   }
 
   // Event handlers

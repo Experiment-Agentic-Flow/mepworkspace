@@ -1,68 +1,68 @@
-<form [formGroup]="form" class="wizard-step-form" novalidate>
+<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects.wizard.steps.location'">
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">Primary Location</legend>
+    <legend class="wizard-step-form__legend">{{ t('primaryLocation') }}</legend>
     <div class="wizard-step-form__grid">
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Location Name</span>
-        <input type="text" formControlName="location" placeholder="Headquarters" />
+        <span class="wizard-step-form__label">{{ t('locationName') }}</span>
+        <input type="text" formControlName="location" [placeholder]="t('locationNamePlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Region</span>
-        <input type="text" formControlName="locationRegion" placeholder="Northeast" />
+        <span class="wizard-step-form__label">{{ t('region') }}</span>
+        <input type="text" formControlName="locationRegion" [placeholder]="t('regionPlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Address Line 1</span>
-        <input type="text" formControlName="addressLine1" placeholder="123 Industrial Way" />
+        <span class="wizard-step-form__label">{{ t('addressLine1') }}</span>
+        <input type="text" formControlName="addressLine1" [placeholder]="t('addressLine1Placeholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Address Line 2</span>
-        <input type="text" formControlName="addressLine2" placeholder="Suite 400" />
+        <span class="wizard-step-form__label">{{ t('addressLine2') }}</span>
+        <input type="text" formControlName="addressLine2" [placeholder]="t('addressLine2Placeholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">City</span>
-        <input type="text" formControlName="city" placeholder="Denver" />
+        <span class="wizard-step-form__label">{{ t('city') }}</span>
+        <input type="text" formControlName="city" [placeholder]="t('cityPlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">State / Province</span>
-        <input type="text" formControlName="state" placeholder="CO" />
+        <span class="wizard-step-form__label">{{ t('stateProvince') }}</span>
+        <input type="text" formControlName="state" [placeholder]="t('stateProvincePlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Postal Code</span>
-        <input type="text" formControlName="postalCode" placeholder="80203" />
+        <span class="wizard-step-form__label">{{ t('postalCode') }}</span>
+        <input type="text" formControlName="postalCode" [placeholder]="t('postalCodePlaceholder')" />
       </label>
     </div>
   </fieldset>
 
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">Shipping Destination</legend>
+    <legend class="wizard-step-form__legend">{{ t('shippingDestination') }}</legend>
     <div class="wizard-step-form__grid">
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Street Address</span>
-        <input type="text" formControlName="shippingStreetAddress" placeholder="Warehouse dock" />
+        <span class="wizard-step-form__label">{{ t('streetAddress') }}</span>
+        <input type="text" formControlName="shippingStreetAddress" [placeholder]="t('streetAddressPlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">City</span>
-        <input type="text" formControlName="shippingCity" placeholder="Aurora" />
+        <span class="wizard-step-form__label">{{ t('city') }}</span>
+        <input type="text" formControlName="shippingCity" [placeholder]="t('shippingCityPlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">State / Province</span>
-        <input type="text" formControlName="shippingProvinceState" placeholder="CO" />
+        <span class="wizard-step-form__label">{{ t('stateProvince') }}</span>
+        <input type="text" formControlName="shippingProvinceState" [placeholder]="t('shippingStateProvincePlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Postal Code</span>
-        <input type="text" formControlName="shippingPostalCode" placeholder="80011" />
+        <span class="wizard-step-form__label">{{ t('postalCode') }}</span>
+        <input type="text" formControlName="shippingPostalCode" [placeholder]="t('shippingPostalCodePlaceholder')" />
       </label>
       <label class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Country</span>
-        <input type="text" formControlName="shippingCountry" placeholder="United States" />
+        <span class="wizard-step-form__label">{{ t('country') }}</span>
+        <input type="text" formControlName="shippingCountry" [placeholder]="t('countryPlaceholder')" />
       </label>
     </div>
     <label class="wizard-step-form__field wizard-step-form__field--full">
-      <span class="wizard-step-form__label">Special Instructions</span>
+      <span class="wizard-step-form__label">{{ t('specialInstructions') }}</span>
       <textarea
         rows="3"
         formControlName="shippingSpecialInstructions"
-        placeholder="Loading dock hours, delivery notes, access requirements"
+        [placeholder]="t('specialInstructionsPlaceholder')"
       ></textarea>
     </label>
   </fieldset>

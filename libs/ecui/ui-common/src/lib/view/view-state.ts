@@ -682,6 +682,8 @@ export class ViewState {
                     // this.grid.grid.autoSizeRows(0, rows.length);
                 });
             }
+          
+          this._grid.resetNumberOfPaddingRows();
         }
     }
 

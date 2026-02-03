@@ -41,7 +41,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   @Input() isBasicTreeStructure: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   isDownloadExpanded: boolean = false;
   isAddDownloadsExpanded: boolean = false;
   multiDownloadOptions = MultiDownloadOptions;
@@ -62,10 +62,10 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
   constructor(
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private searchFacade: Vendorweb3dSearchFacade,
-    private popupControlService: PopupControlService,
-    private fileDownloadService: DownloadFilesService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly fileDownloadService: DownloadFilesService,
   ) { }
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {

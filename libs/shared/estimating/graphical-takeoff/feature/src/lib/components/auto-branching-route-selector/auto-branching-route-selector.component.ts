@@ -2,8 +2,9 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  ColorUtilities,
   LengthTakeoffProcessor,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -42,6 +43,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
                 @if (item.length) {
                   {{ item.length }} {{ uom() }}
                 }
+                <span class="pathway-preview">
+                  <span class="color-circle" [style.background-color]="item.color"></span>
+                </span>
                 <i class="modus-icons" [class.selected]="item.selected">check</i>
               </span>
             </label>
@@ -120,6 +124,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
                 ? undefined
                 : (route.length * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier()).toFixed(2),
             selected: Boolean(this.selectedPathwayId() && this.selectedPathwayId() === route.pathwayId),
+            color: this.getPathwayColor(route.pathwayId),
           };
         });
 
@@ -178,6 +183,20 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
 
   ngOnDestroy() {
     this.hide();
+  }
+
+  private getPathwayColor(pathwayId: string): string {
+    const pathway = this.pathways().find((p) => p.id === pathwayId);
+    const firstLineAnnotation = pathway?.annotations?.find((a) => a.type === AnnotationType.line);
+
+    if (!firstLineAnnotation?.baseStroke) {
+      return;
+    }
+
+    const color = firstLineAnnotation.baseStroke;
+    const opacity = firstLineAnnotation.opacity ?? 1;
+
+    return ColorUtilities.convertHexToRGBA(color, opacity);
   }
 
   private hide() {
