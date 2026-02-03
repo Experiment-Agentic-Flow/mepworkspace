@@ -33,4 +33,5 @@ export interface DesignationComponent {
   sizeString: string;
   unitPrice: number;
   upc: string;
+  tsi: string;
 }

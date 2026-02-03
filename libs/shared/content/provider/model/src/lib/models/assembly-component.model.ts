@@ -16,4 +16,6 @@ export interface AssemblyComponent {
   productType: string;
   quantity: number;
   traser?: TradeServiceData
+  upc?: string;
+  tsi?: string;
 }
