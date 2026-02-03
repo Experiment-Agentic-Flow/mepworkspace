@@ -9,24 +9,17 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 
-import { AptrinsicService } from '../../../../../../shared/platform/gainsight/util/src';
-import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { selectRouterStateUrl } from 'libs/electricaldomain/common/data-access/src/lib/+state/common.selectors';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
-
-jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
-}));
-jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
-}));
 
 describe('ProtectivedeviceEffects', () => {
   // Shared test constants

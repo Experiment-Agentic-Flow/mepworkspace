@@ -4,10 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { AptrinsicService } from '../../../../../../shared/platform/gainsight/util/src';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
@@ -21,13 +21,6 @@ import {
 interface TestSchema {
   protectivedevice: ProtectivedeviceState;
 }
-
-jest.mock('../../../../../../shared/platform/gainsight/util/src', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
-}));
-jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
-}));
 
 describe('ProtectivedeviceFacade', () => {
   let facade: ProtectivedeviceFacade;

@@ -4,10 +4,6 @@ import {
 } from './protectivedevice.reducer';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
 
-jest.mock('../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
-}));
-
 describe('Protectivedevice Selectors', () => {
   const ERROR_MSG = 'No Error Available';
 
