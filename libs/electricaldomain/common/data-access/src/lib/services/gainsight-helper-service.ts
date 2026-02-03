@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { getBrowserCultureLang } from "@jsverse/transloco";
 import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 import { environment } from 'apps/electricaldomain/src/environments/environment';
-import { ElectricalDomainGainSightUser } from "libs/electricaldomain/common/data-access/src/lib/gainsight-user-electrical-domain";
+import { ElectricalDomainGainSightUser } from "libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain";
 import { GainsightAccount } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-account";
 import { AptrinsicService } from "@hcworkspace/shared/platform/gainsight/util";
 import { AuthorizationClaims } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/authorization-claims.model";
