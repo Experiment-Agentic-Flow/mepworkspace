@@ -19,7 +19,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   downloadListLength: number;
 
   constructor(
-  private readonly popupControlService: PopupControlService,
+    private readonly popupControlService: PopupControlService,
     private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private readonly router: Router,
     private readonly userAccessLevelFacade: UserAccessLevelFacade
