@@ -1,25 +1,26 @@
+import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
-import { Observable, switchMap, tap } from 'rxjs';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { Observable, switchMap, tap } from 'rxjs';
 
 import {
   DistributionBoardFacade,
   ViewDistributionBoard,
 } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { loader, providerUiConfig } from '../../transloco.scope';
 
 defineCustomElements();
 
@@ -69,7 +70,8 @@ export class DistributionBoardComponent {
     private saveService: ProtectivedeviceSaveService,
     translocoService: TranslocoService,
     private uiConfigReaderService: UiConfigReaderService,
-    private applyService: ApplyStateService
+    private applyService: ApplyStateService,
+    private gainsightHelperService : GainsightHelperService
   ) {
     this.distributionBoard$ = distributionBoardFacade.distributionBoard$;
     this.isApplying$ = distributionBoardFacade.applying$;
@@ -109,6 +111,7 @@ export class DistributionBoardComponent {
       .subscribe((db) => {
         if (!db) {
           this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
+          this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
   }

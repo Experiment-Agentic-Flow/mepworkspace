@@ -64,4 +64,35 @@ describe('AiDesignationsService ', () => {
       expect(result.length).toEqual(1);
     });
   });
+
+   describe('getAiDesignationsByListIds', () => {
+    it('should call getbylistIds', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);
+
+      const getRequest = <any>['listId1', 'listId2'];
+
+      const result = [];
+      aiDesignationsService.getAiDesignationsByListIds(getRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne(
+        'http://assemblies.service/assemblies/getbylistIds?listIds=listId1,listId2'
+      );
+      request.flush('');
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+    });
+
+    it('should not call getbylistIds if there are no ids in the list', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);
+
+      const getRequest = <any>[];
+
+      const result = [];
+      aiDesignationsService.getAiDesignationsByListIds(getRequest).subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual([]);
+    });
+  });
 });

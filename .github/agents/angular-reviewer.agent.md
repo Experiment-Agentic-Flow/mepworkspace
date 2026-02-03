@@ -17,7 +17,11 @@ infer: true
 handoffs:
   - label: Fix Issues
     agent: agent
-    prompt: Fix the issues identified in the review above.
+    prompt: "Fix the issues identified in the review above."
+    send: false
+  - label: Return to Orchestrator
+    agent: Specs Workflow Orchestrator
+    prompt: "Quality validation complete. Continue workflow with final summary."
     send: false
 ---
 
