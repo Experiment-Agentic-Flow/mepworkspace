@@ -6,7 +6,7 @@ import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimat
 import { ColorUtilities } from '../../utils/color-utilities';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';

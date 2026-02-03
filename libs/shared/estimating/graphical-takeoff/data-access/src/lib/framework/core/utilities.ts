@@ -344,26 +344,6 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.foregroundCanvas.hoverCursor = hoverCursor;
   }
 
-  static shadeColor(color: string, percent: number) {
-    var f = parseInt(color.slice(1), 16),
-      t = percent < 0 ? 0 : 255,
-      p = percent < 0 ? percent * -1 : percent,
-      R = f >> 16,
-      G = (f >> 8) & 0x00ff,
-      B = f & 0x0000ff;
-    return (
-      '#' +
-      (
-        0x1000000 +
-        (Math.round((t - R) * p) + R) * 0x10000 +
-        (Math.round((t - G) * p) + G) * 0x100 +
-        (Math.round((t - B) * p) + B)
-      )
-        .toString(16)
-        .slice(1)
-    );
-  }
-
   recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
     const connection1 = p.connections.find((c) => c.attach === 'end');
     const connection2 = p.connections.find((c) => c.attach === 'start');
@@ -479,11 +459,6 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-  }
-
-  static isCanvasEmpty() {
-    if (ActiveCanvas.canvas.getObjects().length > 0) return false;
-    else return true;
   }
 
   static deleteLineConnections(lineId: string, connectedObjects: any) {
