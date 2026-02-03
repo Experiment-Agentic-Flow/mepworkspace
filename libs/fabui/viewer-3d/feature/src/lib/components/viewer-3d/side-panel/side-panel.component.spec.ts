@@ -1,0 +1,319 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { SidePanelComponent } from './side-panel.component';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+
+describe('SidePanelComponent', () => {
+  let component: SidePanelComponent;
+  let fixture: ComponentFixture<SidePanelComponent>;
+
+  const mockBOMItems: BOMItem[] = [
+    {
+      id: '1',
+      partNumber: 'PART-001',
+      name: 'Sample Part',
+      category: 'Pipe',
+      quantity: 10,
+      length: 5.5,
+      totalWeight: 100.25,
+      status: 'approved',
+      weight: 10.025,
+      size: '2 inch',
+    },
+    {
+      id: '2',
+      partNumber: 'PART-002',
+      name: 'Another Part',
+      category: 'Fitting',
+      quantity: 20,
+      totalWeight: 50.75,
+      status: 'pending',
+    },
+  ];
+
+  beforeEach(async () => {
+    // Clear localStorage before each test
+    localStorage.clear();
+
+    await TestBed.configureTestingModule({
+      imports: [
+        SidePanelComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+      providers: [provideTranslocoLocale()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SidePanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Initialization', () => {
+    it('should initialize with default values', () => {
+      expect(component.items).toEqual([]);
+      expect(component.loading).toBe(false);
+      expect(component.error).toBeNull();
+    });
+
+    it('should initialize toolbarCollapsed from localStorage when true', () => {
+      localStorage.setItem('bom-panel-collapsed', 'true');
+      const newComponent = new SidePanelComponent();
+      expect(newComponent.toolbarCollapsed()).toBe(true);
+    });
+
+    it('should initialize toolbarCollapsed from localStorage when false', () => {
+      localStorage.setItem('bom-panel-collapsed', 'false');
+      const newComponent = new SidePanelComponent();
+      expect(newComponent.toolbarCollapsed()).toBe(false);
+    });
+
+    it('should initialize toolbarCollapsed to false by default', () => {
+      const newComponent = new SidePanelComponent();
+      expect(newComponent.toolbarCollapsed()).toBe(false);
+    });
+  });
+
+  describe('close()', () => {
+    it('should set toolbarCollapsed to true', () => {
+      component.toolbarCollapsed.set(false);
+      component.close();
+      expect(component.toolbarCollapsed()).toBe(true);
+    });
+
+    it('should emit isOpen event with false', (done) => {
+      component.isOpen.subscribe((value) => {
+        expect(value).toBe(false);
+        done();
+      });
+      component.close();
+    });
+
+    it('should set collapsed state and emit', (done) => {
+      component.toolbarCollapsed.set(false);
+      component.isOpen.subscribe((value) => {
+        expect(component.toolbarCollapsed()).toBe(true);
+        expect(value).toBe(false);
+        done();
+      });
+      component.close();
+    });
+  });
+
+  describe('toggleToolbar()', () => {
+    it('should toggle toolbarCollapsed state from false to true', () => {
+      component.toolbarCollapsed.set(false);
+      component.toggleToolbar();
+      expect(component.toolbarCollapsed()).toBe(true);
+    });
+
+    it('should toggle toolbarCollapsed state from true to false', () => {
+      component.toolbarCollapsed.set(true);
+      component.toggleToolbar();
+      expect(component.toolbarCollapsed()).toBe(false);
+    });
+
+    it('should save collapsed state to localStorage', () => {
+      component.toolbarCollapsed.set(false);
+      component.toggleToolbar();
+      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
+    });
+
+    it('should emit inverted collapsed state', (done) => {
+      component.toolbarCollapsed.set(false);
+      component.isOpen.subscribe((value) => {
+        expect(value).toBe(false); // After toggle, collapsed=true means isOpen=false
+        done();
+      });
+      component.toggleToolbar();
+    });
+
+    it('should emit correct values when toggling twice', (done) => {
+      component.toolbarCollapsed.set(false);
+      let emitCount = 0;
+      component.isOpen.subscribe((value) => {
+        emitCount++;
+        if (emitCount === 1) {
+          expect(value).toBe(false); // First toggle: false→true, emit false
+          component.toggleToolbar();
+        } else if (emitCount === 2) {
+          expect(value).toBe(true); // Second toggle: true→false, emit true
+          done();
+        }
+      });
+      component.toggleToolbar();
+    });
+
+    it('should update localStorage on each toggle', () => {
+      component.toolbarCollapsed.set(false);
+      component.toggleToolbar();
+      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
+      component.toggleToolbar();
+      expect(localStorage.getItem('bom-panel-collapsed')).toBe('false');
+    });
+  });
+
+  describe('loadBOM()', () => {
+    it('should clear error state', () => {
+      component.error = 'Some error message';
+      component.loadBOM();
+      expect(component.error).toBeNull();
+    });
+
+    it('should not throw when error is already null', () => {
+      component.error = null;
+      expect(() => component.loadBOM()).not.toThrow();
+    });
+  });
+
+  describe('formatWeight()', () => {
+    it('should format weight with 2 decimal places and lb suffix', () => {
+      const result = component.formatWeight(10.025);
+      expect(result).toBe('10.03 lb');
+    });
+
+    it('should handle whole numbers', () => {
+      const result = component.formatWeight(50);
+      expect(result).toBe('50.00 lb');
+    });
+
+    it('should format large numbers with thousand separators', () => {
+      const result = component.formatWeight(1250.5);
+      expect(result).toBe('1,250.50 lb');
+    });
+
+    it('should return dash for undefined', () => {
+      const result = component.formatWeight(undefined);
+      expect(result).toBe('-');
+    });
+
+    it('should return dash for null', () => {
+      const result = component.formatWeight(null as any);
+      expect(result).toBe('-');
+    });
+
+    it('should handle zero', () => {
+      const result = component.formatWeight(0);
+      expect(result).toBe('0.00 lb');
+    });
+
+    it('should handle very small numbers', () => {
+      const result = component.formatWeight(0.001);
+      expect(result).toBe('0.00 lb');
+    });
+  });
+
+  describe('formatLength()', () => {
+    it('should format length with 2 decimal places and ft suffix', () => {
+      const result = component.formatLength(5.5);
+      expect(result).toBe('5.50 ft');
+    });
+
+    it('should handle whole numbers', () => {
+      const result = component.formatLength(10);
+      expect(result).toBe('10.00 ft');
+    });
+
+    it('should format large numbers with thousand separators', () => {
+      const result = component.formatLength(1500.75);
+      expect(result).toBe('1,500.75 ft');
+    });
+
+    it('should return dash for undefined', () => {
+      const result = component.formatLength(undefined);
+      expect(result).toBe('-');
+    });
+
+    it('should return dash for null', () => {
+      const result = component.formatLength(null as any);
+      expect(result).toBe('-');
+    });
+
+    it('should handle zero', () => {
+      const result = component.formatLength(0);
+      expect(result).toBe('0.00 ft');
+    });
+
+    it('should handle decimal precision', () => {
+      const result = component.formatLength(3.14159);
+      expect(result).toBe('3.14 ft');
+    });
+  });
+
+  describe('Input Properties', () => {
+    it('should accept and store items', () => {
+      component.items = mockBOMItems;
+      expect(component.items).toEqual(mockBOMItems);
+      expect(component.items.length).toBe(2);
+    });
+
+    it('should accept loading state', () => {
+      component.loading = true;
+      expect(component.loading).toBe(true);
+    });
+
+    it('should accept error message', () => {
+      const errorMsg = 'Failed to load BOM data';
+      component.error = errorMsg;
+      expect(component.error).toBe(errorMsg);
+    });
+  });
+
+  describe('Output Events', () => {
+    it('should emit isOpen event', (done) => {
+      component.isOpen.subscribe((isOpen) => {
+        expect(isOpen).toBe(true);
+        done();
+      });
+      component.isOpen.emit(true);
+    });
+  });
+
+  describe('Integration Tests', () => {
+    it('should handle full open-close cycle', () => {
+      // Start closed
+      component.toolbarCollapsed.set(true);
+      expect(component.toolbarCollapsed()).toBe(true);
+      expect(localStorage.getItem('bom-panel-collapsed')).toBeNull();
+
+      // Open
+      component.toggleToolbar();
+      expect(component.toolbarCollapsed()).toBe(false);
+      expect(localStorage.getItem('bom-panel-collapsed')).toBe('false');
+
+      // Close via toggle
+      component.toggleToolbar();
+      expect(component.toolbarCollapsed()).toBe(true);
+      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
+
+      // Close via close() method
+      component.toolbarCollapsed.set(false);
+      component.close();
+      expect(component.toolbarCollapsed()).toBe(true);
+      expect(localStorage.getItem('bom-panel-collapsed')).toBe('true');
+    });
+
+    it('should handle error state and retry', () => {
+      component.error = 'Network error';
+      expect(component.error).toBe('Network error');
+
+      component.loadBOM();
+      expect(component.error).toBeNull();
+    });
+  });
+});
