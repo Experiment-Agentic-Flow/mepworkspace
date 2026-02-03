@@ -187,6 +187,7 @@ export class ContextProcessor {
       case AnnotationGroupType.avoidanceArea:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.pathway:
       case AnnotationGroupType.polygon:
       case AnnotationGroupType.polygonWorkspace:
       case MiscFabricGroupType.manualDrawingAlign:
