@@ -1,18 +1,16 @@
-import { TabManager, TabRole } from './tab-manager';
-
-type BroadcastMessage = { type: string; from: string; estimateId?: string | null; role?: string | null };
+import { TabManager, TabRole, TabBroadcastMessage } from './tab-manager';
 
 class MockBroadcastChannel {
   public static instances: MockBroadcastChannel[] = [];
   public onmessage: ((event: MessageEvent) => void) | null = null;
-  public posted: BroadcastMessage[] = [];
+  public posted: TabBroadcastMessage[] = [];
   public isClosed = false;
 
   constructor(public name: string) {
     MockBroadcastChannel.instances.push(this);
   }
 
-  postMessage(message: BroadcastMessage): void {
+  postMessage(message: TabBroadcastMessage): void {
     this.posted.push(message);
   }
 
@@ -20,7 +18,7 @@ class MockBroadcastChannel {
     this.isClosed = true;
   }
 
-  emit(message: BroadcastMessage): void {
+  emit(message: TabBroadcastMessage): void {
     this.onmessage?.({ data: message } as MessageEvent);
   }
 }
@@ -147,7 +145,7 @@ describe('TabManager', () => {
     createManager();
     channel.posted.length = 0;
 
-    channel.emit({ type: 'DETECT_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: 'child' });
+    channel.emit({ type: 'DETECT_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: TabRole.Child });
 
     expect(channel.posted).toEqual([
       {
@@ -161,18 +159,17 @@ describe('TabManager', () => {
 
   it('should add, update, and remove other tabs based on messages', () => {
     createManager();
-    channel.posted.length = 0;
+    channel.posted.clear();
 
-    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: 'child' });
-    expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: 'child' }]);
+    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: TabRole.Child });
+    expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: TabRole.Child }]);
 
-    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: 'child' });
-    expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: 'child' }]);
+    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: TabRole.Child });
+    expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: TabRole.Child }]);
+    channel.emit({ type: 'SET_PROPERTIES', from: 'other-id', estimateId: 'estimate-3', role: TabRole.Listener });
+    expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-3', role: TabRole.Listener }]);
 
-    channel.emit({ type: 'SET_PROPERTIES', from: 'other-id', estimateId: 'estimate-3', role: 'listener' });
-    expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-3', role: 'listener' }]);
-
-    channel.emit({ type: 'END_PRESENCE', from: 'other-id', estimateId: 'estimate-3', role: 'listener' });
+    channel.emit({ type: 'END_PRESENCE', from: 'other-id', estimateId: 'estimate-3', role: TabRole.Listener });
     expect(manager.otherTabs()).toEqual([]);
   });
 
@@ -182,9 +179,9 @@ describe('TabManager', () => {
 
     const selfId = manager.getTabInfo().id;
 
-    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: selfId, estimateId: 'estimate-1', role: 'parent' });
-    channel.emit({ type: 'SET_PROPERTIES', from: selfId, estimateId: 'estimate-1', role: 'parent' });
-    channel.emit({ type: 'END_PRESENCE', from: selfId, estimateId: 'estimate-1', role: 'parent' });
+    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: selfId, estimateId: 'estimate-1', role: TabRole.Parent });
+    channel.emit({ type: 'SET_PROPERTIES', from: selfId, estimateId: 'estimate-1', role: TabRole.Parent });
+    channel.emit({ type: 'END_PRESENCE', from: selfId, estimateId: 'estimate-1', role: TabRole.Parent });
 
     expect(manager.otherTabs()).toEqual([]);
     expect(channel.posted).toEqual([]);
@@ -271,7 +268,7 @@ describe('TabManager', () => {
     createManager();
     channel.posted.length = 0;
 
-    channel.emit({ type: 'SET_PROPERTIES', from: 'unknown-id', estimateId: 'estimate-1', role: 'parent' });
+    channel.emit({ type: 'SET_PROPERTIES', from: 'unknown-id', estimateId: 'estimate-1', role: TabRole.Parent });
 
     expect(manager.otherTabs()).toEqual([]);
   });
@@ -280,14 +277,14 @@ describe('TabManager', () => {
     createManager();
     channel.posted.length = 0;
 
-    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'tab-a', estimateId: 'estimate-a', role: 'parent' });
-    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'tab-b', estimateId: 'estimate-b', role: 'child' });
+    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'tab-a', estimateId: 'estimate-a', role: TabRole.Parent });
+    channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'tab-b', estimateId: 'estimate-b', role: TabRole.Child });
 
-    channel.emit({ type: 'SET_PROPERTIES', from: 'tab-a', estimateId: 'estimate-a2', role: 'listener' });
+    channel.emit({ type: 'SET_PROPERTIES', from: 'tab-a', estimateId: 'estimate-a2', role: TabRole.Listener });
 
     expect(manager.otherTabs()).toEqual([
-      { id: 'tab-a', estimateId: 'estimate-a2', role: 'listener' },
-      { id: 'tab-b', estimateId: 'estimate-b', role: 'child' }
+      { id: 'tab-a', estimateId: 'estimate-a2', role: TabRole.Listener },
+      { id: 'tab-b', estimateId: 'estimate-b', role: TabRole.Child }
     ]);
   });
 });

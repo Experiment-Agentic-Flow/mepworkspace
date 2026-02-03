@@ -1,17 +1,13 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MultiWindowManager, CommunicationStatusChangedPayload } from './multi-window-manager';
-import { MockMultiWindowService } from './mock-multi-window-service';
+import { MockTabManager } from './mock-tab-manager';
 import { InjectionToken } from '@angular/core';
-import { TabInfo, TabManager } from './tab-manager';
-
-jest.mock('uuid', () => ({
-  v4: () => 'test-uuid'
-}));
+import { TabInfo, TabManager, TabRole } from './tab-manager';
 
 class MockBroadcastChannel {
   public onmessage: ((event: MessageEvent) => void) | null = null;
 
-  constructor(public name: string) {}
+  constructor() {}
 
   postMessage(): void {
     // no-op
@@ -22,10 +18,10 @@ class MockBroadcastChannel {
   }
 }
 
-const PARENT_SERVICE_1 = new InjectionToken<MockMultiWindowService>('ParentService1');
-const CHILD_SERVICE_1 = new InjectionToken<MockMultiWindowService>('ChildService1');
-const PARENT_SERVICE_2 = new InjectionToken<MockMultiWindowService>('ParentService2');
-const CHILD_SERVICE_2 = new InjectionToken<MockMultiWindowService>('ChildService2');
+const PARENT_SERVICE_1 = new InjectionToken<MockTabManager>('ParentService1');
+const CHILD_SERVICE_1 = new InjectionToken<MockTabManager>('ChildService1');
+const PARENT_SERVICE_2 = new InjectionToken<MockTabManager>('ParentService2');
+const CHILD_SERVICE_2 = new InjectionToken<MockTabManager>('ChildService2');
 
 
 describe('MultiWindowManager Multi Instance', () => {
@@ -36,10 +32,10 @@ describe('MultiWindowManager Multi Instance', () => {
 
   let originalPerformanceEntries: typeof performance.getEntriesByType | undefined;
 
-  let mockMultiWindowServiceParent1: MockMultiWindowService = new MockMultiWindowService();
-  let mockMultiWindowServiceChild1: MockMultiWindowService = new MockMultiWindowService();
-  let mockMultiWindowServiceParent2: MockMultiWindowService = new MockMultiWindowService();
-  let mockMultiWindowServiceChild2: MockMultiWindowService = new MockMultiWindowService();
+  let mockMultiWindowServiceParent1: MockTabManager = new MockTabManager();
+  let mockMultiWindowServiceChild1: MockTabManager = new MockTabManager();
+  let mockMultiWindowServiceParent2: MockTabManager = new MockTabManager();
+  let mockMultiWindowServiceChild2: MockTabManager = new MockTabManager();
 
   beforeEach(() => {
     sessionStorage.clear();
@@ -62,22 +58,22 @@ describe('MultiWindowManager Multi Instance', () => {
         // Factory providers for each MultiWindowManager
         {
           provide: 'ParentManager1',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
+          useFactory: (service: MockTabManager) => new MultiWindowManager(service as unknown as TabManager),
           deps: [PARENT_SERVICE_1]
         },
         {
           provide: 'ChildManager1',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
+          useFactory: (service: MockTabManager) => new MultiWindowManager(service as unknown as TabManager),
           deps: [CHILD_SERVICE_1]
         },
         {
           provide: 'ParentManager2',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
+          useFactory: (service: MockTabManager) => new MultiWindowManager(service as unknown as TabManager),
           deps: [PARENT_SERVICE_2]
         },
         {
           provide: 'ChildManager2',
-          useFactory: (service: MockMultiWindowService) => new MultiWindowManager(service as unknown as TabManager),
+          useFactory: (service: MockTabManager) => new MultiWindowManager(service as unknown as TabManager),
           deps: [CHILD_SERVICE_2]
         }
       ]
@@ -104,10 +100,8 @@ describe('MultiWindowManager Multi Instance', () => {
   function setMockWindows(windows: TabInfo[]): void {
     const knownWindows: TabInfo[] = windows.map(win => ({
       id: win.id,
-      name: win.name,
-      stalled: false,
-      self: false,
-      heartbeat: Date.now()
+      estimateId: win.estimateId,
+      role: win.role,
     }));
 
     mockMultiWindowServiceParent1.setMockWindows(knownWindows);
@@ -159,7 +153,7 @@ describe('MultiWindowManager Multi Instance', () => {
       // Register the first relation
       multiWindowManagerParent1.registerAsListener('testEstimateId1');
       setMockWindows([
-        {id: parent1WindowId, name: 'testEstimateId1'}
+        { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Listener }
       ]);
       tick();
       expect(receivedStatusParent1).toBeNull();
@@ -169,7 +163,7 @@ describe('MultiWindowManager Multi Instance', () => {
 
       multiWindowManagerParent1.promoteToParent();
       setMockWindows([
-        {id: parent1WindowId, name: 'testEstimateId1;parent'}
+        { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Parent }
       ]);
       tick();
       expect(receivedStatusParent1).toBeNull();
@@ -179,19 +173,19 @@ describe('MultiWindowManager Multi Instance', () => {
 
       multiWindowManagerChild1.registerAsChild('testEstimateId1');
       setMockWindows([
-        {id: parent1WindowId, name: 'testEstimateId1;parent'},
-        {id: child1WindowId, name: 'testEstimateId1;child'}
+        { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Parent },
+        { id: child1WindowId, estimateId: 'testEstimateId1', role: TabRole.Child }
       ]);
       tick();
       expect(receivedStatusParent1).toEqual({
         estimateId: 'testEstimateId1',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: true,
         selfWasChild: false,
       });
       expect(receivedStatusChild1).toEqual({
         estimateId: 'testEstimateId1',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: false,
         selfWasChild: true,
       });
@@ -201,9 +195,9 @@ describe('MultiWindowManager Multi Instance', () => {
       // Register the second relation
       multiWindowManagerParent2.registerAsListener('testEstimateId2');
       setMockWindows([
-        {id: parent1WindowId, name: 'testEstimateId1;parent'},
-        {id: child1WindowId, name: 'testEstimateId1;child'},
-        {id: parent2WindowId, name: 'testEstimateId2'},
+        { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Parent },
+        { id: child1WindowId, estimateId: 'testEstimateId1', role: TabRole.Child },
+        { id: parent2WindowId, estimateId: 'testEstimateId2', role: TabRole.Listener },
       ]);
       tick();
       expect(receivedStatusParent1).toEqual({
@@ -223,9 +217,9 @@ describe('MultiWindowManager Multi Instance', () => {
 
       multiWindowManagerParent2.promoteToParent();
       setMockWindows([
-        {id: parent1WindowId, name: 'testEstimateId1;parent'},
-        {id: child1WindowId, name: 'testEstimateId1;child'},
-        {id: parent2WindowId, name: 'testEstimateId2;parent'},
+        { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Parent },
+        { id: child1WindowId, estimateId: 'testEstimateId1', role: TabRole.Child },
+        { id: parent2WindowId, estimateId: 'testEstimateId2', role: TabRole.Parent },
       ]);
       tick();
       expect(receivedStatusParent1).toEqual({
@@ -245,10 +239,10 @@ describe('MultiWindowManager Multi Instance', () => {
 
       multiWindowManagerChild2.registerAsChild('testEstimateId2');
       setMockWindows([
-        {id: parent1WindowId, name: 'testEstimateId1;parent'},
-        {id: child1WindowId, name: 'testEstimateId1;child'},
-        {id: parent2WindowId, name: 'testEstimateId2;parent'},
-        {id: child2WindowId, name: 'testEstimateId2;child'},
+        { id: parent1WindowId, estimateId: 'testEstimateId1', role: TabRole.Parent },
+        { id: child1WindowId, estimateId: 'testEstimateId1', role: TabRole.Child },
+        { id: parent2WindowId, estimateId: 'testEstimateId2', role: TabRole.Parent },
+        { id: child2WindowId, estimateId: 'testEstimateId2', role: TabRole.Child },
       ]);
       tick();
 
@@ -280,34 +274,33 @@ describe('MultiWindowManager Multi Instance', () => {
       // Break the first relationship by unregistering the parent
       multiWindowManagerParent1.unregister();
       setMockWindows([
-        {id: parent1WindowId, name: ''},
-        {id: child1WindowId, name: 'testEstimateId1;child'},
-        {id: parent2WindowId, name: 'testEstimateId2;parent'},
-        {id: child2WindowId, name: 'testEstimateId2;child'},
+        { id: parent1WindowId, estimateId: null, role: null },
+        { id: child1WindowId, estimateId: 'testEstimateId1', role: TabRole.Child },
+        { id: parent2WindowId, estimateId: 'testEstimateId2', role: TabRole.Parent },
+        { id: child2WindowId, estimateId: 'testEstimateId2', role: TabRole.Child },
       ]);
       tick();
-
       expect(receivedStatusParent1).toEqual({ // There will be no new notification on the parent after it unregistered itself
         estimateId: 'testEstimateId1',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: true,
         selfWasChild: false,
       });
       expect(receivedStatusChild1).toEqual({
         estimateId: 'testEstimateId1',
-        isConnected: false,
+        connectionStatus: 'disconnected',
         selfWasParent: false,
         selfWasChild: true,
       });
       expect(receivedStatusParent2).toEqual({
         estimateId: 'testEstimateId2',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: true,
         selfWasChild: false,
       });
       expect(receivedStatusChild2).toEqual({
         estimateId: 'testEstimateId2',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: false,
         selfWasChild: true,
       });
@@ -315,34 +308,33 @@ describe('MultiWindowManager Multi Instance', () => {
       // Break the second relationship by unregistering the child
       multiWindowManagerChild2.unregister();
       setMockWindows([
-        {id: parent1WindowId, name: ''},
-        {id: child1WindowId, name: ''},
-        {id: parent2WindowId, name: 'testEstimateId2;parent'},
-        {id: child2WindowId, name: ''},
+        { id: parent1WindowId, estimateId: null, role: null },
+        { id: child1WindowId, estimateId: null, role: null },
+        { id: parent2WindowId, estimateId: 'testEstimateId2', role: TabRole.Parent },
+        { id: child2WindowId, estimateId: null, role: null },
       ]);
       tick();
-
       expect(receivedStatusParent1).toEqual({ // There will be no new notification on the parent after it unregistered itself
         estimateId: 'testEstimateId1',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: true,
         selfWasChild: false,
       });
       expect(receivedStatusChild1).toEqual({
         estimateId: 'testEstimateId1',
-        isConnected: false,
+        connectionStatus: 'disconnected',
         selfWasParent: false,
         selfWasChild: true,
       });
       expect(receivedStatusParent2).toEqual({
         estimateId: 'testEstimateId2',
-        isConnected: false,
+        connectionStatus: 'disconnected',
         selfWasParent: true,
         selfWasChild: false,
       });
       expect(receivedStatusChild2).toEqual({ // There will be no new notification on the child after it unregistered itself
         estimateId: 'testEstimateId2',
-        isConnected: true,
+        connectionStatus: 'connected',
         selfWasParent: false,
         selfWasChild: true,
       });

@@ -3738,9 +3738,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   } 
 
   navigateToDrawingsPage() {
-    const estimateHasChildWindow = this.multiWindowManager.hasRegisteredChild();
+    const isAnyChildRegistered = this.multiWindowManager.isAnyChildRegistered();
 
-    if (!estimateHasChildWindow) {
+    if (!isAnyChildRegistered) {
       this.estimatesFacade.openingCanvasTab(true);
 
       this.multiWindowManager.promoteToParent();
@@ -3749,6 +3749,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
       window.open(url, "_blank");
+    } else {
+      this.showSnackbar(this.translation.translate("estimates.estimate.navigateToDrawingsPage.alreadyOpenMessage"), SnackbarEntryMessageType.Warning);
     }
   }
 

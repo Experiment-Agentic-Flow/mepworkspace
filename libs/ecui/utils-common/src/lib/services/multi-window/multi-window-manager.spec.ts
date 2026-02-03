@@ -2,14 +2,14 @@ import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/te
 import { signal } from '@angular/core';
 import { MultiWindowManager, CommunicationStatusChangedPayload, Message } from './multi-window-manager';
 import { Observable, Subject } from 'rxjs';
-import { TabInfo, TabManager } from './tab-manager';
+import { TabInfo, TabManager, TabRole } from './tab-manager';
 
 class MockBroadcastChannel {
   public static instances: MockBroadcastChannel[] = [];
   public onmessage: ((event: MessageEvent) => void) | null = null;
   public posted: Message[] = [];
 
-  constructor(public name: string) {
+  constructor() {
     MockBroadcastChannel.instances.push(this);
   }
 
@@ -26,10 +26,12 @@ class MockBroadcastChannel {
   }
 }
 
-class MockMultiWindowService {
+class MockTabManager {
   public id = 'test-window-id';
-  public name = '';
-  private mockWindows: TabInfo[] = [];
+  private _estimateId: string | null = null;
+  private _role: TabRole | null = null;
+
+  private mockTabs: TabInfo[] = [];
   private messageSubject = new Subject<Message>();
   private windowsSubject = new Subject<TabInfo[]>();
   public otherTabs = signal<TabInfo[]>([]);
@@ -45,44 +47,46 @@ class MockMultiWindowService {
   }
 
   sendMessage(windowId: string, event: string, payload?: unknown): void {
-    // Mock implementation
+    // Mock implementation - tests inspect BroadcastChannel posted messages instead
   }
 
-  setTabName(name: string): void {
-    this.name = name;
+  // Compatibility with TabManager API
+  public setTabProperties(estimateId: string | null, role: TabRole | null): void {
+    this._estimateId = estimateId;
+    this._role = role;
   }
 
   getTabInfo(): TabInfo {
-    return { id: this.id, name: this.name };
+    return { id: this.id, estimateId: this._estimateId, role: this._role };
   }
 
   getKnownWindows(): TabInfo[] {
-    return this.mockWindows;
+    return this.mockTabs;
   }
 
   // Test helper methods
   setMockWindows(windows: TabInfo[]): void {
-    this.mockWindows = windows;
+    this.mockTabs = windows;
     this.otherTabs.set(windows.filter(window => window.id !== this.id));
-    this.windowsSubject.next(this.mockWindows);
+    this.windowsSubject.next(this.mockTabs);
   }
 
-  simulateMessage(message: Message): void {
-    this.messageSubject.next(message);
-  }
-
-  // Helper method to create a KnownAppWindow
-  createWindow(id: string, name: string): TabInfo {
-    return {
-      id,
-      name,
-    };
+  // Helper method to create a tab (estimateId and role passed separately)
+  createWindow(id: string, estimateId?: string | null, role?: TabRole | null): TabInfo {
+    const est = estimateId || null;
+    let r: TabRole | null = null;
+    if (est) {
+      r = role === undefined || role === null ? TabRole.Listener : role;
+    } else {
+      r = null;
+    }
+    return { id, estimateId: est, role: r };
   }
 }
 
 describe('MultiWindowManager', () => {
   let multiWindowManager: MultiWindowManager;
-  let mockMultiWindowService: MockMultiWindowService;
+  let mockMultiWindowService: MockTabManager;
   let originalPerformanceEntries: typeof performance.getEntriesByType | undefined;
   let channel: MockBroadcastChannel;
 
@@ -105,7 +109,7 @@ describe('MultiWindowManager', () => {
       value: jest.fn().mockReturnValue([])
     });
 
-    mockMultiWindowService = new MockMultiWindowService();
+    mockMultiWindowService = new MockTabManager();
 
     TestBed.configureTestingModule({
       providers: [
@@ -139,80 +143,94 @@ describe('MultiWindowManager', () => {
     });
 
     it('should return true when already registered with same estimate ID', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       expect(multiWindowManager.registerAsListener('testEstimateId')).toBeTruthy();
     });
 
     it('should return false when already registered as a child', () => {
-      mockMultiWindowService.name = 'testEstimateId;child';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Child);
       expect(multiWindowManager.registerAsListener('anotherEstimateId')).toBeFalsy();
     });
 
     it('should register successfully as listener', () => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       expect(multiWindowManager.registerAsListener('testEstimateId')).toBeTruthy();
-      expect(mockMultiWindowService.name).toBe('testEstimateId');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBe('testEstimateId');
+      expect(mockMultiWindowService.getTabInfo().role).toBe(TabRole.Listener);
     });
     
     it('should unregister as parent and register as listener when already a parent', () => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       expect(multiWindowManager.registerAsListener('newEstimateId')).toBeTruthy();
-      expect(mockMultiWindowService.name).toBe('newEstimateId');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBe('newEstimateId');
+      expect(mockMultiWindowService.getTabInfo().role).toBe(TabRole.Listener);
     });
   });
 
   describe('unregister', () => {
-    it('should clear the name property', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+    it('should clear the properties', () => {
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       multiWindowManager.unregister();
-      expect(mockMultiWindowService.name).toBe('');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBeNull();
+      expect(mockMultiWindowService.getTabInfo().role).toBeNull();
     });
   });
 
   describe('promoteToParent', () => {
     it('should return false when not registered as a listener', () => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       expect(multiWindowManager.promoteToParent()).toBeFalsy();
     });
 
     it('should return true when already registered as parent for the same estimate ID', () => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       
       // Set up mock windows to simulate this window already being the parent
       mockMultiWindowService.setMockWindows([
-        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Parent)
+      ]);
+      syncWindows([
+        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Parent)
       ]);
       
       expect(multiWindowManager.promoteToParent()).toBeTruthy();
     });
 
     it('should return false when another window is already registered as parent', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       
       // Set up mock windows to simulate another window already being the parent
       mockMultiWindowService.setMockWindows([
-        mockMultiWindowService.createWindow('other-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('other-window-id', 'testEstimateId', TabRole.Parent)
+      ]);
+      syncWindows([
+        mockMultiWindowService.createWindow('other-window-id', 'testEstimateId', TabRole.Parent)
       ]);
       
       expect(multiWindowManager.promoteToParent()).toBeFalsy();
     });
 
     it('should successfully register as parent', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       
       // No existing parent
       mockMultiWindowService.setMockWindows([]);
       
       expect(multiWindowManager.promoteToParent()).toBeTruthy();
-      expect(mockMultiWindowService.name).toBe('testEstimateId;parent');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBe('testEstimateId');
+      expect(mockMultiWindowService.getTabInfo().role).toBe(TabRole.Parent);
     });
 
     it('should log error when multiple parents are found', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       
       mockMultiWindowService.setMockWindows([
-        mockMultiWindowService.createWindow('parent1', 'testEstimateId;parent'),
-        mockMultiWindowService.createWindow('parent2', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('parent1', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('parent2', 'testEstimateId', TabRole.Parent)
+      ]);
+      syncWindows([
+        mockMultiWindowService.createWindow('parent1', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('parent2', 'testEstimateId', TabRole.Parent)
       ]);
       
       const consoleSpy = jest.spyOn(console, 'error');
@@ -225,7 +243,8 @@ describe('MultiWindowManager', () => {
     it('should return true even when estimate ID is empty', fakeAsync(() => {
       expect(multiWindowManager.registerAsChild('')).toBeTruthy();
       tick(3000);
-      expect(mockMultiWindowService.name).toBe('');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBeNull();
+      expect(mockMultiWindowService.getTabInfo().role).toBeNull();
     }));
 
     it('should return true when no parent or listeners found', fakeAsync(() => {
@@ -233,29 +252,31 @@ describe('MultiWindowManager', () => {
       syncWindows([]);
       expect(multiWindowManager.registerAsChild('testEstimateId')).toBeTruthy();
       tick(3000);
-      expect(mockMultiWindowService.name).toBe('');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBeNull();
+      expect(mockMultiWindowService.getTabInfo().role).toBeNull();
     }));
 
     it('should return true when no parent or listeners found for the same estimate ID', fakeAsync(() => {
       const windows = [
-        mockMultiWindowService.createWindow('other-window-id-1', 'otherTestEstimateId-1;parent'),
-        mockMultiWindowService.createWindow('other-window-id-2', 'otherTestEstimateId-2;parent')
+        mockMultiWindowService.createWindow('other-window-id-1', 'otherTestEstimateId-1', TabRole.Parent),
+        mockMultiWindowService.createWindow('other-window-id-2', 'otherTestEstimateId-2', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
       expect(multiWindowManager.registerAsChild('testEstimateId')).toBeTruthy();
       tick(3000);
-      expect(mockMultiWindowService.name).toBe('');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBeNull();
+      expect(mockMultiWindowService.getTabInfo().role).toBeNull();
     }));
 
     it('should return true when already registered as child for the same estimate ID', () => {
-      mockMultiWindowService.name = 'testEstimateId;child';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Child);
       mockMultiWindowService.id = 'child-window-id';
       
       // Set up mock windows to simulate a parent window
       const windows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent'),
-        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -264,13 +285,13 @@ describe('MultiWindowManager', () => {
     });
 
     it('should return false when another window is already registered as child', () => {
-      mockMultiWindowService.name = 'testEstimateId;child';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Child);
       mockMultiWindowService.id = 'child-window-id';
       
       // Set up mock windows to simulate a parent window
       const windows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent'),
-        mockMultiWindowService.createWindow('other-child-window-id', 'testEstimateId;child')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('other-child-window-id', 'testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -279,22 +300,23 @@ describe('MultiWindowManager', () => {
     });
 
     it('should successfully register as child when parent exists', fakeAsync(() => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       
       // Set up mock windows to simulate a parent window
       const windows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId', TabRole.Child)
       ];
-      mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
       
       expect(multiWindowManager.registerAsChild('testEstimateId')).toBeTruthy();
       tick(3000);
-      expect(mockMultiWindowService.name).toBe('testEstimateId;child');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBe('testEstimateId');
+      expect(mockMultiWindowService.getTabInfo().role).toBe(TabRole.Child);
     }));
 
     it('should successfully register as child when only listeners exist', fakeAsync(() => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       
       // Set up mock windows to simulate a listener window
       // This scenario occurs when the child window is opened, but the known windows were not yet updated
@@ -306,13 +328,14 @@ describe('MultiWindowManager', () => {
       
       expect(multiWindowManager.registerAsChild('testEstimateId')).toBeTruthy();
       tick(3000);
-      expect(mockMultiWindowService.name).toBe('testEstimateId;child');
+      expect(mockMultiWindowService.getTabInfo().estimateId).toBe('testEstimateId');
+      expect(mockMultiWindowService.getTabInfo().role).toBe(TabRole.Child);
     }));
   });
 
   describe('sendMessageToParent', () => {
     it('should not send message when estimate ID is not set', () => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       const consoleSpy = jest.spyOn(console, 'error');
       multiWindowManager.sendMessageToParent('testEvent', {data: 'test'});
       expect(consoleSpy).toHaveBeenCalled();
@@ -322,7 +345,7 @@ describe('MultiWindowManager', () => {
     it('should not send message when parent window is not found', () => {
       mockMultiWindowService.setMockWindows([]);
       syncWindows([]);
-      mockMultiWindowService.name = 'testEstimateId;child';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Child);
       
       const consoleSpy = jest.spyOn(console, 'error');
       multiWindowManager.sendMessageToParent('testEvent', {data: 'test'});
@@ -331,10 +354,10 @@ describe('MultiWindowManager', () => {
     });
 
     it('should not send message when not registered as child', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       
       const windows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -344,10 +367,10 @@ describe('MultiWindowManager', () => {
     });
 
     it('should send message to parent when registered as child', () => {
-      mockMultiWindowService.name = 'testEstimateId;child';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Child);
       
       const windows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -366,7 +389,7 @@ describe('MultiWindowManager', () => {
 
   describe('sendMessageToChild', () => {
     it('should not send message when estimate ID is not set', () => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       const consoleSpy = jest.spyOn(console, 'error');
       multiWindowManager.sendMessageToChild('testEvent', {data: 'test'});
       expect(consoleSpy).toHaveBeenCalled();
@@ -375,21 +398,21 @@ describe('MultiWindowManager', () => {
 
     it('should not send message when no child window is found', () => {
       const windows = [
-        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId;child')
+        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       
       multiWindowManager.sendMessageToChild('testEvent', {data: 'test'});
       expect(channel.posted).toEqual([]);
     });
 
     it('should not send message when not registered as parent', () => {
-      mockMultiWindowService.name = 'testEstimateId';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Listener);
       
       const windows = [
-        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child')
+        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -399,12 +422,12 @@ describe('MultiWindowManager', () => {
     });
 
     it('should send message to child when registered as parent', () => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       
       const windows = [
-        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child'),
-        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId;child'),
-        mockMultiWindowService.createWindow('other-parent-window-id', 'other-testEstimateId;parent')
+        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child),
+        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId', TabRole.Child),
+        mockMultiWindowService.createWindow('other-parent-window-id', 'other-testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -421,11 +444,11 @@ describe('MultiWindowManager', () => {
     });
 
     it('should log error when multiple children are found', () => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       
       const windows = [
-        mockMultiWindowService.createWindow('child1', 'testEstimateId;child'),
-        mockMultiWindowService.createWindow('child2', 'testEstimateId;child')
+        mockMultiWindowService.createWindow('child1', 'testEstimateId', TabRole.Child),
+        mockMultiWindowService.createWindow('child2', 'testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -438,15 +461,15 @@ describe('MultiWindowManager', () => {
 
   describe('hasRegisteredChild', () => {
     it('should return false when estimate ID is not set', () => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
       expect(multiWindowManager.hasRegisteredChild()).toBeFalsy();
     });
 
     it('should return false when no child window is found', () => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       const windows = [
-        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId;child'),
-        mockMultiWindowService.createWindow('other-parent-window-id', 'other-testEstimateId;parent')
+        mockMultiWindowService.createWindow('other-child-window-id', 'other-testEstimateId', TabRole.Child),
+        mockMultiWindowService.createWindow('other-parent-window-id', 'other-testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -454,11 +477,11 @@ describe('MultiWindowManager', () => {
     });
 
     it('should return true when child window is found', () => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       
       const windows = [
-        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child'),
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child),
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(windows);
       syncWindows(windows);
@@ -492,7 +515,7 @@ describe('MultiWindowManager', () => {
 
   describe('multiWindowRelationStatusChanged$', () => {
     it('should notify when relationship status changes', fakeAsync(() => {
-      mockMultiWindowService.name = 'testEstimateId;parent';
+      mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
       
       let receivedStatus: CommunicationStatusChangedPayload | null = null;
       multiWindowManager.multiWindowRelationStatusChanged$.subscribe(status => {
@@ -501,7 +524,7 @@ describe('MultiWindowManager', () => {
       
       // Set up initial state without a child
       const initialWindows = [
-        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(initialWindows);
       syncWindows(initialWindows);
@@ -510,8 +533,8 @@ describe('MultiWindowManager', () => {
       
       // Now add a child to trigger a relationship change
       const nextWindows = [
-        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;parent'),
-        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child')
+        mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(nextWindows);
       syncWindows(nextWindows);
@@ -525,11 +548,11 @@ describe('MultiWindowManager', () => {
     }));
 
     it('should notify when relationship status changes because of child registration and unregistration', fakeAsync(() => {
-      mockMultiWindowService.name = '';
+      mockMultiWindowService.setTabProperties(null, null);
 
     // Set up initial state with a parent
       const initialWindows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent)
       ];
       mockMultiWindowService.setMockWindows(initialWindows);
       syncWindows(initialWindows);
@@ -542,15 +565,19 @@ describe('MultiWindowManager', () => {
       tick();
 
       multiWindowManager.registerAsChild('testEstimateId');
-      
+
+      // Allow the child registration timeout to execute first
+      tick(3000);
+
       // Now add a child to trigger a relationship change
       const nextWindows = [
-        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent'),
-        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child')
+        mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent),
+        mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child)
       ];
       mockMultiWindowService.setMockWindows(nextWindows);
       syncWindows(nextWindows);
-      
+
+      // Process any pending microtasks/events
       tick();
       
       expect(receivedStatus).not.toBeNull();
@@ -562,12 +589,12 @@ describe('MultiWindowManager', () => {
 
     describe('constructor, onWindowsSubscription', () => {
       it('should unregister parent when child window is closed', fakeAsync(() => {
-        mockMultiWindowService.name = 'testEstimateId;parent';
+        mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Parent);
         
         // Set up initial state with a child
         const initialWindows = [
-            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;parent'),
-            mockMultiWindowService.createWindow('child-window-id', 'testEstimateId;child')
+            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Parent),
+            mockMultiWindowService.createWindow('child-window-id', 'testEstimateId', TabRole.Child)
         ];
         mockMultiWindowService.setMockWindows(initialWindows);
         syncWindows(initialWindows);
@@ -576,23 +603,23 @@ describe('MultiWindowManager', () => {
         
         // Now remove the child to trigger parent unregistration
         const nextWindows = [
-            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;parent')
+            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Parent)
         ];
         mockMultiWindowService.setMockWindows(nextWindows);
         syncWindows(nextWindows);
         
         tick(2000 * 15);
         
-        expect(mockMultiWindowService.name).toBe('testEstimateId');
+        expect(mockMultiWindowService.getTabInfo().estimateId).toBe('testEstimateId');
       }));
 
       it('should unregister child when parent window is closed', fakeAsync(() => {
-        mockMultiWindowService.name = 'testEstimateId;child';
+        mockMultiWindowService.setTabProperties('testEstimateId', TabRole.Child);
         
         // Set up initial state with a parent
         const initialWindows = [
-            mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId;parent'),
-            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;child')
+            mockMultiWindowService.createWindow('parent-window-id', 'testEstimateId', TabRole.Parent),
+            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Child)
         ];
         mockMultiWindowService.setMockWindows(initialWindows);
         syncWindows(initialWindows);
@@ -601,14 +628,14 @@ describe('MultiWindowManager', () => {
         
         // Now remove the parent to trigger child unregistration
         const nextWindows = [
-            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId;child')
+            mockMultiWindowService.createWindow('test-window-id', 'testEstimateId', TabRole.Child)
         ];
         mockMultiWindowService.setMockWindows(nextWindows);
         syncWindows(nextWindows);
         
         tick(2000 * 15);
         
-        expect(mockMultiWindowService.name).toBe('');        
+        expect(mockMultiWindowService.getTabInfo().estimateId).toBeNull();        
      }));
     });
   });
