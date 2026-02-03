@@ -64,10 +64,8 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
-  contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
-  selectedReplacementAssembly$ = this.estimateTakeoffFacade.selectedLineItem$;
   contentSearchOptions = new ContentSearchOptions();
   numberOfAssemblies$: Observable<number>;
   showReplaceAssemblyDialog = false;
