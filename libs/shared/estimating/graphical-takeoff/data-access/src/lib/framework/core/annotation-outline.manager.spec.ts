@@ -1,8 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -88,7 +91,10 @@ describe('AnnotationOutlineManager', () => {
         showOutline: false,
       });
 
-      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
+      const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'gid',
+        extension: { canvas },
+      });
       annotationOutlineManager.create([connectedLine]);
       expect(annotationOutlineBuilder.build).not.toHaveBeenCalled();
     });
@@ -98,16 +104,21 @@ describe('AnnotationOutlineManager', () => {
         showOutline: true,
       });
       const canvas = ActiveCanvas.canvas;
-      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
+      const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'gid',
+        extension: { canvas },
+      });
+      const firstCircle = connectedLine[0] as FabricLengthTakeoffCircleAnnotation;
+      const secondCircle = connectedLine[2] as FabricLengthTakeoffCircleAnnotation;
 
-      connectedLine[0].left = 11;
-      connectedLine[0].top = 22;
-      connectedLine[0].radius = 3;
-      connectedLine[0].strokeWidth = 4;
-      connectedLine[2].left = 33;
-      connectedLine[2].top = 44;
-      connectedLine[2].radius = 5;
-      connectedLine[2].strokeWidth = 6;
+      firstCircle.left = 11;
+      firstCircle.top = 22;
+      firstCircle.radius = 3;
+      firstCircle.strokeWidth = 4;
+      secondCircle.left = 33;
+      secondCircle.top = 44;
+      secondCircle.radius = 5;
+      secondCircle.strokeWidth = 6;
 
       const outlinables = [
         {
@@ -137,7 +148,10 @@ describe('AnnotationOutlineManager', () => {
 
     it('should create outline for latest counted circle:  O------O       O', (done) => {
       const canvas = ActiveCanvas.canvas;
-      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, 'gid', { canvas });
+      const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'gid',
+        extension: { canvas },
+      });
       connectedLine[3].counted = false;
 
       jest
@@ -166,7 +180,10 @@ describe('AnnotationOutlineManager', () => {
 
     it('should create outline for a circle between 2 uncounted segment:  O------O      O       O-------O', (done) => {
       const canvas = ActiveCanvas.canvas;
-      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5, 'gid', { canvas });
+      const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+        groupId: 'gid',
+        extension: { canvas },
+      });
       connectedLine[3].counted = false;
       connectedLine[5].counted = false;
 
@@ -202,12 +219,51 @@ describe('AnnotationOutlineManager', () => {
 
       expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(3);
     });
+
+    it('should create outline for circles of pathway', function (done) {
+      mockGraphicalTakeoffSettingsSubject.next({
+        showOutline: true,
+      });
+      const canvas = ActiveCanvas.canvas;
+      const pathway = AnnotationsHelper.generateFabricAnnotations_pathway(2, {
+        groupId: 'gid',
+        extension: { canvas },
+      });
+      const line = pathway[1] as FabricLengthTakeoffLineAnnotation;
+      line.strokeWidth = 8;
+
+      jest.spyOn(annotationOutlineBuilder, 'build').mockImplementationOnce((objectsToOutline, paramCanvas) => {
+        expect(objectsToOutline.length).toBe(2);
+        expect(objectsToOutline).toEqual([
+          {
+            x: 10,
+            y: 20,
+            width: 8,
+          },
+          {
+            x: 10,
+            y: 20,
+            width: 8,
+          },
+        ]);
+        expect(paramCanvas).toBe(canvas);
+        done();
+        return undefined;
+      });
+
+      annotationOutlineManager.create([pathway], true);
+
+      expect(annotationOutlineBuilder.build).toHaveBeenCalled();
+    });
   });
 
   describe('clear', () => {
     it('should call clear', () => {
       const canvas = ActiveCanvas.canvas;
-      const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
+      const connectedLine = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'gid',
+        extension: { canvas },
+      });
       const outline = {
         type: 'outline',
         canvas: canvas as any,

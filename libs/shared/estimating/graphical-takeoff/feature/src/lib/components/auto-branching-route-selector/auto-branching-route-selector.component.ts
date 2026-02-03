@@ -36,7 +36,11 @@ import { NgSelectModule } from '@ng-select/ng-select';
           [placeholder]="routeType()"
         >
           <ng-template ng-option-tmp let-item="item">
-            <label (click)="drawPathwayRoute(item.id)">
+            <label
+              (mouseenter)="onPathwayHover(item.id)"
+              (mouseleave)="onPathwayLeave()"
+              (click)="drawPathwayRoute(item.id)"
+            >
               {{ item.description }}
 
               <span>
@@ -151,6 +155,14 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
         this.hide();
       }
     });
+  }
+
+  onPathwayHover(pathwayId: string) {
+    this.sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover(pathwayId);
+  }
+
+  onPathwayLeave() {
+    this.sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight();
   }
 
   drawPathwayRoute(pathwayId: string) {

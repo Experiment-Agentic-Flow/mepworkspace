@@ -303,17 +303,17 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract setShowAddEndpointPopup(show: boolean): void;
 
   /**
-   * Highlights a measurement on the canvas by drawing an outline around it.
-   * Used for hover interactions where the measurement should be temporarily highlighted without selection.
+   * Highlights an annotation group on the canvas by drawing an outline around it.
+   * Used for hover interactions where the annotation group should be temporarily highlighted without selection.
    *
-   * @param measurementId - The id of the measurement to highlight
+   * @param id - The id or multi-page id of the annotation group to highlight
    */
-  abstract highlightMeasurementOnHover(measurementId: string): void;
+  abstract highlightAnnotationGroupOnHover(id: string): void;
 
   /**
-   * Clears any measurement highlight that was drawn on the canvas.
+   * Clears any annotation group highlight that was drawn on the canvas.
    */
-  abstract clearMeasurementHighlight(): void;
+  abstract clearAnnotationGroupHighlight(): void;
 
   /**
    * Cancels the canvas mode in which the user can select an endpoint on the drawing.

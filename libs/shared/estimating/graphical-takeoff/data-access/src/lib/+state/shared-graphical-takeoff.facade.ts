@@ -248,12 +248,12 @@ export class SharedGraphicalTakeoffFacade {
     );
   }
 
-  highlightMeasurementOnHover(measurementId: string) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }));
+  highlightAnnotationGroupOnHover(id: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover({ id }));
   }
 
-  clearMeasurementHighlight() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.clearMeasurementHighlight());
+  clearAnnotationGroupHighlight() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight());
   }
 
   drawSearchResults(resultsToDraw: ResultsToDraw) {

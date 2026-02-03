@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export default class AnnotationOutlineBuilder {
-  build(objects: [{ x: number; y: number; width: number }], canvas: fabric.Canvas): fabric.AnnotationOutline {
+  build(objects: { x: number; y: number; width: number }[], canvas: fabric.Canvas): fabric.AnnotationOutline {
     if (!Array.isArray(objects) || objects.length < 1 || !canvas) {
       return null;
     }

@@ -359,12 +359,12 @@ export class AnnotationDetailsComponent {
 
   onMeasurementHover(measurementId: string): void {
     this.hoverMeasurementId = measurementId;
-    this.sharedGraphicalTakeoffApi.highlightMeasurementOnHover(measurementId);
+    this.sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover(measurementId);
   }
 
   onMeasurementLeave(): void {
     this.hoverMeasurementId = null;
-    this.sharedGraphicalTakeoffApi.clearMeasurementHighlight();
+    this.sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight();
   }
 
   onSelectAnnotationGroup(measurementId: string) {

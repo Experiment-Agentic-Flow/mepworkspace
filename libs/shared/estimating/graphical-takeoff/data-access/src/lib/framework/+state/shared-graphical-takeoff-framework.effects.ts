@@ -357,24 +357,24 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  highlightMeasurementOnHover$ = createEffect(
+  highlightAnnotationGroupOnHover$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.highlightMeasurementOnHover),
-        tap(({ measurementId }) => {
-          const objects = Selector.getObjectsByMeasurementId(measurementId);
+        ofType(SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover),
+        tap(({ id }) => {
+          const objects = Selector.getObjectsByGroupOrMultiPageId(id);
           if (objects.length > 0) {
-            this.annotationOutlineManager.create([objects]);
+            this.annotationOutlineManager.create([objects], true);
           }
         })
       ),
     { dispatch: false }
   );
 
-  clearMeasurementHighlight$ = createEffect(
+  clearAnnotationGroupHighlight$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.clearMeasurementHighlight),
+        ofType(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight),
         tap(() => {
           this.annotationOutlineManager.clear();
         })
