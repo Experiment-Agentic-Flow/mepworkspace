@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 .bid-breakdown-container {
-  padding: 16px;
+  padding: $spacing-03;
 }

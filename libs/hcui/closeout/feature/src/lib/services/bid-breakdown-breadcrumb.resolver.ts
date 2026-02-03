@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { ActivatedRouteSnapshot } from "@angular/router";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
@@ -11,11 +11,9 @@ import { map, take } from "rxjs/operators";
 })
 export class BidBreakdownBreadcrumbResolver
 {
-    constructor(
-        private projectResolver: MainPageBreadcrumbResolver,
-        private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver,
-        private translocoService: TranslocoService,
-    ) {}
+    private readonly projectResolver = inject(MainPageBreadcrumbResolver);
+    private readonly estimateNameBreadCrumb = inject(EstimateNameBreadcrumbResolver);
+    private readonly translocoService = inject(TranslocoService);
 
     resolve(route: ActivatedRouteSnapshot) {
         const result$ = combineLatest([
