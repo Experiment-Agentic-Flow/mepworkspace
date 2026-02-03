@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, NgZone } from '@angular/core';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import init, { findOrthogonalPath } from '@hcworkspace/shared/estimating/graphical-takeoff/wasm';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -8,6 +8,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 })
 export class AutoBranchingProcessor {
   private readonly logger = inject(Logger);
+  private readonly ngZone = inject(NgZone);
 
   async generateRoutesPerStartPoints(
     startPointsCoords: Point[],
@@ -16,6 +17,8 @@ export class AutoBranchingProcessor {
     avoidanceAreas: Point[][]
   ) {
     await init({ module_or_path: '/assets/estimation/sgto_bg.wasm' });
+
+    const beforeTimestamp = performance.now();
 
     const routesPerStartPoint: {
       pathwayId: string;
@@ -72,6 +75,20 @@ export class AutoBranchingProcessor {
           distanceToPathway: undefined,
         },
       ]);
+    });
+
+    this.ngZone.runOutsideAngular(() => {
+      const durationMs = Math.ceil(performance.now() - beforeTimestamp);
+      setTimeout(() => {
+        const perceivedDurationMs = Math.ceil(performance.now() - beforeTimestamp);
+        this.logger.track('autoBranchingGenerate', {
+          startPointCount: startPointsCoords.length,
+          pathwayCount: pathways.length,
+          avoidanceAreaCount: avoidanceAreas.length,
+          durationMs,
+          perceivedDurationMs,
+        });
+      }, 1);
     });
 
     return {
