@@ -88,10 +88,17 @@ describe('CustomItemDataSourceBuilderService', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('123');
 
+    const mockItem = {
+      id: [123, 456],
+      itemName: 'widget',
+      itemId: 'item-123',
+      sizeString: '2x3'
+    };
+
     const getStore = (options: any) => {
       const store = new CustomStore(options);
       store.load = (): any => {
-        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        return Promise.resolve([mockItem]);
       };
       return store;
     };
@@ -106,12 +113,24 @@ describe('CustomItemDataSourceBuilderService', () => {
     const service = TestBed.inject(CustomItemDataSourceBuilderService);
 
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-    
-    service.getDataSourceConfiguration(null);
-    const beforeSendOptions = { headers: <any>{}, data: {} as any };
+
+    const dataSource = service.getDataSourceConfiguration(null);
+
+    // Mock the dataSource.items() to return the mockItem
+    jest.spyOn(dataSource, 'items').mockReturnValue([mockItem]);
+
+    const beforeSendOptions = {
+      headers: <any>{},
+      data: {
+        key: JSON.stringify([123, 456]),
+        values: {}
+      } as any
+    };
     createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
     expect(beforeSendOptions.data.estimateId).toEqual('123');
+    expect(beforeSendOptions.data.itemId).toEqual('item-123');
+    expect(beforeSendOptions.data.sizeString).toEqual('2x3');
   });
 
   it('should append token on header before making request', () => {
