@@ -537,17 +537,17 @@ describe('AddDistributorComponent', () => {
 
       const component = fixture.debugElement.query(By.css('#distanceSelect')).injector.get(NgSelectComponent);
 
-      expect(component.ngOptions()[0].value().description).toEqual('1 mile');
-      expect(component.ngOptions()[1].value().description).toEqual('5 miles');
-      expect(component.ngOptions()[2].value().description).toEqual('10 miles');
-      expect(component.ngOptions()[3].value().description).toEqual('15 miles');
-      expect(component.ngOptions()[4].value().description).toEqual('20 miles');
-      expect(component.ngOptions()[5].value().description).toEqual('50 miles');
-      expect(component.ngOptions()[6].value().description).toEqual('100 miles');
-      expect(component.ngOptions()[7].value().description).toEqual('150 miles');
-      expect(component.ngOptions()[8].value().description).toEqual('200 miles');
-      expect(component.ngOptions()[9].value().description).toEqual('350 miles');
-      expect(component.ngOptions()[10].value().description).toEqual('500 miles');
+      expect(component.ngOptions.get(0).value.description).toEqual('1 mile');
+      expect(component.ngOptions.get(1).value.description).toEqual('5 miles');
+      expect(component.ngOptions.get(2).value.description).toEqual('10 miles');
+      expect(component.ngOptions.get(3).value.description).toEqual('15 miles');
+      expect(component.ngOptions.get(4).value.description).toEqual('20 miles');
+      expect(component.ngOptions.get(5).value.description).toEqual('50 miles');
+      expect(component.ngOptions.get(6).value.description).toEqual('100 miles');
+      expect(component.ngOptions.get(7).value.description).toEqual('150 miles');
+      expect(component.ngOptions.get(8).value.description).toEqual('200 miles');
+      expect(component.ngOptions.get(9).value.description).toEqual('350 miles');
+      expect(component.ngOptions.get(10).value.description).toEqual('500 miles');
     });
   });
 });
