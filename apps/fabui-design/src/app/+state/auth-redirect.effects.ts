@@ -27,12 +27,18 @@ export class AuthRedirectEffects {
       this.actions$.pipe(
         ofType(MepAuthenticateActionTypes.SetToken, MepAuthenticateActionTypes.LoginIsValid),
         tap(() => {
-          const currentUrl = this.router.url;
+          const currentRouterUrl = this.router.url;
+          // Use browser's actual URL as well, since router URL might not be set yet
+          // when opening a new window directly to a route
+          const browserUrl = window.location.pathname;
           
           // Don't redirect if already on a standalone route (like detached BOM panel)
-          const isOnStandaloneRoute = this.noRedirectRoutes.some(route => currentUrl.includes(route));
+          // Check both router URL and browser URL since router might not have resolved yet
+          const isOnStandaloneRoute = this.noRedirectRoutes.some(route => 
+            currentRouterUrl.includes(route) || browserUrl.includes(route)
+          );
           if (isOnStandaloneRoute) {
-            return; // Stay on current page
+            return; // Stay on current page - let the router handle navigation
           }
           
           // Check for stored return URL first (from guard sessionStorage)
@@ -49,11 +55,16 @@ export class AuthRedirectEffects {
             this.router.navigateByUrl(returnUrl);
           } else {
             // Only redirect to /home if currently on auth-related pages
-            const isOnAuthPage = currentUrl === '/' || 
-              currentUrl.includes('/login') || 
-              currentUrl.includes('/logout') || 
-              currentUrl.includes('/externalRedirect');
-            if (isOnAuthPage) {
+            const isOnAuthPage = currentRouterUrl === '/' || 
+              currentRouterUrl.includes('/login') || 
+              currentRouterUrl.includes('/logout') || 
+              currentRouterUrl.includes('/externalRedirect');
+            // Also check browser URL to avoid redirecting when navigating directly to a valid route
+            const browserIsOnAuthPage = browserUrl === '/' ||
+              browserUrl.includes('/login') ||
+              browserUrl.includes('/logout') ||
+              browserUrl.includes('/externalRedirect');
+            if (isOnAuthPage && browserIsOnAuthPage) {
               this.router.navigateByUrl('/home');
             }
             // Otherwise stay on current page (user navigated directly to a valid route)
