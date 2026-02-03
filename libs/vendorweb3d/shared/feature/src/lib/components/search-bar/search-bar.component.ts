@@ -34,10 +34,10 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   suggestions: string[] = [];
   searchInput$ = new Subject<string>();
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
   ) {}
 
   ngOnInit(): void {
@@ -50,18 +50,16 @@ export class SearchBarComponent implements OnInit, OnDestroy {
       this.subscribeToFilters();
     }
 
-    // We decided to disable suggestions for now because of the search issue 
-    // and PROD release deadline.
-    // this.searchInput$
-    //   .pipe(
-    //     debounceTime(300),
-    //     distinctUntilChanged(),
-    //     filter(userInput => userInput.length >= 3),
-    //     takeUntil(this.unsubscribe$)
-    //   )
-    //   .subscribe(userInput => {
-    //     this.findSuggestionsProcess(userInput);
-    //   });
+    this.searchInput$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        filter(userInput => userInput.length >= 3),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(userInput => {
+        this.findSuggestionsProcess(userInput);
+      });
   } 
 
   subscribeToFilters(): void {

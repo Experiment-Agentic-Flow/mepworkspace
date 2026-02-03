@@ -9,7 +9,7 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 

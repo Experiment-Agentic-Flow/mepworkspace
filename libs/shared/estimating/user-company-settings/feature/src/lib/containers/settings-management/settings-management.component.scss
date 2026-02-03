@@ -1,0 +1,65 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.settings-header {
+  background-color: $col_blue;
+  padding: 15px;
+  color: $col_neutral_white;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-items: center;
+}
+
+#goBack {
+  margin-left: 30px;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 2px;
+  .ticons-chevron_left {
+    vertical-align: bottom;
+    font-size: 20px;
+    margin-right: 0;
+  }
+}
+
+.settings-container {
+  height: 100%;
+  width: 100%;
+  background-color: $col_neutral_white;
+}
+
+.settings-content-container {
+  display: flex;
+  flex-direction: row;
+  height: calc(100vh - 110px);
+  width: 100%;
+}
+
+.settings-content-panel {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+
+  #layer-templates-settings {
+    height: 100%;
+    .layer-templates {
+      display: block;
+      height: 100%;
+    }
+  }
+}
+
+.takeoff-2d-settings {
+  display: flex;
+  gap: 328px;
+  padding-top: $spacing-03;
+  padding-left: $spacing-05;
+}
+
+mep-keyboard-shortcuts-management {
+  display: flex;
+  flex: 1;
+}

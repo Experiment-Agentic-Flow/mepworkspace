@@ -44,7 +44,15 @@ export class CostAllocationGridConfig {
       }),
       stateStoring: {
         enabled: true,
-        type: 'localStorage'
+        type: 'localStorage',
+      },
+      summary: {
+        totalItems: [
+          {
+            column: 'id',
+            summaryType: 'count',
+          },
+        ],
       },
       noDataInfoGraphic: {
         imageSrc: '',

@@ -21,6 +21,7 @@ import {
   SnackbarService,
   CommandRouter,
   TableGetRowInfo,
+  ButtonTypes,
 } from '@hcworkspace/ecui/ui-common';
 import {
   DisplayCategory,
@@ -42,7 +43,7 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostType } from '../../../data/CostType';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { cloneDeep } from 'lodash';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
@@ -70,6 +71,22 @@ export class TotalsPageEditItem {
     this.typeDisplay = typeDisplay ?? '';
     this.totalsPageItem = totalsPageItem ?? new TotalsPageItem('', '');
     this.setupCostTypeDisplay(costTypes);
+  }
+
+  public get name(): string { 
+    return this.totalsPageItem.name;  
+  }
+
+  public set name(value: string) { 
+    this.totalsPageItem.name = value; 
+  }
+  
+  public get order(): number {
+    return this.totalsPageItem.order;
+  }
+
+  public get type(): TotalsPageItemType {
+    return this.totalsPageItem.type;
   }
 
   //to display in column
@@ -260,7 +277,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   @Output() restoreItem = new EventEmitter<TotalsPageItem>();
 
   undoRedoToolbarHelper: UndoRedoToolbarHelper;
-
+  protected ButtonTypes = ButtonTypes;
+  
   constructor(
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
@@ -325,18 +343,28 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     const order = this.calculateInsertedOrder(index);
 
     let type = TotalsPageItemType.Markup;
-    if (event === 'subtotal') type = TotalsPageItemType.Subtotal;
-    else if (event === 'spacer') type = TotalsPageItemType.Spacer;
-
+    if (event === 'subtotal') {
+      type = TotalsPageItemType.Subtotal;
+    } else if (event === 'spacer') {
+      type = TotalsPageItemType.Spacer;
+    }
+    
     const totalsPageItem = this.createTotalsPageEditItem(type, order);
     this.addTotalsPageEditItem(totalsPageItem);
   }
 
   calculateInsertedOrder(index: number) {
-    if (index <= 0) index = 1;
+    if (index <= 0) {
+      index = 1;
+    }
 
     const currentItem = this.totalsPageItemList[index];
     const previousItem = this.totalsPageItemList[index - 1];
+
+    if (currentItem && previousItem && currentItem.totalsPageItem.isGrandTotal) {
+      return previousItem.totalsPageItem.order + 1; 
+    }
+
     const diff = currentItem && previousItem ? currentItem.totalsPageItem.order - previousItem.totalsPageItem.order : 0;
     const order = previousItem ? previousItem.totalsPageItem.order + diff / 2 : 0;
 
@@ -372,7 +400,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
       //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
 
-      this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
+      this.totalsPageItemList.sort((a,b) => TotalsPageItem.sort(a,b));
       this.itemAdded.emit({ item: this.totalsPageItem.totalsPageItem, method: ChangeMethod.RowAdd });
       this.createTypeTextMaps();
     }
@@ -423,11 +451,12 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   //   return undefined;
   // }
 
-  invokeCommandOnRow(event: { row: TotalsPageEditItem; menuItem: string }) {
-    if (event) {
-      this.selectedIndex = this.totalsPageItemList.indexOf(event.row);
+  invokeCommandOnRow(event: { row: { id: string}; menuItem: string }) {
+    if (event?.row) {
+      const tpeiRow = event.row as TotalsPageEditItem;
+      this.selectedIndex = this.totalsPageItemList.indexOf(tpeiRow);
       const command = event.menuItem;
-      if (event.row && event.row.totalsPageItem) {
+      if (tpeiRow.totalsPageItem) {
         // We might want to prevent instead of allowing and blanking out the depenency
         // if (command === MoreKeys.Delete || command === MoreKeys.TurnOff) {
         //   const tpei = this.getDependency(event.row);
@@ -437,11 +466,11 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
         //   }
         // }
 
-        const tpi = event.row.totalsPageItem;
+        const tpi = tpeiRow.totalsPageItem;
 
         // TODO: cover unit tests for duplicate block
         if (command === MoreKeys.Duplicate) {
-          let index = this.totalsPageItemList.indexOf(event.row);
+          let index = this.totalsPageItemList.indexOf(tpeiRow);
           if (index <= 0) {
             index = 1;
           }
@@ -451,23 +480,22 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
           const incrementOrder = diff / (this.totalsPageItemList.length + 1);
           const order = currentItem.totalsPageItem.order + incrementOrder;
 
-          const totalsPageItem = cloneDeep(event.row);
+          const duplicateTotalsPageEditItem = cloneDeep(tpeiRow);
           this.moreMenuItems.clear();
-          totalsPageItem.totalsPageItem.id = Guid.create().toString();
-          totalsPageItem.totalsPageItem.order = order;
-          totalsPageItem.totalsPageItem.name = FieldUtils.getCopyOfName(
+          duplicateTotalsPageEditItem.totalsPageItem.id = Guid.create().toString();
+          duplicateTotalsPageEditItem.totalsPageItem.order = order;
+          duplicateTotalsPageEditItem.totalsPageItem.name = FieldUtils.getCopyOfName(
             tpi.name,
             this.totalsPageItemList.map((e) => e.totalsPageItem.name),
             TotalsPageItemDto.constraints.subtotalName.maxLength,
             this.translation.translate('copyOf'),
             this.translation.translate('copyCountOf')
           );
-
-          this.totalsPageItem = totalsPageItem;
+          this.totalsPageItem = duplicateTotalsPageEditItem;
           this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
           //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
 
-          this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
+          this.totalsPageItemList.sort((tpi1, tpi2) => TotalsPageItem.sort(tpi1, tpi2));
           this.itemAdded.emit({ item: this.totalsPageItem.totalsPageItem, method: ChangeMethod.RowDuplicate });
           this.loadMemberMoreMenuItems();
         }
@@ -562,8 +590,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     ];
   }
 
-  onRowClick(event: { row: TotalsPageEditItem }) {
-    let totalsPageEditItem = event.row;
+  onRowClick(event: { row: { id: string } }) {
+    let totalsPageEditItem = event.row as TotalsPageEditItem;
     let totalsPageItem = totalsPageEditItem?.totalsPageItem;
 
     if (totalsPageItem.isSubtotal) {
@@ -714,20 +742,22 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       let order = 1;
       orderChangeAccepted = true;
       this.totalsPageItemList.forEach((tpei) => {
-        if (tpei.totalsPageItem.order !== order) {
-          const oldValue = tpei.totalsPageItem.order;
-          const newValue = order;
+        if (!(tpei.totalsPageItem.isNetCosts || tpei.totalsPageItem.isGrandTotal)) {
+          if (tpei.totalsPageItem.order !== order) {
+            const oldValue = tpei.totalsPageItem.order;
+            const newValue = order;
 
-          tpei.totalsPageItem.order = order;
-          this.fieldChanged.emit({
-            id: tpei.totalsPageItem.id,
-            fieldName: FieldPath.nameof<TotalsPageItem>('order'),
-            oldValue: oldValue,
-            newValue: newValue,
-          });
+            tpei.totalsPageItem.order = order;
+            this.fieldChanged.emit({
+              id: tpei.totalsPageItem.id,
+              fieldName: FieldPath.nameof<TotalsPageItem>('order'),
+              oldValue: oldValue,
+              newValue: newValue,
+            });
+          }
+
+          ++order;
         }
-
-        ++order;
       });
     }
 
@@ -756,13 +786,11 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       //this.subtotals.push(tpi);
       const typeDisplay = this.getTypeDisplay(tpi);
       const totalsPageEditItem = new TotalsPageEditItem(tpi, this.costTypes, typeDisplay);
-      if (totalsPageEditItem.totalsPageItem.isGrandTotal)
-        totalsPageEditItem.totalsPageItem.order = this.totalsPageItems.length;
       this.totalsPageItemList.push(totalsPageEditItem);
     });
 
     //this.totalsPageItemList = [...this.totalsPageEditItems];
-    this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
+    this.totalsPageItemList.sort((a, b) => TotalsPageItem.sort(a,b));
     this.totalsPageItem = this.totalsPageItemList[0]; // focus on the first item = there is always at least the NetCosts item
 
     //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;

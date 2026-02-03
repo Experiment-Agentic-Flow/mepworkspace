@@ -115,6 +115,7 @@
         alignment="left"
         [minWidth]="300"
         [headerFilter]="{ dataSource: documentTypeHeaderFilter, allowSearch: true }"
+        filterType="exclude"
       >
         <div *dxTemplate="let mkc of 'documentType'">
           <div class="document-type-data-row">
@@ -217,6 +218,11 @@
     (proceed)="deleteFile()"
   ></mep-confirmation-popup>
   <ng-container *ngIf="showPdfPreviewPopup">
-    <mep-pdf-preview-popup [visible]="showPdfPreviewPopup" [pdfBytes]="pdfBytes" [previewFileName]="previewFileName" (closePopup)="closePdfPreviewPopup()"></mep-pdf-preview-popup>
+    <mep-pdf-preview-popup
+      [visible]="showPdfPreviewPopup"
+      [pdfBytes]="pdfBytes"
+      [previewFileName]="previewFileName"
+      (closePopup)="closePdfPreviewPopup()"
+    ></mep-pdf-preview-popup>
   </ng-container>
 </div>

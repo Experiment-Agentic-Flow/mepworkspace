@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   color: #363545;
-  background-color: #F3F3F7;
+  background-color: #f3f3f7;
   font-family: $primary-font;
   font-size: 12px;
   text-align: left;
@@ -24,7 +24,7 @@
   &.info-box-stripe-warning {
     border-left: 2px solid;
     border-width: 4px;
-    border-left-color: $col_orange_light;
+    border-left-color: #f39f66;
   }
   &.info-box-stripe-error {
     border-left: 2px solid;
@@ -38,11 +38,11 @@
     align-items: baseline;
   }
   .info-box-header-title {
-    font-size: 14px; 
+    font-size: 14px;
     font-weight: bold;
   }
   a.info-box-header-link {
-    color: $col_gray_4;
+    color: #aeaeb6;
     text-decoration: underline;
   }
   .info-box-body {
@@ -50,4 +50,3 @@
     padding-top: 12px;
   }
 }
-

@@ -6,14 +6,15 @@ import {
   AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationType,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -54,14 +55,14 @@ export class SharedGraphicalTakeoffFacade {
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationObjectInfo: AnnotationObjectInfo,
     private readonly featureFlagsApi: FeatureFlagsApi,
-    private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private readonly sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private readonly store: Store
   ) {}
 
   readonly adderOrElevationValue = computed(() => {
-    const adderOrElevationMode = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength;
+    const adderOrElevationMode = this.sharedUserCompanySettingsApi.canvasSettings().verticalLength;
     const currentAdderOrElevationValue = this.annotationsApi.currentAdderOrElevationValue();
-    const settingsAdderValue = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().adderValue;
+    const settingsAdderValue = this.sharedUserCompanySettingsApi.canvasSettings().adderValue;
 
     return currentAdderOrElevationValue ?? (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
   });
@@ -69,13 +70,13 @@ export class SharedGraphicalTakeoffFacade {
   readonly isAdderEnabled = computed(
     () =>
       this.verticalLengthEnabled() &&
-      this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.adder
+      this.sharedUserCompanySettingsApi.canvasSettings().verticalLength === verticalLength.adder
   );
 
   readonly isElevationEnabled = computed(
     () =>
       this.verticalLengthEnabled() &&
-      this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.elevation
+      this.sharedUserCompanySettingsApi.canvasSettings().verticalLength === verticalLength.elevation
   );
 
   annotationGroupsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationGroupsLoaded));
@@ -400,7 +401,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   async activateAddToRunTool() {
-    const selectedAnnotationGroups = await firstValueFrom(this.annotationsApi.selectedAnnotationGroups$);
+    const selectedAnnotationGroups = this.annotationsApi.selectedAnnotationGroups();
     const currentAnnotation = await firstValueFrom(this.annotationsApi.currentAnnotation$);
     const isLinkToEstimatingStep = Boolean(this.takeoffInProgress()?.isLinkToEstimatingStep);
 
@@ -445,10 +446,22 @@ export class SharedGraphicalTakeoffFacade {
         false
       );
     } else if (annotation.groupType === AnnotationGroupType.pathway) {
+      let additionStartId = undefined;
+      const selectedAnnotationIds = this.annotationsApi.selectedAnnotationIds();
+
+      if (selectedAnnotationIds.length > 0) {
+        const selectedAnnotation = this.annotationsApi
+          .selectedAnnotationGroups()[0]
+          .annotations.find((ann) => ann.type === AnnotationType.circle && selectedAnnotationIds.includes(ann.id));
+
+        additionStartId = selectedAnnotation?.id;
+      }
+
       this.setCanvasTool(
         {
           name: AnnotationGroupType.pathway,
           addToGroupId: group.id,
+          additionStartId: additionStartId,
         },
         false
       );

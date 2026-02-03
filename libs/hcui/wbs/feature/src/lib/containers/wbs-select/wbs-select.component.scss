@@ -3,14 +3,14 @@
 :host ::ng-deep .wbs-title-section {
   display: flex;
   flex-direction: row;
-  background-color: $col_gray_half;
+  background-color: #f9f9fb;
 }
 
 :host ::ng-deep .wbs-title {
   margin: 9.5px 8px;
   font-family: $primary-font;
   font-size: 14px;
-  color: $col_gray_8;
+  color: $col_neutral_gray_8;
 }
 
 :host ::ng-deep .wbs-select-wrapper {

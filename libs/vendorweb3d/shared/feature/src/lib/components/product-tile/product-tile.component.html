@@ -3,68 +3,66 @@
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
-          <div
-            *ngIf="hasExtendedAccess"
-            class="chekbox-container"
-            [ngClass]="{ 'disabled-checkbox': isDisabled }"
-            id="product-tile-checkbox-alert-{{ item.id }}"
-            (click)="preventClickIfDisabled($event)"
-          >
-            <dx-check-box
-              class="custom-checkbox"
-              [value]="selected"
-              [disabled]="isDisabled"
-              (onValueChanged)="handleCheckboxClick($event, item)"
-            ></dx-check-box>
-            <dx-tooltip
-              *ngIf="isDisabled"
-              target="#product-tile-checkbox-alert-{{ item.id }}"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              position="bottom"
-              [hideOnOutsideClick]="false"
+          @if (hasBasicAccess || hasExtendedAccess) {
+            <div
+              class="chekbox-container"
+              [ngClass]="{ 'disabled-checkbox': isDisabled }"
+              id="product-tile-checkbox-alert-{{ item.id }}"
+              (click)="preventClickIfDisabled($event)"
             >
-              <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
-                {{ selectionLimitWarning }}
-              </div>
-            </dx-tooltip>
-          </div>
+              <dx-check-box
+                class="custom-checkbox"
+                [value]="selected"
+                [disabled]="isDisabled"
+                (onValueChanged)="handleCheckboxClick($event, item)"
+              ></dx-check-box>
+              @if (isDisabled) {
+                <dx-tooltip
+                  target="#product-tile-checkbox-alert-{{ item.id }}"
+                  showEvent="mouseenter"
+                  hideEvent="mouseleave"
+                  position="bottom"
+                  [hideOnOutsideClick]="false"
+                >
+                  <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+                    {{ selectionLimitWarning }}
+                  </div>
+                </dx-tooltip>
+              }
+            </div>
+          }
           <div class="manufacturers">{{ item.manufacturer }}</div>
         </div>
         <div mepCheckTruncation (isTruncated)="descriptionTooltip = $event" id="item-{{ item.id }}" class="description">{{ item.description }}</div>
-        <dx-tooltip
-          *ngIf="descriptionTooltip"
-          [target]="'#item-' + item.id"
-          position="top"
-          showEvent="mouseenter"
-          hideEvent="mouseleave"
-          [hideOnOutsideClick]="false"
-        >
-          <span>
-            {{ item.description }}
-          </span>
-        </dx-tooltip>
+        @if (descriptionTooltip) {
+          <dx-tooltip
+            [target]="'#item-' + item.id"
+            position="top"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [hideOnOutsideClick]="false"
+          >
+            <span>
+              {{ item.description }}
+            </span>
+          </dx-tooltip>
+        }
       </div>
       <div class="product-image">
-        <ng-container *ngIf="item.image; else emptyImage">
-          <ng-container *ngIf="!isProductImageLoaded">
+        @if (item.image) {
+          @if (!isProductImageLoaded) {
             <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
-          </ng-container>
-
-          <ng-container>
-            <img
-              [src]="item.image"
-              mepImageFallback="{{ DEFAULT_IMAGE }}"
-              alt="Product Image"
-              [ngClass]="{ 'hide-image': !isProductImageLoaded }"
-              (load)="isProductImageLoaded = true"
-            />
-          </ng-container>
-        </ng-container>
-
-        <ng-template #emptyImage>
+          }
+          <img
+            [src]="item.image"
+            mepImageFallback="{{ DEFAULT_IMAGE }}"
+            alt="Product"
+            [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+            (load)="isProductImageLoaded = true"
+          />
+        } @else {
           <img [src]="DEFAULT_IMAGE" alt="No image available" />
-        </ng-template>
+        }
       </div>
     </div>
     <div class="product-line">
@@ -72,29 +70,30 @@
       <div mepCheckTruncation (isTruncated)="productLineTooltip = $event" class="product-line-text" id="product-line-text-{{ item.id }}">
         {{ item.productLine }}
       </div>
-      <dx-tooltip
-        *ngIf="productLineTooltip"
-        target="#product-line-text-{{ item.id }}"
-        position="top"
-        showEvent="mouseenter"
-        hideEvent="mouseleave"
-        [hideOnOutsideClick]="false"
-      >
-        <div class="tooltip-text-wrap">
-          {{ item.productLine }}
-        </div>
-      </dx-tooltip>
+      @if (productLineTooltip) {
+        <dx-tooltip
+          target="#product-line-text-{{ item.id }}"
+          position="top"
+          showEvent="mouseenter"
+          hideEvent="mouseleave"
+          [hideOnOutsideClick]="false"
+        >
+          <div class="tooltip-text-wrap">
+            {{ item.productLine }}
+          </div>
+        </dx-tooltip>
+      }
     </div>
 
     <div class="footer">
       <div>
-        <ng-container *ngIf="item.isFergusonApproved">
-          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" />
-        </ng-container>
+        @if (item.isFergusonApproved) {
+          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Ferguson Approved" />
+        }
       </div>
       <div class="review">
         <div>Review</div>
-        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="View Product Details" /></div>
       </div>
     </div>
   </div>

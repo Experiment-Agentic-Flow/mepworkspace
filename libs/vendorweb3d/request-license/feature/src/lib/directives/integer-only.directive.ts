@@ -7,7 +7,7 @@ import { INTEGER_ONLY_PATTERN } from '@hcworkspace/vendorweb3d/request-license/m
   standalone: false
 })
 export class IntegerOnlyDirective {
-  constructor(private ngControl: NgControl) {}
+  constructor(private readonly ngControl: NgControl) {}
 
   @HostListener('input', ['$event'])
   onInputChange(event: Event): void {

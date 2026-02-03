@@ -1,11 +1,11 @@
 @import 'trimbleThemes/theme.scss';
 
 dx-date-box.dx-texteditor.dx-editor-outlined {
-  border: 1px solid $col_gray_13;
+  border: 1px solid $col_trimble_brand_neutral_gray;
   border-radius: 4px !important;
 
   &.dx-dropdowneditor-active {
-    border-color: $col_trimble_blue_light;
+    border-color: $col_blue_light;
   }
 
   .dx-texteditor-container {
@@ -13,7 +13,7 @@ dx-date-box.dx-texteditor.dx-editor-outlined {
   }
 
   .dx-dropdowneditor-input-wrapper .dx-texteditor-input {
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
   }
@@ -33,14 +33,14 @@ dx-date-box.dx-texteditor.dx-editor-outlined {
     &.dx-calendar-navigator {
       .dx-button {
         background-color: $col_blue;
-        color: $col_white;
+        color: $col_neutral_white;
         height: 40px;
         font-size: $font-size-14;
         font-weight: $font-weight-bold;
         border: none;
 
         .dx-icon {
-          color: $col_white;
+          color: $col_neutral_white;
         }
       }
     }

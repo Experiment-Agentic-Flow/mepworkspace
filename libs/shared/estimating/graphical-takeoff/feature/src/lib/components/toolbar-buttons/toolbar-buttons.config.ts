@@ -6,7 +6,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -32,7 +32,7 @@ export class ToolbarButtonsConfig {
     private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private translocoService: TranslocoService,
     private userSettingsApi: UserSettingsApi
   ) {}
@@ -523,14 +523,14 @@ export class ToolbarButtonsConfig {
 
   readonly crosshair: ToolbarButtonData = {
     onClick: () => {
-      const isCrossHairEnabled = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().crossHairEnabled;
+      const isCrossHairEnabled = this.sharedUserCompanySettingsApi.canvasSettings().crossHairEnabled;
       this.userSettingsApi.updateUserSettings('canvasSettings.crossHairEnabled', !isCrossHairEnabled);
     },
-    isActive$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    isActive$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => canvasSettings.crossHairEnabled)
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    tooltipText$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => {
         return this.translocoService.translate(
           canvasSettings.crossHairEnabled
@@ -551,14 +551,14 @@ export class ToolbarButtonsConfig {
 
   readonly polar: ToolbarButtonData = {
     onClick: () => {
-      const isPolarModeEnabled = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().polarModeEnabled;
+      const isPolarModeEnabled = this.sharedUserCompanySettingsApi.canvasSettings().polarModeEnabled;
       this.userSettingsApi.updateUserSettings('canvasSettings.polarModeEnabled', !isPolarModeEnabled);
     },
-    isActive$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    isActive$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => canvasSettings?.polarModeEnabled)
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    tooltipText$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => {
         return this.translocoService.translate(
           canvasSettings.polarModeEnabled

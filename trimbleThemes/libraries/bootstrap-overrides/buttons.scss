@@ -28,7 +28,7 @@
 
 .btn-primary {
   background-color: colors.$col_blue;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
 
   &:hover:enabled {
     background-color: colors.$col_blue_light;
@@ -60,7 +60,7 @@
   color: colors.$col_trimble_brand_neutral_gray;
 
   &:hover:enabled {
-    background-color: colors.$col_neutral_gray_0;  
+    background-color: colors.$col_neutral_gray_0;
     color: colors.$col_trimble_brand_neutral_gray;
   }
 
@@ -80,12 +80,12 @@
   cursor: pointer;
 
   &.glyph-btn-secondary {
-    color: colors.$col_gray_6;
+    color: colors.$col_neutral_gray_6;
 
     &:hover {
-      color: colors.$col_gray_9;
+      color: #595868;
     }
-  } 
+  }
   &.glyph-btn-delete {
     color: colors.$col_red;
     &:hover {
@@ -96,40 +96,40 @@
 
 //Special button
 .btn-special {
-  color: colors.$col_trimble_gray;
+  color: colors.$col_trimble_brand_neutral_gray;
   background-color: colors.$col_yellow;
 
   &:hover:enabled {
     background-color: colors.$col_yellow_dark;
-    color: colors.$col_trimble_gray;
+    color: colors.$col_trimble_brand_neutral_gray;
   }
 }
 
 //Delete button
 .btn-delete {
   background-color: colors.$col_red;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
 
   &:hover:enabled {
     background-color: colors.$col_red_dark;
-    color: colors.$col_white;
+    color: colors.$col_neutral_white;
   }
   &:hover:disabled {
-    color: colors.$col_white;
+    color: colors.$col_neutral_white;
   }
 }
 
 //Below was pulled from bootstrap-overrides file in App directory
 .btn-light {
-  background-color: colors.$col_white;
-  border-color: colors.$col_white;
-  color: colors.$col_trimble_gray;
+  background-color: colors.$col_neutral_white;
+  border-color: colors.$col_neutral_white;
+  color: colors.$col_trimble_brand_neutral_gray;
 }
 
 .btn-link {
   font-family: font.$primary-font;
   font-size: font.$font-size-regular;
-  color: colors.$col_trimble_gray;
+  color: colors.$col_trimble_brand_neutral_gray;
   height: 44px;
   padding-top: 12px;
 }
@@ -153,7 +153,7 @@
 
 .btn-link-header {
   border-bottom: none;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
   padding: 0;
   text-decoration: underline;
   width: 75px;
@@ -163,7 +163,7 @@
 .btn-link-header:hover {
   border-bottom: none;
   padding: 0;
-  color: colors.$col_white;
+  color: colors.$col_neutral_white;
   font-weight: font.$font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
@@ -174,7 +174,7 @@
 .btn-link-header.focus,
 .btn-link-header:focus {
   border-bottom: none;
-  color: colors.$col-white;
+  color: colors.$col_neutral_white;
   font-weight: font.$font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
@@ -191,7 +191,7 @@
   }
 
   &:hover {
-    border-color: colors.$col_trimble_blue;
-    color: colors.$col_trimble_blue;
+    border-color: colors.$col_blue;
+    color: colors.$col_blue;
   }
 }

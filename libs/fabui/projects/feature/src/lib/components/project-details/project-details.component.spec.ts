@@ -6,7 +6,12 @@ import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/proj
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { ProjectDetailsComponent } from './project-details.component';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { featureScopeFactory } from '../../transloco.scope';
+import enUS from '../../assets/i18n/en-US.json';
 
+let translocoService: TranslocoService;
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
   let fixture: ComponentFixture<ProjectDetailsComponent>;
@@ -76,18 +81,32 @@ describe('ProjectDetailsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ProjectDetailsComponent],
+      imports: [
+        ProjectDetailsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': { projects: enUS } },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
       providers: [
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: DataAccessFacade, useValue: mockDataAccessFacade },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
 
+
+    translocoService = TestBed.inject(TranslocoService);
     fixture = TestBed.createComponent(ProjectDetailsComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges(); // Trigger template rendering to improve coverage
   });
 
   it('should create', () => {
@@ -100,7 +119,7 @@ describe('ProjectDetailsComponent', () => {
     });
 
     it('should call getProjects on ngOnInit', () => {
-      fixture.detectChanges();
+      component.ngOnInit();
       expect(mockProjectsFacade.getProjects).toHaveBeenCalled();
     });
 
@@ -109,16 +128,23 @@ describe('ProjectDetailsComponent', () => {
     });
 
     it('should set error when projectId is not in route params', () => {
+      const spy = jest.spyOn(translocoService, 'translate').mockReturnValue('No project specified');
       mockActivatedRoute.snapshot.paramMap.get = jest.fn().mockReturnValue(null);
-      component.ngOnInit();
-      expect(component.error()).toBe('No project specified');
+
+      const freshFixture = TestBed.createComponent(ProjectDetailsComponent);
+      const freshComponent = freshFixture.componentInstance;
+      freshFixture.detectChanges();
+
+      freshComponent.ngOnInit();
+
+      expect(freshComponent.error()).toBe('No project specified');
+      expect(spy).toHaveBeenCalledWith('projects.common.noProjectSpecified');
     });
   });
 
   describe('Project Loading', () => {
     it('should update project when found in projects$ stream', () => {
       projectsSubject.next([mockProject]);
-      fixture.detectChanges();
 
       expect(component.project()).toEqual(mockProject);
       expect(component.error()).toBeNull();
@@ -127,7 +153,6 @@ describe('ProjectDetailsComponent', () => {
     it('should set error when project is not found', () => {
       const otherProject = { ...mockProject, id: 'other-project' };
       projectsSubject.next([otherProject]);
-      fixture.detectChanges();
 
       expect(component.project()).toBeNull();
       expect(component.error()).toBe('Project "test-project-123" not found');
@@ -151,7 +176,6 @@ describe('ProjectDetailsComponent', () => {
 
     it('should handle empty projects array', () => {
       projectsSubject.next([]);
-      fixture.detectChanges();
 
       expect(component.project()).toBeNull();
     });
@@ -160,7 +184,6 @@ describe('ProjectDetailsComponent', () => {
   describe('Computed Signals - File and Work Package Stats', () => {
     beforeEach(() => {
       projectsSubject.next([mockProject]);
-      fixture.detectChanges();
     });
 
     it('should compute totalModels correctly', () => {
@@ -202,7 +225,6 @@ describe('ProjectDetailsComponent', () => {
   describe('Computed Signals - Project Metadata', () => {
     beforeEach(() => {
       projectsSubject.next([mockProject]);
-      fixture.detectChanges();
     });
 
     it('should compute progressPercentage from project completion', () => {
@@ -269,7 +291,6 @@ describe('ProjectDetailsComponent', () => {
   describe('Computed Signals - Dates', () => {
     beforeEach(() => {
       projectsSubject.next([mockProject]);
-      fixture.detectChanges();
     });
 
     it('should format createdDate from createdAt', () => {
@@ -324,17 +345,17 @@ describe('ProjectDetailsComponent', () => {
 
     it('should return "N/A" for null date', () => {
       const result = component.formatDate(null as any);
-      expect(result).toBe('N/A');
+      expect(result).toBe('sharedComponents.common.na');
     });
 
     it('should return "N/A" for undefined date', () => {
       const result = component.formatDate(undefined as any);
-      expect(result).toBe('N/A');
+      expect(result).toBe('sharedComponents.common.na');
     });
 
     it('should return "N/A" for empty string', () => {
       const result = component.formatDate('');
-      expect(result).toBe('N/A');
+      expect(result).toBe('sharedComponents.common.na');
     });
   });
 
@@ -396,7 +417,6 @@ describe('ProjectDetailsComponent', () => {
       };
 
       projectsSubject.next([projectWithNulls]);
-      fixture.detectChanges();
 
       expect(component.project()).toEqual(projectWithNulls);
       expect(component.priority()).toBe('medium'); // default value
@@ -429,4 +449,20 @@ describe('ProjectDetailsComponent', () => {
       expect(component.totalWorkPackages()).toBe(2);
     });
   });
+
+    describe('Transloco Scope', () => {
+      it('should build the projects scope factory', () => {
+        const scope = featureScopeFactory();
+        expect(scope.scope).toBe('projects');
+        expect(scope.loader).toBeDefined();
+      });
+
+      it('should load en-US translations from the scope loader', async () => {
+        const loader = featureScopeFactory().loader as Record<string, () => Promise<any>>;
+        const translations = await loader['en-US']();
+
+        expect(translations).toBeTruthy();
+        expect(typeof translations).toBe('object');
+      });
+    });
 });

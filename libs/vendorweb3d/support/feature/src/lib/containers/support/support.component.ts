@@ -18,7 +18,7 @@ import {
   standalone: false,
 })
 export class SupportComponent implements OnInit {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   isProductPopupVisible$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
@@ -32,14 +32,14 @@ export class SupportComponent implements OnInit {
   productSuggestions: string[] = [];
 
   constructor(
-    private router: Router,
-    private popupControlService: PopupControlService,
-    private searchFacade: Vendorweb3dSearchFacade
+    private readonly router: Router,
+    private readonly popupControlService: PopupControlService,
+    private readonly searchFacade: Vendorweb3dSearchFacade
   ) {}
 
   ngOnInit() {
     this.subscribeToRouteFolderPopup();
-    //this.subscribeToProductSuggestions();
+    this.subscribeToProductSuggestions();
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;

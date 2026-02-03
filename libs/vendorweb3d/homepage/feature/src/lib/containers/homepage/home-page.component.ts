@@ -20,7 +20,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   standalone: false,
 })
 export class HomePageComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
@@ -44,18 +44,18 @@ export class HomePageComponent implements OnInit, OnDestroy {
   productSuggestions: string[] = [];
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private router: Router,
-    private manufacturersFacade: Vendorweb3dManufacturersFacade,
-    private homePageFacade: Vendorweb3dHomePageFacade,
-    private popupControlService: PopupControlService,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly router: Router,
+    private readonly manufacturersFacade: Vendorweb3dManufacturersFacade,
+    private readonly homePageFacade: Vendorweb3dHomePageFacade,
+    private readonly popupControlService: PopupControlService,
   ) {}
 
   ngOnInit() {
     this.searchFacade.clearSearchResults();
     this.loadItems();
     this.subscribeToRouteFolderPopup();
-    //this.subscribeToProductSuggestions();
+    this.subscribeToProductSuggestions();
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
