@@ -1,32 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
-import { BillOfMaterials } from '@hcworkspace/fabui/bill-of-materials/models';
-import { Viewer3DService } from './billOfMaterials.service';
+import { Viewer3DService } from './viewer-3d.service';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 
-describe('BillOfMaterialsService', () => {
-  let service:Viewer3DService;
+describe('Viewer3DService', () => {
+  let service: Viewer3DService;
 
-  const mockBillOfMaterial: BillOfMaterials = {
-    id: '1',
-    name: 'Commercial HVAC System - Building A',
-    D: 'BOM-2024-001',
-    sequence: '001',
-    suffix: 'A',
-    number: 'HVAC-001',
-    company: 'ABC Mechanical Inc.',
-    projectPhoto: 'https://via.placeholder.com/150',
-    assignedShop: 'Shop 1 - North',
-    startDate: '2024-01-15T00:00:00.000Z',
-    endDate: '2024-06-30T00:00:00.000Z',
+  const mockBillOfMaterial: BOMItem = {
+    id: '5',
+    partNumber: 'VENT-005',
+    name: 'Industrial Ventilation Ductwork',
+    category: 'Ductwork',
+    quantity: 12,
+    length: 15,
+    totalWeight: 420.0,
+    status: 'shipped',
+    weight: 35.0,
+    size: '18 inch x 12 inch',
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [BillOfMaterialsService],
+      providers: [Viewer3DService],
     });
-    service = TestBed.inject(BillOfMaterialsService);
+    service = TestBed.inject(Viewer3DService);
   });
 
   it('should be created', () => {
@@ -34,69 +31,56 @@ describe('BillOfMaterialsService', () => {
   });
 
   describe('getBillOfMaterials', () => {
-    it('should return mock bill of materials with default pagination', async () => {
+    it('should return array of BOMItems', async () => {
       const result = await firstValueFrom(service.getBillOfMaterials());
 
-      expect(result.billOfMaterials).toBeDefined();
-      expect(result.billOfMaterials.length).toBe(5);
-      expect(result.totalCount).toBe(5);
-      expect(result.stats.totalActiveProjects).toBe(5);
-      expect(result.stats.totalAvgCompletion).toBe(65);
+      expect(Array.isArray(result)).toBe(true);
+      expect(result.length).toBe(10);
     });
 
-    it('should return mock bill of materials with custom pagination - page 1', async () => {
-      const result = await firstValueFrom(service.getBillOfMaterials(1, 2));
+    it('should return BOMItems with required properties', async () => {
+      const result = await firstValueFrom(service.getBillOfMaterials());
+      const bom = result[0];
 
-      expect(result.billOfMaterials.length).toBe(2);
-      expect(result.totalCount).toBe(5);
-      expect(result.billOfMaterials[0].id).toBe('1');
-      expect(result.billOfMaterials[1].id).toBe('2');
-    });
-
-    it('should return mock bill of materials with custom pagination - page 2', async () => {
-      const result = await firstValueFrom(service.getBillOfMaterials(2, 2));
-
-      expect(result.billOfMaterials.length).toBe(2);
-      expect(result.totalCount).toBe(5);
-      expect(result.billOfMaterials[0].id).toBe('3');
-      expect(result.billOfMaterials[1].id).toBe('4');
-    });
-
-    it('should return remaining items on last page', async () => {
-      const result = await firstValueFrom(service.getBillOfMaterials(3, 2));
-
-      expect(result.billOfMaterials.length).toBe(1);
-      expect(result.totalCount).toBe(5);
-      expect(result.billOfMaterials[0].id).toBe('5');
-    });
-
-    it('should return empty array when page exceeds available data', async () => {
-      const result = await firstValueFrom(service.getBillOfMaterials(10, 2));
-
-      expect(result.billOfMaterials.length).toBe(0);
-      expect(result.totalCount).toBe(5);
-    });
-
-    it('should return all items with large page size', async () => {
-      const result = await firstValueFrom(service.getBillOfMaterials(1, 1000));
-
-      expect(result.billOfMaterials.length).toBe(5);
-      expect(result.totalCount).toBe(5);
-    });
-
-    it('should contain valid bill of materials data', async () => {
-      const result = await firstValueFrom(service.getBillOfMaterials(1, 5));
-
-      const bom = result.billOfMaterials[0];
       expect(bom.id).toBeDefined();
+      expect(bom.partNumber).toBeDefined();
       expect(bom.name).toBeDefined();
-      expect(bom.D).toBeDefined();
-      expect(bom.sequence).toBeDefined();
-      expect(bom.suffix).toBeDefined();
-      expect(bom.number).toBeDefined();
-      expect(bom.company).toBeDefined();
-      expect(bom.assignedShop).toBeDefined();
-      expect(bom.startDate).toBeDefined();
+      expect(bom.category).toBeDefined();
+      expect(bom.quantity).toBeDefined();
+      expect(bom.status).toBeDefined();
+    });
+
+    it('should contain valid BOMItem data with correct types', async () => {
+      const result = await firstValueFrom(service.getBillOfMaterials());
+      const bom = result[0];
+
+      expect(typeof bom.id).toBe('string');
+      expect(typeof bom.partNumber).toBe('string');
+      expect(typeof bom.name).toBe('string');
+      expect(typeof bom.quantity).toBe('number');
+      expect(['pending', 'validated', 'approved', 'fabricated', 'shipped', 'installed']).toContain(bom.status);
+    });
+
+    it('should have unique IDs for each item', async () => {
+      const result = await firstValueFrom(service.getBillOfMaterials());
+      const ids = result.map((item) => item.id);
+      const uniqueIds = new Set(ids);
+
+      expect(uniqueIds.size).toBe(ids.length);
+    });
+
+    it('should contain items from different categories', async () => {
+      const result = await firstValueFrom(service.getBillOfMaterials());
+      const categories = result.map((item) => item.category);
+
+      expect(new Set(categories).size).toBeGreaterThan(1);
+    });
+
+    it('should contain mock BOMItem with all properties', async () => {
+      const result = await firstValueFrom(service.getBillOfMaterials());
+      const ductworkItem = result.find((item) => item.category === 'Ductwork');
+
+      expect(ductworkItem).toEqual(mockBillOfMaterial);
     });
   });
 });

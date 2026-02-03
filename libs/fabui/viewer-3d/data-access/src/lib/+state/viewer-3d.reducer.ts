@@ -1,11 +1,11 @@
-import { BillOfMaterials } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { createReducer, on } from '@ngrx/store';
 import * as Viewer3DActions from './viewer-3d.actions';
 
 export const BILL_OF_MATERIALS_FEATURE_KEY = 'fabBillOfMaterials';
 
 export interface BillOfMaterialsState {
-  billOfMaterials: BillOfMaterials[];
+  billOfMaterials: BOMItem[];
   loading: boolean;
   error: any;
 }

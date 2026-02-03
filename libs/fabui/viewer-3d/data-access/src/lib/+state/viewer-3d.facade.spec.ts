@@ -11,15 +11,16 @@ import { viewer3dQuery } from './viewer-3d.selectors';
 const iso = '2024-01-01T00:00:00.000Z';
 
 const createBillOfMaterial = (overrides: Partial<any> = {}) => ({
-	id: '1',
-	name: 'Commercial HVAC System - Building A',
-	description: 'BOM-2024-001',
-	sequence: '001',
-	suffix: 'A',
-	number: 'HVAC-001',
-	company: 'ABC Mechanical Inc.',
-	projectPhoto: 'https://via.placeholder.com/150',
-	assignedShop: 'Shop 1 - North',
+	 id: '5',
+    partNumber: 'VENT-005',
+    name: 'Industrial Ventilation Ductwork',
+    category: 'Ductwork',
+    quantity: 12,
+    length: 15,
+    totalWeight: 420.0,
+    status: 'shipped',
+    weight: 35.0,
+    size: '18 inch x 12 inch',
 	...overrides,
 }) as any;
 

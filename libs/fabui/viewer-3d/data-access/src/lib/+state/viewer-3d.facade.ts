@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BillOfMaterials } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as Viewer3DActions from './viewer-3d.actions';
@@ -7,7 +7,7 @@ import { viewer3dQuery }from './viewer-3d.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class Viewer3DFacade {
-  public readonly billOfMaterials$: Observable<BillOfMaterials[]>;
+  public readonly billOfMaterials$: Observable<BOMItem[]>;
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
 

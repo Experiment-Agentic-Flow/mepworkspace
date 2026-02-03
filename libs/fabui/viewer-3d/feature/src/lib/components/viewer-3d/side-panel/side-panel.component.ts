@@ -1,8 +1,9 @@
 import { Component, Input, Output, EventEmitter, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule } from 'devextreme-angular';
-import { BillOfMaterials } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'fabui-side-panel',
@@ -12,13 +13,14 @@ import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-
     DxDataGridModule,
     ModusWcButton,
     ModusWcProgress,
+    TranslocoModule
   ],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
 })
 export class SidePanelComponent {
   // Inputs
-  @Input() items: BillOfMaterials[] = [];
+  @Input() items: BOMItem[] = [];
   @Input() loading = false;
   @Input() error: string | null = null;
 
@@ -48,5 +50,15 @@ export class SidePanelComponent {
     // Reload is handled by parent component via facade
     // This method is called from the error state retry button
     this.error = null;
+  }
+
+  formatWeight(value: number | undefined): string {
+    if (value === undefined || value === null) return '-';
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
+  }
+
+  formatLength(value: number | undefined): string {
+    if (value === undefined || value === null) return '-';
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ft`;
   }
 }
