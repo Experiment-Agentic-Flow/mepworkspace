@@ -204,9 +204,10 @@ export class AssembliesComponent {
   }
 
   scheduleProcessing() {
-    if (this.schedulesApi.aiSchedules().length === this.schedulesApi.aiSchedulesCreated().length) {
+    if (this.schedulesApi.aiSchedulesPending().length === this.schedulesApi.aiSchedulesCreated().length) {
       this.showInProgressSpinner = false;
       this.closePopUp();
+      this.schedulesApi.createSchedulesComplete();
       if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
         this.toastService.error(
           this.translocoService.translate('assemblies.designationsAutoCreate.createDesignationsFailed')

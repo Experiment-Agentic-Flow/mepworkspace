@@ -31,6 +31,16 @@ describe('SchedulesApiService', () => {
     expect(schedulesFacade.deleteAllSchedules).toHaveBeenCalled();
   });
 
+  describe('loadSchedules', () => {
+    it('should load all schedules', () => {
+      jest.spyOn(schedulesFacade, 'loadSchedules');
+
+      service.loadSchedules("est_id_123", ['Category1', 'Category2']);
+
+      expect(schedulesFacade.loadSchedules).toHaveBeenCalledWith("est_id_123", ['Category1', 'Category2']);
+    });
+  });
+
   it('should create AiDesignations And ContentList', () => {
     jest.spyOn(schedulesFacade, 'createAiDesignationsAndContentList');
 
@@ -38,7 +48,7 @@ describe('SchedulesApiService', () => {
       'estimateId',
       'listCategories',
       [{
-        designations: [{ id: '123' }],
+        designations: <any>[{ id: '123'}],
         contentList: <any>{ id: 'contentListId' },
         drawingId: 'drawingId'
       }]
@@ -69,5 +79,13 @@ describe('SchedulesApiService', () => {
     service.scheduleDrawingSelected({ id: 'drawing1' } as any);
 
     expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith({ id: 'drawing1' } as any);
+  });
+
+  it('should call createSchedulesComplete on the facade', () => {
+    jest.spyOn(schedulesFacade, 'createSchedulesComplete');
+
+    service.createSchedulesComplete();
+
+    expect(schedulesFacade.createSchedulesComplete).toHaveBeenCalledWith();
   });
 });
