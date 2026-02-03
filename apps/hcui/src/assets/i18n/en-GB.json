@@ -1237,7 +1237,8 @@
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
     "estimateWBS": "Work Breakdowns",
-    "costAllocation": "Cost Allocation"
+    "costAllocation": "Cost Allocation",
+    "bidBreakdown": "Bid Breakdowns"
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",
