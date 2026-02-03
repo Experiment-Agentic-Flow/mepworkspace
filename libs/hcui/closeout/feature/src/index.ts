@@ -7,3 +7,4 @@ export * from './lib/services/labor-resolver.service';
 export * from './lib/services/operation-toast.service';
 export * from './lib/services/bid-breakdown-breadcrumb.resolver';
 export * from './lib/containers/bid-breakdown/bid-breakdown.component';
+export * from './lib/components/header-buttons/header-buttons.component';
