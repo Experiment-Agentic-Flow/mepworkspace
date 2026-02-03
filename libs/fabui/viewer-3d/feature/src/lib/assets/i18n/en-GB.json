@@ -1,17 +1,15 @@
 {
-  "title": "3D Viewer - Bill of Materials",
-  "welcomeMessage": "Welcome to the 3D Bill of Materials Viewer",
-  "totalItems": "Total Items",
-  "activeItems": "Active Items",
-  "avgCompletion": "Average Completion",
-  "loading": "Loading bill of materials...",
-  "noItems": "No items available",
-  "column": {
-    "name": "Name",
-    "number": "Number",
-    "company": "Company",
-    "sequence": "Sequence",
-    "startDate": "Start Date",
-    "endDate": "End Date"
-  }
+  "title": "Bill of Materials",
+  "close": "Close",
+  "loading": "Loading BOM data...",
+  "retry": "Retry",
+  "partNumber": "PART #",
+  "name": "NAME",
+  "category": "CATEGORY",
+  "quantity": "QTY",
+  "size": "SIZE",
+  "length": "LENGTH",
+  "unitWeight": "UNIT WT",
+  "totalWeight": "TOTAL WT",
+  "status": "STATUS"
 }

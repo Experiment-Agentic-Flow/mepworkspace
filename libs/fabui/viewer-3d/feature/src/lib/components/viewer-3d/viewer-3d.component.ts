@@ -3,7 +3,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BillOfMaterials } from '@hcworkspace/fabui/viewer3D/models';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SidePanelComponent } from './side-panel/side-panel.component';
 
@@ -35,7 +35,7 @@ export class Viewer3DComponent implements OnInit {
   public readonly viewer3DFacade = inject(Viewer3DFacade);
 
   // Signals for component state
-  billOfMaterials = signal<BillOfMaterials[]>([]);
+  billOfMaterials = signal<BOMItem[]>([]);
   loading = signal(false);
 
   constructor() {

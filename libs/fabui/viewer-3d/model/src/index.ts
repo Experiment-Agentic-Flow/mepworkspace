@@ -1,1 +1,1 @@
-export { BillOfMaterials } from './lib/models/billOfMaterials.model';
+export * from './lib/models/BOMItem.model';

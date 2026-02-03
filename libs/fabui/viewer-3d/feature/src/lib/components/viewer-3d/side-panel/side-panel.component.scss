@@ -1,25 +1,27 @@
+$primary-color: #0063a3;
+
 // Toggle button attached to panel
 .panel-toggle-button {
   position: fixed;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  background: var(--modus-primary-color, #0e416c);
-  border: none;
+  border: 0;
   border-radius: 4px 0 0 4px;
   padding: 12px 10px;
   cursor: pointer;
-  color: #ffffff;
-  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.15);
+  color: #0f0f0f;
+  //box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.15);
   z-index: 1001;
   transition: right 0.3s ease-in-out, background-color 0.2s;
 
   &:hover {
-    background: var(--modus-primary-hover, #0a3250);
+    background: var(--modus-primary-hover, #0063a31a);
   }
 
   &.active {
     right: 600px; // Move left when panel is open
+    background: var(--modus-primary-color, #ffffff);
   }
 
   i {
@@ -98,12 +100,6 @@
   flex-direction: column;
 }
 
-.grid-wrapper {
-  flex: 1;
-  overflow: hidden;
-  padding: 16px;
-}
-
 // Loading state
 .loading-state {
   display: flex;
@@ -139,4 +135,203 @@
     font-size: 14px;
     text-align: center;
   }
+}
+
+// Grid Wrapper
+.grid-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+
+  // DevExtreme DataGrid overrides
+  ::ng-deep {
+    .dx-datagrid {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--modus-wc-color-base-100, #fff) !important;
+      color: var(--modus-wc-color-base-content, #252a2e) !important;
+
+      .dx-datagrid-headers {
+        background: #f5f5f5 !important;
+        border-bottom: 1px solid #e8e8e8 !important;
+
+        .dx-datagrid-table {
+          border-collapse: collapse;
+
+          .dx-row > td {
+            padding: 3px 8px !important;
+            font-weight: 600;
+            font-size: 11px;
+            color: #6a6e79;
+            background-color: #f5f5f5 !important;
+            border-bottom: 1px solid #e8e8e8 !important;
+            border-right: 1px solid #e8e8e8 !important;
+            white-space: nowrap;
+            text-align: center;
+            vertical-align: middle;
+            height: 24px;
+            position: relative;
+
+            &:first-child {
+              text-align: left;
+            }
+
+            &:last-child {
+              border-right: none !important;
+            }
+
+            .dx-datagrid-text-content {
+              background-color: transparent !important;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              font-weight: 600;
+              display: inline-block;
+            }
+
+            .dx-column-indicators {
+              display: inline-flex !important;
+              align-items: center !important;
+              justify-content: center;
+              vertical-align: middle;
+              margin-left: 4px;
+
+              .dx-sort {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              }
+            }
+
+            // Center checkbox column
+            &.dx-command-select {
+              text-align: center;
+              padding: 8px !important;
+            }
+          }
+        }
+      }
+
+      .dx-datagrid-rowsview {
+        background-color: #ffffff !important;
+
+        .dx-datagrid-table {
+          border-collapse: collapse;
+        }
+
+        .dx-row {
+          font-size: 12px;
+          height: 24px;
+          background-color: #ffffff !important;
+          color: #252a2e !important;
+          border-bottom: 1px solid #e8e8e8 !important;
+
+          &.dx-row-alt {
+            background-color: #fafafa !important;
+          }
+
+          td {
+            padding: 3px 8px !important;
+            vertical-align: middle;
+            height: 24px !important;
+            line-height: 1.1;
+            background-color: inherit !important;
+            color: inherit !important;
+            border-right: 1px solid #e8e8e8 !important;
+            font-size: 12px;
+
+            &:last-child {
+              border-right: none !important;
+            }
+
+            // Ensure all child elements inherit the colors
+            * {
+              background-color: transparent !important;
+              color: inherit !important;
+            }
+
+            // Template wrappers and cell content
+            .dx-template-wrapper,
+            div,
+            span {
+              background-color: transparent !important;
+              color: inherit !important;
+            }
+          }
+
+          &:hover td {
+            background-color: #f5f5f5 !important;
+          }
+        }
+
+        .dx-data-row {
+          cursor: pointer;
+
+          td {
+            background-color: inherit !important;
+            color: #252a2e !important;
+
+            &.dx-cell-modified {
+              background-color: inherit !important;
+            }
+          }
+        }
+
+        // Freespace row (empty space at bottom)
+        .dx-freespace-row {
+          background-color: #ffffff !important;
+
+          td {
+            background-color: #ffffff !important;
+            border-bottom: none !important;
+            border-right: 1px solid #e8e8e8 !important;
+
+            &:last-child {
+              border-right: none !important;
+            }
+          }
+        }
+      }
+
+      // Summary footer - compact
+      .dx-datagrid-total-footer {
+        background-color: #f5f5f5 !important;
+        border-top: 1px solid #e8e8e8 !important;
+
+        .dx-datagrid-table {
+          border-collapse: collapse;
+          width: 100%;
+
+          .dx-row {
+            height: 40px;
+
+            td {
+              padding: 10px 12px !important;
+              height: 40px !important;
+              background-color: #f5f5f5 !important;
+              color: #252a2e !important;
+              border-right: 1px solid #e8e8e8 !important;
+              font-size: 13px;
+              font-weight: 600;
+              text-align: right;
+              vertical-align: middle;
+
+              &:first-child {
+                text-align: left;
+              }
+
+              &:last-child {
+                border-right: none !important;
+              }
+            }
+          }
+        }
+      }
+
+      .dx-datagrid-summary-item {
+        font-weight: 600;
+        color: #252a2e !important;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+  }
+}
 }
