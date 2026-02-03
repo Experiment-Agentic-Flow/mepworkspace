@@ -2,8 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
-import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
-import { FilterParam } from '@hcworkspace/vendorweb3d/search/model';
+import { PaginatedProduct, TreeNode, FilterParam } from '@hcworkspace/vendorweb3d/search/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Injectable({
