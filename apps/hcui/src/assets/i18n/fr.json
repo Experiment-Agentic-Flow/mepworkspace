@@ -1237,7 +1237,8 @@
     "allEstimates": "Toutes les offres",
     "companyWBS": "Subdivision",
     "estimateWBS": "Subdivisions",
-    "costAllocation": "Allocation des coûts"
+    "costAllocation": "Allocation des coûts",
+    "bidBreakdown": "Répartition des offres"
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",
