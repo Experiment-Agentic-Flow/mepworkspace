@@ -110,6 +110,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
   // Track if we're applying external state (to avoid circular updates)
   private isApplyingExternalState = false;
   
+  // Track if we're applying external selection (to avoid emitting back to parent)
+  private isApplyingExternalSelection = false;
+  
   // Grid configuration
   pageSize = 50;
   allowedPageSizes = [25, 50, 100, 250, 500];
@@ -423,6 +426,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
       return;
     }
     
+    // Set guard to prevent emitting selection events back to parent
+    this.isApplyingExternalSelection = true;
+    
     // Clear current selection
     grid.clearSelection();
     
@@ -434,6 +440,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
     // Update local selectedItems signal to match
     this.selectedItems.set(items);
     this.selectionUpdateTrigger.update(v => v + 1);
+    
+    // Reset guard after DevExtreme events settle
+    setTimeout(() => {
+      this.isApplyingExternalSelection = false;
+    }, 50);
   }
   
   /**
@@ -650,6 +661,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
   
   onSelectionChanged(e: any): void {
     if (!this.dataGrid?.instance) return;
+    
+    // Skip if this was triggered by external selection (prevent loop)
+    if (this.isApplyingExternalSelection) {
+      return;
+    }
     
     const grid = this.dataGrid.instance;
     const selectedRowKeys = e.selectedRowKeys || [];
