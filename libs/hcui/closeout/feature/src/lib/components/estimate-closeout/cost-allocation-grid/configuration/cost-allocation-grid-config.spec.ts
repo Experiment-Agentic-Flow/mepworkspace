@@ -120,5 +120,16 @@ describe('CostAllocationGridConfig', () => {
 
       expect(options.dataSource).toBe(mockData);
     });
+
+    it('should configure summary with totalItems', () => {
+      const options = service.getGridOptions(mockDataSource);
+
+      expect(options.summary).toBeDefined();
+      expect(options.summary.totalItems).toBeDefined();
+      expect(options.summary.totalItems).toContainEqual({
+        column: 'id',
+        summaryType: 'count',
+      });
+    });
   });
 });
