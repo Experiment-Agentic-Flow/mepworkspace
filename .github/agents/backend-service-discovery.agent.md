@@ -1,7 +1,7 @@
 ---
 name: Backend Service Discovery
 description: Discover and document backend service APIs, Swagger specs, DTOs, and authentication requirements
-tools: ['execute/runInTerminal', 'read/readFile', 'search/codebase', 'search/fileSearch', 'search/textSearch']
+tools: ['execute', 'read', 'search', 'web', 'agent']
 infer: true
 ---
 

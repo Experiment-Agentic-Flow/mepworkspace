@@ -3,10 +3,10 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricPenAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ColorUtilities } from '../../utils/color-utilities';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
-import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -20,7 +20,6 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class PenToolHandler extends CanvasToolHandler {
-  private readonly annotationObjectStyler = inject(AnnotationObjectStyler);
   private readonly annotationSaveProcessor = inject(AnnotationSaveProcessor);
   private readonly annotationStylesApi = inject(AnnotationStylesApi);
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
@@ -53,7 +52,7 @@ export class PenToolHandler extends CanvasToolHandler {
       const style = this.annotationStylesApi.activeStyle();
 
       const toolStroke = style.lineColor;
-      const color = this.annotationObjectStyler.convertHexToRGBA(toolStroke, StyleConstants.STYLE_OPTIONS.penOpacity);
+      const color = ColorUtilities.convertHexToRGBA(toolStroke, StyleConstants.STYLE_OPTIONS.penOpacity);
 
       this.canvas.freeDrawingBrush.color = color;
       this.canvas.freeDrawingBrush.width = style.strokeWidth;

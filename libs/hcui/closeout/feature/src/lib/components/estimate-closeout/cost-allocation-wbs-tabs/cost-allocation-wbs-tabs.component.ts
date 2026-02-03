@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild, signal, inject, effect, CUSTOM_ELEMENTS_SCHEMA, DestroyRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, signal, inject, effect, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -49,6 +49,7 @@ interface TabChangeEvent extends CustomEvent {
 })
 export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
+  selectedCostsCount = input<number>(0);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
@@ -77,6 +78,19 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       if (activeId) {
         this.localStorageService.set(this.ACTIVE_TAB_STORAGE_KEY, activeId);
       }
+    });
+
+    effect(() => {
+      const shouldShowAmountColumn = this.selectedCostsCount() === 1;
+
+      setTimeout(() => {
+        if (this.mepGrid?.dxGrid?.instance) {
+          const instance = this.mepGrid.dxGrid.instance;
+          if (typeof instance.columnOption === 'function') {
+            instance.columnOption('amount', 'visible', shouldShowAmountColumn);
+          }
+        }
+      }, 0);
     });
   }
 

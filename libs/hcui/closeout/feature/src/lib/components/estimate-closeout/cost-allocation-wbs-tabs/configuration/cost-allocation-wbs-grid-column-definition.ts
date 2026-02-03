@@ -1,4 +1,4 @@
-import { Injectable, inject, DestroyRef } from '@angular/core';
+import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -78,7 +78,8 @@ export class CostAllocationWbsGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       allowFiltering: false,
-      allowSorting: false
+      allowSorting: false,
+      visible: false
     });
   }
 
