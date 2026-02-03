@@ -334,7 +334,7 @@ describe('MepGridCellComponent', () => {
         cellType: 'text',
         column: { dataField: 'textField' },
       });
-      fixture.componentRef.setInput('formattedValue', false);
+      fixture.componentRef.setInput('showTooltip', false);
       fixture.detectChanges();
 
       const cellElement = getCellContent('textField');

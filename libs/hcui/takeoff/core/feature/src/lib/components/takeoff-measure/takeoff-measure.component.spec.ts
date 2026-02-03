@@ -173,7 +173,7 @@ describe('TakeoffMeasureComponent', () => {
           const measureTypeSelect = fixture.debugElement
             .query(By.css(`[data-test-select='measureType']`))
             .injector.get(NgSelectComponent);
-          expect(measureTypeSelect.readonly()).toBe(testCase.updatedReadOnlyState);
+          expect(measureTypeSelect.readonly).toBe(testCase.updatedReadOnlyState);
         });
       });
 
@@ -189,7 +189,7 @@ describe('TakeoffMeasureComponent', () => {
         const measureTypeSelect = fixture.debugElement
           .query(By.css(`[data-test-select='measureType']`))
           .injector.get(NgSelectComponent);
-        expect(measureTypeSelect.readonly()).toBe(true);
+        expect(measureTypeSelect.readonly).toBe(true);
       });
 
       it('should set the measure type control to writable if the isMeasureTypeReadOnly input is false and isTakeoffMeasureReadOnly$ is false', () => {
@@ -204,7 +204,7 @@ describe('TakeoffMeasureComponent', () => {
         const measureTypeSelect = fixture.debugElement
           .query(By.css(`[data-test-select='measureType']`))
           .injector.get(NgSelectComponent);
-        expect(measureTypeSelect.readonly()).toBe(false);
+        expect(measureTypeSelect.readonly).toBe(false);
       });
     });
 
