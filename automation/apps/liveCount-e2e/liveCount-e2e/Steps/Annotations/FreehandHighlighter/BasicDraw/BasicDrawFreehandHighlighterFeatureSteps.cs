@@ -101,11 +101,10 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "35", "40%");
     }
 
@@ -160,10 +159,9 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
     }
 
@@ -224,9 +222,8 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       PointCoords[] deselectFreehandHighlighterCoords = { new(500, 500) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
       Assert.Equal(_defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());

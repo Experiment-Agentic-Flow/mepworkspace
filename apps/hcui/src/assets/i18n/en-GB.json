@@ -420,7 +420,7 @@
       "backToLabor": "Back To Labour"
     },
     "subcontractorsTab": {
-      "addSubcontractorGroup": "Add Sub-contractor Group",
+      "addSubcontractorGroup": "Add Sub-contractors Group",
       "addGroup": "Add Group",
       "addQuote": "Add Quote",
       "lumpSum": "Lump Sum",
@@ -452,7 +452,7 @@
       "overheadMessage": "Overhead must be a number between 0.001 and 99.999"
     },
     "rentalEquipmentTab": {
-      "addRentalEquipment": "Add Prelims",
+      "addRentalEquipment": "Add Prelim",
       "descriptionPlaceholder": "Enter a description",
       "descriptionRequired": "Description is a required value",
       "quantityMessage": "Quantity is a required value",
