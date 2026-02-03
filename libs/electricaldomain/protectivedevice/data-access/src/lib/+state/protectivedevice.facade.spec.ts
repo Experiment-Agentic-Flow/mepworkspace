@@ -18,6 +18,10 @@ import {
   ProtectivedeviceState, protectivedeviceReducer
 } from './protectivedevice.reducer';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
 interface TestSchema {
   protectivedevice: ProtectivedeviceState;
 }

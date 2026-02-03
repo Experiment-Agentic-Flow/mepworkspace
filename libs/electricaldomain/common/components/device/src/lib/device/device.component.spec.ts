@@ -8,10 +8,6 @@ import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../da
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DeviceComponent } from './device.component';
 
-jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
-}));
-
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;

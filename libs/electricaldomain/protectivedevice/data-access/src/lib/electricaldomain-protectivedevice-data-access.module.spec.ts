@@ -2,6 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { ElectricaldomainProtectivedeviceDataAccessModule } from './electricaldomain-protectivedevice-data-access.module';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('ElectricaldomainProtectivedeviceDataAccessModule', () => {
   beforeEach(async () => {
   let aptrinsicService = {

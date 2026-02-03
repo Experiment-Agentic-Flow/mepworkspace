@@ -3,10 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SpecificPhaseComponent } from './specific-phase.component';
 
-jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
-}));
-
 describe('SpecificPhaseComponent', () => {
   let component: SpecificPhaseComponent;
   let fixture: ComponentFixture<SpecificPhaseComponent>;

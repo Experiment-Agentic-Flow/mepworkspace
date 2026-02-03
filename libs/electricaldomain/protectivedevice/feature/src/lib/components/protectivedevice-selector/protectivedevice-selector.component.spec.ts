@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { AptrinsicService } from '../../../../../../../shared/platform/gainsight/util/src';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
 import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
@@ -20,11 +20,8 @@ const mockLocaleService = {
   registerAllLocales: () => {}
 };
 
-jest.mock('../../../../../../../shared/platform/gainsight/util/src', () => ({
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))
-}));
-jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
 }));
 
 describe('ProtectivedeviceSelectorComponent', () => {
