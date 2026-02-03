@@ -25,9 +25,9 @@ describe('MepGridCellComponent', () => {
     extensions?: MEPExtensionMethods;
   }): void {
     fixture.componentRef.setInput('cellText', config.cellText ?? '');
-    fixture.componentRef.setInput('rowData', config.rowData ?? {});
+    fixture.componentRef.setInput('rowData', config.rowData);
     fixture.componentRef.setInput('rowIndex', config.rowIndex ?? 0);
-    fixture.componentRef.setInput('column', config.column ?? { dataField: 'testField' });
+    fixture.componentRef.setInput('column', config.column);
     fixture.componentRef.setInput('cellType', config.cellType ?? 'text');
     fixture.componentRef.setInput('minFractionDigits', config.minFractionDigits ?? 1);
     fixture.componentRef.setInput('maxFractionDigits', config.maxFractionDigits ?? 1);
@@ -184,6 +184,17 @@ describe('MepGridCellComponent', () => {
       const cellElement = getCellContent('testField');
       expect(hasCssClass(cellElement, 'cell-value-manually-changed')).toBe(false);
     });
+
+    it("should NOT apply 'cell-value-manually-changed' CSS class when data is undefined", () => {
+      createComponent({
+        cellText: 'Value',
+        rowData: null,
+        column: { dataField: 'testField' },
+      });
+
+      const cellElement = getCellContent('testField');
+      expect(hasCssClass(cellElement, 'cell-value-manually-changed')).toBe(false);
+     });
   });
 
   describe('Cell Notifications', () => {

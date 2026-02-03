@@ -42,7 +42,7 @@ export class MepGridCellComponent {
   isCellManuallyChanged = computed(() => {
     const data = this.rowData();
     const col = this.column();
-    return data && col ? !!data[col.dataField + 'ManuallyChanged'] : false;
+    return (data && col) ? !!data[col.dataField + 'ManuallyChanged'] : false;
   });
 
   cellNotificationOption = computed(() => {
