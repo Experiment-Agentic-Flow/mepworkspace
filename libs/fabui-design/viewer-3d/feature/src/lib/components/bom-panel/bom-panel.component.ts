@@ -70,6 +70,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Debug toolbar (enabled in dev for testing viewer selection)
   viewerSelectedElementIds = signal<string[]>([]);
   
+  // Guard to prevent infinite selection sync loops between BOM and viewer
+  private isUpdatingFromBom = false;
+  
   // Detached window reference
   private detachedWindow: Window | null = null;
   private messageHandlerBound = this.handleMessage.bind(this);
@@ -85,6 +88,11 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         
         // Sync to BomStateService for cross-window communication
         this.bomStateService.updateViewerSelection(elementIds);
+        
+        // Skip BOM selection update if this was triggered by BOM selection (prevent loop)
+        if (this.isUpdatingFromBom) {
+          return;
+        }
         
         if (this.autoSelectEnabled()) {
           this.onViewerSelectionChanged(elementIds);
@@ -285,6 +293,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     const itemIds = items.map(item => item.id);
     this.bomStateService.updateSelection(itemIds);
     
+    // Set guard to prevent infinite loop when viewer selection triggers back
+    this.isUpdatingFromBom = true;
+    
     // Sync selection to 3D viewer
     if (items.length > 0) {
       this.selectInViewer(items);
@@ -292,6 +303,11 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       // Clear viewer selection when BOM selection is cleared
       this.assemblyFacade.setSelectedElements([]);
     }
+    
+    // Reset guard after a short delay to allow viewer events to settle
+    setTimeout(() => {
+      this.isUpdatingFromBom = false;
+    }, 100);
   }
   
   /**
@@ -734,6 +750,11 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Handle selection changes from the viewer
   private onViewerSelectionChanged(elementIds: string[]): void {
+    // Skip if this was triggered by BOM selection (prevent infinite loop)
+    if (this.isUpdatingFromBom) {
+      return;
+    }
+    
     if (elementIds.length === 0) {
       // Clear BOM selection when viewer selection is cleared
       this.selectedItems.set([]);
