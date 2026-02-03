@@ -48,9 +48,7 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
-import {
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
@@ -241,7 +239,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
-    SharedMepChatBotFeatureModule
+    SharedMepChatBotFeatureModule,
   ],
   providers: [
     {
@@ -280,6 +278,9 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
           } catch (e) {
             console.error(e);
           }
+        },
+        track: (eventName: string, properties: Record<string, any>) => {
+          LogRocket.track(eventName, properties);
         },
       }),
     },
@@ -353,8 +354,8 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
         ),
         feature_ai_takeoff_schedules: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
-      ),
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
+        ),
       };
     }),
     provideUserCompanySettingsConfig(() => {
