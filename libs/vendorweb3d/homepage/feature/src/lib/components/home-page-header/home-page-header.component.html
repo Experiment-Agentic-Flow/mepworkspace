@@ -12,6 +12,7 @@
               ? '/assets/images/icons/downloadable-list-icon.svg'
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "
+          alt="Download list"
         />
         @if (downloadListLength && (hasBasicAccess || hasExtendedAccess)) {
           <span class="badge">{{ downloadListLength }}</span>
@@ -36,7 +37,7 @@
         </div>
       } @else {
         <div class="sign-in" (click)="login()">
-          <img src="/assets/images/icons/sign-in-icon.svg" />
+          <img src="/assets/images/icons/sign-in-icon.svg" alt="Sign in" />
           Sign in
         </div>
       }
@@ -45,7 +46,7 @@
 
   <div class="row">
     <div class="buildable-logo">
-      <img src="/assets/images/logos/buildable-logo.svg" />
+      <img src="/assets/images/logos/buildable-logo.svg" alt="Buildable logo" />
     </div>
   </div>
 
