@@ -56,7 +56,7 @@ describe('Selector', () => {
     });
   });
 
-  describe('getObjectsByMeasurementId()', () => {
+  describe('getObjectsByGroupOrMultiPageId()', () => {
     beforeEach(() => {
       ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     });
@@ -66,7 +66,7 @@ describe('Selector', () => {
         .fn()
         .mockReturnValue([{ multiPageId: 'multiPageId:1' }, { multiPageId: 'multiPageId:2' }] as FabricAnnotation[]);
 
-      const result = Selector.getObjectsByMeasurementId('multiPageId:1');
+      const result = Selector.getObjectsByGroupOrMultiPageId('multiPageId:1');
       expect(result).toEqual([{ multiPageId: 'multiPageId:1' }] as FabricAnnotation[]);
     });
 
@@ -75,7 +75,7 @@ describe('Selector', () => {
         .fn()
         .mockReturnValue([{ groupId: 'groupId:1' }, { groupId: 'groupId:2' }] as FabricAnnotation[]);
 
-      const result = Selector.getObjectsByMeasurementId('groupId:1');
+      const result = Selector.getObjectsByGroupOrMultiPageId('groupId:1');
       expect(result).toEqual([{ groupId: 'groupId:1' }] as FabricAnnotation[]);
     });
 
@@ -84,7 +84,7 @@ describe('Selector', () => {
         .fn()
         .mockReturnValue([{ multiPageId: 'multiPageId:1' }, { multiPageId: 'multiPageId:2' }] as any[]);
 
-      const result = Selector.getObjectsByMeasurementId('multiPageId:3');
+      const result = Selector.getObjectsByGroupOrMultiPageId('multiPageId:3');
       expect(result).toEqual([]);
     });
   });

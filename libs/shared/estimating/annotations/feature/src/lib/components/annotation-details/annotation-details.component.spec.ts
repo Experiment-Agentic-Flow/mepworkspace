@@ -89,8 +89,8 @@ describe('AnnotationDetailsComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setShowAddEndpointPopup: jest.fn().mockName('setShowAddEndpointPopup').mockImplementation(),
-      highlightMeasurementOnHover: jest.fn().mockName('highlightMeasurementOnHover').mockImplementation(),
-      clearMeasurementHighlight: jest.fn().mockName('clearMeasurementHighlight').mockImplementation(),
+      highlightAnnotationGroupOnHover: jest.fn().mockName('highlightAnnotationGroupOnHover').mockImplementation(),
+      clearAnnotationGroupHighlight: jest.fn().mockName('clearAnnotationGroupHighlight').mockImplementation(),
       selectAnnotationsByMeasurementIdsOnDrawing: jest
         .fn()
         .mockName('selectAnnotationsByMeasurementIdsOnDrawing')
@@ -134,7 +134,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: PathwayIntersectionHelper, useValue: pathwayIntersectionHelper },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -1430,51 +1430,51 @@ describe('AnnotationDetailsComponent', () => {
   });
 
   describe('onMeasurementHover', () => {
-    it('should call sharedGraphicalTakeoffApi.highlightMeasurementOnHover', () => {
+    it('should call sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover', () => {
       createComponent();
 
       const measurementId = 'measurement-123';
-      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightAnnotationGroupOnHover');
 
       component.onMeasurementHover(measurementId);
 
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenCalledWith(measurementId);
     });
 
     it('should call API method when called multiple times', () => {
       createComponent();
 
-      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightMeasurementOnHover');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'highlightAnnotationGroupOnHover');
 
       component.onMeasurementHover('measurement-1');
       component.onMeasurementHover('measurement-2');
 
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenCalledTimes(2);
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
-      expect(sharedGraphicalTakeoffApi.highlightMeasurementOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenNthCalledWith(1, 'measurement-1');
+      expect(sharedGraphicalTakeoffApi.highlightAnnotationGroupOnHover).toHaveBeenNthCalledWith(2, 'measurement-2');
     });
   });
 
   describe('onMeasurementLeave', () => {
-    it('should call sharedGraphicalTakeoffApi.clearMeasurementHighlight', () => {
+    it('should call sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight', () => {
       createComponent();
 
-      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearAnnotationGroupHighlight');
 
       component.onMeasurementLeave();
 
-      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledWith();
+      expect(sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight).toHaveBeenCalledWith();
     });
 
     it('should handle multiple leave calls', () => {
       createComponent();
 
-      jest.spyOn(sharedGraphicalTakeoffApi, 'clearMeasurementHighlight');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'clearAnnotationGroupHighlight');
 
       component.onMeasurementLeave();
       component.onMeasurementLeave();
 
-      expect(sharedGraphicalTakeoffApi.clearMeasurementHighlight).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffApi.clearAnnotationGroupHighlight).toHaveBeenCalledTimes(2);
     });
   });
 

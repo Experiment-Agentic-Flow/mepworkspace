@@ -97,7 +97,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
       text?: string;
       itemId?: string;
     }>(),
-    'Highlight Measurement On Hover': props<{ measurementId: string }>(),
-    'Clear Measurement Highlight': emptyProps(),
+    'Highlight Annotation Group On Hover': props<{ id: string }>(),
+    'Clear Annotation Group Highlight': emptyProps(),
   },
 });

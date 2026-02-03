@@ -687,57 +687,57 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
-  describe('highlightMeasurementOnHover$', () => {
-    it('should highlight measurement on canvas when objects are found', () => {
-      const measurementId = 'test-measurement-id';
-      const mockObjects = [{ id: measurementId, selectable: true }];
+  describe('highlightAnnotationGroupOnHover$', () => {
+    it('should highlight annotation group on canvas when objects are found', () => {
+      const id = 'test-id';
+      const mockObjects = [{ id, selectable: true }];
 
       const selectorGetObjectsByMeasurementIdSpy = jest
-        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .spyOn(Selector, 'getObjectsByGroupOrMultiPageId')
         .mockImplementation((id) => {
           return mockObjects as any;
         });
 
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }),
+        a: SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover({ id }),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.highlightMeasurementOnHover$).toSatisfyOnFlush(() => {
-        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(measurementId);
-        expect(annotationOutlineManager.create).toHaveBeenCalledWith([mockObjects]);
+      expect(effects.highlightAnnotationGroupOnHover$).toSatisfyOnFlush(() => {
+        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(id);
+        expect(annotationOutlineManager.create).toHaveBeenCalledWith([mockObjects], true);
       });
     });
 
-    it('should not highlight measurement when no objects are found', () => {
-      const measurementId = 'test-measurement-id';
+    it('should not highlight annotation group when no objects are found', () => {
+      const id = 'test-id';
 
       const selectorGetObjectsByMeasurementIdSpy = jest
-        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .spyOn(Selector, 'getObjectsByGroupOrMultiPageId')
         .mockImplementation(() => {
           return [];
         });
 
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }),
+        a: SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover({ id }),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.highlightMeasurementOnHover$).toSatisfyOnFlush(() => {
-        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(measurementId);
+      expect(effects.highlightAnnotationGroupOnHover$).toSatisfyOnFlush(() => {
+        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(id);
         expect(annotationOutlineManager.create).not.toHaveBeenCalled();
       });
     });
   });
 
-  describe('clearMeasurementHighlight$', () => {
-    it('should clear measurement highlight', () => {
+  describe('clearAnnotationGroupHighlight$', () => {
+    it('should clear annotation group highlight', () => {
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.clearMeasurementHighlight(),
+        a: SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.clearMeasurementHighlight$).toSatisfyOnFlush(() => {
+      expect(effects.clearAnnotationGroupHighlight$).toSatisfyOnFlush(() => {
         expect(annotationOutlineManager.clear).toHaveBeenCalled();
       });
     });
