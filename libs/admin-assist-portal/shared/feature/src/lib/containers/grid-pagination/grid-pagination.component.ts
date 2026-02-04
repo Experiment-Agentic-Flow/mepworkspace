@@ -12,8 +12,7 @@ export class GridPaginationComponent {
   @Input() currentPage: number;
   @Input() currentPageSize: number;
 
-  @Output() pageChangeEvent = new EventEmitter();
-  @Output() pageSizeChangeEvent = new EventEmitter();
+  @Output() paginationChangeEvent = new EventEmitter();
 
   allowedPageSizes: any[] = [
     { label: '25', value: '25' },
@@ -26,21 +25,37 @@ export class GridPaginationComponent {
 
   onPageChange(event: any) {
     this.currentPage = event.detail.newPage;
-    this.pageChangeEvent.emit(this.currentPage);
+
+    this.paginationChangeEvent.emit({
+      currentPage: this.currentPage,
+      currentPageSize: this.currentPageSize
+    });
   }
 
   onInputChange(event: any) {
     this.currentPageSize = Number(event.target.value);
-    this.pageSizeChangeEvent.emit(this.currentPageSize);
+
+    if(this.currentPageSize >= this.totalItems) {
+      this.currentPage = 1;
+    }
+
+    this.paginationChangeEvent.emit({
+      currentPage: this.currentPage,
+      currentPageSize: this.currentPageSize
+    });
   }
 
   updatePaginationInfo() {
-    let startItem = (this.currentPage - 1) * this.currentPageSize + 1;
-    let endItem = Math.min(
-      this.currentPage * this.currentPageSize,
-      this.totalItems
-    );
+    if(this.totalItems !== 0 && this.totalPages !== 0) {
+      let startItem = (this.currentPage - 1) * this.currentPageSize + 1;
+      let endItem = Math.min(
+        this.currentPage * this.currentPageSize,
+        this.totalItems
+      );
 
-    return `${startItem}-${endItem}/ ${this.totalItems}`;
+      return `${startItem}-${endItem}/ ${this.totalItems}`;
+    } else {
+      return `0/ 0`;
+    }
   }
 }

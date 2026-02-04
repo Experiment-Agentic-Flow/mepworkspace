@@ -1,6 +1,5 @@
 /* DEV EXTREME OVERRIDES*/
 
-@import 'trimbleThemes/libraries/devextreme-overrides/dxi-form-overrides.scss';
 @import 'trimbleThemes/libraries/devextreme-overrides/dxi-button-overrides.scss';
 @import 'trimbleThemes/libraries/devextreme-overrides/dxi-popup-overrides.scss';
 @import 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
@@ -39,6 +38,11 @@
   color: #6A6E79;
 }
 
+.dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused).dx-row-lines>td {
+  border-top: hidden !important;
+  border-bottom: hidden !important;
+}
+
 .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers,
 .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
   border: none !important;
@@ -51,4 +55,20 @@
 .dx-datagrid-headers .dx-datagrid-content {
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
+}
+
+.dx-overlay-content[role='tooltip'] {
+  color: white;
+  background-color: black;
+  border: 0;
+}
+
+.dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
+  background-color: black;
+  border: 0;
+}
+
+.dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  font-size: 14px;
+  padding: 6px 8px 6px 8px !important;
 }

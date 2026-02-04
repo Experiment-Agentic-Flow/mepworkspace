@@ -37,7 +37,7 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.companySearchRequest$.pipe(take(1), filter(request => !!request)).subscribe((request) => {
+    this.stateService.companySearchRequest$.pipe(filter(request => !!request)).subscribe((request) => {
       this.currentPage = request.pagination.pageNumber;
       this.currentPageSize = request.pagination.pageSize;
     });
@@ -92,24 +92,11 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onPageChange(pageNumber: number) {
+  onPaginationChangeEvent(event: { currentPage: number; currentPageSize: number }) { 
     this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
       const request: SearchDistributorBranches = {
         ...cachedRequest,
-        pagination: { ...cachedRequest.pagination, pageNumber: pageNumber }
-      };
-
-      this.isLoading = true;
-      this.stateService.searchDistributorBranches(request);
-      this.setupDataSource();
-    });
-  }
-
-  onPageSizeChange(pageSize: number) {
-    this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
-      const request: SearchDistributorBranches = {
-        ...cachedRequest,
-        pagination: { ...cachedRequest.pagination, pageSize: pageSize }
+        pagination: { pageNumber: event.currentPage, pageSize: event.currentPageSize }
       };
 
       this.isLoading = true;

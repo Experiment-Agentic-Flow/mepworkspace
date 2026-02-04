@@ -20,7 +20,6 @@ export class BranchSearchGridConfig {
       columns: this.getGridColumns(),
       paging: { enabled: false },
       pager: { visible: false },
-      noDataText: this.translocoService.translate(`${this.translationBaseSelector}.noDataText`),
       stateStoring: {
         enabled: true,
         type: 'custom',
