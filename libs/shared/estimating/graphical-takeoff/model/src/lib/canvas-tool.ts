@@ -74,6 +74,8 @@ export type PathwayAnnotationTool = {
    * Value is `undefined` or not set when creating a new group (not adding to a run).
    */
   addToGroupId?: string;
+
+  additionStartId?: string;
 };
 export type AvoidanceAreaAnnotationTool = { name: AnnotationGroupType.avoidanceArea };
 

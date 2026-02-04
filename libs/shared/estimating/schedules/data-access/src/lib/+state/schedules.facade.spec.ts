@@ -204,13 +204,22 @@ describe('SchedulesFacade', () => {
     expect(subject.loadedSchedules()).toEqual(expectedValue);
   });
 
-  it('schedulesLoaded should return if the schedules are loaded', () => {    
+  it('schedulesLoaded should return true if the schedules are loaded', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(schedulesQuery.getSchedulesLoaded, true);
 
     const subject = TestBed.inject(SchedulesFacade);
 
     expect(subject.schedulesLoaded()).toEqual(true);
+  });
+
+  it('loadingInProgress should return true if schedules loading in Progress', () => {    
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getLoadingInProgress, true);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    expect(subject.loadingInProgress()).toEqual(true);
   });
 
   it('aiSchedulesCreated should return a list of schedules created', () => {
@@ -301,12 +310,11 @@ describe('SchedulesFacade', () => {
   });
 
   describe('loadSchedules', () => {
-    it('should dispatch ContentListManagementCommands.loadLists action', () => {
+    it('should dispatch a loadSchedules action', () => {
       const subject = TestBed.inject(SchedulesFacade);
       subject.loadSchedules("est_1234", ["Category1", "Category2"]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(ContentListManagementCommands.loadLists({categories: ["Category1", "Category2"], entityId:"est_1234" }));
-    });
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: ["Category1", "Category2"], estimateId:"est_1234" }));
   });
 
   describe('updateScheduleCategory', () => {
