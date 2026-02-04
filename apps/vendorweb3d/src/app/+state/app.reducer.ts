@@ -15,8 +15,7 @@ import { MANUFACTURERS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/manufacturer
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { REQUEST_LICENSE_FEATURE_KEY } from '@hcworkspace/vendorweb3d/request-license/data-access';
-import { GUEST_TERMS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DOWNLOAD_FILES_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { GUEST_TERMS_FEATURE_KEY, DOWNLOAD_FILES_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

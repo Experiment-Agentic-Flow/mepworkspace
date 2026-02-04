@@ -14,6 +14,7 @@ describe('Assemblies Reducer', () => {
       aiSchedulesInProgress: [],
       currentSchedule: null,
       aiSchedulesPending: [],
+      loadingInProgress: false,
     };
   });
 
@@ -21,6 +22,7 @@ describe('Assemblies Reducer', () => {
     it('should set the loadedSchedules to an empty array and schedules loaded to false', () => {
       initialState.loadedSchedules = [<any>{ id: '1', name: 'Schedule 1' }];
       initialState.schedulesLoaded = true;
+      initialState.loadingInProgress = true;
 
       const newState = reducer(initialState, SchedulesActions.loadSchedulesFailed);
 
@@ -28,6 +30,7 @@ describe('Assemblies Reducer', () => {
         ...initialState,
         loadedSchedules: [],
         schedulesLoaded: false,
+        loadingInProgress: false,
       });
     });
   });
@@ -129,7 +132,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('getAiDesignationsNoResultsFound', () => {
-    it(`should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel
+    it(`should remove the returned schedule from the schedules list, set current schedule to null and hide the preview panel
       and remove the drawingId from the list of drawings in progress`, () => {
       initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -148,9 +151,8 @@ describe('Assemblies Reducer', () => {
       });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedulesPending.length).toBe(3);
+       expect(result.aiSchedulesPending.length).toBe(2);
       expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedulesPending[2]).toEqual({ id: '2', name: '', drawingId: 'drawing-456' });
       expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
@@ -159,7 +161,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('getAiDesignationsFailed', () => {
-    it(`should add the returned schedule to the schedules list, set current schedule to null and hide the preview panel
+    it(`should remove the returned schedule from the schedules list, set current schedule to null and hide the preview panel
        and remove the drawingId from the list of drawings in progress`, () => {
        initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -178,9 +180,8 @@ describe('Assemblies Reducer', () => {
       });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedulesPending.length).toBe(3);
+       expect(result.aiSchedulesPending.length).toBe(2);
       expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedulesPending[2]).toEqual({ id: '', name: '', drawingId: 'drawing-456' });
       expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
@@ -646,6 +647,7 @@ describe('Assemblies Reducer', () => {
         loadedSchedules: [],
         aiSchedulesCreated: [],
         schedulesLoaded: false,
+        loadingInProgress: false,
       });
     });
   });
@@ -674,6 +676,7 @@ describe('Assemblies Reducer', () => {
     it('should update state with the returned schedules', () => {
       initialState.loadedSchedules = <any>[ ];
       initialState.schedulesLoaded = false;
+      initialState.loadingInProgress = true;
 
       const newState = reducer(initialState, SchedulesActions.loadSchedulesSuccess({ schedules: <any>[
         { id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
@@ -687,6 +690,24 @@ describe('Assemblies Reducer', () => {
           { id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
         ],
         schedulesLoaded: true,
+        loadingInProgress: false,
+      });
+    });
+  });
+
+   describe('loadSchedules', () => {
+    it('should set loading to in progress', () => {
+      initialState.loadedSchedules = <any>[{id: "123"} ];
+      initialState.schedulesLoaded = true;
+      initialState.loadingInProgress = false;
+
+      const newState = reducer(initialState, SchedulesActions.loadSchedules({ listCategories: [], estimateId: 'estimate-123' }));
+
+      expect(newState).toEqual({
+        ...initialState,
+        loadedSchedules: [],
+        schedulesLoaded: false,
+        loadingInProgress: true,
       });
     });
   });

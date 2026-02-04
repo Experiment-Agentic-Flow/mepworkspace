@@ -255,10 +255,20 @@ export class SchedulesEffects {
       })
     )
   );
+
+  loadSchedules$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SchedulesActions.loadSchedules),
+      map((action) => {
+        return ContentListManagementCommands.loadLists({ categories: action.listCategories, entityId: action.estimateId });
+      })
+    )
+  );  
   
   expandedListsLoadedSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
+      filter((_) => this.schedulesFacade.loadingInProgress()),
       mergeMap((action) => {
         if (!action.loadedLists || action.loadedLists.length === 0) {
           return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));

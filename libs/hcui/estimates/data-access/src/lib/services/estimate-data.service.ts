@@ -40,6 +40,7 @@ export class HcuiEstimateDataService extends EstimateDataService {
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,
+        duplicateOptions: estimateToCreate.duplicateOptions,
       },
     };
 

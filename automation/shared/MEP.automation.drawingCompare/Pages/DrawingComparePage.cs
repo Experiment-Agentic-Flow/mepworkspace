@@ -49,6 +49,7 @@ namespace MEP.automation.drawingCompare.Pages
     private By _bySavedOverlayTextField = By.Id("overlayName");
     private By _bySavedOverlayWarningText = By.CssSelector("[class=\"canvas-alert-text\"]");
     private By _byViewSavedOverlayButton = By.CssSelector("[class=\"dx-switch-handle\"]");
+    private By _byOverlayDialog = By.CssSelector("[class=\"overlay-list\"]");
 
     #endregion By Locators
 
@@ -126,6 +127,8 @@ namespace MEP.automation.drawingCompare.Pages
     {
       return By.XPath($"(//input[@type='range' and contains(@class, 'theme-input')])[{sliderIndex + 1}]");
     }
+
+    public void IsOverlayDialogDisplayed() => ActionsHelper.IsElementDisplayed(_byOverlayDialog);
 
     #endregion Methods
   }
