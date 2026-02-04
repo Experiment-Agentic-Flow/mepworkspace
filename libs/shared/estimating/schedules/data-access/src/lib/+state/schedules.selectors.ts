@@ -11,6 +11,7 @@ const getAiSchedulesInProgress = createSelector(getSchedulesState, (state) => st
 const getCurrentSchedule = createSelector(getSchedulesState, (state) => state.currentSchedule);
 const getLoadedSchedules = createSelector(getSchedulesState, (state) => state.loadedSchedules);
 const getSchedulesLoaded = createSelector(getSchedulesState, (state) => state.schedulesLoaded);
+const getLoadingInProgress = createSelector(getSchedulesState, (state) => state.loadingInProgress);
 
 export const schedulesQuery = {
   getShowAISchedulesPreviewPanel,
@@ -21,4 +22,5 @@ export const schedulesQuery = {
   getCurrentSchedule,
   getLoadedSchedules,
   getSchedulesLoaded,
+  getLoadingInProgress
 };

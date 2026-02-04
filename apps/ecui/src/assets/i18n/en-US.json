@@ -495,6 +495,7 @@
     "fieldMustBeFewerChars": "This field must be no more than {{maxLength}} characters long",
     "blankFieldNotAllowed": "This field cannot be blank",
     "fieldMustBeNumeric": "This field must be a number",
+    "fieldMustBeInteger": "This field must be an integer",
     "fieldMustBeNumericInRange": "This field must be a number from {{minimumValue}} to {{maximumValue}}.",
     "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{maximumValue}}.",
     "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{minimumValue}}.",

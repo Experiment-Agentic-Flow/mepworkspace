@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MEPColumnOptions, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
-import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
@@ -52,8 +52,8 @@ export class TrimbleContentExplorerGridColumnDefinition {
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
     customCellTemplate: {
-      templateName: 'mepTimeFormattedTooltip',
-      component: TimeFormattedTooltipCellTemplateComponent,
+      templateName: 'mepLaborHoursCell',
+      component: LaborHoursCellTemplateComponent,
     },
     alignment: 'right',
     allowEditing: true,
