@@ -9,7 +9,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import Connection from './connection';
 import Utilities from './utilities';
 
@@ -246,14 +246,14 @@ describe('AnnotationAddPointProcessor', () => {
         allCounts: [],
       };
       firstCircleMultiDrawingLink.supportHover = true;
-      const group = [annotationCircle1, annotationLine1, annotationCircle2];
+      const group = [firstCircleMultiDrawingLink, annotationLine1, annotationCircle2];
       const selectedObject = annotationLine1;
       const canvasClickPoint = { x: 5, y: 5 };
 
       const { addedPoint } = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
-      expect(addedPoint.multiDrawingLink).toBeNull();
-      expect(addedPoint.supportHover).toBeFalse();
+      expect((addedPoint as FabricLengthTakeoffCircleAnnotation).multiDrawingLink).toBeNull();
+      expect((addedPoint as FabricLengthTakeoffCircleAnnotation).supportHover).toBeFalse();
     });
 
     it('should always add a counted point', () => {

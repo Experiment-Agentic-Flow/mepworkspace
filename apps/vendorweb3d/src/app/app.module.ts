@@ -4,10 +4,10 @@ import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { CommonModule } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideAnimations } from '@angular/platform-browser/animations';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import * as env from '../environments/environment';
@@ -62,9 +62,7 @@ import LogRocket from 'logrocket';
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    BrowserAnimationsModule,
     CommonModule,
-    HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], { scrollPositionRestoration: 'enabled' }),
     StoreModule.forRoot(reducers, {
@@ -162,6 +160,8 @@ import LogRocket from 'logrocket';
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
+    provideHttpClient(withInterceptorsFromDi()),
+    provideAnimations(),
   ],
   bootstrap: [AppComponent],
 })

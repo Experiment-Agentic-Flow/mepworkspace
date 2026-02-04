@@ -38,6 +38,7 @@ export class SchedulesFacade {
   loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesSuccess));
   loadSchedulesFailed$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesFailed));
   schedulesLoaded = this.store.selectSignal(schedulesQuery.getSchedulesLoaded);
+  loadingInProgress = this.store.selectSignal(schedulesQuery.getLoadingInProgress);
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(
@@ -111,7 +112,7 @@ export class SchedulesFacade {
   }
 
   loadSchedules(estimateId: string, listCategories: string[]) {
-    this.store.dispatch(ContentListManagementCommands.loadLists({ categories: listCategories, entityId: estimateId }));
+    this.store.dispatch(SchedulesActions.loadSchedules({ listCategories, estimateId }));
   }
 
   createSchedulesComplete() {
