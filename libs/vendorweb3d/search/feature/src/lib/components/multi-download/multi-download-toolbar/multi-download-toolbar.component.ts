@@ -159,12 +159,10 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
           if (file.fileType === ProductFileTypeEnum.ITM) {
             result.push(this.createFileDetail(product, ProductFileTypeEnum.ITM));
           }
-        } else {
-          if (selectedFileTypes.has(file.fileType)) {
-            result.push(
-              this.createFileDetail(product, file.fileType, file.fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
-            );
-          }
+        } else if (selectedFileTypes.has(file.fileType)) {
+          result.push(
+            this.createFileDetail(product, file.fileType, file.fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
+          );
         }
       });
     });

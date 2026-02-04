@@ -1,15 +1,15 @@
 import { inject, Injectable, OnDestroy, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { noExternalNavRequired, customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { CircuitProtectionDeviceType, DeviceUseCase, DeviceCombinationEntity, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { Subscription } from 'rxjs';
-import { customerConfigRoute, noExternalNavRequired } from '../../../../../common/data-access/src/lib/common.constants';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceUseCase, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { GainsightHelperService } from '../../../../../common/data-access/src/lib/services/gainsight-helper-service';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { setupTransloco } from '../../../../../common/data-access/src/lib/transloco.helper';
-import { UiConfigReaderService } from '../../../../../common/directives/src/lib/services/uiconfigreader.services';
-import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 @Injectable()
 export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnDestroy {
