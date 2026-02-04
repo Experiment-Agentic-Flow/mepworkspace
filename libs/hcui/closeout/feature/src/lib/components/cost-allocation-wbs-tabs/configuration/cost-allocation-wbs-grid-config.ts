@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
-import { BreakdownItem } from '../models/breakdown-item.model';
+import { BreakdownItem } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
 export class CostAllocationWbsGridConfig {
