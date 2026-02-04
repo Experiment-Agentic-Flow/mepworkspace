@@ -46,6 +46,12 @@
 }
 
 ::ng-deep #wbsCostAllocationGrid {
+  // --- Header Border Removal ---
+  .dx-datagrid-headers {
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+  }
+
   .dx-command-select {
     width: 50px;
     min-width: 50px;
