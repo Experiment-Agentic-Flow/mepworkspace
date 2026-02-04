@@ -30,22 +30,15 @@ describe('MultiWindowManager Multi Instance', () => {
   let multiWindowManagerParent2: MultiWindowManager;
   let multiWindowManagerParent3: MultiWindowManager;
 
-  let originalPerformanceEntries: typeof performance.getEntriesByType | undefined;
-
   let mockMultiWindowServiceParent1: MockTabManager = new MockTabManager();
   let mockMultiWindowServiceChild1: MockTabManager = new MockTabManager();
   let mockMultiWindowServiceParent2: MockTabManager = new MockTabManager();
   let mockMultiWindowServiceParent3: MockTabManager = new MockTabManager();
 
-  beforeEach(() => {
-    sessionStorage.clear();
-    (globalThis as unknown as { BroadcastChannel: typeof MockBroadcastChannel }).BroadcastChannel = MockBroadcastChannel;
+  const originalBroadcastChannel = globalThis.BroadcastChannel;
 
-    originalPerformanceEntries = performance.getEntriesByType;
-    Object.defineProperty(performance, 'getEntriesByType', {
-      configurable: true,
-      value: jest.fn().mockReturnValue([])
-    });
+  beforeEach(() => {
+    (globalThis as unknown as { BroadcastChannel: typeof MockBroadcastChannel }).BroadcastChannel = MockBroadcastChannel;
 
     TestBed.configureTestingModule({
       providers: [
@@ -87,14 +80,7 @@ describe('MultiWindowManager Multi Instance', () => {
   });
 
   afterEach(() => {
-    if (originalPerformanceEntries) {
-      Object.defineProperty(performance, 'getEntriesByType', {
-        configurable: true,
-        value: originalPerformanceEntries
-      });
-    } else {
-      delete (performance as { getEntriesByType?: unknown }).getEntriesByType;
-    }
+    (globalThis as unknown as { BroadcastChannel: typeof BroadcastChannel }).BroadcastChannel = originalBroadcastChannel;
   });
 
   function setMockWindows(windows: TabInfo[]): void {
