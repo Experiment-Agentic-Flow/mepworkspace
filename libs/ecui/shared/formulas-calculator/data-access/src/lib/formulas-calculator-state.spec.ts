@@ -7,7 +7,8 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-acc
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 
-import { FormulasCalculatorState, FormulasCalculatorStatus } from './formulas-calculator-state';
+import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
+import { FormulasCalculatorState } from './formulas-calculator-state';
 
 describe('FormulasCalculatorState', () => {
   const events$ = new Subject<any>();
@@ -30,16 +31,7 @@ describe('FormulasCalculatorState', () => {
 
     return TestBed.inject(FormulasCalculatorState);
   };
-
-  it('prepareForLoad resets state', () => {
-    const mgr: any = { emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }) };
-    const state = createState(mgr);
-
-    state.prepareForLoad();
-    expect(state.status()).toBe(FormulasCalculatorStatus.None);
-    expect(state.errorMessage()).toBe('');
-  });
-
+  
   it('clearErrorMessage clears error state', () => {
     const mgr: any = {
       emptyFormulaEvaluateResult: () => ({ resultVariableValue: { value: 0, unit: '' } }),

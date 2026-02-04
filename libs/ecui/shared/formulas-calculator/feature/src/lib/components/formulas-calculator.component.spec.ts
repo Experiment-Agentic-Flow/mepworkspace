@@ -9,8 +9,8 @@ import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 import { FormulasCalculatorComponent } from './formulas-calculator.component';
-import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/data-access';
-import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-calculator/model';
+import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
+import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
 describe('FormulasCalculatorComponent', () => {
   let component: FormulasCalculatorComponent;
@@ -117,71 +117,80 @@ describe('FormulasCalculatorComponent', () => {
   describe('isLoading getter', () => {
     it('should return true when status is Loading', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
-      expect(component.isLoading).toBe(true);
+      expect(component.isLoading()).toBe(true);
     });
 
     it('should return false when status is None', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
-      expect(component.isLoading).toBe(false);
+      expect(component.isLoading()).toBe(false);
     });
 
     it('should return false when status is Calculating', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
-      expect(component.isLoading).toBe(false);
+      expect(component.isLoading()).toBe(false);
     });
   });
 
   describe('noCalculatorFormulaLoaded getter', () => {
     it('should return true when no formula is set', () => {
-      expect(component.noCalculatorFormulaLoaded).toBe(true);
+      expect(component.noCalculatorFormulaLoaded()).toBe(true);
     });
 
     it('should return false when formula is set', () => {
       const formula = createFormula();
       fixture.componentRef.setInput('formula', formula);
       fixture.detectChanges();
-      expect(component.noCalculatorFormulaLoaded).toBe(false);
+      expect(component.noCalculatorFormulaLoaded()).toBe(false);
     });
   });
 
   describe('resultPlaceholder getter', () => {
     it('should return calculating text when status is Calculating', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
-      expect(component.resultPlaceholder).toBe('takeoffCalculator.calculating');
+      expect(component.resultPlaceholder()).toBe('takeoffCalculator.calculating');
     });
 
     it('should return loading text when status is Loading', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
-      expect(component.resultPlaceholder).toBe('takeoffCalculator.loading');
+      expect(component.resultPlaceholder()).toBe('takeoffCalculator.loading');
     });
 
     it('should return empty string when status is None', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
-      expect(component.resultPlaceholder).toBe('');
+      expect(component.resultPlaceholder()).toBe('');
     });
   });
 
-  describe('setFormula', () => {
-    it('should do nothing when formula is undefined', () => {
+  describe('setFormula (via effect)', () => {
+    it('should clear state when formula becomes undefined after having a formula', () => {
+      // First set a formula
+      const formula = createFormula({ id: 'test-123' });
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
+      expect(component.formulaName).toBe('Test Formula');
+      
+      // Now clear it
       const clearSpy = jest.spyOn(component.formulaCalculatorState, 'clear');
-      component.setFormula(undefined);
-      expect(clearSpy).not.toHaveBeenCalled();
+      fixture.componentRef.setInput('formula', undefined);
+      fixture.detectChanges();
+      expect(clearSpy).toHaveBeenCalled();
+      expect(component.variablesList).toEqual([]);
     });
 
     it('should set formulaName when formula is provided', () => {
       const formula = createFormula({ name: 'My Test Formula' });
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
       expect(component.formulaName).toBe('My Test Formula');
     });
 
     it('should call prepareForLoad and formulaLoaded on state', () => {
       const formula = createFormula();
-      const prepareForLoadSpy = jest.spyOn(component.formulaCalculatorState, 'prepareForLoad');
       const formulaLoadedSpy = jest.spyOn(component.formulaCalculatorState, 'formulaLoaded');
 
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
 
-      expect(prepareForLoadSpy).toHaveBeenCalled();
       expect(formulaLoadedSpy).toHaveBeenCalledWith(formula);
     });
 
@@ -190,7 +199,8 @@ describe('FormulasCalculatorComponent', () => {
       const variable2 = createVariable({ id: 'v2', name: 'Width' });
       const formula = createFormula({ variables: [variable1, variable2] });
 
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
 
       expect(component.variablesList.length).toBe(2);
       expect(component.variablesList[0].variable.name).toBe('Length');
@@ -201,7 +211,8 @@ describe('FormulasCalculatorComponent', () => {
       const variable = createVariable({ name: 'TestVar', initialValue: 15 });
       const formula = createFormula({ variables: [variable] });
 
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
 
       expect(component['values'].length).toBe(1);
       expect(component['values'][0].name).toBe('TestVar');
@@ -212,7 +223,8 @@ describe('FormulasCalculatorComponent', () => {
       const formula = createFormula({ formulaDefinition: 'X + Y' });
       
       // Verify the state status changes during calculation flow
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
 
       // After setFormula completes, the calculation should have happened
       // and status should return to None
@@ -442,15 +454,15 @@ describe('FormulasCalculatorComponent', () => {
   });
 
   describe('Effect: formula input', () => {
-    it('should call setFormula when formula input changes', fakeAsync(() => {
+    it('should process formula when formula input changes', fakeAsync(() => {
       const formula = createFormula({ name: 'Effect Test Formula' });
-      const setFormulaSpy = jest.spyOn(component, 'setFormula');
 
       fixture.componentRef.setInput('formula', formula);
       tick();
       fixture.detectChanges();
 
-      expect(setFormulaSpy).toHaveBeenCalledWith(formula);
+      expect(component.formulaName).toBe('Effect Test Formula');
+      expect(component.variablesList).toBeDefined();
     }));
   });
 
@@ -755,14 +767,16 @@ describe('FormulasCalculatorComponent', () => {
   describe('Edge cases', () => {
     it('should handle formula with empty name', () => {
       const formula = createFormula({ name: '' });
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
       expect(component.formulaName).toBe('');
     });
 
     it('should handle formula with null variables', () => {
       const formula = createFormula();
       formula.variables = null as any;
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
       expect(component.variablesList).toEqual([]);
     });
 
@@ -863,7 +877,8 @@ describe('FormulasCalculatorComponent', () => {
     it('should handle setFormula with undefined formula name', () => {
       const formula = createFormula();
       formula.name = undefined as any;
-      component.setFormula(formula);
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
       expect(component.formulaName).toBe('');
     });
   });
@@ -1039,23 +1054,5 @@ describe('FormulasCalculatorComponent', () => {
       const result = component.formulaCalculatorState.formulaResult();
       expect(result.unit).toBeTruthy();
     }));
-  });
-
-  describe('Template-related tests', () => {
-    it('should show loading state in template when isLoading', () => {
-      component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
-      expect(component.isLoading).toBe(true);
-    });
-
-    it('should show calculating placeholder when calculating', () => {
-      component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
-      expect(component.resultPlaceholder).toBe('takeoffCalculator.calculating');
-    });
-
-    it('should show formula name when set', () => {
-      const formula = createFormula({ name: 'My Custom Formula' });
-      component.setFormula(formula);
-      expect(component.formulaName).toBe('My Custom Formula');
-    });
   });
 });

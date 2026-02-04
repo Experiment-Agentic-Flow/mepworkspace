@@ -3,11 +3,10 @@
   "compilerOptions": {
     "outDir": "../../../../dist/out-tsc",
     "types": ["jest"],
-    "target": "ES2022",
     "useDefineForClassFields": false,
     "esModuleInterop": true,
     "isolatedModules": true
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts", "src/index-testing.ts"]
+  "include": ["**/*.spec.ts", "**/*.d.ts"]
 }
