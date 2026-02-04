@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy,  Component,  OnDestroy,  effect,  inject, input,} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, input } from '@angular/core';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
@@ -6,8 +6,9 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
-import { FormulasCalculatorState, FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/data-access';
-import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-calculator/model';
+import { FormulasCalculatorState } from '@hcworkspace/ecui/shared/formulas-calculator/data-access';
+import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
+import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
 @Component({
   selector: 'twineworkspace-formulas-calculator',
@@ -15,6 +16,7 @@ import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-ca
   providers: [FormulasCalculatorState],
   templateUrl: './formulas-calculator.component.html',
   styleUrl: './formulas-calculator.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormulasCalculatorComponent implements OnDestroy {
   public formula = input<Formula>();
@@ -78,15 +80,15 @@ export class FormulasCalculatorComponent implements OnDestroy {
     this.variablesList?.forEach((v) => v.textInputLogic.localeChanged());
   }
 
-  public get isLoading(): boolean {
+  public readonly isLoading = computed(() => {
     return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading;
-  }
+  });
 
-  public get noCalculatorFormulaLoaded(): boolean {
+  public readonly noCalculatorFormulaLoaded = computed(() => {
     return !this.formula();
-  }
+  });
 
-  public get resultPlaceholder(): string {
+  public readonly resultPlaceholder = computed(() => {
     if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.Calculating) {
       return this.statusTextCalculating;
     }
@@ -94,15 +96,9 @@ export class FormulasCalculatorComponent implements OnDestroy {
       return this.statusTextLoading;
     }
     return '';
-  }
+  });
 
-  public setFormula(formula: Formula | undefined): void {
-    if(!formula) {
-      return;
-    }
-
-    this.formulaName = formula?.name ?? '';
-
+  private setFormula(formula: Formula | undefined) {
     if (!formula) {
       this.variablesList = [];
       this.values = [];
@@ -112,7 +108,8 @@ export class FormulasCalculatorComponent implements OnDestroy {
       return;
     }
 
-    this.formulaCalculatorState.prepareForLoad();
+    this.formulaName = formula?.name ?? '';
+
     this.formulaCalculatorState.formulaLoaded(formula);
 
     this.values = (formula.variables ?? []).map((v) => Variable.toVariableValue(v));
@@ -150,7 +147,9 @@ export class FormulasCalculatorComponent implements OnDestroy {
     }
 
     const changed = this.updateCalculatorValueChange(variable.variable.name, value, choiceName);
-    if (!changed) return;
+    if (!changed) {
+      return;
+    }
 
     const otherFieldsHasError = this.validateOtherFieldsErrorState();
     if (!otherFieldsHasError) {
@@ -169,11 +168,13 @@ export class FormulasCalculatorComponent implements OnDestroy {
   }
 
   onVariableChoiceEntered(takeoffVariable: FormulasCalculatorVariable) {
-    takeoffVariable.textInputLogic.errorCode = "";
+    takeoffVariable.textInputLogic.errorCode = '';
     if (takeoffVariable.textInputLogic.hasValue) {
-      const match = takeoffVariable.variable.choices.find(vc => vc.code === takeoffVariable.textInputLogic.floatingPointValue);
+      const match = takeoffVariable.variable.choices.find(
+        (vc) => vc.code === takeoffVariable.textInputLogic.floatingPointValue
+      );
       if (!match) {
-        takeoffVariable.textInputLogic.errorCode = "noMatchesFound";
+        takeoffVariable.textInputLogic.errorCode = 'noMatchesFound';
       } else {
         this.onChangeVariableValue(takeoffVariable);
       }
@@ -184,7 +185,8 @@ export class FormulasCalculatorComponent implements OnDestroy {
   private validateOtherFieldsErrorState(): boolean {
     for (const v of this.variablesList) {
       const code = v.textInputLogic.errorCode;
-      if (code !== '' &&
+      if (
+        code !== '' &&
         code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
         code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
       ) {
@@ -215,7 +217,7 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
     return changed;
   }
-  
+
   private setVariablesList(variables: Variable[]): void {
     this.calculationResultLogic.value = '';
     this.variablesList = [];
@@ -242,7 +244,7 @@ export class FormulasCalculatorComponent implements OnDestroy {
     const formula = this.formula();
     if (!formula) {
       return;
-    }  
+    }
 
     this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
     this.formulaCalculatorState.clearErrorMessage();

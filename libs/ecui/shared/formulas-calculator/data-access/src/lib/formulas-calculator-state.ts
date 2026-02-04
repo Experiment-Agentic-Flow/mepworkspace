@@ -8,12 +8,7 @@ import { Formula, FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ErrorMessageUtils, TwineException } from '@hcworkspace/ecui/utils-common';
-
-export enum FormulasCalculatorStatus {
-  None = 'none',
-  Loading = 'loading',
-  Calculating = 'calculating',
-}
+import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
 
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
@@ -78,13 +73,6 @@ export const FormulasCalculatorState = signalStore(
       clear(): void {
         stopEvaluation();
         patchState(store, initialState);
-      },
-      prepareForLoad(): void {
-        patchState(store, {
-          status: FormulasCalculatorStatus.None,
-          primaryErrorMessage: '',
-          primaryWarningMessage: '',
-        });
       },
       formulaLoaded(formula: Formula): void {
         try {
