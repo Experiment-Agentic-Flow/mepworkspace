@@ -1,8 +1,8 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { pathsToModuleNameMapper } from 'ts-jest';
 import baseConfig from './jest.config';
 const { compilerOptions } = require('./tsconfig.base.json');
-import * as fs from 'fs';
-import * as path from 'path';
 
 export default (projectPath: string, override = {}) => {
   // determine route path relative to library. It adds "../" for each directory it needs to go back

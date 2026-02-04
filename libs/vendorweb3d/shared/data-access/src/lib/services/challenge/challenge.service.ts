@@ -42,11 +42,11 @@ export class ChallengeService {
             case 'unverified':
             case 'error':
               cleanup();
-              reject(eventState === 'error' ? event.detail.error : 'Altcha unverified');
+              reject(new Error(eventState === 'error' ? event.detail.error : 'Altcha unverified'));
               break;
             default:
               cleanup();
-              reject(`Altcha unexpected event: ${eventState}`);
+              reject(new Error(`Altcha unexpected event: ${eventState}`));
               break;
           }
         };
