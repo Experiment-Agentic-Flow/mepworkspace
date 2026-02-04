@@ -63,8 +63,9 @@ describe('AssembliesComponent', () => {
       scheduleDrawingSelected: jest.fn(),
       deleteAllSchedules: jest.fn(),
       createAiDesignationsAndContentList: jest.fn(),
-      aiSchedules: signal([]),
+      aiSchedulesPending: signal([]),
       aiSchedulesCreated: signal([]),
+      createSchedulesComplete: jest.fn(),
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -464,7 +465,7 @@ describe('AssembliesComponent', () => {
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
       
-      schedulesApi.aiSchedules = signal([
+      schedulesApi.aiSchedulesPending = signal([
         { id: '1',
           drawingId: 'drawing1',
           designations: [],
@@ -504,12 +505,13 @@ describe('AssembliesComponent', () => {
       expect(toastService.error).toHaveBeenCalledWith('assemblies.designationsAutoCreate.createDesignationsFailed');
     });
 
-    it('should close the pop up but not show failure toast when all schedules are processed successfully', () => {
+    it('should close the pop up and clear pending schedules but not show failure toast when all schedules are processed successfully', () => {
       const toastService = TestBed.inject(MepToastService);
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
-      schedulesApi.aiSchedules = signal([
+      jest.spyOn(schedulesApi, 'createSchedulesComplete');
+      schedulesApi.aiSchedulesPending  = signal([
         { id: '1',
           drawingId: 'drawing1',
           designations: [],
@@ -547,6 +549,7 @@ describe('AssembliesComponent', () => {
       expect(component.closePopUp).toHaveBeenCalled();
       expect(schedulesApi.deleteAllSchedules).toHaveBeenCalled();
       expect(toastService.error).not.toHaveBeenCalled();
+      expect(schedulesApi.createSchedulesComplete).toHaveBeenCalled();
     });
 
     it('should not close the pop up or change spinner state when schedules are not done processing', () => {
@@ -554,8 +557,9 @@ describe('AssembliesComponent', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
       jest.spyOn(toastService, 'error');
       jest.spyOn(schedulesApi, 'deleteAllSchedules');
+      jest.spyOn(schedulesApi, 'createSchedulesComplete');
       
-      schedulesApi.aiSchedules = signal([
+      schedulesApi.aiSchedulesPending  = signal([
         { id: '1',
           drawingId: 'drawing1',
           designations: [],
@@ -587,6 +591,7 @@ describe('AssembliesComponent', () => {
       expect(component.closePopUp).not.toHaveBeenCalled();
       expect(schedulesApi.deleteAllSchedules).not.toHaveBeenCalled();
       expect(toastService.error).not.toHaveBeenCalled();
+      expect(schedulesApi.createSchedulesComplete).not.toHaveBeenCalled();
     });
   });
 });
