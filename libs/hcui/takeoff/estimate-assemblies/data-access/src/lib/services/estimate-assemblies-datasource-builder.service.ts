@@ -98,21 +98,15 @@ export class EstimateAssembliesDataSourceBuilderService {
     if (propertyName == 'itemDescription') {
       // Parse key - handle both JSON string array and plain string
       let itemId: string;
-      if (typeof options.data.key === 'string') {
-        try {
-          // the key might be a JSON string representing an array
-          const keyArray = JSON.parse(options.data.key);
-          itemId = Array.isArray(keyArray) ? keyArray[0] : options.data.key;
-        } catch {
-          // If parsing fails, it's already a plain string (the ID)
-          itemId = options.data.key;
-        }
-      } else if (Array.isArray(options.data.key)) {
-        itemId = options.data.key[0];
-      } else {
+      try {
+        // the key might be a JSON string representing an array
+        const keyArray = JSON.parse(options.data.key);
+        itemId = Array.isArray(keyArray) ? keyArray[0] : options.data.key;
+      } catch {
+        // If parsing fails, it's already a plain string (the ID)
         itemId = options.data.key;
       }
-
+      
       // Create the request body object for the PATCH endpoint
       const requestBody = {
         itemId: itemId,
