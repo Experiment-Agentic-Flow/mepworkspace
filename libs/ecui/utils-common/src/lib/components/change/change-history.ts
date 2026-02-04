@@ -102,19 +102,19 @@ export class ChangeHelper {
   }
 
   languageChanged() {
-      if (this.translation)
-        this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
+    if (this.translation)
+      this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
   }
 
   set isLoading(value: boolean) {
     if (value)
-        this.waitingTextLogic.start();
+      this.waitingTextLogic.start();
     else
-        this.waitingTextLogic.stop();
+      this.waitingTextLogic.stop();
   }
 
   get isLoading():  boolean {
-      return this.waitingTextLogic.waiting;
+    return this.waitingTextLogic.waiting;
   }
 
   selectItems(items: {id: string, label: string}[], typeId: string) {
@@ -126,7 +126,7 @@ export class ChangeHelper {
   refreshChanges(groupId: string) {
     const group = this.groups.find(g => g.id === groupId);
     if (group) {
-        this.updateChangesForGroup(group);
+      this.updateChangesForGroup(group);
     }
   }
 
