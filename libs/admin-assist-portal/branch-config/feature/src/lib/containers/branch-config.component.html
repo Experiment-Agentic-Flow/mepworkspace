@@ -66,7 +66,7 @@
             <div class="space-between-container">
               <div class="info-container">
                 <span class="info-title">{{ t('pricingSource') }}</span>
-                <span class="info-value">{{ companyDetail.pricingSource | noData }}</span>
+                <span *ngIf="companyDetail.pricingSource; else pricingSourceWarning" class="info-value">{{ companyDetail.pricingSource }}</span>
               </div>
 
               <div class="info-container">
@@ -96,12 +96,16 @@
             <div class="space-between-container">
               <div class="flex-column">
                 <modus-wc-checkbox [disabled]="isCheckboxDisabled" [value]="companyDetail.distributorProfile?.directConnectEnabled ?? false" label="{{ t('directConnect') }}" size="sm"></modus-wc-checkbox>
-                <modus-wc-checkbox [disabled]="isCheckboxDisabled" [value]="companyDetail.distributorProfile?.directConnectUseBoomi ?? false" label="{{ t('boomi') }}" size="sm"></modus-wc-checkbox>
+                <modus-wc-checkbox [disabled]="isCheckboxDisabled" [value]="companyDetail.effectiveDirectConnectFields?.directConnectUseBoomi ?? false" label="{{ t('boomi') }}" size="sm"></modus-wc-checkbox>
               </div>
 
               <div class="info-container">
                 <span class="info-title">{{ t('directConnectPricing') }}</span>
-                <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
+                <ng-container *ngIf="companyDetail.effectiveDirectConnectFields?.directConnectUrl; else directConnectPricingWarning">
+                  <modus-wc-tooltip [content]="t('noChanges')" position="bottom">
+                    <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
+                  </modus-wc-tooltip>
+                </ng-container>
               </div>
             </div>
 
@@ -134,4 +138,18 @@
       </modus-wc-card>
     </div>
   </div>
+
+  <ng-template #pricingSourceWarning>
+    <div class="warning-section">
+      <span class="warning-title">{{ t('calculated') }}</span>
+      <span class="warning-message">{{ t('parentProfile') }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #directConnectPricingWarning>
+    <div class="warning-section">
+      <span class="warning-title">{{ t('notFound') }}</span>
+      <span class="warning-message">{{ t('parentProfile') }}</span>
+    </div>
+  </ng-template>
 </div>
