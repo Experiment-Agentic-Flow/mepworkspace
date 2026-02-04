@@ -53,6 +53,12 @@ export class SchedulesFacade {
     this.store.dispatch(SchedulesActions.drawingSelected({ drawing }));
   }
 
+  aiDesignationsKeyChanged(scheduleId: string, designationId: string, newKey: string) {
+    this.store.dispatch(
+      SchedulesActions.aiDesignationKeyChanged({ scheduleId, designationId, newKey })
+    );
+  }
+
   aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
     this.store.dispatch(
       SchedulesActions.aiDesignationDescriptionChanged({ scheduleId, designationId, newDescription })

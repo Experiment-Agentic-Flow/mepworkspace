@@ -860,22 +860,22 @@ describe('AutomateSearchCategoryComponent', () => {
           id: 'schedule-1',
           name: 'Schedule A',
           category: 'Communications',
-          designations: [{ id: 'des-1', name: 'Designation 1' } as any, { id: 'des-2', name: 'Designation 2' } as any],
+          designations: [{ id: 'des-1', name: 'Designation 1', key: 'key-1' } as any, { id: 'des-2', name: 'Designation 2', key: 'key-2' } as any],
         } as AISchedule,
         {
           id: 'schedule-2',
           name: 'Schedule B',
           category: 'FireAlarm',
-          designations: [{ id: 'des-3', name: 'Designation 3' } as any],
+          designations: [{ id: 'des-3', name: 'Designation 3', key: 'key-3' } as any],
         } as AISchedule,
       ];
 
       component.onScheduleSelectionChanged(mockSchedules);
 
       expect(component.selectedScheduleItems).toEqual([
-        { key: 'des-1', category: 'Communications' },
-        { key: 'des-2', category: 'Communications' },
-        { key: 'des-3', category: 'FireAlarm' },
+        { key: 'key-1', category: 'Communications' },
+        { key: 'key-2', category: 'Communications' },
+        { key: 'key-3', category: 'FireAlarm' },
       ]);
     });
 
@@ -887,13 +887,13 @@ describe('AutomateSearchCategoryComponent', () => {
           id: 'schedule-1',
           name: 'Schedule A',
           category: 'Communications',
-          designations: [{ id: 'des-1', name: 'Designation 1' } as any],
+          designations: [{ id: 'des-1', name: 'Designation 1', key: 'key-1' } as any],
         } as AISchedule,
       ];
 
       component.onScheduleSelectionChanged(mockSchedules);
 
-      expect(component.selectedScheduleItems).toEqual([{ key: 'des-1', category: 'Communications' }]);
+      expect(component.selectedScheduleItems).toEqual([{ key: 'key-1', category: 'Communications' }]);
       expect(component.selectedScheduleItems).not.toContainEqual({ key: 'old-1', category: 'old-category' });
     });
 
@@ -1135,7 +1135,7 @@ describe('AutomateSearchCategoryComponent', () => {
           name: 'Panel A',
           category: 'Communications' as any,
           drawingId: 'drawing-1',
-          designations: [{ id: 'd1', name: 'Des 1' } as any, { id: 'd2', name: 'Des 2' } as any],
+          designations: [{ id: 'd1', name: 'Des 1', key: 'k1' } as any, { id: 'd2', name: 'Des 2', key: 'k2' } as any],
         } as AISchedule,
       ];
 
@@ -1147,8 +1147,8 @@ describe('AutomateSearchCategoryComponent', () => {
         [
           {
             designations: [
-              { id: 'd1', name: 'Des 1', scheduleCategory: 'Communications', key: 'd1' },
-              { id: 'd2', name: 'Des 2', scheduleCategory: 'Communications', key: 'd2' },
+              { id: 'd1', name: 'Des 1', scheduleCategory: 'Communications', key: 'k1' },
+              { id: 'd2', name: 'Des 2', scheduleCategory: 'Communications', key: 'k2' },
             ],
             contentList: {
               description: 'Panel A',
@@ -1174,14 +1174,14 @@ describe('AutomateSearchCategoryComponent', () => {
           name: 'Panel A',
           category: 'Communications' as any,
           drawingId: 'drawing-1',
-          designations: [{ id: 'd1', name: 'Des 1' } as any],
+          designations: [{ id: 'd1', name: 'Des 1', key: 'k1' } as any],
         } as AISchedule,
         {
           id: 's2',
           name: 'Panel B',
           category: 'FireAlarm' as any,
           drawingId: 'drawing-2',
-          designations: [{ id: 'd2', name: 'Des 2' } as any, { id: 'd3', name: 'Des 3' } as any],
+          designations: [{ id: 'd2', name: 'Des 2', key: 'k2' } as any, { id: 'd3', name: 'Des 3', key: 'k3' } as any],
         } as AISchedule,
       ];
 
@@ -1192,14 +1192,14 @@ describe('AutomateSearchCategoryComponent', () => {
         'Estimating:Schedules',
         expect.arrayContaining([
           expect.objectContaining({
-            designations: [expect.objectContaining({ scheduleCategory: 'Communications', key: 'd1' })],
+            designations: [expect.objectContaining({ scheduleCategory: 'Communications', key: 'k1' })],
             contentList: expect.objectContaining({ description: 'Panel A' }),
             drawingId: 'drawing-1',
           }),
           expect.objectContaining({
             designations: [
-              expect.objectContaining({ scheduleCategory: 'FireAlarm', key: 'd2' }),
-              expect.objectContaining({ scheduleCategory: 'FireAlarm', key: 'd3' }),
+              expect.objectContaining({ scheduleCategory: 'FireAlarm', key: 'k2' }),
+              expect.objectContaining({ scheduleCategory: 'FireAlarm', key: 'k3' }),
             ],
             contentList: expect.objectContaining({ description: 'Panel B' }),
             drawingId: 'drawing-2',
@@ -1215,7 +1215,7 @@ describe('AutomateSearchCategoryComponent', () => {
           name: 'Test Schedule',
           category: 'Communications' as any,
           drawingId: 'drawing-1',
-          designations: [{ id: 'd1', name: 'Des 1' } as any],
+          designations: [{ id: 'd1', name: 'Des 1', key: 'k1' } as any],
         } as AISchedule,
       ];
 

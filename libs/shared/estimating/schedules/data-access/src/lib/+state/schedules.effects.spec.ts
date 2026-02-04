@@ -291,7 +291,7 @@ describe('SchedulesEffects', () => {
 
     it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsReturned action
       if designations are returned
-      and set descriptions on designations to id - description if id is present and show the schedule name if present`, () => {
+      and set descriptions on designations to description and show the schedule name if present`, () => {
       const userId = 'userId';
       const estimateId = '1098765';
       const schedules = [
@@ -356,7 +356,7 @@ describe('SchedulesEffects', () => {
             id: '1',
             drawingId: 'Test_1234',
             name: 'Schedule 1',
-            designations: [{ id: 'A1', description: 'A1 - Des 1', key: 'A1' }],
+            designations: [{ id: 'A1', description: 'Des 1', key: 'A1' }],
           },
           listCategories: ['Estimating:Schedules']
         }),
