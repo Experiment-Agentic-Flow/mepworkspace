@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 // 1. REUSABLE MIXINS
-// This pattern is used 6+ times in your code. 
+// This pattern is used 6+ times in your code.
 // It ensures a flex child can shrink properly within a nested hierarchy.
 @mixin flex-column-fill {
   display: flex;
@@ -22,11 +22,15 @@
 /* ==========================================================================
    PARENT OVERRIDES 
    (Encapsulated blocks for external container overrides)
+   
+   NOTE: Uses :has() selector to ONLY apply when cost allocation component is present.
+   This prevents affecting other closeout routes (sub-contractors, final pricing, etc.)
    ========================================================================== */
 ::ng-deep {
-  .closeout-container {
+  // Only apply to .closeout-container when it contains this specific component
+  .closeout-container:has(mep-estimate-closeout-cost-allocation) {
     @include flex-column-fill;
-    overflow: hidden !important; // Forced override
+    overflow: hidden !important;
 
     > .col {
       @include flex-column-fill;
@@ -34,12 +38,12 @@
     }
   }
 
-  .closeout-wrapper > .container-fluid > .row {
+  .closeout-wrapper:has(mep-estimate-closeout-cost-allocation) > .container-fluid > .row {
     flex-direction: row !important;
   }
 
-  // Split Component Overrides
-  as-split {
+  // Split Component Overrides - scoped to this component only
+  .cost-allocation-container as-split {
     @include flex-column-fill;
     width: 100% !important;
 
@@ -81,12 +85,12 @@ mep-cost-allocation-grid {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    
+
     margin: auto;
     max-width: 440px;
     min-height: 133px;
     padding: $spacing-04;
-    
+
     background-color: $col_neutral_gray_light;
     border-radius: 25px;
 
