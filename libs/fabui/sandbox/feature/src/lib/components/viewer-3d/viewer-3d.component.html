@@ -4,9 +4,9 @@
     <!-- 3D Viewer with fabrication toolbar preset -->
     <tc-fab-viewer-3d
       #viewer
-      web3d-path="/assets/web3d"
-      [attr.background-color]="viewerBackgroundColor()"
+      web3d-path="/assets/web3d/"
       [attr.project-unit]="currentProjectUnit()"
+      [attr.theme]="currentTheme()"
       show-toolbar="true"
       use-connect-toolbar="true"
       toolbar-preset="full"

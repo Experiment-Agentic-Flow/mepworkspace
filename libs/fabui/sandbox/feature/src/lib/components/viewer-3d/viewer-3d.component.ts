@@ -9,6 +9,7 @@ import {
   signal,
   Signal,
   ViewChild,
+  WritableSignal,
 } from '@angular/core';
 import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -50,7 +51,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   // Updated dynamically via ngAfterViewInit by reading CSS variable
   viewerBackgroundColor = signal<string>('#f9fafb');
 
+  // Track current theme for passing to tc-fab-viewer-3d
+  currentTheme: WritableSignal<'light' | 'dark'>;
+
   constructor() {
+    // Initialize theme signal based on current document theme
+    const theme = document.documentElement.getAttribute('data-theme');
+    const isDark = theme?.includes('dark') ?? false;
+    this.currentTheme = signal<'light' | 'dark'>(isDark ? 'dark' : 'light');
+    
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
   }
@@ -64,6 +73,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     const isDark = theme?.includes('dark') ?? false;
     // Light mode: #f9fafb (Modus light gray), Dark mode: #171c1e (Modus dark background)
     this.viewerBackgroundColor.set(isDark ? '#171c1e' : '#f9fafb');
+
+    // Update theme for tc-fab-viewer-3d toolbar theming
+    this.currentTheme.set(isDark ? 'dark' : 'light');
 
     // Also update viewer instance dark mode settings if available
     if (this.viewerInstance && this.viewerInstance.settings) {
@@ -513,8 +525,31 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
   }
 
   /**
+   * Fetch model with progress tracking using XMLHttpRequest
+   * Matches fabui-design approach for downloading models as ArrayBuffer
+   */
+  private fetchModelWithProgress(url: string): Promise<ArrayBuffer> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.responseType = 'arraybuffer';
+      
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(xhr.response as ArrayBuffer);
+        } else {
+          reject(new Error(`Failed to download model: HTTP ${xhr.status}`));
+        }
+      };
+      
+      xhr.onerror = () => reject(new Error('Network error during model download'));
+      xhr.send();
+    });
+  }
+
+  /**
    * Toggle model loading/unloading in the 3D viewer
-   * Based on UX prototype pattern: actually unload/reload models instead of just hiding them
+   * Uses tc-fab-viewer-3d's modelId/modelData properties (matching fabui-design approach)
    * @param modelId The model ID or filename to toggle
    * @param visible Whether the model should be loaded (true) or unloaded (false)
    * @param fileName Optional file name to determine format (IFC/RVT/SKP will request TRB conversion)
@@ -680,18 +715,83 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           modelLoadUrl = modelId;
         }
 
-        // Load the model directly using viewer.load() API
-        console.log(`🔧 Calling viewer.load() with URL: ${modelLoadUrl.substring(0, 100)}...`);
+        // Download model as ArrayBuffer (matching fabui-design approach)
+        const modelArrayBuffer = await this.fetchModelWithProgress(modelLoadUrl);
+        console.log(`✅ Downloaded model: ${modelArrayBuffer.byteLength} bytes`);
 
-        const model = await this.viewerInstance.load(modelLoadUrl, {
-          modelId: modelId,
-          fitToView: true,
-        });
+        // The modelId for the viewer - don't add .trb suffix, let the viewer handle it
+        const viewerModelId = modelId;
 
-        console.log(`✅ Model loaded successfully:`, model);
+        // Load model via tc-fab-viewer-3d's modelData property
+        const tcFabViewer = this.viewerElement?.nativeElement;
+        if (tcFabViewer) {
+          // Set the modelId and modelData properties - triggers SolidJS effect
+          (tcFabViewer as any).modelId = viewerModelId;
+          (tcFabViewer as any).modelData = modelArrayBuffer;
+        }
+
+        // Wait for the SolidJS effect to process
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // Dispatch resize events to help viewer render
+        for (let i = 0; i < 5; i++) {
+          window.dispatchEvent(new Event('resize'));
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        // Poll for model to appear with timeout
+        const pollStart = Date.now();
+        const maxWait = 30000;
+        let modelFound = false;
+
+        while (!modelFound && (Date.now() - pollStart) < maxWait) {
+          // Keep forcing resize
+          window.dispatchEvent(new Event('resize'));
+          if (this.viewerInstance?.invalidate) this.viewerInstance.invalidate();
+
+          await new Promise(resolve => setTimeout(resolve, 500));
+
+          // Check if model appeared
+          try {
+            const models = this.viewerInstance?.getModels?.() || [];
+            // Look for our model by various ID patterns
+            modelFound = models.some((m: any) => 
+              m.modelId === viewerModelId || 
+              m.modelId === modelId ||
+              m.modelId?.includes(modelId)
+            );
+
+            // Also check if there are more models than just markup
+            if (!modelFound && models.length > 1) {
+              const nonMarkup = models.filter((m: any) => m.modelId !== 'markup');
+              modelFound = nonMarkup.length > 0;
+            }
+          } catch {
+            // Ignore polling errors
+          }
+        }
+
+        if (!modelFound) {
+          throw new Error(`Model ${modelId} did not appear within ${maxWait/1000}s`);
+        }
+
+        console.log(`✅ Model loaded successfully`);
 
         // Explicitly call fitToView after model loads to ensure camera is positioned correctly
-        if (this.viewerInstance.fitToView) {
+        if (this.viewerInstance?.camera?.fitToView) {
+          try {
+            console.log(`📐 Calling fitToView() to center camera on model...`);
+            await this.viewerInstance.camera.fitToView(viewerModelId);
+            console.log(`✅ fitToView() completed`);
+          } catch {
+            // Fallback to fitToView without modelId
+            try {
+              await this.viewerInstance.camera.fitToView();
+            } catch {
+              // Silently ignore if fitToView fails
+            }
+          }
+        } else if (this.viewerInstance?.fitToView) {
           console.log(`📐 Calling fitToView() to center camera on model...`);
           await this.viewerInstance.fitToView();
           console.log(`✅ fitToView() completed`);
