@@ -125,8 +125,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           assemblyItemCalculationBase: component.calculationType,
           itemProps: {
             isQuotedItem: component.isQuotedItem,
-            upc: component.upc,
-            tsi: component.tsi,
+            upc: component?.upc,
+            tsi: component?.tsi,
           },
         }
     );

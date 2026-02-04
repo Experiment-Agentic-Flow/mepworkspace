@@ -125,8 +125,8 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
           itemProps: {
-            upc: component.upc,
-            tsi: component.tsi,
+            upc: component?.upc,
+            tsi: component?.tsi,
           }
         }
     );
