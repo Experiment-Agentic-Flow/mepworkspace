@@ -39,8 +39,7 @@ export class GainsightHelperService {
         this.electricalDomainAuthService.clientAppInfo
         .pipe(
           filter((info) : info is ClientAppInfo => !!info),
-          take(1),
-          takeUntilDestroyed())
+          take(1))
         .subscribe((clientAppInfo) => {
           this.clientAppInfo = clientAppInfo;
         });
