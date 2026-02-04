@@ -2,19 +2,62 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { catchError, concatMap, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { merge, Observable, of } from 'rxjs';
 import { Model3D, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import {
+  createSignalRHub,
+  signalrHubUnstarted,
+  startSignalRHub,
+  stopSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
+import { DeleteModelsStatus } from '../models/delete-models-status.model';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+};
 
 @Injectable()
 export class ModelsEffects {
+  constructor(
+    private actions$: Actions,
+    private modelsService: ModelsService,
+    private applicationSettingsGroupService: ApplicationSettingsGroupService,
+    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
+    private readonly licenseApi: LicenseApi,
+    private readonly estimatesApi: EstimatesApi,
+    private readonly authenticateApi: AuthenticateApi,
+    private readonly customerApi: CustomerApi,
+    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string
+  ) {}
+
+  private getDeleteModelsGroupId(): string {
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_MODELS`;
+  }
+
+  private getDeleteModelsHub(): any {
+    const groupId = this.getDeleteModelsGroupId();
+    return {
+      url: `${this.model3DQuantityTakeoffBaseURI}/deletemodelshub?groupId=${groupId}`,
+      hubName: 'DeleteModelsHub',
+    };
+  }
+
   loadModels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.loadModels),
@@ -34,17 +77,59 @@ export class ModelsEffects {
   deleteModels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.deleteModels),
-      concatMap((_action) => {
-        return this.modelsService.deleteModels(_action.modelIds).pipe(
-          map((isDeleted) => {
-            return isDeleted
-              ? ModelsActions.deleteModelsSuccess({ modelIds: _action.modelIds })
-              : ModelsActions.deleteModelsFailure({ error: 'Delete operation failed' });
-          }),
-          catchError((error) => {
-            return of(ModelsActions.deleteModelsFailure(error));
+      switchMap((_action) => {
+        return this.modelsService
+          .deleteModels(this.estimatesApi.selectedEstimateId(), this.getDeleteModelsGroupId(), _action.modelIds)
+          .pipe(
+            map(() => ({ type: 'NO_ACTION' })),
+            catchError((error) => {
+              return of(ModelsActions.deleteModelsFailure({ error }));
+            })
+          );
+      })
+    )
+  );
+
+  createDeleteModelsConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteModels),
+      switchMap(() => {
+        const hub = {
+          ...this.getDeleteModelsHub(),
+          automaticReconnect: true,
+        };
+        return of(ngrxSignalr.createSignalRHub(hub));
+      })
+    )
+  );
+
+  disconnectDeleteModels$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteModelsSuccess, ModelsActions.deleteModelsFailure),
+      switchMap(() => {
+        return of(ngrxSignalr.stopSignalRHub(this.getDeleteModelsHub()));
+      })
+    )
+  );
+
+  listenToDeleteModelsEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ngrxSignalr.signalrHubUnstarted),
+      filter((action) => action.hubName === this.getDeleteModelsHub().hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onDeleteModelsSuccess$ = hub.on(DeleteModelsStatus.DeleteModelsSuccess).pipe(
+          map((value: string[]) => {
+            return ModelsActions.deleteModelsSuccess({ modelIds: value });
           })
         );
+
+        const onDeleteModelsFailure$ = hub.on(DeleteModelsStatus.DeleteModelsFailure).pipe(
+          map((error: string) => {
+            return ModelsActions.deleteModelsFailure({ error });
+          })
+        );
+
+        return merge(onDeleteModelsSuccess$, onDeleteModelsFailure$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
@@ -152,14 +237,6 @@ export class ModelsEffects {
       map((response) => ModelsActions.getAllTemplatesSuccess({ templates: response.map(mapSettingsGroupToTemplate) }))
     )
   );
-
-  constructor(
-    private actions$: Actions,
-    private modelsService: ModelsService,
-    private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
-    private readonly licenseApi: LicenseApi
-  ) {}
 }
 
 //#region Helper Functions
