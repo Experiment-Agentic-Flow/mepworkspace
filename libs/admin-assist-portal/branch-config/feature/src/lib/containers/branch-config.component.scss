@@ -63,6 +63,11 @@
   gap: 10px;
 }
 
+.warning-section {
+  @extend .flex-column;
+  gap: 2px;
+}
+
 .title {
   display: inline-block;
   font-weight: 400;
@@ -102,6 +107,20 @@
   color: #171C1E;
   font-size: 14px;
   line-height: 24px;
+}
+
+.warning-title {
+  font-weight: 400;
+  color: #6A6E79;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.warning-message {
+  font-weight: 400;
+  color: #AB1F26;
+  font-size: 12px;
+  line-height: 20px;
 }
 
 :host ::ng-deep {

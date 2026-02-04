@@ -27,5 +27,8 @@
   "branchId": "Branch ID",
   "parentId": "Parent ID",
   "branchType": "Branch Type",
-  "noData": "No data available"
+  "noData": "No data available",
+  "calculated": "Calculated based on multiple fields",
+  "parentProfile": "Parent Profile not found.",
+  "notFound": "Error: Cannot be populated"
 }
