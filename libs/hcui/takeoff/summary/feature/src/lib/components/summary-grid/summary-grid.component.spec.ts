@@ -5,7 +5,6 @@ import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models'
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
-  MantaEmailRequestModel,
   ManufacturerPriceUpdateFacade,
   StateService,
   SummaryFacade,
@@ -102,7 +101,7 @@ describe('SummaryGridComponent', () => {
       userId$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
-      publishItemsForDistributorPricing: () => {},
+      publishItemsForDistributorPricing: () => { },
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -114,6 +113,9 @@ describe('SummaryGridComponent', () => {
       areMissingPriceItemsFiltered$: EMPTY,
       arePricingUpdateItemsFiltered$: EMPTY,
       clearNotificationsFilter() {},
+      createAndSendQuote() {},
+      createAndSendQuoteSuccess$: EMPTY,
+      createAndSendQuoteError$: EMPTY,
     });
 
     const manufacturerPriceUpdateFacadeStub = MockService(ManufacturerPriceUpdateFacade, {
@@ -122,7 +124,6 @@ describe('SummaryGridComponent', () => {
 
     const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
       getDataSourceConfiguration: () => <any>{},
-      createAndSendQuote: () => EMPTY,
     });
 
     const routerStub = MockService(Router);
@@ -217,7 +218,7 @@ describe('SummaryGridComponent', () => {
         },
         { provide: DistributorManagementApi, useFactory: () => distributorManagementApiStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(SummaryGridComponent, {
@@ -644,7 +645,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
-          refresh() {},
+          refresh() { },
         },
       };
 
@@ -2398,7 +2399,7 @@ describe('SummaryGridComponent', () => {
           );
         });
 
-        it('should publish TopazComponent and ItemLibrary items with and without tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
+        it('should publish TopazComponent and ItemLibrary items with  tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
           const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
             if (flag === 'TruEst_SupplierPricing_CustomItems') {
@@ -2422,7 +2423,7 @@ describe('SummaryGridComponent', () => {
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { tsi: 'tsi-1' } },
-              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { tsi: "tsi-2" } },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
             ],
@@ -2435,19 +2436,71 @@ describe('SummaryGridComponent', () => {
             expect.objectContaining({
               identifier: 'tsi-1',
               source: IdentifierSource.LUCKINS,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["1"]
             }),
             expect.objectContaining({
-              identifier: undefined,
+              identifier: "tsi-2",
               source: IdentifierSource.LUCKINS,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["2"]
             }),
             expect.objectContaining({
               identifier: 'item-id4',
               source: IdentifierSource.TOPAZID,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["4"]
             }),
           ]);
         });
 
-        it('should publish TopazComponent and ItemLibrary with and without upc code for supplier pricing when content type is NA and has FF for supplier price', () => {
+         it('should  not publish ItemLibrary items without tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_SupplierPricing_CustomItems') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.UK);
+
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { } },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalled();
+        });
+
+        it('should publish TopazComponent and ItemLibrary with upc code for supplier pricing when content type is NA and has FF for supplier price', () => {
           const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
             if (flag === 'TruEst_SupplierPricing_CustomItems') {
@@ -2471,10 +2524,10 @@ describe('SummaryGridComponent', () => {
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { upc: 'upc-1' } },
-              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { upc: 'upc-2' } },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
-              { id: ['5'], itemId: 'item-id5', catalog: Catalog.UpcCode, componentProperties: { upc: 'upc-2' } },
+              { id: ['5'], itemId: 'item-id5', catalog: Catalog.UpcCode, componentProperties: { upc: 'upc-5' } },
             ],
           });
 
@@ -2485,20 +2538,80 @@ describe('SummaryGridComponent', () => {
             expect.objectContaining({
               identifier: 'upc-1',
               source: IdentifierSource.UPCCODE,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["1"]
             }),
+
             expect.objectContaining({
-              identifier: undefined,
+              identifier: 'upc-2',
               source: IdentifierSource.UPCCODE,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["2"]
             }),
             expect.objectContaining({
               identifier: 'item-id4',
               source: IdentifierSource.TOPAZID,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["4"]
             }),
             expect.objectContaining({
               identifier: 'item-id5',
               source: IdentifierSource.UPCCODE,
+              itemDescription: undefined,
+              quantity: undefined,
+              size: undefined,
+              uom: undefined,
+              budget: undefined,
+              componentInstanceIds: ["5"]
             }),
           ]);
+        });
+
+
+        it('should not publish ItemLibrary without upc code for supplier pricing when content type is NA and has FF for supplier price', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_SupplierPricing_CustomItems') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          const dialogService = TestBed.inject(MepDialogService);
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
+          stateService.contentViewType$ = of(ContentViewType.NAMechanical);
+
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+          getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-get-supplier-prices'
+          );
+
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+           expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalled();
         });
 
         it(`should not publish the items for supplier pricing when unsupported supplier items dialog get cancelled`, () => {
@@ -2587,7 +2700,7 @@ describe('SummaryGridComponent', () => {
         expect(emit).toEqual(true);
       });
 
-      it('should enable get prices button for item library without upc when feature flag is enabled', () => {
+      it('should enable get prices button for item library without upc and other items when feature flag is enabled', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
 
@@ -2599,10 +2712,15 @@ describe('SummaryGridComponent', () => {
         );
 
         let emit: boolean;
-        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
-          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} },
+          { id: 2, catalog: Catalog.Assemblies, componentProperties: {} }
+          ],
+
         });
+
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
 
         expect(emit).toEqual(false);
       });
@@ -2635,6 +2753,7 @@ describe('SummaryGridComponent', () => {
     beforeEach(() => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+
       fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -2674,21 +2793,6 @@ describe('SummaryGridComponent', () => {
         expect(sendQuoteComponent.showSendQuotePanel).toBeTruthy();
       });
 
-      it('should initialize new quote model', () => {
-        const sendQuoteComponent = fixture.debugElement
-          .query(By.directive(SendQuoteComponent))
-          .injector.get(SendQuoteComponent);
-
-        expect(sendQuoteComponent.sendQuoteModel).toEqual(<MantaEmailRequestModel>{
-          subject: '',
-          fromName: 'name',
-          fromAddress: 'test@example.com',
-          vendors: [{ vendorName: '', vendorEmail: '' }],
-          htmlContent: null,
-          attachments: [],
-        });
-      });
-
       it('should hide quote panel when quote panel close button click', () => {
         const sendQuoteComponent = fixture.debugElement
           .query(By.directive(SendQuoteComponent))
@@ -2710,6 +2814,10 @@ describe('SummaryGridComponent', () => {
       });
 
       describe('Create and send quote', () => {
+        let createAndSendQuoteSuccessSubject: Subject<void>;
+        let createAndSendQuoteErrorSubject: Subject<void>;
+        let fixture: ComponentFixture<SummaryGridComponent>;
+
         beforeEach(() => {
           const stateService = TestBed.inject(StateService);
           stateService.customer$ = of(<Customer>{ accountName: 'Account Name' });
@@ -2719,35 +2827,36 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
-        });
-        it('should reload grid after create and send quote is success', () => {
-          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
-            if (
-              JSON.stringify(args) ===
-              JSON.stringify({
-                attachments: [],
-                customerName: 'Account Name',
-                isSplitPriceLabourUnitEnabled: true,
-                estimateId: 'estimate-id-1',
-                estimateLineItemIds: ['1', '2'],
-                estimateName: 'estimate-name-1',
-                estimateNumber: 'estimate-id-id-1',
-                fromAddress: 'From Address',
-                fromName: 'From Name',
-                htmlContent: 'Html Content',
-                quoteName: 'quote 1',
-                suppliers: [
-                  {
-                    supplierName: 'supplier 1',
-                    supplierEmail: 'test1@example.com',
-                  },
-                ],
-              })
-            ) {
-              return of('');
-            }
+          stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
+
+          const summaryFacade = TestBed.inject(SummaryFacade);
+          createAndSendQuoteSuccessSubject = new Subject<void>();
+          createAndSendQuoteErrorSubject = new Subject<void>();
+
+          Object.defineProperty(summaryFacade, 'createAndSendQuoteSuccess$', {
+            get: () => createAndSendQuoteSuccessSubject.asObservable(),
+            configurable: true,
           });
+          Object.defineProperty(summaryFacade, 'createAndSendQuoteError$', {
+            get: () => createAndSendQuoteErrorSubject.asObservable(),
+            configurable: true,
+          });
+          jest.spyOn(summaryFacade, 'createAndSendQuote').mockImplementation(() => {});
+
+          // Create new fixture to pick up the mocked observables
+          fixture = TestBed.createComponent(SummaryGridComponent);
+          fixture.detectChanges();
+
+          // Simulate clicking the send quote toolbar item
+          const sendQuoteItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+            (i) => i.id === 'summary-send-for-quote'
+          );
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: ['1', '2'] }] });
+          sendQuoteItem.itemClicked({});
+          fixture.detectChanges();
+        });
+
+        it('should reload grid after create and send quote is success', () => {
           const toastService = TestBed.inject(MepToastService);
           jest.spyOn(toastService, 'success');
           const translocoService = TestBed.inject(TranslocoService);
@@ -2755,6 +2864,7 @@ describe('SummaryGridComponent', () => {
             .spyOn(translocoService, 'translate')
             .mockImplementation(() => 'newSummary.sendQuote.quoteRequestSuccessMessage')
             .mockReturnValue('success');
+
           fixture.componentInstance.mepGrid = <any>{
             dxGrid: {
               instance: {
@@ -2775,38 +2885,15 @@ describe('SummaryGridComponent', () => {
             vendors: [{ vendorName: 'supplier 1', vendorEmail: 'test1@example.com' }],
           });
 
+          // Trigger the success observable
+          createAndSendQuoteSuccessSubject.next();
+          fixture.detectChanges();
+
           expect(toastService.success).toHaveBeenCalledWith('success');
-          expect(fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+          expect(fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
         });
 
         it('should show error message after create and send quote is failure', () => {
-          const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
-            if (
-              JSON.stringify(args) ===
-              JSON.stringify({
-                attachments: [],
-                customerName: 'Account Name',
-                isSplitPriceLabourUnitEnabled: true,
-                estimateId: 'estimate-id-1',
-                estimateLineItemIds: ['1', '2'],
-                estimateName: 'estimate-name-1',
-                estimateNumber: 'estimate-id-id-1',
-                fromAddress: 'From Address',
-                fromName: 'From Name',
-                htmlContent: 'Html Content',
-                quoteName: 'quote 1',
-                suppliers: [
-                  {
-                    supplierName: 'supplier 1',
-                    supplierEmail: 'test1@example.com',
-                  },
-                ],
-              })
-            ) {
-              return throwError('error');
-            }
-          });
           const toastService = TestBed.inject(MepToastService);
           jest.spyOn(toastService, 'error');
           const translocoService = TestBed.inject(TranslocoService);
@@ -2814,6 +2901,7 @@ describe('SummaryGridComponent', () => {
             .spyOn(translocoService, 'translate')
             .mockImplementation(() => 'newSummary.sendQuote.quoteRequestFailedMessage')
             .mockReturnValue('error');
+
           fixture.componentInstance.mepGrid = <any>{
             dxGrid: {
               instance: {
@@ -2833,6 +2921,10 @@ describe('SummaryGridComponent', () => {
             subject: 'quote 1',
             vendors: [{ vendorName: 'supplier 1', vendorEmail: 'test1@example.com' }],
           });
+
+          // Trigger the error observable
+          createAndSendQuoteErrorSubject.next();
+          fixture.detectChanges();
 
           expect(toastService.error).toHaveBeenCalledWith('error');
         });
@@ -2978,11 +3070,11 @@ describe('SummaryGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: {
-          option() {},
+          option() { },
           columnOption: jest.fn(),
           beginUpdate: jest.fn(),
           endUpdate: jest.fn(),
-          getVisibleColumns() {},
+          getVisibleColumns() { },
         },
       };
     });

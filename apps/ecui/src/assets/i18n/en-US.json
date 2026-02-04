@@ -495,6 +495,7 @@
     "fieldMustBeFewerChars": "This field must be no more than {{maxLength}} characters long",
     "blankFieldNotAllowed": "This field cannot be blank",
     "fieldMustBeNumeric": "This field must be a number",
+    "fieldMustBeInteger": "This field must be an integer",
     "fieldMustBeNumericInRange": "This field must be a number from {{minimumValue}} to {{maximumValue}}.",
     "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{maximumValue}}.",
     "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{minimumValue}}.",
@@ -918,7 +919,12 @@
     "removePass": "by removing Pass",
     "undo": "by undoing",
     "redo": "by redoing",
-    "editItem": "by editing in the Edit Estimate Item",
+    "editItem": "by editing",
+    "editItemByType": {
+      "estimateItem": "by editing in Edit Estimate Item",
+      "estimate": "by editing Estimate Info",
+      "totalsPageItem": "by editing in Manage Totals Page"
+    }, 
     "initialize": "by initializing",
     "reprice": "by repricing",
     "referencedItemDeleted": "Referenced item deleted",
@@ -1377,7 +1383,7 @@
       "estimateName": "Estimate name",
       "jobSize": "Job Size",
       "jobSizePlaceholder": "Optional",
-      "untitled": "Estimate"
+      "waitingforUnitsMessage": "The list of Units has not loaded yet.  Wait a moment and click 'Create' again."
     },
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
@@ -1519,46 +1525,48 @@
       "isDeleted": "Is Deleted"
     },
     "estimate": {
-      "name": "Name"
-    },
-    "estimateInfo": {
-      "section": {
-        "jobEstimate": "Job/Estimate",  
-        "client": "Client",  
-        "wbs": "WBS",
-        "misc": "Miscellaneous"
-      },      
-      "jobEstimate" :  {
-        "jobSize": "Job Size",
-        "jobUnit": "Job Unit",
-        "jobCode": "Job Code",
-        "jobDuration": "Job Duration",
-        "estimateType": "Estimate Type",
-        "estimateStatus": "Estimate Status",
-        "estimatorName": "Estimator",
-        "startDate": "Job Start Date",
-        "bidDueDate": "Bid Due Date and Time",
-        "bidStatus": "Bid Status"
-      },
-      "client": {
-        "name": "Name",
-        "contact": "Contact",
-        "address1": "Address 1",
-        "address2": "Address 2",
-        "city": "City",
-        "stateOrProvince": "State or Province",
-        "postalCode": "ZIP/Postal Code",
-        "country": "Country",
-        "phoneNumber": "Phone Number",
-        "emailAddress": "Email Address",
-        "websiteAddress": "Website Address",
-        "faxNumber": "Fax Number"
-      },
-      "wbs" :  {
-        "attributeWbsTypeIds": "Add Items WBS Attributes",
-        "alternateWbsTypeIds": "Alternate WBS",
-        "alternateBaseEstimateName": "Alternate Base Estimate Name"
-      }      
+      "name": "Name",
+      "estimateInfo": {
+        "sectionNames": {
+          "jobEstimate": "Job/Estimate",  
+          "client": "Client",  
+          "wbs": "WBS",
+          "misc": "Miscellaneous"
+        }, 
+        "sections": {
+          "jobEstimate" :  {
+            "jobSize": "Job Size",
+            "jobUnit": "Job Unit",
+            "jobCode": "Job Code",
+            "jobDuration": "Job Duration",
+            "estimateType": "Estimate Type",
+            "estimateStatus": "Estimate Status",
+            "estimatorName": "Estimator",
+            "startDate": "Job Start Date",
+            "bidDueDate": "Bid Due Date and Time",
+            "bidStatus": "Bid Status"
+          },
+          "client": {
+            "name": "Name",
+            "contact": "Contact",
+            "address1": "Address 1",
+            "address2": "Address 2",
+            "city": "City",
+            "stateOrProvince": "State or Province",
+            "postalCode": "ZIP/Postal Code",
+            "country": "Country",
+            "phoneNumber": "Phone Number",
+            "emailAddress": "Email Address",
+            "websiteAddress": "Website Address",
+            "faxNumber": "Fax Number"
+          },
+          "wbs" : {
+            "attributeWbsTypeIds": "Add Items WBS Attributes",
+            "alternateWbsTypeIds": "Alternate WBS",
+            "alternateBaseEstimateName": "Alternate Base Estimate Name"
+          }
+        }
+      }
     },
     "estimateItem": {
       "id": "Id",

@@ -26,7 +26,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _TotalafterAdjustment = By.CssSelector(".final-pricing-total > p");
     private By _bySubTotal = By.CssSelector(".final-pricing-subtotal > p");
     private By _byTotalCost = By.CssSelector(".line-item-total > p");
-    private By _byTaxTxtbox = By.CssSelector("#labor-tax-box #tax");
+    private By _byTaxTxtbox = By.CssSelector("#tax .dx-texteditor-input");
     private By _byOverheadTxtbox = By.CssSelector("#overhead .dx-texteditor-input");
     private By _byMarkupTxtbox = By.CssSelector("#markup .dx-texteditor-input");
     private By _byDownloadEstimateButton = By.Id("exportButton");

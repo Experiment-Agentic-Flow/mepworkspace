@@ -264,9 +264,18 @@ describe('ManageTotalsPageItemComponent', () => {
 
   it('should calculateInsertedOrder', () => {
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-
     expect(component.calculateInsertedOrder(1)).toBe(1.5);
     expect(component.calculateInsertedOrder(3)).toBe(4);
+
+    component.totalsPageItemList = [];
+    expect(component.calculateInsertedOrder(1)).toBe(0);
+
+    component.totalsPageItemList = [netCost];
+    expect(component.calculateInsertedOrder(0)).toBe(1);
+
+    component.totalsPageItemList = [netCost, grandTotal];
+    expect(component.calculateInsertedOrder(0)).toBe(2);
+    expect(component.calculateInsertedOrder(1)).toBe(2);
   });
 
   it('should createTotalsPageEditItem', () => {

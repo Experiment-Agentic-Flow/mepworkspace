@@ -13,21 +13,21 @@
   .dx-sort {
     display: none !important;
   }
-  
+
   .dx-template-wrapper {
     font-size: $font-size-14;
   }
 
   .dx-header-row td {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-header-row .dx-datagrid-text-content {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     padding: 5px 8px 0px 15px !important;
   }
 
-  .dx-editor-with-menu { 
+  .dx-editor-with-menu {
     margin-left: 10px;
   }
 
@@ -38,8 +38,8 @@
   .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
     height: 38px;
   }
-  
+
   .dx-datagrid-headers {
-    border-top: 1px solid #B7B9C3 !important;
+    border-top: 1px solid #b7b9c3 !important;
   }
 }

@@ -21,7 +21,7 @@ import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import { AnnotationSplitProcessor } from './annotation-split.processor';
 import Connection from './connection';
 import { PendingSelectionManager } from './pending-selection.manager';

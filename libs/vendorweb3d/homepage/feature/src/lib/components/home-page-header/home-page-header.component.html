@@ -4,16 +4,17 @@
       @if (hasExtendedAccess) {
         <mep-navbar-icon></mep-navbar-icon>
       }
-      <div class="list-icon" (click)="(hasExtendedAccess || isAuthenticatedWithTIDButNoLicense) ? openDownloadsPopup() : openSingInPopup()">
+      <div class="list-icon" (click)="hasBasicAccess || hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"
           [src]="
-            (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)
+            hasBasicAccess || hasExtendedAccess
               ? '/assets/images/icons/downloadable-list-icon.svg'
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "
+          alt="Download list"
         />
-        @if (downloadListLength && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)) {
+        @if (downloadListLength && (hasBasicAccess || hasExtendedAccess)) {
           <span class="badge">{{ downloadListLength }}</span>
         }
         <dx-tooltip
@@ -36,7 +37,7 @@
         </div>
       } @else {
         <div class="sign-in" (click)="login()">
-          <img src="/assets/images/icons/sign-in-icon.svg" />
+          <img src="/assets/images/icons/sign-in-icon.svg" alt="Sign in" />
           Sign in
         </div>
       }
@@ -45,7 +46,7 @@
 
   <div class="row">
     <div class="buildable-logo">
-      <img src="/assets/images/logos/buildable-logo.svg" />
+      <img src="/assets/images/logos/buildable-logo.svg" alt="Buildable logo" />
     </div>
   </div>
 

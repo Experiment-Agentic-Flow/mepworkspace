@@ -488,7 +488,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     this.totalsPageEngine.markups = this.estimate.totalsPageItems
       .getAll()
       .filter((m) => m.active)
-      .sort((a, b) => a.order - b.order);
+      .sort((a,b) => TotalsPageItem.sort(a,b));
 
     this.totalsPageEngine.items = this.estimate.estimateItems.filter(item => item.isNormalItem);
 

@@ -1,4 +1,4 @@
-import { Injectable, inject, DestroyRef } from '@angular/core';
+import { Injectable, inject, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -78,24 +78,25 @@ export class CostAllocationWbsGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       allowFiltering: false,
-      allowSorting: false
+      allowSorting: false,
+      visible: false
     });
   }
 
   private getContainsTakeoffsColumn(): MEPColumnOptions {
-    const column = createColumnOptions({
+    return createColumnOptions({
       dataField: 'containsTakeoffs',
       caption: 'Contains Takeoffs',
+      dataType: 'string',
       allowEditing: false,
       alignment: 'center',
       allowFiltering: false,
       allowSorting: false,
       width: 150,
-      customizeText: (cellInfo: any) => {
-        return cellInfo.value ? '✓' : '';
-      }
+      calculateCellValue: (rowData: any) => {
+        return rowData.containsTakeoffs === true ? '✓' : '';
+      },
+      cssClass: 'contains-takeoffs-column'
     });
-
-    return column;
   }
 }
