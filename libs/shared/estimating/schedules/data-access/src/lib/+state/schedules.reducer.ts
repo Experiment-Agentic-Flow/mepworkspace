@@ -31,7 +31,7 @@ export const initialState: SchedulesState = {
   aiSchedulesInProgress: [],
   loadedSchedules: [],
   schedulesLoaded: false,
-  loadingInProgress: false
+  loadingInProgress: false,
 };
 
 const schedulesReducer = createReducer(
@@ -97,28 +97,24 @@ const schedulesReducer = createReducer(
       schedulesLoaded: false,
     };
   }),
-  on(
-    SchedulesActions.getAiDesignationsNoResultsFound,
-    SchedulesActions.getAiDesignationsFailed,
-    (state, action) => {
-      const aiSchedulesFiltered = state.aiSchedulesPending.filter(
-        (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
-      );
+  on(SchedulesActions.getAiDesignationsNoResultsFound, SchedulesActions.getAiDesignationsFailed, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedulesPending.filter(
+      (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
+    );
 
     const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
       (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
     );
 
-      return {
-        ...state,
-         aiSchedulesPending: [...aiSchedulesFiltered],
-        currentSchedule: null,
-        showAISchedulesPreviewPanel: false,
-        aiSchedulesInProgress: [...schedulesInProgressFiltered],
-      };
-    }
-  ),
-   on(SchedulesActions.aiDesignationDescriptionChanged, (state, action) => {
+    return {
+      ...state,
+      aiSchedulesPending: [...aiSchedulesFiltered],
+      currentSchedule: null,
+      showAISchedulesPreviewPanel: false,
+      aiSchedulesInProgress: [...schedulesInProgressFiltered],
+    };
+  }),
+  on(SchedulesActions.aiDesignationDescriptionChanged, (state, action) => {
     const updatedSchedules = state.aiSchedulesPending.map((schedule) => {
       if (schedule.id === action.scheduleId) {
         return {
