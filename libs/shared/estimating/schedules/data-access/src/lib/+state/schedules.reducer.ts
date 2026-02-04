@@ -15,6 +15,7 @@ export interface SchedulesState {
   aiSchedulesInProgress: ScheduleInProgress[]; //list of drawing ids that are in progress for AI Schedule generation
   loadedSchedules: AISchedule[];
   schedulesLoaded: boolean;
+  loadingInProgress?: boolean;
 }
 
 export interface SchedulesPartialState {
@@ -30,6 +31,7 @@ export const initialState: SchedulesState = {
   aiSchedulesInProgress: [],
   loadedSchedules: [],
   schedulesLoaded: false,
+  loadingInProgress: false
 };
 
 const schedulesReducer = createReducer(
@@ -67,6 +69,7 @@ const schedulesReducer = createReducer(
       ...state,
       loadedSchedules: [...action.schedules],
       schedulesLoaded: true,
+      loadingInProgress: false,
     };
   }),
   on(SchedulesActions.getAiDesignationsSuccess, (state, action) => {
@@ -83,7 +86,15 @@ const schedulesReducer = createReducer(
       aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
-   on(
+  on(SchedulesActions.loadSchedules, (state) => {
+    return {
+      ...state,
+      loadedSchedules: [],
+      loadingInProgress: true,
+      schedulesLoaded: false,
+    };
+  }),
+  on(
     SchedulesActions.getAiDesignationsNoResultsFound,
     SchedulesActions.getAiDesignationsFailed,
     (state, action) => {
@@ -97,7 +108,7 @@ const schedulesReducer = createReducer(
 
       return {
         ...state,
-        aiSchedulesPending: [...aiSchedulesFiltered, { ...action.aiSchedule }],
+         aiSchedulesPending: [...aiSchedulesFiltered],
         currentSchedule: null,
         showAISchedulesPreviewPanel: false,
         aiSchedulesInProgress: [...schedulesInProgressFiltered],
@@ -196,6 +207,7 @@ const schedulesReducer = createReducer(
       ...state,      
       loadedSchedules: [],
       schedulesLoaded: false,
+      loadingInProgress: false,
     };
   }),
   on(SchedulesActions.deleteAllSchedules, (state) => {
@@ -206,6 +218,7 @@ const schedulesReducer = createReducer(
       showAISchedulesPreviewPanel: false,
       loadedSchedules: [],
       schedulesLoaded: false,
+      loadingInProgress: false,
     };
   }),
    on(SchedulesActions.createSchedulesComplete, (state) => {

@@ -3,65 +3,54 @@
   THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON CELL DATA TYPES i.e TEXT, CURRENCY, LOOKUPS.
   IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
 -->
-<div
-  [attr.data-test-name]="defaultCell"
-  *dxTemplate="let cell of 'defaultCell'"
-  [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
-  class="text-truncate"
-  [title]="cell.text"
-  [ngClass]="{
-    'cell-value-manually-changed': isCellManuallyChanged(cell)
-  }"
-  mepCellNotification
-  [notificationOption]="showCellNotification(cell)"
->
-  {{ cell.text }}
+<div [attr.data-test-name]="'defaultCell'" *dxTemplate="let cell of 'defaultCell'">
+  <mep-grid-cell
+    [cellType]="'text'"
+    [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
+    [column]="cell.column"
+    [cellText]="cell.text"
+    [extensions]="extensionMethods"
+  ></mep-grid-cell>
 </div>
 
-<div
-  *dxTemplate="let cell of 'precisionOneCell'"
-  [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
-  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 }"
-  [ngClass]="{
-    'cell-value-manually-changed': isCellManuallyChanged(cell)
-  }"
-  mepCellNotification
-  [notificationOption]="showCellNotification(cell)"
->
-  {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
+<div [attr.data-test-name]="'precisionOneCell'" *dxTemplate="let cell of 'precisionOneCell'">
+  <mep-grid-cell
+    [cellType]="'number'"
+    [cellText]="cell.text"
+    [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
+    [column]="cell.column"
+    [extensions]="extensionMethods"
+  >
+  </mep-grid-cell>
 </div>
 
-<div
-  *dxTemplate="let cell of 'precisionTwoCell'"
-  [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
-  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
-  [ngClass]="{
-    'cell-value-manually-changed': isCellManuallyChanged(cell)
-  }"
-  mepCellNotification
-  [notificationOption]="showCellNotification(cell)"
->
-  {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+<div [attr.data-test-name]="'precisionTwoCell'" *dxTemplate="let cell of 'precisionTwoCell'">
+  <mep-grid-cell
+    [cellType]="'number'"
+    [cellText]="cell.text"
+    [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
+    [column]="cell.column"
+    [minFractionDigits]="2"
+    [maxFractionDigits]="2"
+    [extensions]="extensionMethods"
+  ></mep-grid-cell>
 </div>
 
-<div
-  *dxTemplate="let cell of 'precisionThreeCell'"
-  [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
-  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }"
-  [ngClass]="{
-    'cell-value-manually-changed': isCellManuallyChanged(cell)
-  }"
-  mepCellNotification
-  [notificationOption]="showCellNotification(cell)"
->
-  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+<div [attr.data-test-name]="'precisionThreeCell'" *dxTemplate="let cell of 'precisionThreeCell'">
+  <mep-grid-cell
+    [cellType]="'number'"
+    [cellText]="cell.text"
+    [rowData]="cell.data"
+    [rowIndex]="cell.rowIndex"
+    [column]="cell.column"
+    [minFractionDigits]="3"
+    [maxFractionDigits]="3"
+    [extensions]="extensionMethods"
+  ></mep-grid-cell>
 </div>
-
-<!-- Lookups -->
 
 <!-- Grouping -->
 <div
@@ -73,6 +62,10 @@
 </div>
 
 <!-- image -->
-<div *dxTemplate="let cell of 'imageCell'">
-  <img  [src]="cell.value" />
+<div
+  *dxTemplate="let cell of 'imageCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <img [src]="cell.value" />
 </div>

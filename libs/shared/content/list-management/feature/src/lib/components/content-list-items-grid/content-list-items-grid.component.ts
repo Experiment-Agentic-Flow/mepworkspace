@@ -182,6 +182,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         allowUpdating: this.listItemOptions.isCreateItemEnabled(),
         selectTextOnEditStart: true,
       }),
+      scrolling: { mode: 'virtual', rowRenderingMode: 'virtual' },
       allowColumnReordering: true,
       stateStoring: {
         enabled: true,
@@ -230,14 +231,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.setupNoDataInfoGraphic();
     this.setupToolbarOptions();
 
-    this.gridOptions.extensionMethods = createExtensionMethods({
-      showCellNotification: this.showSanitizedDataCellNotification,
-    });
 
     this.gridOptions.onEditorPreparing = (e) => {
       if (e.parentType === 'dataRow' && e.editorName === 'dxTextBox') {
         const defaultValueChangeHandler = e.editorOptions.onValueChanged;
-        
+
         e.editorOptions.onValueChanged = (args) => {
           if (typeof args.value === 'string') {
             const trimmedValue = args.value.trim();
@@ -247,6 +245,20 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         };
       }
     };
+
+    // The computing of cell notifications incurs a performance hit as all cells are evaluated even if no notification is needed.
+    // Notifications are only needed in the case when sanitized content is being shown, therefore toggling them on and off based on that state.
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        if (this.contextFacade.isSanitizedContentShown()) {
+          this.gridOptions.extensionMethods = createExtensionMethods({
+            showCellNotification: this.showSanitizedDataCellNotification,
+          });
+        } else {
+          this.gridOptions.extensionMethods = null;
+        }
+      });
+    });
   }
 
   // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
