@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { BidBreakdownsComponent } from './bid-breakdown.component';
+import { BidBreakdownsComponent } from './bid-breakdowns.component';
 
 describe('BidBreakdownsComponent', () => {
   let component: BidBreakdownsComponent;

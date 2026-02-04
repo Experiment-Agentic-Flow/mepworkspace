@@ -399,7 +399,7 @@ describe('Service: MenuDefinition', () => {
       expect(data.icon).toEqual('icon-closeout.svg');
       expect(data.items.length).toEqual(6);
       expect(data.items[5].id).toEqual('menuBidBreakdown');
-      expect(data.items[5].link).toEqual('/bid-breakdowns');
+      expect(data.items[5].link).toEqual('/estimate-closeout/bid-breakdowns');
       expect(data.id).toEqual('menuCloseout');
     });
 
