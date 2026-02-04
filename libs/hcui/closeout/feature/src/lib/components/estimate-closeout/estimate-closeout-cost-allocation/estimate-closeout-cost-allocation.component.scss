@@ -1,8 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-// 1. REUSABLE MIXINS
-// This pattern is used 6+ times in your code.
-// It ensures a flex child can shrink properly within a nested hierarchy.
 @mixin flex-column-fill {
   display: flex;
   flex-direction: column;
