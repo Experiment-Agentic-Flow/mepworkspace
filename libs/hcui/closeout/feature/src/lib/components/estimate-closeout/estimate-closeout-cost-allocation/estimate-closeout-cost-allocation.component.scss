@@ -8,21 +8,15 @@
   overflow: hidden;
 }
 
-/* ==========================================================================
-   HOST SETUP 
-   ========================================================================== */
 :host {
   @include flex-column-fill;
   width: 100%;
 }
 
-/* ==========================================================================
-   PARENT OVERRIDES 
-   (Encapsulated blocks for external container overrides)
-   
+/*    
    NOTE: Uses :has() selector to ONLY apply when cost allocation component is present.
    This prevents affecting other closeout routes (sub-contractors, final pricing, etc.)
-   ========================================================================== */
+*/
 ::ng-deep {
   // Only apply to .closeout-container when it contains this specific component
   .closeout-container:has(mep-estimate-closeout-cost-allocation) {
@@ -51,9 +45,6 @@
   }
 }
 
-/* ==========================================================================
-   INTERNAL COMPONENT LAYOUT
-   ========================================================================== */
 .cost-allocation-container {
   @include flex-column-fill;
   width: 100%;
