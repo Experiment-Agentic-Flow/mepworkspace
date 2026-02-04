@@ -8,6 +8,7 @@ export * from './lib/framework/config/style-constants';
 export * from './lib/framework/core/annotation-add-point.processor';
 export * from './lib/framework/core/annotation-delete.processor';
 export * from './lib/framework/core/annotation-merge.processor';
+export * from './lib/framework/core/annotation-save-processor';
 export * from './lib/framework/core/annotation-split.processor';
 export * from './lib/framework/core/callback.data';
 export * from './lib/framework/core/export.processor';
