@@ -18,7 +18,7 @@ export class SearchBarComponent implements OnInit, OnDestroy {
 
   @Input()
   set productSuggestions(value: string[]) {
-    if (value && value.length) {
+    if (value?.length) {
       this.suggestions = [...value];
       this.showSuggestions = true;
     } else {
@@ -110,8 +110,8 @@ export class SearchBarComponent implements OnInit, OnDestroy {
       if (Array.isArray(subFilters)) {
         subFilters.forEach(item => {
           if (
-            (item.name && item.name.toLowerCase().startsWith(userInput.toLowerCase())) ||
-            (item.value && item.value.toLowerCase().startsWith(userInput.toLowerCase()))
+            item.name?.toLowerCase().startsWith(userInput.toLowerCase()) ||
+            item.value?.toLowerCase().startsWith(userInput.toLowerCase())
           ) {
             const name = item.name;
             if (name && !seenValues.has(name.toLowerCase())) {

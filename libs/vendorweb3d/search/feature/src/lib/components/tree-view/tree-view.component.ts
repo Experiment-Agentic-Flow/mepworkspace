@@ -96,10 +96,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$),
         filter(
           (selectedSchedule: Schedule) =>
-            selectedSchedule && (selectedSchedule.schedulePath != null || selectedSchedule.path != null)
+            selectedSchedule?.schedulePath != null || selectedSchedule?.path != null
         ),
         tap((selectedSchedule: Schedule) => {
-          if (selectedSchedule && selectedSchedule.schedulePath) {
+          if (selectedSchedule?.schedulePath) {
             this.activeSchedulePath = selectedSchedule.schedulePath;
             const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
 

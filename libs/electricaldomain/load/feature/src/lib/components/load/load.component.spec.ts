@@ -7,12 +7,13 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
-import { LoadFacade } from '../../../../../data-access/src';
 import { LoadComponent } from './load.component';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 
 import localeDe from '@angular/common/locales/de';
 import localeNl from '@angular/common/locales/nl';
-import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
+import { LoadFacade } from '@hcworkspace/electricaldomain/load/data-access';
+
 
 describe('LoadComponent', () => {
   let component: LoadComponent;
