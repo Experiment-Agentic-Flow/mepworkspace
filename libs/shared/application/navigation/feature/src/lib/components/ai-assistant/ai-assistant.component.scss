@@ -1,16 +1,21 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .ai-assistant-container {
-  height: calc(100% - 56px);
+  min-width: 350px;
+  min-height: 300px;
+  max-width: 80vw;
+  max-height: 93vh;
+
   border: 1px solid $col_neutral_gray_2;
   border-radius: 5px;
   position: absolute;
   right: 0;
   z-index: 100;
-  width: 400px;
   margin-right: 105px;
   background-color: $col_neutral_white;
   margin-top: 27px;
+  display: flex;
+  flex-direction: column;
 
   .close-icon-holder {
     font-size: 20px;
@@ -21,18 +26,94 @@
     top: 0;
     right: 0;
     cursor: pointer;
+    z-index: 1;
+  }
+
+  .ai-assistant-header {
+    flex-shrink: 0;
+    height: 28px;
   }
 
   .ai-assistant-content {
-    padding: 10px 10px 5px 10px;
-    height: 100%;
+    padding: 0 $spacing-02 $spacing-01 $spacing-02;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    h3 {
+      flex-shrink: 0;
+      margin: 0 0 $spacing-01 0;
+      font-size: $font-size-16;
+    }
+
+    mep-chat-bot {
+      flex: 1;
+      min-height: 0;
+      display: block;
+      overflow: hidden;
+    }
   }
 }
 
-// THis scss is temporary until changes to how styling is provided to the chat bot component are implemented
+:host ::ng-deep {
+  .ng-resizable-handle {
+    position: absolute;
+    background-color: transparent;
+    z-index: 101;
+
+    &.ng-resizable-w,
+    &.ng-resizable-s,
+    &.ng-resizable-sw {
+      &:hover {
+        background-color: rgba($col_blue, 0.3);
+      }
+    }
+
+    &.ng-resizable-w {
+      width: 10px;
+      left: -5px;
+      top: 0;
+      bottom: 0;
+      cursor: ew-resize;
+    }
+
+    &.ng-resizable-s {
+      height: 10px;
+      bottom: -5px;
+      left: 0;
+      right: 0;
+      cursor: ns-resize;
+    }
+
+    &.ng-resizable-sw {
+      width: 14px;
+      height: 14px;
+      bottom: -7px;
+      left: -7px;
+      cursor: nesw-resize;
+    }
+  }
+}
+
 :host ::ng-deep .chat-bot-container {
-  height: calc(100% - 40px) !important;
+  height: 100% !important;
+
+  #webchat {
+    height: 100% !important;
+    width: 100% !important;
+
+    & > div {
+      height: 100% !important;
+    }
+  }
+
   [class*='-166crih'] {
-    height: 89vh !important;
+    height: 100% !important;
+  }
+
+  [class*='webchat__bubble webchat__bubble--hide-nub webchat--css'] {
+    max-width: 100% !important;
   }
 }
