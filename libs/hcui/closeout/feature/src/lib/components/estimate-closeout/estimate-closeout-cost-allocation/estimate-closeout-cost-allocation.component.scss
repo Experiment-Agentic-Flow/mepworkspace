@@ -41,6 +41,11 @@
     > .as-split-area {
       @include flex-column-fill;
       background-color: $col_neutral_white;
+
+      &:first-child {
+        background-color: $col_neutral_white;
+        padding-bottom: $spacing-03; 
+      }
     }
   }
 }
