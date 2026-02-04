@@ -1555,6 +1555,41 @@ describe('LinkedMeasurementsService', () => {
     expect(result.itemsWithOutOfSyncMeasurements.length).toBe(0);
   }));
 
+  it('should set zero-value failure when all measurement values are zero', fakeAsync(() => {
+    const item = createEstimateItem('i1',
+      createPass('formula', 0, 'ft', [ new PassValue('A1', 'sqft', 5, 'Area', 'drawing1', 'm') ])
+    );
+    const estimateItems = new Map([[item.id, item]]);
+
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      { id: 'm', length: 0, area: 0, count: 0, isLinked: true } as Measurement
+    ]));
+    formulaRepoMock.getById.withArgs('formula').and.returnValue(of({ id: 'formula' } as unknown as Formula));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItems).subscribe(r => result = r);
+    tick();
+
+    const expected: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', {
+              updatedPassResult: null,
+              outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
+                  ['A1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Area' } as PassValueWithOutOfSyncMeasurement],
+              ]),
+              failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Area'
+            } as PassWithOutOfSyncMeasurements]
+          ])
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expected, result);
+  }));
+
   it('should be idempotent across two invocations', fakeAsync(() => {
     const pass = createPass('formula', 0, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm') ]);
     const item = createEstimateItem('i1', pass);
