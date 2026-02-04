@@ -68,7 +68,6 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
     if (!this.selectedReplacementAssembly?.children?.length || !this.originalAssemblyLengthAndCount) {
       // Reset to empty state when no valid assembly is selected
       this.createDataSource([{ id: null } as EstimateLineItem]);
-      this.mepGrid?.dxGrid?.instance.refresh();
       this.showMepBusyChange.emit(false);
       return;
     }
