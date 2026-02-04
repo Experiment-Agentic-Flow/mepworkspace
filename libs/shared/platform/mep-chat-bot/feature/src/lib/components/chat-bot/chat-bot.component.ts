@@ -49,7 +49,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     suggestedActionBorderWidth: 1,
     suggestedActionLayout: 'stacked',
     suggestedActionHeight: 'fit-content',
-    suggestedActionWidth: '240px',
+    suggestedActionWidth: '100%',
     sendBoxBackground: 'white',
     sendBoxTextColor: '#464B52',
     rootHeight: '92vh',
