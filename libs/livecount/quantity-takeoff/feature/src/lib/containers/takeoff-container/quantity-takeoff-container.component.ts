@@ -1,7 +1,5 @@
 import { Component, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
-import {
-  QuantityTakeoffManagerFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -9,6 +7,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -48,7 +47,8 @@ export class TakeoffContainerComponent implements OnInit {
     private autocountFacade: AutocountFacade,
     private localStorageService: LocalStorageService,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private annotationsApi: AnnotationsApi
   ) {
     this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
@@ -66,6 +66,9 @@ export class TakeoffContainerComponent implements OnInit {
     this.stateService.activeDrawingId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
+
+    this.annotationsApi.reloadAnnotationGroups();
+
     this.set3DViewerStatus();
   }
 
@@ -83,7 +86,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
     this.newGridHeight = e.sizes[1];
   }
-
 
   private getLatestSplitSize() {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);

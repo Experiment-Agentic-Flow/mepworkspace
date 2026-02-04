@@ -97,7 +97,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
 
   private userName: string;
 
-  unitsLoadSuccess(units: UnitWithCode[]) {
+  private unitsLoadSuccess(units: UnitWithCode[]) {
     this.unitSearchProvider.setItems(units);
     this.unitsAreLoaded = true;
     if (this.unitLogic.hasValue) {
@@ -178,7 +178,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     return !this.name.hasValue || this.name.hasError || this.sizeLogic.hasError || this.unitLogic.hasError;
   }
 
-  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data?: any) {
+  private showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data?: any) {
     this.snackbarService.show(
       'twineworkspace-create-estimate',
       messageType,
@@ -227,7 +227,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.validateEnteredUnit();
   }
 
-  validateEnteredUnit() {
+  private validateEnteredUnit() {
     if (this.unitLogic.hasValue && this.unitsAreLoaded) {
       const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
       if (!value) {
