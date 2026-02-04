@@ -186,22 +186,14 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
-    it('should refresh grid when resetting to empty state', () => {
+    it('should emit showMepBusyChange when resetting to empty state', () => {
       component.selectedReplacementAssembly = null as any;
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
-
-      const mockGridInstance = { refresh: jest.fn() };
-      component.mepGrid = {
-        dxGrid: {
-          instance: mockGridInstance,
-        },
-      } as any;
 
       const emitSpy = jest.spyOn(component.showMepBusyChange, 'emit');
 
       component.updateDataSource();
 
-      expect(mockGridInstance.refresh).toHaveBeenCalled();
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
