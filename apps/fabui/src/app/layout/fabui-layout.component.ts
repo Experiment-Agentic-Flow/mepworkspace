@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal, HostListener } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -34,6 +34,11 @@ interface MenuItem {
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
+  private readonly navigationFacade = inject(NavigationFacade);
+  private readonly authFacade = inject(MepAuthenticateFacade);
+  private readonly navStateService = inject(NavigationStateService);
+  private readonly router = inject(Router);
+
   // Responsive state
   isMobileView = signal(false);
   private isMediumView = false;
@@ -53,12 +58,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
-  constructor(
-    private navigationFacade: NavigationFacade,
-    private authFacade: MepAuthenticateFacade,
-    private navStateService: NavigationStateService,
-    private router: Router
-  ) {
+  constructor() {
     // Subscribe to user name
     this.authFacade.userName$
       .pipe(takeUntilDestroyed())

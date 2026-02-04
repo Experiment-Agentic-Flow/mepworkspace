@@ -55,10 +55,11 @@ namespace MEP.automation.core.SauceLabs
 
       // Configure Sauce Labs specific options (authentication, screen, job identification)
       var sauceOptions = new Dictionary<string, object>();
+      string uniqueBuildName = "LiveCount E2E - " + DateTime.Now.ToString("yyyy-MM-dd");
       sauceOptions.Add("username", username);
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);
-      sauceOptions.Add("build", "LiveCount CICD E2E");
+      sauceOptions.Add("build", uniqueBuildName);
       sauceOptions.Add("extendedDebugging", true);
 
       // Use the scenario title as the job name for easier identification on Sauce Labs dashboard

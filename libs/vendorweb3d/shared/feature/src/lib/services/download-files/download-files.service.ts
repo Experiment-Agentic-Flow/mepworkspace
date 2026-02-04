@@ -166,7 +166,7 @@ export class DownloadFilesService {
   checkDownloadingProgress(screenType: DownloadScreenType): void {
     const downloadScreenState = this.downloadScreenState[screenType];
 
-    if (downloadScreenState && downloadScreenState.isDownloading) {
+    if (downloadScreenState?.isDownloading) {
       this.downloading.next({
         screenType: screenType,
         isDownloading: true,
